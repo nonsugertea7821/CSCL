@@ -1,0 +1,133 @@
+domain: ontology
+
+base:
+  above: {display: 上位である, arity: 2}
+  exists: {display: 在る, arity: 1}
+  refer: {display: について述べる, arity: 2, system_act: true}
+  depend: {display: 依存する, arity: 2}
+  part: {display: 部分である, arity: 2}
+  after: {display: 後ろにある, arity: 2}
+  involve: {display: 関わる, arity: 2}
+
+axes:
+  count: {display: 個数, source: any, value: number}
+  amount: {display: 量, source: any, value: number}
+  text: {display: 文字列, source: refer, value: literal}
+  truth: {display: 真偽, source: refer, value: [true, false]}
+  ratio: {display: 割合, source: part, value: number}
+  order: {display: 順番, source: after, value: number}
+
+nodes:
+  v_compute: {display: 計算する, extends: occurrent, from: continuant, to: any, pre: [{is: exists, from: to, neg: true}], post: [{is: exists, from: to}]}
+  v_rely: {display: に頼る, extends: occurrent, from: any, to: any, holds: [{is: depend, from: from, to: to}]}
+  verb_ref: {display: 動詞を指すもの, extends: kind, mod: {of: [is, to], with: occurrent}}
+  v_above: {display: 上位に持つ, extends: ontology.occurrent, from: any, to: any, holds: [{is: above, from: from, to: to}]}
+  not_before_from: {display: 前には置かれない（始点）, extends: quality, of: [v_not_before, from]}
+  not_after_from: {display: 後ろには置かれない（始点）, extends: quality, of: [v_not_after, from]}
+  deep_kind: {display: 上位を3つ以上持つ種類, extends: ontology.kind, mod: {of: [v_above, from], with: any, at: {count: {gt: 2}}}}
+  perform_to: {display: 行う（終点）, extends: quality, of: [v_perform, to]}
+
+  continuant: {display: 持続体, mod: {of: [v_stage, to], neg: true}, always: [{is: exists, from: self}]}
+  occurrent: {display: 生起体, sometime: [{pre: [{is: exists, from: self, neg: true}], post: [{is: exists, from: self}]}, {pre: [{is: exists, from: self}], post: [{is: exists, from: self, neg: true}]}]}
+
+  v_depend: {display: 依存する, extends: v_rely, from: continuant, to: continuant, holds: [{is: depend, from: from, to: to}]}
+  v_compose: {display: 部分になる, extends: occurrent, from: continuant, to: continuant, holds: [{is: part, from: from, to: to}]}
+  v_stage: {display: 時間的な部分になる, extends: occurrent, from: occurrent, to: occurrent, holds: [{is: part, from: from, to: to}]}
+  v_come_after: {display: 後ろに置かれる, extends: occurrent, from: continuant, to: continuant, holds: [{is: after, from: from, to: to}]}
+  v_express: {display: で書かれる, extends: occurrent, from: continuant, to: continuant, holds: [{is: depend, from: from, to: to}, {is: part, from: new, to: from}, {is: part, from: new, to: to}]}
+  v_involve: {display: に関わらせる, extends: occurrent, from: occurrent, to: continuant, holds: [{is: involve, from: from, to: to}]}
+  v_perform: {display: 行う, extends: occurrent, from: continuant, to: occurrent, holds: [{is: involve, from: to, to: from}]}
+  v_trigger: {display: 引き起こす, extends: occurrent, from: any, to: occurrent, holds: [{is: after, from: to, to: from}, {is: depend, from: to, to: from}]}
+
+  v_come_before: {display: 前に置かれる, extends: occurrent, from: continuant, to: continuant, holds: [{is: after, from: to, to: from}]}
+  v_not_before: {display: 前には置かれない, extends: occurrent, from: continuant, to: continuant, holds: [{is: after, from: to, to: from, neg: true}]}
+  v_not_after: {display: 後ろには置かれない, extends: occurrent, from: continuant, to: continuant, holds: [{is: after, from: from, to: to, neg: true}]}
+  v_level: {display: 同じ位置にある, extends: occurrent, from: continuant, to: continuant, holds: [{is: after, from: from, to: to, neg: true}, {is: after, from: to, to: from, neg: true}]}
+
+  v_design: {display: 設計する, extends: v_compute, from: continuant, to: continuant, pre: [{is: exists, from: to, neg: true}], post: [{is: exists, from: to}]}
+
+  p: {display: 関係づける, extends: occurrent, from: any, to: any, holds: [{is: exists, from: from}, {is: exists, from: to}]}
+  s: {display: 始点に来るもの, form: [p, from]}
+  o: {display: 終点に来るもの, form: [p, to]}
+
+  dependent: {display: 依存するもの, form: [v_depend, from]}
+  specifically_dependent_continuant: {display: 特定依存持続体, extends: dependent, mod: {of: [v_depend, from], at: {count: 1}}}
+  generically_dependent_continuant: {display: 汎用依存持続体, extends: dependent, mod: {of: [v_depend, from], at: {count: {ge: 1}}}}
+  realizable_entity: {display: 実現可能体, extends: specifically_dependent_continuant, mod: {of: [v_involve, to]}}
+  quality: {display: 質, extends: specifically_dependent_continuant, mod: {of: [v_involve, to], neg: true}}
+  magnitude: {display: 大きさ, extends: quality, mod: {of: [v_come_after, from], with: quality}}
+  process: {display: 過程, extends: occurrent, mod: {of: [v_stage, to]}}
+
+  inference: {display: 推論, extends: process, mod: perform_to}
+  kind: {display: 種類, form: [v_compose, to]}
+  participant: {display: 関わるもの, form: [v_involve, to]}
+  participant_p_from_not: {display: 関係づけることのない関わるもの, extends: participant, mod: {of: [p, from], neg: true}}
+  third_participant: {display: 第三のもの, extends: participant_p_from_not, mod: {of: [p, to], neg: true}}
+  a: {display: 比べる一方, form: [v_level, from]}
+  b: {display: 比べるもう一方, form: [v_level, to]}
+  same: {display: 同じである, extends: quality, of: [v_level, from]}
+  differ: {display: 違っている, extends: quality, of: [v_level, from], neg: true}
+
+  depended: {display: 依存されるもの, form: [v_depend, to]}
+  component: {display: 部分になるもの, form: [v_compose, from]}
+  temporal_part: {display: 時間的な部分になるもの, form: [v_stage, from]}
+  staged: {display: 時間的な部分を持つもの, form: [v_stage, to]}
+  later_one: {display: 後ろに置かれるもの, form: [v_come_after, from]}
+  later_target: {display: 後ろに置かれる相手, form: [v_come_after, to]}
+  expressed: {display: で書かれるもの, form: [v_express, from]}
+  medium: {display: 書くのに使われるもの, form: [v_express, to]}
+  involving: {display: 関わらせるもの, form: [v_involve, from]}
+  performer: {display: 行うもの, form: [v_perform, from]}
+  performed: {display: 行われるもの, form: [v_perform, to]}
+  triggered: {display: 引き起こされるもの, form: [v_trigger, to]}
+  earlier_one: {display: 前に置かれるもの, form: [v_come_before, from]}
+  earlier_target: {display: 前に置かれる相手, form: [v_come_before, to]}
+  not_earlier_one: {display: 前には置かれないもの, form: [v_not_before, from]}
+  not_earlier_target: {display: 前には置かれない相手, form: [v_not_before, to]}
+  not_later_one: {display: 後ろには置かれないもの, form: [v_not_after, from]}
+  not_later_target: {display: 後ろには置かれない相手, form: [v_not_after, to]}
+  designer: {display: 設計するもの, form: [v_design, from]}
+  designed: {display: 設計されるもの, form: [v_design, to]}
+
+  is: {display: 属する, extends: p, to: kind}
+  disposition: {display: 傾向性, extends: realizable_entity, mod: {of: [v_depend, from], with: quality}}
+
+individuals:
+  var1: {is: variable, display: 変数1}
+  var2: {is: variable, display: 変数2}
+  var3: {is: variable, display: 変数3}
+  var4: {is: variable, display: 変数4}
+  var5: {is: variable, display: 変数5}
+  exists_self_same: {is: law_rule, display: 在るものは自分と同じである}
+  self_same_exists: {is: law_rule, display: 自分と同じであるものは在る}
+  ontology: {is: domain, display: 存在論}
+  part_transitive: {is: law_rule, display: 部分であることは推移的}
+  after_transitive: {is: law_rule, display: 後ろにあることは推移的}
+  part_antisymmetric: {is: law_rule, display: 部分であることは反対称的}
+  after_asymmetric: {is: law_rule, display: 後ろにあることは非対称的}
+  depend_end_exists: {is: law_rule, display: 依存する始点が在れば終点も在る}
+  involve_end_exists: {is: law_rule, display: 関わられる始点が在れば終点も在る}
+
+facts:
+  - {is: v_assume, from: exists_self_same, to: {is: exists, from: var1}}
+  - {is: v_derive, from: exists_self_same, to: {is: same, from: var1, to: var1}}
+  - {is: v_assume, from: self_same_exists, to: {is: same, from: var1, to: var1}}
+  - {is: v_derive, from: self_same_exists, to: {is: exists, from: var1}}
+  - {is: v_use, from: ontology, to: signature}
+  - {is: v_assume, from: part_transitive, to: {is: part, from: var1, to: var3}}
+  - {is: v_assume, from: part_transitive, to: {is: part, from: var3, to: var2}}
+  - {is: v_derive, from: part_transitive, to: {is: part, from: var1, to: var2}}
+  - {is: v_assume, from: after_transitive, to: {is: after, from: var1, to: var3}}
+  - {is: v_assume, from: after_transitive, to: {is: after, from: var3, to: var2}}
+  - {is: v_derive, from: after_transitive, to: {is: after, from: var1, to: var2}}
+  - {is: v_assume, from: part_antisymmetric, to: {is: part, from: var1, to: var2}}
+  - {is: v_assume, from: part_antisymmetric, to: {is: part, from: var2, to: var1}}
+  - {is: v_require, from: part_antisymmetric, to: {is: same, from: var1, to: var2}}
+  - {is: v_assume, from: after_asymmetric, to: {is: after, from: var1, to: var2}}
+  - {is: v_require, from: after_asymmetric, to: {is: after, from: var2, to: var1, neg: true}}
+  - {is: v_assume, from: depend_end_exists, to: {is: exists, from: var1}}
+  - {is: v_assume, from: depend_end_exists, to: {is: depend, from: var1, to: var2}}
+  - {is: v_require, from: depend_end_exists, to: {is: exists, from: var2}}
+  - {is: v_assume, from: involve_end_exists, to: {is: exists, from: var1}}
+  - {is: v_assume, from: involve_end_exists, to: {is: involve, from: var1, to: var2}}
+  - {is: v_require, from: involve_end_exists, to: {is: exists, from: var2}}
