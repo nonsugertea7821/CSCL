@@ -1,0 +1,21 @@
+法則 213 基礎の関係だけ 10 それ以外を含む 203
+[ontology] exists_self_same（在るものは自分と同じである）
+    exists(var1)  →  導く: same(var1,var1)
+[ontology] self_same_exists（自分と同じであるものは在る）
+    same(var1,var1)  →  導く: exists(var1)
+[ontology] part_transitive（部分であることは推移的）
+    part(var1,var3) ∧ part(var3,var2)  →  導く: part(var1,var2)
+[ontology] after_transitive（後ろにあることは推移的）
+    after(var1,var3) ∧ after(var3,var2)  →  導く: after(var1,var2)
+[ontology] part_antisymmetric（部分であることは反対称的）
+    part(var1,var2) ∧ part(var2,var1)  →  要求: same(var1,var2)
+[ontology] after_asymmetric（後ろにあることは非対称的）
+    after(var1,var2)  →  要求: ¬after(var2,var1)
+[ontology] depend_end_exists（依存する始点が在れば終点も在る）
+    exists(var1) ∧ depend(var1,var2)  →  要求: exists(var2)
+[ontology] involve_end_exists（関わられる始点が在れば終点も在る）
+    exists(var1) ∧ involve(var1,var2)  →  要求: exists(var2)
+[syntax] above_asymmetric（上位の逆は上位でない）
+    above(var1,var2)  →  要求: ¬above(var2,var1)
+[syntax] above_transitive（上位の上位は上位である）
+    above(var1,var2) ∧ above(var2,var3)  →  要求: above(var1,var3)
