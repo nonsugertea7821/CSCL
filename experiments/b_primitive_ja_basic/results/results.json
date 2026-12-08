@@ -1,0 +1,987 @@
+{
+ "L": {
+  "info": {
+   "n_facts_with_holds": 3,
+   "n_atoms_skipped": 0,
+   "n_world": 4,
+   "atoms_raw": {
+    "exists": 0,
+    "refer": 1,
+    "depend": 2,
+    "part": 0,
+    "after": 0,
+    "involve": 0
+   },
+   "atoms_closed": {
+    "exists": 0,
+    "refer": 1,
+    "depend": 2,
+    "part": 0,
+    "after": 0,
+    "involve": 0
+   }
+  },
+  "closed": {
+   "exists": {
+    "answer": "undecided"
+   },
+   "refer": {
+    "answer": "undecided"
+   },
+   "depend": {
+    "answer": "undecided"
+   },
+   "part": {
+    "answer": "defined",
+    "definitions": [
+     "refer&depend",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "refer^-1&depend^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;depend^-1",
+     "depend;refer",
+     "depend;depend",
+     "depend;refer^-1",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;depend^-1"
+    ]
+   },
+   "after": {
+    "answer": "defined",
+    "definitions": [
+     "refer&depend",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "refer^-1&depend^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;depend^-1",
+     "depend;refer",
+     "depend;depend",
+     "depend;refer^-1",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;depend^-1"
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&depend",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "refer^-1&depend^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;depend^-1",
+     "depend;refer",
+     "depend;depend",
+     "depend;refer^-1",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;depend^-1"
+    ]
+   }
+  },
+  "raw": {
+   "exists": {
+    "answer": "undecided"
+   },
+   "refer": {
+    "answer": "undecided"
+   },
+   "depend": {
+    "answer": "undecided"
+   },
+   "part": {
+    "answer": "defined",
+    "definitions": [
+     "refer&depend",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "refer^-1&depend^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;depend^-1",
+     "depend;refer",
+     "depend;depend",
+     "depend;refer^-1",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;depend^-1"
+    ]
+   },
+   "after": {
+    "answer": "defined",
+    "definitions": [
+     "refer&depend",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "refer^-1&depend^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;depend^-1",
+     "depend;refer",
+     "depend;depend",
+     "depend;refer^-1",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;depend^-1"
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&depend",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "refer^-1&depend^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;depend^-1",
+     "depend;refer",
+     "depend;depend",
+     "depend;refer^-1",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;depend^-1"
+    ]
+   }
+  },
+  "core": {
+   "depend": {
+    "answer": "undecided"
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&refer^-1",
+     "refer;refer",
+     "refer^-1;refer^-1"
+    ]
+   },
+   "exists": {
+    "answer": "undecided"
+   }
+  },
+  "judgment_by_cmt_rule": {
+   "h_primitive_by_symmetry": "not_judged",
+   "h_primitive_by_padoa": "support",
+   "h_primitives_reduce_to_core": "not_judged"
+  },
+  "summary": {
+   "closed": {
+    "exists": "undecided",
+    "refer": "undecided",
+    "depend": "undecided",
+    "part": "defined",
+    "after": "defined",
+    "involve": "defined"
+   },
+   "raw": {
+    "exists": "undecided",
+    "refer": "undecided",
+    "depend": "undecided",
+    "part": "defined",
+    "after": "defined",
+    "involve": "defined"
+   },
+   "core": {
+    "depend": "undecided",
+    "involve": "defined",
+    "exists": "undecided"
+   }
+  }
+ },
+ "D1": {
+  "info": {
+   "n_nodes": 7,
+   "n_neg_atoms_not_taken": 5,
+   "n_atoms_skipped": 0,
+   "n_world": 19,
+   "atoms_raw": {
+    "exists": 5,
+    "refer": 2,
+    "depend": 7,
+    "part": 4,
+    "after": 0,
+    "involve": 0
+   },
+   "atoms_closed": {
+    "exists": 5,
+    "refer": 2,
+    "depend": 7,
+    "part": 4,
+    "after": 0,
+    "involve": 0
+   }
+  },
+  "closed": {
+   "exists": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_go.new"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "refer": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_see.from",
+       "ja_basic.j_see.to"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "depend": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_be.from",
+       "ja_basic.j_see.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 7
+     }
+    ]
+   },
+   "part": {
+    "answer": "separated",
+    "n_separating_classes": 2,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_come.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 4
+     },
+     {
+      "pair": [
+       "ja_basic.j_put.new",
+       "ja_basic.j_go.new"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "after": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   }
+  },
+  "raw": {
+   "exists": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_go.new"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "refer": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_see.from",
+       "ja_basic.j_see.to"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "depend": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_be.from",
+       "ja_basic.j_see.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 7
+     }
+    ]
+   },
+   "part": {
+    "answer": "separated",
+    "n_separating_classes": 2,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_come.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 4
+     },
+     {
+      "pair": [
+       "ja_basic.j_put.new",
+       "ja_basic.j_go.new"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "after": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   }
+  },
+  "core": {
+   "depend": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_be.from",
+       "ja_basic.j_see.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 8
+     }
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "part&refer",
+     "part&part^-1",
+     "part&refer^-1",
+     "refer&part^-1",
+     "refer&refer^-1",
+     "part^-1&refer^-1",
+     "part;part",
+     "part;refer",
+     "part;refer^-1",
+     "refer;part",
+     "refer;refer",
+     "refer;part^-1",
+     "part^-1;refer",
+     "part^-1;part^-1",
+     "part^-1;refer^-1",
+     "refer^-1;part",
+     "refer^-1;part^-1",
+     "refer^-1;refer^-1"
+    ]
+   },
+   "exists": {
+    "answer": "separated",
+    "n_separating_classes": 2,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_go.new"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     },
+     {
+      "pair": [
+       "ja_basic.j_be.from",
+       "ja_basic.j_keep.new"
+      ],
+      "isolated_in_others": true,
+      "class_size": 8
+     }
+    ]
+   }
+  },
+  "judgment_by_cmt_rule": {
+   "h_primitive_by_symmetry": "support",
+   "h_primitive_by_padoa": "support",
+   "h_primitives_reduce_to_core": "refute"
+  },
+  "summary": {
+   "closed": {
+    "exists": "separated",
+    "refer": "separated",
+    "depend": "separated",
+    "part": "separated",
+    "after": "defined",
+    "involve": "defined"
+   },
+   "raw": {
+    "exists": "separated",
+    "refer": "separated",
+    "depend": "separated",
+    "part": "separated",
+    "after": "defined",
+    "involve": "defined"
+   },
+   "core": {
+    "depend": "separated",
+    "involve": "defined",
+    "exists": "separated"
+   }
+  }
+ },
+ "D2": {
+  "info": {
+   "n_nodes": 7,
+   "n_neg_atoms_not_taken": 1,
+   "n_atoms_skipped": 0,
+   "n_world": 18,
+   "atoms_raw": {
+    "exists": 3,
+    "refer": 2,
+    "depend": 7,
+    "part": 3,
+    "after": 0,
+    "involve": 0
+   },
+   "atoms_closed": {
+    "exists": 3,
+    "refer": 2,
+    "depend": 7,
+    "part": 3,
+    "after": 0,
+    "involve": 0
+   }
+  },
+  "closed": {
+   "exists": {
+    "answer": "undecided"
+   },
+   "refer": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_see.from",
+       "ja_basic.j_see.to"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "depend": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_keep.new",
+       "ja_basic.j_keep.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 8
+     }
+    ]
+   },
+   "part": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_go.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 4
+     }
+    ]
+   },
+   "after": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   }
+  },
+  "raw": {
+   "exists": {
+    "answer": "undecided"
+   },
+   "refer": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 1,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_see.from",
+       "ja_basic.j_see.to"
+      ],
+      "isolated_in_others": false,
+      "class_size": 2
+     }
+    ]
+   },
+   "depend": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_keep.new",
+       "ja_basic.j_keep.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 8
+     }
+    ]
+   },
+   "part": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_go.to",
+       "ja_basic.j_go.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 4
+     }
+    ]
+   },
+   "after": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "refer&part",
+     "refer&refer^-1",
+     "refer&depend^-1",
+     "refer&part^-1",
+     "depend&part",
+     "depend&refer^-1",
+     "depend&depend^-1",
+     "depend&part^-1",
+     "part&refer^-1",
+     "part&depend^-1",
+     "part&part^-1",
+     "refer^-1&part^-1",
+     "depend^-1&part^-1",
+     "refer;refer",
+     "refer;depend",
+     "refer;part",
+     "refer;part^-1",
+     "depend;refer",
+     "depend;part",
+     "depend;part^-1",
+     "part;refer",
+     "part;depend",
+     "part;part",
+     "part;refer^-1",
+     "part;depend^-1",
+     "refer^-1;part",
+     "refer^-1;refer^-1",
+     "refer^-1;depend^-1",
+     "refer^-1;part^-1",
+     "depend^-1;refer^-1",
+     "depend^-1;part^-1",
+     "part^-1;refer",
+     "part^-1;refer^-1",
+     "part^-1;depend^-1",
+     "part^-1;part^-1"
+    ]
+   }
+  },
+  "core": {
+   "depend": {
+    "answer": "separated",
+    "n_separating_classes": 1,
+    "n_non_isolated": 0,
+    "examples": [
+     {
+      "pair": [
+       "ja_basic.j_keep.new",
+       "ja_basic.j_keep.from"
+      ],
+      "isolated_in_others": true,
+      "class_size": 8
+     }
+    ]
+   },
+   "involve": {
+    "answer": "defined",
+    "definitions": [
+     "part&refer",
+     "part&part^-1",
+     "part&refer^-1",
+     "refer&part^-1",
+     "refer&refer^-1",
+     "part^-1&refer^-1",
+     "part;part",
+     "part;refer",
+     "part;refer^-1",
+     "refer;part",
+     "refer;refer",
+     "refer;part^-1",
+     "part^-1;refer",
+     "part^-1;part^-1",
+     "part^-1;refer^-1",
+     "refer^-1;part",
+     "refer^-1;part^-1",
+     "refer^-1;refer^-1"
+    ]
+   },
+   "exists": {
+    "answer": "undecided"
+   }
+  },
+  "judgment_by_cmt_rule": {
+   "h_primitive_by_symmetry": "not_judged",
+   "h_primitive_by_padoa": "support",
+   "h_primitives_reduce_to_core": "refute"
+  },
+  "summary": {
+   "closed": {
+    "exists": "undecided",
+    "refer": "separated",
+    "depend": "separated",
+    "part": "separated",
+    "after": "defined",
+    "involve": "defined"
+   },
+   "raw": {
+    "exists": "undecided",
+    "refer": "separated",
+    "depend": "separated",
+    "part": "separated",
+    "after": "defined",
+    "involve": "defined"
+   },
+   "core": {
+    "depend": "separated",
+    "involve": "defined",
+    "exists": "undecided"
+   }
+  }
+ }
+}
