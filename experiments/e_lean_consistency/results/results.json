@@ -1,0 +1,1139 @@
+{
+ "laws": {
+  "exists_self_same": "(∀ v_var1 : α, ((ex v_var1)) → ((same v_var1 v_var1)))",
+  "self_same_exists": "(∀ v_var1 : α, ((same v_var1 v_var1)) → ((ex v_var1)))",
+  "part_transitive": "(∀ v_var1 v_var3 v_var2 : α, ((part v_var1 v_var3) ∧ (part v_var3 v_var2)) → ((part v_var1 v_var2)))",
+  "after_transitive": "(∀ v_var1 v_var3 v_var2 : α, ((after v_var1 v_var3) ∧ (after v_var3 v_var2)) → ((after v_var1 v_var2)))",
+  "part_antisymmetric": "(∀ v_var1 v_var2 : α, ((part v_var1 v_var2) ∧ (part v_var2 v_var1)) → ((same v_var1 v_var2)))",
+  "after_asymmetric": "(∀ v_var1 v_var2 : α, ((after v_var1 v_var2)) → ((¬ (after v_var2 v_var1))))",
+  "depend_end_exists": "(∀ v_var1 v_var2 : α, ((ex v_var1) ∧ (depend v_var1 v_var2)) → ((ex v_var2)))",
+  "involve_end_exists": "(∀ v_var1 v_var2 : α, ((ex v_var1) ∧ (involve v_var1 v_var2)) → ((ex v_var2)))",
+  "above_asymmetric": "(∀ v_var1 v_var2 : α, ((above v_var1 v_var2)) → ((¬ (above v_var2 v_var1))))",
+  "above_transitive": "(∀ v_var1 v_var2 v_var3 : α, ((above v_var1 v_var2) ∧ (above v_var2 v_var3)) → ((above v_var1 v_var3)))"
+ },
+ "K": {
+  "K1": {
+   "found": true,
+   "size": 1,
+   "lean_verified": true,
+   "tables": {
+    "same": [
+     [
+      0,
+      0
+     ]
+    ],
+    "exists": [
+     [
+      0
+     ]
+    ],
+    "depend": [
+     [
+      0,
+      0
+     ]
+    ],
+    "involve": [
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "K2": {
+   "found": true,
+   "size": 2,
+   "lean_verified": true,
+   "tables": {
+    "same": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "above": [
+     [
+      0,
+      1
+     ]
+    ],
+    "exists": [
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "refer": [
+     [
+      0,
+      0
+     ]
+    ],
+    "depend": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "part": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "after": [
+     [
+      0,
+      1
+     ]
+    ],
+    "involve": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  }
+ },
+ "M": {
+  "exists_self_same": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "self_same_exists": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "part_transitive": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 2,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "part": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "after_transitive": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 3,
+    "lean_verified": true,
+    "tables": {
+     "after": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "part_antisymmetric": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "part": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "after_asymmetric": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "after": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "depend_end_exists": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 2,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       1,
+       1
+      ]
+     ],
+     "exists": [
+      [
+       1
+      ]
+     ],
+     "depend": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "involve_end_exists": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 2,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       1,
+       1
+      ]
+     ],
+     "exists": [
+      [
+       1
+      ]
+     ],
+     "involve": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "above_asymmetric": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "above_transitive": {
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 3,
+    "lean_verified": true,
+    "tables": {
+     "above": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  }
+ },
+ "B": {
+  "B1": {
+   "formula": "(∀ v_a : α, ((ex v_a)) → ((part v_a v_a)))",
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "part": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "B2": {
+   "formula": "(∀ v_a : α, (True) → ((part v_a v_a)))",
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "part": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "B3": {
+   "formula": "(∀ v_a v_b v_c : α, ((depend v_a v_b) ∧ (depend v_b v_c)) → ((depend v_a v_c)))",
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 2,
+    "lean_verified": true,
+    "tables": {
+     "depend": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "B4": {
+   "formula": "(∀ v_s v_c v_z : α, ((depend v_s v_c) ∧ (part v_z v_s) ∧ (part v_z v_c)) → (False))",
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "part": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "B5": {
+   "formula": "(∀ v_a : α, ((after v_a v_a)) → (False))",
+   "theorem": true,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": false,
+    "max_size_searched": 4
+   },
+   "class": "定理"
+  },
+  "B6": {
+   "formula": "(∀ v_a v_b : α, ((depend v_a v_b)) → ((ex v_a)))",
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  },
+  "B7": {
+   "formula": "(∀ v_a v_b : α, ((involve v_a v_b)) → ((ex v_a)))",
+   "theorem": false,
+   "refuted": false,
+   "model_with_P": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "same": [
+      [
+       0,
+       0
+      ]
+     ],
+     "exists": [
+      [
+       0
+      ]
+     ],
+     "depend": [
+      [
+       0,
+       0
+      ]
+     ],
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "model_with_notP": {
+    "found": true,
+    "size": 1,
+    "lean_verified": true,
+    "tables": {
+     "involve": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "class": "独立"
+  }
+ }
+}
