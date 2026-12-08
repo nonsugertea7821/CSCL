@@ -1,0 +1,1203 @@
+{
+ "results": {
+  "eng.n": {
+   "lemmas": 119034,
+   "polysemous_lemmas": 15446,
+   "polysemous_share": 0.1298,
+   "senses_per_lemma": {
+    "1": 103588,
+    "6+": 831,
+    "5": 1697,
+    "2": 10024,
+    "3": 2894
+   },
+   "pairs": 57556,
+   "bundle_distance": {
+    "5+": 43872,
+    "4": 5861,
+    "3": 3616,
+    "2": 2321,
+    "1": 1886
+   },
+   "lch_depth": {
+    "1": 33317,
+    "2": 5885,
+    "3": 7264,
+    "4": 4783,
+    "5+": 6307
+   },
+   "ref_d_le3_and_depth_ge3_share": 0.1243
+  },
+  "eng.v": {
+   "lemmas": 11531,
+   "polysemous_lemmas": 5251,
+   "polysemous_share": 0.4554,
+   "senses_per_lemma": {
+    "6+": 649,
+    "1": 6280,
+    "3": 1094,
+    "2": 2536,
+    "5": 972
+   },
+   "pairs": 51075,
+   "bundle_distance": {
+    "none": 45261,
+    "3": 1202,
+    "5+": 464,
+    "1": 1710,
+    "2": 1808,
+    "4": 630
+   },
+   "lch_depth": {
+    "none": 45261,
+    "1": 4773,
+    "2": 565,
+    "3": 257,
+    "5+": 79,
+    "4": 140
+   },
+   "ref_d_le3_and_depth_ge3_share": 0.0082
+  },
+  "jpn.n": {
+   "lemmas": 66031,
+   "polysemous_lemmas": 17453,
+   "polysemous_share": 0.2643,
+   "senses_per_lemma": {
+    "2": 10036,
+    "1": 48578,
+    "5": 2592,
+    "6+": 1121,
+    "3": 3704
+   },
+   "pairs": 69760,
+   "bundle_distance": {
+    "5+": 43287,
+    "3": 5711,
+    "1": 7896,
+    "2": 5367,
+    "4": 7499
+   },
+   "lch_depth": {
+    "1": 34777,
+    "2": 8007,
+    "4": 7038,
+    "3": 8553,
+    "5+": 11385
+   },
+   "ref_d_le3_and_depth_ge3_share": 0.2475
+  },
+  "jpn.v": {
+   "lemmas": 15346,
+   "polysemous_lemmas": 7357,
+   "polysemous_share": 0.4794,
+   "senses_per_lemma": {
+    "6+": 980,
+    "3": 1641,
+    "5": 1413,
+    "2": 3323,
+    "1": 7989
+   },
+   "pairs": 50814,
+   "bundle_distance": {
+    "none": 38679,
+    "2": 3462,
+    "1": 5705,
+    "3": 1630,
+    "5+": 566,
+    "4": 772
+   },
+   "lch_depth": {
+    "none": 38679,
+    "1": 8720,
+    "2": 1537,
+    "3": 1015,
+    "4": 553,
+    "5+": 310
+   },
+   "ref_d_le3_and_depth_ge3_share": 0.0343
+  },
+  "cscl_display": {
+   "display_words": 267,
+   "found": 66,
+   "not_found": 201,
+   "found_share": 0.2472,
+   "senses_of_found": {
+    "6+": 23,
+    "1": 19,
+    "2": 9,
+    "3": 1,
+    "5": 14
+   }
+  }
+ },
+ "examples": {
+  "eng.n": [
+   [
+    "imago",
+    "imago.n.01",
+    "imago.n.02",
+    10,
+    0
+   ],
+   [
+    "dross",
+    "impurity.n.01",
+    "slag.n.01",
+    5,
+    1
+   ],
+   [
+    "wheel",
+    "steering_wheel.n.01",
+    "wheel.n.03",
+    10,
+    0
+   ],
+   [
+    "trip",
+    "trip.n.01",
+    "trip.n.07",
+    6,
+    4
+   ],
+   [
+    "cheat",
+    "chess.n.01",
+    "swindle.n.01",
+    12,
+    0
+   ],
+   [
+    "nose",
+    "nose.n.02",
+    "nose.n.05",
+    8,
+    0
+   ],
+   [
+    "earth",
+    "earth.n.01",
+    "earth.n.04",
+    6,
+    2
+   ],
+   [
+    "flat",
+    "flat.n.05",
+    "flat.n.06",
+    6,
+    4
+   ],
+   [
+    "cover",
+    "cover.n.07",
+    "screen.n.04",
+    9,
+    0
+   ],
+   [
+    "piece",
+    "part.n.03",
+    "piece.n.05",
+    6,
+    0
+   ],
+   [
+    "sucker",
+    "sucker.n.02",
+    "sucker.n.04",
+    8,
+    1
+   ],
+   [
+    "inconsequence",
+    "illogicality.n.01",
+    "inconsequence.n.01",
+    5,
+    3
+   ],
+   [
+    "interference",
+    "hindrance.n.02",
+    "noise.n.03",
+    7,
+    0
+   ],
+   [
+    "match",
+    "match.n.09",
+    "peer.n.01",
+    6,
+    0
+   ],
+   [
+    "splash",
+    "dab.n.02",
+    "splash.n.01",
+    6,
+    1
+   ],
+   [
+    "head",
+    "head.n.11",
+    "head.n.29",
+    10,
+    0
+   ],
+   [
+    "motion",
+    "apparent_motion.n.01",
+    "motion.n.06",
+    8,
+    0
+   ],
+   [
+    "reflexiveness",
+    "reflexivity.n.01",
+    "reflexivity.n.02",
+    4,
+    2
+   ],
+   [
+    "exposure",
+    "exposure.n.04",
+    "exposure.n.06",
+    8,
+    1
+   ],
+   [
+    "phalanx",
+    "phalanx.n.01",
+    "phalanx.n.03",
+    9,
+    0
+   ]
+  ],
+  "eng.v": [
+   [
+    "work",
+    "make.v.36",
+    "work.v.10",
+    null,
+    null
+   ],
+   [
+    "skim",
+    "skim.v.04",
+    "skim.v.05",
+    null,
+    null
+   ],
+   [
+    "liberalise",
+    "liberalize.v.01",
+    "liberalize.v.02",
+    null,
+    null
+   ],
+   [
+    "romance",
+    "romance.v.02",
+    "woo.v.02",
+    null,
+    null
+   ],
+   [
+    "carry",
+    "carry.v.25",
+    "carry.v.29",
+    null,
+    null
+   ],
+   [
+    "fall",
+    "fall.v.18",
+    "fall.v.28",
+    null,
+    null
+   ],
+   [
+    "scrub",
+    "cancel.v.01",
+    "scrub.v.01",
+    null,
+    null
+   ],
+   [
+    "break",
+    "break.v.05",
+    "break.v.34",
+    null,
+    null
+   ],
+   [
+    "recast",
+    "recast.v.01",
+    "recast.v.03",
+    null,
+    null
+   ],
+   [
+    "bail",
+    "bail.v.01",
+    "bail.v.04",
+    null,
+    null
+   ],
+   [
+    "yield",
+    "yield.v.01",
+    "yield.v.10",
+    null,
+    null
+   ],
+   [
+    "want",
+    "desire.v.01",
+    "want.v.03",
+    null,
+    null
+   ],
+   [
+    "dress",
+    "dress.v.12",
+    "dress.v.16",
+    null,
+    null
+   ],
+   [
+    "keep",
+    "keep.v.08",
+    "retain.v.02",
+    null,
+    null
+   ],
+   [
+    "settle",
+    "settle.v.01",
+    "settle.v.08",
+    null,
+    null
+   ],
+   [
+    "go",
+    "go.v.19",
+    "go.v.23",
+    null,
+    null
+   ],
+   [
+    "commend",
+    "commend.v.02",
+    "commend.v.03",
+    null,
+    null
+   ],
+   [
+    "sign up",
+    "sign.v.04",
+    "sign_up.v.02",
+    null,
+    null
+   ],
+   [
+    "take",
+    "film.v.01",
+    "take.v.09",
+    null,
+    null
+   ],
+   [
+    "bank",
+    "bank.v.03",
+    "bank.v.05",
+    null,
+    null
+   ]
+  ],
+  "jpn.n": [
+   [
+    "額縁",
+    "picture_frame.n.01",
+    "proscenium.n.01",
+    5,
+    4
+   ],
+   [
+    "牆壁",
+    "barrier.n.03",
+    "rampart.n.01",
+    5,
+    3
+   ],
+   [
+    "しなやかさ",
+    "elasticity.n.01",
+    "pliability.n.02",
+    4,
+    2
+   ],
+   [
+    "欲情",
+    "possessiveness.n.01",
+    "prurience.n.01",
+    6,
+    2
+   ],
+   [
+    "合流",
+    "union.n.04",
+    "union.n.07",
+    6,
+    1
+   ],
+   [
+    "禍害",
+    "calamity.n.01",
+    "catastrophe.n.02",
+    7,
+    1
+   ],
+   [
+    "係り",
+    "connection.n.02",
+    "relation.n.01",
+    4,
+    1
+   ],
+   [
+    "変形",
+    "deformity.n.01",
+    "version.n.02",
+    9,
+    1
+   ],
+   [
+    "ペア",
+    "pair.n.01",
+    "pear.n.01",
+    7,
+    0
+   ],
+   [
+    "ボックス",
+    "box.n.07",
+    "box_coat.n.01",
+    6,
+    4
+   ],
+   [
+    "苦しみ",
+    "agony.n.01",
+    "agony.n.02",
+    7,
+    1
+   ],
+   [
+    "論",
+    "opinion.n.02",
+    "ron.n.01",
+    6,
+    2
+   ],
+   [
+    "問題解決",
+    "problem_solving.n.01",
+    "problem_solving.n.02",
+    7,
+    3
+   ],
+   [
+    "四つ足",
+    "animal.n.01",
+    "quadruped.n.01",
+    4,
+    6
+   ],
+   [
+    "代理人",
+    "delegate.n.01",
+    "surrogate.n.01",
+    4,
+    3
+   ],
+   [
+    "株",
+    "stub.n.01",
+    "stub.n.03",
+    6,
+    0
+   ],
+   [
+    "手引",
+    "guidance.n.01",
+    "introduction.n.04",
+    11,
+    0
+   ],
+   [
+    "エンド",
+    "end.n.06",
+    "end.n.09",
+    7,
+    0
+   ],
+   [
+    "ネーヴィー",
+    "navy.n.01",
+    "united_states_navy.n.01",
+    4,
+    4
+   ],
+   [
+    "フィールド",
+    "field.n.10",
+    "sphere.n.01",
+    5,
+    1
+   ]
+  ],
+  "jpn.v": [
+   [
+    "強める",
+    "enhance.v.02",
+    "inspire.v.01",
+    null,
+    null
+   ],
+   [
+    "備える",
+    "bear.v.01",
+    "own.v.01",
+    null,
+    null
+   ],
+   [
+    "演奏+する",
+    "play.v.03",
+    "play.v.13",
+    null,
+    null
+   ],
+   [
+    "仕だす",
+    "originate.v.02",
+    "set_about.v.01",
+    null,
+    null
+   ],
+   [
+    "終える",
+    "carry_through.v.01",
+    "eat_up.v.01",
+    null,
+    null
+   ],
+   [
+    "挿す",
+    "insert.v.02",
+    "tuck.v.01",
+    null,
+    null
+   ],
+   [
+    "聚合+する",
+    "gather.v.01",
+    "meet.v.07",
+    null,
+    null
+   ],
+   [
+    "おちゃらかす",
+    "pull_the_leg_of.v.01",
+    "tease.v.08",
+    6,
+    1
+   ],
+   [
+    "動かす",
+    "move.v.03",
+    "move.v.11",
+    null,
+    null
+   ],
+   [
+    "変える",
+    "change.v.10",
+    "transform.v.02",
+    null,
+    null
+   ],
+   [
+    "受け入れる",
+    "receive.v.05",
+    "take.v.20",
+    null,
+    null
+   ],
+   [
+    "圧す",
+    "overpower.v.01",
+    "weigh.v.05",
+    null,
+    null
+   ],
+   [
+    "さし立てる",
+    "dispatch.v.01",
+    "lodge.v.02",
+    null,
+    null
+   ],
+   [
+    "拡げる",
+    "diversify.v.03",
+    "widen.v.03",
+    null,
+    null
+   ],
+   [
+    "分かる",
+    "learn.v.02",
+    "understand.v.01",
+    null,
+    null
+   ],
+   [
+    "解放+する",
+    "exempt.v.01",
+    "take_over.v.03",
+    null,
+    null
+   ],
+   [
+    "頂く",
+    "drink.v.01",
+    "receive.v.02",
+    null,
+    null
+   ],
+   [
+    "取り除く",
+    "dislodge.v.01",
+    "extinguish.v.04",
+    null,
+    null
+   ],
+   [
+    "掠取る",
+    "snatch.v.01",
+    "steal.v.01",
+    null,
+    null
+   ],
+   [
+    "ほうる",
+    "dismiss.v.01",
+    "fling.v.02",
+    null,
+    null
+   ]
+  ],
+  "cscl_found": [
+   [
+    "ja_basic",
+    "j_go",
+    "動く",
+    13
+   ],
+   [
+    "ja_basic",
+    "j_put",
+    "置く",
+    10
+   ],
+   [
+    "ja_basic",
+    "j_keep",
+    "続ける",
+    9
+   ],
+   [
+    "ja_basic",
+    "j_be",
+    "ではある",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_say",
+    "発語",
+    2
+   ],
+   [
+    "ja_basic",
+    "j_see",
+    "ご覧になる",
+    2
+   ],
+   [
+    "ja_basic",
+    "j_send",
+    "向かわせる",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_animal",
+    "動物",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_invention",
+    "発明",
+    6
+   ],
+   [
+    "ja_basic",
+    "j_science",
+    "科学",
+    3
+   ],
+   [
+    "ja_basic",
+    "j_learning",
+    "修得",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_step",
+    "方策",
+    4
+   ],
+   [
+    "ja_basic",
+    "j_chalk",
+    "白墨",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_position",
+    "場所",
+    10
+   ],
+   [
+    "ja_basic",
+    "j_meat",
+    "食肉",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_addition",
+    "添",
+    2
+   ],
+   [
+    "ja_basic",
+    "j_grip",
+    "握っていること",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_mark",
+    "点数",
+    5
+   ],
+   [
+    "ja_basic",
+    "j_attraction",
+    "引力",
+    8
+   ],
+   [
+    "ja_basic",
+    "j_experience",
+    "経験",
+    2
+   ],
+   [
+    "ja_basic",
+    "j_cause",
+    "導因",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_name",
+    "呼称",
+    1
+   ],
+   [
+    "ja_basic",
+    "j_map",
+    "軍用地図",
+    1
+   ],
+   [
+    "ontology",
+    "v_perform",
+    "行う",
+    14
+   ],
+   [
+    "ontology",
+    "v_trigger",
+    "引き起こす",
+    4
+   ],
+   [
+    "ontology",
+    "quality",
+    "質",
+    7
+   ],
+   [
+    "ontology",
+    "magnitude",
+    "大きさ",
+    7
+   ],
+   [
+    "ontology",
+    "process",
+    "過程",
+    4
+   ],
+   [
+    "ontology",
+    "inference",
+    "推論",
+    6
+   ],
+   [
+    "ontology",
+    "kind",
+    "種類",
+    11
+   ],
+   [
+    "ontology",
+    "same",
+    "同じである",
+    1
+   ],
+   [
+    "ontology",
+    "is",
+    "属する",
+    7
+   ],
+   [
+    "signature",
+    "any",
+    "何でも",
+    1
+   ],
+   [
+    "std",
+    "hypothesis",
+    "仮説",
+    5
+   ],
+   [
+    "std",
+    "artifact",
+    "人工物",
+    1
+   ],
+   [
+    "std",
+    "weights",
+    "重み",
+    5
+   ],
+   [
+    "std",
+    "model",
+    "モデル",
+    9
+   ],
+   [
+    "std",
+    "v_vary",
+    "動かす",
+    14
+   ],
+   [
+    "std",
+    "experiment",
+    "実験",
+    4
+   ],
+   [
+    "std",
+    "scope",
+    "適用範囲",
+    1
+   ],
+   [
+    "syntax",
+    "state",
+    "状態",
+    7
+   ],
+   [
+    "syntax",
+    "word",
+    "語",
+    2
+   ],
+   [
+    "syntax",
+    "v_refer",
+    "述べる",
+    10
+   ],
+   [
+    "syntax",
+    "v_agree",
+    "一致する",
+    1
+   ],
+   [
+    "syntax",
+    "sentence",
+    "文",
+    5
+   ],
+   [
+    "syntax",
+    "role",
+    "役割",
+    5
+   ],
+   [
+    "syntax",
+    "natural_language",
+    "自然言語",
+    1
+   ],
+   [
+    "syntax",
+    "language",
+    "言語",
+    2
+   ],
+   [
+    "syntax",
+    "information_entity",
+    "情報",
+    5
+   ],
+   [
+    "syntax",
+    "definition",
+    "定義",
+    1
+   ],
+   [
+    "syntax",
+    "concept",
+    "概念",
+    2
+   ],
+   [
+    "syntax",
+    "v_measure",
+    "測る",
+    4
+   ],
+   [
+    "syntax",
+    "system",
+    "体系",
+    6
+   ],
+   [
+    "syntax",
+    "passage",
+    "文章",
+    4
+   ],
+   [
+    "syntax",
+    "axis",
+    "軸",
+    5
+   ],
+   [
+    "syntax",
+    "value",
+    "値",
+    9
+   ],
+   [
+    "syntax",
+    "gloss",
+    "説明文",
+    1
+   ],
+   [
+    "syntax",
+    "position",
+    "位置",
+    7
+   ],
+   [
+    "syntax",
+    "laws",
+    "法則",
+    5
+   ],
+   [
+    "syntax",
+    "v_derive",
+    "導く",
+    15
+   ],
+   [
+    "syntax",
+    "variable",
+    "変数",
+    2
+   ],
+   [
+    "syntax",
+    "v_govern",
+    "掛かる",
+    17
+   ],
+   [
+    "syntax",
+    "function",
+    "関数",
+    2
+   ],
+   [
+    "syntax",
+    "individuals",
+    "個体",
+    1
+   ],
+   [
+    "syntax",
+    "domain",
+    "領域",
+    13
+   ],
+   [
+    "syntax",
+    "v_use",
+    "使う",
+    6
+   ]
+  ],
+  "cscl_not_found_sample": [
+   [
+    "syntax",
+    "with",
+    "もう一方の端の指定"
+   ],
+   [
+    "ontology",
+    "not_later_target",
+    "後ろには置かれない相手"
+   ],
+   [
+    "syntax",
+    "holds",
+    "成り立つ状態の指定"
+   ],
+   [
+    "syntax",
+    "many",
+    "複数を許す指定"
+   ],
+   [
+    "syntax",
+    "rel",
+    "比べた結果"
+   ],
+   [
+    "runtime",
+    "recorded",
+    "実行の記録が選び方を与える"
+   ],
+   [
+    "syntax",
+    "refer_from_p",
+    "関係づけるへ述べる（始点）"
+   ],
+   [
+    "ontology",
+    "s",
+    "始点に来るもの"
+   ],
+   [
+    "syntax",
+    "to",
+    "終点の位置"
+   ],
+   [
+    "syntax",
+    "rewrite_rule",
+    "書き換えの規則"
+   ],
+   [
+    "std",
+    "v_freeze",
+    "固定する"
+   ],
+   [
+    "syntax",
+    "at",
+    "修飾の中の値の指定"
+   ],
+   [
+    "runtime",
+    "halted",
+    "止まった状態"
+   ],
+   [
+    "runtime",
+    "progress",
+    "当てはまるとみなす条件"
+   ],
+   [
+    "ontology",
+    "earlier_one",
+    "前に置かれるもの"
+   ],
+   [
+    "ontology",
+    "earlier_target",
+    "前に置かれる相手"
+   ],
+   [
+    "ontology",
+    "perform_to",
+    "行う（終点）"
+   ],
+   [
+    "syntax",
+    "post",
+    "後の状態の指定"
+   ],
+   [
+    "syntax",
+    "v_require",
+    "成り立つことを求める"
+   ],
+   [
+    "runtime",
+    "post_rule",
+    "後の状態の作り方"
+   ]
+  ]
+ }
+}
