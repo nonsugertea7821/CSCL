@@ -6,9 +6,7 @@ library:
   - cscl/library/std/*.yaml
   - cscl/library/ja_basic/*.yaml
   - cscl/library/en_basic/*.yaml
-include: [exp/src/*.yaml, cscl/design/*.yaml]
+include: []
 exclude: []
-runs: [exp/tests/*.yaml]
-results: exp/experiments/results
-checkers:
-  exp: exp/src/exp_check.py
+runs: []
+checkers: {}
