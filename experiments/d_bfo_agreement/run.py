@@ -89,9 +89,9 @@ def props_of(f):
     ant, con = conj(f[1]), f[2]
     if atom(con) and len(con) >= 3 and con[1] == con[2] and con[0] != "=":
         out.append((con[0], "reflexive", "条件つき: " + json.dumps(f[1], ensure_ascii=False)[:120]))
-    if len(ant) == 2 and all(atom(x) and len(x) >= 3 for x in ant) and atom(con) and len(con) >= 3:
+    if len(ant) == 2 and all(atom(x) and len(x) >= 3 for x in ant) and isinstance(con, list) and len(con) >= 3:
         (r1, a1, b1, *t1), (r2, a2, b2, *t2) = ant
-        if r1 == r2 == con[0] and b1 == a2 and con[1] == a1 and con[2] == b2 and t1 == t2 == con[3:]:
+        if atom(con) and r1 == r2 == con[0] and b1 == a2 and con[1] == a1 and con[2] == b2 and t1 == t2 == con[3:]:
             out.append((r1, "transitive", "時点つき" if t1 else ""))
         if r1 == r2 and a1 == b2 and b1 == a2 and t1 == t2 and con[0] == "=" and {con[1], con[2]} == {a1, b1}:
             out.append((r1, "antisymmetric", "時点つき" if t1 else ""))
@@ -171,10 +171,29 @@ CAND = {"part": ["continuant-part-of", "occurrent-part-of"], "after": ["precedes
 about = sorted(r for r in all_atoms if re.search(r"about|refer|denot|represent", r))
 PROPS = ["transitive", "antisymmetric", "asymmetric", "symmetric", "reflexive", "irreflexive", "existence_propagation"]
 res = {"n_axioms_read": len(ax), "n_axioms_no_template": n_unmatched, "names_matching_about_refer": about,
-       "bfo": {}, "cscl": {k: {p: v for p, v in cscl[k].items()} for k in BASE}}
+       "bfo": {}, "unmatched_axioms_by_relation": None, "cscl": {k: {p: v for p, v in cscl[k].items()} for k in BASE}}
 for rel in sorted({c for v in CAND.values() for c in v}):
     res["bfo"][rel] = {"arity": dict(all_atoms[rel]), "n_axioms_mentioning": len(set(mention[rel])),
                        "props": {p: v for p, v in bfo[rel].items()}}
+# 追加（結果を見たあとに足した。理由: 型に当たらなかった公理が、BFO に無いのか、型に当たらないだけなのかを、人が読んで分けるため）
+unmatched = collections.defaultdict(list)
+for fname, label, form in ax:
+    if props_of(form):
+        continue
+    names = set()
+    walk_names = []
+    def collect(x):
+        if isinstance(x, list):
+            if atom(x):
+                names.add(x[0])
+            for y in x:
+                collect(y)
+    collect(form)
+    for rel in {c for v in CAND.values() for c in v}:
+        if rel in names:
+            unmatched[rel].append(label)
+res_unmatched = {k: v for k, v in unmatched.items()}
+res["unmatched_axioms_by_relation"] = res_unmatched
 (OUT / "results.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
 md = ["# 実験D 結果（自動生成。解釈は含まない）\n", f"BFO の公理 {len(ax)} 件を読み、{n_unmatched} 件は型に当たらなかった。\n",
@@ -188,5 +207,9 @@ for c in BASE:
         ps = ", ".join(f"{p}[{len(v)}]" + ("（時点つき）" if any(x["extra"] == "時点つき" for x in v) else "") for p, v in e["props"].items()) or "取り出せた性質なし"
         md.append(f"- BFO `{b}`: 引数の個数 {e['arity']}、公理 {e['n_axioms_mentioning']} 件に出る。性質: {ps}")
     md.append("")
+md.append("## 型に当たらなかった公理の文面（候補の関係が出るもの。人が読む）")
+for rel, labels in sorted(res_unmatched.items()):
+    md.append(f"### {rel}（{len(labels)} 件）")
+    md.extend(f"- {l}" for l in labels)
 (OUT / "results.md").write_text("\n".join(md), encoding="utf-8")
 print("\n".join(md))

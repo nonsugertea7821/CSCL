@@ -1,0 +1,219 @@
+{
+ "n_axioms_read": 344,
+ "n_axioms_no_template": 314,
+ "names_matching_about_refer": [],
+ "bfo": {
+  "continuant-part-of": {
+   "arity": {
+    "3": 59
+   },
+   "n_axioms_mentioning": 34,
+   "props": {
+    "inverse": [
+     {
+      "axiom": "continuant-part-of and has-continuant-part are inverse relations [eld-1]",
+      "extra": "has-continuant-part"
+     }
+    ],
+    "reflexive": [
+     {
+      "axiom": "All independent continuants are continuant part of themselves [mcd-1]",
+      "extra": "条件つき: [\"instance-of\", \"a\", \"independent-continuant\", \"t\"]"
+     }
+    ]
+   }
+  },
+  "exists-at": {
+   "arity": {
+    "2": 127
+   },
+   "n_axioms_mentioning": 77,
+   "props": {}
+  },
+  "generically-depends-on": {
+   "arity": {
+    "3": 8
+   },
+   "n_axioms_mentioning": 7,
+   "props": {
+    "inverse": [
+     {
+      "axiom": "generically-depends-on and is-carrier-of are inverse relations [mvp-1]",
+      "extra": "is-carrier-of"
+     }
+    ]
+   }
+  },
+  "has-participant": {
+   "arity": {
+    "3": 4
+   },
+   "n_axioms_mentioning": 3,
+   "props": {}
+  },
+  "instance-of": {
+   "arity": {
+    "3": 548
+   },
+   "n_axioms_mentioning": 212,
+   "props": {}
+  },
+  "occurrent-part-of": {
+   "arity": {
+    "2": 42
+   },
+   "n_axioms_mentioning": 26,
+   "props": {
+    "inverse": [
+     {
+      "axiom": "occurrent-part-of and has-occurrent-part are inverse relations [yvi-1]",
+      "extra": "has-occurrent-part"
+     }
+    ],
+    "reflexive": [
+     {
+      "axiom": "All occurrents are occurrent-part-of themselves [hbj-1]",
+      "extra": "条件つき: [\"exists\", [\"t\"], [\"instance-of\", \"a\", \"occurrent\", \"t\"]]"
+     }
+    ],
+    "transitive": [
+     {
+      "axiom": "occurrent-part-of is transitive [kad-1]",
+      "extra": ""
+     }
+    ]
+   }
+  },
+  "participates-in": {
+   "arity": {
+    "3": 19
+   },
+   "n_axioms_mentioning": 11,
+   "props": {
+    "inverse": [
+     {
+      "axiom": "participates-in and has-participant are inverse relations [xjr-1]",
+      "extra": "has-participant"
+     }
+    ]
+   }
+  },
+  "precedes": {
+   "arity": {
+    "2": 50
+   },
+   "n_axioms_mentioning": 22,
+   "props": {
+    "inverse": [
+     {
+      "axiom": "precedes and preceded-by are inverse relations [tib-1]",
+      "extra": "preceded-by"
+     }
+    ],
+    "asymmetric": [
+     {
+      "axiom": "precedes is antisymmetric [hew-1]",
+      "extra": ""
+     }
+    ],
+    "transitive": [
+     {
+      "axiom": "precedes is transitive [ctz-1]",
+      "extra": ""
+     }
+    ]
+   }
+  },
+  "specifically-depends-on": {
+   "arity": {
+    "2": 16
+   },
+   "n_axioms_mentioning": 11,
+   "props": {
+    "inverse": [
+     {
+      "axiom": "specifically-depends-on and specifically-depended-on-by are inverse relations [yct-1]",
+      "extra": "specifically-depended-on-by"
+     }
+    ]
+   }
+  }
+ },
+ "cscl": {
+  "same": {
+   "reflexive_iff_exists": [
+    {
+     "law": "self_same_exists",
+     "kind": "導く"
+    }
+   ]
+  },
+  "above": {
+   "asymmetric": [
+    {
+     "law": "above_asymmetric",
+     "kind": "要求"
+    }
+   ],
+   "transitive": [
+    {
+     "law": "above_transitive",
+     "kind": "要求"
+    }
+   ]
+  },
+  "exists": {
+   "reflexive_iff_exists": [
+    {
+     "law": "exists_self_same",
+     "kind": "導く"
+    }
+   ]
+  },
+  "refer": {},
+  "depend": {
+   "existence_propagation": [
+    {
+     "law": "depend_end_exists",
+     "kind": "要求"
+    }
+   ]
+  },
+  "part": {
+   "transitive": [
+    {
+     "law": "part_transitive",
+     "kind": "導く"
+    }
+   ],
+   "antisymmetric": [
+    {
+     "law": "part_antisymmetric",
+     "kind": "要求"
+    }
+   ]
+  },
+  "after": {
+   "transitive": [
+    {
+     "law": "after_transitive",
+     "kind": "導く"
+    }
+   ],
+   "asymmetric": [
+    {
+     "law": "after_asymmetric",
+     "kind": "要求"
+    }
+   ]
+  },
+  "involve": {
+   "existence_propagation": [
+    {
+     "law": "involve_end_exists",
+     "kind": "要求"
+    }
+   ]
+  }
+ }
+}
