@@ -90,8 +90,8 @@ for lang in ("eng", "jpn"):
             "lemmas": len(lem), "polysemous_lemmas": len(poly),
             "polysemous_share": round(len(poly) / max(1, len(lem)), 4),
             "senses_per_lemma": dict(n_sense), "pairs": pairs,
-            "bundle_distance": dict(dd), "lch_depth": dict(ld),
-            "ref_d_le3_and_depth_ge3_share": round(ref / max(1, pairs), 4),
+            "hypernym_steps": dict(dd), "lch_depth": dict(ld),
+            "ref_steps_le3_and_depth_ge3_share": round(ref / max(1, pairs), 4),
         }
         examples[key] = rng.sample(far, min(20, len(far)))
         print(key, results[key]["lemmas"], results[key]["polysemous_lemmas"], pairs, flush=True)
