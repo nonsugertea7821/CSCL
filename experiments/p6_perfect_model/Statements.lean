@@ -73,3 +73,34 @@ theorem P6c_indep {α : Type u} {ι : Type} (P : Prog α ι) (st₁ st₂ : ι �
     (h₁ : Strat P st₁) (h₂ : Strat P st₂) (b₁ : Bounded st₁ K₁) (b₂ : Bounded st₂ K₂) :
     lvl P st₁ K₁ = lvl P st₂ K₂ := by
   sorry
+
+/- ---- P6d の命題（P6a〜c を証明したあとに、別の commit で追加）----
+   型検査器 `evaluate` を形式化した評価器。層ごとに、規則の前提を今の F に当てて頭の文を足すことを、
+   増えなくなるまで繰り返す（naive 評価。Python の半素朴評価（増えた文だけを使う）は、同じ閉包を
+   速く求める最適化で、その一致は P6d に含めない）。層は 0 から K まで順に処理する
+   （Python は、頭がある層だけを昇順に処理する。頭のない層では F は変わらないので、同じ）。
+   最初の F には、全部の層の関係の事実が入っている（Python と同じ）。 -/
+
+/-- 第 k 層の1段: 頭の層が k の規則を、今の F に当てて、頭の文を足す。 -/
+def stepK {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (k : Nat) (F : Model α ι) :
+    Model α ι :=
+  fun r a b => F r a b ∨
+    ∃ ρ ∈ P.rules, ∃ v : Nat → α,
+      (∀ r' x y, ALit.pos r' x y ∈ ρ.body → F r' (v x) (v y)) ∧
+      (∀ r' x y, ALit.neg r' x y ∈ ρ.body → ¬ F r' (v x) (v y)) ∧
+      ∃ h ∈ ρ.head, st h.1 = k ∧ r = h.1 ∧ a = v h.2.1 ∧ b = v h.2.2
+
+/-- 増えなくなるまで繰り返した極限（有限回で止まるとは限らないので、n 段目の和集合で定義）。 -/
+def closeK {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (k : Nat) (F : Model α ι) :
+    Model α ι :=
+  fun r a b => ∃ n, (stepK P st k)^[n] F r a b
+
+/-- 評価器: 最初の事実から、層 0, 1, …, K の順に閉じる。 -/
+def evalLvl {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) : Nat → Model α ι
+  | 0 => closeK P st 0 P.facts
+  | k + 1 => closeK P st (k + 1) (evalLvl P st k)
+
+/-- P6d: 評価器は、層ごとの完全モデルを計算する。 -/
+theorem P6d_eval {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (K : Nat)
+    (hs : Strat P st) (hb : Bounded st K) : evalLvl P st K = lvl P st K := by
+  sorry
