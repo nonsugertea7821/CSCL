@@ -1,0 +1,81 @@
+{
+ "stage": "d1",
+ "K": 4,
+ "H": 5,
+ "nodes": 858,
+ "probes": 103752,
+ "cap": 100000,
+ "rules": 226,
+ "relations": 141,
+ "strata_bad": null,
+ "n_strata": 42,
+ "facts_in": 147120,
+ "eval_s": 476.8,
+ "peak_rss_mb": 1120,
+ "violations": 0,
+ "facts_by_rel": {
+  "w": 997693,
+  "np": 247850,
+  "cand": 220116,
+  "cc_0": 220116,
+  "eqlt_0_6": 214687,
+  "eqlt_0_5": 214667,
+  "eqlt_0_4": 192883,
+  "bad_0_4": 173512,
+  "lbad1_0_3": 164080,
+  "lbad2_0_3": 164080,
+  "eqlt_0_3": 160729,
+  "bad_0_2": 150256,
+  "keydiff": 147656,
+  "lbad1_0_1": 139448,
+  "lbad2_0_1": 139448,
+  "eqlt_0_2": 126835,
+  "w_1": 105628,
+  "probe": 103752,
+  "eq_0_1": 86736,
+  "eq_0_0": 40099,
+  "eqlt_0_1": 40099,
+  "eq_0_2": 33894,
+  "eq_0_3": 32154,
+  "match_0_3": 32094,
+  "topdiff": 27734
+ },
+ "facts_out": 4490093,
+ "by_level": {
+  "0": {
+   "rule_equal_on_probes": 103752,
+   "ref_equal_on_probes": 53,
+   "disagree": 103699,
+   "rule_only": 103699,
+   "ref_only": 0
+  },
+  "1": {
+   "rule_equal_on_probes": 11471,
+   "ref_equal_on_probes": 53,
+   "disagree": 11418,
+   "rule_only": 11418,
+   "ref_only": 0
+  },
+  "2": {
+   "rule_equal_on_probes": 124,
+   "ref_equal_on_probes": 53,
+   "disagree": 71,
+   "rule_only": 71,
+   "ref_only": 0
+  },
+  "3": {
+   "rule_equal_on_probes": 55,
+   "ref_equal_on_probes": 53,
+   "disagree": 2,
+   "rule_only": 2,
+   "ref_only": 0
+  },
+  "4": {
+   "rule_equal_on_probes": 53,
+   "ref_equal_on_probes": 53,
+   "disagree": 0,
+   "rule_only": 0,
+   "ref_only": 0
+  }
+ }
+}
