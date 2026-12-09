@@ -27,6 +27,7 @@ import copy
 import itertools
 import json
 import re
+import os
 import sys
 from pathlib import Path
 
@@ -36,7 +37,7 @@ sys.modules.setdefault("type_checker", sys.modules[__name__])   # 領域の検�
 
 ROOT = Path(__file__).resolve().parents[3]   # リポジトリの根。cscl/bootstrap/type_checker/ の3つ上
 SPEC = ROOT   # 体系のファイルの名前は、根からの相対で書く（cscl.yaml と同じ）
-CONFIG = ROOT / "cscl.yaml"   # 体系の範囲（tsconfig に当たる）
+CONFIG = ROOT / os.environ.get("CSCL_CONFIG", "cscl.yaml")   # 体系の範囲（tsconfig に当たる）。環境変数 CSCL_CONFIG で別の範囲を選べる
 
 
 def root_name():
@@ -591,6 +592,48 @@ def compile_atoms(atoms):
     return sorted(out, key=lambda a: 0 if a[0] is False else 1)
 
 
+def structure_facts(N):
+    """ノードの式（表示語と注釈を除く）を、引数が2つ以下の関係の文にする（構造の類の規則 cscl/library/structure/ が読む。ADR 0009）。
+    sc_obj(ノード, 式の本体) sc_dict/sc_lst/sc_lit(項) sc_refto(項, ノード) sc_key(辞書, 鍵) sc_slot/sc_skey/sc_sval（鍵と値の入れ物）
+    sc_kv/sc_pk/sc_plit（鍵とリテラルの値の組） sc_el(リスト, 要素) sc_len(リスト, 長さ) sc_hx_h(項)（式の高さがちょうど h）。"""
+    drop = ("display", "gloss")
+    out, height = [], {}
+    add = lambda rel, *xs: out.append((f"sc_{rel}", tuple(xs)))
+
+    def term(x, path):
+        if isinstance(x, str) and x in N:
+            t = f"r:{x}"
+            add("refto", t, x); height[t] = 0
+            return t
+        if isinstance(x, dict):
+            o = f"o:{path}"; add("dict", o); hs = []
+            for k, v in x.items():
+                kk = f"k:{k}"; add("key", o, kk)
+                c = term(v, f"{path}/{k}")
+                s_ = f"s:{path}/{k}"; add("slot", o, s_); add("skey", s_, kk); add("sval", s_, c)
+                if c.startswith("l:"):
+                    p_ = f"p:{k}={c}"; add("kv", o, p_); add("pk", p_, kk); add("plit", p_)
+                hs.append(height[c])
+            height[o] = (max(hs) + 1) if hs else 0
+            return o
+        if isinstance(x, list):
+            o = f"o:{path}"; add("lst", o); add("len", o, len(x)); hs = []
+            for i, v in enumerate(x):
+                c = term(v, f"{path}[{i}]"); add("el", o, c); hs.append(height[c])
+            height[o] = (max(hs) + 1) if hs else 0
+            return o
+        t = "l:" + json.dumps(x, ensure_ascii=False, default=str)
+        add("lit", t); height[t] = 0
+        return t
+
+    for q in sorted(N):
+        o = term({k: v for k, v in N[q].items() if k not in drop}, q)
+        add("node", q); add("obj", q, o)
+    for t, h in height.items():
+        add(f"hx_{h}", t)
+    return sorted(set(out), key=repr)
+
+
 def sig_classes(N):
     """ノードを、表示語と注釈を落とした式を最後まで展開して、類に分ける（分割の細分）。
     類の番号は式の正規形の並びで決まり、名前に依らない。{ノード: 類の番号} を返す。"""
@@ -1034,6 +1077,8 @@ class Ontology:
             add("to", t, k)
         for nid, c in sig_classes(self.N).items():   # 式を最後まで展開した類（法則 one_structure が読む）
             add("sig_class", nid, f"class {c}")
+        if "sc_cc_0" in (self.O.get("individuals") or {}):   # 構造の類を規則で導く層（cscl/library/structure/）が読み込まれているとき
+            out += structure_facts(self.N)
         for i in self.I:
             if isinstance(self.I[i], str):
                 add("is", i, self.I[i])

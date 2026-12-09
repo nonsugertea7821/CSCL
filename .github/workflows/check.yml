@@ -1,0 +1,22 @@
+name: check
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # リポジトリは SHA-256 形式。actions/checkout は SHA-1 の空リポジトリを作るため fetch に失敗する
+      - name: checkout (SHA-256)
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git fetch --depth=1 origin "${{ github.event.pull_request.head.sha || github.sha }}"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python cscl/bootstrap/type_checker/type_checker.py
+      - run: python cscl/bootstrap/runtime/test_worlds.py
+      - run: CSCL_CONFIG=cscl.sig_class.yaml python cscl/bootstrap/type_checker/type_checker.py

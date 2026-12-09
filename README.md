@@ -9,6 +9,16 @@
 - `cscl/trial/` … 試作
 - `cscl.yaml` … 体系の読み込み設定
 
+## 検査
+
+```bash
+pip install pyyaml
+python cscl/bootstrap/type_checker/type_checker.py
+python cscl/bootstrap/runtime/test_worlds.py
+```
+
+`cscl.yaml` は言語の層（`cscl/library/`）だけを範囲にしている。CMT の `exp/` への参照は外した。
+
 ## 未整理の点
-`cscl.yaml` は CMT の `exp/src/*.yaml`（実験の体系）、`exp/tests/*.yaml`、`exp/experiments/results`、`exp/src/exp_check.py` を参照している。
-これらは CMT に残したまま取り込んでいないので、このリポジトリ単独で検査を回すには、参照の整理か、必要な分の取り込みが要る。
+- `cscl/design/claims.yaml` は CMT の `exp.` の概念（決定・仮説など）を多数使うため、いまは検査の範囲に入れていない。言語の設計の記録をこの体系の中でどう持つかは未決。
+- `cscl/trial/` の試作は、CMT の `exp/` に依存するかを未確認。
