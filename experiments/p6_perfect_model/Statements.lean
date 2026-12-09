@@ -90,10 +90,15 @@ def stepK {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (k : Nat)
       (∀ r' x y, ALit.neg r' x y ∈ ρ.body → ¬ F r' (v x) (v y)) ∧
       ∃ h ∈ ρ.head, st h.1 = k ∧ r = h.1 ∧ a = v h.2.1 ∧ b = v h.2.2
 
+/-- f を n 回適用する（標準ライブラリに無いので定義する）。 -/
+def iter {β : Type u} (f : β → β) : Nat → β → β
+  | 0, x => x
+  | n + 1, x => iter f n (f x)
+
 /-- 増えなくなるまで繰り返した極限（有限回で止まるとは限らないので、n 段目の和集合で定義）。 -/
 def closeK {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (k : Nat) (F : Model α ι) :
     Model α ι :=
-  fun r a b => ∃ n, (stepK P st k)^[n] F r a b
+  fun r a b => ∃ n, iter (stepK P st k) n F r a b
 
 /-- 評価器: 最初の事実から、層 0, 1, …, K の順に閉じる。 -/
 def evalLvl {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) : Nat → Model α ι

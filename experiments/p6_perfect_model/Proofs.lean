@@ -230,6 +230,213 @@ theorem P6c_core (st₁ st₂ : ι → Nat) {K₁ K₂ : Nat}
     (h₁ : Strat P st₁) (h₂ : Strat P st₂) (b₁ : Bounded st₁ K₁) (b₂ : Bounded st₂ K₂) :
     lvl P st₁ K₁ = lvl P st₂ K₂ :=
   P6b_core P st₂ h₂ b₂ _ (P6a_core P st₁ h₁ b₁)
+/- ---- P6d の命題（P6a〜c を証明したあとに、別の commit で追加）----
+   型検査器 `evaluate` を形式化した評価器。層ごとに、規則の前提を今の F に当てて頭の文を足すことを、
+   増えなくなるまで繰り返す（naive 評価。Python の半素朴評価（増えた文だけを使う）は、同じ閉包を
+   速く求める最適化で、その一致は P6d に含めない）。層は 0 から K まで順に処理する
+   （Python は、頭がある層だけを昇順に処理する。頭のない層では F は変わらないので、同じ）。
+   最初の F には、全部の層の関係の事実が入っている（Python と同じ）。 -/
+
+/-- 第 k 層の1段: 頭の層が k の規則を、今の F に当てて、頭の文を足す。 -/
+def stepK {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (k : Nat) (F : Model α ι) :
+    Model α ι :=
+  fun r a b => F r a b ∨
+    ∃ ρ ∈ P.rules, ∃ v : Nat → α,
+      (∀ r' x y, ALit.pos r' x y ∈ ρ.body → F r' (v x) (v y)) ∧
+      (∀ r' x y, ALit.neg r' x y ∈ ρ.body → ¬ F r' (v x) (v y)) ∧
+      ∃ h ∈ ρ.head, st h.1 = k ∧ r = h.1 ∧ a = v h.2.1 ∧ b = v h.2.2
+
+/-- f を n 回適用する（標準ライブラリに無いので定義する）。 -/
+def iter {β : Type u} (f : β → β) : Nat → β → β
+  | 0, x => x
+  | n + 1, x => iter f n (f x)
+
+/-- 増えなくなるまで繰り返した極限（有限回で止まるとは限らないので、n 段目の和集合で定義）。 -/
+def closeK {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (k : Nat) (F : Model α ι) :
+    Model α ι :=
+  fun r a b => ∃ n, iter (stepK P st k) n F r a b
+
+/-- 評価器: 最初の事実から、層 0, 1, …, K の順に閉じる。 -/
+def evalLvl {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) : Nat → Model α ι
+  | 0 => closeK P st 0 P.facts
+  | k + 1 => closeK P st (k + 1) (evalLvl P st k)
+
+
+section P6d
+variable {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat)
+
+theorem iter_succ' {β : Type u} (f : β → β) (n : Nat) (x : β) : iter f (n + 1) x = f (iter f n x) := by
+  induction n generalizing x with
+  | zero => rfl
+  | succ n ih => rw [show iter f (n + 1 + 1) x = iter f (n + 1) (f x) from rfl, ih]; rfl
+
+theorem G_mono (k : Nat) (F : Model α ι) {n m : Nat} (h : n ≤ m) {r : ι} {a b : α}
+    (hn : iter (stepK P st k) n F r a b) : iter (stepK P st k) m F r a b := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
+  induction d with
+  | zero => exact hn
+  | succ d ih => rw [← Nat.add_assoc, iter_succ']; exact Or.inl (ih (Nat.le_add_right _ _))
+
+theorem step_low {k : Nat} {F : Model α ι} {r : ι} {a b : α} (hne : st r ≠ k) :
+    stepK P st k F r a b ↔ F r a b := by
+  constructor
+  · rintro (h | ⟨ρ, _, v, _, _, hd, _, hk, rfl, _, _⟩)
+    · exact h
+    · exact absurd hk hne
+  · exact Or.inl
+
+theorem G_low {k : Nat} (F : Model α ι) {r : ι} {a b : α} (hne : st r ≠ k) (n : Nat) :
+    iter (stepK P st k) n F r a b ↔ F r a b := by
+  induction n with
+  | zero => exact Iff.rfl
+  | succ n ih => rw [iter_succ']; exact (step_low P st hne).trans ih
+
+theorem exists_uniform {Q : Nat → ι → Nat → Nat → Prop}
+    (mono : ∀ n m r x y, n ≤ m → Q n r x y → Q m r x y) :
+    ∀ l : List (ALit ι), (∀ r x y, ALit.pos r x y ∈ l → ∃ n, Q n r x y) →
+      ∃ N, ∀ r x y, ALit.pos r x y ∈ l → Q N r x y := by
+  intro l
+  induction l with
+  | nil => intro _; exact ⟨0, by simp⟩
+  | cons a l ih =>
+    intro h
+    obtain ⟨N', hN'⟩ := ih (fun r x y hm => h r x y (List.mem_cons_of_mem _ hm))
+    cases a with
+    | neg r0 x0 y0 =>
+      refine ⟨N', fun r x y hm => hN' r x y ?_⟩
+      rcases List.mem_cons.mp hm with h1 | h1
+      · cases h1
+      · exact h1
+    | pos r0 x0 y0 =>
+      obtain ⟨n0, hn0⟩ := h r0 x0 y0 (List.mem_cons_self ..)
+      refine ⟨max n0 N', fun r x y hm => ?_⟩
+      rcases List.mem_cons.mp hm with h1 | h1
+      · cases h1; exact mono _ _ _ _ _ (Nat.le_max_left _ _) hn0
+      · exact mono _ _ _ _ _ (Nat.le_max_right _ _) (hN' r x y h1)
+
+/-- 評価器の1層は、第 k 層の導出に一致する。 -/
+theorem closeK_char (hs : Strat P st) (k : Nat) (F Lo : Model α ι)
+    (hF : ∀ r a b, F r a b ↔ ((st r < k ∧ Lo r a b) ∨ (k ≤ st r ∧ P.facts r a b)))
+    (hLo : ∀ r a b, Lo r a b → st r < k) (r : ι) (a b : α) :
+    closeK P st k F r a b ↔
+      ((st r < k ∧ Lo r a b) ∨ (st r = k ∧ DerL P st k Lo r a b) ∨ (k < st r ∧ P.facts r a b)) := by
+  constructor
+  · rintro ⟨n, hn⟩
+    have key : ∀ n r a b, iter (stepK P st k) n F r a b →
+        ((st r < k ∧ Lo r a b) ∨ (st r = k ∧ DerL P st k Lo r a b) ∨ (k < st r ∧ P.facts r a b)) := by
+      intro n
+      induction n with
+      | zero =>
+        intro r a b h
+        rcases (hF r a b).mp h with h | ⟨h1, h2⟩
+        · exact Or.inl h
+        · rcases Nat.lt_or_ge k (st r) with h3 | h3
+          · exact Or.inr (Or.inr ⟨h3, h2⟩)
+          · exact Or.inr (Or.inl ⟨by omega, DerL.base h2 (by omega)⟩)
+      | succ n ih =>
+        intro r a b h
+        rw [iter_succ'] at h
+        rcases h with h | ⟨ρ, hρ, v, hp, hn, hd, hh, hk, rfl, rfl, rfl⟩
+        · exact ih r a b h
+        · refine Or.inr (Or.inl ⟨hk, DerL.rule ρ hρ v ?_ ?_ ?_ hd hh hk⟩)
+          · intro r' x y hm hlt
+            rcases ih _ _ _ (hp r' x y hm) with h | h | h
+            · exact h.2
+            · omega
+            · omega
+          · intro r' x y hm heq
+            rcases ih _ _ _ (hp r' x y hm) with h | h | h
+            · omega
+            · exact h.2
+            · omega
+          · intro r' x y hm hl
+            have hlt := hLo _ _ _ hl
+            apply hn r' x y hm
+            exact (G_low P st F (by omega) n).mpr ((hF _ _ _).mpr (Or.inl ⟨hlt, hl⟩))
+    exact key n r a b hn
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · exact ⟨0, (hF r a b).mpr (Or.inl ⟨h1, h2⟩)⟩
+    · induction h2 with
+      | base hf hk => exact ⟨0, (hF _ _ _).mpr (Or.inr ⟨by omega, hf⟩)⟩
+      | rule ρ hρ v hposLo hposK hneg hd hh hk ihK =>
+        have hpos : ∀ r' x y, ALit.pos r' x y ∈ ρ.body →
+            ∃ n, iter (stepK P st k) n F r' (v x) (v y) := by
+          intro r' x y hm
+          have hle := (hs ρ hρ hd hh).1 r' x y hm
+          rcases Nat.lt_or_ge (st r') k with hlt | hge
+          · exact ⟨0, (hF _ _ _).mpr (Or.inl ⟨hlt, hposLo r' x y hm hlt⟩)⟩
+          · exact ihK r' x y hm (by omega) (by omega)
+        obtain ⟨N, hN⟩ := exists_uniform
+          (Q := fun n r' x y => iter (stepK P st k) n F r' (v x) (v y))
+          (fun n m r x y hnm h => G_mono P st k F hnm h) ρ.body hpos
+        refine ⟨N + 1, ?_⟩
+        rw [iter_succ']
+        refine Or.inr ⟨ρ, hρ, v, hN, ?_, hd, hh, hk, rfl, rfl, rfl⟩
+        intro r' x y hm hG
+        have hlt := (hs ρ hρ hd hh).2 r' x y hm
+        have := (G_low P st F (by omega) N).mp hG
+        rcases (hF _ _ _).mp this with ⟨_, hl⟩ | ⟨h3, _⟩
+        · exact hneg r' x y hm hl
+        · omega
+    · exact ⟨0, (hF r a b).mpr (Or.inr ⟨by omega, h2⟩)⟩
+
+theorem eval_inv (hs : Strat P st) : ∀ (k : Nat) (r : ι) (a b : α),
+    evalLvl P st k r a b ↔
+      ((st r ≤ k ∧ lvl P st k r a b) ∨ (k < st r ∧ P.facts r a b)) := by
+  intro k
+  induction k with
+  | zero =>
+    intro r a b
+    have := closeK_char P st hs 0 P.facts (fun _ _ _ => False)
+      (fun r a b => ⟨fun h => Or.inr ⟨Nat.zero_le _, h⟩, fun h => h.elim (fun h => h.2.elim) (fun h => h.2)⟩)
+      (fun _ _ _ h => h.elim) r a b
+    show closeK P st 0 P.facts r a b ↔ _
+    rw [this]
+    constructor
+    · rintro (h | ⟨h1, h2⟩ | ⟨h1, h2⟩)
+      · exact h.2.elim
+      · exact Or.inl ⟨Nat.le_of_eq h1, h2⟩
+      · exact Or.inr ⟨h1, h2⟩
+    · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+      · exact Or.inr (Or.inl ⟨Nat.le_zero.mp h1, h2⟩)
+      · exact Or.inr (Or.inr ⟨h1, h2⟩)
+  | succ j ih =>
+    intro r a b
+    have := closeK_char P st hs (j + 1) (evalLvl P st j) (lvl P st j)
+      (fun r a b => by
+        rw [ih]
+        constructor
+        · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+          · exact Or.inl ⟨by omega, h2⟩
+          · exact Or.inr ⟨by omega, h2⟩
+        · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+          · exact Or.inl ⟨by omega, h2⟩
+          · exact Or.inr ⟨by omega, h2⟩)
+      (fun r a b h => Nat.lt_succ_of_le (lvl_le P st j r a b h)) r a b
+    show closeK P st (j + 1) (evalLvl P st j) r a b ↔ _
+    rw [this]
+    constructor
+    · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
+      · exact Or.inl ⟨by omega, Or.inl h2⟩
+      · exact Or.inl ⟨Nat.le_of_eq h1, Or.inr h2⟩
+      · exact Or.inr ⟨h1, h2⟩
+    · rintro (⟨h1, h2 | h2⟩ | ⟨h1, h2⟩)
+      · exact Or.inl ⟨by have := lvl_le P st j r a b h2; omega, h2⟩
+      · exact Or.inr (Or.inl ⟨derL_rel P st h2, h2⟩)
+      · exact Or.inr (Or.inr ⟨h1, h2⟩)
+
+theorem P6d_core (hs : Strat P st) {K : Nat} (hb : Bounded st K) :
+    evalLvl P st K = lvl P st K := by
+  funext r a b
+  apply propext
+  rw [eval_inv P st hs]
+  constructor
+  · rintro (⟨_, h⟩ | ⟨h, _⟩)
+    · exact h
+    · have := hb r; omega
+  · intro h; exact Or.inl ⟨hb r, h⟩
+
+end P6d
 
 /- 事前登録（Statements.lean）と同じ文。 -/
 /-- P6a: 層の割り当てが正しければ、層ごとの完全モデルは安定モデルである。 -/
@@ -248,3 +455,8 @@ theorem P6c_indep {α : Type u} {ι : Type} (P : Prog α ι) (st₁ st₂ : ι �
     (h₁ : Strat P st₁) (h₂ : Strat P st₂) (b₁ : Bounded st₁ K₁) (b₂ : Bounded st₂ K₂) :
     lvl P st₁ K₁ = lvl P st₂ K₂ := by
   exact P6c_core P st₁ st₂ h₁ h₂ b₁ b₂
+
+/-- P6d: 評価器は、層ごとの完全モデルを計算する。 -/
+theorem P6d_eval {α : Type u} {ι : Type} (P : Prog α ι) (st : ι → Nat) (K : Nat)
+    (hs : Strat P st) (hb : Bounded st K) : evalLvl P st K = lvl P st K := by
+  exact P6d_core P st hs hb
