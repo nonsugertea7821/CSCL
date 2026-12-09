@@ -1,0 +1,213 @@
+exists_self_same 0
+self_same_exists 4
+part_transitive 0 0
+after_transitive 0 0
+part_antisymmetric 0 0
+after_asymmetric 0
+depend_end_exists 0 0
+involve_end_exists 0 0
+parent_by_extends 0
+parent_by_is 0 0 0 0 1
+ancestor_by_parent 0
+ancestor_by_step 0 0
+acyclic 0
+inherit_from_own 0
+inherit_from 0 0 1
+inherit_to_own 0
+inherit_to 0 0 1
+inherit_new_kind_own 0
+inherit_new_kind 0 0 1
+kind_up_by_parent 0
+kind_up_by_form_from 0 0 0
+kind_up_by_form_to 0 0 0
+kind_up_by_form_new 0 0 0
+kind_up_by_form_new_any 0 0 1
+below_self 0
+below_any 0
+mod_new_no_with 0 0 0
+is_from_with_concept 0 0 0 0
+two_ends_by_ends 0 0
+verb_ref_with_verb_from 0 0 0 0 0 0
+verb_ref_with_verb_to 0 0 0 0 0 0
+overlap_down 0
+overlap_up 0
+below_by_is 0 0
+mod_fits_from 0 0 0 0 0
+mod_fits_to 0 0 0 0 0
+mod_with_fits_from 0 0 0 0 0 1
+mod_with_fits_to 0 0 0 0 0 1
+named_by_domain 0
+named_any 0
+mod_with_named 0 0 0
+one_spelling 0 0
+below_by_step 0 0
+narrow_from 0 0 0 0
+narrow_to 0 0 0 0
+limit_by_mod 0
+limit_by_val 0
+limit_by_cmp 0
+single 0 0
+own_by_limit 0
+own_by_from 0
+own_by_to 0
+own_by_new_kind 0
+own_by_axis 0 0
+acc_own 0
+acc_ancestor 0 0
+adds 0 0 1
+concept_kind 0 1 1 1 1 1
+root_kind 0 1 1 1 1 1 2
+verb_by_holds 0
+verb_by_pre 0
+verb_inherit 0 0
+placed_root 0
+placed_by_mod_from 0 0 0 1 0 0
+placed_by_mod_to 0 0 0 1 0 0
+placed_by_mod_new 0 0 0 1 0 0
+placed_by_mod_up_from 0 0 0 1 0 0 0
+placed_by_mod_up_to 0 0 0 1 0 0 0
+placed_by_mod_up_new 0 0 0 1 0 0 0
+placed_by_form 0 0 1 0
+placed_by_parent 0 0 1
+placed_deduced 0 1
+monotone 0 0 0
+parents_unordered 0 0
+sees 0 0 0 0
+sibling 0 0 0 0 2
+lacks 0 0 1
+pair_near 0
+pair_back 0
+mod_lacks_with 0 0 1
+mod_lacks_neg 0 0 1
+mod_lacks_quant 0 0 1
+mod_lacks_at 0 0 1
+mod_lacks_extends 0 0 1
+mod_lacks_mod 0 0 1
+mod_differ_left 0
+mod_differ_right 0
+one_mod 0 0 0 2
+one_form 0 0 0 0
+differ_left 0
+differ_right 0
+one_name 0
+one_structure 0 0
+specific_candidate 0 0 0 0 0 2 1 1
+qualified_by_neg 0
+qualified_by_quant 0
+qualified_by_at 0
+same_slot 0 0 0 0
+entail_by_axis 0 0
+entail_by_axis_step 0 0
+at_axis 0 0 0 0
+deep_end 0 0 0 3
+shallow_ends 0 0 0 1
+deep_end_ind 0 0 3
+shallow_ends_ind 0 0 0 1
+above_by_ancestor 0
+above_by_fact 0 0 0
+above_is_ancestor 0
+above_asymmetric 0
+above_transitive 0 0
+has_by_depth 0 0 0 0 3
+entail_by_with 0 0 0 0 1 1
+has_by_acc 0
+has_by_entail 0 0
+specific_missing 0 0 1
+specific 0
+unique_in_domain 0 0 0 0
+visible_self 0
+visible_use 0
+visible_trans 0 0
+layered 0 0 0
+truth_two 0
+truth_only 0 2
+named_content 0
+named_mod_use 0 0
+named_mod_share 0 0 2
+vpart_ft 0 0 0 0 0
+vpart_tf 0 0 0 0 0
+vpart_fn 0 0 0 0 0
+vpart_tn 0 0 0 0 0
+vpart_nf 0 0 0 0 0
+vpart_nt 0 0 0 0 0
+role_part_from 0 0 1 0
+role_part_to 0 0 1 0
+role_part_from_new 0 0 0 0
+role_part_to_new 0 0 0 0
+role_whole_from 0 0 1 0
+role_whole_to 0 0 1 0
+role_whole_from_new 0 0 0 0
+role_whole_to_new 0 0 0 0
+mod_part 0 0 1 0
+mod_whole 0 0 1 0
+mod_part_up_own 0
+mod_part_up_step 0 0
+mod_whole_up_own 0
+mod_whole_up_step 0 0
+kind_is 0
+kind_self 0
+part_fact 0 0 0 0
+kmp 0 0
+kmw 0 0
+part_dir_part 0 0 0
+part_dir_whole 0 0 0
+role_any_part 0
+role_any_whole 0
+isverb 0 0
+world_unique 0 0
+world_rule 0 0
+def_by_extends 0 0
+def_by_with 0 0 0
+def_by_mod 0 0 0
+def_neg_with 0 0 0 0
+def_neg_mod 0 0 0 0
+def_back_start 0
+def_back_step 0 0
+stratified_rule 0
+collection_level 0 0
+in_by_collect 0 0 0
+in_inherit 0 0
+ind_kind_self 0
+ind_kind_step 0 0
+ternary_verb 0
+op_of_self 0
+op_of_up 0 0
+collected_kind 0 0
+defined_by_fact_from 0 0
+defined_by_fact_to 0 0
+defined_by_fact_new 0 0
+defined_by_mod 0 0 0 1
+defined_by_mod_with 0 0 0 1
+defined_inherit 0 0
+kpart_by_mod_from 0 0 0 0 1
+kpart_by_mod_to 0 0 0 0 1
+kpart_by_sum_part 0 0 0 0 1
+kpart_by_sum_whole 0 0 0 0 1
+kdep_by_mod 0 0 0 0 1
+kdep_by_sum 0 0 0 0 1
+kpart_by_sum_fact_from 0 0 0
+kpart_by_sum_fact_to 0 0 0
+kdep_by_sum_fact_from 0 0 0
+kdep_by_sum_fact_to 0 0 0
+kpart_by_compose_fact 0 0 0
+kdep_by_depend_fact 0 0 0
+kdep_inherit 0 0
+kdep_transitive 0 0
+kdep_antisymmetric 0 0
+kpart_transitive 0 0
+kpart_inherit 0 0
+kpart_antisymmetric 0 0
+closed_under 0 0 0 0 0
+closed_under_back 0 0 0 0 0
+closed_under_new 0 0 0 0 0
+closed_under_some 0 0 0 0
+closed_under_mod 0 0 0 1 0 0
+closed_under_mod_back 0 0 0 1 0 0
+closed_under_mod_some 0 0 0 1 0
+closed_has_op 0
+closed_op_ternary 0
+op_defined 0 0 1
+closed_op_by_mod 0 0 0 0 0 1
+closed_by_op 0
+closed_verb 0
+in_op 0 0
