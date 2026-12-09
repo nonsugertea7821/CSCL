@@ -1,0 +1,67 @@
+{
+ "stage": "d1",
+ "K": 5,
+ "H": 5,
+ "nodes": 858,
+ "probes": 7774,
+ "cap": 4000,
+ "rules": 283,
+ "relations": 168,
+ "strata_bad": null,
+ "n_strata": 62,
+ "facts_in": 47522,
+ "eval_s": 421.4,
+ "violations": 0,
+ "facts_out": 4808904,
+ "by_level": {
+  "0": {
+   "rule_equal_on_probes": 7774,
+   "ref_equal_on_probes": 53,
+   "disagree": 7721,
+   "rule_only": 7721,
+   "ref_only": 0
+  },
+  "1": {
+   "rule_equal_on_probes": 1622,
+   "ref_equal_on_probes": 53,
+   "disagree": 1569,
+   "rule_only": 1569,
+   "ref_only": 0
+  },
+  "2": {
+   "rule_equal_on_probes": 76,
+   "ref_equal_on_probes": 53,
+   "disagree": 23,
+   "rule_only": 23,
+   "ref_only": 0
+  },
+  "3": {
+   "rule_equal_on_probes": 54,
+   "ref_equal_on_probes": 53,
+   "disagree": 1,
+   "rule_only": 1,
+   "ref_only": 0
+  },
+  "4": {
+   "rule_equal_on_probes": 53,
+   "ref_equal_on_probes": 53,
+   "disagree": 0,
+   "rule_only": 0,
+   "ref_only": 0
+  },
+  "5": {
+   "rule_equal_on_probes": 53,
+   "ref_equal_on_probes": 53,
+   "disagree": 0,
+   "rule_only": 0,
+   "ref_only": 0
+  },
+  "6": {
+   "rule_equal_on_probes": 53,
+   "ref_equal_on_probes": 53,
+   "disagree": 0,
+   "rule_only": 0,
+   "ref_only": 0
+  }
+ }
+}
