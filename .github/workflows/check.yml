@@ -13,3 +13,4 @@ jobs:
       - run: pip install pyyaml
       - run: python cscl/bootstrap/type_checker/type_checker.py
       - run: python cscl/bootstrap/runtime/test_worlds.py
+      - run: CSCL_CONFIG=cscl.sig_class.yaml python cscl/bootstrap/type_checker/type_checker.py
