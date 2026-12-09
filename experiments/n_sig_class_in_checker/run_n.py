@@ -39,8 +39,11 @@ if bad:
     json.dump(res, open(out, "w"), ensure_ascii=False, indent=1); sys.exit()
 F = tc.Facts(items)
 viol = tc.evaluate(R, F, VARS)
+import resource
 res["eval_s"] = round(time.time() - t0, 1)
+res["peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
 res["violations"] = len(viol)
+res["facts_by_rel"] = {k: len(v) for k, v in sorted(F.by.items(), key=lambda kv: -len(kv[1]))[:25]}
 res["facts_out"] = sum(len(v) for v in F.by.values())
 refid = {ids[q]: c for q, c in ref.items()}
 ref_eq = {(a, b) for a, b in probes if refid[a] == refid[b]}
