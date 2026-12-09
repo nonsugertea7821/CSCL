@@ -1,0 +1,46 @@
+{
+ "stage": "base",
+ "K": 5,
+ "H": 5,
+ "nodes": 805,
+ "facts": 24163,
+ "rules": 341,
+ "models": 1,
+ "probes": 7219,
+ "ground_s": 134.1,
+ "solve_s": 8.0,
+ "by_level": {
+  "0": {
+   "rule_equal_on_probes": 7219,
+   "ref_equal_on_probes": 0,
+   "agree_on_probes": 0,
+   "disagree": 7219,
+   "rule_only": 7219,
+   "ref_only": 0
+  },
+  "1": {
+   "rule_equal_on_probes": 1410,
+   "ref_equal_on_probes": 0,
+   "agree_on_probes": 5809,
+   "disagree": 1410,
+   "rule_only": 1410,
+   "ref_only": 0
+  },
+  "2": {
+   "rule_equal_on_probes": 22,
+   "ref_equal_on_probes": 0,
+   "agree_on_probes": 7197,
+   "disagree": 22,
+   "rule_only": 22,
+   "ref_only": 0
+  },
+  "3": {
+   "rule_equal_on_probes": 1,
+   "ref_equal_on_probes": 0,
+   "agree_on_probes": 7218,
+   "disagree": 1,
+   "rule_only": 1,
+   "ref_only": 0
+  }
+ }
+}

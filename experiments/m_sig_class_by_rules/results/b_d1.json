@@ -1,0 +1,39 @@
+{
+ "stage": "d1",
+ "strat_A（K=5）": {
+  "述語の依存の辺": 976,
+  "否定を通る再帰の辺（頭, 本体）": []
+ },
+ "strat_B": {
+  "述語の依存の辺": 30,
+  "否定を通る再帰の辺（頭, 本体）": [
+   [
+    "dist",
+    "match"
+   ],
+   [
+    "dist",
+    "match2"
+   ],
+   [
+    "match",
+    "dist"
+   ],
+   [
+    "match2",
+    "dist"
+   ]
+  ]
+ },
+ "probes": 7774,
+ "B_models": 1,
+ "B_ground_s": 2.2,
+ "B_solve_s": 1.0,
+ "B_on_probes": {
+  "rule_equal": 53,
+  "ref_equal": 53,
+  "disagree": 0,
+  "rule_only": 0,
+  "ref_only": 0
+ }
+}
