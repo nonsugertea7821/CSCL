@@ -22,7 +22,7 @@ class State:
         return (rel, args) in self.facts
 
 
-def enabled(verbs, st):
+def enabled(verbs, st, distinct=True):
     """成り立つ（pre がすべて成り立つ）動詞の束縛を、すべて返す。fresh の位置は、新しい名前を1つ当てる。"""
     out = []
     for v in verbs:
@@ -33,7 +33,7 @@ def enabled(verbs, st):
             p = v.positions[i]
             cands = [f"_n{st.nfresh}_{p}"] if p in v.fresh else st.inds
             for c in cands:
-                if c in b.values():
+                if distinct and c in b.values():
                     continue            # 束縛は互いに別の個体（runtime.binding: distinct）
                 b[p] = c
                 ok = all(st.holds(r, rel, tuple(b[a] for a in args))

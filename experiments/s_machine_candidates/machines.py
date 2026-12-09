@@ -29,8 +29,10 @@ def at(p): return (T, "at", (p, p))
 def prog_facts_AB(prog):
     f = {}
     for i, ins in enumerate(prog):
-        f[("k_" + ins[0] + ("_" + ins[1] if len(ins) > 1 and ins[0] != "halt" else ""), (P(i), P(i)))] = True
-        if ins[0] == "inc":
+        f[("k_" + ins[0] + ("_" + ins[1] if ins[0] in ("inc", "dec") else ""), (P(i), P(i)))] = True
+        if ins[0] == "jmp":
+            f[("next", (P(i), P(ins[1])))] = True
+        elif ins[0] == "inc":
             f[("next", (P(i), P(ins[2])))] = True
         elif ins[0] == "dec":
             f[("next_nz", (P(i), P(ins[2])))] = True
@@ -172,3 +174,28 @@ def init_C(prog, a, b):
         del st.facts[k]
     st.facts.update(f)
     return st
+
+
+# ---- 追加（結果を見たあと）: 案A に、飛び先が自分自身の命令を、飛び命令（jmp）を1つ挟んで書き直す変換。
+# 理由: 束縛が互いに別の個体（runtime.binding: distinct）のため、from = to の歩（自分への飛び）は書けない。
+def with_jmp(prog):
+    out, extra = list(prog), []
+    for i, ins in enumerate(prog):
+        if ins[0] == "inc" and ins[2] == i:
+            extra.append(("jmp", i)); out[i] = ("inc", ins[1], len(prog) + len(extra) - 1)
+        elif ins[0] == "dec":
+            nz, z = ins[2], ins[3]
+            if nz == i:
+                extra.append(("jmp", i)); nz = len(prog) + len(extra) - 1
+            if z == i:
+                extra.append(("jmp", i)); z = len(prog) + len(extra) - 1
+            out[i] = ("dec", ins[1], nz, z)
+    return out + extra
+
+
+def verbs_A_jmp():
+    vs = verbs_A()
+    vs.append(Verb("jmp", ["from", "to"],
+                   [(T, "k_jmp", ("from", "from")), (T, "at", ("from", "from")), (T, "next", ("from", "to"))],
+                   [(UNST, "at", ("from", "from")), (T, "at", ("to", "to"))]))
+    return vs
