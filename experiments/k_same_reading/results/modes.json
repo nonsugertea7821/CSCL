@@ -1,0 +1,552 @@
+{
+ "checker/A": {
+  "exists_self_same": {
+   "bind": 281,
+   "viol": 0
+  },
+  "self_same_exists": {
+   "bind": 0,
+   "viol": 0
+  },
+  "part_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "after_asymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "depend_end_exists": {
+   "bind": 0,
+   "viol": 0
+  },
+  "involve_end_exists": {
+   "bind": 0,
+   "viol": 0
+  },
+  "acyclic": {
+   "bind": 812,
+   "viol": 0
+  },
+  "mod_new_no_with": {
+   "bind": 0,
+   "viol": 0
+  },
+  "is_from_with_concept": {
+   "bind": 0,
+   "viol": 0
+  },
+  "verb_ref_with_verb_from": {
+   "bind": 1,
+   "viol": 0
+  },
+  "verb_ref_with_verb_to": {
+   "bind": 0,
+   "viol": 0
+  },
+  "mod_fits_from": {
+   "bind": 114,
+   "viol": 0
+  },
+  "mod_fits_to": {
+   "bind": 38,
+   "viol": 0
+  },
+  "mod_with_fits_from": {
+   "bind": 95,
+   "viol": 0
+  },
+  "mod_with_fits_to": {
+   "bind": 26,
+   "viol": 0
+  },
+  "mod_with_named": {
+   "bind": 122,
+   "viol": 0
+  },
+  "one_spelling": {
+   "bind": 507,
+   "viol": 0
+  },
+  "narrow_from": {
+   "bind": 12,
+   "viol": 0
+  },
+  "narrow_to": {
+   "bind": 13,
+   "viol": 0
+  },
+  "single": {
+   "bind": 158,
+   "viol": 0
+  },
+  "root_kind": {
+   "bind": 16,
+   "viol": 0
+  },
+  "placed_deduced": {
+   "bind": 157,
+   "viol": 0
+  },
+  "monotone": {
+   "bind": 147,
+   "viol": 0
+  },
+  "parents_unordered": {
+   "bind": 233,
+   "viol": 0
+  },
+  "sibling": {
+   "bind": 886,
+   "viol": 0
+  },
+  "one_mod": {
+   "bind": 250,
+   "viol": 0
+  },
+  "one_form": {
+   "bind": 31,
+   "viol": 0
+  },
+  "one_name": {
+   "bind": 5698,
+   "viol": 0
+  },
+  "one_structure": {
+   "bind": 267,
+   "viol": 0
+  },
+  "specific_candidate": {
+   "bind": 3292,
+   "viol": 0
+  },
+  "at_axis": {
+   "bind": 0,
+   "viol": 0
+  },
+  "above_is_ancestor": {
+   "bind": 812,
+   "viol": 0
+  },
+  "above_asymmetric": {
+   "bind": 812,
+   "viol": 0
+  },
+  "above_transitive": {
+   "bind": 1365,
+   "viol": 0
+  },
+  "specific": {
+   "bind": 2580,
+   "viol": 0
+  },
+  "unique_in_domain": {
+   "bind": 267,
+   "viol": 0
+  },
+  "layered": {
+   "bind": 708,
+   "viol": 0
+  },
+  "truth_two": {
+   "bind": 1,
+   "viol": 0
+  },
+  "truth_only": {
+   "bind": 1,
+   "viol": 0
+  },
+  "named_mod_use": {
+   "bind": 50,
+   "viol": 0
+  },
+  "named_mod_share": {
+   "bind": 48,
+   "viol": 0
+  },
+  "part_dir_part": {
+   "bind": 0,
+   "viol": 0
+  },
+  "part_dir_whole": {
+   "bind": 0,
+   "viol": 0
+  },
+  "world_unique": {
+   "bind": 5,
+   "viol": 0
+  },
+  "world_rule": {
+   "bind": 54,
+   "viol": 0
+  },
+  "stratified_rule": {
+   "bind": 4,
+   "viol": 0
+  },
+  "collection_level": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kdep_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kpart_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under_back": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under_new": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under_some": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under_mod": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under_mod_back": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_under_mod_some": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_has_op": {
+   "bind": 0,
+   "viol": 0
+  },
+  "closed_op_ternary": {
+   "bind": 0,
+   "viol": 0
+  },
+  "op_defined": {
+   "bind": 0,
+   "viol": 0
+  }
+ },
+ "identity/A": {
+  "exists_self_same": {
+   "bind": 281,
+   "viol": 0
+  },
+  "self_same_exists": {
+   "bind": 1853,
+   "viol": 1572
+  },
+  "part_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "acyclic": {
+   "bind": 812,
+   "viol": 0
+  },
+  "one_spelling": {
+   "bind": 507,
+   "viol": 0
+  },
+  "single": {
+   "bind": 158,
+   "viol": 0
+  },
+  "root_kind": {
+   "bind": 16,
+   "viol": 0
+  },
+  "sibling": {
+   "bind": 886,
+   "viol": 0
+  },
+  "one_mod": {
+   "bind": 250,
+   "viol": 0
+  },
+  "one_form": {
+   "bind": 31,
+   "viol": 0
+  },
+  "one_structure": {
+   "bind": 267,
+   "viol": 0
+  },
+  "specific_candidate": {
+   "bind": 3292,
+   "viol": 0
+  },
+  "unique_in_domain": {
+   "bind": 267,
+   "viol": 0
+  },
+  "truth_only": {
+   "bind": 1,
+   "viol": 0
+  },
+  "named_mod_share": {
+   "bind": 48,
+   "viol": 0
+  },
+  "world_unique": {
+   "bind": 5,
+   "viol": 0
+  },
+  "collection_level": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kdep_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kpart_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  }
+ },
+ "identity/E": {
+  "exists_self_same": {
+   "bind": 281,
+   "viol": 0
+  },
+  "self_same_exists": {
+   "bind": 281,
+   "viol": 0
+  },
+  "part_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "acyclic": {
+   "bind": 812,
+   "viol": 0
+  },
+  "one_spelling": {
+   "bind": 0,
+   "viol": 0
+  },
+  "single": {
+   "bind": 0,
+   "viol": 0
+  },
+  "root_kind": {
+   "bind": 16,
+   "viol": 0
+  },
+  "sibling": {
+   "bind": 886,
+   "viol": 0
+  },
+  "one_mod": {
+   "bind": 250,
+   "viol": 0
+  },
+  "one_form": {
+   "bind": 0,
+   "viol": 0
+  },
+  "one_structure": {
+   "bind": 0,
+   "viol": 0
+  },
+  "specific_candidate": {
+   "bind": 0,
+   "viol": 0
+  },
+  "unique_in_domain": {
+   "bind": 0,
+   "viol": 0
+  },
+  "truth_only": {
+   "bind": 0,
+   "viol": 0
+  },
+  "named_mod_share": {
+   "bind": 0,
+   "viol": 0
+  },
+  "world_unique": {
+   "bind": 0,
+   "viol": 0
+  },
+  "collection_level": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kdep_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kpart_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  }
+ },
+ "relation/A": {
+  "exists_self_same": {
+   "bind": 281,
+   "viol": 0
+  },
+  "self_same_exists": {
+   "bind": 281,
+   "viol": 0
+  },
+  "part_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "acyclic": {
+   "bind": 812,
+   "viol": 0
+  },
+  "one_spelling": {
+   "bind": 507,
+   "viol": 228
+  },
+  "single": {
+   "bind": 158,
+   "viol": 158
+  },
+  "root_kind": {
+   "bind": 16,
+   "viol": 0
+  },
+  "sibling": {
+   "bind": 886,
+   "viol": 0
+  },
+  "one_mod": {
+   "bind": 250,
+   "viol": 0
+  },
+  "one_form": {
+   "bind": 31,
+   "viol": 0
+  },
+  "one_structure": {
+   "bind": 267,
+   "viol": 0
+  },
+  "specific_candidate": {
+   "bind": 3292,
+   "viol": 0
+  },
+  "unique_in_domain": {
+   "bind": 267,
+   "viol": 0
+  },
+  "truth_only": {
+   "bind": 2,
+   "viol": 2
+  },
+  "named_mod_share": {
+   "bind": 48,
+   "viol": 0
+  },
+  "world_unique": {
+   "bind": 5,
+   "viol": 0
+  },
+  "collection_level": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kdep_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kpart_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  }
+ },
+ "relation/E": {
+  "exists_self_same": {
+   "bind": 281,
+   "viol": 0
+  },
+  "self_same_exists": {
+   "bind": 281,
+   "viol": 0
+  },
+  "part_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "acyclic": {
+   "bind": 812,
+   "viol": 0
+  },
+  "one_spelling": {
+   "bind": 0,
+   "viol": 0
+  },
+  "single": {
+   "bind": 0,
+   "viol": 0
+  },
+  "root_kind": {
+   "bind": 16,
+   "viol": 0
+  },
+  "sibling": {
+   "bind": 886,
+   "viol": 0
+  },
+  "one_mod": {
+   "bind": 250,
+   "viol": 0
+  },
+  "one_form": {
+   "bind": 0,
+   "viol": 0
+  },
+  "one_structure": {
+   "bind": 0,
+   "viol": 0
+  },
+  "specific_candidate": {
+   "bind": 0,
+   "viol": 0
+  },
+  "unique_in_domain": {
+   "bind": 0,
+   "viol": 0
+  },
+  "truth_only": {
+   "bind": 0,
+   "viol": 0
+  },
+  "named_mod_share": {
+   "bind": 0,
+   "viol": 0
+  },
+  "world_unique": {
+   "bind": 0,
+   "viol": 0
+  },
+  "collection_level": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kdep_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  },
+  "kpart_antisymmetric": {
+   "bind": 0,
+   "viol": 0
+  }
+ }
+}
