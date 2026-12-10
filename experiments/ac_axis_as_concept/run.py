@@ -77,7 +77,7 @@ def axis_node(a, src, t):
 def world():
     W = copy.deepcopy(N); ax = {}
     for a, d in AX.items():
-        t = {"number": "syntax.number", "literal": "syntax.literal"}.get(d["value"], "syntax.truth_value")
+        t = {"number": "syntax.number", "literal": "syntax.literal"}.get(d["value"]) if isinstance(d["value"], str) else "syntax.truth_value"
         if a == "truth": W["syntax.truth_value"] = {"display": "真偽の値", "extends": "syntax.value", "values": [True, False]}
         W[f"syntax.axis_{a}"] = axis_node(a, d["source"], t); ax[a] = f"syntax.axis_{a}"
     W["syntax.model_value"] = {"display": "モデルの選び方の値", "extends": "syntax.value", "values": ["perfect", "stable"]}
