@@ -1,0 +1,1441 @@
+{
+ "mutations": 1200,
+ "crash": 0,
+ "clean": 205,
+ "by_op": {
+  "add_node": {
+   "n": 155,
+   "violating": 155,
+   "crash": 0
+  },
+  "del_mod": {
+   "n": 155,
+   "violating": 151,
+   "crash": 0
+  },
+  "change_extends": {
+   "n": 141,
+   "violating": 69,
+   "crash": 0
+  },
+  "dup_node": {
+   "n": 148,
+   "violating": 148,
+   "crash": 0
+  },
+  "dup_display": {
+   "n": 145,
+   "violating": 145,
+   "crash": 0
+  },
+  "change_end": {
+   "n": 152,
+   "violating": 110,
+   "crash": 0
+  },
+  "add_mod": {
+   "n": 146,
+   "violating": 136,
+   "crash": 0
+  },
+  "del_node": {
+   "n": 158,
+   "violating": 81,
+   "crash": 0
+  }
+ },
+ "laws": {
+  "above_asymmetric": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "above_by_ancestor": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "above_by_fact": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "above_is_ancestor": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "above_transitive": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "acc_ancestor": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "acc_own": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "acyclic": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "adds": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "after_asymmetric": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "after_transitive": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "ancestor_by_parent": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "ancestor_by_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "at_axis": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "below_any": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "below_by_is": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "below_by_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "below_self": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_by_op": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_has_op": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_op_by_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_op_ternary": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under_back": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under_mod_back": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under_mod_some": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_under_some": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "closed_verb": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "collected_kind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "collection_level": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "concept_kind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "deep_end": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "deep_end_ind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_back_start": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_back_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_by_extends": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_by_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_by_with": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_neg_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "def_neg_with": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "defined_by_fact_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "defined_by_fact_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "defined_by_fact_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "defined_by_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "defined_by_mod_with": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "defined_inherit": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "depend_end_exists": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "differ_left": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "differ_right": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "entail_by_axis": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "entail_by_axis_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "entail_by_with": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "exists_self_same": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "frame": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "halt": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "has_by_acc": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "has_by_depth": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "has_by_entail": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "in_by_collect": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "in_inherit": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "in_op": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "ind_kind_self": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "ind_kind_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "inherit_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "inherit_from_own": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "inherit_new_kind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "inherit_new_kind_own": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "inherit_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "inherit_to_own": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "involve_end_exists": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "is_from_with_concept": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "isverb": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_antisymmetric": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_by_depend_fact": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_by_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_by_sum": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_by_sum_fact_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_by_sum_fact_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_inherit": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kdep_transitive": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_is": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_self": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_up_by_form_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_up_by_form_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_up_by_form_new_any": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_up_by_form_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kind_up_by_parent": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kmp": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kmw": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_antisymmetric": {
+   "violated": 2,
+   "exclusive": 1,
+   "examples": [
+    {
+     "seed": 998,
+     "op": "change_extends",
+     "node": "syntax.definition",
+     "parent": "syntax.to",
+     "crash": null
+    }
+   ]
+  },
+  "kpart_by_compose_fact": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_by_mod_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_by_mod_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_by_sum_fact_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_by_sum_fact_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_by_sum_part": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_by_sum_whole": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_inherit": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "kpart_transitive": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "lacks": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "layered": {
+   "violated": 630,
+   "exclusive": 72,
+   "examples": [
+    {
+     "seed": 0,
+     "op": "add_mod",
+     "node": "syntax.refer_from_individuals",
+     "verb": "ja_basic.j_go",
+     "pos": "to",
+     "with_": "syntax.variable",
+     "crash": null
+    },
+    {
+     "seed": 18,
+     "op": "change_extends",
+     "node": "ontology.not_after_from",
+     "parent": "syntax.rewrite_rule",
+     "crash": null
+    },
+    {
+     "seed": 22,
+     "op": "change_extends",
+     "node": "runtime.distinct",
+     "parent": "ja_basic.j_keep",
+     "crash": null
+    }
+   ]
+  },
+  "limit_by_cmp": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "limit_by_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "limit_by_val": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_differ_left": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_differ_right": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_fits_from": {
+   "violated": 123,
+   "exclusive": 23,
+   "examples": [
+    {
+     "seed": 98,
+     "op": "change_end",
+     "node": "syntax.v_measure",
+     "pos": "from",
+     "to": "syntax.information_entity_express_from_natural_language",
+     "crash": null
+    },
+    {
+     "seed": 180,
+     "op": "change_extends",
+     "node": "ja_basic.j_science",
+     "parent": "ja_basic.j_cause",
+     "crash": null
+    },
+    {
+     "seed": 290,
+     "op": "change_end",
+     "node": "syntax.v_agree",
+     "pos": "from",
+     "to": "ontology.specifically_dependent_continuant",
+     "crash": null
+    }
+   ]
+  },
+  "mod_fits_to": {
+   "violated": 108,
+   "exclusive": 15,
+   "examples": [
+    {
+     "seed": 25,
+     "op": "add_mod",
+     "node": "ja_basic.j_come",
+     "verb": "ontology.v_depend",
+     "pos": "to",
+     "with_": "syntax.state_relation",
+     "crash": null
+    },
+    {
+     "seed": 186,
+     "op": "change_end",
+     "node": "std.v_freeze",
+     "pos": "to",
+     "to": "ontology.occurrent",
+     "crash": null
+    },
+    {
+     "seed": 214,
+     "op": "change_end",
+     "node": "std.v_freeze",
+     "pos": "to",
+     "to": "syntax.refer_from_variable",
+     "crash": null
+    }
+   ]
+  },
+  "mod_lacks_at": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_lacks_extends": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_lacks_mod": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_lacks_neg": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_lacks_quant": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_lacks_with": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_new_no_with": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_part": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_part_up_own": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_part_up_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_whole": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_whole_up_own": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_whole_up_step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "mod_with_fits_from": {
+   "violated": 110,
+   "exclusive": 8,
+   "examples": [
+    {
+     "seed": 199,
+     "op": "change_end",
+     "node": "std.v_close",
+     "pos": "to",
+     "to": "syntax.display",
+     "crash": null
+    },
+    {
+     "seed": 236,
+     "op": "change_end",
+     "node": "syntax.v_agree",
+     "pos": "to",
+     "to": "ontology.inference",
+     "crash": null
+    },
+    {
+     "seed": 502,
+     "op": "change_end",
+     "node": "ontology.v_come_before",
+     "pos": "to",
+     "to": "ontology.v_stage",
+     "crash": null
+    }
+   ]
+  },
+  "mod_with_fits_to": {
+   "violated": 76,
+   "exclusive": 3,
+   "examples": [
+    {
+     "seed": 779,
+     "op": "change_extends",
+     "node": "std.v_sum",
+     "parent": "syntax.value",
+     "crash": null
+    },
+    {
+     "seed": 1022,
+     "op": "change_extends",
+     "node": "std.v_vary",
+     "parent": "syntax.law_relation",
+     "crash": null
+    },
+    {
+     "seed": 1057,
+     "op": "change_extends",
+     "node": "std.v_vary",
+     "parent": "syntax.law_given",
+     "crash": null
+    }
+   ]
+  },
+  "mod_with_named": {
+   "violated": 37,
+   "exclusive": 0,
+   "examples": []
+  },
+  "monotone": {
+   "violated": 167,
+   "exclusive": 146,
+   "examples": [
+    {
+     "seed": 6,
+     "op": "del_mod",
+     "node": "syntax.quant",
+     "index": 0,
+     "crash": null
+    },
+    {
+     "seed": 14,
+     "op": "del_mod",
+     "node": "syntax.sentence_refer_from_sentence",
+     "index": 0,
+     "crash": null
+    },
+    {
+     "seed": 28,
+     "op": "del_mod",
+     "node": "runtime.executor",
+     "index": 0,
+     "crash": null
+    }
+   ]
+  },
+  "named_any": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "named_by_domain": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "named_content": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "named_mod_share": {
+   "violated": 217,
+   "exclusive": 9,
+   "examples": [
+    {
+     "seed": 75,
+     "op": "del_node",
+     "node": "syntax.refer_from_third_participant",
+     "crash": null
+    },
+    {
+     "seed": 156,
+     "op": "del_node",
+     "node": "syntax.refer_from_concept",
+     "crash": null
+    },
+    {
+     "seed": 157,
+     "op": "del_node",
+     "node": "std.computed",
+     "crash": null
+    }
+   ]
+  },
+  "named_mod_use": {
+   "violated": 102,
+   "exclusive": 0,
+   "examples": []
+  },
+  "narrow_from": {
+   "violated": 32,
+   "exclusive": 6,
+   "examples": [
+    {
+     "seed": 219,
+     "op": "change_end",
+     "node": "syntax.v_collect",
+     "pos": "from",
+     "to": "syntax.function",
+     "crash": null
+    },
+    {
+     "seed": 395,
+     "op": "change_end",
+     "node": "ontology.v_rely",
+     "pos": "from",
+     "to": "ontology.realizable_entity",
+     "crash": null
+    },
+    {
+     "seed": 646,
+     "op": "change_end",
+     "node": "syntax.v_collect",
+     "pos": "from",
+     "to": "syntax.new",
+     "crash": null
+    }
+   ]
+  },
+  "narrow_to": {
+   "violated": 35,
+   "exclusive": 7,
+   "examples": [
+    {
+     "seed": 135,
+     "op": "change_end",
+     "node": "syntax.v_use",
+     "pos": "to",
+     "to": "syntax.v_collect",
+     "crash": null
+    },
+    {
+     "seed": 328,
+     "op": "change_end",
+     "node": "std.v_transfer",
+     "pos": "to",
+     "to": "ontology.inference",
+     "crash": null
+    },
+    {
+     "seed": 850,
+     "op": "del_node",
+     "node": "syntax.required",
+     "crash": null
+    }
+   ]
+  },
+  "no_confusion": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "one_form": {
+   "violated": 31,
+   "exclusive": 0,
+   "examples": []
+  },
+  "one_mod": {
+   "violated": 40,
+   "exclusive": 0,
+   "examples": []
+  },
+  "one_name": {
+   "violated": 172,
+   "exclusive": 0,
+   "examples": []
+  },
+  "one_spelling": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "one_structure": {
+   "violated": 293,
+   "exclusive": 1,
+   "examples": [
+    {
+     "seed": 536,
+     "op": "dup_node",
+     "src": "any",
+     "id": "zz.m536",
+     "crash": null
+    }
+   ]
+  },
+  "op_defined": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "op_of_self": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "op_of_up": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "overlap_down": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "overlap_up": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "own_by_axis": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "own_by_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "own_by_limit": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "own_by_new_kind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "own_by_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "pair_back": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "pair_near": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "parent_by_extends": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "parent_by_is": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "parents_unordered": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "part_antisymmetric": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "part_dir_part": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "part_dir_whole": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "part_fact": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "part_transitive": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_form": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_mod_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_mod_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_mod_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_mod_up_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_mod_up_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_mod_up_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_by_parent": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "placed_deduced": {
+   "violated": 24,
+   "exclusive": 8,
+   "examples": [
+    {
+     "seed": 183,
+     "op": "del_mod",
+     "node": "ontology.process",
+     "index": 0,
+     "crash": null
+    },
+    {
+     "seed": 237,
+     "op": "del_node",
+     "node": "ontology.v_stage",
+     "crash": null
+    },
+    {
+     "seed": 391,
+     "op": "del_node",
+     "node": "ontology.v_stage",
+     "crash": null
+    }
+   ]
+  },
+  "placed_root": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "qualified_by_at": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "qualified_by_neg": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "qualified_by_quant": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_any_part": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_any_whole": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_part_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_part_from_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_part_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_part_to_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_whole_from": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_whole_from_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_whole_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "role_whole_to_new": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "root_kind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "same_slot": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "sees": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "self_same_exists": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "shallow_ends": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "shallow_ends_ind": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "sibling": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "single": {
+   "violated": 154,
+   "exclusive": 30,
+   "examples": [
+    {
+     "seed": 24,
+     "op": "add_mod",
+     "node": "runtime.every_step",
+     "verb": "ontology.v_depend",
+     "pos": "from",
+     "with_": "runtime.progress",
+     "crash": null
+    },
+    {
+     "seed": 41,
+     "op": "add_mod",
+     "node": "syntax.gloss",
+     "verb": "ontology.v_design",
+     "pos": "from",
+     "with_": "syntax.new_kind",
+     "crash": null
+    },
+    {
+     "seed": 65,
+     "op": "add_mod",
+     "node": "syntax.closed_world",
+     "verb": "ontology.v_not_after",
+     "pos": "from",
+     "with_": "syntax.referrer",
+     "crash": null
+    }
+   ]
+  },
+  "specific": {
+   "violated": 1,
+   "exclusive": 0,
+   "examples": []
+  },
+  "specific_candidate": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "specific_missing": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "step": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "stratified_rule": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "ternary_verb": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "truth_only": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "truth_two": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "two_ends_by_ends": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "unique_in_domain": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "unique_names": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "verb_by_holds": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "verb_by_pre": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "verb_inherit": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "verb_ref_with_verb_from": {
+   "violated": 2,
+   "exclusive": 0,
+   "examples": []
+  },
+  "verb_ref_with_verb_to": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "visible_self": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "visible_trans": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "visible_use": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "vpart_fn": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "vpart_ft": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "vpart_nf": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "vpart_nt": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "vpart_tf": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "vpart_tn": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "world_rule": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  },
+  "world_unique": {
+   "violated": 0,
+   "exclusive": 0,
+   "examples": []
+  }
+ },
+ "implies_in_sample": {
+  "layered": [],
+  "named_mod_share": [],
+  "one_structure": [],
+  "one_mod": [
+   "layered",
+   "one_structure"
+  ],
+  "named_mod_use": [
+   "layered"
+  ],
+  "one_name": [],
+  "monotone": [],
+  "mod_with_fits_from": [],
+  "mod_with_named": [],
+  "mod_fits_to": [],
+  "single": [],
+  "narrow_from": [],
+  "mod_fits_from": [],
+  "mod_with_fits_to": [],
+  "one_form": [
+   "layered",
+   "one_structure"
+  ],
+  "narrow_to": [],
+  "placed_deduced": []
+ },
+ "seconds": 805
+}

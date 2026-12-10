@@ -1,0 +1,49 @@
+{
+ "mutations": 1200,
+ "crash": 0,
+ "clean": 205,
+ "by_op": {
+  "add_node": {
+   "n": 155,
+   "violating": 155,
+   "crash": 0
+  },
+  "del_mod": {
+   "n": 155,
+   "violating": 151,
+   "crash": 0
+  },
+  "change_extends": {
+   "n": 141,
+   "violating": 69,
+   "crash": 0
+  },
+  "dup_node": {
+   "n": 148,
+   "violating": 148,
+   "crash": 0
+  },
+  "dup_display": {
+   "n": 145,
+   "violating": 145,
+   "crash": 0
+  },
+  "change_end": {
+   "n": 152,
+   "violating": 110,
+   "crash": 0
+  },
+  "add_mod": {
+   "n": 146,
+   "violating": 136,
+   "crash": 0
+  },
+  "del_node": {
+   "n": 158,
+   "violating": 81,
+   "crash": 0
+  }
+ },
+ "seconds": 805
+}
+laws with exclusive>0: 13 of 218
