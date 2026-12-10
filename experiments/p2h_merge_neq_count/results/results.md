@@ -4,7 +4,7 @@
 2. **世界の作り方・資料**: README のとおり。要素 2〜3、関係 2〜3（2項、層は関係の添字）、規則 1〜2 本、最初の事実 0〜5 文、併合はすべての同値関係。世界 100,000（クラスごと、種 0）。
 3. **規模**: 置換可能で、検査した併合の件数は、クラスごとに約 146,000〜150,000。そのうち、すべての類が1要素でない併合（nontrivial）は約 46,000〜50,000。
 
-4. **語ごとの答え**（食い違い＝併合した世界の完全モデルが、元の完全モデルの商と一致しなかった併合の件数。nontrivial の件数は、食い違いと同じ）:
+4. **語ごとの答え**（食い違い＝併合した世界の完全モデルが、元の完全モデルの商と一致しなかった併合の件数。食い違いはすべて nontrivial の併合の中にあった）:
 
 | クラス（前提の種類） | nontrivial の件数 | V1 の食い違い | V2 の食い違い | V3 の食い違い |
 |---|---|---|---|---|
@@ -27,4 +27,4 @@ V1 は、併合した世界で neq は類が違うこと、cnt は類の数。V2
    - 要素 3 個以下、規則 2 本以下、個数の限定の n は 0〜2、neq は1規則に最大3個。持ち上げは、1つの類に4変数以上が入る場合を調べていない。
    - 範囲を絞る案（併合の条件を足すなど）は調べていない。V1 のまま範囲を絞る案（neq・cnt を P2 の対象から除く）は、結果の表の pos・pos+neg の行（食い違い 0）が根拠になる。
    - 「併合した世界の意味づけ」は設計の項目で、案の選択は人が行う。
-7. **記録の場所**: ブランチ `exp/p2h-merge-neq-count`、`experiments/p2h_merge_neq_count/`（README、run.py、run_first.py、results/{summary_v1.json,summary_v2.json,summary_v3.json,results.md}）。
+7. **記録の場所**: ブランチ `exp/p2h-merge-neq-count`、`experiments/p2h_merge_neq_count/`（README、run.py、run_first.py、results/{summary.json（最初の V1 の出力。クラス pos+neq3 なし）,summary_v1.json（V1 の再実行。pos+neq3 あり）,summary_v2.json,summary_v3.json,results.md}）。
