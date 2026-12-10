@@ -1,0 +1,75 @@
+{
+ "runs": {
+  "base": {
+   "code": 0,
+   "first": "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+   "n_lines": 1,
+   "errors": [],
+   "stderr": ""
+  },
+  "V1": {
+   "code": 0,
+   "first": "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+   "n_lines": 1,
+   "errors": [],
+   "stderr": ""
+  },
+  "V2": {
+   "code": 1,
+   "first": "検査に失敗: 267 件",
+   "n_lines": 268,
+   "errors": [
+    " - any: 表示語がない",
+    " - ontology.v_compute: 表示語がない",
+    " - ontology.v_rely: 表示語がない",
+    " - ontology.verb_ref: 表示語がない",
+    " - ontology.v_above: 表示語がない",
+    " - ontology.not_before_from: 表示語がない",
+    " - ontology.not_after_from: 表示語がない",
+    " - ontology.deep_kind: 表示語がない",
+    " - ontology.perform_to: 表示語がない",
+    " - ontology.continuant: 表示語がない",
+    " - ontology.occurrent: 表示語がない",
+    " - ontology.v_depend: 表示語がない"
+   ],
+   "stderr": ""
+  }
+ },
+ "stats": {
+  "nodes": 267,
+  "individuals": 311,
+  "distinct_words": 576,
+  "multi_word_groups": 2,
+  "multi_word_items": 4,
+  "examples": [
+   [
+    "動詞である",
+    [
+     [
+      "ind",
+      "r_verb"
+     ],
+     [
+      "ind",
+      "r_isverb"
+     ]
+    ]
+   ],
+   [
+    "個体の種類",
+    [
+     [
+      "ind",
+      "kind_is"
+     ],
+     [
+      "ind",
+      "ind_kind_self"
+     ]
+    ]
+   ]
+  ],
+  "nodes_with_parent": 233,
+  "display_contains_parent_display": 39
+ }
+}
