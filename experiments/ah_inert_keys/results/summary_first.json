@@ -1,0 +1,445 @@
+{
+ "base": {
+  "facts": 4501,
+  "viol": 0,
+  "classes": 267
+ },
+ "top": {
+  "always": {
+   "uses": 1,
+   "fact_diff": 527,
+   "rels": [
+    "refer",
+    "sig_class"
+   ],
+   "violations": 0,
+   "viol_laws": [],
+   "class_delta": 0
+  },
+  "cmp": {
+   "uses": 1,
+   "fact_diff": 521,
+   "rels": [
+    "cmp",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 1,
+   "viol_laws": [
+    "法則 monotone"
+   ],
+   "class_delta": 0
+  },
+  "extends": {
+   "uses": 233,
+   "fact_diff": 983,
+   "rels": [
+    "extends",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 96,
+   "viol_laws": [
+    "法則 mod_with_fits_from",
+    "法則 mod_with_fits_to",
+    "法則 one_structure"
+   ],
+   "class_delta": -20
+  },
+  "form": {
+   "uses": 31,
+   "fact_diff": 509,
+   "rels": [
+    "form",
+    "position",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 1117,
+   "viol_laws": [
+    "法則 mod_fits_from",
+    "法則 mod_fits_to",
+    "法則 mod_with_fits_from",
+    "法則 mod_with_fits_to",
+    "法則 narrow_from",
+    "法則 narrow_to",
+    "法則 one_structure",
+    "法則 placed_deduced"
+   ],
+   "class_delta": -33
+  },
+  "from": {
+   "uses": 42,
+   "fact_diff": 522,
+   "rels": [
+    "display",
+    "from",
+    "part_from",
+    "part_of_verb",
+    "part_to",
+    "position",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 128,
+   "viol_laws": [
+    "法則 mod_fits_to",
+    "法則 mod_with_fits_from",
+    "法則 placed_deduced",
+    "法則 verb_ref_with_verb_from"
+   ],
+   "class_delta": 0
+  },
+  "holds": {
+   "uses": 22,
+   "fact_diff": 648,
+   "rels": [
+    "display",
+    "holds",
+    "part_from",
+    "part_of_verb",
+    "part_to",
+    "position",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 417,
+   "viol_laws": [
+    "法則 one_name",
+    "法則 one_structure",
+    "法則 placed_deduced",
+    "法則 specific"
+   ],
+   "class_delta": -32
+  },
+  "many": {
+   "uses": 8,
+   "fact_diff": 304,
+   "rels": [
+    "sig_class"
+   ],
+   "violations": 0,
+   "viol_laws": [],
+   "class_delta": 0
+  },
+  "mod": {
+   "uses": 154,
+   "fact_diff": 1363,
+   "rels": [
+    "at",
+    "axis",
+    "display",
+    "mod",
+    "mod_by_name",
+    "neg",
+    "of",
+    "position",
+    "quant",
+    "refer",
+    "sig_class",
+    "with"
+   ],
+   "violations": 3060,
+   "viol_laws": [
+    "法則 monotone",
+    "法則 one_name",
+    "法則 one_structure",
+    "法則 placed_deduced"
+   ],
+   "class_delta": -125
+  },
+  "neg": {
+   "uses": 2,
+   "fact_diff": 146,
+   "rels": [
+    "mod_content",
+    "neg",
+    "sig_class"
+   ],
+   "violations": 7,
+   "viol_laws": [
+    "法則 named_mod_share",
+    "法則 named_mod_use",
+    "法則 one_mod",
+    "法則 one_structure"
+   ],
+   "class_delta": -1
+  },
+  "new_kind": {
+   "uses": 10,
+   "fact_diff": 37,
+   "rels": [
+    "display",
+    "new_kind",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 0,
+   "viol_laws": [],
+   "class_delta": 0
+  },
+  "of": {
+   "uses": 32,
+   "fact_diff": 290,
+   "rels": [
+    "mod_content",
+    "neg",
+    "of",
+    "position",
+    "refer",
+    "sig_class",
+    "with"
+   ],
+   "violations": 1118,
+   "viol_laws": [
+    "法則 monotone",
+    "法則 named_mod_share",
+    "法則 one_name",
+    "法則 one_structure"
+   ],
+   "class_delta": -8
+  },
+  "post": {
+   "uses": 13,
+   "fact_diff": 485,
+   "rels": [
+    "refer",
+    "sig_class"
+   ],
+   "violations": 4,
+   "viol_laws": [
+    "法則 one_structure"
+   ],
+   "class_delta": -2
+  },
+  "pre": {
+   "uses": 13,
+   "fact_diff": 27,
+   "rels": [
+    "pre",
+    "refer",
+    "sig_class"
+   ],
+   "violations": 43,
+   "viol_laws": [
+    "法則 monotone",
+    "法則 one_name",
+    "法則 placed_deduced",
+    "法則 specific"
+   ],
+   "class_delta": 0
+  },
+  "ranges": {
+   "uses": 1,
+   "fact_diff": 0,
+   "rels": [],
+   "violations": 0,
+   "viol_laws": [],
+   "class_delta": 0
+  },
+  "sometime": {
+   "uses": 1,
+   "fact_diff": 0,
+   "rels": [],
+   "violations": 0,
+   "viol_laws": [],
+   "class_delta": 0
+  },
+  "to": {
+   "uses": 43,
+   "fact_diff": 108,
+   "rels": [
+    "part_from",
+    "part_of_verb",
+    "part_to",
+    "position",
+    "refer",
+    "sig_class",
+    "to"
+   ],
+   "violations": 15,
+   "viol_laws": [
+    "法則 placed_deduced"
+   ],
+   "class_delta": 0
+  },
+  "val": {
+   "uses": 3,
+   "fact_diff": 7,
+   "rels": [
+    "sig_class",
+    "val"
+   ],
+   "violations": 3,
+   "viol_laws": [
+    "法則 monotone"
+   ],
+   "class_delta": 0
+  },
+  "verbatim": {
+   "uses": 9,
+   "fact_diff": 162,
+   "rels": [
+    "sig_class"
+   ],
+   "violations": 0,
+   "viol_laws": [],
+   "class_delta": 0
+  },
+  "with": {
+   "uses": 24,
+   "fact_diff": 230,
+   "rels": [
+    "mod_content",
+    "refer",
+    "sig_class",
+    "with"
+   ],
+   "violations": 547,
+   "viol_laws": [
+    "法則 named_mod_share",
+    "法則 named_mod_use",
+    "法則 one_mod",
+    "法則 one_structure"
+   ],
+   "class_delta": -17
+  }
+ },
+ "mod": {
+  "at": {
+   "uses": 13,
+   "fact_diff": 535,
+   "rels": [
+    "at",
+    "axis",
+    "display",
+    "mod",
+    "of",
+    "position",
+    "sig_class",
+    "with"
+   ],
+   "violations": 55,
+   "viol_laws": [
+    "法則 named_mod_share",
+    "法則 named_mod_use",
+    "法則 one_name",
+    "法則 one_structure",
+    "法則 specific"
+   ],
+   "class_delta": -6
+  },
+  "neg": {
+   "uses": 10,
+   "fact_diff": 469,
+   "rels": [
+    "display",
+    "mod",
+    "mod_by_name",
+    "neg",
+    "of",
+    "position",
+    "sig_class",
+    "with"
+   ],
+   "violations": 33,
+   "viol_laws": [
+    "法則 named_mod_share",
+    "法則 one_name",
+    "法則 one_structure",
+    "法則 specific"
+   ],
+   "class_delta": -2
+  },
+  "of": {
+   "uses": 154,
+   "exc": "KeyError('of')"
+  },
+  "quant": {
+   "uses": 1,
+   "fact_diff": 6,
+   "rels": [
+    "mod",
+    "of",
+    "position",
+    "quant",
+    "with"
+   ],
+   "violations": 5,
+   "viol_laws": [
+    "法則 monotone",
+    "法則 named_mod_use",
+    "法則 specific"
+   ],
+   "class_delta": 0
+  },
+  "with": {
+   "uses": 122,
+   "fact_diff": 1295,
+   "rels": [
+    "at",
+    "axis",
+    "display",
+    "mod",
+    "mod_by_name",
+    "neg",
+    "of",
+    "position",
+    "quant",
+    "refer",
+    "sig_class",
+    "with"
+   ],
+   "violations": 4529,
+   "viol_laws": [
+    "法則 monotone",
+    "法則 named_mod_share",
+    "法則 named_mod_use",
+    "法則 one_name",
+    "法則 one_structure",
+    "法則 specific"
+   ],
+   "class_delta": -50
+  }
+ },
+ "control": {
+  "nodes": [
+   "syntax.agreed",
+   "syntax.agreeing",
+   "syntax.all"
+  ],
+  "fact_diff": 526,
+  "violations": 0,
+  "class_delta": 0
+ },
+ "categories": {
+  "top": {
+   "always": "反映は変わる・違反なし",
+   "cmp": "違反が出る",
+   "extends": "違反が出る",
+   "form": "違反が出る",
+   "from": "違反が出る",
+   "holds": "違反が出る",
+   "many": "反映は変わる・違反なし",
+   "mod": "違反が出る",
+   "neg": "違反が出る",
+   "new_kind": "反映は変わる・違反なし",
+   "of": "違反が出る",
+   "post": "違反が出る",
+   "pre": "違反が出る",
+   "ranges": "不活性",
+   "sometime": "不活性",
+   "to": "違反が出る",
+   "val": "違反が出る",
+   "verbatim": "反映は変わる・違反なし",
+   "with": "違反が出る"
+  },
+  "mod": {
+   "at": "違反が出る",
+   "neg": "違反が出る",
+   "of": "例外",
+   "quant": "違反が出る",
+   "with": "違反が出る"
+  }
+ }
+}
