@@ -1,0 +1,17 @@
+{
+ "stats": {
+  "worlds": 50,
+  "c1_match": 235,
+  "c1_diff": 0,
+  "c2_steps": 222,
+  "c2_diff": 0,
+  "c3_reject": 23,
+  "c3_diff": 0,
+  "c4_halt_match": 235,
+  "c4_diff": 0,
+  "law_errors": 23,
+  "enabled_total": 1050,
+  "applicable_total": 1050
+ },
+ "examples": []
+}
