@@ -182,7 +182,37 @@ theorem model_not_truth (f : Nat → Nat)
       · subst h0'; simp [merge, closedW, stableW, hf1]
       · simp [merge, closedW, stableW, h1', h0']
 
-#print axioms necessary_uses
-#print axioms collides_uses
-#print axioms model_necessary
-#print axioms model_not_truth
+-- 追加（事前登録なし。「同じ」の根拠にならないことの形式化）
+-- 7. 衝突は、ノードを足しても消えない。
+theorem collides_mono (W W' : List Expr) (A B : Nat) (f : Nat → Nat)
+    (h : ∀ x ∈ W, x ∈ W') : Collides W A B f → Collides W' A B f := by
+  rintro ⟨x, hx, y, hy, hne, heq⟩
+  exact ⟨x, h x hx, y, h y hy, hne, heq⟩
+
+-- 8. 衝突がない世界が、ノードを足すと、衝突がある世界になる（model と truth、f = id）。
+def smallWorld : List Expr := [perfectW, stableW]
+
+theorem small_no_collision : ¬ Collides smallWorld 1 0 id := by
+  rintro ⟨x, hx, y, hy, hne, heq⟩
+  simp [smallWorld] at hx hy
+  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+  · exact hne rfl
+  · have := congrFun (congrArg Expr.ax heq) 0
+    simp [merge, perfectW, stableW] at this
+  · have := congrFun (congrArg Expr.ax heq) 0
+    simp [merge, perfectW, stableW] at this
+  · exact hne rfl
+
+theorem small_sub_model : ∀ x ∈ smallWorld, x ∈ modelWorld := by
+  intro x hx
+  simp [smallWorld, modelWorld] at hx ⊢
+  rcases hx with h | h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr h)
+
+theorem verdict_overturned :
+    ¬ Collides smallWorld 1 0 id ∧ Collides modelWorld 1 0 id :=
+  ⟨small_no_collision, model_not_truth id (by simp) (by simp) (by simp)⟩
+
+#print axioms collides_mono
+#print axioms verdict_overturned
