@@ -1,0 +1,16 @@
+{
+ "total": 41,
+ "by_at_axis": {
+  "count": 39,
+  "order": 2
+ },
+ "w_has_axis": {
+  "W が軸を持たない": 40,
+  "W が軸を持つ": 1
+ },
+ "pairs": {
+  "count|なし": 38,
+  "count|sai": 1,
+  "order|なし": 2
+ }
+}
