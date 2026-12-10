@@ -1,4 +1,102 @@
 {
+ "a2a993b": {
+  "before_ok": true,
+  "after_nodes": 423,
+  "before_nodes": 234,
+  "before_axes": [],
+  "after_axes": [
+   "count",
+   "order",
+   "ratio",
+   "text",
+   "truth"
+  ],
+  "axes": {
+   "count": {
+    "value": null,
+    "source": null,
+    "up": null,
+    "bearers": 18,
+    "bearers_changed": 18,
+    "twin_with_existing_axes": [],
+    "necessary_pairs": 5,
+    "necessary_pairs_with_changed": 5,
+    "necessary_examples": [
+     [
+      "full3.context_depth",
+      "full4.context_depth"
+     ],
+     [
+      "full3.context_length",
+      "full4.context_length"
+     ],
+     [
+      "full3.distance_to_question",
+      "full4.distance_to_question"
+     ]
+    ],
+    "collisions_with_existing": {}
+   },
+   "ratio": {
+    "value": null,
+    "source": null,
+    "up": null,
+    "bearers": 2,
+    "bearers_changed": 2,
+    "twin_with_existing_axes": [],
+    "necessary_pairs": 1,
+    "necessary_pairs_with_changed": 1,
+    "necessary_examples": [
+     [
+      "full3.accuracy",
+      "full4.accuracy"
+     ]
+    ],
+    "collisions_with_existing": {}
+   },
+   "order": {
+    "value": null,
+    "source": null,
+    "up": null,
+    "bearers": 3,
+    "bearers_changed": 3,
+    "twin_with_existing_axes": [],
+    "necessary_pairs": 1,
+    "necessary_pairs_with_changed": 1,
+    "necessary_examples": [
+     [
+      "full3.layer_choice",
+      "full4.layer_choice"
+     ]
+    ],
+    "collisions_with_existing": {}
+   },
+   "text": {
+    "value": null,
+    "source": null,
+    "up": null,
+    "bearers": 6,
+    "bearers_changed": 6,
+    "twin_with_existing_axes": [],
+    "necessary_pairs": 0,
+    "necessary_pairs_with_changed": 0,
+    "necessary_examples": [],
+    "collisions_with_existing": {}
+   },
+   "truth": {
+    "value": null,
+    "source": null,
+    "up": null,
+    "bearers": 2,
+    "bearers_changed": 2,
+    "twin_with_existing_axes": [],
+    "necessary_pairs": 0,
+    "necessary_pairs_with_changed": 0,
+    "necessary_examples": [],
+    "collisions_with_existing": {}
+   }
+  }
+ },
  "f53c8f3": {
   "before_ok": true,
   "after_nodes": 1032,
@@ -221,6 +319,59 @@
      "order": 0,
      "yen": 0
     }
+   }
+  }
+ },
+ "control_last_world": {
+  "nodes": 649,
+  "axes": {
+   "count": {
+    "bearers": 41,
+    "necessary_pairs": 7
+   },
+   "amount": {
+    "bearers": 11,
+    "necessary_pairs": 2
+   },
+   "text": {
+    "bearers": 1,
+    "necessary_pairs": 0
+   },
+   "truth": {
+    "bearers": 8,
+    "necessary_pairs": 4
+   },
+   "ratio": {
+    "bearers": 3,
+    "necessary_pairs": 0
+   },
+   "order": {
+    "bearers": 2,
+    "necessary_pairs": 0
+   },
+   "yen": {
+    "bearers": 3,
+    "necessary_pairs": 0
+   },
+   "sai": {
+    "bearers": 1,
+    "necessary_pairs": 0
+   },
+   "cm": {
+    "bearers": 1,
+    "necessary_pairs": 0
+   },
+   "people": {
+    "bearers": 1,
+    "necessary_pairs": 0
+   },
+   "days": {
+    "bearers": 2,
+    "necessary_pairs": 0
+   },
+   "hours": {
+    "bearers": 1,
+    "necessary_pairs": 0
    }
   }
  }
