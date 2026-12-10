@@ -1,0 +1,130 @@
+{
+ "S0_C0": {
+  "applicable_concepts": {
+   "subj.money": "yen"
+  },
+  "pairs": 0,
+  "parts": {},
+  "d1_not_d3_axis_pairs": [],
+  "d3_not_d1_axis_pairs": []
+ },
+ "S0_kind_from_S1_C0": {
+  "applicable_concepts": {
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "pairs": 72,
+  "parts": {
+   "D1+D3": 63,
+   "なし": 8,
+   "D1+D2+D3": 1
+  },
+  "d1_not_d3_axis_pairs": [],
+  "d3_not_d1_axis_pairs": []
+ },
+ "S1_C0": {
+  "applicable_concepts": {
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "pairs": 72,
+  "parts": {
+   "D1+D3": 64,
+   "なし": 8
+  },
+  "d1_not_d3_axis_pairs": [],
+  "d3_not_d1_axis_pairs": []
+ },
+ "S1_C1": {
+  "applicable_concepts": {
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "pairs": 72,
+  "parts": {
+   "D1+D3": 60,
+   "なし": 8,
+   "D1": 4
+  },
+  "d1_not_d3_axis_pairs": [
+   "days→hours:2",
+   "hours→days:2"
+  ],
+  "d3_not_d1_axis_pairs": []
+ },
+ "S1_usd_eur_C0": {
+  "applicable_concepts": {
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.money_eur": "euro",
+   "subj.money_usd": "dollar",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "pairs": 110,
+  "parts": {
+   "D1+D3": 102,
+   "なし": 8
+  },
+  "d1_not_d3_axis_pairs": [],
+  "d3_not_d1_axis_pairs": []
+ },
+ "S1_usd_eur_C1": {
+  "applicable_concepts": {
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.money_eur": "euro",
+   "subj.money_usd": "dollar",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "pairs": 110,
+  "parts": {
+   "D1+D3": 84,
+   "なし": 8,
+   "D1": 18
+  },
+  "d1_not_d3_axis_pairs": [
+   "days→hours:2",
+   "dollar→euro:1",
+   "dollar→yen:3",
+   "euro→dollar:1",
+   "euro→yen:3",
+   "hours→days:2",
+   "yen→dollar:3",
+   "yen→euro:3"
+  ],
+  "d3_not_d1_axis_pairs": []
+ }
+}

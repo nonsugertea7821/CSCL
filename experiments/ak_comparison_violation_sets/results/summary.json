@@ -1,0 +1,483 @@
+{
+ "S0": {
+  "concepts": {
+   "exp.accuracy": "ratio",
+   "exp.chain_length": "count",
+   "exp.context_depth": "count",
+   "exp.context_length": "count",
+   "exp.distance_to_question": "count",
+   "exp.following_definitions": "count",
+   "exp.judged_accuracy": "ratio",
+   "exp.layer_choice": "order",
+   "exp.logit_margin": "order",
+   "exp.order_robust_accuracy": "ratio",
+   "exp.preceding_definitions": "count",
+   "exp.preceding_distractors": "count",
+   "exp.vector_count": "count",
+   "subj.age": "amount",
+   "subj.days_overdue": "amount",
+   "subj.days_since": "amount",
+   "subj.height": "amount",
+   "subj.hour": "amount",
+   "subj.money": "yen",
+   "subj.monthly_fee": "amount",
+   "subj.population": "amount",
+   "subj.profit_gap": "amount"
+  },
+  "C0": {
+   "pairs": 462,
+   "counts": {
+    "D1": 326,
+    "D2": 1,
+    "D3": 60
+   },
+   "parts": {
+    "D1": {
+     "count": 326,
+     "examples": [
+      "accuracy→age",
+      "accuracy→chain_length",
+      "accuracy→context_depth",
+      "accuracy→context_length",
+      "accuracy→days_overdue",
+      "accuracy→days_since",
+      "accuracy→distance_to_question",
+      "accuracy→following_definitions",
+      "accuracy→height",
+      "accuracy→hour",
+      "accuracy→layer_choice",
+      "accuracy→logit_margin"
+     ]
+    },
+    "D2+D3": {
+     "count": 1,
+     "examples": [
+      "height→age"
+     ]
+    },
+    "D3": {
+     "count": 59,
+     "examples": [
+      "age→days_overdue",
+      "age→days_since",
+      "age→height",
+      "age→hour",
+      "age→money",
+      "age→monthly_fee",
+      "age→population",
+      "age→profit_gap",
+      "days_overdue→age",
+      "days_overdue→height",
+      "days_overdue→money",
+      "days_overdue→monthly_fee"
+     ]
+    },
+    "なし": {
+     "count": 76,
+     "examples": [
+      "accuracy→judged_accuracy",
+      "accuracy→order_robust_accuracy",
+      "chain_length→context_depth",
+      "chain_length→context_length",
+      "chain_length→distance_to_question",
+      "chain_length→following_definitions",
+      "chain_length→preceding_definitions",
+      "chain_length→preceding_distractors",
+      "chain_length→vector_count",
+      "context_depth→chain_length",
+      "context_depth→context_length",
+      "context_depth→distance_to_question"
+     ]
+    }
+   }
+  },
+  "C1": {
+   "pairs": 462,
+   "counts": {
+    "D1": 326,
+    "D2": 1,
+    "D3": 60
+   },
+   "parts": {
+    "D1": {
+     "count": 326,
+     "examples": [
+      "accuracy→age",
+      "accuracy→chain_length",
+      "accuracy→context_depth",
+      "accuracy→context_length",
+      "accuracy→days_overdue",
+      "accuracy→days_since",
+      "accuracy→distance_to_question",
+      "accuracy→following_definitions",
+      "accuracy→height",
+      "accuracy→hour",
+      "accuracy→layer_choice",
+      "accuracy→logit_margin"
+     ]
+    },
+    "D2+D3": {
+     "count": 1,
+     "examples": [
+      "height→age"
+     ]
+    },
+    "D3": {
+     "count": 59,
+     "examples": [
+      "age→days_overdue",
+      "age→days_since",
+      "age→height",
+      "age→hour",
+      "age→money",
+      "age→monthly_fee",
+      "age→population",
+      "age→profit_gap",
+      "days_overdue→age",
+      "days_overdue→height",
+      "days_overdue→money",
+      "days_overdue→monthly_fee"
+     ]
+    },
+    "なし": {
+     "count": 76,
+     "examples": [
+      "accuracy→judged_accuracy",
+      "accuracy→order_robust_accuracy",
+      "chain_length→context_depth",
+      "chain_length→context_length",
+      "chain_length→distance_to_question",
+      "chain_length→following_definitions",
+      "chain_length→preceding_definitions",
+      "chain_length→preceding_distractors",
+      "chain_length→vector_count",
+      "context_depth→chain_length",
+      "context_depth→context_length",
+      "context_depth→distance_to_question"
+     ]
+    }
+   }
+  },
+  "V_outside_universe": [
+   "exp.backlog_item→std.hypothesis",
+   "exp.control_preservation→exp.context_following",
+   "runtime.run→syntax.verb_ref",
+   "subj.attendance→syntax.verb_ref",
+   "subj.plan→syntax.verb_ref",
+   "syntax.position→syntax.opposite"
+  ]
+ },
+ "S1": {
+  "concepts": {
+   "exp.accuracy": "ratio",
+   "exp.chain_length": "count",
+   "exp.context_depth": "count",
+   "exp.context_length": "count",
+   "exp.distance_to_question": "count",
+   "exp.following_definitions": "count",
+   "exp.judged_accuracy": "ratio",
+   "exp.layer_choice": "order",
+   "exp.logit_margin": "order",
+   "exp.order_robust_accuracy": "ratio",
+   "exp.position_mentions": "count",
+   "exp.preceding_definitions": "count",
+   "exp.preceding_distractors": "count",
+   "exp.synonym_term_share": "ratio",
+   "exp.unbound_term_share": "ratio",
+   "exp.vector_count": "count",
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "C0": {
+   "pairs": 600,
+   "counts": {
+    "D1": 498,
+    "D2": 0,
+    "D3": 64
+   },
+   "parts": {
+    "D1": {
+     "count": 434,
+     "examples": [
+      "accuracy→age",
+      "accuracy→chain_length",
+      "accuracy→context_depth",
+      "accuracy→context_length",
+      "accuracy→days_overdue",
+      "accuracy→days_since",
+      "accuracy→distance_to_question",
+      "accuracy→following_definitions",
+      "accuracy→height",
+      "accuracy→hour",
+      "accuracy→layer_choice",
+      "accuracy→logit_margin"
+     ]
+    },
+    "D1+D3": {
+     "count": 64,
+     "examples": [
+      "age→days_overdue",
+      "age→days_since",
+      "age→height",
+      "age→hour",
+      "age→money",
+      "age→monthly_fee",
+      "age→population",
+      "age→profit_gap",
+      "days_overdue→age",
+      "days_overdue→height",
+      "days_overdue→hour",
+      "days_overdue→money"
+     ]
+    },
+    "なし": {
+     "count": 102,
+     "examples": [
+      "accuracy→judged_accuracy",
+      "accuracy→order_robust_accuracy",
+      "accuracy→synonym_term_share",
+      "accuracy→unbound_term_share",
+      "chain_length→context_depth",
+      "chain_length→context_length",
+      "chain_length→distance_to_question",
+      "chain_length→following_definitions",
+      "chain_length→position_mentions",
+      "chain_length→preceding_definitions",
+      "chain_length→preceding_distractors",
+      "chain_length→vector_count"
+     ]
+    }
+   }
+  },
+  "C1": {
+   "pairs": 600,
+   "counts": {
+    "D1": 498,
+    "D2": 0,
+    "D3": 60
+   },
+   "parts": {
+    "D1": {
+     "count": 438,
+     "examples": [
+      "accuracy→age",
+      "accuracy→chain_length",
+      "accuracy→context_depth",
+      "accuracy→context_length",
+      "accuracy→days_overdue",
+      "accuracy→days_since",
+      "accuracy→distance_to_question",
+      "accuracy→following_definitions",
+      "accuracy→height",
+      "accuracy→hour",
+      "accuracy→layer_choice",
+      "accuracy→logit_margin"
+     ]
+    },
+    "D1+D3": {
+     "count": 60,
+     "examples": [
+      "age→days_overdue",
+      "age→days_since",
+      "age→height",
+      "age→hour",
+      "age→money",
+      "age→monthly_fee",
+      "age→population",
+      "age→profit_gap",
+      "days_overdue→age",
+      "days_overdue→height",
+      "days_overdue→money",
+      "days_overdue→monthly_fee"
+     ]
+    },
+    "なし": {
+     "count": 102,
+     "examples": [
+      "accuracy→judged_accuracy",
+      "accuracy→order_robust_accuracy",
+      "accuracy→synonym_term_share",
+      "accuracy→unbound_term_share",
+      "chain_length→context_depth",
+      "chain_length→context_length",
+      "chain_length→distance_to_question",
+      "chain_length→following_definitions",
+      "chain_length→position_mentions",
+      "chain_length→preceding_definitions",
+      "chain_length→preceding_distractors",
+      "chain_length→vector_count"
+     ]
+    }
+   }
+  },
+  "V_outside_universe": [
+   "exp.backlog_item→std.hypothesis",
+   "exp.control_preservation→exp.context_following",
+   "exp.utterance_quality→exp.reliability",
+   "lang.above_order→lang.top_placement",
+   "lang.exists_scope→exp.reliability",
+   "lang.ja_connective→lang.top_placement",
+   "lang.ja_readback→exp.reliability",
+   "lang.layer_placement→exp.reliability",
+   "syntax.position→syntax.opposite"
+  ]
+ },
+ "S1_plus_usd_eur": {
+  "concepts": {
+   "exp.accuracy": "ratio",
+   "exp.chain_length": "count",
+   "exp.context_depth": "count",
+   "exp.context_length": "count",
+   "exp.distance_to_question": "count",
+   "exp.following_definitions": "count",
+   "exp.judged_accuracy": "ratio",
+   "exp.layer_choice": "order",
+   "exp.logit_margin": "order",
+   "exp.order_robust_accuracy": "ratio",
+   "exp.position_mentions": "count",
+   "exp.preceding_definitions": "count",
+   "exp.preceding_distractors": "count",
+   "exp.synonym_term_share": "ratio",
+   "exp.unbound_term_share": "ratio",
+   "exp.vector_count": "count",
+   "subj.age": "sai",
+   "subj.days_overdue": "days",
+   "subj.days_since": "days",
+   "subj.height": "cm",
+   "subj.hour": "hours",
+   "subj.money": "yen",
+   "subj.money_eur": "euro",
+   "subj.money_usd": "dollar",
+   "subj.monthly_fee": "yen",
+   "subj.population": "people",
+   "subj.profit_gap": "yen"
+  },
+  "C0": {
+   "pairs": 702,
+   "counts": {
+    "D1": 600,
+    "D3": 102
+   },
+   "parts": {
+    "D1": {
+     "count": 498,
+     "examples": [
+      "accuracy→age",
+      "accuracy→chain_length",
+      "accuracy→context_depth",
+      "accuracy→context_length",
+      "accuracy→days_overdue",
+      "accuracy→days_since",
+      "accuracy→distance_to_question",
+      "accuracy→following_definitions",
+      "accuracy→height",
+      "accuracy→hour",
+      "accuracy→layer_choice",
+      "accuracy→logit_margin"
+     ]
+    },
+    "D1+D3": {
+     "count": 102,
+     "examples": [
+      "age→days_overdue",
+      "age→days_since",
+      "age→height",
+      "age→hour",
+      "age→money",
+      "age→money_eur",
+      "age→money_usd",
+      "age→monthly_fee",
+      "age→population",
+      "age→profit_gap",
+      "days_overdue→age",
+      "days_overdue→height"
+     ]
+    },
+    "なし": {
+     "count": 102,
+     "examples": [
+      "accuracy→judged_accuracy",
+      "accuracy→order_robust_accuracy",
+      "accuracy→synonym_term_share",
+      "accuracy→unbound_term_share",
+      "chain_length→context_depth",
+      "chain_length→context_length",
+      "chain_length→distance_to_question",
+      "chain_length→following_definitions",
+      "chain_length→position_mentions",
+      "chain_length→preceding_definitions",
+      "chain_length→preceding_distractors",
+      "chain_length→vector_count"
+     ]
+    }
+   }
+  },
+  "C1": {
+   "pairs": 702,
+   "counts": {
+    "D1": 600,
+    "D3": 84
+   },
+   "parts": {
+    "D1": {
+     "count": 516,
+     "examples": [
+      "accuracy→age",
+      "accuracy→chain_length",
+      "accuracy→context_depth",
+      "accuracy→context_length",
+      "accuracy→days_overdue",
+      "accuracy→days_since",
+      "accuracy→distance_to_question",
+      "accuracy→following_definitions",
+      "accuracy→height",
+      "accuracy→hour",
+      "accuracy→layer_choice",
+      "accuracy→logit_margin"
+     ]
+    },
+    "D1+D3": {
+     "count": 84,
+     "examples": [
+      "age→days_overdue",
+      "age→days_since",
+      "age→height",
+      "age→hour",
+      "age→money",
+      "age→money_eur",
+      "age→money_usd",
+      "age→monthly_fee",
+      "age→population",
+      "age→profit_gap",
+      "days_overdue→age",
+      "days_overdue→height"
+     ]
+    },
+    "なし": {
+     "count": 102,
+     "examples": [
+      "accuracy→judged_accuracy",
+      "accuracy→order_robust_accuracy",
+      "accuracy→synonym_term_share",
+      "accuracy→unbound_term_share",
+      "chain_length→context_depth",
+      "chain_length→context_length",
+      "chain_length→distance_to_question",
+      "chain_length→following_definitions",
+      "chain_length→position_mentions",
+      "chain_length→preceding_definitions",
+      "chain_length→preceding_distractors",
+      "chain_length→vector_count"
+     ]
+    }
+   }
+  }
+ }
+}
