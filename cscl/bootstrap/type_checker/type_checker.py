@@ -709,8 +709,13 @@ def strata(rules):
     """導く関係を、否定の前提に使う関係より後の層に置く。層に分けられなければ、その関係を返す。"""
     heads = {atom(f)[1] for _, l in rules for f in l["derive"]}
     st = {h: 0 for h in heads}
-    for _ in range(len(heads) + 2):
-        changed = False
+    # 層が最長の道で決まるなら、len(heads) 回の走査で、増えなくなる（最長の単純な道は、辺が len(heads)-1 本以下）。
+    # それでも増え続ける関係は、否定・個数の限定を通る循環の上か、その下流にある。
+    # （以前は、走査を len(heads)+2 回で打ち切り、層が len(heads) を超えたものだけを循環とした。規則の並びによっては、
+    #   層の増え方が遅く、循環があっても通っていた。実験 diff-p6-evaluator）
+    changed_in = set()
+    for _ in range(len(heads) + 1):
+        changed_in = set()
         for _, l in rules:
             for f in l["derive"]:
                 h = atom(f)[1]
@@ -719,10 +724,11 @@ def strata(rules):
                     if r in st:
                         need = st[r] + (1 if neg or counted(p) else 0)
                         if need > st[h]:
-                            st[h], changed = need, True
-        if not changed:
+                            st[h] = need
+                            changed_in.add(h)
+        if not changed_in:
             return st, None
-    return st, [h for h in st if st[h] > len(heads)]
+    return st, sorted(changed_in)
 
 
 def evaluate(rules, F, V):
