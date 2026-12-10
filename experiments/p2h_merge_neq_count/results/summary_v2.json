@@ -1,0 +1,336 @@
+{
+ "pos": {
+  "worlds": 100000,
+  "subst_cases": 149592,
+  "mismatch": 0,
+  "nontrivial_cases": 49592,
+  "nontrivial_mismatch": 0,
+  "examples": []
+ },
+ "pos+neg": {
+  "worlds": 100000,
+  "subst_cases": 149288,
+  "mismatch": 0,
+  "nontrivial_cases": 49288,
+  "nontrivial_mismatch": 0,
+  "examples": []
+ },
+ "pos+neq": {
+  "worlds": 100000,
+  "subst_cases": 147458,
+  "mismatch": 0,
+  "nontrivial_cases": 47458,
+  "nontrivial_mismatch": 0,
+  "examples": []
+ },
+ "pos+cnt": {
+  "worlds": 100000,
+  "subst_cases": 149337,
+  "mismatch": 0,
+  "nontrivial_cases": 49337,
+  "nontrivial_mismatch": 0,
+  "examples": []
+ },
+ "all": {
+  "worlds": 100000,
+  "subst_cases": 147206,
+  "mismatch": 0,
+  "nontrivial_cases": 47206,
+  "nontrivial_mismatch": 0,
+  "examples": []
+ },
+ "pos+neq3": {
+  "worlds": 100000,
+  "subst_cases": 146055,
+  "mismatch": 29,
+  "nontrivial_cases": 46055,
+  "nontrivial_mismatch": 29,
+  "examples": [
+   {
+    "world": 816,
+    "rules": [
+     [
+      [
+       [
+        "pos",
+        0,
+        0,
+        1
+       ],
+       [
+        "neq",
+        0,
+        1
+       ],
+       [
+        "neq",
+        1,
+        2
+       ],
+       [
+        "neq",
+        0,
+        2
+       ]
+      ],
+      [
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "facts": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    "elems": [
+     0,
+     1
+    ],
+    "merge": [
+     [
+      0,
+      1
+     ]
+    ],
+    "diff": {
+     "1": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "world": 1050,
+    "rules": [
+     [
+      [
+       [
+        "pos",
+        0,
+        2,
+        2
+       ],
+       [
+        "neq",
+        0,
+        1
+       ],
+       [
+        "neq",
+        1,
+        2
+       ],
+       [
+        "neq",
+        0,
+        2
+       ]
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     [
+      [
+       [
+        "pos",
+        1,
+        2,
+        1
+       ],
+       [
+        "neq",
+        0,
+        1
+       ],
+       [
+        "neq",
+        1,
+        2
+       ],
+       [
+        "neq",
+        0,
+        2
+       ]
+      ],
+      [
+       1,
+       0,
+       2
+      ]
+     ]
+    ],
+    "facts": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    "elems": [
+     0,
+     1
+    ],
+    "merge": [
+     [
+      0,
+      1
+     ]
+    ],
+    "diff": {
+     "1": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   {
+    "world": 2725,
+    "rules": [
+     [
+      [
+       [
+        "pos",
+        1,
+        0,
+        1
+       ],
+       [
+        "neq",
+        0,
+        1
+       ],
+       [
+        "neq",
+        1,
+        2
+       ],
+       [
+        "neq",
+        0,
+        2
+       ]
+      ],
+      [
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       [
+        "pos",
+        0,
+        1,
+        1
+       ],
+       [
+        "neq",
+        0,
+        1
+       ],
+       [
+        "neq",
+        1,
+        2
+       ],
+       [
+        "neq",
+        0,
+        2
+       ]
+      ],
+      [
+       1,
+       0,
+       2
+      ]
+     ]
+    ],
+    "facts": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    "elems": [
+     0,
+     1
+    ],
+    "merge": [
+     [
+      0,
+      1
+     ]
+    ],
+    "diff": {
+     "1": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}
