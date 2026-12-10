@@ -47,4 +47,21 @@ for fam in ("O", "M", "A"):
                                mismatch_with_permuted_refs=perm)
     res["mismatch_examples"][fam] = [dict(case=i, lit=cases[i][1], refs=cases[i][2], lean=lean_n.get(i), py=py_pairs(*cases[i])) for i in mis[:5]]
     print(fam, res["counts"][fam], flush=True)
+# ---- 追加の確認: 多重集合の双模倣を、参照の全ての並べ替えで素朴に計算し、sig_classes（M 族）と比べる ----
+def naive_multiset_twins(lit, refs):
+    n = len(lit); R = {(i, j) for i in range(n) for j in range(n)}
+    while True:
+        bad = set()
+        for (i, j) in R:
+            if lit[i] != lit[j] or len(refs[i]) != len(refs[j]): bad.add((i, j)); continue
+            if not any(all((a, b) in R for a, b in zip(refs[i], pm)) for pm in itertools.permutations(refs[j])): bad.add((i, j))
+        if not bad: return sorted((i, j) for (i, j) in R if i < j)
+        R -= bad
+extra = dict(systems=0, mismatch_vs_sig_classes=0)
+for i, (f, lit, refs) in enumerate(cases):
+    if f != "M": continue
+    extra["systems"] += 1
+    if naive_multiset_twins(lit, refs) != py_pairs("M", lit, refs): extra["mismatch_vs_sig_classes"] += 1
+extra["lean_pairs_subset_of_py"] = all(set(lean_n.get(i, [])) <= set(py_pairs("M", *cases[i][1:])) for i, c in enumerate(cases) if c[0] == "M")
+res["naive_multiset_vs_sig_classes_M"] = extra; print("追加", extra, flush=True)
 json.dump(res, open(os.path.join(HERE, "results", "summary.json"), "w"), ensure_ascii=False, indent=1)
