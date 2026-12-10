@@ -13,7 +13,6 @@
     "法則 one_name": 2,
     "法則 one_structure": 2,
     "法則 specific": 2,
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -26,9 +25,7 @@
    "d_refs": 0,
    "d_lits": 0,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -40,8 +37,7 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_from": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_from": 1
    }
   },
   {
@@ -54,8 +50,7 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -67,9 +62,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -80,9 +73,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -94,7 +85,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 1
    }
   },
@@ -110,7 +100,6 @@
    "new_violations": {
     "法則 single": 2,
     "法則 specific": 1,
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -125,7 +114,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -139,9 +127,7 @@
    "d_refs": 0,
    "d_lits": 0,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -153,9 +139,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -167,9 +151,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -182,7 +164,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 1
    }
   },
@@ -196,9 +177,7 @@
    "d_refs": 2,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -211,8 +190,7 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -226,8 +204,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_from": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_from": 1
    }
   },
   {
@@ -241,8 +218,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_from": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_from": 1
    }
   },
   {
@@ -255,9 +231,7 @@
    "d_refs": -1,
    "d_lits": 0,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -271,8 +245,7 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 mod_with_fits_from": 1,
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -286,8 +259,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -301,8 +273,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -316,7 +287,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -332,8 +302,7 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 mod_with_fits_to": 1,
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -346,9 +315,7 @@
    "d_refs": 0,
    "d_lits": 2,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -360,9 +327,7 @@
    "d_refs": -1,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -375,8 +340,7 @@
    "d_lits": 2,
    "twin_of_base": false,
    "new_violations": {
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -389,9 +353,7 @@
    "d_refs": -1,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "軸は元のまま",
@@ -404,8 +366,7 @@
    "d_lits": 2,
    "twin_of_base": false,
    "new_violations": {
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -420,7 +381,6 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 single": 2,
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 1
    }
   },
@@ -432,7 +392,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -445,9 +404,7 @@
    "d_refs": 0,
    "d_lits": 0,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -459,8 +416,7 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_from": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_from": 1
    }
   },
   {
@@ -473,8 +429,7 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -486,9 +441,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -499,9 +452,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -513,7 +464,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 1
    }
   },
@@ -528,7 +478,6 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 single": 2,
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -543,7 +492,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -557,9 +505,7 @@
    "d_refs": 0,
    "d_lits": 0,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -571,9 +517,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -585,9 +529,7 @@
    "d_refs": 0,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -600,7 +542,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 1
    }
   },
@@ -614,9 +555,7 @@
    "d_refs": 2,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -629,8 +568,7 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -644,8 +582,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_from": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_from": 1
    }
   },
   {
@@ -659,8 +596,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_from": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_from": 1
    }
   },
   {
@@ -673,9 +609,7 @@
    "d_refs": -1,
    "d_lits": 0,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -689,8 +623,7 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 mod_with_fits_from": 1,
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -704,8 +637,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -719,8 +651,7 @@
    "d_lits": 1,
    "twin_of_base": false,
    "new_violations": {
-    "法則 mod_with_fits_to": 1,
-    "法則 unique_in_domain": 2
+    "法則 mod_with_fits_to": 1
    }
   },
   {
@@ -734,7 +665,6 @@
    "d_lits": 0,
    "twin_of_base": false,
    "new_violations": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_share": 2
    }
   },
@@ -750,8 +680,7 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 mod_with_fits_to": 1,
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -764,9 +693,7 @@
    "d_refs": 0,
    "d_lits": 2,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -778,9 +705,7 @@
    "d_refs": -1,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -793,8 +718,7 @@
    "d_lits": 2,
    "twin_of_base": false,
    "new_violations": {
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -807,9 +731,7 @@
    "d_refs": -1,
    "d_lits": 1,
    "twin_of_base": false,
-   "new_violations": {
-    "法則 unique_in_domain": 2
-   }
+   "new_violations": {}
   },
   {
    "arm": "新しい軸 zq",
@@ -822,8 +744,7 @@
    "d_lits": 2,
    "twin_of_base": false,
    "new_violations": {
-    "法則 single": 2,
-    "法則 unique_in_domain": 2
+    "法則 single": 2
    }
   },
   {
@@ -838,7 +759,6 @@
    "twin_of_base": false,
    "new_violations": {
     "法則 single": 2,
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 1
    }
   }
@@ -851,7 +771,6 @@
    "laws": {
     "法則 single": 5,
     "法則 specific": 1,
-    "法則 unique_in_domain": 5,
     "法則 named_mod_share": 1,
     "法則 mod_with_fits_from": 1,
     "法則 mod_with_fits_to": 1
@@ -863,7 +782,6 @@
    "exc": 0,
    "laws": {
     "法則 single": 5,
-    "法則 unique_in_domain": 5,
     "法則 named_mod_share": 1,
     "法則 mod_with_fits_from": 1,
     "法則 mod_with_fits_to": 1
@@ -873,16 +791,13 @@
    "variants": 2,
    "twin": 0,
    "exc": 0,
-   "laws": {
-    "法則 unique_in_domain": 2
-   }
+   "laws": {}
   },
   "参照置換0・参照数差-・リテラル置換0・リテラル数差0": {
    "variants": 2,
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 2,
     "法則 named_mod_use": 2
    }
   },
@@ -890,16 +805,13 @@
    "variants": 2,
    "twin": 0,
    "exc": 0,
-   "laws": {
-    "法則 unique_in_domain": 2
-   }
+   "laws": {}
   },
   "参照置換0・参照数差-・リテラル置換1・リテラル数差0": {
    "variants": 4,
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 4,
     "法則 named_mod_share": 2,
     "法則 named_mod_use": 2
    }
@@ -908,9 +820,7 @@
    "variants": 3,
    "twin": 0,
    "exc": 0,
-   "laws": {
-    "法則 unique_in_domain": 3
-   }
+   "laws": {}
   },
   "参照置換0・参照数差0・リテラル置換0・リテラル数差0": {
    "variants": 1,
@@ -920,7 +830,6 @@
     "法則 one_name": 1,
     "法則 one_structure": 1,
     "法則 specific": 1,
-    "法則 unique_in_domain": 1,
     "法則 named_mod_share": 1
    }
   },
@@ -929,8 +838,7 @@
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 mod_with_fits_to": 4,
-    "法則 unique_in_domain": 7
+    "法則 mod_with_fits_to": 4
    }
   },
   "参照置換0・参照数差0・リテラル置換1・リテラル数差0": {
@@ -939,7 +847,6 @@
    "exc": 0,
    "laws": {
     "法則 mod_with_fits_to": 2,
-    "法則 unique_in_domain": 3,
     "法則 named_mod_share": 1
    }
   },
@@ -948,7 +855,6 @@
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 2,
     "法則 single": 1,
     "法則 named_mod_use": 1
    }
@@ -958,7 +864,6 @@
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 2,
     "法則 single": 1,
     "法則 named_mod_use": 1
    }
@@ -967,24 +872,19 @@
    "variants": 1,
    "twin": 0,
    "exc": 0,
-   "laws": {
-    "法則 unique_in_domain": 1
-   }
+   "laws": {}
   },
   "参照置換1・参照数差-・リテラル置換1・リテラル数差0": {
    "variants": 1,
    "twin": 0,
    "exc": 0,
-   "laws": {
-    "法則 unique_in_domain": 1
-   }
+   "laws": {}
   },
   "参照置換1・参照数差0・リテラル置換0・リテラル数差+": {
    "variants": 4,
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 4,
     "法則 mod_with_fits_from": 2
    }
   },
@@ -993,7 +893,6 @@
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 3,
     "法則 mod_with_fits_from": 1,
     "法則 named_mod_share": 1
    }
@@ -1003,7 +902,6 @@
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 4,
     "法則 mod_with_fits_from": 2
    }
   },
@@ -1012,7 +910,6 @@
    "twin": 0,
    "exc": 0,
    "laws": {
-    "法則 unique_in_domain": 7,
     "法則 mod_with_fits_to": 2,
     "法則 mod_with_fits_from": 1,
     "法則 named_mod_share": 1
