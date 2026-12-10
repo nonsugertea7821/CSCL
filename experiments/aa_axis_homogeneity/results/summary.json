@@ -1,0 +1,116 @@
+{
+ "census": {
+  "count": {
+   "source": "any",
+   "value": "number",
+   "extends": null,
+   "uses": {
+    "at": 13
+   }
+  },
+  "amount": {
+   "source": "any",
+   "value": "number",
+   "extends": null,
+   "uses": {}
+  },
+  "text": {
+   "source": "refer",
+   "value": "literal",
+   "extends": null,
+   "uses": {
+    "cmp": 1
+   }
+  },
+  "truth": {
+   "source": "refer",
+   "value": [
+    true,
+    false
+   ],
+   "extends": null,
+   "uses": {
+    "val": 3
+   }
+  },
+  "ratio": {
+   "source": "part",
+   "value": "number",
+   "extends": null,
+   "uses": {}
+  },
+  "order": {
+   "source": "after",
+   "value": "number",
+   "extends": null,
+   "uses": {}
+  }
+ },
+ "facts": {
+  "axis": 13,
+  "value": 2
+ },
+ "classes_with_all_axes": 267,
+ "C_delta": {
+  "count": {
+   "classes_without": 261,
+   "delta": 6
+  },
+  "amount": {
+   "classes_without": 267,
+   "delta": 0
+  },
+  "text": {
+   "classes_without": 267,
+   "delta": 0
+  },
+  "truth": {
+   "classes_without": 267,
+   "delta": 0
+  },
+  "ratio": {
+   "classes_without": 267,
+   "delta": 0
+  },
+  "order": {
+   "classes_without": 267,
+   "delta": 0
+  }
+ },
+ "C_hypothetical_new_axis": {
+  "node": "any",
+  "classes_before": 267,
+  "classes_after": 267
+ },
+ "C_twin_distinguished_by_new_axis": {
+  "classes_with_exact_twin": 267,
+  "classes_after_new_axis_on_twin": 268
+ },
+ "A_nodes_extends_axis_only": {
+  "code": 1,
+  "failures": 72,
+  "out": [
+   "検査に失敗: 72 件",
+   " - syntax.axis_count: 式がない",
+   " - syntax.axis_amount: 式がない",
+   " - syntax.axis_text: 式がない",
+   " - syntax.axis_truth: 式がない",
+   " - syntax.axis_ratio: 式がない",
+   " - syntax.axis_order: 式がない",
+   " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axis_truth, var2=syntax.axis",
+   " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axis_count, var2=syntax.axis",
+   " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axis_ratio, var2=syntax.axis"
+  ],
+  "err": ""
+ },
+ "B_one_axis_law": {
+  "code": 1,
+  "failures": 2,
+  "out": [
+   "検査に失敗: 2 件",
+   " - 法則 one_axis（同じもとの関係と値の種類を持つ軸は、同じ軸（別名として置かない））に反する: var1=amount, var2=count, var3=any, var4=number",
+   " - 法則 one_axis（同じもとの関係と値の種類を持つ軸は、同じ軸（別名として置かない））に反する: var1=count, var2=amount, var3=any, var4=number"
+  ],
+  "err": ""
+ }
+}
