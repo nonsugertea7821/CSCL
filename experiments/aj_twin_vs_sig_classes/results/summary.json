@@ -236,5 +236,10 @@
   ],
   "A": []
  },
- "depth_n_vs_2n_mismatch": 0
+ "depth_n_vs_2n_mismatch": 0,
+ "naive_multiset_vs_sig_classes_M": {
+  "systems": 1000,
+  "mismatch_vs_sig_classes": 0,
+  "lean_pairs_subset_of_py": true
+ }
 }
