@@ -1,0 +1,30 @@
+{
+ "M1_unst_inverted": {
+  "worlds": 2000,
+  "c1_diff": 4727,
+  "c2_diff": 99,
+  "c3_diff": 536,
+  "c4_diff": 1885
+ },
+ "M2_not_distinct": {
+  "worlds": 2000,
+  "c1_diff": 2750,
+  "c2_diff": 1475,
+  "c3_diff": 0,
+  "c4_diff": 399
+ },
+ "M3_open_true": {
+  "worlds": 2000,
+  "c1_diff": 5182,
+  "c2_diff": 508,
+  "c3_diff": 556,
+  "c4_diff": 2746
+ },
+ "M4_no_retract": {
+  "worlds": 2000,
+  "c1_diff": 0,
+  "c2_diff": 195,
+  "c3_diff": 0,
+  "c4_diff": 0
+ }
+}

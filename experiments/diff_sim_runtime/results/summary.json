@@ -1,17 +1,17 @@
 {
  "stats": {
-  "worlds": 50,
-  "c1_match": 235,
+  "worlds": 20000,
+  "c1_match": 97569,
   "c1_diff": 0,
-  "c2_steps": 222,
+  "c2_steps": 93010,
   "c2_diff": 0,
-  "c3_reject": 23,
+  "c3_reject": 10629,
   "c3_diff": 0,
-  "c4_halt_match": 235,
+  "c4_halt_match": 97569,
   "c4_diff": 0,
-  "law_errors": 23,
-  "enabled_total": 1050,
-  "applicable_total": 1050
+  "law_errors": 32758,
+  "enabled_total": 570309,
+  "applicable_total": 570309
  },
  "examples": []
 }
