@@ -1,0 +1,329 @@
+{
+ "axes_head": {
+  "count": {
+   "layer": "ontology",
+   "source": "any",
+   "value": "number",
+   "extends": null
+  },
+  "amount": {
+   "layer": "ontology",
+   "source": "any",
+   "value": "number",
+   "extends": null
+  },
+  "text": {
+   "layer": "ontology",
+   "source": "refer",
+   "value": "literal",
+   "extends": null
+  },
+  "truth": {
+   "layer": "ontology",
+   "source": "refer",
+   "value": [
+    true,
+    false
+   ],
+   "extends": null
+  },
+  "ratio": {
+   "layer": "ontology",
+   "source": "part",
+   "value": "number",
+   "extends": null
+  },
+  "order": {
+   "layer": "ontology",
+   "source": "after",
+   "value": "number",
+   "extends": null
+  },
+  "yen": {
+   "layer": "subj",
+   "source": "any",
+   "value": "number",
+   "extends": "amount"
+  },
+  "sai": {
+   "layer": "subj",
+   "source": "any",
+   "value": "number",
+   "extends": "amount"
+  },
+  "cm": {
+   "layer": "subj",
+   "source": "any",
+   "value": "number",
+   "extends": "amount"
+  },
+  "people": {
+   "layer": "subj",
+   "source": "any",
+   "value": "number",
+   "extends": "amount"
+  },
+  "days": {
+   "layer": "subj",
+   "source": "any",
+   "value": "number",
+   "extends": "amount"
+  },
+  "hours": {
+   "layer": "subj",
+   "source": "any",
+   "value": "number",
+   "extends": "amount"
+  }
+ },
+ "axes_by_layer": {
+  "ontology": 6,
+  "subj": 6
+ },
+ "extends_tree": {
+  "amount": [
+   "yen",
+   "sai",
+   "cm",
+   "people",
+   "days",
+   "hours"
+  ]
+ },
+ "extends_max_depth": 1,
+ "same_definition_groups": {
+  "any|\"number\"|None": [
+   "count",
+   "amount"
+  ],
+  "any|\"number\"|amount": [
+   "yen",
+   "sai",
+   "cm",
+   "people",
+   "days",
+   "hours"
+  ]
+ },
+ "same_definition_pairs": 16,
+ "cmt_world": {
+  "nodes": 805,
+  "classes": 805,
+  "axes": {
+   "count": {
+    "uses": {
+     "at": 41,
+     "axis_field": 9
+    },
+    "classes_without": 797,
+    "delta": 8
+   },
+   "amount": {
+    "uses": {
+     "at": 11
+    },
+    "classes_without": 803,
+    "delta": 2
+   },
+   "text": {
+    "uses": {
+     "cmp": 1
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "truth": {
+    "uses": {
+     "val": 4,
+     "cmp": 4
+    },
+    "classes_without": 801,
+    "delta": 4
+   },
+   "ratio": {
+    "uses": {
+     "axis_field": 5
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "order": {
+    "uses": {
+     "at": 2,
+     "axis_field": 2
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "yen": {
+    "uses": {
+     "axis_field": 3
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "sai": {
+    "uses": {
+     "axis_field": 1
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "cm": {
+    "uses": {
+     "axis_field": 1
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "people": {
+    "uses": {
+     "axis_field": 1
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "days": {
+    "uses": {
+     "axis_field": 2
+    },
+    "classes_without": 805,
+    "delta": 0
+   },
+   "hours": {
+    "uses": {
+     "axis_field": 1
+    },
+    "classes_without": 805,
+    "delta": 0
+   }
+  }
+ },
+ "history_first_appearance": {
+  "count": {
+   "commit": "f53c8f3",
+   "date": "2026-11-14",
+   "title": "Migrate the spec to the fixed form: state relations, verbs as state changes, positional mo"
+  },
+  "order": {
+   "commit": "f53c8f3",
+   "date": "2026-11-14",
+   "title": "Migrate the spec to the fixed form: state relations, verbs as state changes, positional mo"
+  },
+  "ratio": {
+   "commit": "f53c8f3",
+   "date": "2026-11-14",
+   "title": "Migrate the spec to the fixed form: state relations, verbs as state changes, positional mo"
+  },
+  "text": {
+   "commit": "f53c8f3",
+   "date": "2026-11-14",
+   "title": "Migrate the spec to the fixed form: state relations, verbs as state changes, positional mo"
+  },
+  "truth": {
+   "commit": "f53c8f3",
+   "date": "2026-11-14",
+   "title": "Migrate the spec to the fixed form: state relations, verbs as state changes, positional mo"
+  },
+  "amount": {
+   "commit": "8d32e6c",
+   "date": "2026-11-15",
+   "title": "Write the 24 redefined subject words as concept expressions in a new domain subj"
+  },
+  "yen": {
+   "commit": "ac8ac33",
+   "date": "2026-11-18",
+   "title": "money の単位を軸の分化（円の量 ⊂ 量）として足す。観察を記録（過大拡張が止まり、検査も通る）。分化の一歩の訂正を直す"
+  },
+  "cm": {
+   "commit": "ec0cadb",
+   "date": "2026-11-18",
+   "title": "量の単位を軸の分化として書く（歳・センチ・円・人・日・時、どれも量の下位）。観察を記録（height→age の過大拡張が止まり、新しい違反は出ない）"
+  },
+  "days": {
+   "commit": "ec0cadb",
+   "date": "2026-11-18",
+   "title": "量の単位を軸の分化として書く（歳・センチ・円・人・日・時、どれも量の下位）。観察を記録（height→age の過大拡張が止まり、新しい違反は出ない）"
+  },
+  "hours": {
+   "commit": "ec0cadb",
+   "date": "2026-11-18",
+   "title": "量の単位を軸の分化として書く（歳・センチ・円・人・日・時、どれも量の下位）。観察を記録（height→age の過大拡張が止まり、新しい違反は出ない）"
+  },
+  "people": {
+   "commit": "ec0cadb",
+   "date": "2026-11-18",
+   "title": "量の単位を軸の分化として書く（歳・センチ・円・人・日・時、どれも量の下位）。観察を記録（height→age の過大拡張が止まり、新しい違反は出ない）"
+  },
+  "sai": {
+   "commit": "ec0cadb",
+   "date": "2026-11-18",
+   "title": "量の単位を軸の分化として書く（歳・センチ・円・人・日・時、どれも量の下位）。観察を記録（height→age の過大拡張が止まり、新しい違反は出ない）"
+  }
+ },
+ "history_changes": [
+  {
+   "commit": "f53c8f3",
+   "date": "2026-11-14",
+   "added": [
+    "count",
+    "order",
+    "ratio",
+    "text",
+    "truth"
+   ],
+   "removed": [],
+   "title": "Migrate the spec to the fixed form: state relations, verbs as state changes, positional mo"
+  },
+  {
+   "commit": "8d32e6c",
+   "date": "2026-11-15",
+   "added": [
+    "amount"
+   ],
+   "removed": [],
+   "title": "Write the 24 redefined subject words as concept expressions in a new domain subj"
+  },
+  {
+   "commit": "6cd2bc3",
+   "date": "2026-11-16",
+   "added": [],
+   "removed": [
+    "amount"
+   ],
+   "title": "[CSCL][exp] フォルダを言語と実験に分ける"
+  },
+  {
+   "commit": "ba43976",
+   "date": "2026-11-17",
+   "added": [
+    "amount"
+   ],
+   "removed": [],
+   "title": "signature を self と same にする。exists は same から導く法則にし、refer・分類の軸・規則の変数は ontology へ移す"
+  },
+  {
+   "commit": "ac8ac33",
+   "date": "2026-11-18",
+   "added": [
+    "yen"
+   ],
+   "removed": [],
+   "title": "money の単位を軸の分化（円の量 ⊂ 量）として足す。観察を記録（過大拡張が止まり、検査も通る）。分化の一歩の訂正を直す"
+  },
+  {
+   "commit": "ec0cadb",
+   "date": "2026-11-18",
+   "added": [
+    "cm",
+    "days",
+    "hours",
+    "people",
+    "sai"
+   ],
+   "removed": [],
+   "title": "量の単位を軸の分化として書く（歳・センチ・円・人・日・時、どれも量の下位）。観察を記録（height→age の過大拡張が止まり、新しい違反は出ない）"
+  }
+ ],
+ "history_commits_examined": 70
+}
