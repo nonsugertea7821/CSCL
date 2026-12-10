@@ -1,0 +1,148 @@
+{
+ "A": [
+  {
+   "n": 0,
+   "cscl_final_rdi": [
+    0
+   ],
+   "cscl_errors": [
+    "ap: s1: 別々の位置に同じ個体が割り当てられている"
+   ],
+   "bytes": "b83c000000bf000000000f05",
+   "as_bytes": "b83c000000bf000000000f05",
+   "same_bytes": true,
+   "exit_code": 0,
+   "match": false
+  },
+  {
+   "n": 1,
+   "cscl_final_rdi": [
+    1
+   ],
+   "cscl_errors": [],
+   "bytes": "b83c000000bf010000000f05",
+   "as_bytes": "b83c000000bf010000000f05",
+   "same_bytes": true,
+   "exit_code": 1,
+   "match": true
+  },
+  {
+   "n": 42,
+   "cscl_final_rdi": [
+    42
+   ],
+   "cscl_errors": [],
+   "bytes": "b83c000000bf2a0000000f05",
+   "as_bytes": "b83c000000bf2a0000000f05",
+   "same_bytes": true,
+   "exit_code": 42,
+   "match": true
+  },
+  {
+   "n": 255,
+   "cscl_final_rdi": [
+    255
+   ],
+   "cscl_errors": [],
+   "bytes": "b83c000000bfff0000000f05",
+   "as_bytes": "b83c000000bfff0000000f05",
+   "same_bytes": true,
+   "exit_code": 255,
+   "match": true
+  }
+ ],
+ "B": [
+  {
+   "case": "base",
+   "pass": true,
+   "errors": 0,
+   "laws": [],
+   "first": []
+  },
+  {
+   "case": "a_duplicate_display",
+   "pass": false,
+   "errors": 10,
+   "laws": [
+    "named_mod_share",
+    "one_name",
+    "one_structure",
+    "specific",
+    "unique_in_domain"
+   ],
+   "first": [
+    "- 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=x86.register_dup, var2=x86.value",
+    "- 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=x86.value, var2=x86.register_dup"
+   ]
+  },
+  {
+   "case": "b_same_structure_other_name",
+   "pass": false,
+   "errors": 8,
+   "laws": [
+    "named_mod_share",
+    "one_name",
+    "one_structure",
+    "specific"
+   ],
+   "first": [
+    "- 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=x86.register, var2=x86.gpr",
+    "- 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=x86.gpr, var2=x86.register"
+   ]
+  },
+  {
+   "case": "c_conflicting_verb_same_display",
+   "pass": false,
+   "errors": 2,
+   "laws": [
+    "unique_in_domain"
+   ],
+   "first": [
+    "- 法則 unique_in_domain（表示語は同じ領域の中で重複しない）に反する: var1=x86.v_load, var2=x86.v_load_dup, var3=レジスタに値を入れる, var4=x86",
+    "- 法則 unique_in_domain（表示語は同じ領域の中で重複しない）に反する: var1=x86.v_load_dup, var2=x86.v_load, var3=レジスタに値を入れる, var4=x86"
+   ]
+  },
+  {
+   "case": "d_conflicting_verb_other_display",
+   "pass": true,
+   "errors": 0,
+   "laws": [],
+   "first": []
+  },
+  {
+   "case": "e_no_use_of_syntax",
+   "pass": false,
+   "errors": 31,
+   "laws": [
+    "layered",
+    "mod_fits_from",
+    "mod_fits_to",
+    "placed_deduced"
+   ],
+   "first": [
+    "- experiments/ap_machine_code_first/variants/e_no_use_of_syntax.yaml facts[0]: v_presume は動詞でない",
+    "- x86.v_load: from の continuant が未定義"
+   ]
+  },
+  {
+   "case": "f_second_domain_arm",
+   "pass": false,
+   "errors": 19,
+   "laws": [
+    "one_structure"
+   ],
+   "first": [
+    "- 動詞の式が同じ: ['x86.v_load', 'arm.v_ldr']",
+    "- 動詞の式が同じ: ['x86.v_select_exit', 'arm.v_pick_exit']"
+   ]
+  }
+ ],
+ "base_checker": {
+  "exit": 0,
+  "tail": "検査に成功: ノード 275（うち動詞の語根 38、役割 4）、基礎の関係 8、分類の軸 6、領域 1"
+ },
+ "base_runtime": {
+  "exit": 0,
+  "tail": "実行の検査に成功: 実行の記録 1、歩数 4"
+ }
+}
