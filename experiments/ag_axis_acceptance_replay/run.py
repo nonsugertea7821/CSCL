@@ -3,7 +3,7 @@ import collections, copy, json, os, subprocess, sys
 import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 CMT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "/home/user/cmt")
-COMMITS = ["f53c8f3", "8d32e6c", "ac8ac33", "ec0cadb"]
+COMMITS = ["a2a993b", "f53c8f3", "8d32e6c", "ac8ac33", "ec0cadb"]   # a2a993b は追加（5軸が最初に現れた commit。理由は commit のメッセージ）
 def git(*a):
     r = subprocess.run(["git", "-C", CMT, *a], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
@@ -122,4 +122,9 @@ for c in COMMITS:
                             twin_with_existing_axes=twins, necessary_pairs=len(nec), necessary_pairs_with_changed=len(nec_changed), necessary_examples=nec[:3], collisions_with_existing=col)
     res[c] = r
     print(c, {a: (v["bearers"], v["bearers_changed"], v["twin_with_existing_axes"], v["necessary_pairs"], v["necessary_pairs_with_changed"], v["collisions_with_existing"]) for a, v in r["axes"].items()}, flush=True)
+# ---- 対照（追加）: 最後の commit の世界で、すべての軸の「除くと同じ式になる組」を数える。0 ばかりが計算の誤りでないことの確認 ----
+w = world(COMMITS[-1]); cc = classes(w["N"]); ctrl = {}
+for A in w["AX"]:
+    ctrl[A] = dict(bearers=sum(uses(b, A) for b in w["N"].values()), necessary_pairs=len(collisions(w["N"], cc, {q: strip(b, A) for q, b in w["N"].items()})))
+res["control_last_world"] = dict(nodes=len(w["N"]), axes=ctrl); print("対照", ctrl, flush=True)
 json.dump(res, open(os.path.join(HERE, "results", "summary.json"), "w"), ensure_ascii=False, indent=1)
