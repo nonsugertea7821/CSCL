@@ -113,8 +113,8 @@
     "first": [
      " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_count, var2=syntax.axis_order",
      " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_amount, var2=syntax.axis_ratio",
-     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_ratio, var2=syntax.axis_amount",
-     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_order, var2=syntax.axis_amount"
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_order, var2=syntax.axis_ratio",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_ratio, var2=syntax.axis_amount"
     ],
     "head": [
      "検査に失敗: 48 件"
@@ -300,8 +300,8 @@
     },
     "first": [
      " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axis_from_refer, var2=syntax.axis",
-     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_amount, var2=syntax.axis_count",
      " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_count, var2=syntax.axis_amount",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_amount, var2=syntax.axis_count",
      " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axis_amount, var2=syntax.axis_count, var3=class 187"
     ],
     "head": [
@@ -324,8 +324,8 @@
     },
     "axis_pairs": {},
     "first": [
-     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.literal, var2=syntax.truth_value",
      " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.truth_value, var2=syntax.literal",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.literal, var2=syntax.truth_value",
      " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.literal, var2=syntax.truth_value, var3=class 120",
      " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.truth_value, var2=syntax.literal, var3=class 120"
     ],
@@ -402,7 +402,7 @@
     "first": [
      " - syntax.axis_dollar: mod は並べない。限定は1つだけ",
      " - syntax.axis_euro: mod は並べない。限定は1つだけ",
-     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_dollar, var2=of:",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_euro, var2=of:",
      " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_euro, var2=of:"
     ],
     "head": [
@@ -445,11 +445,108 @@
     "first": [
      " - syntax.axis_yen: mod は並べない。限定は1つだけ",
      " - syntax.axis_dollar: mod は並べない。限定は1つだけ",
-     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_dollar, var2=of:",
-     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_yen, var2=of:"
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_yen, var2=of:",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_dollar, var2=of:"
     ],
     "head": [
      "検査に失敗: 8 件"
+    ],
+    "err": ""
+   }
+  },
+  "I5b": {
+   "nodes": "  axis_yen: {display: axis_yen, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_dollar: {display: axis_dollar, extends: axis_yen, mod: {of: [v_depend, from], with: axis_yen}}\n  axis_euro: {display: axis_euro, extends: axis_yen, mod: {of: [v_depend, from], with: axis_yen}}\n",
+   "result": {
+    "ok": false,
+    "failures": 8,
+    "by_law": {
+     "one_name": 2,
+     "one_structure": 2,
+     "specific": 2,
+     "named_mod_share": 2
+    },
+    "axis_pairs": {
+     "one_name": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_euro"
+      ]
+     ],
+     "one_structure": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_euro"
+      ]
+     ],
+     "specific": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_euro"
+      ]
+     ],
+     "named_mod_share": [
+      [
+       "of",
+       "syntax.axis_dollar"
+      ],
+      [
+       "of",
+       "syntax.axis_euro"
+      ]
+     ]
+    },
+    "first": [
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_dollar, var2=syntax.axis_euro",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_euro, var2=syntax.axis_dollar",
+     " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axis_euro, var2=syntax.axis_dollar, var3=class 149",
+     " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axis_dollar, var2=syntax.axis_euro, var3=class 149"
+    ],
+    "head": [
+     "検査に失敗: 8 件"
+    ],
+    "err": ""
+   }
+  },
+  "I6b": {
+   "nodes": "  japan: {display: japan, extends: information_entity, val: {text: JP}}\n  us: {display: us, extends: information_entity, val: {text: US}}\n  axis_num: {display: axis_num, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_yen: {display: axis_yen, extends: axis_num, mod: {of: [v_depend, from], with: japan}}\n  axis_dollar: {display: axis_dollar, extends: axis_num, mod: {of: [v_depend, from], with: us}}\n",
+   "result": {
+    "ok": true,
+    "failures": 0,
+    "by_law": {},
+    "axis_pairs": {},
+    "first": [],
+    "head": [
+     "検査に成功: ノード 272（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+    ],
+    "err": ""
+   }
+  },
+  "I6c": {
+   "nodes": "  japan: {display: japan, extends: information_entity}\n  us: {display: us, extends: information_entity}\n  axis_num: {display: axis_num, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_yen: {display: axis_yen, extends: axis_num, mod: {of: [v_depend, from], with: japan}}\n  axis_dollar: {display: axis_dollar, extends: axis_num, mod: {of: [v_depend, from], with: us}}\n",
+   "result": {
+    "ok": false,
+    "failures": 10,
+    "by_law": {
+     "monotone": 2,
+     "one_name": 2,
+     "one_structure": 4
+    },
+    "axis_pairs": {
+     "one_structure": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_yen"
+      ]
+     ]
+    },
+    "first": [
+     " - syntax.japan: 式がない",
+     " - syntax.us: 式がない",
+     " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.us, var2=syntax.information_entity",
+     " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.japan, var2=syntax.information_entity"
+    ],
+    "head": [
+     "検査に失敗: 10 件"
     ],
     "err": ""
    }
