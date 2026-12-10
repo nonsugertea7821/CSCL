@@ -1,0 +1,50 @@
+{
+ "rules_total": 213,
+ "deriving_rules": 159,
+ "derived_relations": 72,
+ "relations_with_multiple_rules": 40,
+ "census": {
+  "どれも無し（肯定の本体で、頭の変数だけ）": 42,
+  "存在量化（頭に出ない変数）": 116,
+  "否定（same 以外）": 43,
+  "頭に定数": 3,
+  "≠（same の否定）": 3,
+  "個数の限定": 3
+ },
+ "eval_violations": 0,
+ "unsupported_total": 0,
+ "unsupported_by_relation": {},
+ "rule_heads_missing_from_closure": 0,
+ "relations_with_stated_and_derived": 1,
+ "write": {
+  "W1_full": {
+   "code": 0,
+   "out": [
+    "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+   ],
+   "err": ""
+  },
+  "W1_without_sup2_rule": {
+   "code": 1,
+   "out": [
+    "検査に失敗: 580 件",
+    " - 法則 ancestor_sup2: 規則で書いた法則は、前提と、導く文か求める文を持ち、掛かる節を持たない",
+    " - 法則 ancestor_supported（祖先であることは支持されている（完備化の、導かれた文は支持される向き））に反する: var1=ontology.third_participant, var2=ontology.participant",
+    " - 法則 ancestor_supported（祖先であることは支持されている（完備化の、導かれた文は支持される向き））に反する: var1=syntax.with, var2=syntax.information_entity",
+    " - 法則 ancestor_supported（祖先であることは支持されている（完備化の、導かれた文は支持される向き））に反する: var1=ontology.not_before_from, var2=ontology.specifically_dependent_continuant",
+    " - 法則 ancestor_supported（祖先であることは支持されている（完備化の、導かれた文は支持される向き））に反する: var1=syntax.quant, var2=syntax.information_entity",
+    " - 法則 ancestor_supported（祖先であることは支持されている（完備化の、導かれた文は支持される向き））に反する: var1=ontology.perform_to, var2=ontology.dependent",
+    " - 法則 ancestor_supported（祖先であることは支持されている（完備化の、導かれた文は支持される向き））に反する: var1=ontology.not_after_from, var2=ontology.dependent"
+   ],
+   "err": ""
+  },
+  "W1_without_constraint": {
+   "code": 1,
+   "out": [
+    "検査に失敗: 1 件",
+    " - 法則 ancestor_supported: 規則で書いた法則は、前提と、導く文か求める文を持ち、掛かる節を持たない"
+   ],
+   "err": ""
+  }
+ }
+}
