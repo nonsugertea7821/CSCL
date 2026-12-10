@@ -1,0 +1,534 @@
+{
+ "P1": {
+  "F1": {
+   "ok": false,
+   "failures": 48,
+   "by_law": {
+    "one_name": 12,
+    "one_structure": 12,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "pairs": {
+    "one_name": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ]
+    ],
+    "one_structure": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ]
+    ],
+    "specific": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ]
+    ],
+    "named_mod_share": [
+     [
+      "of",
+      "syntax.axis_amount"
+     ],
+     [
+      "of",
+      "syntax.axis_count"
+     ],
+     [
+      "of",
+      "syntax.axis_order"
+     ],
+     [
+      "of",
+      "syntax.axis_ratio"
+     ]
+    ]
+   },
+   "other": [],
+   "out_head": [
+    "検査に失敗: 48 件",
+    " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_ratio, var2=syntax.axis_amount",
+    " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_count, var2=syntax.axis_amount"
+   ],
+   "err": ""
+  },
+  "F2": {
+   "ok": false,
+   "failures": 43,
+   "by_law": {
+    "one_name": 12,
+    "one_structure": 2,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "pairs": {
+    "one_name": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ]
+    ],
+    "one_structure": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ]
+    ],
+    "specific": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ]
+    ],
+    "named_mod_share": [
+     [
+      "of",
+      "syntax.axis_amount"
+     ],
+     [
+      "of",
+      "syntax.axis_count"
+     ],
+     [
+      "of",
+      "syntax.axis_order"
+     ],
+     [
+      "of",
+      "syntax.axis_ratio"
+     ]
+    ]
+   },
+   "other": [
+    " - syntax.axis_count: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_amount: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_ratio: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_order: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_text: 語 {'source'} が、grammar.nodes に書かれていない"
+   ],
+   "out_head": [
+    "検査に失敗: 43 件",
+    " - syntax.axis_count: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_amount: 語 {'source'} が、grammar.nodes に書かれていない"
+   ],
+   "err": ""
+  },
+  "F3": {
+   "ok": false,
+   "failures": 53,
+   "by_law": {
+    "monotone": 2,
+    "one_name": 14,
+    "one_structure": 2,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "pairs": {
+    "monotone": [
+     [
+      "syntax.model_value",
+      "syntax.value"
+     ],
+     [
+      "syntax.truth_value",
+      "syntax.value"
+     ]
+    ],
+    "one_name": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.model_value",
+      "syntax.truth_value"
+     ]
+    ],
+    "one_structure": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ]
+    ],
+    "specific": [
+     [
+      "syntax.axis_amount",
+      "syntax.axis_count"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_amount",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_order"
+     ],
+     [
+      "syntax.axis_count",
+      "syntax.axis_ratio"
+     ],
+     [
+      "syntax.axis_order",
+      "syntax.axis_ratio"
+     ]
+    ],
+    "named_mod_share": [
+     [
+      "of",
+      "syntax.axis_amount"
+     ],
+     [
+      "of",
+      "syntax.axis_count"
+     ],
+     [
+      "of",
+      "syntax.axis_order"
+     ],
+     [
+      "of",
+      "syntax.axis_ratio"
+     ]
+    ]
+   },
+   "other": [
+    " - syntax.axis_count: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_amount: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_ratio: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_order: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_text: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.truth_value: 語 {'values'} が、grammar.nodes に書かれていない",
+    " - syntax.truth_value: 式がない",
+    " - syntax.model_value: 語 {'values'} が、grammar.nodes に書かれていない"
+   ],
+   "out_head": [
+    "検査に失敗: 53 件",
+    " - syntax.axis_count: 語 {'source'} が、grammar.nodes に書かれていない",
+    " - syntax.axis_amount: 語 {'source'} が、grammar.nodes に書かれていない"
+   ],
+   "err": ""
+  }
+ },
+ "P2": {
+  "T0": {
+   "classes": 277,
+   "nodes": 278,
+   "twins_axis": [
+    [
+     "syntax.axis_amount",
+     "syntax.axis_count"
+    ]
+   ],
+   "twins_other": []
+  },
+  "T1": {
+   "classes": 274,
+   "nodes": 276,
+   "twins_axis": [
+    [
+     "syntax.axis_amount",
+     "syntax.axis_count"
+    ]
+   ],
+   "twins_other": [
+    [
+     "syntax.perfect_world",
+     "syntax.stable_world"
+    ]
+   ]
+  },
+  "T2a": {
+   "classes": 274,
+   "nodes": 276,
+   "twins_axis": [
+    [
+     "syntax.axis_amount",
+     "syntax.axis_count"
+    ]
+   ],
+   "twins_other": [
+    [
+     "syntax.closed_world",
+     "syntax.perfect_world"
+    ]
+   ]
+  },
+  "T2b": {
+   "classes": 274,
+   "nodes": 276,
+   "twins_axis": [
+    [
+     "syntax.axis_amount",
+     "syntax.axis_count"
+    ]
+   ],
+   "twins_other": [
+    [
+     "syntax.closed_world",
+     "syntax.stable_world"
+    ]
+   ]
+  },
+  "T3": {
+   "classes": 277,
+   "nodes": 277,
+   "twins_axis": [],
+   "twins_other": []
+  }
+ },
+ "P3": {
+  "ax1": {
+   "ok": true,
+   "failures": 0,
+   "by_law": {},
+   "pairs": {},
+   "other": [],
+   "out_head": [
+    "検査に成功: ノード 269（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 7、領域 0"
+   ],
+   "err": ""
+  },
+  "ax2": {
+   "ok": false,
+   "failures": 8,
+   "by_law": {
+    "monotone": 2,
+    "one_name": 2,
+    "one_structure": 2
+   },
+   "pairs": {
+    "monotone": [
+     [
+      "syntax.perfect_world",
+      "syntax.world"
+     ],
+     [
+      "syntax.stable_world",
+      "syntax.world"
+     ]
+    ],
+    "one_name": [
+     [
+      "syntax.perfect_world",
+      "syntax.stable_world"
+     ]
+    ],
+    "one_structure": [
+     [
+      "syntax.perfect_world",
+      "syntax.stable_world"
+     ]
+    ]
+   },
+   "other": [
+    " - syntax.perfect_world: 式がない",
+    " - syntax.stable_world: 式がない"
+   ],
+   "out_head": [
+    "検査に失敗: 8 件",
+    " - syntax.perfect_world: 式がない",
+    " - syntax.stable_world: 式がない"
+   ],
+   "err": ""
+  },
+  "ax3_perfect_false": {
+   "ok": false,
+   "failures": 6,
+   "by_law": {
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 2
+   },
+   "pairs": {
+    "one_name": [
+     [
+      "syntax.closed_world",
+      "syntax.perfect_world"
+     ]
+    ],
+    "one_structure": [
+     [
+      "syntax.closed_world",
+      "syntax.perfect_world"
+     ]
+    ],
+    "specific": [
+     [
+      "syntax.closed_world",
+      "syntax.perfect_world"
+     ]
+    ]
+   },
+   "other": [],
+   "out_head": [
+    "検査に失敗: 6 件",
+    " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.perfect_world, var2=syntax.closed_world",
+    " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.closed_world, var2=syntax.perfect_world"
+   ],
+   "err": ""
+  },
+  "ax3_perfect_true": {
+   "ok": false,
+   "failures": 6,
+   "by_law": {
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 2
+   },
+   "pairs": {
+    "one_name": [
+     [
+      "syntax.closed_world",
+      "syntax.stable_world"
+     ]
+    ],
+    "one_structure": [
+     [
+      "syntax.closed_world",
+      "syntax.stable_world"
+     ]
+    ],
+    "specific": [
+     [
+      "syntax.closed_world",
+      "syntax.stable_world"
+     ]
+    ]
+   },
+   "other": [],
+   "out_head": [
+    "検査に失敗: 6 件",
+    " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.closed_world, var2=syntax.stable_world",
+    " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.stable_world, var2=syntax.closed_world"
+   ],
+   "err": ""
+  }
+ }
+}
