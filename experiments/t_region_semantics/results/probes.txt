@@ -1,0 +1,7 @@
+P1 mod の中の並び替え（with が2つの値）                 S:True  R1:True  R2:True 
+P2 親と、何も足さない子                              S:False R1:True  R2:False
+P3 同じ制約を、親で足すか子で足すか                        S:False R1:True  R2:False
+P4 別名の with（W と W2 は同じ式）                   S:True  R1:True  R2:True 
+P5 一方が制約を余分にもつ                             S:False R1:False R2:False
+P6 親が違い、制約が同じ                              S:False R1:True  R2:False
+P7 親の鎖の長さが違い、積は同じ                          S:False R1:True  R2:False

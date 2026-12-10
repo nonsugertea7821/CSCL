@@ -1,0 +1,9 @@
+ノード 267
+S 類 267 Sより粗い組 0 Sより細かい組 0
+R1 類 267 Sより粗い組 0 Sより細かい組 0
+R2 類 267 Sより粗い組 0 Sより細かい組 0
+R3 類 9 Sより粗い組 31888 Sより細かい組 0
+  粗: ('any', 'ja_basic.j_addition')
+  粗: ('any', 'ja_basic.j_animal')
+  粗: ('any', 'ja_basic.j_attraction')
+  粗: ('any', 'ja_basic.j_be')

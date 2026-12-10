@@ -1,0 +1,62 @@
+{
+ "nodes": 267,
+ "results": [
+  {
+   "name": "S",
+   "classes": 267,
+   "coarser_pairs": 0,
+   "finer_pairs": 0,
+   "coarser_examples": [],
+   "finer_examples": []
+  },
+  {
+   "name": "R1",
+   "classes": 267,
+   "coarser_pairs": 0,
+   "finer_pairs": 0,
+   "coarser_examples": [],
+   "finer_examples": []
+  },
+  {
+   "name": "R2",
+   "classes": 267,
+   "coarser_pairs": 0,
+   "finer_pairs": 0,
+   "coarser_examples": [],
+   "finer_examples": []
+  },
+  {
+   "name": "R3",
+   "classes": 9,
+   "coarser_pairs": 31888,
+   "finer_pairs": 0,
+   "coarser_examples": [
+    [
+     "any",
+     "ja_basic.j_addition"
+    ],
+    [
+     "any",
+     "ja_basic.j_animal"
+    ],
+    [
+     "any",
+     "ja_basic.j_attraction"
+    ],
+    [
+     "any",
+     "ja_basic.j_be"
+    ],
+    [
+     "any",
+     "ja_basic.j_cause"
+    ],
+    [
+     "any",
+     "ja_basic.j_chalk"
+    ]
+   ],
+   "finer_examples": []
+  }
+ ]
+}
