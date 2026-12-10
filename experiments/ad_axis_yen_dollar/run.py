@@ -10,7 +10,7 @@ def copy_cmt(d):
         s = os.path.join(CMT, item)
         (shutil.copytree(s, os.path.join(d, item), ignore=shutil.ignore_patterns("__pycache__")) if os.path.isdir(s) else shutil.copy(s, os.path.join(d, item)))
     os.makedirs(os.path.join(d, "exp"))
-    for sub_ in ("src", "tests"):
+    for sub_ in ("src", "tests", "experiments"):
         shutil.copytree(os.path.join(CMT, "exp", sub_), os.path.join(d, "exp", sub_), ignore=shutil.ignore_patterns("__pycache__"))
 def sub(path, old, new):
     s = open(path, encoding="utf-8").read(); assert old in s, old
@@ -18,7 +18,8 @@ def sub(path, old, new):
 def run_tc(d):
     r = subprocess.run([sys.executable, "-I", os.path.join(d, TC)], cwd=d, capture_output=True, text=True)
     n = re.search(r"検査に失敗: (\d+) 件", r.stdout)
-    return dict(ok=r.returncode == 0, failures=int(n.group(1)) if n else 0, head=[l[:220] for l in r.stdout.strip().splitlines()[:6]], err=r.stderr[-200:])
+    lines = [l.replace(d, "<tmp>") for l in r.stdout.splitlines() if l.startswith(" - ")]
+    return dict(ok=r.returncode == 0, failures=int(n.group(1)) if n else 0, head=[l[:220] for l in r.stdout.strip().splitlines()[:6]], err=r.stderr[-200:], lines=lines)
 CODE = r'''
 import contextlib, io, json, sys
 sys.path.insert(0, "cscl/bootstrap/type_checker")
@@ -78,7 +79,7 @@ def with_axis_nodes(N, AX, variant):
     for a, d in AX.items():
         n = {"extends": "axis", "type": d["value"], "source": d["source"]}
         if d.get("extends"): n["up"] = ax[d["extends"]]
-        if variant >= 1 and variant != 2: n["unit"] = a
+        if variant == 1: n["unit"] = a
         if variant >= 2 and a in KIND: n["kind"] = KIND[a]
         if variant >= 3 and a in CONV and not (a == "euro" and variant < 4):
             to, r = CONV[a]; n["convert"] = {"to": ax[to], "ratio": r}
@@ -107,9 +108,16 @@ worlds = {}
 res["P0"] = {}
 for w in ("W0", "W1", "W2"):
     chk, N, AX, err = world(w)
+    chk["lines_all"] = chk.pop("lines")
     res["P0"][w] = dict(check=chk, nodes=len(N) if N else None, axes=len(AX) if AX else None, error=err)
     worlds[w] = (N, AX)
     print(w, chk["ok"], chk["failures"], chk["head"][:2], len(N) if N else err, flush=True)
+
+base0 = set(res["P0"]["W0"]["check"]["lines_all"])
+for w in res["P0"]:
+    c = res["P0"][w]["check"]; L = c.pop("lines_all")
+    c["new_vs_W0"] = [l[:260] for l in L if l not in base0]; c["gone_vs_W0"] = len(base0 - set(L))
+    print(w, "W0 に無い失敗", len(c["new_vs_W0"]), c["new_vs_W0"][:6], flush=True)
 
 # ---- 1. 軸ノードの形 ----
 VARIANTS = {"W0": (0, 1, 2, 3), "W1": (0, 1, 2, 3), "W2": (4,)}
