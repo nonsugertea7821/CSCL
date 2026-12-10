@@ -46,7 +46,21 @@ def v_I6():
     return (line("japan", "extends: information_entity, val: {text: JP}") + line("us", "extends: information_entity, val: {text: US}")
             + line("axis_yen", "extends: axis, mod: [" + vt("number") + ", {of: [v_depend, from], with: japan}]")
             + line("axis_dollar", "extends: axis, mod: [" + vt("number") + ", {of: [v_depend, from], with: us}]"))
-VARIANTS = dict(I1=v_I1, I2=v_I2, I3=v_I3, I4=v_I4, I5=v_I5, I6=v_I6)
+# 追加の変種（1つのノードに足せる限定は1つだけ（法則 single）と分かったので、特徴ごとに extends で連ねる）
+def v_I5b():
+    return (line("axis_yen", "extends: axis, mod: " + vt("number")) + line("axis_dollar", "extends: axis_yen, mod: {of: [v_depend, from], with: axis_yen}")
+            + line("axis_euro", "extends: axis_yen, mod: {of: [v_depend, from], with: axis_yen}"))
+def v_I6b():
+    return (line("japan", "extends: information_entity, val: {text: JP}") + line("us", "extends: information_entity, val: {text: US}")
+            + line("axis_num", "extends: axis, mod: " + vt("number"))
+            + line("axis_yen", "extends: axis_num, mod: {of: [v_depend, from], with: japan}")
+            + line("axis_dollar", "extends: axis_num, mod: {of: [v_depend, from], with: us}"))
+def v_I6c():
+    return (line("japan", "extends: information_entity") + line("us", "extends: information_entity")
+            + line("axis_num", "extends: axis, mod: " + vt("number"))
+            + line("axis_yen", "extends: axis_num, mod: {of: [v_depend, from], with: japan}")
+            + line("axis_dollar", "extends: axis_num, mod: {of: [v_depend, from], with: us}"))
+VARIANTS = dict(I1=v_I1, I2=v_I2, I3=v_I3, I4=v_I4, I5=v_I5, I6=v_I6, I5b=v_I5b, I6b=v_I6b, I6c=v_I6c)
 anchor = [l for l in src.splitlines(True) if l.startswith("  value: {display: 値")][0]
 res = {"verbs_after": SRCV.get("after"), "variants": {}}
 for name, f in VARIANTS.items():

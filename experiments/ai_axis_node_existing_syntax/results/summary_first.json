@@ -1,0 +1,458 @@
+{
+ "verbs_after": "v_come_after",
+ "variants": {
+  "I1": {
+   "nodes": "  axis_count: {display: axis_count, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_amount: {display: axis_amount, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_ratio: {display: axis_ratio, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_order: {display: axis_order, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_text: {display: axis_text, extends: axis, mod: {of: [v_compose, to], with: literal}}\n",
+   "result": {
+    "ok": false,
+    "failures": 48,
+    "by_law": {
+     "one_name": 12,
+     "one_structure": 12,
+     "specific": 12,
+     "named_mod_share": 12
+    },
+    "axis_pairs": {
+     "one_name": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_order",
+       "syntax.axis_ratio"
+      ]
+     ],
+     "one_structure": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_order",
+       "syntax.axis_ratio"
+      ]
+     ],
+     "specific": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_order",
+       "syntax.axis_ratio"
+      ]
+     ],
+     "named_mod_share": [
+      [
+       "of",
+       "syntax.axis_amount"
+      ],
+      [
+       "of",
+       "syntax.axis_count"
+      ],
+      [
+       "of",
+       "syntax.axis_order"
+      ],
+      [
+       "of",
+       "syntax.axis_ratio"
+      ]
+     ]
+    },
+    "first": [
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_count, var2=syntax.axis_order",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_amount, var2=syntax.axis_ratio",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_ratio, var2=syntax.axis_amount",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_order, var2=syntax.axis_amount"
+    ],
+    "head": [
+     "検査に失敗: 48 件"
+    ],
+    "err": ""
+   }
+  },
+  "I2": {
+   "nodes": "  axis_count: {display: axis_count, extends: axis, mod: [{of: [v_compose, to], with: number}]}\n  axis_amount: {display: axis_amount, extends: axis, mod: [{of: [v_compose, to], with: number}]}\n  axis_ratio: {display: axis_ratio, extends: axis, mod: [{of: [v_compose, to], with: number}, {of: [v_compose, from]}]}\n  axis_order: {display: axis_order, extends: axis, mod: [{of: [v_compose, to], with: number}, {of: [v_come_after, from]}]}\n  axis_text: {display: axis_text, extends: axis, mod: [{of: [v_compose, to], with: literal}, {of: [v_refer, from]}]}\n",
+   "result": {
+    "ok": false,
+    "failures": 37,
+    "by_law": {
+     "single": 6,
+     "one_name": 2,
+     "one_structure": 2,
+     "specific": 6,
+     "named_mod_share": 16
+    },
+    "axis_pairs": {
+     "single": [
+      [
+       "of",
+       "syntax.axis_order"
+      ],
+      [
+       "of",
+       "syntax.axis_ratio"
+      ],
+      [
+       "of",
+       "syntax.axis_text"
+      ]
+     ],
+     "one_name": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ]
+     ],
+     "one_structure": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ]
+     ],
+     "specific": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_ratio"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_order"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_ratio"
+      ]
+     ],
+     "named_mod_share": [
+      [
+       "of",
+       "syntax.axis_amount"
+      ],
+      [
+       "of",
+       "syntax.axis_count"
+      ],
+      [
+       "of",
+       "syntax.axis_order"
+      ],
+      [
+       "of",
+       "syntax.axis_ratio"
+      ],
+      [
+       "of",
+       "syntax.axis_text"
+      ]
+     ]
+    },
+    "first": [
+     " - syntax.axis_count: mod は並べない。限定は1つだけ",
+     " - syntax.axis_amount: mod は並べない。限定は1つだけ",
+     " - syntax.axis_ratio: mod は並べない。限定は1つだけ",
+     " - syntax.axis_order: mod は並べない。限定は1つだけ"
+    ],
+    "head": [
+     "検査に失敗: 37 件"
+    ],
+    "err": ""
+   }
+  },
+  "I3": {
+   "nodes": "  axis_from_refer: {display: axis_from_refer, extends: axis, mod: {of: [v_refer, from]}}\n  axis_from_part: {display: axis_from_part, extends: axis, mod: {of: [v_compose, from]}}\n  axis_from_after: {display: axis_from_after, extends: axis, mod: {of: [v_come_after, from]}}\n  axis_count: {display: axis_count, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_amount: {display: axis_amount, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_ratio: {display: axis_ratio, extends: axis_from_part, mod: {of: [v_compose, to], with: number}}\n  axis_order: {display: axis_order, extends: axis_from_after, mod: {of: [v_compose, to], with: number}}\n  axis_text: {display: axis_text, extends: axis_from_refer, mod: {of: [v_compose, to], with: literal}}\n",
+   "result": {
+    "ok": false,
+    "failures": 27,
+    "by_law": {
+     "monotone": 1,
+     "one_name": 2,
+     "one_structure": 2,
+     "specific": 6,
+     "named_mod_share": 16
+    },
+    "axis_pairs": {
+     "monotone": [
+      [
+       "syntax.axis",
+       "syntax.axis_from_refer"
+      ]
+     ],
+     "one_name": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ]
+     ],
+     "one_structure": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ]
+     ],
+     "specific": [
+      [
+       "syntax.axis_amount",
+       "syntax.axis_count"
+      ],
+      [
+       "syntax.axis_amount",
+       "syntax.axis_from_refer"
+      ],
+      [
+       "syntax.axis_count",
+       "syntax.axis_from_refer"
+      ],
+      [
+       "syntax.axis_from_after",
+       "syntax.axis_from_refer"
+      ],
+      [
+       "syntax.axis_from_part",
+       "syntax.axis_from_refer"
+      ]
+     ],
+     "named_mod_share": [
+      [
+       "of",
+       "syntax.axis_amount"
+      ],
+      [
+       "of",
+       "syntax.axis_count"
+      ],
+      [
+       "of",
+       "syntax.axis_from_after"
+      ],
+      [
+       "of",
+       "syntax.axis_from_refer"
+      ],
+      [
+       "of",
+       "syntax.axis_order"
+      ],
+      [
+       "of",
+       "syntax.axis_ratio"
+      ]
+     ]
+    },
+    "first": [
+     " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axis_from_refer, var2=syntax.axis",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_amount, var2=syntax.axis_count",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axis_count, var2=syntax.axis_amount",
+     " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axis_amount, var2=syntax.axis_count, var3=class 187"
+    ],
+    "head": [
+     "検査に失敗: 27 件"
+    ],
+    "err": ""
+   }
+  },
+  "I4": {
+   "nodes": "  truth_value: {display: truth_value, extends: value, mod: {of: [v_refer, from], with: word}}\n  model_value: {display: model_value, extends: value, mod: {of: [v_refer, from], with: sentence}}\n  axis_truth: {display: axis_truth, extends: axis, mod: {of: [v_compose, to], with: truth_value}}\n  axis_model: {display: axis_model, extends: axis, mod: {of: [v_compose, to], with: model_value}}\n",
+   "result": {
+    "ok": false,
+    "failures": 9,
+    "by_law": {
+     "one_name": 2,
+     "one_structure": 2,
+     "specific": 2,
+     "named_mod_use": 1,
+     "named_mod_share": 2
+    },
+    "axis_pairs": {},
+    "first": [
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.literal, var2=syntax.truth_value",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.truth_value, var2=syntax.literal",
+     " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.literal, var2=syntax.truth_value, var3=class 120",
+     " - 法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.truth_value, var2=syntax.literal, var3=class 120"
+    ],
+    "head": [
+     "検査に失敗: 9 件"
+    ],
+    "err": ""
+   }
+  },
+  "I5": {
+   "nodes": "  axis_yen: {display: axis_yen, extends: axis, mod: {of: [v_compose, to], with: number}}\n  axis_dollar: {display: axis_dollar, extends: axis, mod: [{of: [v_compose, to], with: number}, {of: [v_depend, from], with: axis_yen}]}\n  axis_euro: {display: axis_euro, extends: axis, mod: [{of: [v_compose, to], with: number}, {of: [v_depend, from], with: axis_yen}]}\n",
+   "result": {
+    "ok": false,
+    "failures": 22,
+    "by_law": {
+     "single": 4,
+     "one_name": 2,
+     "one_structure": 2,
+     "specific": 4,
+     "named_mod_share": 8
+    },
+    "axis_pairs": {
+     "single": [
+      [
+       "of",
+       "syntax.axis_dollar"
+      ],
+      [
+       "of",
+       "syntax.axis_euro"
+      ]
+     ],
+     "one_name": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_euro"
+      ]
+     ],
+     "one_structure": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_euro"
+      ]
+     ],
+     "specific": [
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_euro"
+      ],
+      [
+       "syntax.axis_dollar",
+       "syntax.axis_yen"
+      ],
+      [
+       "syntax.axis_euro",
+       "syntax.axis_yen"
+      ]
+     ],
+     "named_mod_share": [
+      [
+       "of",
+       "syntax.axis_dollar"
+      ],
+      [
+       "of",
+       "syntax.axis_euro"
+      ],
+      [
+       "of",
+       "syntax.axis_yen"
+      ]
+     ]
+    },
+    "first": [
+     " - syntax.axis_dollar: mod は並べない。限定は1つだけ",
+     " - syntax.axis_euro: mod は並べない。限定は1つだけ",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_dollar, var2=of:",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_euro, var2=of:"
+    ],
+    "head": [
+     "検査に失敗: 22 件"
+    ],
+    "err": ""
+   }
+  },
+  "I6": {
+   "nodes": "  japan: {display: japan, extends: information_entity, val: {text: JP}}\n  us: {display: us, extends: information_entity, val: {text: US}}\n  axis_yen: {display: axis_yen, extends: axis, mod: [{of: [v_compose, to], with: number}, {of: [v_depend, from], with: japan}]}\n  axis_dollar: {display: axis_dollar, extends: axis, mod: [{of: [v_compose, to], with: number}, {of: [v_depend, from], with: us}]}\n",
+   "result": {
+    "ok": false,
+    "failures": 8,
+    "by_law": {
+     "single": 4,
+     "named_mod_share": 2
+    },
+    "axis_pairs": {
+     "single": [
+      [
+       "of",
+       "syntax.axis_dollar"
+      ],
+      [
+       "of",
+       "syntax.axis_yen"
+      ]
+     ],
+     "named_mod_share": [
+      [
+       "of",
+       "syntax.axis_dollar"
+      ],
+      [
+       "of",
+       "syntax.axis_yen"
+      ]
+     ]
+    },
+    "first": [
+     " - syntax.axis_yen: mod は並べない。限定は1つだけ",
+     " - syntax.axis_dollar: mod は並べない。限定は1つだけ",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_dollar, var2=of:",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.axis_yen, var2=of:"
+    ],
+    "head": [
+     "検査に失敗: 8 件"
+    ],
+    "err": ""
+   }
+  }
+ }
+}
