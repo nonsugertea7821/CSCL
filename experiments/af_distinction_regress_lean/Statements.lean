@@ -6,14 +6,14 @@ structure Sys where
 
 def IsBisim (S : Sys) (R : Nat → Nat → Prop) : Prop :=
   ∀ x y, R x y → S.lit x = S.lit y ∧ (S.refs x).length = (S.refs y).length ∧
-    ∀ i a b, (S.refs x)[i]? = some a → (S.refs y)[i]? = some b → R a b
+    ∀ (i a b : Nat), (S.refs x)[i]? = some a → (S.refs y)[i]? = some b → R a b
 
 def Twin (S : Sys) (x y : Nat) : Prop := ∃ R, IsBisim S R ∧ R x y
 
 def Dist (S : Sys) : Nat → Nat → Nat → Prop
   | 0, x, y => S.lit x ≠ S.lit y ∨ (S.refs x).length ≠ (S.refs y).length
   | k + 1, x, y => Dist S k x y ∨
-      ∃ i a b, (S.refs x)[i]? = some a ∧ (S.refs y)[i]? = some b ∧ Dist S k a b
+      ∃ (i a b : Nat), (S.refs x)[i]? = some a ∧ (S.refs y)[i]? = some b ∧ Dist S k a b
 
 -- 1.
 theorem twin_iff_no_witness (S : Sys) (x y : Nat) :
@@ -36,7 +36,7 @@ theorem automorphism_twin (S : Sys) (σ : Nat → Nat)
 -- 5.
 theorem twin_unfold (S : Sys) (x y : Nat) :
     Twin S x y ↔ S.lit x = S.lit y ∧ (S.refs x).length = (S.refs y).length ∧
-      ∀ i a b, (S.refs x)[i]? = some a → (S.refs y)[i]? = some b → Twin S a b := by sorry
+      ∀ (i a b : Nat), (S.refs x)[i]? = some a → (S.refs y)[i]? = some b → Twin S a b := by sorry
 
 -- 6. 発行国の例。ノード: 0 円、1 ドル、2 日本、3 米国。
 def issuerRefs : Nat → List Nat
