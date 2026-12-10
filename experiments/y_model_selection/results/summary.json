@@ -1,0 +1,72 @@
+{
+ "base": {
+  "code": 0,
+  "failures": 0,
+  "out": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "err": ""
+ },
+ "Y1": {
+  "code": 0,
+  "failures": 0,
+  "out": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "err": ""
+ },
+ "base+cycle": {
+  "code": 1,
+  "failures": 1,
+  "out": [
+   "検査に失敗: 1 件",
+   " - 法則 strata（）に反する:"
+  ],
+  "err": ""
+ },
+ "Y1+cycle": {
+  "code": 1,
+  "failures": 1,
+  "out": [
+   "検査に失敗: 1 件",
+   " - 法則 strata（）に反する:"
+  ],
+  "err": ""
+ },
+ "Y1_only_evaluate": {
+  "code": 0,
+  "out": [
+   "{\"rules\": 6, \"violations\": 0, \"sample\": []}"
+  ],
+  "err": ""
+ },
+ "Y1+cycle_only_evaluate": {
+  "code": 0,
+  "out": [
+   "{\"rules\": 6, \"violations\": 1, \"sample\": [\"{'var1': 'r_parent', 'var2': 'r_ancestor'}\"]}"
+  ],
+  "err": ""
+ },
+ "presume_files": {
+  "cscl/library/structure/structure.yaml": 1,
+  "cscl/library/runtime/runtime.yaml": 1,
+  "cscl/library/en_basic/en_basic.yaml": 1,
+  "cscl/library/ja_basic/ja_basic.yaml": 1,
+  "cscl/library/std/std.yaml": 1,
+  "cscl/library/syntax/syntax.yaml": 1
+ },
+ "std_presume_removed_lines": 1,
+ "presume_removed_std": {
+  "code": 1,
+  "failures": 11,
+  "out": [
+   "検査に失敗: 11 件",
+   " - 法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=kdep_by_sum, var2=std",
+   " - 法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=kpart_by_sum_whole, var2=std",
+   " - 法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=closed_op_by_mod, var2=std",
+   " - 法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=kdep_by_mod, var2=std",
+   " - 法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=op_defined, var2=std"
+  ],
+  "err": ""
+ }
+}
