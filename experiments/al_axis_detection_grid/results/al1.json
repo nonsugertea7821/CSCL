@@ -1,0 +1,360 @@
+{
+ "info_head": {
+  "base_errors": 0,
+  "probes": 221,
+  "other_laws": {
+   "法則 layered": 144
+  }
+ },
+ "concepts": {
+  "exp.accuracy": "ratio",
+  "exp.chain_length": "count",
+  "exp.context_depth": "count",
+  "exp.context_length": "count",
+  "exp.distance_to_question": "count",
+  "exp.following_definitions": "count",
+  "exp.judged_accuracy": "ratio",
+  "exp.layer_choice": "order",
+  "exp.logit_margin": "order",
+  "exp.order_robust_accuracy": "ratio",
+  "exp.position_mentions": "count",
+  "exp.preceding_definitions": "count",
+  "exp.preceding_distractors": "count",
+  "exp.synonym_term_share": "ratio",
+  "exp.unbound_term_share": "ratio",
+  "exp.vector_count": "count",
+  "subj.age": "sai",
+  "subj.days_overdue": "days",
+  "subj.days_since": "days",
+  "subj.height": "cm",
+  "subj.hour": "hours",
+  "subj.money": "yen",
+  "subj.monthly_fee": "yen",
+  "subj.population": "people",
+  "subj.profit_gap": "yen"
+ },
+ "detected_head": 64,
+ "table_head": {
+  "C0": {
+   "検出なし・D3 適用外": 528,
+   "検出あり・D3 誤り": 64,
+   "検出なし・D3 誤りでない": 8
+  },
+  "C1": {
+   "検出なし・D3 適用外": 528,
+   "検出あり・D3 誤り": 60,
+   "検出なし・D3 誤りでない": 8,
+   "検出あり・D3 誤りでない": 4
+  }
+ },
+ "axes": {
+  "cm": {
+   "bearers": [
+    "subj.height"
+   ],
+   "parent": "amount",
+   "witness_pairs": 8,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 221,
+    "other_laws": {
+     "法則 layered": 144
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": [
+    "height→age",
+    "height→days_overdue",
+    "height→days_since",
+    "height→hour",
+    "height→money",
+    "height→monthly_fee",
+    "height→population",
+    "height→profit_gap"
+   ]
+  },
+  "count": {
+   "bearers": [
+    "exp.chain_length",
+    "exp.context_depth",
+    "exp.context_length",
+    "exp.distance_to_question",
+    "exp.following_definitions",
+    "exp.position_mentions",
+    "exp.preceding_definitions",
+    "exp.preceding_distractors",
+    "exp.vector_count"
+   ],
+   "parent": null,
+   "witness_pairs": 0,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 196,
+    "other_laws": {
+     "法則 layered": 128
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 0,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 0,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": []
+  },
+  "days": {
+   "bearers": [
+    "subj.days_overdue",
+    "subj.days_since"
+   ],
+   "parent": "amount",
+   "witness_pairs": 14,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 221,
+    "other_laws": {
+     "法則 layered": 144
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 14,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 12,
+    "witness_d3_not_wrong": 2,
+    "witness_d3_na": 0
+   },
+   "witness_examples": [
+    "days_overdue→age",
+    "days_overdue→height",
+    "days_overdue→hour",
+    "days_overdue→money",
+    "days_overdue→monthly_fee",
+    "days_overdue→population",
+    "days_overdue→profit_gap",
+    "days_since→age",
+    "days_since→height",
+    "days_since→hour"
+   ]
+  },
+  "hours": {
+   "bearers": [
+    "subj.hour"
+   ],
+   "parent": "amount",
+   "witness_pairs": 8,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 221,
+    "other_laws": {
+     "法則 layered": 144
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 6,
+    "witness_d3_not_wrong": 2,
+    "witness_d3_na": 0
+   },
+   "witness_examples": [
+    "hour→age",
+    "hour→days_overdue",
+    "hour→days_since",
+    "hour→height",
+    "hour→money",
+    "hour→monthly_fee",
+    "hour→population",
+    "hour→profit_gap"
+   ]
+  },
+  "order": {
+   "bearers": [
+    "exp.layer_choice",
+    "exp.logit_margin"
+   ],
+   "parent": null,
+   "witness_pairs": 0,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 1,
+    "probes": 196,
+    "other_laws": {
+     "法則 layered": 128
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 0,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 0,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": []
+  },
+  "people": {
+   "bearers": [
+    "subj.population"
+   ],
+   "parent": "amount",
+   "witness_pairs": 8,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 221,
+    "other_laws": {
+     "法則 layered": 144
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": [
+    "population→age",
+    "population→days_overdue",
+    "population→days_since",
+    "population→height",
+    "population→hour",
+    "population→money",
+    "population→monthly_fee",
+    "population→profit_gap"
+   ]
+  },
+  "ratio": {
+   "bearers": [
+    "exp.accuracy",
+    "exp.judged_accuracy",
+    "exp.order_robust_accuracy",
+    "exp.synonym_term_share",
+    "exp.unbound_term_share"
+   ],
+   "parent": null,
+   "witness_pairs": 0,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 1,
+    "probes": 196,
+    "other_laws": {
+     "法則 layered": 128
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 0,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 0,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": []
+  },
+  "sai": {
+   "bearers": [
+    "subj.age"
+   ],
+   "parent": "amount",
+   "witness_pairs": 8,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 221,
+    "other_laws": {
+     "法則 layered": 144
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 8,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": [
+    "age→days_overdue",
+    "age→days_since",
+    "age→height",
+    "age→hour",
+    "age→money",
+    "age→monthly_fee",
+    "age→population",
+    "age→profit_gap"
+   ]
+  },
+  "yen": {
+   "bearers": [
+    "subj.money",
+    "subj.monthly_fee",
+    "subj.profit_gap"
+   ],
+   "parent": "amount",
+   "witness_pairs": 18,
+   "reverse_pairs": 0,
+   "info_without": {
+    "base_errors": 0,
+    "probes": 221,
+    "other_laws": {
+     "法則 layered": 144
+    }
+   },
+   "C0": {
+    "witness_d3_wrong": 18,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "C1": {
+    "witness_d3_wrong": 18,
+    "witness_d3_not_wrong": 0,
+    "witness_d3_na": 0
+   },
+   "witness_examples": [
+    "money→age",
+    "money→days_overdue",
+    "money→days_since",
+    "money→height",
+    "money→hour",
+    "money→population",
+    "monthly_fee→age",
+    "monthly_fee→days_overdue",
+    "monthly_fee→days_since",
+    "monthly_fee→height"
+   ]
+  }
+ }
+}

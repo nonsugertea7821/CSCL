@@ -1,0 +1,1022 @@
+{
+ "base": "subj.money",
+ "baseline_errors": 0,
+ "rows": [
+  {
+   "arm": "軸は元のまま",
+   "edits": [],
+   "cell": "参照置換0・参照数差0・リテラル置換0・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": true,
+   "new_violations": {
+    "法則 one_name": 2,
+    "法則 one_structure": 2,
+    "法則 specific": 2,
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "動詞宛先"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "位置"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "neg"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "at"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換0・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 1
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 specific": 1,
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先",
+    "動詞宛先"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先",
+    "位置"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先",
+    "neg"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先",
+    "at"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換0・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 1
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with宛先",
+    "2つ目mod"
+   ],
+   "cell": "参照置換1・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "動詞宛先",
+    "位置"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "動詞宛先",
+    "neg"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "動詞宛先",
+    "at"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "動詞宛先",
+    "with落とす"
+   ],
+   "cell": "参照置換1・参照数差-・リテラル置換0・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "動詞宛先",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "位置",
+    "neg"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "位置",
+    "at"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "位置",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換1・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "位置",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "neg",
+    "at"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換0・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 2,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "neg",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換0・リテラル数差+",
+   "d_refs": -1,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "neg",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 2,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "at",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換0・リテラル数差+",
+   "d_refs": -1,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "at",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 2,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "軸は元のまま",
+   "edits": [
+    "with落とす",
+    "2つ目mod"
+   ],
+   "cell": "参照置換1・参照数差+・リテラル置換0・リテラル数差+",
+   "d_refs": 1,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 1
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "動詞宛先"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "位置"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "neg"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "at"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換1・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 1
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先",
+    "動詞宛先"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先",
+    "位置"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先",
+    "neg"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先",
+    "at"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換1・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 1
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with宛先",
+    "2つ目mod"
+   ],
+   "cell": "参照置換1・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "動詞宛先",
+    "位置"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差0",
+   "d_refs": 0,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "動詞宛先",
+    "neg"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "動詞宛先",
+    "at"
+   ],
+   "cell": "参照置換1・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "動詞宛先",
+    "with落とす"
+   ],
+   "cell": "参照置換1・参照数差-・リテラル置換1・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "動詞宛先",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_from": 1,
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "位置",
+    "neg"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "位置",
+    "at"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "位置",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換1・リテラル数差0",
+   "d_refs": -1,
+   "d_lits": 0,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_share": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "位置",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 mod_with_fits_to": 1,
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "neg",
+    "at"
+   ],
+   "cell": "参照置換0・参照数差0・リテラル置換1・リテラル数差+",
+   "d_refs": 0,
+   "d_lits": 2,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "neg",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換1・リテラル数差+",
+   "d_refs": -1,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "neg",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 2,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "at",
+    "with落とす"
+   ],
+   "cell": "参照置換0・参照数差-・リテラル置換1・リテラル数差+",
+   "d_refs": -1,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "at",
+    "2つ目mod"
+   ],
+   "cell": "参照置換0・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 2,
+   "d_lits": 2,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2
+   }
+  },
+  {
+   "arm": "新しい軸 zq",
+   "edits": [
+    "with落とす",
+    "2つ目mod"
+   ],
+   "cell": "参照置換1・参照数差+・リテラル置換1・リテラル数差+",
+   "d_refs": 1,
+   "d_lits": 1,
+   "twin_of_base": false,
+   "new_violations": {
+    "法則 single": 2,
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 1
+   }
+  }
+ ],
+ "cells": {
+  "参照置換0・参照数差+・リテラル置換0・リテラル数差+": {
+   "variants": 5,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 single": 5,
+    "法則 specific": 1,
+    "法則 unique_in_domain": 5,
+    "法則 named_mod_share": 1,
+    "法則 mod_with_fits_from": 1,
+    "法則 mod_with_fits_to": 1
+   }
+  },
+  "参照置換0・参照数差+・リテラル置換1・リテラル数差+": {
+   "variants": 5,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 single": 5,
+    "法則 unique_in_domain": 5,
+    "法則 named_mod_share": 1,
+    "法則 mod_with_fits_from": 1,
+    "法則 mod_with_fits_to": 1
+   }
+  },
+  "参照置換0・参照数差-・リテラル置換0・リテラル数差+": {
+   "variants": 2,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  "参照置換0・参照数差-・リテラル置換0・リテラル数差0": {
+   "variants": 2,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 2,
+    "法則 named_mod_use": 2
+   }
+  },
+  "参照置換0・参照数差-・リテラル置換1・リテラル数差+": {
+   "variants": 2,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 2
+   }
+  },
+  "参照置換0・参照数差-・リテラル置換1・リテラル数差0": {
+   "variants": 4,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 4,
+    "法則 named_mod_share": 2,
+    "法則 named_mod_use": 2
+   }
+  },
+  "参照置換0・参照数差0・リテラル置換0・リテラル数差+": {
+   "variants": 3,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 3
+   }
+  },
+  "参照置換0・参照数差0・リテラル置換0・リテラル数差0": {
+   "variants": 1,
+   "twin": 1,
+   "exc": 0,
+   "laws": {
+    "法則 one_name": 1,
+    "法則 one_structure": 1,
+    "法則 specific": 1,
+    "法則 unique_in_domain": 1,
+    "法則 named_mod_share": 1
+   }
+  },
+  "参照置換0・参照数差0・リテラル置換1・リテラル数差+": {
+   "variants": 7,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 mod_with_fits_to": 4,
+    "法則 unique_in_domain": 7
+   }
+  },
+  "参照置換0・参照数差0・リテラル置換1・リテラル数差0": {
+   "variants": 3,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 mod_with_fits_to": 2,
+    "法則 unique_in_domain": 3,
+    "法則 named_mod_share": 1
+   }
+  },
+  "参照置換1・参照数差+・リテラル置換0・リテラル数差+": {
+   "variants": 2,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 2,
+    "法則 single": 1,
+    "法則 named_mod_use": 1
+   }
+  },
+  "参照置換1・参照数差+・リテラル置換1・リテラル数差+": {
+   "variants": 2,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 2,
+    "法則 single": 1,
+    "法則 named_mod_use": 1
+   }
+  },
+  "参照置換1・参照数差-・リテラル置換0・リテラル数差0": {
+   "variants": 1,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 1
+   }
+  },
+  "参照置換1・参照数差-・リテラル置換1・リテラル数差0": {
+   "variants": 1,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 1
+   }
+  },
+  "参照置換1・参照数差0・リテラル置換0・リテラル数差+": {
+   "variants": 4,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 4,
+    "法則 mod_with_fits_from": 2
+   }
+  },
+  "参照置換1・参照数差0・リテラル置換0・リテラル数差0": {
+   "variants": 3,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 3,
+    "法則 mod_with_fits_from": 1,
+    "法則 named_mod_share": 1
+   }
+  },
+  "参照置換1・参照数差0・リテラル置換1・リテラル数差+": {
+   "variants": 4,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 4,
+    "法則 mod_with_fits_from": 2
+   }
+  },
+  "参照置換1・参照数差0・リテラル置換1・リテラル数差0": {
+   "variants": 7,
+   "twin": 0,
+   "exc": 0,
+   "laws": {
+    "法則 unique_in_domain": 7,
+    "法則 mod_with_fits_to": 2,
+    "法則 mod_with_fits_from": 1,
+    "法則 named_mod_share": 1
+   }
+  }
+ }
+}

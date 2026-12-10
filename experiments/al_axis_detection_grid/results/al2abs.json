@@ -1,0 +1,488 @@
+{
+ "systems": 3000,
+ "cells": {
+  "宛先none・参照数差+0・リテラル値置換0・リテラル数差+0": {
+   "trials": 21045,
+   "distinguished": 0,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換0・リテラル数差+1": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換0・リテラル数差+3": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換0・リテラル数差-1": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換1・リテラル数差+0": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換1・リテラル数差+1": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換1・リテラル数差+3": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+0・リテラル値置換1・リテラル数差-1": {
+   "trials": 6968,
+   "distinguished": 6968,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換0・リテラル数差+0": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換0・リテラル数差+1": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換0・リテラル数差+3": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換0・リテラル数差-1": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換1・リテラル数差+0": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換1・リテラル数差+1": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換1・リテラル数差+3": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+1・リテラル値置換1・リテラル数差-1": {
+   "trials": 6968,
+   "distinguished": 6968,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換0・リテラル数差+0": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換0・リテラル数差+1": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換0・リテラル数差+3": {
+   "trials": 21045,
+   "distinguished": 21045,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換0・リテラル数差-1": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換1・リテラル数差+0": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換1・リテラル数差+1": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換1・リテラル数差+3": {
+   "trials": 14061,
+   "distinguished": 14061,
+   "mismatches": 0
+  },
+  "宛先none・参照数差+3・リテラル値置換1・リテラル数差-1": {
+   "trials": 6968,
+   "distinguished": 6968,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換0・リテラル数差+0": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換0・リテラル数差+1": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換0・リテラル数差+3": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換0・リテラル数差-1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換1・リテラル数差+0": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換1・リテラル数差+1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換1・リテラル数差+3": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先none・参照数差-1・リテラル値置換1・リテラル数差-1": {
+   "trials": 4587,
+   "distinguished": 4587,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換0・リテラル数差+0": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換0・リテラル数差+1": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換0・リテラル数差+3": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換0・リテラル数差-1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換1・リテラル数差+0": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換1・リテラル数差+1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換1・リテラル数差+3": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+0・リテラル値置換1・リテラル数差-1": {
+   "trials": 4587,
+   "distinguished": 4587,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換0・リテラル数差+0": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換0・リテラル数差+1": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換0・リテラル数差+3": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換0・リテラル数差-1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換1・リテラル数差+0": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換1・リテラル数差+1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換1・リテラル数差+3": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+1・リテラル値置換1・リテラル数差-1": {
+   "trials": 4587,
+   "distinguished": 4587,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換0・リテラル数差+0": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換0・リテラル数差+1": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換0・リテラル数差+3": {
+   "trials": 13977,
+   "distinguished": 13977,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換0・リテラル数差-1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換1・リテラル数差+0": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換1・リテラル数差+1": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換1・リテラル数差+3": {
+   "trials": 9281,
+   "distinguished": 9281,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差+3・リテラル値置換1・リテラル数差-1": {
+   "trials": 4587,
+   "distinguished": 4587,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換0・リテラル数差+0": {
+   "trials": 7014,
+   "distinguished": 7014,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換0・リテラル数差+1": {
+   "trials": 7014,
+   "distinguished": 7014,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換0・リテラル数差+3": {
+   "trials": 7014,
+   "distinguished": 7014,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換0・リテラル数差-1": {
+   "trials": 4679,
+   "distinguished": 4679,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換1・リテラル数差+0": {
+   "trials": 4679,
+   "distinguished": 4679,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換1・リテラル数差+1": {
+   "trials": 4679,
+   "distinguished": 4679,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換1・リテラル数差+3": {
+   "trials": 4679,
+   "distinguished": 4679,
+   "mismatches": 0
+  },
+  "宛先to_nontwin・参照数差-1・リテラル値置換1・リテラル数差-1": {
+   "trials": 2367,
+   "distinguished": 2367,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換0・リテラル数差+0": {
+   "trials": 1670,
+   "distinguished": 0,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換0・リテラル数差+1": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換0・リテラル数差+3": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換0・リテラル数差-1": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換1・リテラル数差+0": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換1・リテラル数差+1": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換1・リテラル数差+3": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+0・リテラル値置換1・リテラル数差-1": {
+   "trials": 533,
+   "distinguished": 533,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換0・リテラル数差+0": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換0・リテラル数差+1": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換0・リテラル数差+3": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換0・リテラル数差-1": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換1・リテラル数差+0": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換1・リテラル数差+1": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換1・リテラル数差+3": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+1・リテラル値置換1・リテラル数差-1": {
+   "trials": 533,
+   "distinguished": 533,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換0・リテラル数差+0": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換0・リテラル数差+1": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換0・リテラル数差+3": {
+   "trials": 1670,
+   "distinguished": 1670,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換0・リテラル数差-1": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換1・リテラル数差+0": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換1・リテラル数差+1": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換1・リテラル数差+3": {
+   "trials": 1046,
+   "distinguished": 1046,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差+3・リテラル値置換1・リテラル数差-1": {
+   "trials": 533,
+   "distinguished": 533,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換0・リテラル数差+0": {
+   "trials": 760,
+   "distinguished": 760,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換0・リテラル数差+1": {
+   "trials": 760,
+   "distinguished": 760,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換0・リテラル数差+3": {
+   "trials": 760,
+   "distinguished": 760,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換0・リテラル数差-1": {
+   "trials": 499,
+   "distinguished": 499,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換1・リテラル数差+0": {
+   "trials": 499,
+   "distinguished": 499,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換1・リテラル数差+1": {
+   "trials": 499,
+   "distinguished": 499,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換1・リテラル数差+3": {
+   "trials": 499,
+   "distinguished": 499,
+   "mismatches": 0
+  },
+  "宛先to_twin・参照数差-1・リテラル値置換1・リテラル数差-1": {
+   "trials": 266,
+   "distinguished": 266,
+   "mismatches": 0
+  }
+ },
+ "skipped_cells": 87,
+ "total_trials": 789457,
+ "total_mismatches": 0
+}

@@ -1,0 +1,49 @@
+{
+ "common_concepts": 22,
+ "pairs": 462,
+ "detected_before": 8,
+ "detected_after": 64,
+ "pass_to_fail": 58,
+ "fail_to_pass": 2,
+ "info_before": {
+  "base_errors": 0,
+  "probes": 109,
+  "other_laws": {
+   "法則 layered": 65
+  }
+ },
+ "info_after": {
+  "base_errors": 0,
+  "probes": 194,
+  "other_laws": {
+   "法則 layered": 117
+  }
+ },
+ "C0": {
+  "wrong": 58,
+  "not_wrong": 0,
+  "na": 0
+ },
+ "C1": {
+  "wrong": 54,
+  "not_wrong": 4,
+  "na": 0
+ },
+ "examples": [
+  "age→days_overdue",
+  "age→days_since",
+  "age→height",
+  "age→hour",
+  "age→money",
+  "age→monthly_fee",
+  "age→population",
+  "age→profit_gap",
+  "days_overdue→age",
+  "days_overdue→height",
+  "days_overdue→hour",
+  "days_overdue→money",
+  "days_overdue→monthly_fee",
+  "days_overdue→population",
+  "days_overdue→profit_gap"
+ ]
+}

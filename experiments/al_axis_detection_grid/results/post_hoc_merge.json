@@ -1,0 +1,120 @@
+{
+ "info": {
+  "base_errors": 12,
+  "probes": 291,
+  "other_laws": {
+   "法則 layered": 176
+  }
+ },
+ "detected": 102,
+ "merges": {
+  "hours→days": {
+   "witness_pairs": 4,
+   "reverse_pairs": 0,
+   "examples": [
+    "days_overdue→hour",
+    "days_since→hour",
+    "hour→days_overdue",
+    "hour→days_since"
+   ],
+   "C0": {
+    "d3_wrong": 4,
+    "d3_not_wrong": 0
+   },
+   "C1": {
+    "d3_wrong": 0,
+    "d3_not_wrong": 4
+   }
+  },
+  "days→hours": {
+   "witness_pairs": 4,
+   "reverse_pairs": 0,
+   "examples": [
+    "days_overdue→hour",
+    "days_since→hour",
+    "hour→days_overdue",
+    "hour→days_since"
+   ],
+   "C0": {
+    "d3_wrong": 4,
+    "d3_not_wrong": 0
+   },
+   "C1": {
+    "d3_wrong": 0,
+    "d3_not_wrong": 4
+   }
+  },
+  "dollar→yen": {
+   "witness_pairs": 6,
+   "reverse_pairs": 0,
+   "examples": [
+    "money→money_usd",
+    "money_usd→money",
+    "money_usd→monthly_fee",
+    "money_usd→profit_gap",
+    "monthly_fee→money_usd",
+    "profit_gap→money_usd"
+   ],
+   "C0": {
+    "d3_wrong": 6,
+    "d3_not_wrong": 0
+   },
+   "C1": {
+    "d3_wrong": 0,
+    "d3_not_wrong": 6
+   }
+  },
+  "euro→dollar": {
+   "witness_pairs": 2,
+   "reverse_pairs": 0,
+   "examples": [
+    "money_eur→money_usd",
+    "money_usd→money_eur"
+   ],
+   "C0": {
+    "d3_wrong": 2,
+    "d3_not_wrong": 0
+   },
+   "C1": {
+    "d3_wrong": 0,
+    "d3_not_wrong": 2
+   }
+  },
+  "euro→yen": {
+   "witness_pairs": 6,
+   "reverse_pairs": 0,
+   "examples": [
+    "money→money_eur",
+    "money_eur→money",
+    "money_eur→monthly_fee",
+    "money_eur→profit_gap",
+    "monthly_fee→money_eur",
+    "profit_gap→money_eur"
+   ],
+   "C0": {
+    "d3_wrong": 6,
+    "d3_not_wrong": 0
+   },
+   "C1": {
+    "d3_wrong": 0,
+    "d3_not_wrong": 6
+   }
+  },
+  "sai→cm": {
+   "witness_pairs": 2,
+   "reverse_pairs": 0,
+   "examples": [
+    "age→height",
+    "height→age"
+   ],
+   "C0": {
+    "d3_wrong": 2,
+    "d3_not_wrong": 0
+   },
+   "C1": {
+    "d3_wrong": 2,
+    "d3_not_wrong": 0
+   }
+  }
+ }
+}

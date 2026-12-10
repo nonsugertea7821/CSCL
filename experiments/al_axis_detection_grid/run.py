@@ -139,7 +139,7 @@ def al2():
     rb, lb = atoms(base, N0)
     for arm in ("軸は元のまま", "新しい軸 zq"):
         for sub in subsets:
-            v = copy.deepcopy(base)
+            v = copy.deepcopy(base); v["display"] = f"変種{len(rows)}"   # 事後の修正: 表示語を変える（法則 unique_in_domain が、全変種の表示語が基と同じことで落ちていた。表示語は構造の比較から除かれる）
             for i in sub: E[i][1](v)
             if arm != "軸は元のまま": v["axis"] = "zq"
             rv, lv = atoms(v, N0); cr, cl = collections.Counter(rb), collections.Counter(lb)
