@@ -8,6 +8,10 @@
   "always": {
    "uses": 1,
    "fact_diff": 527,
+   "fact_diff_nonclass": 1,
+   "rels_nonclass": [
+    "refer"
+   ],
    "rels": [
     "refer",
     "sig_class"
@@ -19,6 +23,11 @@
   "cmp": {
    "uses": 1,
    "fact_diff": 521,
+   "fact_diff_nonclass": 3,
+   "rels_nonclass": [
+    "cmp",
+    "refer"
+   ],
    "rels": [
     "cmp",
     "refer",
@@ -33,6 +42,11 @@
   "extends": {
    "uses": 233,
    "fact_diff": 983,
+   "fact_diff_nonclass": 459,
+   "rels_nonclass": [
+    "extends",
+    "refer"
+   ],
    "rels": [
     "extends",
     "refer",
@@ -49,6 +63,12 @@
   "form": {
    "uses": 31,
    "fact_diff": 509,
+   "fact_diff_nonclass": 93,
+   "rels_nonclass": [
+    "form",
+    "position",
+    "refer"
+   ],
    "rels": [
     "form",
     "position",
@@ -71,6 +91,16 @@
   "from": {
    "uses": 42,
    "fact_diff": 522,
+   "fact_diff_nonclass": 90,
+   "rels_nonclass": [
+    "display",
+    "from",
+    "part_from",
+    "part_of_verb",
+    "part_to",
+    "position",
+    "refer"
+   ],
    "rels": [
     "display",
     "from",
@@ -93,6 +123,16 @@
   "holds": {
    "uses": 22,
    "fact_diff": 648,
+   "fact_diff_nonclass": 118,
+   "rels_nonclass": [
+    "display",
+    "holds",
+    "part_from",
+    "part_of_verb",
+    "part_to",
+    "position",
+    "refer"
+   ],
    "rels": [
     "display",
     "holds",
@@ -115,6 +155,8 @@
   "many": {
    "uses": 8,
    "fact_diff": 304,
+   "fact_diff_nonclass": 0,
+   "rels_nonclass": [],
    "rels": [
     "sig_class"
    ],
@@ -125,6 +167,20 @@
   "mod": {
    "uses": 154,
    "fact_diff": 1363,
+   "fact_diff_nonclass": 911,
+   "rels_nonclass": [
+    "at",
+    "axis",
+    "display",
+    "mod",
+    "mod_by_name",
+    "neg",
+    "of",
+    "position",
+    "quant",
+    "refer",
+    "with"
+   ],
    "rels": [
     "at",
     "axis",
@@ -151,6 +207,11 @@
   "neg": {
    "uses": 2,
    "fact_diff": 146,
+   "fact_diff_nonclass": 6,
+   "rels_nonclass": [
+    "mod_content",
+    "neg"
+   ],
    "rels": [
     "mod_content",
     "neg",
@@ -168,6 +229,12 @@
   "new_kind": {
    "uses": 10,
    "fact_diff": 37,
+   "fact_diff_nonclass": 17,
+   "rels_nonclass": [
+    "display",
+    "new_kind",
+    "refer"
+   ],
    "rels": [
     "display",
     "new_kind",
@@ -181,6 +248,15 @@
   "of": {
    "uses": 32,
    "fact_diff": 290,
+   "fact_diff_nonclass": 154,
+   "rels_nonclass": [
+    "mod_content",
+    "neg",
+    "of",
+    "position",
+    "refer",
+    "with"
+   ],
    "rels": [
     "mod_content",
     "neg",
@@ -202,6 +278,10 @@
   "post": {
    "uses": 13,
    "fact_diff": 485,
+   "fact_diff_nonclass": 9,
+   "rels_nonclass": [
+    "refer"
+   ],
    "rels": [
     "refer",
     "sig_class"
@@ -215,6 +295,11 @@
   "pre": {
    "uses": 13,
    "fact_diff": 27,
+   "fact_diff_nonclass": 21,
+   "rels_nonclass": [
+    "pre",
+    "refer"
+   ],
    "rels": [
     "pre",
     "refer",
@@ -232,6 +317,8 @@
   "ranges": {
    "uses": 1,
    "fact_diff": 0,
+   "fact_diff_nonclass": 0,
+   "rels_nonclass": [],
    "rels": [],
    "violations": 0,
    "viol_laws": [],
@@ -240,6 +327,8 @@
   "sometime": {
    "uses": 1,
    "fact_diff": 0,
+   "fact_diff_nonclass": 0,
+   "rels_nonclass": [],
    "rels": [],
    "violations": 0,
    "viol_laws": [],
@@ -248,6 +337,15 @@
   "to": {
    "uses": 43,
    "fact_diff": 108,
+   "fact_diff_nonclass": 88,
+   "rels_nonclass": [
+    "part_from",
+    "part_of_verb",
+    "part_to",
+    "position",
+    "refer",
+    "to"
+   ],
    "rels": [
     "part_from",
     "part_of_verb",
@@ -266,6 +364,10 @@
   "val": {
    "uses": 3,
    "fact_diff": 7,
+   "fact_diff_nonclass": 3,
+   "rels_nonclass": [
+    "val"
+   ],
    "rels": [
     "sig_class",
     "val"
@@ -279,6 +381,8 @@
   "verbatim": {
    "uses": 9,
    "fact_diff": 162,
+   "fact_diff_nonclass": 0,
+   "rels_nonclass": [],
    "rels": [
     "sig_class"
    ],
@@ -289,6 +393,12 @@
   "with": {
    "uses": 24,
    "fact_diff": 230,
+   "fact_diff_nonclass": 96,
+   "rels_nonclass": [
+    "mod_content",
+    "refer",
+    "with"
+   ],
    "rels": [
     "mod_content",
     "refer",
@@ -309,6 +419,16 @@
   "at": {
    "uses": 13,
    "fact_diff": 535,
+   "fact_diff_nonclass": 103,
+   "rels_nonclass": [
+    "at",
+    "axis",
+    "display",
+    "mod",
+    "of",
+    "position",
+    "with"
+   ],
    "rels": [
     "at",
     "axis",
@@ -332,6 +452,16 @@
   "neg": {
    "uses": 10,
    "fact_diff": 469,
+   "fact_diff_nonclass": 63,
+   "rels_nonclass": [
+    "display",
+    "mod",
+    "mod_by_name",
+    "neg",
+    "of",
+    "position",
+    "with"
+   ],
    "rels": [
     "display",
     "mod",
@@ -358,6 +488,14 @@
   "quant": {
    "uses": 1,
    "fact_diff": 6,
+   "fact_diff_nonclass": 6,
+   "rels_nonclass": [
+    "mod",
+    "of",
+    "position",
+    "quant",
+    "with"
+   ],
    "rels": [
     "mod",
     "of",
@@ -376,6 +514,20 @@
   "with": {
    "uses": 122,
    "fact_diff": 1295,
+   "fact_diff_nonclass": 877,
+   "rels_nonclass": [
+    "at",
+    "axis",
+    "display",
+    "mod",
+    "mod_by_name",
+    "neg",
+    "of",
+    "position",
+    "quant",
+    "refer",
+    "with"
+   ],
    "rels": [
     "at",
     "axis",
@@ -409,8 +561,42 @@
    "syntax.all"
   ],
   "fact_diff": 526,
+  "fact_diff_nonclass": 0,
+  "rels": [
+   "sig_class"
+  ],
   "violations": 0,
   "class_delta": 0
+ },
+ "categories2": {
+  "top": {
+   "always": "構造の類以外の反映も変わる・違反なし",
+   "cmp": "構造の類以外の反映も変わる・違反が出る",
+   "extends": "構造の類以外の反映も変わる・違反が出る",
+   "form": "構造の類以外の反映も変わる・違反が出る",
+   "from": "構造の類以外の反映も変わる・違反が出る",
+   "holds": "構造の類以外の反映も変わる・違反が出る",
+   "many": "構造の類だけが読む（または不活性）",
+   "mod": "構造の類以外の反映も変わる・違反が出る",
+   "neg": "構造の類以外の反映も変わる・違反が出る",
+   "new_kind": "構造の類以外の反映も変わる・違反なし",
+   "of": "構造の類以外の反映も変わる・違反が出る",
+   "post": "構造の類以外の反映も変わる・違反が出る",
+   "pre": "構造の類以外の反映も変わる・違反が出る",
+   "ranges": "構造の類だけが読む（または不活性）",
+   "sometime": "構造の類だけが読む（または不活性）",
+   "to": "構造の類以外の反映も変わる・違反が出る",
+   "val": "構造の類以外の反映も変わる・違反が出る",
+   "verbatim": "構造の類だけが読む（または不活性）",
+   "with": "構造の類以外の反映も変わる・違反が出る"
+  },
+  "mod": {
+   "at": "構造の類以外の反映も変わる・違反が出る",
+   "neg": "構造の類以外の反映も変わる・違反が出る",
+   "of": "例外",
+   "quant": "構造の類以外の反映も変わる・違反が出る",
+   "with": "構造の類以外の反映も変わる・違反が出る"
+  }
  },
  "categories": {
   "top": {
