@@ -1,0 +1,27 @@
+domain: x86
+
+nodes:
+  v_load: {display: レジスタに値を入れる, extends: occurrent, from: continuant, to: continuant, new_kind: continuant,
+           pre: [{is: refer, from: from, to: new}],
+           post: [{is: refer, from: from, to: new, neg: true}, {is: refer, from: from, to: to}]}
+  v_select_exit: {display: exit のシステムコールを選ぶ, extends: occurrent, from: continuant, to: continuant, new_kind: continuant,
+                  pre: [{is: refer, from: from, to: new}],
+                  post: [{is: involve, from: from, to: to}]}
+  v_exit: {display: exit する, extends: occurrent, from: continuant, to: continuant, new_kind: continuant,
+           pre: [{is: involve, from: new, to: from}, {is: refer, from: from, to: to}],
+           post: [{is: involve, from: new, to: from, neg: true}, {is: exists, from: from, neg: true}]}
+
+  register: {display: レジスタ, extends: continuant, mod: {of: [v_load, from]}}
+  value: {display: 機械語の値, extends: continuant, mod: {of: [v_load, to]}}
+  syscall_register: {display: システムコール番号を持つレジスタ, extends: register, mod: {of: [v_select_exit, from]}}
+  argument_register: {display: 第1引数を持つレジスタ, extends: register, mod: {of: [v_select_exit, to]}}
+  exit_number: {display: exit のシステムコール番号の値, extends: value, mod: {of: [v_select_exit, new]}}
+
+  gpr: {display: 汎用レジスタ, extends: continuant, mod: {of: [v_load, from]}}
+
+individuals:
+  x86: {is: domain, display: x86-64 Linux の機械語}
+
+facts:
+  - {is: v_use, from: x86, to: syntax}
+  - {is: v_presume, from: x86, to: closed_world}

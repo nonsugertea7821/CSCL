@@ -1,0 +1,25 @@
+domain: arm
+
+nodes:
+  v_ldr: {display: レジスタに値を読み込む, extends: occurrent, from: continuant, to: continuant, new_kind: continuant,
+           pre: [{is: refer, from: from, to: new}],
+           post: [{is: refer, from: from, to: new, neg: true}, {is: refer, from: from, to: to}]}
+  v_pick_exit: {display: 終了の呼び出しを選ぶ, extends: occurrent, from: continuant, to: continuant, new_kind: continuant,
+                  pre: [{is: refer, from: from, to: new}],
+                  post: [{is: involve, from: from, to: to}]}
+  v_quit: {display: 終了する, extends: occurrent, from: continuant, to: continuant, new_kind: continuant,
+           pre: [{is: involve, from: new, to: from}, {is: refer, from: from, to: to}],
+           post: [{is: involve, from: new, to: from, neg: true}, {is: exists, from: from, neg: true}]}
+
+  register: {display: レジスタ, extends: continuant, mod: {of: [v_ldr, from]}}
+  value: {display: 機械語の値, extends: continuant, mod: {of: [v_ldr, to]}}
+  syscall_register: {display: システムコール番号を持つレジスタ, extends: register, mod: {of: [v_pick_exit, from]}}
+  argument_register: {display: 第1引数を持つレジスタ, extends: register, mod: {of: [v_pick_exit, to]}}
+  exit_number: {display: exit のシステムコール番号の値, extends: value, mod: {of: [v_pick_exit, new]}}
+
+individuals:
+  arm: {is: domain, display: ARM64 の機械語}
+
+facts:
+  - {is: v_use, from: arm, to: syntax}
+  - {is: v_presume, from: arm, to: closed_world}

@@ -1,0 +1,5 @@
+results/prog.elf
+results/t.s
+results/t.o
+results/t.bin
+results/tmp_cfg.yaml
