@@ -1,10 +1,10 @@
 {
- "cases": 300,
- "unstrat_py": 125,
- "unstrat_lean": 125,
+ "cases": 5000,
+ "unstrat_py": 2235,
+ "unstrat_lean": 2235,
  "strat_verdict_mismatch": 0,
  "model_mismatch": 0,
- "agree": 300,
- "stratified": 175,
+ "agree": 5000,
+ "stratified": 2765,
  "mismatches_first5": []
 }
