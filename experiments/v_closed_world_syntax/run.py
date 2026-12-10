@@ -38,6 +38,22 @@ def variant_syntax(d, v):
         sub(os.path.join(d, RT), "  - {is: v_presume, from: runtime, to: closed_world}\n",
             "  - {is: v_presume, from: runtime, to: closed_world}\n  - {is: v_select, from: runtime, to: perfect_model}\n")
 
+    # --- 結果を見たあとに足した変形（A、C が one_name・式がない で落ちたため。元の A、C は消さない）---
+    if v == "A2":
+        sub(p, W_LINE, W_LINE
+            + "  completion_world: {display: 完備化の世界（書かれた規則の完備化が成り立つ）, extends: world, val: {truth: false, scope: rule_heads}}\n"
+            + "  perfect_world: {display: 完全モデルを選ぶ世界, extends: world, val: {truth: false, model: perfect}}\n")
+        sub(p, "  world: [world, closed_world]", "  world: [world, closed_world, completion_world, perfect_world]")
+    if v == "C2":
+        sub(p, W_LINE, W_LINE
+            + "  model_kind: {display: モデルの選び方, extends: definition, mod: refer_from_facts}\n"
+            + "  perfect_model: {display: 完全モデル, extends: model_kind, val: {model: perfect}}\n"
+            + "  stable_model: {display: 安定モデル, extends: model_kind, val: {model: stable}}\n"
+            + "  v_select: {display: モデルの選び方を述べる, extends: v_refer, from: domain, to: model_kind}\n")
+        sub(p, "  use_word: [v_use, v_presume]", "  use_word: [v_use, v_presume, v_select]")
+        sub(os.path.join(d, RT), "  - {is: v_presume, from: runtime, to: closed_world}\n",
+            "  - {is: v_presume, from: runtime, to: closed_world}\n  - {is: v_select, from: runtime, to: perfect_model}\n")
+
 def variant_code(d, v):
     """検査器・実行器の名前表に、足した語を加える。返り値は足した行数。"""
     n = 0
@@ -45,6 +61,13 @@ def variant_code(d, v):
         sub(os.path.join(d, TC), '"world": {"world", "closed_world"}}', '"world": {"world", "closed_world", "completion_world", "perfect_world"}}')
         sub(os.path.join(d, RN), 'WORLDS = {"closed_world": False, "world": None}', 'WORLDS = {"closed_world": False, "world": None, "completion_world": False, "perfect_world": False}')
         n = 2
+    if v == "A2":
+        sub(os.path.join(d, TC), '"world": {"world", "closed_world"}}', '"world": {"world", "closed_world", "completion_world", "perfect_world"}}')
+        sub(os.path.join(d, RN), 'WORLDS = {"closed_world": False, "world": None}', 'WORLDS = {"closed_world": False, "world": None, "completion_world": False, "perfect_world": False}')
+        n = 2
+    if v == "C2":
+        sub(os.path.join(d, TC), '"use_word": {"v_use", "v_presume"}', '"use_word": {"v_use", "v_presume", "v_select"}')
+        n = 1
     if v == "B":
         sub(os.path.join(d, TC), '"use_word": {"v_use", "v_presume"}', '"use_word": {"v_use", "v_presume", "v_close"}')
         n = 1
@@ -96,8 +119,9 @@ def neg_stats():
     return dict(rules=len(rs), rules_with_negation=n_neg, negated_relations=len(neg), by_relation=dict(neg.most_common()))
 
 if __name__ == "__main__":
+    only = sys.argv[1:]   # 追加した変形だけ走らせるとき: python -I run.py A2 C2（結果は summary_<名前>.json）
     res = {}
-    for v in ("base", "A", "B", "C"):
+    for v in (only or ("base", "A", "B", "C")):
         for code in ((False,) if v == "base" else (False, True)):
             with tempfile.TemporaryDirectory() as d:
                 n = make_copy(d, v, code)
@@ -105,6 +129,7 @@ if __name__ == "__main__":
             key = f"{v}/{'code' if code else 'syntax_only'}"
             res[key] = dict(code_lines_added=n, checks=r)
             print(key, {k: x["code"] for k, x in r.items()}, "code_lines", n)
-    res["negation"] = neg_stats()
-    print(res["negation"]["rules"], res["negation"]["rules_with_negation"], res["negation"]["negated_relations"])
-    json.dump(res, open(os.path.join(HERE, "results", "summary.json"), "w"), ensure_ascii=False, indent=1)
+    if not only:
+        res["negation"] = neg_stats()
+        print(res["negation"]["rules"], res["negation"]["rules_with_negation"], res["negation"]["negated_relations"])
+    json.dump(res, open(os.path.join(HERE, "results", "summary%s.json" % ("_" + "_".join(only) if only else "")), "w"), ensure_ascii=False, indent=1)

@@ -1,0 +1,142 @@
+{
+ "A2/syntax_only": {
+  "code_lines_added": 0,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 9 件",
+     " - syntax.completion_world.val: 軸 scope が未定義",
+     " - syntax.perfect_world.val: 軸 model が未定義",
+     " - grammar.world: 型検査が名前で読む語 ['closed_world', 'world'] と、文法に書かれた語 ['closed_world', 'completion_world', 'perfect_world', 'world'] が違う"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.perfect_world, var2=syntax.closed_world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 9 件",
+     " - syntax.completion_world.val: 軸 scope が未定義",
+     " - syntax.perfect_world.val: 軸 model が未定義",
+     " - grammar.world: 型検査が名前で読む語 ['closed_world', 'world'] と、文法に書かれた語 ['closed_world', 'completion_world', 'perfect_world', 'world'] が違う"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.completion_world, var2=syntax.closed_world",
+    "stderr": ""
+   }
+  }
+ },
+ "A2/code": {
+  "code_lines_added": 2,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 8 件",
+     " - syntax.completion_world.val: 軸 scope が未定義",
+     " - syntax.perfect_world.val: 軸 model が未定義",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.completion_world, var2=val - scope"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.completion_world, var2=syntax.closed_world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 4（closed_world, world, completion_world, perfect_world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 4（closed_world, world, completion_world, perfect_world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 8 件",
+     " - syntax.completion_world.val: 軸 scope が未定義",
+     " - syntax.perfect_world.val: 軸 model が未定義",
+     " - 法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=syntax.completion_world, var2=val - scope"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.perfect_world, var2=syntax.closed_world",
+    "stderr": ""
+   }
+  }
+ },
+ "C2/syntax_only": {
+  "code_lines_added": 0,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 11 件",
+     " - syntax.perfect_model.val: 軸 model が未定義",
+     " - syntax.stable_model.val: 軸 model が未定義",
+     " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_presume', 'v_select', 'v_use'] が違う"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.model_kind, var2=syntax.world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 15 件",
+     " - syntax.perfect_model.val: 軸 model が未定義",
+     " - syntax.stable_model.val: 軸 model が未定義",
+     " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_presume', 'v_select', 'v_use'] が違う"
+    ],
+    "last": " - 法則 scl_one_structure_by_rules（構造の類の計算の規則: one_structure_by_rules）に反する: var10=syntax.world, var9=syntax.model_kind",
+    "stderr": ""
+   }
+  }
+ },
+ "C2/code": {
+  "code_lines_added": 1,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 10 件",
+     " - syntax.perfect_model.val: 軸 model が未定義",
+     " - syntax.stable_model.val: 軸 model が未定義",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.world, var2=syntax.model_kind"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.model_kind, var2=syntax.world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 14 件",
+     " - syntax.perfect_model.val: 軸 model が未定義",
+     " - syntax.stable_model.val: 軸 model が未定義",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.world, var2=syntax.model_kind"
+    ],
+    "last": " - 法則 scl_one_structure_by_rules（構造の類の計算の規則: one_structure_by_rules）に反する: var10=syntax.v_presume, var9=syntax.v_select",
+    "stderr": ""
+   }
+  }
+ }
+}

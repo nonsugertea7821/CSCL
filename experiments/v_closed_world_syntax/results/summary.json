@@ -1,0 +1,263 @@
+{
+ "base/syntax_only": {
+  "code_lines_added": 0,
+  "checks": {
+   "type_checker": {
+    "code": 0,
+    "first_errors": [
+     "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+    ],
+    "last": "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 0,
+    "first_errors": [
+     "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+    ],
+    "last": "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+    "stderr": ""
+   }
+  }
+ },
+ "A/syntax_only": {
+  "code_lines_added": 0,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 19 件",
+     " - grammar.world: 型検査が名前で読む語 ['closed_world', 'world'] と、文法に書かれた語 ['closed_world', 'completion_world', 'perfect_world', 'world'] が違う",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.completion_world, var2=syntax.perfect_world",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.perfect_world, var2=syntax.closed_world"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.closed_world, var2=syntax.completion_world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 25 件",
+     " - grammar.world: 型検査が名前で読む語 ['closed_world', 'world'] と、文法に書かれた語 ['closed_world', 'completion_world', 'perfect_world', 'world'] が違う",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.closed_world, var2=syntax.completion_world",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.completion_world, var2=syntax.perfect_world"
+    ],
+    "last": " - 法則 scl_one_structure_by_rules（構造の類の計算の規則: one_structure_by_rules）に反する: var10=syntax.completion_world, var9=syntax.perfect_world",
+    "stderr": ""
+   }
+  }
+ },
+ "A/code": {
+  "code_lines_added": 2,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 18 件",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.completion_world, var2=syntax.perfect_world",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.closed_world, var2=syntax.perfect_world",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.completion_world, var2=syntax.closed_world"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.closed_world, var2=syntax.perfect_world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 4（closed_world, world, completion_world, perfect_world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 4（closed_world, world, completion_world, perfect_world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 24 件",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.completion_world, var2=syntax.perfect_world",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.closed_world, var2=syntax.completion_world",
+     " - 法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.perfect_world, var2=syntax.closed_world"
+    ],
+    "last": " - 法則 scl_one_structure_by_rules（構造の類の計算の規則: one_structure_by_rules）に反する: var10=syntax.closed_world, var9=syntax.completion_world",
+    "stderr": ""
+   }
+  }
+ },
+ "B/syntax_only": {
+  "code_lines_added": 0,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 1 件",
+     " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_close', 'v_presume', 'v_use'] が違う"
+    ],
+    "last": " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_close', 'v_presume', 'v_use'] が違う",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 1 件",
+     " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_close', 'v_presume', 'v_use'] が違う"
+    ],
+    "last": " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_close', 'v_presume', 'v_use'] が違う",
+    "stderr": ""
+   }
+  }
+ },
+ "B/code": {
+  "code_lines_added": 1,
+  "checks": {
+   "type_checker": {
+    "code": 0,
+    "first_errors": [
+     "検査に成功: ノード 268（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+    ],
+    "last": "検査に成功: ノード 268（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 0,
+    "first_errors": [
+     "検査に成功: ノード 268（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+    ],
+    "last": "検査に成功: ノード 268（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+    "stderr": ""
+   }
+  }
+ },
+ "C/syntax_only": {
+  "code_lines_added": 0,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 17 件",
+     " - syntax.perfect_model: 式がない",
+     " - syntax.stable_model: 式がない",
+     " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_presume', 'v_select', 'v_use'] が違う"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.model_kind, var2=syntax.world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 23 件",
+     " - syntax.perfect_model: 式がない",
+     " - syntax.stable_model: 式がない",
+     " - grammar.use_word: 型検査が名前で読む語 ['v_presume', 'v_use'] と、文法に書かれた語 ['v_presume', 'v_select', 'v_use'] が違う"
+    ],
+    "last": " - 法則 scl_one_structure_by_rules（構造の類の計算の規則: one_structure_by_rules）に反する: var10=syntax.model_kind, var9=syntax.world",
+    "stderr": ""
+   }
+  }
+ },
+ "C/code": {
+  "code_lines_added": 1,
+  "checks": {
+   "type_checker": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 16 件",
+     " - syntax.perfect_model: 式がない",
+     " - syntax.stable_model: 式がない",
+     " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.perfect_model, var2=syntax.model_kind"
+    ],
+    "last": " - 法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.model_kind, var2=syntax.world",
+    "stderr": ""
+   },
+   "test_worlds": {
+    "code": 0,
+    "first_errors": [
+     "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる"
+    ],
+    "last": "世界の対称性の確認に成功: 世界 2（closed_world, world）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる",
+    "stderr": ""
+   },
+   "sig_class": {
+    "code": 1,
+    "first_errors": [
+     "検査に失敗: 22 件",
+     " - syntax.perfect_model: 式がない",
+     " - syntax.stable_model: 式がない",
+     " - 法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.perfect_model, var2=syntax.model_kind"
+    ],
+    "last": " - 法則 scl_one_structure_by_rules（構造の類の計算の規則: one_structure_by_rules）に反する: var10=syntax.v_presume, var9=syntax.v_select",
+    "stderr": ""
+   }
+  }
+ },
+ "negation": {
+  "rules": 213,
+  "rules_with_negation": 54,
+  "negated_relations": 25,
+  "by_relation": {
+   "neg": 22,
+   "same": 6,
+   "r_end_new_kind": 5,
+   "r_below": 2,
+   "r_has": 2,
+   "of": 2,
+   "pre": 2,
+   "holds": 2,
+   "r_verb": 2,
+   "form": 2,
+   "extends": 2,
+   "r_deep_end": 2,
+   "from": 1,
+   "to": 1,
+   "new_kind": 1,
+   "r_parent": 1,
+   "r_root": 1,
+   "with": 1,
+   "quant": 1,
+   "at": 1,
+   "mod": 1,
+   "r_ancestor": 1,
+   "r_qualified": 1,
+   "r_acc": 1,
+   "r_collected": 1
+  }
+ }
+}
