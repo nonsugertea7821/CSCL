@@ -1,0 +1,587 @@
+{
+ "P0": {
+  "W0": {
+   "check": {
+    "ok": true,
+    "failures": 0,
+    "head": [
+     "検査に成功: ノード 805（うち動詞の語根 61、役割 13）、基礎の関係 8、分類の軸 12、領域 19",
+     "  exp: 測定値 5047、観察 2717、仮説 545、決定 55、残り項目 527"
+    ],
+    "err": "",
+    "new_vs_W0": [],
+    "gone_vs_W0": 0
+   },
+   "nodes": 805,
+   "axes": 12,
+   "error": null
+  },
+  "W1": {
+   "check": {
+    "ok": false,
+    "failures": 2,
+    "head": [
+     "検査に失敗: 2 件",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money, var2=of:",
+     "- syntax.v_measure",
+     "- from",
+     "with: ontology.process, var3=subj.money_usd",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_usd, var2=of:"
+    ],
+    "err": "",
+    "new_vs_W0": [
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money, var2=of:",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_usd, var2=of:"
+    ],
+    "gone_vs_W0": 0
+   },
+   "nodes": 806,
+   "axes": 13,
+   "error": null
+  },
+  "W2": {
+   "check": {
+    "ok": false,
+    "failures": 6,
+    "head": [
+     "検査に失敗: 6 件",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_usd, var2=of:",
+     "- syntax.v_measure",
+     "- from",
+     "with: ontology.process, var3=subj.money_eur",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_usd, var2=of:"
+    ],
+    "err": "",
+    "new_vs_W0": [
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_usd, var2=of:",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_usd, var2=of:",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money, var2=of:",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money, var2=of:",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_eur, var2=of:",
+     " - 法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=subj.money_eur, var2=of:"
+    ],
+    "gone_vs_W0": 0
+   },
+   "nodes": 807,
+   "axes": 14,
+   "error": null
+  }
+ },
+ "P1": {
+  "W0": {
+   "nominal": {
+    "classes": 805,
+    "bearer_twins": []
+   },
+   "bearers": {
+    "count": [
+     "exp.chain_length",
+     "exp.context_depth",
+     "exp.context_length",
+     "exp.contrast_in_utterance",
+     "exp.cross_genus_word",
+     "exp.distance_to_question",
+     "exp.fmt_paraphrase_choice",
+     "exp.following_definitions",
+     "exp.glossary",
+     "exp.information_entity_compose_to_new_word_n",
+     "exp.information_entity_refer_from_concept_n",
+     "exp.item_group",
+     "exp.lim_one_item",
+     "exp.lim_single_case",
+     "exp.low_overlap_pair",
+     "exp.mean_value",
+     "exp.measurement_family",
+     "exp.midpoint_pair",
+     "exp.multi_layer_vector",
+     "exp.opaque_collision",
+     "exp.position_mentions",
+     "exp.preceding_definitions",
+     "exp.preceding_distractors",
+     "exp.row_collection",
+     "exp.sibling_pair",
+     "exp.single_layer_vector",
+     "exp.synonym_term_share",
+     "exp.vector_count",
+     "exp.verdict_pair",
+     "exp.wide_hidden_state",
+     "ontology.deep_kind",
+     "ontology.generically_dependent_continuant",
+     "ontology.specifically_dependent_continuant",
+     "runtime.steps",
+     "subj.large_order",
+     "subj.meeting",
+     "subj.organization",
+     "subj.person_age_neg",
+     "subj.shared_address",
+     "subj.week_span",
+     "subj.weekday_base",
+     "syntax.cmp",
+     "syntax.grammar",
+     "syntax.identifier",
+     "syntax.many",
+     "syntax.pattern",
+     "syntax.quant",
+     "syntax.some",
+     "syntax.system",
+     "syntax.via"
+    ],
+    "amount": [
+     "subj.adult",
+     "subj.deficit",
+     "subj.delay",
+     "subj.free_plan",
+     "subj.minor",
+     "subj.morning",
+     "subj.morning_base",
+     "subj.night",
+     "subj.night_base",
+     "subj.recent_order",
+     "subj.urban"
+    ],
+    "text": [
+     "runtime.distinct"
+    ],
+    "truth": [
+     "exp.against",
+     "exp.conflict_case",
+     "exp.control_case",
+     "exp.evidence",
+     "exp.observation",
+     "syntax.closed_world",
+     "syntax.expect",
+     "syntax.laws"
+    ],
+    "ratio": [
+     "exp.accuracy",
+     "exp.judged_accuracy",
+     "exp.order_robust_accuracy",
+     "exp.synonym_term_share",
+     "exp.unbound_term_share"
+    ],
+    "order": [
+     "exp.layer_choice",
+     "exp.logit_margin",
+     "exp.place_adjacent",
+     "exp.position_after_word"
+    ],
+    "yen": [
+     "subj.money",
+     "subj.monthly_fee",
+     "subj.profit_gap"
+    ],
+    "sai": [
+     "subj.age"
+    ],
+    "cm": [
+     "subj.height"
+    ],
+    "people": [
+     "subj.population"
+    ],
+    "days": [
+     "subj.days_overdue",
+     "subj.days_since"
+    ],
+    "hours": [
+     "subj.hour"
+    ]
+   },
+   "V0": {
+    "classes": 811,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ],
+     [
+      "axisnode.cm",
+      "axisnode.days",
+      "axisnode.hours",
+      "axisnode.people",
+      "axisnode.sai",
+      "axisnode.yen"
+     ]
+    ],
+    "axis_twin_pairs": 16,
+    "bearer_twins": [],
+    "bearer_twin_pairs": 0
+   },
+   "V1": {
+    "classes": 817,
+    "axis_twins": [],
+    "axis_twin_pairs": 0,
+    "bearer_twins": [],
+    "bearer_twin_pairs": 0
+   },
+   "V2": {
+    "classes": 815,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ],
+     [
+      "axisnode.days",
+      "axisnode.hours"
+     ]
+    ],
+    "axis_twin_pairs": 2,
+    "bearer_twins": [],
+    "bearer_twin_pairs": 0
+   },
+   "V3": {
+    "classes": 816,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ]
+    ],
+    "axis_twin_pairs": 1,
+    "bearer_twins": [],
+    "bearer_twin_pairs": 0
+   }
+  },
+  "W1": {
+   "nominal": {
+    "classes": 806,
+    "bearer_twins": []
+   },
+   "bearers": {
+    "count": [
+     "exp.chain_length",
+     "exp.context_depth",
+     "exp.context_length",
+     "exp.contrast_in_utterance",
+     "exp.cross_genus_word",
+     "exp.distance_to_question",
+     "exp.fmt_paraphrase_choice",
+     "exp.following_definitions",
+     "exp.glossary",
+     "exp.information_entity_compose_to_new_word_n",
+     "exp.information_entity_refer_from_concept_n",
+     "exp.item_group",
+     "exp.lim_one_item",
+     "exp.lim_single_case",
+     "exp.low_overlap_pair",
+     "exp.mean_value",
+     "exp.measurement_family",
+     "exp.midpoint_pair",
+     "exp.multi_layer_vector",
+     "exp.opaque_collision",
+     "exp.position_mentions",
+     "exp.preceding_definitions",
+     "exp.preceding_distractors",
+     "exp.row_collection",
+     "exp.sibling_pair",
+     "exp.single_layer_vector",
+     "exp.synonym_term_share",
+     "exp.vector_count",
+     "exp.verdict_pair",
+     "exp.wide_hidden_state",
+     "ontology.deep_kind",
+     "ontology.generically_dependent_continuant",
+     "ontology.specifically_dependent_continuant",
+     "runtime.steps",
+     "subj.large_order",
+     "subj.meeting",
+     "subj.organization",
+     "subj.person_age_neg",
+     "subj.shared_address",
+     "subj.week_span",
+     "subj.weekday_base",
+     "syntax.cmp",
+     "syntax.grammar",
+     "syntax.identifier",
+     "syntax.many",
+     "syntax.pattern",
+     "syntax.quant",
+     "syntax.some",
+     "syntax.system",
+     "syntax.via"
+    ],
+    "amount": [
+     "subj.adult",
+     "subj.deficit",
+     "subj.delay",
+     "subj.free_plan",
+     "subj.minor",
+     "subj.morning",
+     "subj.morning_base",
+     "subj.night",
+     "subj.night_base",
+     "subj.recent_order",
+     "subj.urban"
+    ],
+    "text": [
+     "runtime.distinct"
+    ],
+    "truth": [
+     "exp.against",
+     "exp.conflict_case",
+     "exp.control_case",
+     "exp.evidence",
+     "exp.observation",
+     "syntax.closed_world",
+     "syntax.expect",
+     "syntax.laws"
+    ],
+    "ratio": [
+     "exp.accuracy",
+     "exp.judged_accuracy",
+     "exp.order_robust_accuracy",
+     "exp.synonym_term_share",
+     "exp.unbound_term_share"
+    ],
+    "order": [
+     "exp.layer_choice",
+     "exp.logit_margin",
+     "exp.place_adjacent",
+     "exp.position_after_word"
+    ],
+    "yen": [
+     "subj.money",
+     "subj.monthly_fee",
+     "subj.profit_gap"
+    ],
+    "dollar": [
+     "subj.money_usd"
+    ],
+    "sai": [
+     "subj.age"
+    ],
+    "cm": [
+     "subj.height"
+    ],
+    "people": [
+     "subj.population"
+    ],
+    "days": [
+     "subj.days_overdue",
+     "subj.days_since"
+    ],
+    "hours": [
+     "subj.hour"
+    ]
+   },
+   "V0": {
+    "classes": 811,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ],
+     [
+      "axisnode.cm",
+      "axisnode.days",
+      "axisnode.dollar",
+      "axisnode.hours",
+      "axisnode.people",
+      "axisnode.sai",
+      "axisnode.yen"
+     ]
+    ],
+    "axis_twin_pairs": 22,
+    "bearer_twins": [
+     [
+      "subj.money",
+      "subj.money_usd"
+     ]
+    ],
+    "bearer_twin_pairs": 1
+   },
+   "V1": {
+    "classes": 819,
+    "axis_twins": [],
+    "axis_twin_pairs": 0,
+    "bearer_twins": [],
+    "bearer_twin_pairs": 0
+   },
+   "V2": {
+    "classes": 815,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ],
+     [
+      "axisnode.dollar",
+      "axisnode.yen"
+     ],
+     [
+      "axisnode.days",
+      "axisnode.hours"
+     ]
+    ],
+    "axis_twin_pairs": 3,
+    "bearer_twins": [
+     [
+      "subj.money",
+      "subj.money_usd"
+     ]
+    ],
+    "bearer_twin_pairs": 1
+   },
+   "V3": {
+    "classes": 818,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ]
+    ],
+    "axis_twin_pairs": 1,
+    "bearer_twins": [],
+    "bearer_twin_pairs": 0
+   }
+  },
+  "W2": {
+   "nominal": {
+    "classes": 807,
+    "bearer_twins": []
+   },
+   "bearers": {
+    "count": [
+     "exp.chain_length",
+     "exp.context_depth",
+     "exp.context_length",
+     "exp.contrast_in_utterance",
+     "exp.cross_genus_word",
+     "exp.distance_to_question",
+     "exp.fmt_paraphrase_choice",
+     "exp.following_definitions",
+     "exp.glossary",
+     "exp.information_entity_compose_to_new_word_n",
+     "exp.information_entity_refer_from_concept_n",
+     "exp.item_group",
+     "exp.lim_one_item",
+     "exp.lim_single_case",
+     "exp.low_overlap_pair",
+     "exp.mean_value",
+     "exp.measurement_family",
+     "exp.midpoint_pair",
+     "exp.multi_layer_vector",
+     "exp.opaque_collision",
+     "exp.position_mentions",
+     "exp.preceding_definitions",
+     "exp.preceding_distractors",
+     "exp.row_collection",
+     "exp.sibling_pair",
+     "exp.single_layer_vector",
+     "exp.synonym_term_share",
+     "exp.vector_count",
+     "exp.verdict_pair",
+     "exp.wide_hidden_state",
+     "ontology.deep_kind",
+     "ontology.generically_dependent_continuant",
+     "ontology.specifically_dependent_continuant",
+     "runtime.steps",
+     "subj.large_order",
+     "subj.meeting",
+     "subj.organization",
+     "subj.person_age_neg",
+     "subj.shared_address",
+     "subj.week_span",
+     "subj.weekday_base",
+     "syntax.cmp",
+     "syntax.grammar",
+     "syntax.identifier",
+     "syntax.many",
+     "syntax.pattern",
+     "syntax.quant",
+     "syntax.some",
+     "syntax.system",
+     "syntax.via"
+    ],
+    "amount": [
+     "subj.adult",
+     "subj.deficit",
+     "subj.delay",
+     "subj.free_plan",
+     "subj.minor",
+     "subj.morning",
+     "subj.morning_base",
+     "subj.night",
+     "subj.night_base",
+     "subj.recent_order",
+     "subj.urban"
+    ],
+    "text": [
+     "runtime.distinct"
+    ],
+    "truth": [
+     "exp.against",
+     "exp.conflict_case",
+     "exp.control_case",
+     "exp.evidence",
+     "exp.observation",
+     "syntax.closed_world",
+     "syntax.expect",
+     "syntax.laws"
+    ],
+    "ratio": [
+     "exp.accuracy",
+     "exp.judged_accuracy",
+     "exp.order_robust_accuracy",
+     "exp.synonym_term_share",
+     "exp.unbound_term_share"
+    ],
+    "order": [
+     "exp.layer_choice",
+     "exp.logit_margin",
+     "exp.place_adjacent",
+     "exp.position_after_word"
+    ],
+    "yen": [
+     "subj.money",
+     "subj.monthly_fee",
+     "subj.profit_gap"
+    ],
+    "dollar": [
+     "subj.money_usd"
+    ],
+    "euro": [
+     "subj.money_eur"
+    ],
+    "sai": [
+     "subj.age"
+    ],
+    "cm": [
+     "subj.height"
+    ],
+    "people": [
+     "subj.population"
+    ],
+    "days": [
+     "subj.days_overdue",
+     "subj.days_since"
+    ],
+    "hours": [
+     "subj.hour"
+    ]
+   },
+   "V4": {
+    "classes": 818,
+    "axis_twins": [
+     [
+      "axisnode.amount",
+      "axisnode.count"
+     ],
+     [
+      "axisnode.dollar",
+      "axisnode.euro"
+     ]
+    ],
+    "axis_twin_pairs": 2,
+    "bearer_twins": [
+     [
+      "subj.money_eur",
+      "subj.money_usd"
+     ]
+    ],
+    "bearer_twin_pairs": 1
+   }
+  }
+ }
+}
