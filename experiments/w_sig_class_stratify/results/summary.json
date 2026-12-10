@@ -1,0 +1,74 @@
+{
+ "L": {
+  "nodes": 267,
+  "classes": 267,
+  "refinements": 3,
+  "ref_graph": {
+   "self_refs": 0,
+   "scc_size_ge2": 11,
+   "max_scc": 4
+  },
+  "B0": {
+   "probes": 4933,
+   "ground_rules": 213843,
+   "atom_edges": 81017,
+   "neg_edges": 67182,
+   "neg_edges_in_scc": 16,
+   "models": 1,
+   "ground_s": 1.0,
+   "solve_s": 0.7,
+   "rule_equal": 0,
+   "ref_equal": 0,
+   "disagree": 0
+  },
+  "B1": {
+   "probes": 4933,
+   "ground_rules": 925967,
+   "atom_edges": 385969,
+   "neg_edges": 323187,
+   "neg_edges_in_scc": 0,
+   "models": 1,
+   "ground_s": 4.9,
+   "solve_s": 3.7,
+   "rule_equal": 0,
+   "ref_equal": 0,
+   "disagree": 0
+  }
+ },
+ "L+alias": {
+  "nodes": 307,
+  "classes": 267,
+  "refinements": 3,
+  "ref_graph": {
+   "self_refs": 0,
+   "scc_size_ge2": 11,
+   "max_scc": 4
+  },
+  "B0": {
+   "probes": 5335,
+   "ground_rules": 227010,
+   "atom_edges": 85155,
+   "neg_edges": 71212,
+   "neg_edges_in_scc": 16,
+   "models": 1,
+   "ground_s": 1.2,
+   "solve_s": 0.7,
+   "rule_equal": 40,
+   "ref_equal": 40,
+   "disagree": 0
+  },
+  "B1": {
+   "probes": 5335,
+   "ground_rules": 978411,
+   "atom_edges": 405242,
+   "neg_edges": 341784,
+   "neg_edges_in_scc": 0,
+   "models": 1,
+   "ground_s": 4.8,
+   "solve_s": 3.7,
+   "rule_equal": 40,
+   "ref_equal": 40,
+   "disagree": 0
+  }
+ }
+}
