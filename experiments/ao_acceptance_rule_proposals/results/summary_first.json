@@ -1,0 +1,278 @@
+{
+ "axes": {
+  "count": {
+   "AG_necessary_pairs": 7,
+   "R1": "○",
+   "AL_pairs": 0,
+   "R2": "×",
+   "R2s_pairs": 144,
+   "R2s": "○",
+   "R2s_d3_na": 144,
+   "R2b_pairs": 288,
+   "R2b": "○",
+   "R2b_d3_na": 288,
+   "AL_C0": {
+    "wrong": 0,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 0,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "—",
+   "R3_C1": "—",
+   "R4": "○",
+   "merge": null,
+   "R5": "—"
+  },
+  "ratio": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 0,
+   "R2": "×",
+   "R2s_pairs": 100,
+   "R2s": "○",
+   "R2s_d3_na": 100,
+   "R2b_pairs": 200,
+   "R2b": "○",
+   "R2b_d3_na": 200,
+   "AL_C0": {
+    "wrong": 0,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 0,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "—",
+   "R3_C1": "—",
+   "R4": "—",
+   "merge": null,
+   "R5": "—"
+  },
+  "order": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 0,
+   "R2": "×",
+   "R2s_pairs": 46,
+   "R2s": "○",
+   "R2s_d3_na": 46,
+   "R2b_pairs": 92,
+   "R2b": "○",
+   "R2b_d3_na": 92,
+   "AL_C0": {
+    "wrong": 0,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 0,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "—",
+   "R3_C1": "—",
+   "R4": "—",
+   "merge": null,
+   "R5": "—"
+  },
+  "yen": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 18,
+   "R2": "○",
+   "R2s_pairs": 18,
+   "R2s": "○",
+   "R2s_d3_na": 0,
+   "R2b_pairs": 18,
+   "R2b": "○",
+   "R2b_d3_na": 0,
+   "AL_C0": {
+    "wrong": 18,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 18,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "○",
+   "R3_C1": "○",
+   "R4": "○",
+   "merge": null,
+   "R5": "—"
+  },
+  "sai": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 8,
+   "R2": "○",
+   "R2s_pairs": 8,
+   "R2s": "○",
+   "R2s_d3_na": 0,
+   "R2b_pairs": 8,
+   "R2b": "○",
+   "R2b_d3_na": 0,
+   "AL_C0": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "○",
+   "R3_C1": "○",
+   "R4": "○",
+   "merge": {
+    "to": "sai→cm",
+    "pairs": 2,
+    "C0_wrong": 2,
+    "C1_wrong": 2
+   },
+   "R5": "○"
+  },
+  "cm": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 8,
+   "R2": "○",
+   "R2s_pairs": 8,
+   "R2s": "○",
+   "R2s_d3_na": 0,
+   "R2b_pairs": 8,
+   "R2b": "○",
+   "R2b_d3_na": 0,
+   "AL_C0": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "○",
+   "R3_C1": "○",
+   "R4": "○",
+   "merge": null,
+   "R5": "—"
+  },
+  "people": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 8,
+   "R2": "○",
+   "R2s_pairs": 8,
+   "R2s": "○",
+   "R2s_d3_na": 0,
+   "R2b_pairs": 8,
+   "R2b": "○",
+   "R2b_d3_na": 0,
+   "AL_C0": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "R3_C0": "○",
+   "R3_C1": "○",
+   "R4": "○",
+   "merge": null,
+   "R5": "—"
+  },
+  "days": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 14,
+   "R2": "○",
+   "R2s_pairs": 14,
+   "R2s": "○",
+   "R2s_d3_na": 0,
+   "R2b_pairs": 14,
+   "R2b": "○",
+   "R2b_d3_na": 0,
+   "AL_C0": {
+    "wrong": 14,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 12,
+    "not_wrong": 2,
+    "na": 0
+   },
+   "R3_C0": "○",
+   "R3_C1": "○",
+   "R4": "○",
+   "merge": {
+    "to": "days→hours",
+    "pairs": 4,
+    "C0_wrong": 4,
+    "C1_wrong": 0
+   },
+   "R5": "×"
+  },
+  "hours": {
+   "AG_necessary_pairs": 0,
+   "R1": "×",
+   "AL_pairs": 8,
+   "R2": "○",
+   "R2s_pairs": 8,
+   "R2s": "○",
+   "R2s_d3_na": 0,
+   "R2b_pairs": 8,
+   "R2b": "○",
+   "R2b_d3_na": 0,
+   "AL_C0": {
+    "wrong": 8,
+    "not_wrong": 0,
+    "na": 0
+   },
+   "AL_C1": {
+    "wrong": 6,
+    "not_wrong": 2,
+    "na": 0
+   },
+   "R3_C0": "○",
+   "R3_C1": "○",
+   "R4": "○",
+   "merge": {
+    "to": "hours→days",
+    "pairs": 4,
+    "C0_wrong": 4,
+    "C1_wrong": 0
+   },
+   "R5": "×"
+  }
+ },
+ "synthetic": {
+  "dollar": {
+   "merge_to": "dollar→yen",
+   "pairs": 6,
+   "C0_wrong": 6,
+   "C1_wrong": 0,
+   "R5": "×"
+  },
+  "euro": {
+   "merge_to": "euro→dollar",
+   "pairs": 2,
+   "C0_wrong": 2,
+   "C1_wrong": 0,
+   "R5": "×"
+  }
+ }
+}
