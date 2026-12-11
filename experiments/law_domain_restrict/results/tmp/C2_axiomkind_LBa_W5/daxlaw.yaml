@@ -1,0 +1,26 @@
+domain: daxlaw
+
+individuals:
+  daxlaw: {is: domain, display: 法則}
+  var6: {is: variable, display: 変数6}
+  var7: {is: variable, display: 変数7}
+  var8: {is: variable, display: 変数8}
+  dax_x: {is: axis_distinguishing_law, display: 次元と換算の比が同じ2つは、同じ名前で書く}
+
+facts:
+  - {is: v_use, from: daxlaw, to: syntax}
+  - {is: v_assume, from: dax_x, to: {is: fact_verb, from: var5, to: syntax.v_refer}}
+  - {is: v_assume, from: dax_x, to: {is: fact_from, from: var5, to: var1}}
+  - {is: v_assume, from: dax_x, to: {is: fact_to, from: var5, to: var3}}
+  - {is: v_assume, from: dax_x, to: {is: fact_verb, from: var6, to: syntax.v_refer}}
+  - {is: v_assume, from: dax_x, to: {is: fact_from, from: var6, to: var2}}
+  - {is: v_assume, from: dax_x, to: {is: fact_to, from: var6, to: var3}}
+  - {is: v_assume, from: dax_x, to: {is: fact_verb, from: var7, to: syntax.v_measure}}
+  - {is: v_assume, from: dax_x, to: {is: fact_from, from: var7, to: var1}}
+  - {is: v_assume, from: dax_x, to: {is: fact_to, from: var7, to: var4}}
+  - {is: v_assume, from: dax_x, to: {is: fact_verb, from: var8, to: syntax.v_measure}}
+  - {is: v_assume, from: dax_x, to: {is: fact_from, from: var8, to: var2}}
+  - {is: v_assume, from: dax_x, to: {is: fact_to, from: var8, to: var4}}
+  - {is: v_assume, from: dax_x, to: {is: is, from: var1, to: syntax.axis}}
+  - {is: v_assume, from: dax_x, to: {is: is, from: var2, to: syntax.axis}}
+  - {is: v_require, from: dax_x, to: {is: same, from: var1, to: var2}}

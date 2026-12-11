@@ -12,8 +12,12 @@ NODES = COMMON + [
     "  axis_premise: {display: 軸についての前提, extends: premise, mod: {of: [v_refer, from], with: axis}}",
     "  axis_distinguishing_law: {display: 軸を区別する法則, extends: distinguishing_law, mod: {of: [v_assume, from], with: axis_premise}}",
 ]
+NODES_N1 = COMMON + [   # N1: 軸の限定に、既存の概念 axes（refer from axis と同じ中身）を使う（1回目の named_mod_share を見て足した）
+    "  distinguishing_law: {display: 区別する法則, extends: law_rule, mod: {of: [v_require, from], with: same_sentence}}",
+    "  axis_distinguishing_law: {display: 軸を区別する法則, extends: distinguishing_law, mod: {of: [v_assume, from], with: axes}}",
+]
 KINDS = ["distinguishing_law", "axis_distinguishing_law"]
-PAIRS = [("axis_distinguishing_law", "distinguishing_law"), ("axis_distinguishing_law", "law_rule"), ("distinguishing_law", "axis_distinguishing_law"), ("axis_premise", "premise")]
+PAIRS = [("axis_distinguishing_law", "distinguishing_law"), ("axis_distinguishing_law", "law_rule"), ("distinguishing_law", "axis_distinguishing_law"), ("axis_premise", "premise"), ("axes", "premise")]
 CODE2 = r'''
 import contextlib, io, json, sys
 sys.path.insert(0, "cscl/bootstrap/type_checker")
@@ -52,7 +56,8 @@ def world_text(w):
 
 def go(j):
     key, kind, restricted, w = j
-    d = lib.make_copy(key.replace("/", "_"), syntax_edit=lib.syntax_with_nodes(True, NODES, KINDS), checker_edit=patch.patch_checker)
+    nodes = NODES_N1 if key.startswith('A1') else NODES
+    d = lib.make_copy(key.replace("/", "_"), syntax_edit=lib.syntax_with_nodes(True, nodes, KINDS), checker_edit=patch.patch_checker)
     extra = ""
     if kind:
         ind, f = law(kind, restricted, "dax_x")
@@ -81,6 +86,7 @@ def jobs():
         J.append((f"B_LBa/{w}", "distinguishing_law", True, w))
     J.append(("C1_axiomkind_LB/W5", "axis_distinguishing_law", False, "W5"))   # 軸を区別する法則と名乗るが、前提に軸の原子がない
     J.append(("C2_axiomkind_LBa/W5", "axis_distinguishing_law", True, "W5"))   # 概念と規則が対応する
+    J += [("A1_nodes/W0", None, False, "W0"), ("A1_LBa/W5", "axis_distinguishing_law", True, "W5"), ("A1_LB/W5", "axis_distinguishing_law", False, "W5")]
     return J
 
 if __name__ == "__main__":

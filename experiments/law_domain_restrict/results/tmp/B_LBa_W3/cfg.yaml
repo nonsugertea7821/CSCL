@@ -1,0 +1,13 @@
+root: cscl/library/signature/signature.yaml
+library:
+  - daxlaw.yaml
+  - cscl/library/ontology/*.yaml
+  - cscl/library/syntax/*.yaml
+  - cscl/library/runtime/*.yaml
+  - cscl/library/std/*.yaml
+  - cscl/library/ja_basic/*.yaml
+  - cscl/library/en_basic/*.yaml
+include: [dax.yaml]
+exclude: []
+runs: []
+checkers: {}

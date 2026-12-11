@@ -1,0 +1,59 @@
+domain: dax
+
+individuals:
+  dax: {is: domain, display: 区別する公理の実験}
+  ax_yen: {is: axis, display: 円}
+  ax_dollar: {is: axis, display: ドル}
+  ax_euro: {is: axis, display: ユーロ}
+  ax_pound: {is: axis, display: ポンド}
+  ax_sai: {is: axis, display: 歳}
+  ax_cm: {is: axis, display: センチ}
+  ax_meter: {is: axis, display: メートル}
+  ax_people: {is: axis, display: 人}
+  ax_hours: {is: axis, display: 時間}
+  ax_days: {is: axis, display: 日}
+  ax_yen2: {is: axis, display: 円2}
+  k_age: {is: magnitude, display: 年齢}
+  k_duration: {is: magnitude, display: 時間の長さ}
+  k_length: {is: magnitude, display: 長さ}
+  k_money: {is: magnitude, display: 金額}
+  k_persons: {is: magnitude, display: 人数}
+  r1: {is: magnitude, display: 比1, val: {amount: 1}}
+  r100: {is: magnitude, display: 比100, val: {amount: 100}}
+  r150: {is: magnitude, display: 比150, val: {amount: 150}}
+  r160: {is: magnitude, display: 比160, val: {amount: 160}}
+  r190: {is: magnitude, display: 比190, val: {amount: 190}}
+  r24: {is: magnitude, display: 比24, val: {amount: 24}}
+
+  thing_a: {is: magnitude, display: もの甲}
+  thing_b: {is: magnitude, display: もの乙}
+
+facts:
+  - {is: v_use, from: dax, to: syntax}
+  - {is: v_presume, from: dax, to: closed_world}
+  - {is: v_refer, from: ax_yen, to: k_money}
+  - {is: v_measure, from: ax_yen, to: r1}
+  - {is: v_refer, from: ax_dollar, to: k_money}
+  - {is: v_measure, from: ax_dollar, to: r150}
+  - {is: v_refer, from: ax_euro, to: k_money}
+  - {is: v_measure, from: ax_euro, to: r160}
+  - {is: v_refer, from: ax_pound, to: k_money}
+  - {is: v_measure, from: ax_pound, to: r190}
+  - {is: v_refer, from: ax_sai, to: k_age}
+  - {is: v_measure, from: ax_sai, to: r1}
+  - {is: v_refer, from: ax_cm, to: k_length}
+  - {is: v_measure, from: ax_cm, to: r1}
+  - {is: v_refer, from: ax_meter, to: k_length}
+  - {is: v_measure, from: ax_meter, to: r100}
+  - {is: v_refer, from: ax_people, to: k_persons}
+  - {is: v_measure, from: ax_people, to: r1}
+  - {is: v_refer, from: ax_hours, to: k_duration}
+  - {is: v_measure, from: ax_hours, to: r1}
+  - {is: v_refer, from: ax_days, to: k_duration}
+  - {is: v_measure, from: ax_days, to: r24}
+  - {is: v_refer, from: ax_yen2, to: k_money}
+  - {is: v_measure, from: ax_yen2, to: r1}
+  - {is: v_refer, from: thing_a, to: k_money}
+  - {is: v_measure, from: thing_a, to: r1}
+  - {is: v_refer, from: thing_b, to: k_money}
+  - {is: v_measure, from: thing_b, to: r1}
