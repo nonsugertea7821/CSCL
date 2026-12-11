@@ -34,13 +34,16 @@ KDISPLAY = {"money": "金額", "age": "年齢", "length": "長さ", "persons": "
 
 def rule(law, assumes, requires=(), derives=()):
     L = []
-    for a in assumes: L.append(f"  - {{is: v_assume, from: {law}, to: {a}}}")
+    for a in [b for x in assumes for b in (x if isinstance(x, list) else [x])]: L.append(f"  - {{is: v_assume, from: {law}, to: {a}}}")
     for a in derives: L.append(f"  - {{is: v_derive, from: {law}, to: {a}}}")
     for a in requires: L.append(f"  - {{is: v_require, from: {law}, to: {a}}}")
     return L
 
-KIND = lambda x, k: f"{{is: v_refer, from: {x}, to: {k}}}"
-SCALE = lambda x, s: f"{{is: v_measure, from: {x}, to: {s}}}"
+def _triple(verb, f, x, y):
+    # 型検査器は、領域の事実を fact_verb・fact_from・fact_to の3つの関係の文として読む（syntax_facts）。
+    return [f"{{is: fact_verb, from: {f}, to: {verb}}}", f"{{is: fact_from, from: {f}, to: {x}}}", f"{{is: fact_to, from: {f}, to: {y}}}"]
+KIND = lambda x, k, f: _triple("syntax.v_refer", f, x, k)
+SCALE = lambda x, s, f: _triple("syntax.v_measure", f, x, s)
 SAME = "{is: same, from: var1, to: var2}"
 
 def laws_text(name):
@@ -48,24 +51,24 @@ def laws_text(name):
     if name == "L0": return [], [], []
     if name == "LA":
         ind = ["  dax_kind: {is: law_rule, display: 次元が同じ2つは、同じ名前で書く}"]
-        f = rule("dax_kind", [KIND("var1", "var3"), KIND("var2", "var3")], [SAME])
+        f = rule("dax_kind", [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6")], [SAME])
         return [], ind, f
     if name == "LB":
         ind = ["  dax_ks: {is: law_rule, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
-        f = rule("dax_ks", [KIND("var1", "var3"), KIND("var2", "var3"), SCALE("var1", "var4"), SCALE("var2", "var4")], [SAME])
+        f = rule("dax_ks", [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6"), SCALE("var1", "var4", "var7"), SCALE("var2", "var4", "var8")], [SAME])
         return [], ind, f
     if name == "LC":
         ind = ["  r_same_kind_axis: {is: law_relation, display: 次元が同じ軸の要素の組}",
                "  dax_kind_rel: {is: law_rule, display: 次元が同じ2つの組を導く}",
                "  dax_scale: {is: law_rule, display: 次元が同じ2つのうち、換算の比が同じものは、同じ名前で書く}"]
-        f = rule("dax_kind_rel", [KIND("var1", "var3"), KIND("var2", "var3")], [], ["{is: r_same_kind_axis, from: var1, to: var2}"])
-        f += rule("dax_scale", ["{is: r_same_kind_axis, from: var1, to: var2}", SCALE("var1", "var4"), SCALE("var2", "var4")], [SAME])
+        f = rule("dax_kind_rel", [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6")], [], ["{is: r_same_kind_axis, from: var1, to: var2}"])
+        f += rule("dax_scale", ["{is: r_same_kind_axis, from: var1, to: var2}", SCALE("var1", "var4", "var7"), SCALE("var2", "var4", "var8")], [SAME])
         return [], ind, f
     if name == "LD":
         nodes = ["  distinguishing_law: {display: 区別する公理, extends: law_rule}",
                  "  axis_distinguishing_law: {display: 軸を区別する公理, extends: distinguishing_law, mod: {of: [v_assume, from], with: premise}}"]
         ind = ["  dax_ks_d: {is: axis_distinguishing_law, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
-        f = rule("dax_ks_d", [KIND("var1", "var3"), KIND("var2", "var3"), SCALE("var1", "var4"), SCALE("var2", "var4")], [SAME])
+        f = rule("dax_ks_d", [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6"), SCALE("var1", "var4", "var7"), SCALE("var2", "var4", "var8")], [SAME])
         return nodes, ind, f
     raise KeyError(name)
 
@@ -82,8 +85,8 @@ def domain_text(world, law):
     ind += li
     facts = ["  - {is: v_use, from: dax, to: syntax}", "  - {is: v_presume, from: dax, to: closed_world}"]
     for a, _, k, r in WORLDS[world]:
-        facts.append("  - " + KIND(f"ax_{a}", f"k_{k}"))
-        if r: facts.append("  - " + SCALE(f"ax_{a}", r))
+        facts.append(f"  - {{is: v_refer, from: ax_{a}, to: k_{k}}}")
+        if r: facts.append(f"  - {{is: v_measure, from: ax_{a}, to: {r}}}")
     facts += lf
     out = ["domain: dax", ""]
     if ln: out += ["nodes:"] + ln + [""]

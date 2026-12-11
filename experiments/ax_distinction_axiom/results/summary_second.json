@@ -1,0 +1,232 @@
+{
+ "W0/L0": {
+  "name": "W0/L0",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W0/LA": {
+  "name": "W0/LA",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W0/LB": {
+  "name": "W0/LB",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W0/LC": {
+  "name": "W0/LC",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W0/LD": {
+  "name": "W0/LD",
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.distinguishing_law: 式がない",
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "named_mod_share": 2
+  }
+ },
+ "W1/L0": {
+  "name": "W1/L0",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W1/LA": {
+  "name": "W1/LA",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W1/LB": {
+  "name": "W1/LB",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W1/LC": {
+  "name": "W1/LC",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W1/LD": {
+  "name": "W1/LD",
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.distinguishing_law: 式がない",
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "named_mod_share": 2
+  }
+ },
+ "W2/L0": {
+  "name": "W2/L0",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W2/LA": {
+  "name": "W2/LA",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W2/LB": {
+  "name": "W2/LB",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W2/LC": {
+  "name": "W2/LC",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W2/LD": {
+  "name": "W2/LD",
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.distinguishing_law: 式がない",
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "named_mod_share": 2
+  }
+ },
+ "W3/L0": {
+  "name": "W3/L0",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W3/LA": {
+  "name": "W3/LA",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W3/LB": {
+  "name": "W3/LB",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W3/LC": {
+  "name": "W3/LC",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W3/LD": {
+  "name": "W3/LD",
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.distinguishing_law: 式がない",
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "named_mod_share": 2
+  }
+ },
+ "W4/L0": {
+  "name": "W4/L0",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W4/LA": {
+  "name": "W4/LA",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W4/LB": {
+  "name": "W4/LB",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W4/LC": {
+  "name": "W4/LC",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
+ },
+ "W4/LD": {
+  "name": "W4/LD",
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.distinguishing_law: 式がない",
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "named_mod_share": 2
+  }
+ }
+}
