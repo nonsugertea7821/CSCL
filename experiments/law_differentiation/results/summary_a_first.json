@@ -1,0 +1,204 @@
+{
+ "A0_base/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "A0_base/W0"
+ },
+ "V1_nodes/W0": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1_nodes/W0"
+ },
+ "V1_law/W0": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1_law/W0"
+ },
+ "V1_law/W1": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1_law/W1"
+ },
+ "V1_law/W2": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1_law/W2"
+ },
+ "V1_law/W3": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1_law/W3"
+ },
+ "V1_law/W4": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=daxlaw.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: daxlaw.same_sentence, var3=syntax.v_require, var4=daxlaw.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1_law/W4"
+ },
+ "V1b_nodes/W0": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1b_nodes/W0"
+ },
+ "V1b_law/W0": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1b_law/W0"
+ },
+ "V1b_law/W1": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1b_law/W1"
+ },
+ "V1b_law/W2": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1b_law/W2"
+ },
+ "V1b_law/W3": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1b_law/W3"
+ },
+ "V1b_law/W4": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない",
+   "法則 mod_fits_to（終点で限定したものの上位は、その動詞の終点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.constraint_law, var5=syntax.required",
+   "法則 mod_with_fits_to（終点で限定する相手は、その動詞の始点の種類と重なる）に反する: var1=syntax.unique_law, var2=of:\n- syntax.v_require\n- to\nwith: syntax.same_sentence, var3=syntax.v_require, var4=syntax.same_sentence, var5=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2,
+   "mod_fits_to": 1,
+   "mod_with_fits_to": 1
+  },
+  "variant": "V1b_law/W4"
+ }
+}

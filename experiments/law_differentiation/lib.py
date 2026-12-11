@@ -64,7 +64,7 @@ NEW_NODES = [
     "  constraint_law: {display: 制約の法則, extends: law_rule, mod: {of: [v_require, from], with: required}}",
     "  derivation_law: {display: 導出の法則, extends: law_rule, mod: {of: [v_derive, from], with: derived}}",
     "  same_sentence: {display: 同じであることを求める文, extends: required, mod: {of: [v_refer, from], with: same}}",
-    "  unique_law: {display: 一意性制約の法則, extends: constraint_law, mod: {of: [v_require, to], with: same_sentence}}",
+    "  unique_law: {display: 一意性制約の法則, extends: constraint_law, mod: {of: [v_require, from], with: same_sentence}}",
 ]
 NEW_KINDS = ["constraint_law", "derivation_law", "unique_law"]
 
