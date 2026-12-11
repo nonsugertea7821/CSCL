@@ -1,0 +1,725 @@
+{
+ "laws": {
+  "exists_self_same": [],
+  "self_same_exists": [],
+  "part_transitive": [],
+  "after_transitive": [],
+  "part_antisymmetric": [],
+  "after_asymmetric": [],
+  "depend_end_exists": [],
+  "involve_end_exists": [],
+  "parent_by_extends": [
+   "継承の鎖"
+  ],
+  "parent_by_is": [
+   "継承の鎖"
+  ],
+  "ancestor_by_parent": [
+   "継承の鎖"
+  ],
+  "ancestor_by_step": [
+   "継承の鎖"
+  ],
+  "acyclic": [
+   "継承の鎖"
+  ],
+  "inherit_from_own": [
+   "継承の鎖"
+  ],
+  "inherit_from": [
+   "継承の鎖"
+  ],
+  "inherit_to_own": [
+   "継承の鎖"
+  ],
+  "inherit_to": [
+   "継承の鎖"
+  ],
+  "inherit_new_kind_own": [
+   "継承の鎖"
+  ],
+  "inherit_new_kind": [
+   "継承の鎖"
+  ],
+  "kind_up_by_parent": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kind_up_by_form_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kind_up_by_form_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kind_up_by_form_new": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kind_up_by_form_new_any": [
+   "種類",
+   "継承の鎖"
+  ],
+  "below_self": [
+   "種類",
+   "継承の鎖"
+  ],
+  "below_any": [
+   "種類",
+   "継承の鎖"
+  ],
+  "mod_new_no_with": [],
+  "is_from_with_concept": [
+   "継承の鎖"
+  ],
+  "two_ends_by_ends": [
+   "継承の鎖"
+  ],
+  "verb_ref_with_verb_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "verb_ref_with_verb_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "overlap_down": [
+   "種類",
+   "継承の鎖"
+  ],
+  "overlap_up": [
+   "種類",
+   "継承の鎖"
+  ],
+  "below_by_is": [
+   "種類",
+   "継承の鎖"
+  ],
+  "mod_fits_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "mod_fits_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "mod_with_fits_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "mod_with_fits_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "named_by_domain": [],
+  "named_any": [],
+  "mod_with_named": [],
+  "one_spelling": [],
+  "below_by_step": [
+   "種類",
+   "継承の鎖"
+  ],
+  "narrow_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "narrow_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "limit_by_mod": [],
+  "limit_by_val": [],
+  "limit_by_cmp": [],
+  "single": [],
+  "own_by_limit": [
+   "軸"
+  ],
+  "own_by_from": [
+   "軸"
+  ],
+  "own_by_to": [
+   "軸"
+  ],
+  "own_by_new_kind": [
+   "軸"
+  ],
+  "own_by_axis": [
+   "軸"
+  ],
+  "acc_own": [
+   "継承の鎖",
+   "軸"
+  ],
+  "acc_ancestor": [
+   "継承の鎖",
+   "軸"
+  ],
+  "adds": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "concept_kind": [
+   "継承の鎖"
+  ],
+  "root_kind": [
+   "継承の鎖"
+  ],
+  "verb_by_holds": [
+   "継承の鎖"
+  ],
+  "verb_by_pre": [
+   "継承の鎖"
+  ],
+  "verb_inherit": [
+   "継承の鎖"
+  ],
+  "placed_root": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_mod_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_mod_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_mod_new": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_mod_up_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_mod_up_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_mod_up_new": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_form": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_by_parent": [
+   "種類",
+   "継承の鎖"
+  ],
+  "placed_deduced": [
+   "種類",
+   "継承の鎖"
+  ],
+  "monotone": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "parents_unordered": [
+   "継承の鎖"
+  ],
+  "sees": [
+   "継承の鎖",
+   "軸"
+  ],
+  "sibling": [
+   "継承の鎖",
+   "軸"
+  ],
+  "lacks": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "pair_near": [
+   "継承の鎖",
+   "軸"
+  ],
+  "pair_back": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_lacks_with": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_lacks_neg": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_lacks_quant": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_lacks_at": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_lacks_extends": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_lacks_mod": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_differ_left": [
+   "継承の鎖",
+   "軸"
+  ],
+  "mod_differ_right": [
+   "継承の鎖",
+   "軸"
+  ],
+  "one_mod": [
+   "継承の鎖",
+   "軸"
+  ],
+  "one_form": [],
+  "differ_left": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "differ_right": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "one_name": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "one_structure": [
+   "構造の類"
+  ],
+  "specific_candidate": [
+   "継承の鎖",
+   "軸"
+  ],
+  "qualified_by_neg": [
+   "軸"
+  ],
+  "qualified_by_quant": [
+   "軸"
+  ],
+  "qualified_by_at": [
+   "軸"
+  ],
+  "same_slot": [],
+  "entail_by_axis": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "entail_by_axis_step": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "at_axis": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "deep_end": [
+   "種類",
+   "継承の鎖",
+   "軸"
+  ],
+  "shallow_ends": [
+   "種類",
+   "継承の鎖",
+   "軸"
+  ],
+  "deep_end_ind": [
+   "種類",
+   "継承の鎖",
+   "軸"
+  ],
+  "shallow_ends_ind": [
+   "種類",
+   "継承の鎖",
+   "軸"
+  ],
+  "above_by_ancestor": [
+   "継承の鎖"
+  ],
+  "above_by_fact": [
+   "継承の鎖"
+  ],
+  "above_is_ancestor": [
+   "継承の鎖"
+  ],
+  "above_asymmetric": [
+   "継承の鎖"
+  ],
+  "above_transitive": [
+   "継承の鎖"
+  ],
+  "has_by_depth": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "entail_by_with": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "has_by_acc": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "has_by_entail": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "specific_missing": [
+   "継承の鎖",
+   "軸"
+  ],
+  "specific": [
+   "継承の鎖",
+   "軸"
+  ],
+  "unique_in_domain": [],
+  "visible_self": [],
+  "visible_use": [],
+  "visible_trans": [],
+  "layered": [],
+  "truth_two": [
+   "軸"
+  ],
+  "truth_only": [
+   "軸"
+  ],
+  "named_content": [],
+  "named_mod_use": [],
+  "named_mod_share": [],
+  "vpart_ft": [],
+  "vpart_tf": [],
+  "vpart_fn": [],
+  "vpart_tn": [],
+  "vpart_nf": [],
+  "vpart_nt": [],
+  "role_part_from": [
+   "継承の鎖"
+  ],
+  "role_part_to": [
+   "継承の鎖"
+  ],
+  "role_part_from_new": [
+   "継承の鎖"
+  ],
+  "role_part_to_new": [
+   "継承の鎖"
+  ],
+  "role_whole_from": [
+   "継承の鎖"
+  ],
+  "role_whole_to": [
+   "継承の鎖"
+  ],
+  "role_whole_from_new": [
+   "継承の鎖"
+  ],
+  "role_whole_to_new": [
+   "継承の鎖"
+  ],
+  "mod_part": [
+   "継承の鎖"
+  ],
+  "mod_whole": [
+   "継承の鎖"
+  ],
+  "mod_part_up_own": [
+   "継承の鎖"
+  ],
+  "mod_part_up_step": [
+   "継承の鎖"
+  ],
+  "mod_whole_up_own": [
+   "継承の鎖"
+  ],
+  "mod_whole_up_step": [
+   "継承の鎖"
+  ],
+  "kind_is": [
+   "種類"
+  ],
+  "kind_self": [
+   "種類"
+  ],
+  "part_fact": [],
+  "kmp": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kmw": [
+   "種類",
+   "継承の鎖"
+  ],
+  "part_dir_part": [
+   "種類",
+   "継承の鎖"
+  ],
+  "part_dir_whole": [
+   "種類",
+   "継承の鎖"
+  ],
+  "role_any_part": [
+   "継承の鎖"
+  ],
+  "role_any_whole": [
+   "継承の鎖"
+  ],
+  "isverb": [
+   "継承の鎖"
+  ],
+  "world_unique": [],
+  "world_rule": [],
+  "def_by_extends": [
+   "継承の鎖"
+  ],
+  "def_by_with": [
+   "継承の鎖"
+  ],
+  "def_by_mod": [
+   "継承の鎖"
+  ],
+  "def_neg_with": [],
+  "def_neg_mod": [],
+  "def_back_start": [
+   "継承の鎖"
+  ],
+  "def_back_step": [
+   "継承の鎖"
+  ],
+  "stratified_rule": [
+   "継承の鎖"
+  ],
+  "collection_level": [
+   "継承の鎖"
+  ],
+  "in_by_collect": [
+   "継承の鎖"
+  ],
+  "in_inherit": [
+   "継承の鎖"
+  ],
+  "ind_kind_self": [
+   "種類",
+   "継承の鎖"
+  ],
+  "ind_kind_step": [
+   "種類",
+   "継承の鎖"
+  ],
+  "ternary_verb": [
+   "継承の鎖"
+  ],
+  "op_of_self": [
+   "継承の鎖"
+  ],
+  "op_of_up": [
+   "継承の鎖"
+  ],
+  "collected_kind": [],
+  "defined_by_fact_from": [
+   "継承の鎖"
+  ],
+  "defined_by_fact_to": [
+   "継承の鎖"
+  ],
+  "defined_by_fact_new": [
+   "継承の鎖"
+  ],
+  "defined_by_mod": [
+   "継承の鎖"
+  ],
+  "defined_by_mod_with": [
+   "継承の鎖"
+  ],
+  "defined_inherit": [
+   "継承の鎖"
+  ],
+  "kpart_by_mod_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_by_mod_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_by_sum_part": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_by_sum_whole": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_by_mod": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_by_sum": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_by_sum_fact_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_by_sum_fact_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_by_sum_fact_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_by_sum_fact_to": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_by_compose_fact": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_by_depend_fact": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_inherit": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_transitive": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kdep_antisymmetric": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_transitive": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_inherit": [
+   "種類",
+   "継承の鎖"
+  ],
+  "kpart_antisymmetric": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under_back": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under_new": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under_some": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under_mod": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under_mod_back": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_under_mod_some": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_has_op": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_op_ternary": [
+   "種類",
+   "継承の鎖"
+  ],
+  "op_defined": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_op_by_mod": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_by_op": [
+   "種類",
+   "継承の鎖"
+  ],
+  "closed_verb": [
+   "種類",
+   "継承の鎖"
+  ],
+  "in_op": [
+   "種類",
+   "継承の鎖"
+  ]
+ },
+ "family_counts": {
+  "継承の鎖": 161,
+  "種類": 73,
+  "軸": 45,
+  "含意": 13,
+  "構造の類": 1
+ },
+ "candidates": {
+  "one_structure": [
+   "構造の類"
+  ],
+  "single": [],
+  "monotone": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "one_name": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "specific": [
+   "継承の鎖",
+   "軸"
+  ],
+  "at_axis": [
+   "含意",
+   "継承の鎖",
+   "軸"
+  ],
+  "narrow_from": [
+   "種類",
+   "継承の鎖"
+  ],
+  "narrow_to": [
+   "種類",
+   "継承の鎖"
+  ]
+ },
+ "none": 39
+}

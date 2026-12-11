@@ -1,0 +1,1911 @@
+{
+ "laws": 213,
+ "census": {
+  "構造の類": {
+   "n": 1,
+   "names": [
+    "one_structure"
+   ]
+  },
+  "含意": {
+   "n": 5,
+   "names": [
+    "at_axis",
+    "entail_by_axis",
+    "entail_by_axis_step",
+    "entail_by_with",
+    "has_by_entail"
+   ]
+  },
+  "継承の鎖": {
+   "n": 54,
+   "names": [
+    "above_by_ancestor",
+    "above_is_ancestor",
+    "acc_ancestor",
+    "acyclic",
+    "adds",
+    "ancestor_by_parent",
+    "ancestor_by_step",
+    "below_any",
+    "below_by_is",
+    "below_by_step",
+    "below_self",
+    "collection_level",
+    "concept_kind",
+    "deep_end",
+    "def_by_extends",
+    "defined_inherit",
+    "entail_by_with",
+    "in_inherit",
+    "ind_kind_step",
+    "inherit_from",
+    "inherit_new_kind",
+    "inherit_to",
+    "kdep_inherit",
+    "kind_up_by_parent",
+    "kpart_inherit",
+    "mod_fits_from",
+    "mod_fits_to",
+    "mod_lacks_extends",
+    "mod_part_up_step",
+    "mod_whole_up_step",
+    "mod_with_fits_from",
+    "mod_with_fits_to",
+    "monotone",
+    "narrow_from",
+    "narrow_to",
+    "op_of_up",
+    "overlap_down",
+    "overlap_up",
+    "parent_by_extends",
+    "parent_by_is"
+   ]
+  },
+  "軸": {
+   "n": 9,
+   "names": [
+    "at_axis",
+    "entail_by_axis",
+    "entail_by_axis_step",
+    "has_by_depth",
+    "mod_lacks_at",
+    "own_by_axis",
+    "qualified_by_at",
+    "truth_only",
+    "truth_two"
+   ]
+  },
+  "種類": {
+   "n": 38,
+   "names": [
+    "below_by_is",
+    "below_by_step",
+    "closed_has_op",
+    "closed_op_by_mod",
+    "deep_end_ind",
+    "ind_kind_self",
+    "ind_kind_step",
+    "kdep_antisymmetric",
+    "kdep_by_depend_fact",
+    "kdep_by_mod",
+    "kdep_by_sum",
+    "kdep_by_sum_fact_from",
+    "kdep_by_sum_fact_to",
+    "kdep_inherit",
+    "kdep_transitive",
+    "kind_is",
+    "kind_self",
+    "kind_up_by_form_from",
+    "kind_up_by_form_new",
+    "kind_up_by_form_new_any",
+    "kind_up_by_form_to",
+    "kind_up_by_parent",
+    "kmp",
+    "kmw",
+    "kpart_antisymmetric",
+    "kpart_by_compose_fact",
+    "kpart_by_mod_from",
+    "kpart_by_mod_to",
+    "kpart_by_sum_fact_from",
+    "kpart_by_sum_fact_to",
+    "kpart_by_sum_part",
+    "kpart_by_sum_whole",
+    "kpart_inherit",
+    "kpart_transitive",
+    "part_dir_part",
+    "part_dir_whole",
+    "placed_by_form",
+    "shallow_ends_ind"
+   ]
+  },
+  "自分で足した式": {
+   "n": 21,
+   "names": [
+    "acc_ancestor",
+    "acc_own",
+    "adds",
+    "deep_end",
+    "deep_end_ind",
+    "has_by_acc",
+    "has_by_entail",
+    "lacks",
+    "limit_by_cmp",
+    "limit_by_mod",
+    "limit_by_val",
+    "own_by_axis",
+    "own_by_from",
+    "own_by_limit",
+    "own_by_new_kind",
+    "own_by_to",
+    "shallow_ends",
+    "shallow_ends_ind",
+    "single",
+    "specific_candidate",
+    "specific_missing"
+   ]
+  },
+  "定数を持つ": {
+   "n": 67,
+   "names": [
+    "above_by_fact",
+    "below_any",
+    "closed_has_op",
+    "closed_op_by_mod",
+    "closed_under_mod",
+    "closed_under_mod_back",
+    "closed_under_mod_some",
+    "collected_kind",
+    "collection_level",
+    "def_neg_mod",
+    "def_neg_with",
+    "defined_by_mod",
+    "defined_by_mod_with",
+    "has_by_depth",
+    "in_by_collect",
+    "is_from_with_concept",
+    "kdep_by_depend_fact",
+    "kdep_by_mod",
+    "kdep_by_sum",
+    "kdep_by_sum_fact_from",
+    "kdep_by_sum_fact_to",
+    "kind_up_by_form_from",
+    "kind_up_by_form_new",
+    "kind_up_by_form_new_any",
+    "kind_up_by_form_to",
+    "kpart_by_compose_fact",
+    "kpart_by_mod_from",
+    "kpart_by_mod_to",
+    "kpart_by_sum_fact_from",
+    "kpart_by_sum_fact_to",
+    "kpart_by_sum_part",
+    "kpart_by_sum_whole",
+    "mod_fits_from",
+    "mod_fits_to",
+    "mod_new_no_with",
+    "mod_part",
+    "mod_whole",
+    "mod_with_fits_from",
+    "mod_with_fits_to",
+    "named_any"
+   ]
+  },
+  "定数を持たない": {
+   "n": 146,
+   "names": [
+    "above_asymmetric",
+    "above_by_ancestor",
+    "above_is_ancestor",
+    "above_transitive",
+    "acc_ancestor",
+    "acc_own",
+    "acyclic",
+    "adds",
+    "after_asymmetric",
+    "after_transitive",
+    "ancestor_by_parent",
+    "ancestor_by_step",
+    "at_axis",
+    "below_by_is",
+    "below_by_step",
+    "below_self",
+    "closed_by_op",
+    "closed_op_ternary",
+    "closed_under",
+    "closed_under_back",
+    "closed_under_new",
+    "closed_under_some",
+    "closed_verb",
+    "concept_kind",
+    "deep_end",
+    "deep_end_ind",
+    "def_back_start",
+    "def_back_step",
+    "def_by_extends",
+    "def_by_mod",
+    "def_by_with",
+    "defined_by_fact_from",
+    "defined_by_fact_new",
+    "defined_by_fact_to",
+    "defined_inherit",
+    "depend_end_exists",
+    "differ_left",
+    "differ_right",
+    "entail_by_axis",
+    "entail_by_axis_step"
+   ]
+  }
+ },
+ "alpha": [
+  "monotone",
+  "one_structure",
+  "single"
+ ],
+ "beta": [
+  "at_axis",
+  "monotone",
+  "narrow_from",
+  "narrow_to",
+  "one_name",
+  "one_structure",
+  "single",
+  "specific"
+ ],
+ "summary": {
+  "AC": {
+   "variants": 3,
+   "no_violation": 0,
+   "alpha_rejects": 3,
+   "beta_rejects": 3,
+   "beta_only_over_alpha": 0,
+   "only_other_laws": 0
+  },
+  "AI": {
+   "variants": 9,
+   "no_violation": 1,
+   "alpha_rejects": 8,
+   "beta_rejects": 8,
+   "beta_only_over_alpha": 0,
+   "only_other_laws": 0
+  },
+  "AL2": {
+   "variants": 58,
+   "no_violation": 22,
+   "alpha_rejects": 13,
+   "beta_rejects": 13,
+   "beta_only_over_alpha": 0,
+   "only_other_laws": 23
+  }
+ },
+ "rows": [
+  {
+   "src": "AC",
+   "name": "F1",
+   "by_law": {
+    "one_name": 12,
+    "one_structure": 12,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AC",
+   "name": "F2",
+   "by_law": {
+    "one_name": 12,
+    "one_structure": 2,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AC",
+   "name": "F3",
+   "by_law": {
+    "monotone": 2,
+    "one_name": 14,
+    "one_structure": 2,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "monotone",
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "monotone",
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I1",
+   "by_law": {
+    "one_name": 12,
+    "one_structure": 12,
+    "specific": 12,
+    "named_mod_share": 12
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I2",
+   "by_law": {
+    "single": 6,
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 6,
+    "named_mod_share": 16
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure",
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "single",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I3",
+   "by_law": {
+    "monotone": 1,
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 6,
+    "named_mod_share": 16
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "monotone",
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "monotone",
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I4",
+   "by_law": {
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 2,
+    "named_mod_use": 1,
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share",
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share",
+     "named_mod_use"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I5",
+   "by_law": {
+    "single": 4,
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 4,
+    "named_mod_share": 8
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure",
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "single",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I6",
+   "by_law": {
+    "single": 4,
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I5b",
+   "by_law": {
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 2,
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I6b",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AI",
+   "name": "I6c",
+   "by_law": {
+    "monotone": 2,
+    "one_name": 2,
+    "one_structure": 4
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "monotone",
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "monotone",
+     "one_name",
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "0:軸は元のまま:空",
+   "by_law": {
+    "one_name": 2,
+    "one_structure": 2,
+    "specific": 2,
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "one_structure"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "one_name",
+     "one_structure",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "1:軸は元のまま:with宛先",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "2:軸は元のまま:動詞宛先",
+   "by_law": {
+    "mod_with_fits_from": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "3:軸は元のまま:位置",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "4:軸は元のまま:neg",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "5:軸は元のまま:at",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "6:軸は元のまま:with落とす",
+   "by_law": {
+    "named_mod_use": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "7:軸は元のまま:2つ目mod",
+   "by_law": {
+    "single": 2,
+    "specific": 1,
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single",
+     "specific"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "8:軸は元のまま:with宛先+動詞宛先",
+   "by_law": {
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "9:軸は元のまま:with宛先+位置",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "10:軸は元のまま:with宛先+neg",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "11:軸は元のまま:with宛先+at",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "12:軸は元のまま:with宛先+with落とす",
+   "by_law": {
+    "named_mod_use": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "13:軸は元のまま:with宛先+2つ目mod",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "14:軸は元のまま:動詞宛先+位置",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "15:軸は元のまま:動詞宛先+neg",
+   "by_law": {
+    "mod_with_fits_from": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "16:軸は元のまま:動詞宛先+at",
+   "by_law": {
+    "mod_with_fits_from": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "17:軸は元のまま:動詞宛先+with落とす",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "18:軸は元のまま:動詞宛先+2つ目mod",
+   "by_law": {
+    "mod_with_fits_from": 1,
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "19:軸は元のまま:位置+neg",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "20:軸は元のまま:位置+at",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "21:軸は元のまま:位置+with落とす",
+   "by_law": {
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "22:軸は元のまま:位置+2つ目mod",
+   "by_law": {
+    "mod_with_fits_to": 1,
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "23:軸は元のまま:neg+at",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "24:軸は元のまま:neg+with落とす",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "25:軸は元のまま:neg+2つ目mod",
+   "by_law": {
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "26:軸は元のまま:at+with落とす",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "27:軸は元のまま:at+2つ目mod",
+   "by_law": {
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "28:軸は元のまま:with落とす+2つ目mod",
+   "by_law": {
+    "single": 2,
+    "named_mod_use": 1
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_use"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "29:新しい軸 zq:空",
+   "by_law": {
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "30:新しい軸 zq:with宛先",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "31:新しい軸 zq:動詞宛先",
+   "by_law": {
+    "mod_with_fits_from": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "32:新しい軸 zq:位置",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "33:新しい軸 zq:neg",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "34:新しい軸 zq:at",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "35:新しい軸 zq:with落とす",
+   "by_law": {
+    "named_mod_use": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "36:新しい軸 zq:2つ目mod",
+   "by_law": {
+    "single": 2,
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "37:新しい軸 zq:with宛先+動詞宛先",
+   "by_law": {
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "38:新しい軸 zq:with宛先+位置",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "39:新しい軸 zq:with宛先+neg",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "40:新しい軸 zq:with宛先+at",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "41:新しい軸 zq:with宛先+with落とす",
+   "by_law": {
+    "named_mod_use": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_use"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "42:新しい軸 zq:with宛先+2つ目mod",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "43:新しい軸 zq:動詞宛先+位置",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "44:新しい軸 zq:動詞宛先+neg",
+   "by_law": {
+    "mod_with_fits_from": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "45:新しい軸 zq:動詞宛先+at",
+   "by_law": {
+    "mod_with_fits_from": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "46:新しい軸 zq:動詞宛先+with落とす",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "47:新しい軸 zq:動詞宛先+2つ目mod",
+   "by_law": {
+    "mod_with_fits_from": 1,
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_from"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "48:新しい軸 zq:位置+neg",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "49:新しい軸 zq:位置+at",
+   "by_law": {
+    "mod_with_fits_to": 1
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "50:新しい軸 zq:位置+with落とす",
+   "by_law": {
+    "named_mod_share": 2
+   },
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": true,
+    "other": [
+     "named_mod_share"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "51:新しい軸 zq:位置+2つ目mod",
+   "by_law": {
+    "mod_with_fits_to": 1,
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "mod_with_fits_to"
+    ]
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "52:新しい軸 zq:neg+at",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "53:新しい軸 zq:neg+with落とす",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "54:新しい軸 zq:neg+2つ目mod",
+   "by_law": {
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "55:新しい軸 zq:at+with落とす",
+   "by_law": {},
+   "alpha": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": false,
+    "by": [],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "56:新しい軸 zq:at+2つ目mod",
+   "by_law": {
+    "single": 2
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": []
+   }
+  },
+  {
+   "src": "AL2",
+   "name": "57:新しい軸 zq:with落とす+2つ目mod",
+   "by_law": {
+    "single": 2,
+    "named_mod_use": 1
+   },
+   "alpha": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_use"
+    ]
+   },
+   "beta": {
+    "rejected": true,
+    "by": [
+     "single"
+    ],
+    "other_only": false,
+    "other": [
+     "named_mod_use"
+    ]
+   }
+  }
+ ]
+}
