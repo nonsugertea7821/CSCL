@@ -1,0 +1,2064 @@
+{
+ "W0": {
+  "nodes": 805,
+  "axes": 12,
+  "users": {
+   "count": [
+    "exp.chain_length",
+    "exp.context_depth",
+    "exp.context_length",
+    "exp.contrast_in_utterance",
+    "exp.cross_genus_word",
+    "exp.distance_to_question",
+    "exp.fmt_paraphrase_choice",
+    "exp.following_definitions",
+    "exp.glossary",
+    "exp.information_entity_compose_to_new_word_n",
+    "exp.information_entity_refer_from_concept_n",
+    "exp.item_group",
+    "exp.lim_one_item",
+    "exp.lim_single_case",
+    "exp.low_overlap_pair",
+    "exp.mean_value",
+    "exp.measurement_family",
+    "exp.midpoint_pair",
+    "exp.multi_layer_vector",
+    "exp.opaque_collision",
+    "exp.position_mentions",
+    "exp.preceding_definitions",
+    "exp.preceding_distractors",
+    "exp.row_collection",
+    "exp.sibling_pair",
+    "exp.single_layer_vector",
+    "exp.synonym_term_share",
+    "exp.vector_count",
+    "exp.verdict_pair",
+    "exp.wide_hidden_state",
+    "ontology.deep_kind",
+    "ontology.generically_dependent_continuant",
+    "ontology.specifically_dependent_continuant",
+    "runtime.steps",
+    "subj.large_order",
+    "subj.meeting",
+    "subj.organization",
+    "subj.person_age_neg",
+    "subj.shared_address",
+    "subj.week_span",
+    "subj.weekday_base",
+    "syntax.cmp",
+    "syntax.grammar",
+    "syntax.identifier",
+    "syntax.many",
+    "syntax.pattern",
+    "syntax.quant",
+    "syntax.some",
+    "syntax.system",
+    "syntax.via"
+   ],
+   "amount": [
+    "subj.adult",
+    "subj.deficit",
+    "subj.delay",
+    "subj.free_plan",
+    "subj.minor",
+    "subj.morning",
+    "subj.morning_base",
+    "subj.night",
+    "subj.night_base",
+    "subj.recent_order",
+    "subj.urban"
+   ],
+   "text": [
+    "runtime.distinct"
+   ],
+   "truth": [
+    "exp.against",
+    "exp.conflict_case",
+    "exp.control_case",
+    "exp.evidence",
+    "exp.observation",
+    "syntax.closed_world",
+    "syntax.expect",
+    "syntax.laws"
+   ],
+   "ratio": [
+    "exp.accuracy",
+    "exp.judged_accuracy",
+    "exp.order_robust_accuracy",
+    "exp.synonym_term_share",
+    "exp.unbound_term_share"
+   ],
+   "order": [
+    "exp.layer_choice",
+    "exp.logit_margin",
+    "exp.place_adjacent",
+    "exp.position_after_word"
+   ],
+   "yen": [
+    "subj.money",
+    "subj.monthly_fee",
+    "subj.profit_gap"
+   ],
+   "sai": [
+    "subj.age"
+   ],
+   "cm": [
+    "subj.height"
+   ],
+   "people": [
+    "subj.population"
+   ],
+   "days": [
+    "subj.days_overdue",
+    "subj.days_since"
+   ],
+   "hours": [
+    "subj.hour"
+   ]
+  },
+  "forms": {
+   "S": {
+    "axis_tokens": 12,
+    "axis_groups": [],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     }
+    }
+   },
+   "N0": {
+    "axis_tokens": 6,
+    "axis_groups": [
+     [
+      "amount",
+      "count"
+     ],
+     [
+      "cm",
+      "days",
+      "hours",
+      "people",
+      "sai",
+      "yen"
+     ]
+    ],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount"
+      ]
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "count"
+      ]
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "hours",
+       "people",
+       "sai"
+      ]
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "hours",
+       "people",
+       "yen"
+      ]
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "days",
+       "hours",
+       "people",
+       "sai",
+       "yen"
+      ]
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "hours",
+       "sai",
+       "yen"
+      ]
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "hours",
+       "people",
+       "sai",
+       "yen"
+      ]
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "people",
+       "sai",
+       "yen"
+      ]
+     }
+    }
+   },
+   "N1": {
+    "axis_tokens": 12,
+    "axis_groups": [],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     }
+    }
+   },
+   "I0": {
+    "axis_tokens": 1,
+    "axis_groups": [
+     [
+      "amount",
+      "cm",
+      "count",
+      "days",
+      "hours",
+      "order",
+      "people",
+      "ratio",
+      "sai",
+      "text",
+      "truth",
+      "yen"
+     ]
+    ],
+    "concept_pairs": 1,
+    "lost_vs_S": [
+     [
+      "exp.accuracy",
+      "exp.logit_margin"
+     ]
+    ],
+    "lost_vs_S_n": 1,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "truth",
+       "yen"
+      ]
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "yen"
+      ]
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth"
+      ]
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "hours",
+       "order",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     }
+    }
+   },
+   "I1": {
+    "axis_tokens": 11,
+    "axis_groups": [
+     [
+      "days",
+      "hours"
+     ]
+    ],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "hours"
+      ]
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "days"
+      ]
+     }
+    }
+   },
+   "I2": {
+    "axis_tokens": 12,
+    "axis_groups": [],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     }
+    }
+   }
+  },
+  "pairs_S": 0
+ },
+ "W2": {
+  "nodes": 807,
+  "axes": 14,
+  "users": {
+   "count": [
+    "exp.chain_length",
+    "exp.context_depth",
+    "exp.context_length",
+    "exp.contrast_in_utterance",
+    "exp.cross_genus_word",
+    "exp.distance_to_question",
+    "exp.fmt_paraphrase_choice",
+    "exp.following_definitions",
+    "exp.glossary",
+    "exp.information_entity_compose_to_new_word_n",
+    "exp.information_entity_refer_from_concept_n",
+    "exp.item_group",
+    "exp.lim_one_item",
+    "exp.lim_single_case",
+    "exp.low_overlap_pair",
+    "exp.mean_value",
+    "exp.measurement_family",
+    "exp.midpoint_pair",
+    "exp.multi_layer_vector",
+    "exp.opaque_collision",
+    "exp.position_mentions",
+    "exp.preceding_definitions",
+    "exp.preceding_distractors",
+    "exp.row_collection",
+    "exp.sibling_pair",
+    "exp.single_layer_vector",
+    "exp.synonym_term_share",
+    "exp.vector_count",
+    "exp.verdict_pair",
+    "exp.wide_hidden_state",
+    "ontology.deep_kind",
+    "ontology.generically_dependent_continuant",
+    "ontology.specifically_dependent_continuant",
+    "runtime.steps",
+    "subj.large_order",
+    "subj.meeting",
+    "subj.organization",
+    "subj.person_age_neg",
+    "subj.shared_address",
+    "subj.week_span",
+    "subj.weekday_base",
+    "syntax.cmp",
+    "syntax.grammar",
+    "syntax.identifier",
+    "syntax.many",
+    "syntax.pattern",
+    "syntax.quant",
+    "syntax.some",
+    "syntax.system",
+    "syntax.via"
+   ],
+   "amount": [
+    "subj.adult",
+    "subj.deficit",
+    "subj.delay",
+    "subj.free_plan",
+    "subj.minor",
+    "subj.morning",
+    "subj.morning_base",
+    "subj.night",
+    "subj.night_base",
+    "subj.recent_order",
+    "subj.urban"
+   ],
+   "text": [
+    "runtime.distinct"
+   ],
+   "truth": [
+    "exp.against",
+    "exp.conflict_case",
+    "exp.control_case",
+    "exp.evidence",
+    "exp.observation",
+    "syntax.closed_world",
+    "syntax.expect",
+    "syntax.laws"
+   ],
+   "ratio": [
+    "exp.accuracy",
+    "exp.judged_accuracy",
+    "exp.order_robust_accuracy",
+    "exp.synonym_term_share",
+    "exp.unbound_term_share"
+   ],
+   "order": [
+    "exp.layer_choice",
+    "exp.logit_margin",
+    "exp.place_adjacent",
+    "exp.position_after_word"
+   ],
+   "yen": [
+    "subj.money",
+    "subj.monthly_fee",
+    "subj.profit_gap"
+   ],
+   "dollar": [
+    "subj.money_usd"
+   ],
+   "euro": [
+    "subj.money_eur"
+   ],
+   "sai": [
+    "subj.age"
+   ],
+   "cm": [
+    "subj.height"
+   ],
+   "people": [
+    "subj.population"
+   ],
+   "days": [
+    "subj.days_overdue",
+    "subj.days_since"
+   ],
+   "hours": [
+    "subj.hour"
+   ]
+  },
+  "forms": {
+   "S": {
+    "axis_tokens": 14,
+    "axis_groups": [],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "dollar": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "euro": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     }
+    }
+   },
+   "N0": {
+    "axis_tokens": 6,
+    "axis_groups": [
+     [
+      "amount",
+      "count"
+     ],
+     [
+      "cm",
+      "days",
+      "dollar",
+      "euro",
+      "hours",
+      "people",
+      "sai",
+      "yen"
+     ]
+    ],
+    "concept_pairs": 3,
+    "lost_vs_S": [
+     [
+      "subj.money",
+      "subj.money_eur"
+     ],
+     [
+      "subj.money",
+      "subj.money_usd"
+     ],
+     [
+      "subj.money_eur",
+      "subj.money_usd"
+     ]
+    ],
+    "lost_vs_S_n": 3,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount"
+      ]
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "count"
+      ]
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "people",
+       "sai"
+      ]
+     },
+     "dollar": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "euro",
+       "hours",
+       "people",
+       "sai",
+       "yen"
+      ]
+     },
+     "euro": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "dollar",
+       "hours",
+       "people",
+       "sai",
+       "yen"
+      ]
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "people",
+       "yen"
+      ]
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "people",
+       "sai",
+       "yen"
+      ]
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "sai",
+       "yen"
+      ]
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "dollar",
+       "euro",
+       "hours",
+       "people",
+       "sai",
+       "yen"
+      ]
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "days",
+       "dollar",
+       "euro",
+       "people",
+       "sai",
+       "yen"
+      ]
+     }
+    }
+   },
+   "N1": {
+    "axis_tokens": 14,
+    "axis_groups": [],
+    "concept_pairs": 0,
+    "lost_vs_S": [],
+    "lost_vs_S_n": 0,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "dollar": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "euro": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     }
+    }
+   },
+   "I0": {
+    "axis_tokens": 1,
+    "axis_groups": [
+     [
+      "amount",
+      "cm",
+      "count",
+      "days",
+      "dollar",
+      "euro",
+      "hours",
+      "order",
+      "people",
+      "ratio",
+      "sai",
+      "text",
+      "truth",
+      "yen"
+     ]
+    ],
+    "concept_pairs": 4,
+    "lost_vs_S": [
+     [
+      "exp.accuracy",
+      "exp.logit_margin"
+     ],
+     [
+      "subj.money",
+      "subj.money_eur"
+     ],
+     [
+      "subj.money",
+      "subj.money_usd"
+     ],
+     [
+      "subj.money_eur",
+      "subj.money_usd"
+     ]
+    ],
+    "lost_vs_S_n": 4,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": false,
+      "same_token_as": [
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "truth",
+       "yen"
+      ]
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "yen"
+      ]
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth"
+      ]
+     },
+     "dollar": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "euro": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "dollar",
+       "euro",
+       "hours",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "amount",
+       "cm",
+       "count",
+       "days",
+       "dollar",
+       "euro",
+       "order",
+       "people",
+       "ratio",
+       "sai",
+       "text",
+       "truth",
+       "yen"
+      ]
+     }
+    }
+   },
+   "I1": {
+    "axis_tokens": 11,
+    "axis_groups": [
+     [
+      "days",
+      "hours"
+     ],
+     [
+      "dollar",
+      "euro",
+      "yen"
+     ]
+    ],
+    "concept_pairs": 3,
+    "lost_vs_S": [
+     [
+      "subj.money",
+      "subj.money_eur"
+     ],
+     [
+      "subj.money",
+      "subj.money_usd"
+     ],
+     [
+      "subj.money_eur",
+      "subj.money_usd"
+     ]
+    ],
+    "lost_vs_S_n": 3,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "dollar",
+       "euro"
+      ]
+     },
+     "dollar": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "euro",
+       "yen"
+      ]
+     },
+     "euro": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "dollar",
+       "yen"
+      ]
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "hours"
+      ]
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "days"
+      ]
+     }
+    }
+   },
+   "I2": {
+    "axis_tokens": 13,
+    "axis_groups": [
+     [
+      "dollar",
+      "euro"
+     ]
+    ],
+    "concept_pairs": 1,
+    "lost_vs_S": [
+     [
+      "subj.money_eur",
+      "subj.money_usd"
+     ]
+    ],
+    "lost_vs_S_n": 1,
+    "gained_vs_S_n": 0,
+    "per_axis": {
+     "count": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "amount": {
+      "refined": 2,
+      "due_to_token": 0,
+      "due_to_structure_only": 2,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "text": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "truth": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "ratio": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "order": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "yen": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "dollar": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "euro"
+      ]
+     },
+     "euro": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": false,
+      "same_token_as": [
+       "dollar"
+      ]
+     },
+     "sai": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "cm": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "people": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "days": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     },
+     "hours": {
+      "refined": 0,
+      "due_to_token": 0,
+      "due_to_structure_only": 0,
+      "token_is_new": true,
+      "same_token_as": []
+     }
+    }
+   }
+  },
+  "pairs_S": 0
+ }
+}
