@@ -8,10 +8,29 @@
  },
  "W0/LA": {
   "name": "W0/LA",
-  "n_errors": 0,
+  "n_errors": 16,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2"
+  ],
+  "by_law": {
+   "dax_kind": 16
+  }
  },
  "W0/LB": {
   "name": "W0/LB",
@@ -32,18 +51,43 @@
   "n_errors": 6,
   "crashed": null,
   "errors": [
-   "dax.distinguishing_law: 式がない",
+   "daxlaw.distinguishing_law: 式がない",
    "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.axis_distinguishing_law, var2=daxlaw.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
   ],
   "by_law": {
    "その他": 2,
    "monotone": 2,
    "named_mod_share": 2
   }
+ },
+ "W0/LD2": {
+  "name": "W0/LD2",
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 mod_with_fits_from（始点で限定する相手は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.premise, var3=syntax.v_require, var4=syntax.premise, var5=syntax.required",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_with_fits_from": 1,
+   "monotone": 1,
+   "named_mod_share": 2
+  }
+ },
+ "W0/LE": {
+  "name": "W0/LE",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
  },
  "W1/L0": {
   "name": "W1/L0",
@@ -54,41 +98,108 @@
  },
  "W1/LA": {
   "name": "W1/LA",
-  "n_errors": 0,
+  "n_errors": 24,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4"
+  ],
+  "by_law": {
+   "dax_kind": 24
+  }
  },
  "W1/LB": {
   "name": "W1/LB",
-  "n_errors": 0,
+  "n_errors": 2,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_ks（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var4=r1, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var7=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 3, var8=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 23",
+   "法則 dax_ks（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var4=r1, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var7=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 23, var8=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 3"
+  ],
+  "by_law": {
+   "dax_ks": 2
+  }
  },
  "W1/LC": {
   "name": "W1/LC",
-  "n_errors": 0,
+  "n_errors": 2,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_scale（次元が同じ2つのうち、換算の比が同じものは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var4=r1, var7=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 3, var8=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 23",
+   "法則 dax_scale（次元が同じ2つのうち、換算の比が同じものは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var4=r1, var7=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 23, var8=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 3"
+  ],
+  "by_law": {
+   "dax_scale": 2
+  }
  },
  "W1/LD": {
   "name": "W1/LD",
   "n_errors": 6,
   "crashed": null,
   "errors": [
-   "dax.distinguishing_law: 式がない",
+   "daxlaw.distinguishing_law: 式がない",
    "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.axis_distinguishing_law, var2=daxlaw.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.axis_distinguishing_law"
   ],
   "by_law": {
    "その他": 2,
    "monotone": 2,
    "named_mod_share": 2
+  }
+ },
+ "W1/LD2": {
+  "name": "W1/LD2",
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 mod_with_fits_from（始点で限定する相手は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.premise, var3=syntax.v_require, var4=syntax.premise, var5=syntax.required",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.distinguishing_law"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_with_fits_from": 1,
+   "monotone": 1,
+   "named_mod_share": 2
+  }
+ },
+ "W1/LE": {
+  "name": "W1/LE",
+  "n_errors": 2,
+  "crashed": null,
+  "errors": [
+   "法則 dax_ks2（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var4=r1",
+   "法則 dax_ks2（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var4=r1"
+  ],
+  "by_law": {
+   "dax_ks2": 2
   }
  },
  "W2/L0": {
@@ -100,10 +211,37 @@
  },
  "W2/LA": {
   "name": "W2/LA",
-  "n_errors": 0,
+  "n_errors": 24,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6"
+  ],
+  "by_law": {
+   "dax_kind": 24
+  }
  },
  "W2/LB": {
   "name": "W2/LB",
@@ -124,18 +262,43 @@
   "n_errors": 6,
   "crashed": null,
   "errors": [
-   "dax.distinguishing_law: 式がない",
+   "daxlaw.distinguishing_law: 式がない",
    "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.axis_distinguishing_law, var2=daxlaw.distinguishing_law",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
   ],
   "by_law": {
    "その他": 2,
    "monotone": 2,
    "named_mod_share": 2
   }
+ },
+ "W2/LD2": {
+  "name": "W2/LD2",
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 mod_with_fits_from（始点で限定する相手は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.premise, var3=syntax.v_require, var4=syntax.premise, var5=syntax.required",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_with_fits_from": 1,
+   "monotone": 1,
+   "named_mod_share": 2
+  }
+ },
+ "W2/LE": {
+  "name": "W2/LE",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
  },
  "W3/L0": {
   "name": "W3/L0",
@@ -146,10 +309,37 @@
  },
  "W3/LA": {
   "name": "W3/LA",
-  "n_errors": 0,
+  "n_errors": 24,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 22",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18"
+  ],
+  "by_law": {
+   "dax_kind": 24
+  }
  },
  "W3/LB": {
   "name": "W3/LB",
@@ -170,18 +360,43 @@
   "n_errors": 6,
   "crashed": null,
   "errors": [
-   "dax.distinguishing_law: 式がない",
+   "daxlaw.distinguishing_law: 式がない",
    "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law"
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.axis_distinguishing_law, var2=daxlaw.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.axis_distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
   ],
   "by_law": {
    "その他": 2,
    "monotone": 2,
    "named_mod_share": 2
   }
+ },
+ "W3/LD2": {
+  "name": "W3/LD2",
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 mod_with_fits_from（始点で限定する相手は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.premise, var3=syntax.v_require, var4=syntax.premise, var5=syntax.required",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.distinguishing_law"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_with_fits_from": 1,
+   "monotone": 1,
+   "named_mod_share": 2
+  }
+ },
+ "W3/LE": {
+  "name": "W3/LE",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
  },
  "W4/L0": {
   "name": "W4/L0",
@@ -192,10 +407,29 @@
  },
  "W4/LA": {
   "name": "W4/LA",
-  "n_errors": 0,
+  "n_errors": 16,
   "crashed": null,
-  "errors": [],
-  "by_law": {}
+  "errors": [
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 12, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 14",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 20, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 18",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 6",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 8",
+   "法則 dax_kind（次元が同じ2つは、同じ名前で書く）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 4, var6=ifact experiments/ax_distinction_axiom/results/tmp/dax.yaml 2"
+  ],
+  "by_law": {
+   "dax_kind": 16
+  }
  },
  "W4/LB": {
   "name": "W4/LB",
@@ -216,17 +450,42 @@
   "n_errors": 6,
   "crashed": null,
   "errors": [
-   "dax.distinguishing_law: 式がない",
+   "daxlaw.distinguishing_law: 式がない",
    "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.distinguishing_law, var2=syntax.law_rule",
-   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=dax.axis_distinguishing_law, var2=dax.distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=dax.axis_distinguishing_law",
-   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=dax.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule"
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.axis_distinguishing_law, var2=daxlaw.distinguishing_law",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.axis_distinguishing_law"
   ],
   "by_law": {
    "その他": 2,
    "monotone": 2,
    "named_mod_share": 2
   }
+ },
+ "W4/LD2": {
+  "name": "W4/LD2",
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['axis_distinguishing_law', 'distinguishing_law', 'law_given', 'law_rule'] と違う",
+   "法則 mod_with_fits_from（始点で限定する相手は、その動詞の終点の種類と重なる）に反する: var1=daxlaw.axis_distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.premise, var3=syntax.v_require, var4=syntax.premise, var5=syntax.required",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=daxlaw.distinguishing_law, var2=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=daxlaw.distinguishing_law, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=syntax.law_rule",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.law_rule, var2=of:\n- syntax.v_assume\n- from\nwith: syntax.premise, var3=daxlaw.distinguishing_law"
+  ],
+  "by_law": {
+   "その他": 1,
+   "mod_with_fits_from": 1,
+   "monotone": 1,
+   "named_mod_share": 2
+  }
+ },
+ "W4/LE": {
+  "name": "W4/LE",
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {}
  }
 }

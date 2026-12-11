@@ -1,0 +1,132 @@
+{
+ "C0": {
+  "pairs": 28,
+  "counts": {
+   "P1": 4,
+   "P2": 0,
+   "P3": 0,
+   "P4": 4,
+   "KS": 4
+  },
+  "flagged": {
+   "P1": [
+    "yen~dollar",
+    "yen~euro",
+    "dollar~euro",
+    "days~hours"
+   ],
+   "P2": [],
+   "P3": [],
+   "P4": [
+    "yen~dollar",
+    "yen~euro",
+    "dollar~euro",
+    "days~hours"
+   ],
+   "KS": [
+    "yen~dollar",
+    "yen~euro",
+    "dollar~euro",
+    "days~hours"
+   ]
+  }
+ },
+ "C1": {
+  "pairs": 28,
+  "counts": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 0,
+   "P4": 1,
+   "KS": 0
+  },
+  "flagged": {
+   "P1": [
+    "yen~dollar",
+    "yen~euro",
+    "dollar~euro",
+    "days~hours"
+   ],
+   "P2": [
+    "yen~dollar",
+    "yen~euro",
+    "dollar~euro",
+    "days~hours"
+   ],
+   "P3": [],
+   "P4": [
+    "days~hours"
+   ],
+   "KS": []
+  }
+ },
+ "add": {
+  "pound（金額、1 pound = 190 yen）": {
+   "P1": [
+    "yen",
+    "dollar",
+    "euro"
+   ],
+   "P2": [
+    "yen",
+    "dollar",
+    "euro"
+   ],
+   "P3": [],
+   "P4": [],
+   "KS": []
+  },
+  "yen2（金額、1 yen2 = 1 yen）": {
+   "P1": [
+    "yen",
+    "dollar",
+    "euro"
+   ],
+   "P2": [
+    "yen",
+    "dollar",
+    "euro"
+   ],
+   "P3": [
+    "yen"
+   ],
+   "P4": [
+    "yen"
+   ],
+   "KS": [
+    "yen"
+   ]
+  },
+  "yen2（金額、換算を書かない）": {
+   "P1": [
+    "yen",
+    "dollar",
+    "euro"
+   ],
+   "P2": [],
+   "P3": [],
+   "P4": [],
+   "KS": []
+  },
+  "meter（長さ、1 meter = 100 cm）": {
+   "P1": [
+    "cm"
+   ],
+   "P2": [
+    "cm"
+   ],
+   "P3": [],
+   "P4": [
+    "cm"
+   ],
+   "KS": []
+  },
+  "yen2（次元 currency、1 yen2 = 1 yen）": {
+   "P1": [],
+   "P2": [],
+   "P3": [],
+   "P4": [],
+   "KS": []
+  }
+ }
+}

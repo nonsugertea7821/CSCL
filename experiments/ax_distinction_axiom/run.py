@@ -7,7 +7,7 @@ ROOT = HERE.parents[1]
 REL = "experiments/ax_distinction_axiom"
 BASE_CFG = """root: cscl/library/signature/signature.yaml
 library:
-  - cscl/library/ontology/*.yaml
+{extra}  - cscl/library/ontology/*.yaml
   - cscl/library/syntax/*.yaml
   - cscl/library/runtime/*.yaml
   - cscl/library/std/*.yaml
@@ -70,10 +70,34 @@ def laws_text(name):
         ind = ["  dax_ks_d: {is: axis_distinguishing_law, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
         f = rule("dax_ks_d", [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6"), SCALE("var1", "var4", "var7"), SCALE("var2", "var4", "var8")], [SAME])
         return nodes, ind, f
+    if name == "LD2":   # LD の誤り（式がない、monotone）を避けるため、親の概念にも mod を持たせる
+        nodes = ["  distinguishing_law: {display: 区別する公理, extends: law_rule, mod: {of: [v_assume, from], with: premise}}",
+                 "  axis_distinguishing_law: {display: 軸を区別する公理, extends: distinguishing_law, mod: {of: [v_require, from], with: premise}}"]
+        ind = ["  dax_ks_d: {is: axis_distinguishing_law, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
+        f = rule("dax_ks_d", [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6"), SCALE("var1", "var4", "var7"), SCALE("var2", "var4", "var8")], [SAME])
+        return nodes, ind, f
+    if name == "LE":   # 導いた関係で書く（変数 var1〜var5 の中で足りる）
+        ind = ["  r_kind_of: {is: law_relation, display: 軸の要素の次元}", "  r_scale_of: {is: law_relation, display: 軸の要素の、基準の単位への換算の比}",
+               "  dax_kind_of: {is: law_rule, display: 次元の事実から、軸の要素の次元を導く}",
+               "  dax_scale_of: {is: law_rule, display: 換算の事実から、軸の要素の換算の比を導く}",
+               "  dax_ks2: {is: law_rule, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
+        f = rule("dax_kind_of", _triple("syntax.v_refer", "var3", "var1", "var2"), [], ["{is: r_kind_of, from: var1, to: var2}"])
+        f += rule("dax_scale_of", _triple("syntax.v_measure", "var3", "var1", "var2"), [], ["{is: r_scale_of, from: var1, to: var2}"])
+        f += rule("dax_ks2", ["{is: r_kind_of, from: var1, to: var3}", "{is: r_kind_of, from: var2, to: var3}", "{is: r_scale_of, from: var1, to: var4}", "{is: r_scale_of, from: var2, to: var4}"], [SAME])
+        return [], ind, f
     raise KeyError(name)
 
-def domain_text(world, law):
+def law_text(law):
+    """法則の個体と事実（library の層のファイル。領域のファイルに書いた law_rule は、検査器の法則に入らなかった）"""
     ln, li, lf = laws_text(law)
+    out = ["domain: daxlaw", ""]
+    if ln: out += ["nodes:"] + ln + [""]
+    extra_vars = [f"  var{i}: {{is: variable, display: 変数{i}}}" for i in (6, 7, 8)]   # ontology.yaml の変数は var1〜var5
+    out += ["individuals:", "  daxlaw: {is: domain, display: 区別する公理の法則}"] + extra_vars + li + ["", "facts:", "  - {is: v_use, from: daxlaw, to: syntax}"] + lf
+    return "\n".join(out) + "\n"
+
+def domain_text(world, law=None):
+    ln, li, lf = [], [], []
     ratios = sorted({r for _, _, _, r in WORLDS[world] if r})
     kinds = sorted({k for _, _, k, _ in WORLDS[world]})
     ind = ["  dax: {is: domain, display: 区別する公理の実験}"]
@@ -107,10 +131,14 @@ out = {"errors": list(tc.errors), "crashed": crashed}
 json.dump(out, open(sys.argv[1], "w"), ensure_ascii=False)
 '''
 
-def run_variant(name, text):
+def run_variant(name, text, lawtext=None):
     d = HERE / "results" / "tmp"; d.mkdir(parents=True, exist_ok=True)
     (d / "dax.yaml").write_text(text, encoding="utf-8")
-    (d / "cfg.yaml").write_text(BASE_CFG.format(include=f"{REL}/results/tmp/dax.yaml"))
+    extra = ""
+    if lawtext:
+        (d / "daxlaw.yaml").write_text(lawtext, encoding="utf-8")
+        extra = f"  - {REL}/results/tmp/daxlaw.yaml\n"
+    (d / "cfg.yaml").write_text(BASE_CFG.format(include=f"{REL}/results/tmp/dax.yaml", extra=extra))
     env = dict(os.environ, CSCL_CONFIG=f"{REL}/results/tmp/cfg.yaml")
     outp = d / "out.json"
     if outp.exists(): outp.unlink()
@@ -125,8 +153,8 @@ def run_variant(name, text):
 
 if __name__ == "__main__":
     res = {}
-    for w, l in itertools.product(WORLDS, ["L0", "LA", "LB", "LC", "LD"]):
-        res[f"{w}/{l}"] = run_variant(f"{w}/{l}", domain_text(w, l))
+    for w, l in itertools.product(WORLDS, ["L0", "LA", "LB", "LC", "LD", "LD2", "LE"]):
+        res[f"{w}/{l}"] = run_variant(f"{w}/{l}", domain_text(w), law_text(l) if l != "L0" else None)
         print(w, l, res[f"{w}/{l}"]["n_errors"], res[f"{w}/{l}"]["by_law"] if "by_law" in res[f"{w}/{l}"] else res[f"{w}/{l}"]["crashed"], flush=True)
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "summary.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
