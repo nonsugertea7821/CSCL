@@ -1,0 +1,433 @@
+{
+ "A": {
+  "vertices": 7194,
+  "edges": 8632,
+  "pairs": {
+   "any|continuant": "differ",
+   "any|occurrent": "differ",
+   "continuant|occurrent": "same",
+   "same|above": "differ",
+   "same|exists": "differ",
+   "same|refer": "differ",
+   "same|depend": "differ",
+   "same|part": "differ",
+   "same|after": "differ",
+   "same|involve": "differ",
+   "above|exists": "differ",
+   "above|refer": "differ",
+   "above|depend": "differ",
+   "above|part": "differ",
+   "above|after": "differ",
+   "above|involve": "differ",
+   "exists|refer": "differ",
+   "exists|depend": "differ",
+   "exists|part": "differ",
+   "exists|after": "differ",
+   "exists|involve": "differ",
+   "refer|depend": "differ",
+   "refer|part": "differ",
+   "refer|after": "differ",
+   "refer|involve": "differ",
+   "depend|part": "differ",
+   "depend|after": "differ",
+   "depend|involve": "same",
+   "part|after": "differ",
+   "part|involve": "differ",
+   "after|involve": "differ",
+   "count|amount": "same",
+   "count|text": "same",
+   "count|truth": "differ",
+   "count|ratio": "same",
+   "count|order": "same",
+   "amount|text": "same",
+   "amount|truth": "differ",
+   "amount|ratio": "same",
+   "amount|order": "same",
+   "text|truth": "differ",
+   "text|ratio": "same",
+   "text|order": "same",
+   "truth|ratio": "differ",
+   "truth|order": "differ",
+   "ratio|order": "same"
+  },
+  "A": {
+   "any": 1,
+   "continuant": 2,
+   "occurrent": 2,
+   "same": 1,
+   "above": 1,
+   "exists": 1,
+   "refer": 1,
+   "depend": 2,
+   "part": 1,
+   "after": 1,
+   "involve": 2,
+   "count": 5,
+   "amount": 5,
+   "text": 5,
+   "truth": 1,
+   "ratio": 5,
+   "order": 5
+  },
+  "orbit": {
+   "any": [
+    "any"
+   ],
+   "continuant": [
+    "continuant",
+    "occurrent"
+   ],
+   "occurrent": [
+    "continuant",
+    "occurrent"
+   ],
+   "same": [
+    "same"
+   ],
+   "above": [
+    "above"
+   ],
+   "exists": [
+    "exists"
+   ],
+   "refer": [
+    "refer"
+   ],
+   "depend": [
+    "depend",
+    "involve"
+   ],
+   "part": [
+    "part"
+   ],
+   "after": [
+    "after"
+   ],
+   "involve": [
+    "depend",
+    "involve"
+   ],
+   "count": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "text"
+   ],
+   "amount": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "text"
+   ],
+   "text": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "text"
+   ],
+   "truth": [
+    "truth"
+   ],
+   "ratio": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "text"
+   ],
+   "order": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "text"
+   ]
+  },
+  "undecided": []
+ },
+ "B": {
+  "vertices": 2776,
+  "edges": 3570,
+  "pairs": {
+   "any|continuant": "differ",
+   "any|occurrent": "differ",
+   "continuant|occurrent": "differ",
+   "same|above": "differ",
+   "same|exists": "differ",
+   "same|refer": "differ",
+   "same|depend": "differ",
+   "same|part": "differ",
+   "same|after": "differ",
+   "same|involve": "differ",
+   "above|exists": "differ",
+   "above|refer": "differ",
+   "above|depend": "differ",
+   "above|part": "differ",
+   "above|after": "differ",
+   "above|involve": "differ",
+   "exists|refer": "differ",
+   "exists|depend": "differ",
+   "exists|part": "differ",
+   "exists|after": "differ",
+   "exists|involve": "differ",
+   "refer|depend": "differ",
+   "refer|part": "differ",
+   "refer|after": "differ",
+   "refer|involve": "differ",
+   "depend|part": "differ",
+   "depend|after": "differ",
+   "depend|involve": "differ",
+   "part|after": "differ",
+   "part|involve": "differ",
+   "after|involve": "differ",
+   "count|amount": "same",
+   "count|text": "differ",
+   "count|truth": "same",
+   "count|ratio": "same",
+   "count|order": "same",
+   "amount|text": "differ",
+   "amount|truth": "same",
+   "amount|ratio": "same",
+   "amount|order": "same",
+   "text|truth": "differ",
+   "text|ratio": "differ",
+   "text|order": "differ",
+   "truth|ratio": "same",
+   "truth|order": "same",
+   "ratio|order": "same"
+  },
+  "A": {
+   "any": 1,
+   "continuant": 1,
+   "occurrent": 1,
+   "same": 1,
+   "above": 1,
+   "exists": 1,
+   "refer": 1,
+   "depend": 1,
+   "part": 1,
+   "after": 1,
+   "involve": 1,
+   "count": 5,
+   "amount": 5,
+   "text": 1,
+   "truth": 5,
+   "ratio": 5,
+   "order": 5
+  },
+  "orbit": {
+   "any": [
+    "any"
+   ],
+   "continuant": [
+    "continuant"
+   ],
+   "occurrent": [
+    "occurrent"
+   ],
+   "same": [
+    "same"
+   ],
+   "above": [
+    "above"
+   ],
+   "exists": [
+    "exists"
+   ],
+   "refer": [
+    "refer"
+   ],
+   "depend": [
+    "depend"
+   ],
+   "part": [
+    "part"
+   ],
+   "after": [
+    "after"
+   ],
+   "involve": [
+    "involve"
+   ],
+   "count": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "truth"
+   ],
+   "amount": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "truth"
+   ],
+   "text": [
+    "text"
+   ],
+   "truth": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "truth"
+   ],
+   "ratio": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "truth"
+   ],
+   "order": [
+    "amount",
+    "count",
+    "order",
+    "ratio",
+    "truth"
+   ]
+  },
+  "undecided": []
+ },
+ "C": {
+  "vertices": 13628,
+  "edges": 16278,
+  "pairs": {
+   "any|continuant": "differ",
+   "any|occurrent": "differ",
+   "continuant|occurrent": "differ",
+   "same|above": "differ",
+   "same|exists": "differ",
+   "same|refer": "differ",
+   "same|depend": "differ",
+   "same|part": "differ",
+   "same|after": "differ",
+   "same|involve": "differ",
+   "above|exists": "differ",
+   "above|refer": "differ",
+   "above|depend": "differ",
+   "above|part": "differ",
+   "above|after": "differ",
+   "above|involve": "differ",
+   "exists|refer": "differ",
+   "exists|depend": "differ",
+   "exists|part": "differ",
+   "exists|after": "differ",
+   "exists|involve": "differ",
+   "refer|depend": "differ",
+   "refer|part": "differ",
+   "refer|after": "differ",
+   "refer|involve": "differ",
+   "depend|part": "differ",
+   "depend|after": "differ",
+   "depend|involve": "differ",
+   "part|after": "differ",
+   "part|involve": "differ",
+   "after|involve": "differ",
+   "count|amount": "same",
+   "count|text": "differ",
+   "count|truth": "differ",
+   "count|ratio": "same",
+   "count|order": "same",
+   "amount|text": "differ",
+   "amount|truth": "differ",
+   "amount|ratio": "same",
+   "amount|order": "same",
+   "text|truth": "differ",
+   "text|ratio": "differ",
+   "text|order": "differ",
+   "truth|ratio": "differ",
+   "truth|order": "differ",
+   "ratio|order": "same"
+  },
+  "A": {
+   "any": 1,
+   "continuant": 1,
+   "occurrent": 1,
+   "same": 1,
+   "above": 1,
+   "exists": 1,
+   "refer": 1,
+   "depend": 1,
+   "part": 1,
+   "after": 1,
+   "involve": 1,
+   "count": 4,
+   "amount": 4,
+   "text": 1,
+   "truth": 1,
+   "ratio": 4,
+   "order": 4
+  },
+  "orbit": {
+   "any": [
+    "any"
+   ],
+   "continuant": [
+    "continuant"
+   ],
+   "occurrent": [
+    "occurrent"
+   ],
+   "same": [
+    "same"
+   ],
+   "above": [
+    "above"
+   ],
+   "exists": [
+    "exists"
+   ],
+   "refer": [
+    "refer"
+   ],
+   "depend": [
+    "depend"
+   ],
+   "part": [
+    "part"
+   ],
+   "after": [
+    "after"
+   ],
+   "involve": [
+    "involve"
+   ],
+   "count": [
+    "amount",
+    "count",
+    "order",
+    "ratio"
+   ],
+   "amount": [
+    "amount",
+    "count",
+    "order",
+    "ratio"
+   ],
+   "text": [
+    "text"
+   ],
+   "truth": [
+    "truth"
+   ],
+   "ratio": [
+    "amount",
+    "count",
+    "order",
+    "ratio"
+   ],
+   "order": [
+    "amount",
+    "count",
+    "order",
+    "ratio"
+   ]
+  },
+  "undecided": []
+ }
+}
