@@ -101,8 +101,20 @@ if __name__ == "__main__":
             res[i] = {"結果": "前提に否定・個数を持つ（検査の対象外）"}; continue
         ok, fired = chase(l, [(j, m) for j, m in rules_all if j != i])
         res[i] = {"結果": {True: "導けた", False: "導けなかった", None: "求める文に否定を持つ（検査の対象外）"}[ok], "発火した規則": sorted(fired)}
+    # 対照: 検査の計算が動いているか。各法則の複製（別名の法則）を規則に加えたら、導けるはず。変数名を付け替えた複製も使う
+    control = {}
+    for i, l in LAWS.items():
+        if i not in res or res[i]["結果"] not in ("導けなかった",): continue
+        dup = json.loads(json.dumps(l))
+        rn = {v: "var" + str(k) for k, v in enumerate(sorted({t for k in ("assume", "derive", "require") for a in l[k] for t in (a.get("from"), a.get("to")) if t in VARS}), 1)}
+        for k in ("assume", "derive", "require"):
+            for a in dup[k]:
+                for e in ("from", "to"):
+                    if a.get(e) in rn: a[e] = rn[a[e]]
+        ok, _ = chase(l, [(j, m) for j, m in rules_all if j != i] + [("複製_" + i, dup)])
+        control[i] = ok
     summary = {"全法則": len(LAWS), "地位の分類": dict(cnt), "規則として使える法則": len(rules_all),
-               "求める文がある規則の結果": dict(Counter(v["結果"] for v in res.values())), "法則ごと": res}
+               "求める文がある規則の結果": dict(Counter(v["結果"] for v in res.values())), "対照（複製を足すと導けた数／対象数）": [sum(1 for v in control.values() if v), len(control)], "対照で導けなかった法則": [k for k, v in control.items() if not v], "法則ごと": res}
     (Path(__file__).resolve().parent / "results").mkdir(exist_ok=True)
     (Path(__file__).resolve().parent / "results" / "summary_b.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "法則ごと"}, ensure_ascii=False))

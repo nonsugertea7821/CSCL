@@ -1,0 +1,429 @@
+{
+ "全法則": 218,
+ "地位の分類": {
+  "導くだけの規則": 159,
+  "求める文がある規則": 54,
+  "law_given": 5
+ },
+ "規則として使える法則": 156,
+ "求める文がある規則の結果": {
+  "導けなかった": 35,
+  "求める文に否定を持つ（検査の対象外）": 9,
+  "前提に否定・個数を持つ（検査の対象外）": 10
+ },
+ "対照（複製を足すと導けた数／対象数）": [
+  35,
+  35
+ ],
+ "対照で導けなかった法則": [],
+ "法則ごと": {
+  "part_antisymmetric": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "part_transitive"
+   ]
+  },
+  "after_asymmetric": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": []
+  },
+  "depend_end_exists": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "below_any",
+    "below_self",
+    "kind_self",
+    "overlap_down",
+    "overlap_up"
+   ]
+  },
+  "involve_end_exists": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "below_any",
+    "below_self",
+    "kind_self",
+    "overlap_down",
+    "overlap_up"
+   ]
+  },
+  "acyclic": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": [
+    "above_by_ancestor"
+   ]
+  },
+  "mod_new_no_with": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "limit_by_mod",
+    "own_by_limit"
+   ]
+  },
+  "is_from_with_concept": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "limit_by_mod",
+    "mod_with_named",
+    "op_of_self",
+    "own_by_limit",
+    "same_slot"
+   ]
+  },
+  "verb_ref_with_verb_from": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "limit_by_mod",
+    "mod_with_named",
+    "op_of_self",
+    "overlap_down",
+    "overlap_up",
+    "own_by_limit",
+    "same_slot"
+   ]
+  },
+  "verb_ref_with_verb_to": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "limit_by_mod",
+    "mod_with_named",
+    "op_of_self",
+    "overlap_down",
+    "overlap_up",
+    "own_by_limit",
+    "same_slot"
+   ]
+  },
+  "mod_fits_from": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "above_by_ancestor",
+    "acc_own",
+    "ancestor_by_parent",
+    "has_by_acc",
+    "kind_up_by_parent",
+    "limit_by_mod",
+    "op_of_self",
+    "own_by_limit",
+    "parent_by_extends",
+    "same_slot"
+   ]
+  },
+  "mod_fits_to": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "above_by_ancestor",
+    "acc_own",
+    "ancestor_by_parent",
+    "has_by_acc",
+    "kind_up_by_parent",
+    "limit_by_mod",
+    "op_of_self",
+    "own_by_limit",
+    "parent_by_extends",
+    "same_slot"
+   ]
+  },
+  "mod_with_fits_from": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "mod_with_fits_to": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "mod_with_named": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "limit_by_mod",
+    "op_of_self",
+    "own_by_limit"
+   ]
+  },
+  "one_spelling": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "narrow_from": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "above_by_ancestor",
+    "acc_own",
+    "ancestor_by_parent",
+    "has_by_acc",
+    "inherit_from_own",
+    "isverb",
+    "kind_up_by_parent",
+    "own_by_from",
+    "parent_by_extends",
+    "two_ends_by_ends"
+   ]
+  },
+  "narrow_to": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "above_by_ancestor",
+    "acc_own",
+    "ancestor_by_parent",
+    "has_by_acc",
+    "inherit_to_own",
+    "isverb",
+    "kind_up_by_parent",
+    "own_by_to",
+    "parent_by_extends",
+    "two_ends_by_ends"
+   ]
+  },
+  "single": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "own_by_limit"
+   ]
+  },
+  "placed_deduced": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "monotone": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "above_by_ancestor",
+    "ancestor_by_parent",
+    "kind_up_by_parent"
+   ]
+  },
+  "parents_unordered": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": [
+    "above_by_ancestor",
+    "ancestor_by_parent",
+    "kind_up_by_parent"
+   ]
+  },
+  "one_mod": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "one_form": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "one_name": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "one_structure": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "at_axis": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "above_is_ancestor": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "above_asymmetric": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": [
+    "above_is_ancestor"
+   ]
+  },
+  "above_transitive": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "above_is_ancestor"
+   ]
+  },
+  "specific": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "unique_in_domain": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "named_by_domain",
+    "visible_self"
+   ]
+  },
+  "layered": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "named_by_domain",
+    "visible_self"
+   ]
+  },
+  "truth_two": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "below_any",
+    "below_self",
+    "kind_self",
+    "overlap_down",
+    "overlap_up"
+   ]
+  },
+  "truth_only": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "named_mod_use": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "has_by_acc",
+    "limit_by_mod",
+    "named_content",
+    "own_by_limit"
+   ]
+  },
+  "named_mod_share": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "part_dir_part": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": []
+  },
+  "part_dir_whole": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": []
+  },
+  "world_unique": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "world_rule": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "stratified_rule": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": [
+    "def_back_start"
+   ]
+  },
+  "collection_level": {
+   "結果": "求める文に否定を持つ（検査の対象外）",
+   "発火した規則": [
+    "acc_own",
+    "collected_kind",
+    "defined_by_fact_to",
+    "has_by_acc",
+    "inherit_to_own",
+    "op_of_self",
+    "own_by_to"
+   ]
+  },
+  "kdep_antisymmetric": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "kdep_transitive"
+   ]
+  },
+  "kpart_antisymmetric": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "kpart_transitive"
+   ]
+  },
+  "closed_under": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "closed_by_op",
+    "closed_op_ternary",
+    "closed_under_some",
+    "closed_verb",
+    "defined_by_fact_from",
+    "defined_by_fact_to",
+    "has_by_acc",
+    "in_op",
+    "inherit_from_own",
+    "inherit_to_own",
+    "isverb",
+    "own_by_from",
+    "own_by_to",
+    "two_ends_by_ends"
+   ]
+  },
+  "closed_under_back": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "closed_by_op",
+    "closed_op_ternary",
+    "closed_under_some",
+    "closed_verb",
+    "defined_by_fact_from",
+    "defined_by_fact_to",
+    "has_by_acc",
+    "in_op",
+    "inherit_from_own",
+    "inherit_to_own",
+    "isverb",
+    "own_by_from",
+    "own_by_to",
+    "two_ends_by_ends"
+   ]
+  },
+  "closed_under_new": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "closed_by_op",
+    "closed_op_ternary",
+    "closed_verb",
+    "defined_by_fact_from",
+    "defined_by_fact_new",
+    "has_by_acc",
+    "in_op",
+    "inherit_from_own",
+    "own_by_from"
+   ]
+  },
+  "closed_under_some": {
+   "結果": "導けなかった",
+   "発火した規則": [
+    "acc_own",
+    "closed_op_ternary",
+    "defined_by_fact_from",
+    "defined_by_fact_to",
+    "has_by_acc",
+    "inherit_from_own",
+    "inherit_to_own",
+    "isverb",
+    "own_by_from",
+    "own_by_to",
+    "two_ends_by_ends"
+   ]
+  },
+  "closed_under_mod": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "closed_under_mod_back": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "closed_under_mod_some": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  },
+  "closed_has_op": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "closed_op_ternary": {
+   "結果": "導けなかった",
+   "発火した規則": []
+  },
+  "op_defined": {
+   "結果": "前提に否定・個数を持つ（検査の対象外）"
+  }
+ }
+}
