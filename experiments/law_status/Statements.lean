@@ -19,7 +19,7 @@ theorem axiom_concept_not_below_theorem {C I : Type} (H : Hier C I) (ax th : C)
     ¬ H.sub th ax := by
   sorry
 
-/-- 地位に中立な最上位 law の下に、ax・th を置き、個体が重ならない階層がある（4つの概念、3つの個体）。 -/
+/-- 地位に中立な最上位 law の下に、ax・th を置き、個体が重ならない階層がある（3つの概念 0=law・1=ax・2=th、3つの個体）。 -/
 theorem neutral_top_model :
     ∃ (H : Hier (Fin 3) (Fin 3)), (∀ i, H.inst 0 i) ∧ H.sub 1 0 ∧ H.sub 2 0 ∧
       (∃ i, H.inst 1 i) ∧ (∃ i, H.inst 2 i) ∧ (∀ i, H.inst 1 i → ¬ H.inst 2 i) := by
