@@ -74,8 +74,8 @@ CLAUDE.md の取り決め（選択肢は、言語ではすべて表現できる�
 
 ## 限界
 - Lean の主張が、リテラルの値に外の意味づけが付く定義と、適正な区別の定義の置き方に依ることが限界であることを #55 で Lean を用いて証明する。
-- 候補の法則の集合が表示語と私の読みで選んだ α・β の2つであることが限界であることを #60 で Lean を用いて証明する。
-- 再生が保存された結果を読む形であることが限界であることを #61 で Lean を用いて証明する。
+- 候補の法則の集合が表示語と私の読みで選んだ α・β の2つであることが限界であることを #60 で Lean を用いて証明した。
+- 再生が保存された結果を読む形であることが限界であることを #61 で Lean を用いて証明した。
 
 ## 記録の場所
 ブランチ `exp/aw-distinction-from-axioms`、`experiments/aw_distinction_from_axioms/`（README、run.py、census_transitive.py、Statements.lean、Proofs.lean、results/）。
