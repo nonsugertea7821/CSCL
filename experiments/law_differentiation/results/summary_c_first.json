@@ -1,0 +1,194 @@
+{
+ "C_relvar/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "法則 c_relvar: assume の {'is': 'var9', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "by_law": {
+   "c_relvar": 1
+  },
+  "variant": "C_relvar/W0"
+ },
+ "D1_refer/W0": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[22]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 3,
+   "placed_deduced": 1
+  },
+  "variant": "D1_refer/W0"
+ },
+ "D2_refer_measure/W0": {
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[22]: v_key_by は動詞でない",
+   "dax.yaml facts[23]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=gen_key2, var2=daxlaw",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 4,
+   "placed_deduced": 1,
+   "world_rule": 1
+  },
+  "variant": "D2_refer_measure/W0"
+ },
+ "D1_refer/W1": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 3,
+   "placed_deduced": 1
+  },
+  "variant": "D1_refer/W1"
+ },
+ "D2_refer_measure/W1": {
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "dax.yaml facts[25]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=gen_key2, var2=daxlaw",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 4,
+   "placed_deduced": 1,
+   "world_rule": 1
+  },
+  "variant": "D2_refer_measure/W1"
+ },
+ "D1_refer/W2": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[23]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 3,
+   "placed_deduced": 1
+  },
+  "variant": "D1_refer/W2"
+ },
+ "D2_refer_measure/W2": {
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[23]: v_key_by は動詞でない",
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=gen_key2, var2=daxlaw",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 4,
+   "placed_deduced": 1,
+   "world_rule": 1
+  },
+  "variant": "D2_refer_measure/W2"
+ },
+ "D1_refer/W3": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 3,
+   "placed_deduced": 1
+  },
+  "variant": "D1_refer/W3"
+ },
+ "D2_refer_measure/W3": {
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "dax.yaml facts[25]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=gen_key2, var2=daxlaw",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 4,
+   "placed_deduced": 1,
+   "world_rule": 1
+  },
+  "variant": "D2_refer_measure/W3"
+ },
+ "D1_refer/W4": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 3,
+   "placed_deduced": 1
+  },
+  "variant": "D1_refer/W4"
+ },
+ "D2_refer_measure/W4": {
+  "n_errors": 6,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "dax.yaml facts[25]: v_key_by は動詞でない",
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=gen_key2, var2=daxlaw",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 4,
+   "placed_deduced": 1,
+   "world_rule": 1
+  },
+  "variant": "D2_refer_measure/W4"
+ },
+ "D0_nodecl/W1": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "daxlaw.key_declaration: 式がない",
+   "法則 placed_deduced（動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない））に反する: var1=daxlaw.key_declaration",
+   "法則 world_rule（否定を前提に使う法則の領域は閉世界を置く）に反する: var1=gen_key2, var2=daxlaw",
+   "dax.yaml dkey: 種類 key_declaration がノードでない"
+  ],
+  "by_law": {
+   "その他": 2,
+   "placed_deduced": 1,
+   "world_rule": 1
+  },
+  "variant": "D0_nodecl/W1"
+ }
+}

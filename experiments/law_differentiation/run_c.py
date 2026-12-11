@@ -12,7 +12,7 @@ def vars_decl(n):   # ontology.yaml の変数は var1〜var5。var6〜var{n} を
 def law_file2(nodes, individuals, facts, nvars=16):
     out = ["domain: daxlaw", ""]
     if nodes: out += ["nodes:"] + nodes + [""]
-    out += ["individuals:", "  daxlaw: {is: domain, display: 法則}"] + vars_decl(nvars) + individuals + ["", "facts:", "  - {is: v_use, from: daxlaw, to: syntax}"] + facts
+    out += ["individuals:", "  daxlaw: {is: domain, display: 法則}"] + vars_decl(nvars) + individuals + ["", "facts:", "  - {is: v_use, from: daxlaw, to: syntax}", "  - {is: v_presume, from: daxlaw, to: closed_world}"] + facts
     return "\n".join(out) + "\n"
 
 def A(rel, x, y, **kw):
@@ -26,8 +26,7 @@ def case_c():
     return None, law_file2([], ind, f), "W0", None
 
 # ---- 手順 D: 宣言の事実と、宣言を読む一般の規則
-NODES_D = ["  key_declaration: {display: 区別の宣言, extends: continuant}",
-           "  v_key_by: {display: 根拠にして区別する, extends: v_refer, from: key_declaration, to: any}"]
+NODES_D = ["  v_key_by: {display: 区別の根拠にする, extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}]}"]   # v_measure と同じ形
 def fact_atoms(f, v, x, k): return [A("fact_verb", f, v), A("fact_from", f, x), A("fact_to", f, k)]
 def law_d1():
     ind = ["  gen_key1: {is: law_rule, display: 宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ）}"]
@@ -41,7 +40,7 @@ def law_d2():
     return ind, rule("gen_key2", pre, [SAME])
 def case_d(which, verbs, world):
     ind, f = (law_d1 if which == "d1" else law_d2)()
-    dom_ind = ["  dkey: {is: key_declaration, display: 区別の宣言}"]
+    dom_ind = ["  dkey: {is: magnitude, display: 区別の宣言}"]
     dom_f = [f"  - {{is: v_key_by, from: dkey, to: {v}}}" for v in verbs]
     return NODES_D, law_file2(NODES_D, ind, f), world, (dom_ind, dom_f)
 
