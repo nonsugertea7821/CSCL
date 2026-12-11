@@ -26,7 +26,7 @@ def case_c():
     return None, law_file2([], ind, f), "W0", None
 
 # ---- 手順 D: 宣言の事実と、宣言を読む一般の規則
-NODES_D = ["  v_key_by: {display: 区別の根拠にする, extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}]}"]   # v_measure と同じ形
+NODES_D = ["  v_key_by: {display: 区別の根拠にする, extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}, {is: depend, from: to, to: from}]}"]   # v_measure と同じ形で、depend の向きを逆にする（v_refer と式が同じだと one_structure が止める）
 def fact_atoms(f, v, x, k): return [A("fact_verb", f, v), A("fact_from", f, x), A("fact_to", f, k)]
 def law_d1():
     ind = ["  gen_key1: {is: law_rule, display: 宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ）}"]
@@ -41,7 +41,7 @@ def law_d2():
 def case_d(which, verbs, world):
     ind, f = (law_d1 if which == "d1" else law_d2)()
     dom_ind = ["  dkey: {is: magnitude, display: 区別の宣言}"]
-    dom_f = [f"  - {{is: v_key_by, from: dkey, to: {v}}}" for v in verbs]
+    dom_f = [f"  - {{is: v_key_by, from: dkey, to: {v}}}" for v in verbs] + ["  - {is: v_use, from: dax, to: daxlaw}"]   # 宣言の動詞 v_key_by は daxlaw にある
     return NODES_D, law_file2(NODES_D, ind, f), world, (dom_ind, dom_f)
 
 def go(j):

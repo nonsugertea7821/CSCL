@@ -1,0 +1,182 @@
+{
+ "C_relvar/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "法則 c_relvar: assume の {'is': 'var9', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "by_law": {
+   "c_relvar": 1
+  },
+  "variant": "C_relvar/W0"
+ },
+ "D1_refer/W0": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[22]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 2,
+   "one_structure": 2
+  },
+  "variant": "D1_refer/W0"
+ },
+ "D2_refer_measure/W0": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[22]: v_key_by は動詞でない",
+   "dax.yaml facts[23]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 3,
+   "one_structure": 2
+  },
+  "variant": "D2_refer_measure/W0"
+ },
+ "D1_refer/W1": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 2,
+   "one_structure": 2
+  },
+  "variant": "D1_refer/W1"
+ },
+ "D2_refer_measure/W1": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "dax.yaml facts[25]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 3,
+   "one_structure": 2
+  },
+  "variant": "D2_refer_measure/W1"
+ },
+ "D1_refer/W2": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[23]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 2,
+   "one_structure": 2
+  },
+  "variant": "D1_refer/W2"
+ },
+ "D2_refer_measure/W2": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[23]: v_key_by は動詞でない",
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 3,
+   "one_structure": 2
+  },
+  "variant": "D2_refer_measure/W2"
+ },
+ "D1_refer/W3": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 2,
+   "one_structure": 2
+  },
+  "variant": "D1_refer/W3"
+ },
+ "D2_refer_measure/W3": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "dax.yaml facts[25]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 3,
+   "one_structure": 2
+  },
+  "variant": "D2_refer_measure/W3"
+ },
+ "D1_refer/W4": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 2,
+   "one_structure": 2
+  },
+  "variant": "D1_refer/W4"
+ },
+ "D2_refer_measure/W4": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "dax.yaml facts[24]: v_key_by は動詞でない",
+   "dax.yaml facts[25]: v_key_by は動詞でない",
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 3,
+   "one_structure": 2
+  },
+  "variant": "D2_refer_measure/W4"
+ },
+ "D0_nodecl/W1": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "動詞の式が同じ: ['daxlaw.v_key_by', 'syntax.v_refer']",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.v_refer, var2=daxlaw.v_key_by, var3=class 16",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=daxlaw.v_key_by, var2=syntax.v_refer, var3=class 16"
+  ],
+  "by_law": {
+   "その他": 1,
+   "one_structure": 2
+  },
+  "variant": "D0_nodecl/W1"
+ }
+}
