@@ -1,10 +1,10 @@
 """実験G（issue #56）: 軸を使うノードが多い世界で、AU・AW の測定を再現する。
-使い方: python3 -I experiments/ax_replication/run.py [CMT のルート]   結果は results/summary.json。判定はしない。"""
+使い方: CMT_ROOT=/home/user/cmt python3 -I experiments/ax_replication/run.py <R0|R60|R300> [au|al2|both]   結果は results/summary.json。判定はしない。"""
 import collections, json, os, random, shutil, subprocess, sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LIB = HERE / "lib"
-CMT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "/home/user/cmt")
+CMT = os.path.abspath(os.environ.get("CMT_ROOT", "/home/user/cmt"))
 VERBS = ["v_measure", "v_depend"]; WITHS = ["process", "person", "magnitude"]
 AXES10 = ["count", "amount", "ratio", "order", "yen", "sai", "cm", "people", "days", "hours"]
 ANCHOR = "  money: {display: 金額（円）, extends: magnitude, mod: {of: [v_measure, from], with: process}, axis: yen}\n"
@@ -52,7 +52,7 @@ WORLDS = {"R0": (0, 0), "R60": (60, 1), "R300": (300, 2)}
 if __name__ == "__main__":
     # 使い方: run.py <R0|R60|R300> [au|al2|both]。世界ごとに1つのファイル results/summary_<世界>.json を書く（並列に走らせられる）。
     # 手順の変更（初回の run_first.py は、3世界を順に走らせ、最後に1つのファイルを書く形で、時間切れで何も書かずに止まった）。
-    name = sys.argv[2] if len(sys.argv) > 2 else "R0"; part = sys.argv[3] if len(sys.argv) > 3 else "both"
+    name = sys.argv[1] if len(sys.argv) > 1 else "R0"; part = sys.argv[2] if len(sys.argv) > 2 else "both"
     n, seed = WORLDS[name]; d = make_root(n, seed); print(name, d, flush=True)
     lib = Path(tempfile.mkdtemp(prefix=f"axlib_{name}_")) / "lib"; shutil.copytree(LIB, lib, ignore=shutil.ignore_patterns("results"))
     out = {"world": name}; (HERE / "results").mkdir(exist_ok=True)
