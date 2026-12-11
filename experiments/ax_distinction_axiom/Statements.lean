@@ -7,26 +7,26 @@ structure LSys where
   rel : Nat → Nat → List Nat
 
 /-- 根拠 Σ（ラベルの列）の双模倣 -/
-def IsBisimS (S : LSys) (Σ' : List Nat) (R : Nat → Nat → Prop) : Prop :=
-  ∀ x y, R x y → S.lit x = S.lit y ∧ ∀ r ∈ Σ', (S.rel r x).length = (S.rel r y).length ∧
+def IsBisimS (S : LSys) (Bs : List Nat) (R : Nat → Nat → Prop) : Prop :=
+  ∀ x y, R x y → S.lit x = S.lit y ∧ ∀ r ∈ Bs, (S.rel r x).length = (S.rel r y).length ∧
     ∀ (i a b : Nat), (S.rel r x)[i]? = some a → (S.rel r y)[i]? = some b → R a b
 
-def TwinS (S : LSys) (Σ' : List Nat) (x y : Nat) : Prop := ∃ R, IsBisimS S Σ' R ∧ R x y
+def TwinS (S : LSys) (Bs : List Nat) (x y : Nat) : Prop := ∃ R, IsBisimS S Bs R ∧ R x y
 
 /-- 区別する公理 D(A, Σ) -/
-def DAx (S : LSys) (A : Nat → Prop) (Σ' : List Nat) : Prop :=
-  ∀ u v, A u → A v → u ≠ v → ¬ TwinS S Σ' u v
+def DAx (S : LSys) (A : Nat → Prop) (Bs : List Nat) : Prop :=
+  ∀ u v, A u → A v → u ≠ v → ¬ TwinS S Bs u v
 
-theorem twinS_mono (S : LSys) (Σ1 Σ2 : List Nat) (h : ∀ r ∈ Σ1, r ∈ Σ2) (x y : Nat) :
-    TwinS S Σ2 x y → TwinS S Σ1 x y := by
+theorem twinS_mono (S : LSys) (B1 B2 : List Nat) (h : ∀ r ∈ B1, r ∈ B2) (x y : Nat) :
+    TwinS S B2 x y → TwinS S B1 x y := by
   sorry
 
-theorem dax_mono_basis (S : LSys) (A : Nat → Prop) (Σ1 Σ2 : List Nat) (h : ∀ r ∈ Σ1, r ∈ Σ2) :
-    DAx S A Σ1 → DAx S A Σ2 := by
+theorem dax_mono_basis (S : LSys) (A : Nat → Prop) (B1 B2 : List Nat) (h : ∀ r ∈ B1, r ∈ B2) :
+    DAx S A B1 → DAx S A B2 := by
   sorry
 
-theorem dax_mono_domain (S : LSys) (A B : Nat → Prop) (Σ' : List Nat) (h : ∀ x, B x → A x) :
-    DAx S A Σ' → DAx S B Σ' := by
+theorem dax_mono_domain (S : LSys) (A B : Nat → Prop) (Bs : List Nat) (h : ∀ x, B x → A x) :
+    DAx S A Bs → DAx S B Bs := by
   sorry
 
 -- 実験AF の Sys（ラベル 0 = 参照の列）との対応
