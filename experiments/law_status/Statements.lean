@@ -1,0 +1,28 @@
+/-! #163 事前登録。概念の階層を、個体の述語と、下位の関係（extends の反射推移閉包）に抽象する。 -/
+namespace Status
+
+/-- 概念の階層。`sub c d` は c が d の下位（extends をたどって着く）。extends は is-a なので、下位の概念の個体は上位の概念の個体でもある。 -/
+structure Hier (C I : Type) where
+  inst : C → I → Prop
+  sub : C → C → Prop
+  sub_inst : ∀ c d i, sub c d → inst c i → inst d i
+
+/-- 公理の概念 ax と定理の概念 th の個体が重ならないとき、ax の下位の概念の個体は、th の個体でない。 -/
+theorem sub_of_axiom_is_axiom {C I : Type} (H : Hier C I) (ax th c : C)
+    (hdisj : ∀ i, H.inst ax i → ¬ H.inst th i) (hc : H.sub c ax) :
+    ∀ i, H.inst c i → ¬ H.inst th i := by
+  sorry
+
+/-- 同じく、定理の概念が個体を持つなら、th は ax の下位でない。 -/
+theorem axiom_concept_not_below_theorem {C I : Type} (H : Hier C I) (ax th : C)
+    (hdisj : ∀ i, H.inst ax i → ¬ H.inst th i) (hne : ∃ i, H.inst th i) :
+    ¬ H.sub th ax := by
+  sorry
+
+/-- 地位に中立な最上位 law の下に、ax・th を置き、個体が重ならない階層がある（4つの概念、3つの個体）。 -/
+theorem neutral_top_model :
+    ∃ (H : Hier (Fin 3) (Fin 3)), (∀ i, H.inst 0 i) ∧ H.sub 1 0 ∧ H.sub 2 0 ∧
+      (∃ i, H.inst 1 i) ∧ (∃ i, H.inst 2 i) ∧ (∀ i, H.inst 1 i → ¬ H.inst 2 i) := by
+  sorry
+
+end Status
