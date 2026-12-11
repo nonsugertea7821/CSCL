@@ -1,0 +1,129 @@
+"""実験（issue #146）: 区別する公理 D(A, Σ) を、既存の構文で書いたとき、型検査器が何を受け付けるか。
+使い方: python3 -I experiments/ax_distinction_axiom/run.py   結果は results/summary.json。判定はしない。"""
+import itertools, json, os, re, subprocess, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+REL = "experiments/ax_distinction_axiom"
+BASE_CFG = """root: cscl/library/signature/signature.yaml
+library:
+  - cscl/library/ontology/*.yaml
+  - cscl/library/syntax/*.yaml
+  - cscl/library/runtime/*.yaml
+  - cscl/library/std/*.yaml
+  - cscl/library/ja_basic/*.yaml
+  - cscl/library/en_basic/*.yaml
+include: [{include}]
+exclude: []
+runs: []
+checkers: {{}}
+"""
+# 軸の要素: (識別子, 表示, 次元, 換算の比の個体名 or None)
+W0 = [("yen", "円", "money", "r1"), ("dollar", "ドル", "money", "r150"), ("euro", "ユーロ", "money", "r160"),
+      ("pound", "ポンド", "money", "r190"), ("sai", "歳", "age", "r1"), ("cm", "センチ", "length", "r1"),
+      ("meter", "メートル", "length", "r100"), ("people", "人", "persons", "r1"), ("hours", "時間", "duration", "r1"),
+      ("days", "日", "duration", "r24")]
+WORLDS = {
+    "W0": W0,
+    "W1": W0 + [("yen2", "円2", "money", "r1")],
+    "W2": W0 + [("yen2", "円2", "money", None)],
+    "W3": W0 + [("yen2", "円2", "money", "r1b")],
+    "W4": W0 + [("yen2", "円2", "currency", "r1")],
+}
+KDISPLAY = {"money": "金額", "age": "年齢", "length": "長さ", "persons": "人数", "duration": "時間の長さ", "currency": "通貨"}
+
+def rule(law, assumes, requires=(), derives=()):
+    L = []
+    for a in assumes: L.append(f"  - {{is: v_assume, from: {law}, to: {a}}}")
+    for a in derives: L.append(f"  - {{is: v_derive, from: {law}, to: {a}}}")
+    for a in requires: L.append(f"  - {{is: v_require, from: {law}, to: {a}}}")
+    return L
+
+KIND = lambda x, k: f"{{is: v_refer, from: {x}, to: {k}}}"
+SCALE = lambda x, s: f"{{is: v_measure, from: {x}, to: {s}}}"
+SAME = "{is: same, from: var1, to: var2}"
+
+def laws_text(name):
+    """公理の書き方 LA〜LD。戻り値: (nodes の行, individuals の行, facts の行)"""
+    if name == "L0": return [], [], []
+    if name == "LA":
+        ind = ["  dax_kind: {is: law_rule, display: 次元が同じ2つは、同じ名前で書く}"]
+        f = rule("dax_kind", [KIND("var1", "var3"), KIND("var2", "var3")], [SAME])
+        return [], ind, f
+    if name == "LB":
+        ind = ["  dax_ks: {is: law_rule, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
+        f = rule("dax_ks", [KIND("var1", "var3"), KIND("var2", "var3"), SCALE("var1", "var4"), SCALE("var2", "var4")], [SAME])
+        return [], ind, f
+    if name == "LC":
+        ind = ["  r_same_kind_axis: {is: law_relation, display: 次元が同じ軸の要素の組}",
+               "  dax_kind_rel: {is: law_rule, display: 次元が同じ2つの組を導く}",
+               "  dax_scale: {is: law_rule, display: 次元が同じ2つのうち、換算の比が同じものは、同じ名前で書く}"]
+        f = rule("dax_kind_rel", [KIND("var1", "var3"), KIND("var2", "var3")], [], ["{is: r_same_kind_axis, from: var1, to: var2}"])
+        f += rule("dax_scale", ["{is: r_same_kind_axis, from: var1, to: var2}", SCALE("var1", "var4"), SCALE("var2", "var4")], [SAME])
+        return [], ind, f
+    if name == "LD":
+        nodes = ["  distinguishing_law: {display: 区別する公理, extends: law_rule}",
+                 "  axis_distinguishing_law: {display: 軸を区別する公理, extends: distinguishing_law, mod: {of: [v_assume, from], with: premise}}"]
+        ind = ["  dax_ks_d: {is: axis_distinguishing_law, display: 次元と換算の比が同じ2つは、同じ名前で書く}"]
+        f = rule("dax_ks_d", [KIND("var1", "var3"), KIND("var2", "var3"), SCALE("var1", "var4"), SCALE("var2", "var4")], [SAME])
+        return nodes, ind, f
+    raise KeyError(name)
+
+def domain_text(world, law):
+    ln, li, lf = laws_text(law)
+    ratios = sorted({r for _, _, _, r in WORLDS[world] if r})
+    kinds = sorted({k for _, _, k, _ in WORLDS[world]})
+    ind = ["  dax: {is: domain, display: 区別する公理の実験}"]
+    ind += [f"  ax_{a}: {{is: axis, display: {d}}}" for a, d, _, _ in WORLDS[world]]
+    ind += [f"  k_{k}: {{is: magnitude, display: {KDISPLAY[k]}}}" for k in kinds]
+    for r in ratios:
+        v = int(re.sub(r"\D", "", r.rstrip("b")) or 1)
+        ind.append(f"  {r}: {{is: magnitude, display: 比{v}, val: {{amount: {v}}}}}")
+    ind += li
+    facts = ["  - {is: v_use, from: dax, to: syntax}", "  - {is: v_presume, from: dax, to: closed_world}"]
+    for a, _, k, r in WORLDS[world]:
+        facts.append("  - " + KIND(f"ax_{a}", f"k_{k}"))
+        if r: facts.append("  - " + SCALE(f"ax_{a}", r))
+    facts += lf
+    out = ["domain: dax", ""]
+    if ln: out += ["nodes:"] + ln + [""]
+    out += ["individuals:"] + ind + ["", "facts:"] + facts
+    return "\n".join(out) + "\n"
+
+CODE = r'''
+import contextlib, io, json, sys
+sys.path.insert(0, "cscl/bootstrap/type_checker")
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    import type_checker as tc
+    try:
+        T, O, Dm = tc.build(); crashed = None
+    except Exception as e:
+        T = None; crashed = repr(e)[:300]
+out = {"errors": list(tc.errors), "crashed": crashed}
+json.dump(out, open(sys.argv[1], "w"), ensure_ascii=False)
+'''
+
+def run_variant(name, text):
+    d = HERE / "results" / "tmp"; d.mkdir(parents=True, exist_ok=True)
+    (d / "dax.yaml").write_text(text, encoding="utf-8")
+    (d / "cfg.yaml").write_text(BASE_CFG.format(include=f"{REL}/results/tmp/dax.yaml"))
+    env = dict(os.environ, CSCL_CONFIG=f"{REL}/results/tmp/cfg.yaml")
+    outp = d / "out.json"
+    if outp.exists(): outp.unlink()
+    p = subprocess.run([sys.executable, "-I", "-c", CODE, f"{REL}/results/tmp/out.json"], cwd=ROOT, env=env, capture_output=True, text=True)
+    if not outp.exists(): return dict(name=name, n_errors=-1, crashed=(p.stderr or p.stdout)[-300:], errors=[])
+    r = json.loads(outp.read_text(encoding="utf-8"))
+    laws = {}
+    for e in r["errors"]:
+        m = re.search(r"法則 (\w+)", e)
+        laws[m.group(1) if m else "その他"] = laws.get(m.group(1) if m else "その他", 0) + 1
+    return dict(name=name, n_errors=len(r["errors"]), crashed=r["crashed"], errors=r["errors"], by_law=laws)
+
+if __name__ == "__main__":
+    res = {}
+    for w, l in itertools.product(WORLDS, ["L0", "LA", "LB", "LC", "LD"]):
+        res[f"{w}/{l}"] = run_variant(f"{w}/{l}", domain_text(w, l))
+        print(w, l, res[f"{w}/{l}"]["n_errors"], res[f"{w}/{l}"]["by_law"] if "by_law" in res[f"{w}/{l}"] else res[f"{w}/{l}"]["crashed"], flush=True)
+    (HERE / "results").mkdir(exist_ok=True)
+    (HERE / "results" / "summary.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
