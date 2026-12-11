@@ -24,4 +24,13 @@ assert C.check_text(H2)["ok"]
 # 否定形の語（近似の検出）
 for s in ("測っていない。", "未測定。", "検査器は走らせず、読んだ。", "不明。", "意味ではなく名前。", "網羅的でない。"):
     assert C.check_text("**限界**: " + s)["limits"][0]["status"] == "否定形", s
+# 見出しの形: 箇条書きの「- 限界:」、太字の括弧つき、見出し行
+LI = "結果\n- 限界: 世界は小さい。\n- 記録の場所: x"
+assert C.check_text(LI)["has_limit_section"] and statuses(LI) == ["形の違"], statuses(LI)
+LI2 = "- 限界: 世界の大きさが限界であることを #12 で Lean を用いて証明する。"
+assert C.check_text(LI2)["ok"]
+PAREN = "**限界（実験Mから）**:\n- 乱数の探索が限界であることを #12 で Lean を用いて証明する。"
+assert C.check_text(PAREN)["ok"]
+BL = "**限界**:\n\n- 軸の数 8 が限界であることを #12 で Lean を用いて証明する。\n- 世界 1 が限界であることを #13 で Lean を用いて証明する。\n\n次: 続ける。実行していない。"
+assert C.check_text(BL)["ok"] and len(C.check_text(BL)["limits"]) == 2
 print("check_limits: ok")
