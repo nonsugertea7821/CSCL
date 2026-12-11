@@ -16,6 +16,14 @@ NODES_N1 = COMMON + [   # N1: 軸の限定に、既存の概念 axes（refer fro
     "  distinguishing_law: {display: 区別する法則, extends: law_rule, mod: {of: [v_require, from], with: same_sentence}}",
     "  axis_distinguishing_law: {display: 軸を区別する法則, extends: distinguishing_law, mod: {of: [v_assume, from], with: axes}}",
 ]
+NODES_N2 = COMMON + [   # N2: 共通の中身に名前 refer_from_axis を付け（refer_from_axiom などと同じ形）、axes と axis_premise が使う（N1 の結果を見て足した）
+    "  refer_from_axis: {display: 軸へ述べる（始点）, extends: quality, of: [v_refer, from], with: axis}",
+    "  axis_premise: {display: 軸についての前提, extends: premise, mod: refer_from_axis}",
+    "  distinguishing_law: {display: 区別する法則, extends: law_rule, mod: {of: [v_require, from], with: same_sentence}}",
+    "  axis_distinguishing_law: {display: 軸を区別する法則, extends: distinguishing_law, mod: {of: [v_assume, from], with: axis_premise}}",
+]
+AXES_OLD = "  axes: {display: 軸の節, extends: section, mod: {of: [v_refer, from], with: axis}}"
+AXES_NEW = "  axes: {display: 軸の節, extends: section, mod: refer_from_axis}"
 KINDS = ["distinguishing_law", "axis_distinguishing_law"]
 PAIRS = [("axis_distinguishing_law", "distinguishing_law"), ("axis_distinguishing_law", "law_rule"), ("distinguishing_law", "axis_distinguishing_law"), ("axis_premise", "premise"), ("axes", "premise")]
 CODE2 = r'''
@@ -56,8 +64,8 @@ def world_text(w):
 
 def go(j):
     key, kind, restricted, w = j
-    nodes = NODES_N1 if key.startswith('A1') else NODES
-    d = lib.make_copy(key.replace("/", "_"), syntax_edit=lib.syntax_with_nodes(True, nodes, KINDS), checker_edit=patch.patch_checker)
+    nodes = NODES_N1 if key.startswith('A1') else NODES_N2 if key.startswith('A2') else NODES
+    d = lib.make_copy(key.replace("/", "_"), syntax_edit=(lambda t, f=lib.syntax_with_nodes(True, nodes, KINDS): f(t).replace(AXES_OLD, AXES_NEW) if key.startswith('A2') else f(t)), checker_edit=patch.patch_checker)
     extra = ""
     if kind:
         ind, f = law(kind, restricted, "dax_x")
@@ -86,7 +94,8 @@ def jobs():
         J.append((f"B_LBa/{w}", "distinguishing_law", True, w))
     J.append(("C1_axiomkind_LB/W5", "axis_distinguishing_law", False, "W5"))   # 軸を区別する法則と名乗るが、前提に軸の原子がない
     J.append(("C2_axiomkind_LBa/W5", "axis_distinguishing_law", True, "W5"))   # 概念と規則が対応する
-    J += [("A1_nodes/W0", None, False, "W0"), ("A1_LBa/W5", "axis_distinguishing_law", True, "W5"), ("A1_LB/W5", "axis_distinguishing_law", False, "W5")]
+    J += [("A1_nodes/W0", None, False, "W0"), ("A1_LBa/W5", "axis_distinguishing_law", True, "W5"), ("A1_LB/W5", "axis_distinguishing_law", False, "W5"),
+          ("A2_nodes/W0", None, False, "W0"), ("A2_LBa/W5", "axis_distinguishing_law", True, "W5"), ("A2_LB/W5", "axis_distinguishing_law", False, "W5")]
     return J
 
 if __name__ == "__main__":
