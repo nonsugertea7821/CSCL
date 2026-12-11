@@ -30,11 +30,11 @@ NODES_D = ["  v_key_by: {display: 区別の根拠にする, extends: occurrent, 
 def fact_atoms(f, v, x, k): return [A("fact_verb", f, v), A("fact_from", f, x), A("fact_to", f, k)]
 def law_d1():
     ind = ["  gen_key1: {is: law_rule, display: 宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ）}"]
-    pre = [A("v_key_by", "var9", "var10")] + fact_atoms("var6", "var10", "var1", "var3") + fact_atoms("var7", "var10", "var2", "var3")
+    pre = fact_atoms("var13", "daxlaw.v_key_by", "var9", "var10") + fact_atoms("var6", "var10", "var1", "var3") + fact_atoms("var7", "var10", "var2", "var3")
     return ind, rule("gen_key1", pre, [SAME])
 def law_d2():
     ind = ["  gen_key2: {is: law_rule, display: 宣言した2つの動詞の先がともに同じ2つは、同じ名前で書く（動詞2つ）}"]
-    pre = [A("v_key_by", "var9", "var10"), A("v_key_by", "var9", "var11"), A("same", "var10", "var11", neg="true")]
+    pre = fact_atoms("var13", "daxlaw.v_key_by", "var9", "var10") + fact_atoms("var14", "daxlaw.v_key_by", "var9", "var11") + [A("same", "var10", "var11", neg="true")]
     pre += fact_atoms("var6", "var10", "var1", "var3") + fact_atoms("var7", "var10", "var2", "var3")
     pre += fact_atoms("var8", "var11", "var1", "var4") + fact_atoms("var12", "var11", "var2", "var4")
     return ind, rule("gen_key2", pre, [SAME])

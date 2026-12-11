@@ -1,0 +1,90 @@
+{
+ "C_relvar/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "法則 c_relvar: assume の {'is': 'var9', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "by_law": {
+   "c_relvar": 1
+  },
+  "variant": "C_relvar/W0"
+ },
+ "D1_refer/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D1_refer/W0"
+ },
+ "D2_refer_measure/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W0"
+ },
+ "D1_refer/W1": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D1_refer/W1"
+ },
+ "D2_refer_measure/W1": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W1"
+ },
+ "D1_refer/W2": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D1_refer/W2"
+ },
+ "D2_refer_measure/W2": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W2"
+ },
+ "D1_refer/W3": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D1_refer/W3"
+ },
+ "D2_refer_measure/W3": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W3"
+ },
+ "D1_refer/W4": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D1_refer/W4"
+ },
+ "D2_refer_measure/W4": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W4"
+ },
+ "D0_nodecl/W1": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D0_nodecl/W1"
+ }
+}
