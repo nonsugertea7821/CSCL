@@ -1,0 +1,19 @@
+domain: axkind
+
+nodes:
+  japan: {display: 日本, extends: information_entity, val: {text: JP}}
+  us: {display: 米国, extends: information_entity, val: {text: US}}
+  axis_num: {display: 数の軸, extends: axis, mod: {of: [v_compose, to], with: number}}
+  axis_yen: {display: 円の軸, extends: axis_num, mod: {of: [v_depend, from], with: japan}}
+  axis_dollar: {display: ドルの軸, extends: axis_num, mod: {of: [v_depend, from], with: us}}
+  jp2: {display: 日本の別名, extends: information_entity, val: {text: yen2}}
+  axis_yen2: {display: 円の軸の別名, extends: axis_num, mod: {of: [v_depend, from], with: jp2}}
+  eu: {display: 欧州, extends: information_entity, val: {text: EU}}
+  axis_euro: {display: ユーロの軸, extends: axis_num, mod: {of: [v_depend, from], with: eu}}
+
+individuals:
+  axkind: {is: domain, display: 別名と意味の実験}
+
+facts:
+  - {is: v_use, from: axkind, to: syntax}
+  - {is: v_presume, from: axkind, to: closed_world}

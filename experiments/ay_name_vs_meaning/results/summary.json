@@ -1,0 +1,177 @@
+{
+ "C0 基準（円・ドル）": {
+  "ok": true,
+  "n_errors": 0,
+  "by_law": {},
+  "crashed": null,
+  "pairs": {},
+  "same_class_axes": [],
+  "alpha_rejects": [],
+  "beta_rejects": [],
+  "head": []
+ },
+ "C1 別名（原子が円と同じ）": {
+  "ok": false,
+  "n_errors": 8,
+  "by_law": {
+   "one_name": 2,
+   "one_structure": 2,
+   "specific": 2,
+   "named_mod_share": 2
+  },
+  "crashed": null,
+  "pairs": {
+   "one_name": [
+    [
+     "axis_yen",
+     "axis_yen2"
+    ]
+   ],
+   "one_structure": [
+    [
+     "axis_yen",
+     "axis_yen2"
+    ]
+   ],
+   "specific": [
+    [
+     "axis_yen",
+     "axis_yen2"
+    ]
+   ],
+   "named_mod_share": [
+    [
+     "axis_yen",
+     "of"
+    ],
+    [
+     "axis_yen2",
+     "of"
+    ]
+   ]
+  },
+  "same_class_axes": [
+   [
+    "axkind.axis_yen",
+    "axkind.axis_yen2"
+   ]
+  ],
+  "alpha_rejects": [
+   "one_structure"
+  ],
+  "beta_rejects": [
+   "one_name",
+   "one_structure",
+   "specific"
+  ],
+  "head": [
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.axis_yen2, var2=axkind.axis_yen",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.axis_yen, var2=axkind.axis_yen2",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axkind.axis_yen2, var2=axkind.axis_yen, var3=class 149"
+  ]
+ },
+ "C2 足りない原子（ユーロの発行国を書かない）": {
+  "ok": false,
+  "n_errors": 8,
+  "by_law": {
+   "one_name": 2,
+   "one_structure": 2,
+   "specific": 2,
+   "named_mod_share": 2
+  },
+  "crashed": null,
+  "pairs": {
+   "one_name": [
+    [
+     "axis_dollar",
+     "axis_euro"
+    ]
+   ],
+   "one_structure": [
+    [
+     "axis_dollar",
+     "axis_euro"
+    ]
+   ],
+   "specific": [
+    [
+     "axis_dollar",
+     "axis_euro"
+    ]
+   ],
+   "named_mod_share": [
+    [
+     "axis_dollar",
+     "of"
+    ],
+    [
+     "axis_euro",
+     "of"
+    ]
+   ]
+  },
+  "same_class_axes": [
+   [
+    "axkind.axis_dollar",
+    "axkind.axis_euro"
+   ]
+  ],
+  "alpha_rejects": [
+   "one_structure"
+  ],
+  "beta_rejects": [
+   "one_name",
+   "one_structure",
+   "specific"
+  ],
+  "head": [
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.axis_dollar, var2=axkind.axis_euro",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.axis_euro, var2=axkind.axis_dollar",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axkind.axis_euro, var2=axkind.axis_dollar, var3=class 150"
+  ]
+ },
+ "C3 名前を偽装した原子（別名を発行国のリテラルに）": {
+  "ok": true,
+  "n_errors": 0,
+  "by_law": {},
+  "crashed": null,
+  "pairs": {},
+  "same_class_axes": [],
+  "alpha_rejects": [],
+  "beta_rejects": [],
+  "head": []
+ },
+ "C4 本物の新しい軸（ユーロ、発行国 EU）": {
+  "ok": true,
+  "n_errors": 0,
+  "by_law": {},
+  "crashed": null,
+  "pairs": {},
+  "same_class_axes": [],
+  "alpha_rejects": [],
+  "beta_rejects": [],
+  "head": []
+ },
+ "C5 名前を偽装した別名を2つ": {
+  "ok": true,
+  "n_errors": 0,
+  "by_law": {},
+  "crashed": null,
+  "pairs": {},
+  "same_class_axes": [],
+  "alpha_rejects": [],
+  "beta_rejects": [],
+  "head": []
+ },
+ "C6 偽装した別名と本物の新しい軸を同時に": {
+  "ok": true,
+  "n_errors": 0,
+  "by_law": {},
+  "crashed": null,
+  "pairs": {},
+  "same_class_axes": [],
+  "alpha_rejects": [],
+  "beta_rejects": [],
+  "head": []
+ }
+}
