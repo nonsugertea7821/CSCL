@@ -23,9 +23,9 @@ MONEY = "extends: magnitude, mod: {of: [v_measure, from], with: process}"
 USES = {   # 使う側: (ノード行, 個体行)
     "U0": ([], []),
     "U1": ([f"  fee: {{display: 円の金額, {MONEY}, axis: ax_yen}}"], []),
-    "U2n": ([f"  fee_val: {{display: 値つきの金額, {MONEY}, val: {{ax_yen: 150}}}}"], []),
+    "U2n": ([f"  fee_val: {display: 値つきの金額, extends: magnitude, val: {ax_yen: 150}}"], []),
     "U2i": ([], ["  my_fee: {is: magnitude, display: ある金額, val: {ax_yen: 150}}"]),
-    "U3": (["  fee_cmp: {display: 比べる金額, extends: magnitude, cmp: [{axis: ax_yen, a: process, b: syntax, rel: differ}]}"], []),
+    "U3": (["  fee_cmp: {display: 比べる金額, extends: magnitude, cmp: [{axis: ax_yen, a: from, b: to, rel: differ}]}"], []),
     "U4": ([f"  fee_at: {{display: 範囲つきの金額, extends: magnitude, mod: {{of: [v_measure, from], with: process, at: {{ax_yen: 100}}}}}}"], []),
     "U5": (["  fee_with: {display: 円に依存する金額, extends: magnitude, mod: {of: [v_depend, from], with: ax_yen}}"], []),
 }
@@ -72,8 +72,9 @@ if __name__ == "__main__":
     for f in FORMS:
         for u in USES:
             r = run_variant(text(f, u)); res[f"{f}|{u}"] = r; print(f, u, r["ok"], len(r["errors"]), flush=True)
+    bases = {f: set(res[f"{f}|U0"]["errors"]) for f in FORMS}
     for k, r in res.items():
-        f = k.split("|")[0]; base = set(res[f"{f}|U0"]["errors"])
+        f = k.split("|")[0]; base = bases[f]
         new = [e for e in r["errors"] if e not in base]
         r["n_errors"] = len(r["errors"]); r["new_errors"] = len(new)
         r["new_by_law"] = dict(collections.Counter(law_of(e) for e in new)); r["new_head"] = [e[:220] for e in new[:3]]

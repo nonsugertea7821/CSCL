@@ -1,0 +1,231 @@
+{
+ "F_axes|U0": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_axes|U1": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_axes|U2n": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 2,
+  "new_errors": 2,
+  "new_by_law": {
+   "single": 2
+  },
+  "new_head": [
+   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=of:\n- syntax.v_measure\n- from\nwith: ontology.process, var3=val - ax_yen\n- 150",
+   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=val - ax_yen\n- 150, var3=of:\n- syntax.v_measure\n- from\nwith: ontology.process"
+  ]
+ },
+ "F_axes|U2i": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_axes|U3": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee_cmp.cmp[0]: 軸・比べる2つ・比べた結果のどれかが正しくない"
+  ]
+ },
+ "F_axes|U4": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_axes|U5": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 2,
+  "new_errors": 2,
+  "new_by_law": {
+   "mod_with_fits_from": 1,
+   "mod_with_named": 1
+  },
+  "new_head": [
+   "法則 mod_with_fits_from（始点で限定する相手は、その動詞の終点の種類と重なる）に反する: var1=axnode.fee_with, var2=of:\n- ontology.v_depend\n- from\nwith: ax_yen, var3=ontology.v_depend, var4=ax_yen, var5=ontology.continuant",
+   "法則 mod_with_named（限定する相手は、名のあるもの）に反する: var1=axnode.fee_with, var2=of:\n- ontology.v_depend\n- from\nwith: ax_yen, var3=ontology.v_depend, var4=ax_yen"
+  ]
+ },
+ "F_node|U0": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_node|U1": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee: axis ax_yen は数の軸でない"
+  ]
+ },
+ "F_node|U2n": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 3,
+  "new_errors": 3,
+  "new_by_law": {
+   "その他": 1,
+   "single": 2
+  },
+  "new_head": [
+   "axnode.fee_val.val: 軸 ax_yen が未定義",
+   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=of:\n- syntax.v_measure\n- from\nwith: ontology.process, var3=val - ax_yen\n- 150",
+   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=val - ax_yen\n- 150, var3=of:\n- syntax.v_measure\n- from\nwith: ontology.process"
+  ]
+ },
+ "F_node|U2i": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "experiments/ax_axis_node_usage/results/tmp/axnode.yaml my_fee: 軸 ax_yen が未定義"
+  ]
+ },
+ "F_node|U3": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee_cmp.cmp[0]: 軸・比べる2つ・比べた結果のどれかが正しくない"
+  ]
+ },
+ "F_node|U4": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee_at.mod[0]: 軸 ax_yen が未定義"
+  ]
+ },
+ "F_node|U5": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_ind|U0": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ },
+ "F_ind|U1": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee: axis ax_yen は数の軸でない"
+  ]
+ },
+ "F_ind|U2n": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 3,
+  "new_errors": 3,
+  "new_by_law": {
+   "その他": 1,
+   "single": 2
+  },
+  "new_head": [
+   "axnode.fee_val.val: 軸 ax_yen が未定義",
+   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=of:\n- syntax.v_measure\n- from\nwith: ontology.process, var3=val - ax_yen\n- 150",
+   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=val - ax_yen\n- 150, var3=of:\n- syntax.v_measure\n- from\nwith: ontology.process"
+  ]
+ },
+ "F_ind|U2i": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "experiments/ax_axis_node_usage/results/tmp/axnode.yaml my_fee: 軸 ax_yen が未定義"
+  ]
+ },
+ "F_ind|U3": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee_cmp.cmp[0]: 軸・比べる2つ・比べた結果のどれかが正しくない"
+  ]
+ },
+ "F_ind|U4": {
+  "ok": false,
+  "crashed": null,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axnode.fee_at.mod[0]: 軸 ax_yen が未定義"
+  ]
+ },
+ "F_ind|U5": {
+  "ok": true,
+  "crashed": null,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
+ }
+}
