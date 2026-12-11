@@ -16,17 +16,12 @@
   "new_head": []
  },
  "F_axes|U2n": {
-  "ok": false,
+  "ok": true,
   "crashed": null,
-  "n_errors": 2,
-  "new_errors": 2,
-  "new_by_law": {
-   "single": 2
-  },
-  "new_head": [
-   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=of:\n- syntax.v_measure\n- from\nwith: ontology.process, var3=val - ax_yen\n- 150",
-   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=val - ax_yen\n- 150, var3=of:\n- syntax.v_measure\n- from\nwith: ontology.process"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  "F_axes|U2i": {
   "ok": true,
@@ -37,16 +32,12 @@
   "new_head": []
  },
  "F_axes|U3": {
-  "ok": false,
+  "ok": true,
   "crashed": null,
-  "n_errors": 1,
-  "new_errors": 1,
-  "new_by_law": {
-   "その他": 1
-  },
-  "new_head": [
-   "axnode.fee_cmp.cmp[0]: 軸・比べる2つ・比べた結果のどれかが正しくない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  "F_axes|U4": {
   "ok": true,
@@ -93,16 +84,13 @@
  "F_node|U2n": {
   "ok": false,
   "crashed": null,
-  "n_errors": 3,
-  "new_errors": 3,
+  "n_errors": 1,
+  "new_errors": 1,
   "new_by_law": {
-   "その他": 1,
-   "single": 2
+   "その他": 1
   },
   "new_head": [
-   "axnode.fee_val.val: 軸 ax_yen が未定義",
-   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=of:\n- syntax.v_measure\n- from\nwith: ontology.process, var3=val - ax_yen\n- 150",
-   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=val - ax_yen\n- 150, var3=of:\n- syntax.v_measure\n- from\nwith: ontology.process"
+   "axnode.fee_val.val: 軸 ax_yen が未定義"
   ]
  },
  "F_node|U2i": {
@@ -172,16 +160,13 @@
  "F_ind|U2n": {
   "ok": false,
   "crashed": null,
-  "n_errors": 3,
-  "new_errors": 3,
+  "n_errors": 1,
+  "new_errors": 1,
   "new_by_law": {
-   "その他": 1,
-   "single": 2
+   "その他": 1
   },
   "new_head": [
-   "axnode.fee_val.val: 軸 ax_yen が未定義",
-   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=of:\n- syntax.v_measure\n- from\nwith: ontology.process, var3=val - ax_yen\n- 150",
-   "法則 single（1つのノードが足せる限定は1つだけ）に反する: var1=axnode.fee_val, var2=val - ax_yen\n- 150, var3=of:\n- syntax.v_measure\n- from\nwith: ontology.process"
+   "axnode.fee_val.val: 軸 ax_yen が未定義"
   ]
  },
  "F_ind|U2i": {
