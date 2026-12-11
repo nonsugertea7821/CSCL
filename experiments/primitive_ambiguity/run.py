@@ -85,6 +85,9 @@ def build(scope):
         for k, l in O["laws"].items():
             b.item(k, {h: l[h] for h in ("assume", "derive", "require", "govern")})
     if scope in ("B", "C"):
+        # 手順の変更（初回の結果のあと）: 軸と基礎の関係の宣言を入れる
+        for p, sec in [(a, "axes") for a in O["axes"]] + [(x, "base") for x in O["base"]]:
+            b.edge(b.named(("P", p), "P:" + PRIM[p]), "decl", b.enc(O[sec][p], p))
         for k, n in O["nodes"].items():
             b.item(short(k), n)
     if scope == "C":
@@ -160,8 +163,39 @@ def run_scope(scope):
                 g.nodes[v]["l"] = marked[who][v]
         # G(p) と G(q) の同型: p・q の目印を、互いに対応させる
         r = iso(Gp, Gq) if not _same(G, pv[p], pv[q]) else True
+        if r is None and scope == "C" and exact_swap(p, q):
+            r = True
         res["pairs"][f"{p}|{q}"] = "same" if r is True else ("timeout" if r is None else "differ_iso")
     return res
+
+
+def exact_swap(a, b):
+    """補助（2回目の結果のあと）: a・b の名前を全データで入れ替えて、データが完全に一致するか。一致すれば、名前だけが違う（十分条件）。"""
+    def sw(x):
+        if isinstance(x, dict):
+            return {k: sw(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [sw(i) for i in x]
+        if isinstance(x, str):
+            s = short(x)
+            return b if s == a else a if s == b else x
+        return x
+
+    def canon(swap):
+        out = []
+        for sect in ("nodes", "individuals", "axes", "base"):
+            for k, v in O[sect].items():
+                v = {kk: vv for kk, vv in v.items() if kk not in SKIP}
+                kk = k
+                if swap:
+                    v = sw(v)
+                    if sect in ("axes", "base"):
+                        kk = sw(k)
+                out.append(json.dumps([sect, kk, v], sort_keys=True, ensure_ascii=False))
+        for f in O["facts"]:
+            out.append(json.dumps(["fact", sw(f) if swap else f], sort_keys=True, ensure_ascii=False))
+        return sorted(out)
+    return canon(False) == canon(True)
 
 
 def _same(G, u, v):

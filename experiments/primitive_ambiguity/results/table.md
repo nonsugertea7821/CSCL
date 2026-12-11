@@ -11,9 +11,9 @@
 | part | base | 1 | 1 | 1 | part |
 | after | base | 1 | 1 | 1 | after |
 | involve | base | 2 | 1 | 1 | involve |
-| count | axis | 5 | 5 | 4 | amount, count, order, ratio |
-| amount | axis | 5 | 5 | 4 | amount, count, order, ratio |
+| count | axis | 5 | 2 | 2 | amount, count |
+| amount | axis | 5 | 2 | 2 | amount, count |
 | text | axis | 5 | 1 | 1 | text |
-| truth | axis | 1 | 5 | 1 | truth |
-| ratio | axis | 5 | 5 | 4 | amount, count, order, ratio |
-| order | axis | 5 | 5 | 4 | amount, count, order, ratio |
+| truth | axis | 1 | 1 | 1 | truth |
+| ratio | axis | 5 | 1 | 1 | ratio |
+| order | axis | 5 | 1 | 1 | order |
