@@ -41,9 +41,9 @@
    "one_structure": 56
   },
   "new_head": [
-   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_cm, var2=axverb.v_ax_people, var3=class 42",
-   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_cm, var2=axverb.v_ax_days, var3=class 42",
-   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_cm, var2=axverb.v_ax_dollar, var3=class 42"
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_sai, var2=axverb.v_ax_yen, var3=class 42",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_sai, var2=axverb.v_ax_dollar, var3=class 42",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_sai, var2=axverb.v_ax_euro, var3=class 42"
   ]
  },
  {
@@ -52,142 +52,88 @@
   "crashed": null,
   "same_class": [
    [
-    "axverb.v_ax_cm",
     "axverb.v_ax_days",
+    "axverb.v_ax_hours"
+   ],
+   [
     "axverb.v_ax_dollar",
     "axverb.v_ax_euro",
-    "axverb.v_ax_hours",
-    "axverb.v_ax_people",
-    "axverb.v_ax_sai",
     "axverb.v_ax_yen"
    ]
   ],
-  "n_errors": 106,
-  "new_errors": 106,
+  "n_errors": 8,
+  "new_errors": 8,
   "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 76
+   "one_structure": 8
   },
   "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_hours, var2=axverb.v_ax_days, var3=class 43",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_euro, var2=axverb.v_ax_dollar, var3=class 45",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_euro, var2=axverb.v_ax_yen, var3=class 45"
   ]
  },
  {
   "name": "V3a 軸ごとの名前リテラル（val）",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 50,
-  "new_errors": 50,
-  "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
-  },
-  "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  {
   "name": "V3b 軸ごとの名前リテラル（verbatim と val）",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 50,
-  "new_errors": 50,
-  "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
-  },
-  "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  {
   "name": "V4 kind の動詞の下に軸の動詞",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 70,
-  "new_errors": 70,
-  "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 40
-  },
-  "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  {
   "name": "V5a 使う側のノードが軸の動詞を指す",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 50,
-  "new_errors": 50,
-  "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
-  },
-  "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  {
   "name": "V5b 個体の事実が軸の動詞を動詞として使う",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 51,
-  "new_errors": 51,
-  "new_by_law": {
-   "その他": 6,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
-  },
-  "new_head": [
-   "experiments/ax_axis_as_verb/results/tmp/axverb.yaml facts[2]: to の my_value は、動詞 axverb.v_ax_yen のその位置（axverb.kmag_money）を占められない",
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  {
   "name": "V5c 換算の比の個体を軸の動詞の間に置く",
   "ok": false,
   "crashed": null,
   "same_class": [],
-  "n_errors": 51,
-  "new_errors": 51,
+  "n_errors": 1,
+  "new_errors": 1,
   "new_by_law": {
-   "その他": 6,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
+   "その他": 1
   },
   "new_head": [
-   "experiments/ax_axis_as_verb/results/tmp/axverb.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある",
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない"
+   "experiments/ax_axis_as_verb/results/tmp/axverb.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
   ]
  },
  {
@@ -200,56 +146,34 @@
     "axverb.v_ax_yen2"
    ]
   ],
-  "n_errors": 52,
-  "new_errors": 52,
+  "n_errors": 2,
+  "new_errors": 2,
   "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 22
+   "one_structure": 2
   },
   "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_yen, var2=axverb.v_ax_yen2, var3=class 45",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=axverb.v_ax_yen2, var2=axverb.v_ax_yen, var3=class 45"
   ]
  },
  {
   "name": "V7 本当に新しい軸（gbp）",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 50,
-  "new_errors": 50,
-  "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
-  },
-  "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  },
  {
   "name": "V8 名前リテラルを変えた別名（yen2）",
-  "ok": false,
+  "ok": true,
   "crashed": null,
   "same_class": [],
-  "n_errors": 50,
-  "new_errors": 50,
-  "new_by_law": {
-   "その他": 5,
-   "monotone": 5,
-   "one_name": 20,
-   "one_structure": 20
-  },
-  "new_head": [
-   "axverb.kmag_money: 式がない",
-   "axverb.kmag_age: 式がない",
-   "axverb.kmag_length: 式がない"
-  ]
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": []
  }
 ]
