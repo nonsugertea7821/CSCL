@@ -12,7 +12,7 @@ fmt = lambda a: ("¬" if a.get("neg") else "") + short(a["is"]) + "(" + ", ".joi
 rows = {}
 for i, l in O["laws"].items():
     req = [short(a["is"]) for a in l["require"] if isinstance(a, dict)]
-    key = "same" if "same" in req and not l["derive"] else "r_differ" if "r_differ" in req else "r_mod_differ" if "r_mod_differ" in req else None
+    key = "same" if any(short(a["is"]) == "same" and not a.get("neg") for a in l["require"] if isinstance(a, dict)) and not l["derive"] else "r_differ" if "r_differ" in req else "r_mod_differ" if "r_mod_differ" in req else None
     if key and l["kind"] == "law_rule" and l["require"]:
         rows[i] = {"求める文の関係": key, "前提": [fmt(a) for a in l["assume"]], "求める文": [fmt(a) for a in l["require"]], "表示": l["display"]}
 (HERE / "results").mkdir(exist_ok=True)

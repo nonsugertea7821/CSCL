@@ -1,0 +1,161 @@
+{
+ "part_antisymmetric": {
+  "求める文の関係": "same",
+  "前提": [
+   "part(var1, var2)",
+   "part(var2, var1)"
+  ],
+  "求める文": [
+   "same(var1, var2)"
+  ],
+  "表示": "部分であることは反対称的"
+ },
+ "acyclic": {
+  "求める文の関係": "same",
+  "前提": [
+   "r_ancestor(var1, var2)"
+  ],
+  "求める文": [
+   "¬same(var1, var2)"
+  ],
+  "表示": "定義は自分自身を参照しない（自分の祖先にならない）"
+ },
+ "one_spelling": {
+  "求める文の関係": "same",
+  "前提": [
+   "r_written(var1, var2)",
+   "r_written(var1, var3)"
+  ],
+  "求める文": [
+   "same(var2, var3)"
+  ],
+  "表示": "同じ領域で同じ綴りの語は、どこに書かれても同じものを指す"
+ },
+ "single": {
+  "求める文の関係": "same",
+  "前提": [
+   "r_limit(var1, var2)",
+   "r_limit(var1, var3)"
+  ],
+  "求める文": [
+   "same(var2, var3)"
+  ],
+  "表示": "1つのノードが足せる限定は1つだけ"
+ },
+ "one_mod": {
+  "求める文の関係": "r_mod_differ",
+  "前提": [
+   "r_same_slot(var1, var2)",
+   "exists(var1)",
+   "exists(var2)",
+   "¬same(var1, var2)"
+  ],
+  "求める文": [
+   "r_mod_differ(var1, var2)"
+  ],
+  "表示": "同じ動詞の同じ位置を、同じ語で限定する名前は1つだけ"
+ },
+ "one_form": {
+  "求める文の関係": "same",
+  "前提": [
+   "form(var1, var3)",
+   "form(var2, var3)",
+   "position(var1, var4)",
+   "position(var2, var4)"
+  ],
+  "求める文": [
+   "same(var1, var2)"
+  ],
+  "表示": "同じ動詞の同じ位置に来るものの名前は1つだけ"
+ },
+ "one_name": {
+  "求める文の関係": "r_differ",
+  "前提": [
+   "r_pair(var1, var2)"
+  ],
+  "求める文": [
+   "r_differ(var1, var2)"
+  ],
+  "表示": "互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない"
+ },
+ "one_structure": {
+  "求める文の関係": "same",
+  "前提": [
+   "sig_class(var1, var3)",
+   "sig_class(var2, var3)"
+  ],
+  "求める文": [
+   "same(var1, var2)"
+  ],
+  "表示": "式を最後まで展開して同じになる二つは、同じ名前で書く"
+ },
+ "unique_in_domain": {
+  "求める文の関係": "same",
+  "前提": [
+   "display(var1, var3)",
+   "display(var2, var3)",
+   "domain(var1, var4)",
+   "domain(var2, var4)"
+  ],
+  "求める文": [
+   "same(var1, var2)"
+  ],
+  "表示": "表示語は同じ領域の中で重複しない"
+ },
+ "truth_only": {
+  "求める文の関係": "same",
+  "前提": [
+   "value(truth, var1)",
+   "¬same(var1, true)"
+  ],
+  "求める文": [
+   "same(var1, false)"
+  ],
+  "表示": "真偽の軸の値は true か false"
+ },
+ "world_unique": {
+  "求める文の関係": "same",
+  "前提": [
+   "presume(var1, var2)",
+   "presume(var1, var3)"
+  ],
+  "求める文": [
+   "same(var2, var3)"
+  ],
+  "表示": "一つの領域が置く扱いは一つ"
+ },
+ "collection_level": {
+  "求める文の関係": "same",
+  "前提": [
+   "of(var1, syntax.v_collect)",
+   "to(var1, var2)"
+  ],
+  "求める文": [
+   "¬r_ancestor(var2, syntax.kind_collection)",
+   "¬same(var2, syntax.kind_collection)"
+  ],
+  "表示": "種類の集まりの成員は、1階の種類。種類の集まりそのものを成員にしない"
+ },
+ "kdep_antisymmetric": {
+  "求める文の関係": "same",
+  "前提": [
+   "r_kdep(var1, var2)",
+   "r_kdep(var2, var1)"
+  ],
+  "求める文": [
+   "same(var1, var2)"
+  ],
+  "表示": "種類としての依存は反対称的（互いに依存するなら同じ種類）。生成の順序は逆に回らない"
+ },
+ "kpart_antisymmetric": {
+  "求める文の関係": "same",
+  "前提": [
+   "r_kpart(var1, var2)",
+   "r_kpart(var2, var1)"
+  ],
+  "求める文": [
+   "same(var1, var2)"
+  ],
+  "表示": "種類としての部分は反対称的（互いに部分なら同じ種類）"
+ }
+}
