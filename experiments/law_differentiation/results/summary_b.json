@@ -1,0 +1,144 @@
+{
+ "B0_base/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B0_base/W0"
+ },
+ "B_nodes/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_nodes/W0"
+ },
+ "B_law/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_law/W0"
+ },
+ "B_law/W1": {
+  "n_errors": 2,
+  "crashed": null,
+  "errors": [
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var4=r1, var5=ifact dax.yaml 2, var6=ifact dax.yaml 22, var7=ifact dax.yaml 3, var8=ifact dax.yaml 23",
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var4=r1, var5=ifact dax.yaml 22, var6=ifact dax.yaml 2, var7=ifact dax.yaml 23, var8=ifact dax.yaml 3"
+  ],
+  "by_law": {
+   "dax_ks_u": 2
+  },
+  "variant": "B_law/W1"
+ },
+ "B_law/W2": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_law/W2"
+ },
+ "B_law/W3": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_law/W3"
+ },
+ "B_law/W4": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_law/W4"
+ },
+ "B_constraint/W1": {
+  "n_errors": 2,
+  "crashed": null,
+  "errors": [
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var4=r1, var5=ifact dax.yaml 2, var6=ifact dax.yaml 22, var7=ifact dax.yaml 3, var8=ifact dax.yaml 23",
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var4=r1, var5=ifact dax.yaml 22, var6=ifact dax.yaml 2, var7=ifact dax.yaml 23, var8=ifact dax.yaml 3"
+  ],
+  "by_law": {
+   "dax_ks_u": 2
+  },
+  "variant": "B_constraint/W1"
+ },
+ "B_mis_unique_requires_other/W0": {
+  "n_errors": 26,
+  "crashed": null,
+  "errors": [
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_days, var2=ax_days, var3=k_duration, var5=ifact dax.yaml 20, var6=ifact dax.yaml 20",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact dax.yaml 20, var6=ifact dax.yaml 18",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_sai, var2=ax_sai, var3=k_age, var5=ifact dax.yaml 10, var6=ifact dax.yaml 10",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_cm, var2=ax_cm, var3=k_length, var5=ifact dax.yaml 12, var6=ifact dax.yaml 12",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact dax.yaml 12, var6=ifact dax.yaml 14",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_people, var2=ax_people, var3=k_persons, var5=ifact dax.yaml 16, var6=ifact dax.yaml 16",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 8",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact dax.yaml 14, var6=ifact dax.yaml 12",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_meter, var2=ax_meter, var3=k_length, var5=ifact dax.yaml 14, var6=ifact dax.yaml 14",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact dax.yaml 18, var6=ifact dax.yaml 20",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_hours, var2=ax_hours, var3=k_duration, var5=ifact dax.yaml 18, var6=ifact dax.yaml 18",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 8",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 8",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 8"
+  ],
+  "by_law": {
+   "dax_bad": 26
+  },
+  "variant": "B_mis_unique_requires_other/W0"
+ },
+ "B_mis_unique_derives/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_mis_unique_derives/W0"
+ },
+ "B_mis_derivation_requires/W0": {
+  "n_errors": 16,
+  "crashed": null,
+  "errors": [
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_dollar, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 4, var6=ifact dax.yaml 8",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_euro, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 6, var6=ifact dax.yaml 8",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_yen, var2=ax_pound, var3=k_money, var5=ifact dax.yaml 2, var6=ifact dax.yaml 8",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_cm, var2=ax_meter, var3=k_length, var5=ifact dax.yaml 12, var6=ifact dax.yaml 14",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_days, var2=ax_hours, var3=k_duration, var5=ifact dax.yaml 20, var6=ifact dax.yaml 18",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_hours, var2=ax_days, var3=k_duration, var5=ifact dax.yaml 18, var6=ifact dax.yaml 20",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_dollar, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 4",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_euro, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 6",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_pound, var2=ax_yen, var3=k_money, var5=ifact dax.yaml 8, var6=ifact dax.yaml 2",
+   "法則 dax_bad（名前と中身が食い違う法則）に反する: var1=ax_meter, var2=ax_cm, var3=k_length, var5=ifact dax.yaml 14, var6=ifact dax.yaml 12"
+  ],
+  "by_law": {
+   "dax_bad": 16
+  },
+  "variant": "B_mis_derivation_requires/W0"
+ },
+ "B_mis_constraint_derives/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "B_mis_constraint_derives/W0"
+ }
+}

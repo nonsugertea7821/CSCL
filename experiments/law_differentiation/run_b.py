@@ -35,6 +35,16 @@ def jobs():
     # 別の書き方: 法則の種類が constraint_law（一意性の下位でない）の場合
     ind2, f2 = dax_unique_law("constraint_law")
     J.append(("B_constraint/W1", lib.syntax_with_nodes(), law_file([], ind2, f2), "W1"))
+    # 限界に書いた確認: 概念の名前と、規則の中身が食い違う法則を、検査器が止めるか（名前だけの分類か）
+    pre = [KIND("var1", "var3", "var5"), KIND("var2", "var3", "var6")]
+    cases = {
+        "mis_unique_requires_other": ("unique_law", rule("dax_bad", pre, ["{is: v_refer, from: var1, to: var2}"])),      # 一意性制約と名乗るが、求める文は same でない
+        "mis_unique_derives": ("unique_law", rule("dax_bad", pre, [], ["{is: v_refer, from: var1, to: var2}"])),        # 一意性制約と名乗るが、導く規則
+        "mis_derivation_requires": ("derivation_law", rule("dax_bad", pre, [SAME])),                                      # 導出の法則と名乗るが、求める規則
+        "mis_constraint_derives": ("constraint_law", rule("dax_bad", pre, [], ["{is: v_refer, from: var1, to: var2}"])), # 制約の法則と名乗るが、導く規則
+    }
+    for nm, (kind, fs) in cases.items():
+        J.append((f"B_{nm}/W0", lib.syntax_with_nodes(), law_file([], [f"  dax_bad: {{is: {kind}, display: 名前と中身が食い違う法則}}"], fs), "W0"))
     return J
 
 def go(j):

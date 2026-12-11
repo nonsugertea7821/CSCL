@@ -1,0 +1,156 @@
+{
+ "A0_base/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "A0_base/W0"
+ },
+ "V1_nodes/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1_nodes/W0"
+ },
+ "V1_law/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1_law/W0"
+ },
+ "V1_law/W1": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1_law/W1"
+ },
+ "V1_law/W2": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1_law/W2"
+ },
+ "V1_law/W3": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1_law/W3"
+ },
+ "V1_law/W4": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 文法に書かれた法則の種類 ['law_given', 'law_rule'] が、laws の下位 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] と違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1_law/W4"
+ },
+ "V1b_nodes/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う"
+  ],
+  "by_law": {
+   "その他": 1
+  },
+  "variant": "V1b_nodes/W0"
+ },
+ "V1b_law/W0": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2
+  },
+  "variant": "V1b_law/W0"
+ },
+ "V1b_law/W1": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2
+  },
+  "variant": "V1b_law/W1"
+ },
+ "V1b_law/W2": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2
+  },
+  "variant": "V1b_law/W2"
+ },
+ "V1b_law/W3": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2
+  },
+  "variant": "V1b_law/W3"
+ },
+ "V1b_law/W4": {
+  "n_errors": 3,
+  "crashed": null,
+  "errors": [
+   "grammar.laws: 型検査が名前で読む語 ['law_given', 'law_rule'] と、文法に書かれた語 ['constraint_law', 'derivation_law', 'law_given', 'law_rule', 'unique_law'] が違う",
+   "法則 dax_ks_u: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ",
+   "法則 dax_ks_u: 当てはめる検査がない"
+  ],
+  "by_law": {
+   "その他": 1,
+   "dax_ks_u": 2
+  },
+  "variant": "V1b_law/W4"
+ }
+}

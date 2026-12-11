@@ -1,0 +1,26 @@
+--- type_checker.py
++++ type_checker.py(patched)
+@@ -326,7 +326,13 @@
+     I, F = O.get("individuals") or {}, O.get("facts") or []
+     kinds = set((O.get("grammar") or {}).get("laws") or [])   # 法則の種類は文法が挙げる（laws の下位と等しいことは check_grammar が確かめる）
+     O["domains"] = {i: {"display": x.get("display"), "uses": []} for i, x in I.items() if short(x.get("is")) == "domain"}
+-    O["laws"] = {i: {"kind": short(x["is"]), "display": x.get("display"), "assume": [], "derive": [], "require": [], "govern": []}
++    def _root(k, hops=0):   # 変更 (2): extends をたどって law_rule・law_given に着く概念まで、法則の種類として許す
++        n = O["nodes"].get(k) or {}
++        s = short(k)
++        if s in ("law_rule", "law_given") or hops > 20 or not n.get("extends"):
++            return s
++        return _root(n["extends"], hops + 1)
++    O["laws"] = {i: {"kind": _root(x["is"]), "display": x.get("display"), "assume": [], "derive": [], "require": [], "govern": []}
+                  for i, x in I.items() if short(x.get("is")) in kinds}
+     key = {**RULE_ROLE, "v_govern": "govern"}
+     for f in F:
+@@ -838,7 +844,7 @@
+                 if self.resolve(w, "syntax") is None:
+                     err(f"grammar.{sect}: 語 {w} がノードになっていない")
+         for sect, ws in KEYWORDS.items():
+-            if set(G.get(sect) or []) != ws:
++            if not (ws <= set(G.get(sect) or []) if sect == "laws" else set(G.get(sect) or []) == ws):   # 変更 (1): laws は、型検査が名前で読む語を含めば足りる
+                 err(f"grammar.{sect}: 型検査が名前で読む語 {sorted(ws)} と、文法に書かれた語 {sorted(G.get(sect) or [])} が違う")
+         below = {short(n) for n in self.N if n != "syntax.laws" and self.is_a(n, "syntax.laws")}
+         if set(G.get("laws") or []) != below:   # 法則の種類は、体系の分類（laws の下位）と同じ
