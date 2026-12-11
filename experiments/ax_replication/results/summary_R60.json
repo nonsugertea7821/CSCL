@@ -1,0 +1,180 @@
+{
+ "world": "R60",
+ "au": {
+  "W0": {
+   "nodes": 865,
+   "axes": 12,
+   "users": {
+    "count": 56,
+    "amount": 14,
+    "text": 1,
+    "truth": 8,
+    "ratio": 10,
+    "order": 12,
+    "yen": 8,
+    "sai": 5,
+    "cm": 8,
+    "people": 7,
+    "days": 13,
+    "hours": 6
+   },
+   "pairs_S": 36,
+   "forms": {
+    "S": {
+     "axis_tokens": 12,
+     "lost_vs_S_n": 0,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 36,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "N0": {
+     "axis_tokens": 6,
+     "lost_vs_S_n": 100,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 136,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "N1": {
+     "axis_tokens": 12,
+     "lost_vs_S_n": 0,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 36,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "I0": {
+     "axis_tokens": 1,
+     "lost_vs_S_n": 286,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 322,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "I1": {
+     "axis_tokens": 11,
+     "lost_vs_S_n": 4,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 40,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "I2": {
+     "axis_tokens": 12,
+     "lost_vs_S_n": 0,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 36,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    }
+   }
+  },
+  "W2": {
+   "nodes": 867,
+   "axes": 14,
+   "users": {
+    "count": 56,
+    "amount": 14,
+    "text": 1,
+    "truth": 8,
+    "ratio": 10,
+    "order": 12,
+    "yen": 8,
+    "dollar": 1,
+    "euro": 1,
+    "sai": 5,
+    "cm": 8,
+    "people": 7,
+    "days": 13,
+    "hours": 6
+   },
+   "pairs_S": 36,
+   "forms": {
+    "S": {
+     "axis_tokens": 14,
+     "lost_vs_S_n": 0,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 36,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "N0": {
+     "axis_tokens": 6,
+     "lost_vs_S_n": 117,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 153,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "N1": {
+     "axis_tokens": 14,
+     "lost_vs_S_n": 0,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 36,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "I0": {
+     "axis_tokens": 1,
+     "lost_vs_S_n": 309,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 345,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "I1": {
+     "axis_tokens": 11,
+     "lost_vs_S_n": 9,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 45,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    },
+    "I2": {
+     "axis_tokens": 13,
+     "lost_vs_S_n": 1,
+     "gained_vs_S_n": 0,
+     "concept_pairs": 37,
+     "refined": {
+      "count": 2,
+      "amount": 2
+     }
+    }
+   }
+  }
+ },
+ "al2": {
+  "replay": {
+   "variants": 58,
+   "no_violation": 11,
+   "alpha_rejects": 27,
+   "beta_rejects": 27,
+   "beta_only_over_alpha": 0,
+   "only_other_laws": 20
+  },
+  "baseline_errors": 864
+ }
+}
