@@ -54,6 +54,13 @@ class Builder:
             for k, val in x.items():
                 if k in SKIP:
                     continue
+                if short(str(k)) in PRIM:
+                    # 手順の変更（3回目の結果のあと）: キーが原始リテラル（例: at の count）のとき、その頂点につなぐ
+                    pr = self.new("keypair")
+                    self.edge(v, "kp", pr)
+                    self.edge(pr, "key", self.named(("P", short(str(k))), "P:" + PRIM[short(str(k))]))
+                    self.edge(pr, "val", self.enc(val, scope))
+                    continue
                 self.edge(v, "k:" + str(k), self.enc(val, scope))
             return v
         if isinstance(x, (list, tuple)):
@@ -84,17 +91,21 @@ def build(scope):
     if scope == "A":
         for k, l in O["laws"].items():
             b.item(k, {h: l[h] for h in ("assume", "derive", "require", "govern")})
-    if scope in ("B", "C"):
+    if scope in ("B", "C", "D"):
         # 手順の変更（初回の結果のあと）: 軸と基礎の関係の宣言を入れる
         for p, sec in [(a, "axes") for a in O["axes"]] + [(x, "base") for x in O["base"]]:
             b.edge(b.named(("P", p), "P:" + PRIM[p]), "decl", b.enc(O[sec][p], p))
         for k, n in O["nodes"].items():
             b.item(short(k), n)
-    if scope == "C":
+    if scope in ("C", "D"):
         for k, v in O["individuals"].items():
             b.item(short(k), v)
         for i, f in enumerate(O["facts"]):
             b.edge(b.named(("F", i), "fact"), "f", b.enc(f, "fact%d" % i))
+    if scope == "D":
+        for sec in ("grammar", "runtime"):
+            for k, v in O[sec].items():
+                b.edge(b.named(("S", sec, k), "const:%s.%s" % (sec, k)), "sec", b.enc(v, "%s.%s" % (sec, k)))
     return b
 
 
@@ -163,17 +174,17 @@ def run_scope(scope):
                 g.nodes[v]["l"] = marked[who][v]
         # G(p) と G(q) の同型: p・q の目印を、互いに対応させる
         r = iso(Gp, Gq) if not _same(G, pv[p], pv[q]) else True
-        if r is None and scope == "C" and exact_swap(p, q):
+        if r is None and scope in ("C", "D") and exact_swap(p, q, scope):
             r = True
         res["pairs"][f"{p}|{q}"] = "same" if r is True else ("timeout" if r is None else "differ_iso")
     return res
 
 
-def exact_swap(a, b):
+def exact_swap(a, b, scope="C"):
     """補助（2回目の結果のあと）: a・b の名前を全データで入れ替えて、データが完全に一致するか。一致すれば、名前だけが違う（十分条件）。"""
     def sw(x):
         if isinstance(x, dict):
-            return {k: sw(v) for k, v in x.items()}
+            return {sw(k): sw(v) for k, v in x.items()}
         if isinstance(x, list):
             return [sw(i) for i in x]
         if isinstance(x, str):
@@ -183,13 +194,13 @@ def exact_swap(a, b):
 
     def canon(swap):
         out = []
-        for sect in ("nodes", "individuals", "axes", "base"):
+        for sect in ("nodes", "individuals", "axes", "base") + (("grammar", "runtime") if scope == "D" else ()):
             for k, v in O[sect].items():
-                v = {kk: vv for kk, vv in v.items() if kk not in SKIP}
+                v = {kk: vv for kk, vv in v.items() if kk not in SKIP} if isinstance(v, dict) else v
                 kk = k
                 if swap:
                     v = sw(v)
-                    if sect in ("axes", "base"):
+                    if sect in ("axes", "base", "grammar", "runtime"):
                         kk = sw(k)
                 out.append(json.dumps([sect, kk, v], sort_keys=True, ensure_ascii=False))
         for f in O["facts"]:
@@ -227,16 +238,16 @@ def main():
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     out = {}
     lines = []
-    for scope in ("A", "B", "C"):
+    for scope in ("A", "B", "C", "D"):
         r = run_scope(scope)
         orb, und = orbits(r)
         out[scope] = {"vertices": r["vertices"], "edges": r["edges"], "pairs": r["pairs"],
                       "A": {p: len(orb[p]) for p in PRIM}, "orbit": orb, "undecided": und}
         print(scope, r["vertices"], r["edges"], "判定できなかった:", und)
-    lines.append("| 原始リテラル | 種別 | A(p) 範囲A（法則） | A(p) 範囲B（ノードの式） | A(p) 範囲C（全体） | 範囲 C の軌道 |")
-    lines.append("|---|---|---|---|---|---|")
+    lines.append("| 原始リテラル | 種別 | A(p) 範囲A（法則） | A(p) 範囲B（ノードの式） | A(p) 範囲C（ノード・個体・事実） | A(p) 範囲D（C と文法・runtime） | 範囲 D の軌道 |")
+    lines.append("|---|---|---|---|---|---|---|")
     for p in PRIM:
-        lines.append(f"| {p} | {PRIM[p]} | {out['A']['A'][p]} | {out['B']['A'][p]} | {out['C']['A'][p]} | {', '.join(out['C']['orbit'][p])} |")
+        lines.append(f"| {p} | {PRIM[p]} | {out['A']['A'][p]} | {out['B']['A'][p]} | {out['C']['A'][p]} | {out['D']['A'][p]} | {', '.join(out['D']['orbit'][p])} |")
     open(os.path.join(HERE, "results", "table.md"), "w").write("\n".join(lines))
     json.dump(out, open(os.path.join(HERE, "results", "summary.json"), "w"), ensure_ascii=False, indent=1)
     print("\n".join(lines))
