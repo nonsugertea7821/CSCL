@@ -1,0 +1,216 @@
+{
+ "C_relvar/W0": {
+  "n_errors": 1,
+  "crashed": null,
+  "errors": [
+   "法則 c_relvar: assume の {'is': 'var9', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "by_law": {
+   "c_relvar": 1
+  },
+  "variant": "C_relvar/W0"
+ },
+ "D1_refer/W0": {
+  "n_errors": 16,
+  "crashed": null,
+  "errors": [
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_meter, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_cm, var3=k_length, var6=ifact dax.yaml 14, var7=ifact dax.yaml 12, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_cm, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_meter, var3=k_length, var6=ifact dax.yaml 12, var7=ifact dax.yaml 14, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_days, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_hours, var3=k_duration, var6=ifact dax.yaml 20, var7=ifact dax.yaml 18, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_hours, var10=syntax.v_refer, var13=ifact dax.yaml 22, var2=ax_days, var3=k_duration, var6=ifact dax.yaml 18, var7=ifact dax.yaml 20, var9=dkey"
+  ],
+  "by_law": {
+   "gen_key1": 16
+  },
+  "variant": "D1_refer/W0"
+ },
+ "D2_refer_measure/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W0"
+ },
+ "D1_refer/W1": {
+  "n_errors": 24,
+  "crashed": null,
+  "errors": [
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_hours, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_days, var3=k_duration, var6=ifact dax.yaml 18, var7=ifact dax.yaml 20, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_meter, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_cm, var3=k_length, var6=ifact dax.yaml 14, var7=ifact dax.yaml 12, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_days, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_hours, var3=k_duration, var6=ifact dax.yaml 20, var7=ifact dax.yaml 18, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_cm, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_meter, var3=k_length, var6=ifact dax.yaml 12, var7=ifact dax.yaml 14, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 6, var9=dkey"
+  ],
+  "by_law": {
+   "gen_key1": 24
+  },
+  "variant": "D1_refer/W1"
+ },
+ "D2_refer_measure/W1": {
+  "n_errors": 4,
+  "crashed": null,
+  "errors": [
+   "法則 gen_key2（宣言した2つの動詞の先がともに同じ2つは、同じ名前で書く（動詞2つ））に反する: var1=ax_yen, var10=syntax.v_refer, var11=syntax.v_measure, var12=ifact dax.yaml 23, var13=ifact dax.yaml 24, var14=ifact dax.yaml 25, var2=ax_yen2, var3=k_money, var4=r1, var6=ifact dax.yaml 2, var7=ifact dax.yaml 22, var8=ifact dax.yaml 3, var9=dkey",
+   "法則 gen_key2（宣言した2つの動詞の先がともに同じ2つは、同じ名前で書く（動詞2つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var11=syntax.v_measure, var12=ifact dax.yaml 3, var13=ifact dax.yaml 24, var14=ifact dax.yaml 25, var2=ax_yen, var3=k_money, var4=r1, var6=ifact dax.yaml 22, var7=ifact dax.yaml 2, var8=ifact dax.yaml 23, var9=dkey",
+   "法則 gen_key2（宣言した2つの動詞の先がともに同じ2つは、同じ名前で書く（動詞2つ））に反する: var1=ax_yen, var10=syntax.v_measure, var11=syntax.v_refer, var12=ifact dax.yaml 22, var13=ifact dax.yaml 25, var14=ifact dax.yaml 24, var2=ax_yen2, var3=r1, var4=k_money, var6=ifact dax.yaml 3, var7=ifact dax.yaml 23, var8=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key2（宣言した2つの動詞の先がともに同じ2つは、同じ名前で書く（動詞2つ））に反する: var1=ax_yen2, var10=syntax.v_measure, var11=syntax.v_refer, var12=ifact dax.yaml 2, var13=ifact dax.yaml 25, var14=ifact dax.yaml 24, var2=ax_yen, var3=r1, var4=k_money, var6=ifact dax.yaml 23, var7=ifact dax.yaml 3, var8=ifact dax.yaml 22, var9=dkey"
+  ],
+  "by_law": {
+   "gen_key2": 4
+  },
+  "variant": "D2_refer_measure/W1"
+ },
+ "D1_refer/W2": {
+  "n_errors": 24,
+  "crashed": null,
+  "errors": [
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_hours, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_days, var3=k_duration, var6=ifact dax.yaml 18, var7=ifact dax.yaml 20, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_meter, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_cm, var3=k_length, var6=ifact dax.yaml 14, var7=ifact dax.yaml 12, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_cm, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_meter, var3=k_length, var6=ifact dax.yaml 12, var7=ifact dax.yaml 14, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_days, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_hours, var3=k_duration, var6=ifact dax.yaml 20, var7=ifact dax.yaml 18, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 23, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 22, var9=dkey"
+  ],
+  "by_law": {
+   "gen_key1": 24
+  },
+  "variant": "D1_refer/W2"
+ },
+ "D2_refer_measure/W2": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W2"
+ },
+ "D1_refer/W3": {
+  "n_errors": 24,
+  "crashed": null,
+  "errors": [
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_cm, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_meter, var3=k_length, var6=ifact dax.yaml 12, var7=ifact dax.yaml 14, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen2, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 22, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_hours, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_days, var3=k_duration, var6=ifact dax.yaml 18, var7=ifact dax.yaml 20, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_meter, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_cm, var3=k_length, var6=ifact dax.yaml 14, var7=ifact dax.yaml 12, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen2, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 22, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_days, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_hours, var3=k_duration, var6=ifact dax.yaml 20, var7=ifact dax.yaml 18, var9=dkey"
+  ],
+  "by_law": {
+   "gen_key1": 24
+  },
+  "variant": "D1_refer/W3"
+ },
+ "D2_refer_measure/W3": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W3"
+ },
+ "D1_refer/W4": {
+  "n_errors": 16,
+  "crashed": null,
+  "errors": [
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_pound, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 8, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_dollar, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 4, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_hours, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_days, var3=k_duration, var6=ifact dax.yaml 18, var7=ifact dax.yaml 20, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_meter, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_cm, var3=k_length, var6=ifact dax.yaml 14, var7=ifact dax.yaml 12, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_yen, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_euro, var3=k_money, var6=ifact dax.yaml 2, var7=ifact dax.yaml 6, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_pound, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 8, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_dollar, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 4, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_euro, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_yen, var3=k_money, var6=ifact dax.yaml 6, var7=ifact dax.yaml 2, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_cm, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_meter, var3=k_length, var6=ifact dax.yaml 12, var7=ifact dax.yaml 14, var9=dkey",
+   "法則 gen_key1（宣言した動詞の先が同じ2つは、同じ名前で書く（動詞1つ））に反する: var1=ax_days, var10=syntax.v_refer, var13=ifact dax.yaml 24, var2=ax_hours, var3=k_duration, var6=ifact dax.yaml 20, var7=ifact dax.yaml 18, var9=dkey"
+  ],
+  "by_law": {
+   "gen_key1": 16
+  },
+  "variant": "D1_refer/W4"
+ },
+ "D2_refer_measure/W4": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D2_refer_measure/W4"
+ },
+ "D0_nodecl/W1": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "variant": "D0_nodecl/W1"
+ }
+}

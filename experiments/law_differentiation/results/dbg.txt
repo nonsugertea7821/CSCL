@@ -1,0 +1,4 @@
+T1_const_verb 24 {'g': 24}
+T2_var_verb_no_decl 148 {'g': 148}
+T3_decl_const_d 0 {}
+T4_decl_var_d 0 {}

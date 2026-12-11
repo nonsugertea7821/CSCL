@@ -13,7 +13,7 @@ def make_copy(name, syntax_edit=None, checker_edit=None):
     if d.exists(): shutil.rmtree(d)
     d.mkdir(parents=True)
     shutil.copytree(ROOT / "cscl", d / "cscl", ignore=shutil.ignore_patterns("__pycache__", "trial"))
-    shutil.copy(ROOT / "cscl.yaml", d / "cscl.yaml")
+    shutil.copy(ROOT / "cscl.yaml", d / "cscl.yaml"); shutil.copy(ROOT / "cscl.sig_class.yaml", d / "cscl.sig_class.yaml")
     if syntax_edit:
         p = d / "cscl/library/syntax/syntax.yaml"; p.write_text(syntax_edit(p.read_text(encoding="utf-8")), encoding="utf-8")
     if checker_edit:
