@@ -36,7 +36,7 @@ def verb(a, to, extends="v_measure", lit=None, name=None, display=None):
 def lit_text(name): return name.replace("v_ax_", "")
 
 def kmag_nodes():
-    return [f"  kmag_{k}: {{display: {KDISPLAY[k]}の値, extends: magnitude}}" for k in KINDS]
+    return [f"  kmag_{k}: {{display: {KDISPLAY[k]}の値, extends: magnitude, val: {{text: {k}}}}}" for k in KINDS]
 def kind_verbs():
     return [f"  v_kind_{k}: {{display: {KDISPLAY[k]}を量る, extends: v_measure, from: continuant, to: kmag_{k}}}" for k in KINDS]
 
@@ -61,7 +61,7 @@ V.append(("V3b 軸ごとの名前リテラル（verbatim と val）", text(nodes
 V.append(("V4 kind の動詞の下に軸の動詞", text(nodes=v4())))
 V5a_nodes = v3("val") + ["  fee_yen: {display: 円の金額, extends: magnitude, mod: {of: [v_ax_yen, from]}}"]
 V.append(("V5a 使う側のノードが軸の動詞を指す", text(nodes=V5a_nodes)))
-V.append(("V5b 個体の事実が軸の動詞を動詞として使う", text(nodes=v3("val"), inds=["  my_fee: {is: magnitude, display: ある金額}", "  my_value: {is: magnitude, display: ある値}"], facts=["  - {is: v_ax_yen, from: my_fee, to: my_value}"])))
+V.append(("V5b 個体の事実が軸の動詞を動詞として使う", text(nodes=v3("val"), inds=["  my_fee: {is: magnitude, display: ある金額}", "  my_value: {is: kmag_money, display: ある値}"], facts=["  - {is: v_ax_yen, from: my_fee, to: my_value}"])))
 V.append(("V5c 換算の比の個体を軸の動詞の間に置く", text(nodes=v3("val"), inds=["  conv_dollar_yen: {is: magnitude, display: 換算, val: {amount: 150}}"], facts=["  - {is: v_depend, from: v_ax_dollar, to: conv_dollar_yen}", "  - {is: v_depend, from: conv_dollar_yen, to: v_ax_yen}"])))
 V.append(("V6 別名（display だけが違う）", text(nodes=v3("val") + [verb("yen", "kmag_money", lit="val", name="v_ax_yen2", display="円で量る（別名）").replace("val: {text: yen2}", "val: {text: yen}")])))
 V.append(("V7 本当に新しい軸（gbp）", text(nodes=v3("val") + ["  v_ax_gbp: {display: ポンドで量る, extends: v_measure, from: continuant, to: kmag_money, val: {text: gbp}}"])))
