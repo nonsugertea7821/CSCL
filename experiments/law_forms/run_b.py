@@ -15,7 +15,14 @@ p = TMP / "cscl/library/syntax/syntax.yaml"; t = p.read_text(encoding="utf-8")
 ind_anchor = [l for l in t.splitlines() if l.startswith("  one_name: {is: law_rule")][0]
 fact_anchor = "  - {is: v_require, from: one_name, to: {is: r_differ, from: var1, to: var2}}"
 assert t.count(ind_anchor) == 1 and t.count(fact_anchor) == 1
-REL = ["  probe_lacks: {is: law_relation, display: 探り: 組の相手の式のうち、自分が持たないものがある（r_pair を前提にしない）}", "  probe_differ: {is: law_relation, display: 探り: どちらかが相手の式のどれかを持たない（r_pair を前提にしない）}"]
+REL = ["  probe_lacks: {is: law_relation, display: 探り（r_pair を前提にしない lacks）}", "  probe_differ: {is: law_relation, display: 探り（r_pair を前提にしない differ）}"]
+REL += ["  probe_hasacc: {is: law_relation, display: 探り（積み上がった式を持つ）}"]
+LAWS3 = ["  probe_hasacc_law: {is: law_rule, display: 探り（積み上がった式を持つ語）}", "  probe_noacc_pair: {is: law_rule, display: 探り（積み上がった式を持たない2つ）}"]
+FACTS3 = ["  - {is: v_assume, from: probe_hasacc_law, to: {is: r_acc, from: var1, to: var2}}", "  - {is: v_derive, from: probe_hasacc_law, to: {is: probe_hasacc, from: var1}}",
+          "  - {is: v_assume, from: probe_noacc_pair, to: {is: exists, from: var1}}", "  - {is: v_assume, from: probe_noacc_pair, to: {is: exists, from: var2}}",
+          "  - {is: v_assume, from: probe_noacc_pair, to: {is: same, from: var1, to: var2, neg: true}}",
+          "  - {is: v_assume, from: probe_noacc_pair, to: {is: probe_hasacc, from: var1, neg: true}}", "  - {is: v_assume, from: probe_noacc_pair, to: {is: probe_hasacc, from: var2, neg: true}}",
+          "  - {is: v_require, from: probe_noacc_pair, to: {is: same, from: var1, to: var2}}"]
 LAWS2 = ["  probe_lacks_all: {is: law_rule, display: 探り（r_pair を外した lacks）}", "  probe_differ_l: {is: law_rule, display: 探り（左）}", "  probe_differ_r: {is: law_rule, display: 探り（右）}",
          "  probe_all_differ: {is: law_rule, display: 探り（異なる全ての組が probe_differ）}"]
 FACTS2 = ["  - {is: v_assume, from: probe_lacks_all, to: {is: exists, from: var1}}", "  - {is: v_assume, from: probe_lacks_all, to: {is: r_acc, from: var2, to: var3}}",
@@ -30,7 +37,7 @@ facts = ["  - {is: v_assume, from: probe_one_name_all, to: {is: exists, from: va
          "  - {is: v_require, from: probe_one_name_all, to: {is: r_differ, from: var1, to: var2}}",
          "  - {is: v_assume, from: probe_pair_count, to: {is: r_pair, from: var1, to: var2}}",
          "  - {is: v_require, from: probe_pair_count, to: {is: same, from: var1, to: var2}}"]
-t = t.replace(ind_anchor, ind_anchor + "\n" + "\n".join(ind + REL + LAWS2)).replace(fact_anchor, fact_anchor + "\n" + "\n".join(facts + FACTS2))
+t = t.replace(ind_anchor, ind_anchor + "\n" + "\n".join(ind + REL + LAWS2 + LAWS3)).replace(fact_anchor, fact_anchor + "\n" + "\n".join(facts + FACTS2 + FACTS3))
 p.write_text(t, encoding="utf-8")
 CODE = r'''
 import contextlib, io, json, sys

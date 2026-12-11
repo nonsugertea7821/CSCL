@@ -10,16 +10,6 @@
   ],
   "表示": "部分であることは反対称的"
  },
- "acyclic": {
-  "求める文の関係": "same",
-  "前提": [
-   "r_ancestor(var1, var2)"
-  ],
-  "求める文": [
-   "¬same(var1, var2)"
-  ],
-  "表示": "定義は自分自身を参照しない（自分の祖先にならない）"
- },
  "one_spelling": {
   "求める文の関係": "same",
   "前提": [
@@ -123,18 +113,6 @@
    "same(var2, var3)"
   ],
   "表示": "一つの領域が置く扱いは一つ"
- },
- "collection_level": {
-  "求める文の関係": "same",
-  "前提": [
-   "of(var1, syntax.v_collect)",
-   "to(var1, var2)"
-  ],
-  "求める文": [
-   "¬r_ancestor(var2, syntax.kind_collection)",
-   "¬same(var2, syntax.kind_collection)"
-  ],
-  "表示": "種類の集まりの成員は、1階の種類。種類の集まりそのものを成員にしない"
  },
  "kdep_antisymmetric": {
   "求める文の関係": "same",
