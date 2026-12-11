@@ -8,7 +8,7 @@ structure Node where
   deriving DecidableEq
 
 def twin (a b : Node) : Prop :=
-  a.lit = b.lit ∧ a.refs.length = b.refs.length ∧ ∀ i, a.refs[i]? = b.refs[i]?   -- 同じ位置の参照の類が等しい
+  a.lit = b.lit ∧ a.refs.length = b.refs.length ∧ ∀ i : Nat, a.refs[i]? = b.refs[i]?   -- 同じ位置の参照の類が等しい
 
 theorem twin_iff (a b : Node) : twin a b ↔ a.lit = b.lit ∧ a.refs = b.refs := by
   sorry
