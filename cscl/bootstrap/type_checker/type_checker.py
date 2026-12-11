@@ -737,8 +737,10 @@ def evaluate(rules, F, V):
     if bad:
         return [("strata", {}, f"否定を通して循環している関係 {bad}")]
     for level in sorted(set(st.values())):
-        layer = [(lid, compile_atoms(l["assume"]), [atom(f)[1:] for f in l["derive"]])
-                 for lid, l in rules if l["derive"] and all(st[atom(f)[1]] == level for f in l["derive"])]
+        # 頭（derive）ごとに層を見る。頭の層が違う規則は、頭の層ごとに、その層の頭だけを導く（実験P6 の形式化と同じ。issue #32）。
+        # 規則のどの頭の層も、前提の関係の層以上なので、前提は、その層までに閉じている。
+        layer = [(lid, compile_atoms(l["assume"]), [atom(f)[1:] for f in l["derive"] if st[atom(f)[1]] == level])
+                 for lid, l in rules if any(st[atom(f)[1]] == level for f in l["derive"])]
         heads = lambda cs, b, outs: [(rel, tuple(b.get(a, a) if a in V else a for a in args)) for rel, args in outs]
         delta = Facts()   # 増えた文だけを使う（semi-naive）。最初の一回は全部で当てる
         for _, cs, outs in layer:
