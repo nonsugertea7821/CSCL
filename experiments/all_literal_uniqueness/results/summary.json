@@ -1,0 +1,98 @@
+{
+ "ノード": {
+  "same": [],
+  "unresolved": []
+ },
+ "個体: domain": {
+  "same": [
+   [
+    "ja_basic",
+    "en_basic"
+   ]
+  ],
+  "unresolved": []
+ },
+ "個体: law_rule": {
+  "same": [],
+  "unresolved": [
+   [
+    "overlap_down",
+    "overlap_up"
+   ],
+   [
+    "one_spelling",
+    "one_structure"
+   ],
+   [
+    "pair_near",
+    "pair_back"
+   ],
+   [
+    "mod_differ_left",
+    "mod_differ_right"
+   ],
+   [
+    "differ_left",
+    "differ_right"
+   ],
+   [
+    "defined_by_mod",
+    "defined_by_mod_with"
+   ],
+   [
+    "closed_under",
+    "closed_under_back"
+   ],
+   [
+    "closed_under_mod",
+    "closed_under_mod_back"
+   ]
+  ]
+ },
+ "個体: law_relation": {
+  "same": [],
+  "unresolved": [
+   [
+    "r_written",
+    "sig_class"
+   ],
+   [
+    "part_of_verb",
+    "part_from"
+   ],
+   [
+    "part_of_verb",
+    "part_to"
+   ],
+   [
+    "fact_verb",
+    "fact_from"
+   ],
+   [
+    "fact_verb",
+    "fact_to"
+   ]
+  ]
+ },
+ "個体: law_given": {
+  "same": [
+   [
+    "unique_names",
+    "step"
+   ],
+   [
+    "unique_names",
+    "frame"
+   ],
+   [
+    "unique_names",
+    "halt"
+   ],
+   [
+    "unique_names",
+    "no_confusion"
+   ]
+  ],
+  "unresolved": []
+ }
+}
