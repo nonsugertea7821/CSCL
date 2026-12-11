@@ -133,7 +133,7 @@ def q_node(n, dom):
 RULE_VERBS = ("v_assume", "v_derive", "v_require")
 RULE_ROLE = {}
 # 型検査が名前で読む語（文法の節ごと）。syntax の grammar の同じ節と等しいことを確かめる（翻訳する側が知っている語は、文法に書かれている）
-KEYWORDS = {"laws": {"law_rule", "law_given"}, "rule_word": set(RULE_VERBS) | {"v_govern", "variable", "law_relation"},
+KEYWORDS = {"axiom": {"law_rule", "law_given"}, "rule_word": set(RULE_VERBS) | {"v_govern", "variable", "law_relation"},
             "use_word": {"v_use", "v_presume"}, "world": {"world", "closed_world"}}
 
 
@@ -324,7 +324,7 @@ def core_sections(O):
     """領域と法則は、ontology.yaml の個体と事実で書く。検査と実行器が読む形に並べる（中身の検査は、ほかと同じく gather が行う）:
     domains: {領域: {display, uses: [使う領域]}}、laws: {法則: {kind, display, assume, derive, require, govern}}。"""
     I, F = O.get("individuals") or {}, O.get("facts") or []
-    kinds = set((O.get("grammar") or {}).get("laws") or [])   # 法則の種類は文法が挙げる（laws の下位と等しいことは check_grammar が確かめる）
+    kinds = set((O.get("grammar") or {}).get("axiom") or [])   # 法則の種類は文法が挙げる（axiom の下位と等しいことは check_grammar が確かめる）
     O["domains"] = {i: {"display": x.get("display"), "uses": []} for i, x in I.items() if short(x.get("is")) == "domain"}
     O["laws"] = {i: {"kind": short(x["is"]), "display": x.get("display"), "assume": [], "derive": [], "require": [], "govern": []}
                  for i, x in I.items() if short(x.get("is")) in kinds}
@@ -840,9 +840,9 @@ class Ontology:
         for sect, ws in KEYWORDS.items():
             if set(G.get(sect) or []) != ws:
                 err(f"grammar.{sect}: 型検査が名前で読む語 {sorted(ws)} と、文法に書かれた語 {sorted(G.get(sect) or [])} が違う")
-        below = {short(n) for n in self.N if n != "syntax.laws" and self.is_a(n, "syntax.laws")}
-        if set(G.get("laws") or []) != below:   # 法則の種類は、体系の分類（laws の下位）と同じ
-            err(f"grammar.laws: 文法に書かれた法則の種類 {sorted(G.get('laws') or [])} が、laws の下位 {sorted(below)} と違う")
+        below = {short(n) for n in self.N if n != "syntax.axiom" and self.is_a(n, "syntax.axiom")}
+        if set(G.get("axiom") or []) != below:   # 法則の種類は、体系の分類（axiom の下位）と同じ
+            err(f"grammar.axiom: 文法に書かれた法則の種類 {sorted(G.get('axiom') or [])} が、axiom の下位 {sorted(below)} と違う")
         L = self.O["laws"]
         for lid, l in L.items():
             where = f"法則 {lid}"

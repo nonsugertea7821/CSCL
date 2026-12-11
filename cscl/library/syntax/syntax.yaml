@@ -1,7 +1,7 @@
 domain: syntax
 
 grammar:
-  grammar: [system, nodes, mod, cmp, base, axes, run, position, rel, function, value, logic, runtime, strategy, world, laws, rule_word, use_word, domain, individuals, facts, grammar]
+  grammar: [system, nodes, mod, cmp, base, axes, run, position, rel, function, value, logic, runtime, strategy, world, axiom, rule_word, use_word, domain, individuals, facts, grammar]
   system: [base, axes, nodes, individuals, facts, runtime, grammar]
   nodes: [display, gloss, extends, from, to, new_kind, holds, pre, post, always, sometime, ranges, form, of, with, at, neg, mod, val, cmp, axis, many, opposite, derive, via, verbatim]
   mod: [of, with, neg, quant, at]
@@ -17,7 +17,7 @@ grammar:
   runtime: [pre_rule, post_rule, law_check, binding, choice, progress]
   strategy: [replace, every_step, distinct, recorded, changes_state]
   world: [world, closed_world]
-  laws: [law_rule, law_given]
+  axiom: [law_rule, law_given]
   rule_word: [v_assume, v_derive, v_require, v_govern, variable, law_relation]
   use_word: [v_use, v_presume]
   domain: [domain, axes, nodes, individuals, facts]
@@ -29,7 +29,7 @@ nodes:
   role_depend_from_rewrite_rule: {display: 書き換えの規則へ依存する役割, extends: role, mod: {of: [v_depend, from], with: rewrite_rule}}
   rewrite_rule: {display: 書き換えの規則, extends: definition, mod: refer_from_post}
   refer_from_post: {display: 後の状態の指定へ述べる（始点）, extends: quality, of: [v_refer, from], with: post}
-  refer_from_laws: {display: 法則へ述べる（始点）, extends: quality, of: [v_refer, from], with: laws}
+  refer_from_axiom: {display: 公理へ述べる（始点）, extends: quality, of: [v_refer, from], with: axiom}
   word: {display: 語, extends: information_entity_express_from_natural_language, mod: {of: [v_compose, from], with: sentence}}
   v_refer: {display: 述べる, extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}]}
   v_agree: {display: 一致する, extends: occurrent, from: continuant, to: continuant, holds: [{is: refer, from: from, to: new}, {is: refer, from: to, to: new}]}
@@ -110,9 +110,9 @@ nodes:
   ranges: {display: 変数が動く範囲の指定, extends: expression_part, mod: refer_from_variable}
   arity: {display: 端の数, extends: magnitude, mod: {of: [v_measure, from], with: state_relation}}
   sentence_refer_from_state_relation: {display: 状態の関係へ述べる文, extends: sentence, mod: refer_from_state_relation}
-  laws: {display: 法則, extends: sentence_refer_from_state_relation, val: {truth: true}}
-  law_rule: {display: 規則で書いた法則, extends: laws, mod: {of: [v_assume, from], with: premise}}
-  law_given: {display: 意味を検査が与える法則, extends: laws, mod: {of: [v_assume, from], with: premise, neg: true}}
+  axiom: {display: 公理, extends: sentence_refer_from_state_relation, val: {truth: true}}
+  law_rule: {display: 規則で書いた法則, extends: axiom, mod: {of: [v_assume, from], with: premise}}
+  law_given: {display: 意味を検査が与える法則, extends: axiom, mod: {of: [v_assume, from], with: premise, neg: true}}
   premise: {display: 法則の前提, extends: sentence_refer_from_state_relation, mod: {of: [v_assume, to], with: law_rule}, many: true}
   derived: {display: 法則が導く文, extends: sentence_refer_from_state_relation, mod: {of: [v_derive, to], with: law_rule}, many: true}
   required: {display: 法則が求める文, extends: sentence_refer_from_state_relation, mod: {of: [v_require, to], with: law_rule}, many: true}
@@ -145,7 +145,7 @@ nodes:
   between: {display: 範囲の判定, extends: value_not_before_from, mod: not_after_from}
 
   logic: {display: 述語論理の語, extends: word, mod: refer_from_sentence}
-  rule_word: {display: 法則を組み立てる語, extends: word, mod: {of: [v_compose, to], with: laws}}
+  rule_word: {display: 法則を組み立てる語, extends: word, mod: {of: [v_compose, to], with: axiom}}
   use_word: {display: 領域の宣言を組み立てる語, extends: word, mod: {of: [v_compose, to], with: domain}}
   sentence_refer_from_sentence: {display: 文へ述べる文, extends: sentence, mod: refer_from_sentence}
   not: {display: 否定（示されていない文を述べる文）, extends: sentence_refer_from_sentence, mod: refer_from_facts}

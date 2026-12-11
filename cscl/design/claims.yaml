@@ -2,14 +2,14 @@ domain: lang
 nodes:
   is_from_lang_decision: {display: 言語の設計の決定へ属する（始点）, extends: quality, of: [is, from], with: lang_decision}
 
-  axiom_layer: {display: 公理の層, extends: section, mod: refer_from_laws}
+  axiom_layer: {display: 公理の層, extends: section, mod: refer_from_axiom}
   std_layer: {display: 標準の語彙の層, extends: section, mod: {of: [v_depend, from], with: axiom_layer}}
   lang_decision: {display: 言語の設計の決定, extends: exp.decision, mod: {of: [v_compose, from], with: cscl}}
   lang_dec_adopted: {display: 言語の採用済みの決定, extends: exp.dec_adopted, mod: is_from_lang_decision}
   lang_dec_tentative: {display: 言語の暫定の決定, extends: exp.dec_tentative, mod: is_from_lang_decision}
   lang_dec_withdrawn: {display: 言語の取り下げた決定, extends: exp.dec_withdrawn, mod: is_from_lang_decision}
   v_not_depend: {display: に依存しない, extends: v_immune, from: continuant, to: continuant, opposite: v_depend}
-  type_checker: {display: 型検査器, extends: artifact, mod: refer_from_laws}
+  type_checker: {display: 型検査器, extends: artifact, mod: refer_from_axiom}
   sequence_domain: {display: 過程について述べる領域, extends: syntax.domain, mod: {of: [v_refer, from], with: process}}
   previous_checker: {display: 前の版の型検査器, extends: type_checker, mod: {of: [v_come_after, to], with: type_checker}}
   executed_language: {display: 実行器が実行する言語, extends: language, mod: {of: [v_depend, from], with: runtime.executor}}
@@ -1517,7 +1517,7 @@ facts:
   - {is: v_refer, from: h_law_check_by_always, to: {is: v_depend, from: runtime.law_check, to: syntax.always}}
   - {is: exp.v_check, from: b_law_check_by_always, to: h_law_check_by_always}
   - {is: exp.v_ground, from: d_cscl_display_derived, to: h_law_check_by_always}
-  - {is: v_refer, from: h_required_by_laws, to: {is: v_depend, from: syntax.required, to: syntax.laws}}
+  - {is: v_refer, from: h_required_by_laws, to: {is: v_depend, from: syntax.required, to: syntax.axiom}}
   - {is: exp.v_check, from: b_required_by_laws, to: h_required_by_laws}
   - {is: exp.v_ground, from: d_cscl_display_derived, to: h_required_by_laws}
   - {is: v_refer, from: h_check_immune_parts, to: {is: v_not_depend, from: type_checker, to: syntax.passage}}
@@ -1940,7 +1940,7 @@ facts:
   - {is: exp.v_support, from: o_sys_mpw_no_new, to: h_mod_phrase_without_with}
   - {is: v_refer, from: o_sys_mpw_law_clean, to: {is: v_level, from: sys_mod_phrase_without_with_fix.py_T.mean_value, to: 0.0}}
   - {is: exp.v_support, from: o_sys_mpw_law_clean, to: h_mod_phrase_without_with}
-  - {is: v_refer, from: h_display_law_redundant, to: {is: v_not_depend, from: syntax.display, to: syntax.laws}}
+  - {is: v_refer, from: h_display_law_redundant, to: {is: v_not_depend, from: syntax.display, to: syntax.axiom}}
   - {is: exp.v_check, from: b_display_law_redundant, to: h_display_law_redundant}
   - {is: v_refer, from: o_sys_dlr_orig_crash, to: {is: v_level, from: sys_display_law_redundant.crash.mean_value, to: 1.0}}
   - {is: v_refer, from: o_sys_dlr_hand_caught, to: {is: v_level, from: sys_display_law_redundant_fix.caught_O_mut.mean_value, to: 91.0}}

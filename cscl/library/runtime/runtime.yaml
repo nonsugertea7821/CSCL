@@ -23,7 +23,7 @@ nodes:
   pre_rule: {display: 前の状態の確かめ方, extends: strategy, mod: {of: [v_refer, from], with: pre}}
   post_rule: {display: 後の状態の作り方, extends: strategy, mod: refer_from_post}
   replace: {display: 否定の文を取り除き肯定の文を加える, extends: post_rule, mod: {of: [v_refer, from], with: not}}
-  law_check: {display: 法則を確かめる時点, extends: strategy, mod: refer_from_laws}
+  law_check: {display: 法則を確かめる時点, extends: strategy, mod: refer_from_axiom}
   every_step: {display: 1歩ごとに確かめる, extends: law_check, mod: {of: [v_come_after, from], with: steps}}
   binding: {display: 位置への個体の割り当て方, extends: strategy, mod: refer_from_individuals}
   distinct: {display: 位置ごとに別の個体を割り当てる, extends: binding, cmp: [{axis: text, a: from, b: to, rel: differ}]}
