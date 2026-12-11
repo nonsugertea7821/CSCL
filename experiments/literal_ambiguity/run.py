@@ -153,6 +153,7 @@ def main():
         summary["m1"][s]["focal_literals"] = {t: sorted({n for n, _ in D.get(t, [])}) for t in FOCAL}
         summary["m2"][s] = m2(L)
         summary["m3"][s] = m3(s)
+    toks_all |= set(FOCAL)   # 手順の変更: 注目する語はリテラルにない語（theorem など）も M4 を引く
     w = m4(sorted(toks_all))
     summary["m4"] = w
     json.dump(summary, open(os.path.join(HERE, "results", "summary.json"), "w"), ensure_ascii=False, indent=1, default=str)

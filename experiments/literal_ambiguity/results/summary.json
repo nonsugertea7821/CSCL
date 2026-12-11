@@ -1,0 +1,1480 @@
+{
+ "n_literals": {
+  "S0": 592,
+  "S158": 592,
+  "SP": 593
+ },
+ "m1": {
+  "S0": {
+   "focal": {
+    "rule": {
+     "n": 9,
+     "p": 7
+    },
+    "law": {
+     "n": 5,
+     "p": 4
+    },
+    "given": {
+     "n": 1,
+     "p": 1
+    },
+    "axiom": null,
+    "theorem": null,
+    "constraint": null,
+    "derivation": null,
+    "governing": null,
+    "word": {
+     "n": 4,
+     "p": 3
+    },
+    "laws": {
+     "n": 2,
+     "p": 2
+    },
+    "relation": {
+     "n": 4,
+     "p": 4
+    },
+    "check": {
+     "n": 1,
+     "p": 1
+    },
+    "kind": {
+     "n": 23,
+     "p": 6
+    }
+   },
+   "top": [
+    [
+     "j",
+     {
+      "n": 24,
+      "p": 13
+     }
+    ],
+    [
+     "from",
+     {
+      "n": 61,
+      "p": 12
+     }
+    ],
+    [
+     "v",
+     {
+      "n": 35,
+      "p": 8
+     }
+    ],
+    [
+     "rule",
+     {
+      "n": 9,
+      "p": 7
+     }
+    ],
+    [
+     "to",
+     {
+      "n": 26,
+      "p": 6
+     }
+    ],
+    [
+     "part",
+     {
+      "n": 25,
+      "p": 6
+     }
+    ],
+    [
+     "kind",
+     {
+      "n": 23,
+      "p": 6
+     }
+    ],
+    [
+     "not",
+     {
+      "n": 12,
+      "p": 6
+     }
+    ],
+    [
+     "compose",
+     {
+      "n": 8,
+      "p": 6
+     }
+    ],
+    [
+     "refer",
+     {
+      "n": 22,
+      "p": 5
+     }
+    ],
+    [
+     "depend",
+     {
+      "n": 7,
+      "p": 5
+     }
+    ],
+    [
+     "concept",
+     {
+      "n": 6,
+      "p": 5
+     }
+    ],
+    [
+     "state",
+     {
+      "n": 5,
+      "p": 5
+     }
+    ],
+    [
+     "mod",
+     {
+      "n": 51,
+      "p": 4
+     }
+    ],
+    [
+     "closed",
+     {
+      "n": 17,
+      "p": 4
+     }
+    ],
+    [
+     "new",
+     {
+      "n": 17,
+      "p": 4
+     }
+    ],
+    [
+     "role",
+     {
+      "n": 14,
+      "p": 4
+     }
+    ],
+    [
+     "step",
+     {
+      "n": 10,
+      "p": 4
+     }
+    ],
+    [
+     "after",
+     {
+      "n": 6,
+      "p": 4
+     }
+    ],
+    [
+     "express",
+     {
+      "n": 6,
+      "p": 4
+     }
+    ],
+    [
+     "experiment",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "language",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "law",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "same",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "model",
+     {
+      "n": 4,
+      "p": 4
+     }
+    ]
+   ],
+   "tokens_n2": 172,
+   "focal_parents": {
+    "rule": [
+     "definition",
+     "law_rule",
+     "laws",
+     "role",
+     "sentence",
+     "strategy",
+     "word"
+    ],
+    "law": [
+     "expression_part",
+     "law_relation",
+     "laws",
+     "strategy"
+    ],
+    "given": [
+     "laws"
+    ],
+    "axiom": [],
+    "theorem": [],
+    "constraint": [],
+    "derivation": [],
+    "governing": [],
+    "word": [
+     "information_entity",
+     "information_entity_express_from_natural_language",
+     "word"
+    ],
+    "laws": [
+     "quality",
+     "sentence_refer_from_state_relation"
+    ],
+    "relation": [
+     "continuant",
+     "expression_part",
+     "quality",
+     "sentence"
+    ],
+    "check": [
+     "strategy"
+    ],
+    "kind": [
+     "(位置)",
+     "information_entity",
+     "kind",
+     "law_relation",
+     "law_rule",
+     "with"
+    ]
+   },
+   "focal_literals": {
+    "rule": [
+     "grammar_rule",
+     "law_rule",
+     "post_rule",
+     "pre_rule",
+     "rewrite_rule",
+     "role_depend_from_rewrite_rule",
+     "rule_word",
+     "stratified_rule",
+     "world_rule"
+    ],
+    "law": [
+     "law_check",
+     "law_domain",
+     "law_given",
+     "law_relation",
+     "law_rule"
+    ],
+    "given": [
+     "law_given"
+    ],
+    "axiom": [],
+    "theorem": [],
+    "constraint": [],
+    "derivation": [],
+    "governing": [],
+    "word": [
+     "information_entity_compose_to_word",
+     "rule_word",
+     "use_word",
+     "word"
+    ],
+    "laws": [
+     "laws",
+     "refer_from_laws"
+    ],
+    "relation": [
+     "law_relation",
+     "refer_from_state_relation",
+     "sentence_refer_from_state_relation",
+     "state_relation"
+    ],
+    "check": [
+     "law_check"
+    ],
+    "kind": [
+     "collected_kind",
+     "concept_kind",
+     "deep_kind",
+     "ind_kind_self",
+     "ind_kind_step",
+     "inherit_new_kind",
+     "inherit_new_kind_own",
+     "kind",
+     "kind_collection",
+     "kind_is",
+     "kind_self",
+     "kind_up_by_form_from",
+     "kind_up_by_form_new",
+     "kind_up_by_form_new_any",
+     "kind_up_by_form_to",
+     "kind_up_by_parent",
+     "new_kind",
+     "own_by_new_kind",
+     "r_end_new_kind",
+     "r_ind_kind",
+     "r_kind",
+     "r_kind_up",
+     "root_kind"
+    ]
+   }
+  },
+  "S158": {
+   "focal": {
+    "rule": {
+     "n": 9,
+     "p": 7
+    },
+    "law": {
+     "n": 5,
+     "p": 4
+    },
+    "given": {
+     "n": 1,
+     "p": 1
+    },
+    "axiom": {
+     "n": 2,
+     "p": 2
+    },
+    "theorem": null,
+    "constraint": null,
+    "derivation": null,
+    "governing": null,
+    "word": {
+     "n": 4,
+     "p": 3
+    },
+    "laws": null,
+    "relation": {
+     "n": 4,
+     "p": 4
+    },
+    "check": {
+     "n": 1,
+     "p": 1
+    },
+    "kind": {
+     "n": 23,
+     "p": 6
+    }
+   },
+   "top": [
+    [
+     "j",
+     {
+      "n": 24,
+      "p": 13
+     }
+    ],
+    [
+     "from",
+     {
+      "n": 61,
+      "p": 12
+     }
+    ],
+    [
+     "v",
+     {
+      "n": 35,
+      "p": 8
+     }
+    ],
+    [
+     "rule",
+     {
+      "n": 9,
+      "p": 7
+     }
+    ],
+    [
+     "to",
+     {
+      "n": 26,
+      "p": 6
+     }
+    ],
+    [
+     "part",
+     {
+      "n": 25,
+      "p": 6
+     }
+    ],
+    [
+     "kind",
+     {
+      "n": 23,
+      "p": 6
+     }
+    ],
+    [
+     "not",
+     {
+      "n": 12,
+      "p": 6
+     }
+    ],
+    [
+     "compose",
+     {
+      "n": 8,
+      "p": 6
+     }
+    ],
+    [
+     "refer",
+     {
+      "n": 22,
+      "p": 5
+     }
+    ],
+    [
+     "depend",
+     {
+      "n": 7,
+      "p": 5
+     }
+    ],
+    [
+     "concept",
+     {
+      "n": 6,
+      "p": 5
+     }
+    ],
+    [
+     "state",
+     {
+      "n": 5,
+      "p": 5
+     }
+    ],
+    [
+     "mod",
+     {
+      "n": 51,
+      "p": 4
+     }
+    ],
+    [
+     "closed",
+     {
+      "n": 17,
+      "p": 4
+     }
+    ],
+    [
+     "new",
+     {
+      "n": 17,
+      "p": 4
+     }
+    ],
+    [
+     "role",
+     {
+      "n": 14,
+      "p": 4
+     }
+    ],
+    [
+     "step",
+     {
+      "n": 10,
+      "p": 4
+     }
+    ],
+    [
+     "after",
+     {
+      "n": 6,
+      "p": 4
+     }
+    ],
+    [
+     "express",
+     {
+      "n": 6,
+      "p": 4
+     }
+    ],
+    [
+     "experiment",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "language",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "law",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "same",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "model",
+     {
+      "n": 4,
+      "p": 4
+     }
+    ]
+   ],
+   "tokens_n2": 172,
+   "focal_parents": {
+    "rule": [
+     "axiom",
+     "definition",
+     "law_rule",
+     "role",
+     "sentence",
+     "strategy",
+     "word"
+    ],
+    "law": [
+     "axiom",
+     "expression_part",
+     "law_relation",
+     "strategy"
+    ],
+    "given": [
+     "axiom"
+    ],
+    "axiom": [
+     "quality",
+     "sentence_refer_from_state_relation"
+    ],
+    "theorem": [],
+    "constraint": [],
+    "derivation": [],
+    "governing": [],
+    "word": [
+     "information_entity",
+     "information_entity_express_from_natural_language",
+     "word"
+    ],
+    "laws": [],
+    "relation": [
+     "continuant",
+     "expression_part",
+     "quality",
+     "sentence"
+    ],
+    "check": [
+     "strategy"
+    ],
+    "kind": [
+     "(位置)",
+     "information_entity",
+     "kind",
+     "law_relation",
+     "law_rule",
+     "with"
+    ]
+   },
+   "focal_literals": {
+    "rule": [
+     "grammar_rule",
+     "law_rule",
+     "post_rule",
+     "pre_rule",
+     "rewrite_rule",
+     "role_depend_from_rewrite_rule",
+     "rule_word",
+     "stratified_rule",
+     "world_rule"
+    ],
+    "law": [
+     "law_check",
+     "law_domain",
+     "law_given",
+     "law_relation",
+     "law_rule"
+    ],
+    "given": [
+     "law_given"
+    ],
+    "axiom": [
+     "axiom",
+     "refer_from_axiom"
+    ],
+    "theorem": [],
+    "constraint": [],
+    "derivation": [],
+    "governing": [],
+    "word": [
+     "information_entity_compose_to_word",
+     "rule_word",
+     "use_word",
+     "word"
+    ],
+    "laws": [],
+    "relation": [
+     "law_relation",
+     "refer_from_state_relation",
+     "sentence_refer_from_state_relation",
+     "state_relation"
+    ],
+    "check": [
+     "law_check"
+    ],
+    "kind": [
+     "collected_kind",
+     "concept_kind",
+     "deep_kind",
+     "ind_kind_self",
+     "ind_kind_step",
+     "inherit_new_kind",
+     "inherit_new_kind_own",
+     "kind",
+     "kind_collection",
+     "kind_is",
+     "kind_self",
+     "kind_up_by_form_from",
+     "kind_up_by_form_new",
+     "kind_up_by_form_new_any",
+     "kind_up_by_form_to",
+     "kind_up_by_parent",
+     "new_kind",
+     "own_by_new_kind",
+     "r_end_new_kind",
+     "r_ind_kind",
+     "r_kind",
+     "r_kind_up",
+     "root_kind"
+    ]
+   }
+  },
+  "SP": {
+   "focal": {
+    "rule": {
+     "n": 7,
+     "p": 5
+    },
+    "law": {
+     "n": 9,
+     "p": 7
+    },
+    "given": null,
+    "axiom": null,
+    "theorem": null,
+    "constraint": {
+     "n": 1,
+     "p": 1
+    },
+    "derivation": {
+     "n": 1,
+     "p": 1
+    },
+    "governing": {
+     "n": 1,
+     "p": 1
+    },
+    "word": {
+     "n": 4,
+     "p": 3
+    },
+    "laws": null,
+    "relation": {
+     "n": 4,
+     "p": 4
+    },
+    "check": {
+     "n": 1,
+     "p": 1
+    },
+    "kind": {
+     "n": 23,
+     "p": 6
+    }
+   },
+   "top": [
+    [
+     "from",
+     {
+      "n": 61,
+      "p": 13
+     }
+    ],
+    [
+     "j",
+     {
+      "n": 24,
+      "p": 13
+     }
+    ],
+    [
+     "v",
+     {
+      "n": 35,
+      "p": 8
+     }
+    ],
+    [
+     "to",
+     {
+      "n": 26,
+      "p": 7
+     }
+    ],
+    [
+     "part",
+     {
+      "n": 25,
+      "p": 7
+     }
+    ],
+    [
+     "law",
+     {
+      "n": 9,
+      "p": 7
+     }
+    ],
+    [
+     "kind",
+     {
+      "n": 23,
+      "p": 6
+     }
+    ],
+    [
+     "not",
+     {
+      "n": 12,
+      "p": 6
+     }
+    ],
+    [
+     "compose",
+     {
+      "n": 8,
+      "p": 6
+     }
+    ],
+    [
+     "depend",
+     {
+      "n": 7,
+      "p": 6
+     }
+    ],
+    [
+     "concept",
+     {
+      "n": 6,
+      "p": 6
+     }
+    ],
+    [
+     "mod",
+     {
+      "n": 51,
+      "p": 5
+     }
+    ],
+    [
+     "refer",
+     {
+      "n": 22,
+      "p": 5
+     }
+    ],
+    [
+     "closed",
+     {
+      "n": 17,
+      "p": 5
+     }
+    ],
+    [
+     "new",
+     {
+      "n": 17,
+      "p": 5
+     }
+    ],
+    [
+     "rule",
+     {
+      "n": 7,
+      "p": 5
+     }
+    ],
+    [
+     "after",
+     {
+      "n": 6,
+      "p": 5
+     }
+    ],
+    [
+     "state",
+     {
+      "n": 5,
+      "p": 5
+     }
+    ],
+    [
+     "role",
+     {
+      "n": 14,
+      "p": 4
+     }
+    ],
+    [
+     "verb",
+     {
+      "n": 12,
+      "p": 4
+     }
+    ],
+    [
+     "step",
+     {
+      "n": 10,
+      "p": 4
+     }
+    ],
+    [
+     "above",
+     {
+      "n": 7,
+      "p": 4
+     }
+    ],
+    [
+     "express",
+     {
+      "n": 6,
+      "p": 4
+     }
+    ],
+    [
+     "experiment",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ],
+    [
+     "language",
+     {
+      "n": 5,
+      "p": 4
+     }
+    ]
+   ],
+   "tokens_n2": 171,
+   "focal_parents": {
+    "rule": [
+     "constraint_law",
+     "definition",
+     "role",
+     "sentence",
+     "strategy"
+    ],
+    "law": [
+     "expression_part",
+     "law",
+     "law_relation",
+     "quality",
+     "sentence_refer_from_state_relation",
+     "strategy",
+     "word"
+    ],
+    "given": [],
+    "axiom": [],
+    "theorem": [],
+    "constraint": [
+     "law"
+    ],
+    "derivation": [
+     "law"
+    ],
+    "governing": [
+     "law"
+    ],
+    "word": [
+     "information_entity",
+     "information_entity_express_from_natural_language",
+     "word"
+    ],
+    "laws": [],
+    "relation": [
+     "continuant",
+     "expression_part",
+     "quality",
+     "sentence"
+    ],
+    "check": [
+     "strategy"
+    ],
+    "kind": [
+     "(位置)",
+     "derivation_law",
+     "information_entity",
+     "kind",
+     "law_relation",
+     "with"
+    ]
+   },
+   "focal_literals": {
+    "rule": [
+     "grammar_rule",
+     "post_rule",
+     "pre_rule",
+     "rewrite_rule",
+     "role_depend_from_rewrite_rule",
+     "stratified_rule",
+     "world_rule"
+    ],
+    "law": [
+     "constraint_law",
+     "derivation_law",
+     "governing_law",
+     "law",
+     "law_check",
+     "law_domain",
+     "law_relation",
+     "law_word",
+     "refer_from_law"
+    ],
+    "given": [],
+    "axiom": [],
+    "theorem": [],
+    "constraint": [
+     "constraint_law"
+    ],
+    "derivation": [
+     "derivation_law"
+    ],
+    "governing": [
+     "governing_law"
+    ],
+    "word": [
+     "information_entity_compose_to_word",
+     "law_word",
+     "use_word",
+     "word"
+    ],
+    "laws": [],
+    "relation": [
+     "law_relation",
+     "refer_from_state_relation",
+     "sentence_refer_from_state_relation",
+     "state_relation"
+    ],
+    "check": [
+     "law_check"
+    ],
+    "kind": [
+     "collected_kind",
+     "concept_kind",
+     "deep_kind",
+     "ind_kind_self",
+     "ind_kind_step",
+     "inherit_new_kind",
+     "inherit_new_kind_own",
+     "kind",
+     "kind_collection",
+     "kind_is",
+     "kind_self",
+     "kind_up_by_form_from",
+     "kind_up_by_form_new",
+     "kind_up_by_form_new_any",
+     "kind_up_by_form_to",
+     "kind_up_by_parent",
+     "new_kind",
+     "own_by_new_kind",
+     "r_end_new_kind",
+     "r_ind_kind",
+     "r_kind",
+     "r_kind_up",
+     "root_kind"
+    ]
+   }
+  }
+ },
+ "m2": {
+  "S0": {
+   "pairs": 4,
+   "groups": {
+    "依存する": [
+     "depend",
+     "v_depend"
+    ],
+    "上位である": [
+     "above",
+     "r_parent"
+    ],
+    "動詞である": [
+     "r_isverb",
+     "r_verb"
+    ],
+    "個体の種類": [
+     "ind_kind_self",
+     "kind_is"
+    ]
+   }
+  },
+  "S158": {
+   "pairs": 4,
+   "groups": {
+    "依存する": [
+     "depend",
+     "v_depend"
+    ],
+    "上位である": [
+     "above",
+     "r_parent"
+    ],
+    "動詞である": [
+     "r_isverb",
+     "r_verb"
+    ],
+    "個体の種類": [
+     "ind_kind_self",
+     "kind_is"
+    ]
+   }
+  },
+  "SP": {
+   "pairs": 4,
+   "groups": {
+    "依存する": [
+     "depend",
+     "v_depend"
+    ],
+    "上位である": [
+     "above",
+     "r_parent"
+    ],
+    "動詞である": [
+     "r_isverb",
+     "r_verb"
+    ],
+    "個体の種類": [
+     "ind_kind_self",
+     "kind_is"
+    ]
+   }
+  }
+ },
+ "m3": {
+  "S0": {
+   "laws": 3,
+   "law_rule": 2,
+   "law_given": 1,
+   "_count": {
+    "law_rule": {
+     "derive": 159,
+     "require": 54
+    },
+    "law_given": {
+     "govern": 5
+    }
+   }
+  },
+  "S158": {
+   "axiom": 3,
+   "law_rule": 2,
+   "law_given": 1,
+   "_count": {
+    "law_rule": {
+     "derive": 159,
+     "require": 54
+    },
+    "law_given": {
+     "govern": 5
+    }
+   }
+  },
+  "SP": {
+   "law": 3,
+   "derivation_law": 1,
+   "constraint_law": 1,
+   "governing_law": 1,
+   "(assume のみ: 割り当てなし)": 0,
+   "_count": {
+    "derivation_law": 159,
+    "constraint_law": 54,
+    "governing_law": 5
+   }
+  }
+ },
+ "m4": {
+  "a": 7,
+  "above": 4,
+  "acc": 1,
+  "act": 15,
+  "acyclic": 2,
+  "addition": 6,
+  "adds": 7,
+  "after": 3,
+  "agree": 7,
+  "agreed": 8,
+  "agreeing": 7,
+  "all": 3,
+  "always": 5,
+  "amount": 7,
+  "ancestor": 1,
+  "animal": 2,
+  "antisymmetric": 0,
+  "any": 2,
+  "arity": 1,
+  "artifact": 1,
+  "assume": 9,
+  "asymmetric": 1,
+  "at": 2,
+  "attraction": 5,
+  "axes": 11,
+  "axiom": 2,
+  "axis": 6,
+  "b": 7,
+  "back": 28,
+  "base": 30,
+  "basic": 6,
+  "be": 14,
+  "before": 2,
+  "below": 5,
+  "between": 2,
+  "binding": 16,
+  "by": 2,
+  "candidate": 2,
+  "cause": 7,
+  "chalk": 5,
+  "changes": 20,
+  "check": 38,
+  "choice": 5,
+  "class": 9,
+  "close": 37,
+  "closed": 26,
+  "cmp": 0,
+  "collect": 8,
+  "collected": 7,
+  "collection": 4,
+  "come": 22,
+  "component": 3,
+  "composable": 0,
+  "compose": 6,
+  "compute": 1,
+  "computed": 1,
+  "concept": 1,
+  "confusion": 5,
+  "constraint": 3,
+  "content": 10,
+  "continuant": 2,
+  "count": 12,
+  "cscl": 0,
+  "deduced": 2,
+  "deep": 21,
+  "def": 0,
+  "defined": 7,
+  "definition": 2,
+  "depend": 2,
+  "depended": 2,
+  "dependent": 7,
+  "depth": 6,
+  "derivation": 8,
+  "derive": 5,
+  "derived": 6,
+  "design": 14,
+  "designed": 8,
+  "designer": 5,
+  "differ": 2,
+  "dir": 0,
+  "display": 8,
+  "disposition": 4,
+  "distinct": 5,
+  "domain": 5,
+  "down": 26,
+  "earlier": 10,
+  "edge": 10,
+  "en": 1,
+  "end": 18,
+  "ends": 18,
+  "entail": 5,
+  "entity": 1,
+  "every": 2,
+  "execute": 7,
+  "executor": 1,
+  "exists": 2,
+  "expect": 6,
+  "experience": 8,
+  "experiment": 5,
+  "express": 13,
+  "expressed": 9,
+  "expression": 9,
+  "extends": 17,
+  "fact": 4,
+  "facts": 4,
+  "fits": 13,
+  "fn": 0,
+  "form": 23,
+  "frame": 17,
+  "freeze": 14,
+  "from": 0,
+  "frozen": 17,
+  "ft": 1,
+  "function": 10,
+  "ge": 2,
+  "generically": 2,
+  "given": 47,
+  "gloss": 8,
+  "go": 35,
+  "govern": 4,
+  "governing": 6,
+  "grammar": 1,
+  "grip": 10,
+  "gt": 0,
+  "halt": 8,
+  "halted": 4,
+  "has": 20,
+  "holds": 45,
+  "hypothesis": 3,
+  "identifier": 1,
+  "in": 7,
+  "ind": 0,
+  "individuals": 2,
+  "inference": 1,
+  "information": 5,
+  "inherit": 3,
+  "invention": 3,
+  "involve": 7,
+  "involving": 7,
+  "is": 13,
+  "isverb": 0,
+  "j": 2,
+  "ja": 0,
+  "kdep": 0,
+  "keep": 25,
+  "kind": 4,
+  "kmp": 0,
+  "kmw": 0,
+  "kpart": 0,
+  "lacks": 2,
+  "language": 6,
+  "later": 12,
+  "law": 7,
+  "laws": 8,
+  "layered": 2,
+  "le": 1,
+  "learn": 6,
+  "learned": 9,
+  "learning": 8,
+  "left": 24,
+  "level": 19,
+  "limit": 9,
+  "literal": 5,
+  "logic": 5,
+  "lt": 0,
+  "magnitude": 3,
+  "many": 1,
+  "map": 8,
+  "mark": 30,
+  "measure": 13,
+  "meat": 3,
+  "medium": 13,
+  "missing": 11,
+  "mod": 2,
+  "model": 16,
+  "monotone": 4,
+  "name": 15,
+  "named": 9,
+  "names": 16,
+  "narrow": 10,
+  "natural": 13,
+  "near": 9,
+  "neg": 0,
+  "new": 12,
+  "nf": 0,
+  "no": 6,
+  "nodes": 13,
+  "not": 1,
+  "nt": 1,
+  "number": 17,
+  "o": 3,
+  "occurrent": 2,
+  "of": 0,
+  "one": 9,
+  "only": 9,
+  "ontology": 2,
+  "op": 0,
+  "opposite": 11,
+  "order": 24,
+  "overlap": 5,
+  "own": 2,
+  "p": 2,
+  "pair": 9,
+  "parent": 3,
+  "parents": 3,
+  "part": 18,
+  "participant": 2,
+  "passage": 10,
+  "pattern": 10,
+  "perform": 4,
+  "performed": 4,
+  "performer": 1,
+  "placed": 18,
+  "position": 18,
+  "post": 23,
+  "pre": 0,
+  "premise": 4,
+  "presume": 4,
+  "process": 13,
+  "progress": 6,
+  "protocol": 3,
+  "put": 10,
+  "qualified": 12,
+  "quality": 7,
+  "quant": 0,
+  "r": 4,
+  "ranges": 17,
+  "ratio": 2,
+  "realizable": 2,
+  "recorded": 7,
+  "ref": 1,
+  "refer": 7,
+  "referrer": 0,
+  "rel": 0,
+  "relation": 6,
+  "rely": 1,
+  "replace": 4,
+  "require": 4,
+  "required": 6,
+  "rewrite": 3,
+  "right": 36,
+  "role": 4,
+  "root": 14,
+  "rule": 19,
+  "run": 57,
+  "runtime": 0,
+  "s": 6,
+  "same": 6,
+  "say": 12,
+  "science": 2,
+  "scope": 4,
+  "section": 15,
+  "see": 25,
+  "sees": 25,
+  "self": 3,
+  "send": 8,
+  "sentence": 4,
+  "set": 45,
+  "shallow": 6,
+  "share": 10,
+  "sibling": 1,
+  "sig": 0,
+  "signature": 5,
+  "single": 10,
+  "slot": 8,
+  "some": 5,
+  "sometime": 2,
+  "source": 11,
+  "specific": 6,
+  "specifically": 1,
+  "spelling": 7,
+  "stage": 10,
+  "staged": 7,
+  "start": 22,
+  "state": 11,
+  "std": 2,
+  "step": 21,
+  "steps": 23,
+  "strategy": 2,
+  "stratified": 8,
+  "structure": 6,
+  "sum": 8,
+  "summand": 0,
+  "syntax": 3,
+  "system": 9,
+  "t": 6,
+  "target": 6,
+  "temporal": 6,
+  "ternary": 2,
+  "text": 4,
+  "tf": 0,
+  "theorem": 2,
+  "third": 8,
+  "tn": 1,
+  "to": 0,
+  "trans": 0,
+  "transfer": 15,
+  "transitive": 2,
+  "trigger": 5,
+  "triggered": 2,
+  "truth": 5,
+  "two": 3,
+  "under": 10,
+  "unique": 4,
+  "unordered": 2,
+  "up": 14,
+  "use": 13,
+  "v": 5,
+  "val": 0,
+  "value": 11,
+  "var1": 0,
+  "var2": 0,
+  "var3": 0,
+  "var4": 0,
+  "var5": 0,
+  "variable": 7,
+  "vary": 4,
+  "verb": 2,
+  "verbatim": 2,
+  "via": 0,
+  "visible": 3,
+  "vpart": 0,
+  "weights": 10,
+  "whole": 8,
+  "with": 0,
+  "word": 11,
+  "world": 9,
+  "written": 13
+ }
+}
