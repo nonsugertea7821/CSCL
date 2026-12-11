@@ -1,1 +1,1 @@
-{"errors": ["法則 named_mod_use（名前のある中身は名前で書く）に反する: var1=axkind.quantity_kind, var2=of:\n- ontology.v_level\n- from, var3=ontology.same"], "crashed": null, "axis_fact_rows": 70, "classes": []}
+{"errors": [], "crashed": null, "axis_fact_rows": 70, "classes": []}

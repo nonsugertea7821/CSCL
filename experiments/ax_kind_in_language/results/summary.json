@@ -1,0 +1,910 @@
+{
+ "B0": {
+  "axes": {
+   "name": "B0 axes",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 0,
+   "same_class_axes": [],
+   "by_law": {},
+   "head": []
+  },
+  "node": {
+   "name": "B0 node",
+   "ok": false,
+   "n_errors": 224,
+   "crashed": null,
+   "axis_fact_rows": 0,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "by_law": {
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_people, var2=axkind.ax_dollar",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_hours, var2=axkind.ax_yen",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_cm, var2=axkind.ax_euro"
+   ]
+  },
+  "individual": {
+   "name": "B0 individual",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 16,
+   "same_class_axes": [],
+   "by_law": {},
+   "head": []
+  }
+ },
+ "kind": {
+  "axes|v_refer": {
+   "name": "kind axes v_refer",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "axes|v_depend": {
+   "name": "kind axes v_depend",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "axes|v_compose": {
+   "name": "kind axes v_compose",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "axes|v_measure": {
+   "name": "kind axes v_measure",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "axes|v_express": {
+   "name": "kind axes v_express",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "axes|v_level": {
+   "name": "kind axes v_level",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "axes|v_involve": {
+   "name": "kind axes v_involve",
+   "ok": false,
+   "n_errors": 2,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 occurrent の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 occurrent の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 occurrent の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 occurrent の事実が2つ以上ある"
+   ]
+  },
+  "node|v_refer": {
+   "name": "kind node v_refer",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_sai, var2=axkind.ax_yen"
+   ]
+  },
+  "node|v_depend": {
+   "name": "kind node v_depend",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_sai, var2=axkind.ax_dollar"
+   ]
+  },
+  "node|v_compose": {
+   "name": "kind node v_compose",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_hours, var2=axkind.ax_yen"
+   ]
+  },
+  "node|v_measure": {
+   "name": "kind node v_measure",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_people, var2=axkind.ax_euro"
+   ]
+  },
+  "node|v_express": {
+   "name": "kind node v_express",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_people, var2=axkind.ax_cm"
+   ]
+  },
+  "node|v_level": {
+   "name": "kind node v_level",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_people, var2=axkind.ax_days"
+   ]
+  },
+  "node|v_involve": {
+   "name": "kind node v_involve",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 occurrent の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 occurrent の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 occurrent の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 occurrent の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_yen, var2=axkind.ax_people"
+   ]
+  },
+  "individual|v_refer": {
+   "name": "kind individual v_refer",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 47,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_depend": {
+   "name": "kind individual v_depend",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 47,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_compose": {
+   "name": "kind individual v_compose",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 47,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_measure": {
+   "name": "kind individual v_measure",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 47,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_express": {
+   "name": "kind individual v_express",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 47,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_level": {
+   "name": "kind individual v_level",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 47,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_involve": {
+   "name": "kind individual v_involve",
+   "ok": false,
+   "n_errors": 8,
+   "crashed": null,
+   "axis_fact_rows": 42,
+   "same_class_axes": [],
+   "new_errors": 8,
+   "new_by_law": {
+    "その他": 8
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml facts[2]: from の ax_yen は、動詞 ontology.v_involve のその位置（ontology.occurrent）を占められない",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml facts[3]: from の ax_dollar は、動詞 ontology.v_involve のその位置（ontology.occurrent）を占められない",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml facts[4]: from の ax_euro は、動詞 ontology.v_involve のその位置（ontology.occurrent）を占められない"
+   ],
+   "by_law": {
+    "その他": 8
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml facts[2]: from の ax_yen は、動詞 ontology.v_involve のその位置（ontology.occurrent）を占められない",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml facts[3]: from の ax_dollar は、動詞 ontology.v_involve のその位置（ontology.occurrent）を占められない",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml facts[4]: from の ax_euro は、動詞 ontology.v_involve のその位置（ontology.occurrent）を占められない"
+   ]
+  }
+ },
+ "conv": {
+  "node|v_depend|direct": {
+   "name": "conv node v_depend direct",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_people, var2=axkind.ax_cm"
+   ]
+  },
+  "node|v_depend|via": {
+   "name": "conv node v_depend via",
+   "ok": false,
+   "n_errors": 229,
+   "crashed": null,
+   "axis_fact_rows": 30,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 5,
+   "new_by_law": {
+    "その他": 5
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 5,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "node|v_express|direct": {
+   "name": "conv node v_express direct",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_dollar, var2=axkind.ax_people"
+   ]
+  },
+  "node|v_express|via": {
+   "name": "conv node v_express via",
+   "ok": false,
+   "n_errors": 229,
+   "crashed": null,
+   "axis_fact_rows": 30,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 5,
+   "new_by_law": {
+    "その他": 5
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 5,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "node|v_compose|direct": {
+   "name": "conv node v_compose direct",
+   "ok": false,
+   "n_errors": 226,
+   "crashed": null,
+   "axis_fact_rows": 18,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 2,
+   "new_by_law": {
+    "その他": 2
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 2,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=axkind.ax_cm, var2=axkind.ax_sai"
+   ]
+  },
+  "node|v_compose|via": {
+   "name": "conv node v_compose via",
+   "ok": false,
+   "n_errors": 229,
+   "crashed": null,
+   "axis_fact_rows": 30,
+   "same_class_axes": [
+    [
+     "axkind.ax_cm",
+     "axkind.ax_days",
+     "axkind.ax_dollar",
+     "axkind.ax_euro",
+     "axkind.ax_hours",
+     "axkind.ax_people",
+     "axkind.ax_sai",
+     "axkind.ax_yen"
+    ]
+   ],
+   "new_errors": 5,
+   "new_by_law": {
+    "その他": 5
+   },
+   "new_head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
+   ],
+   "by_law": {
+    "その他": 5,
+    "one_name": 56,
+    "one_structure": 56,
+    "specific": 56,
+    "named_mod_share": 56
+   },
+   "head": [
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_money: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml k_duration: 関係 continuant の事実が2つ以上ある",
+    "experiments/ax_kind_in_language/results/tmp/axkind.yaml conv_dollar_yen: 関係 continuant の事実が2つ以上ある"
+   ]
+  },
+  "individual|v_depend|direct": {
+   "name": "conv individual v_depend direct",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 55,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_depend|via": {
+   "name": "conv individual v_depend via",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 70,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_express|direct": {
+   "name": "conv individual v_express direct",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 55,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_express|via": {
+   "name": "conv individual v_express via",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 70,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_compose|direct": {
+   "name": "conv individual v_compose direct",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 55,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  },
+  "individual|v_compose|via": {
+   "name": "conv individual v_compose via",
+   "ok": true,
+   "n_errors": 0,
+   "crashed": null,
+   "axis_fact_rows": 70,
+   "same_class_axes": [],
+   "new_errors": 0,
+   "new_by_law": {},
+   "new_head": [],
+   "by_law": {},
+   "head": []
+  }
+ }
+}

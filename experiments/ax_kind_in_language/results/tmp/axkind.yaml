@@ -1,9 +1,5 @@
 domain: axkind
 
-nodes:
-  quantity_kind: {display: 量の種類, extends: quality, mod: {of: [v_level, from]}}
-  conversion_rate: {display: 換算の比, extends: quality, mod: {of: [v_express, from]}}
-
 individuals:
   axkind: {is: domain, display: 軸と kind の関係の実験}
   ax_yen: {is: axis, display: 円の軸}
@@ -14,14 +10,14 @@ individuals:
   ax_people: {is: axis, display: 人の軸}
   ax_days: {is: axis, display: 日の軸}
   ax_hours: {is: axis, display: 時間の軸}
-  k_money: {is: quantity_kind, display: 金額}
-  k_age: {is: quantity_kind, display: 年齢}
-  k_length: {is: quantity_kind, display: 長さ}
-  k_persons: {is: quantity_kind, display: 人数}
-  k_duration: {is: quantity_kind, display: 時間の長さ}
-  conv_dollar_yen: {is: conversion_rate, display: 換算, val: {amount: 150}}
-  conv_euro_yen: {is: conversion_rate, display: 換算, val: {amount: 160}}
-  conv_days_hours: {is: conversion_rate, display: 換算, val: {amount: 24}}
+  k_money: {is: magnitude, display: 金額}
+  k_age: {is: magnitude, display: 年齢}
+  k_length: {is: magnitude, display: 長さ}
+  k_persons: {is: magnitude, display: 人数}
+  k_duration: {is: magnitude, display: 時間の長さ}
+  conv_dollar_yen: {is: magnitude, display: 換算, val: {amount: 150}}
+  conv_euro_yen: {is: magnitude, display: 換算, val: {amount: 160}}
+  conv_days_hours: {is: magnitude, display: 換算, val: {amount: 24}}
 
 facts:
   - {is: v_use, from: axkind, to: syntax}

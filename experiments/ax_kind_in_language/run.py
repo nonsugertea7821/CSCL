@@ -47,9 +47,10 @@ def element_defs(form):
     return nodes, inds, axes
 
 def kind_defs():
-    nodes = ["  quantity_kind: {display: 量の種類, extends: quality, mod: {of: [v_level, from]}}",
-             "  conversion_rate: {display: 換算の比, extends: quality, mod: {of: [v_express, from]}}"]
-    inds = [f"  k_{k}: {{is: quantity_kind, display: {KDISPLAY[k]}}}" for k in KINDS]
+    """kind と換算の比の個体は、既存のノード magnitude（大きさ）の個体にする。新しいノードは定義しない
+    （初回は quantity_kind・conversion_rate を定義し、mod が named_mod_use に違反した。run_first.py）。"""
+    nodes = []
+    inds = [f"  k_{k}: {{is: magnitude, display: {KDISPLAY[k]}}}" for k in KINDS]
     return nodes, inds
 
 def domain_text(form, kind_verb=None, conv_verb=None, conv_mode=None):
@@ -64,7 +65,7 @@ def domain_text(form, kind_verb=None, conv_verb=None, conv_mode=None):
             if conv_mode == "direct":
                 facts.append(f"  - {{is: {conv_verb}, from: {ident(form, a)}, to: {ident(form, b)}}}")
             else:   # via: 換算の比の個体（val に比）を、2つの軸の要素の間に置く
-                cid = f"conv_{a}_{b}"; ki = ki + [f"  {cid}: {{is: conversion_rate, display: 換算, val: {{amount: {r}}}}}"]
+                cid = f"conv_{a}_{b}"; ki = ki + [f"  {cid}: {{is: magnitude, display: 換算, val: {{amount: {r}}}}}"]
                 facts.append(f"  - {{is: {conv_verb}, from: {ident(form, a)}, to: {cid}}}")
                 facts.append(f"  - {{is: {conv_verb}, from: {cid}, to: {ident(form, b)}}}")
     out = ["domain: axkind", ""]
