@@ -1,0 +1,270 @@
+{
+ "S0/W0": {
+  "n_errors": 8,
+  "crashed": null,
+  "errors": [
+   "syntax.axiom_law: 式がない",
+   "syntax.theorem_law: 式がない",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.theorem_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axiom_law, var2=syntax.law_rule",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law, var3=class 236",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law, var3=class 236"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "one_name": 2,
+   "one_structure": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": null,
+   "distinguishing_theorem_law<axiom_law": null,
+   "distinguishing_theorem_law<distinguishing_axiom_law": null
+  },
+  "variant": "S0/W0"
+ },
+ "S0_ind/W0": {
+  "n_errors": 8,
+  "crashed": null,
+  "errors": [
+   "syntax.axiom_law: 式がない",
+   "syntax.theorem_law: 式がない",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axiom_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.theorem_law, var2=syntax.law_rule",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law, var3=class 236",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law, var3=class 236"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "one_name": 2,
+   "one_structure": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": null,
+   "distinguishing_theorem_law<axiom_law": null,
+   "distinguishing_theorem_law<distinguishing_axiom_law": null
+  },
+  "variant": "S0_ind/W0"
+ },
+ "S0_ind/W1": {
+  "n_errors": 10,
+  "crashed": null,
+  "errors": [
+   "syntax.axiom_law: 式がない",
+   "syntax.theorem_law: 式がない",
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var4=r1, var5=ifact dax.yaml 2, var6=ifact dax.yaml 22, var7=ifact dax.yaml 3, var8=ifact dax.yaml 23",
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var4=r1, var5=ifact dax.yaml 22, var6=ifact dax.yaml 2, var7=ifact dax.yaml 23, var8=ifact dax.yaml 3",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.theorem_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axiom_law, var2=syntax.law_rule",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law, var3=class 236",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law, var3=class 236"
+  ],
+  "by_law": {
+   "その他": 2,
+   "dax_ks_u": 2,
+   "monotone": 2,
+   "one_name": 2,
+   "one_structure": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": null,
+   "distinguishing_theorem_law<axiom_law": null,
+   "distinguishing_theorem_law<distinguishing_axiom_law": null
+  },
+  "variant": "S0_ind/W1"
+ },
+ "S0_P1/W0": {
+  "n_errors": 16,
+  "crashed": null,
+  "errors": [
+   "syntax.distinguishing_theorem_law: extends は並べない。AND は「属する」（is）で限定して書く",
+   "syntax.axiom_law: 式がない",
+   "syntax.theorem_law: 式がない",
+   "syntax.distinguishing_theorem_law: 式がない",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.theorem_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axiom_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.distinguishing_theorem_law, var2=syntax.distinguishing_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.distinguishing_axiom_law, var2=syntax.distinguishing_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.distinguishing_law, var2=syntax.distinguishing_axiom_law",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law, var3=class 238",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law, var3=class 238",
+   "法則 specific（より具体的な概念があればその下に置く）に反する: var1=syntax.distinguishing_law, var2=syntax.distinguishing_axiom_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_axiom_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_axiom_law"
+  ],
+  "by_law": {
+   "その他": 4,
+   "monotone": 3,
+   "one_name": 4,
+   "one_structure": 2,
+   "specific": 1,
+   "named_mod_share": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": false,
+   "distinguishing_theorem_law<axiom_law": false,
+   "distinguishing_theorem_law<distinguishing_axiom_law": false
+  },
+  "variant": "S0_P1/W0"
+ },
+ "S0_P2/W0": {
+  "n_errors": 12,
+  "crashed": null,
+  "errors": [
+   "syntax.axiom_law: 式がない",
+   "syntax.theorem_law: 式がない",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.theorem_law, var2=syntax.law_rule",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.axiom_law, var2=syntax.law_rule",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law",
+   "法則 one_name（互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.theorem_law, var2=syntax.axiom_law, var3=class 236",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.distinguishing_theorem_law, var2=syntax.distinguishing_axiom_law, var3=class 155",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.axiom_law, var2=syntax.theorem_law, var3=class 236",
+   "法則 one_structure（式を最後まで展開して同じになる二つは、同じ名前で書く）に反する: var1=syntax.distinguishing_axiom_law, var2=syntax.distinguishing_theorem_law, var3=class 155",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_theorem_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_axiom_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_axiom_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_theorem_law"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 2,
+   "one_name": 2,
+   "one_structure": 4,
+   "named_mod_share": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": true,
+   "distinguishing_theorem_law<axiom_law": false,
+   "distinguishing_theorem_law<distinguishing_axiom_law": false
+  },
+  "variant": "S0_P2/W0"
+ },
+ "S1/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": null,
+   "distinguishing_theorem_law<axiom_law": null,
+   "distinguishing_theorem_law<distinguishing_axiom_law": null
+  },
+  "variant": "S1/W0"
+ },
+ "S1_ind/W0": {
+  "n_errors": 0,
+  "crashed": null,
+  "errors": [],
+  "by_law": {},
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": null,
+   "distinguishing_theorem_law<axiom_law": null,
+   "distinguishing_theorem_law<distinguishing_axiom_law": null
+  },
+  "variant": "S1_ind/W0"
+ },
+ "S1_ind/W1": {
+  "n_errors": 2,
+  "crashed": null,
+  "errors": [
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen2, var2=ax_yen, var3=k_money, var4=r1, var5=ifact dax.yaml 22, var6=ifact dax.yaml 2, var7=ifact dax.yaml 23, var8=ifact dax.yaml 3",
+   "法則 dax_ks_u（次元と換算の比が同じ2つは、同じ名前で書く）に反する: var1=ax_yen, var2=ax_yen2, var3=k_money, var4=r1, var5=ifact dax.yaml 2, var6=ifact dax.yaml 22, var7=ifact dax.yaml 3, var8=ifact dax.yaml 23"
+  ],
+  "by_law": {
+   "dax_ks_u": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": null,
+   "distinguishing_theorem_law<axiom_law": null,
+   "distinguishing_theorem_law<distinguishing_axiom_law": null
+  },
+  "variant": "S1_ind/W1"
+ },
+ "S1_P1/W0": {
+  "n_errors": 5,
+  "crashed": null,
+  "errors": [
+   "syntax.distinguishing_theorem_law: extends は並べない。AND は「属する」（is）で限定して書く",
+   "syntax.distinguishing_theorem_law: 式がない",
+   "法則 monotone（階層を降りるたびに限定が増える）に反する: var1=syntax.distinguishing_theorem_law, var2=syntax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_axiom_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_axiom_law"
+  ],
+  "by_law": {
+   "その他": 2,
+   "monotone": 1,
+   "named_mod_share": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": false,
+   "distinguishing_theorem_law<axiom_law": false,
+   "distinguishing_theorem_law<distinguishing_axiom_law": false
+  },
+  "variant": "S1_P1/W0"
+ },
+ "S1_P2/W0": {
+  "n_errors": 2,
+  "crashed": null,
+  "errors": [
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_theorem_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_axiom_law",
+   "法則 named_mod_share（二つのノードが同じ中身を足すなら、その中身には名前がある）に反する: var1=syntax.distinguishing_axiom_law, var2=of:\n- syntax.v_require\n- from\nwith: syntax.same_sentence, var3=syntax.distinguishing_theorem_law"
+  ],
+  "by_law": {
+   "named_mod_share": 2
+  },
+  "isa": {
+   "distinguishing_axiom_law<axiom_law": true,
+   "distinguishing_axiom_law<theorem_law": false,
+   "distinguishing_axiom_law<law_rule": true,
+   "axiom_law<theorem_law": false,
+   "distinguishing_theorem_law<theorem_law": true,
+   "distinguishing_theorem_law<axiom_law": false,
+   "distinguishing_theorem_law<distinguishing_axiom_law": false
+  },
+  "variant": "S1_P2/W0"
+ }
+}

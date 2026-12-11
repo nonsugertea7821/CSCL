@@ -23,8 +23,10 @@ KINDS = {"S0": ["axiom_law", "theorem_law", "distinguishing_axiom_law"], "S1": [
 P1 = ["  distinguishing_law: {display: 区別する法則, extends: law_rule, mod: %s}" % DIST,
       "  distinguishing_theorem_law: {display: 区別する定理の法則, extends: [distinguishing_law, theorem_law]}"]       # extends を2つ書く
 P2 = ["  distinguishing_theorem_law: {display: 区別する定理の法則, extends: theorem_law, mod: %s}" % DIST]               # 地位ごとに内容の概念を別に足す
+P3 = ["  distinguishing_law: {display: 区別する法則, extends: law_rule, mod: %s}" % DIST,
+      "  distinguishing_theorem_law: {display: 区別する定理の法則, extends: distinguishing_law, mod: {of: [is, to], with: theorem_law}}"]   # 検査器の言葉「AND は属する（is）で限定して書く」に従う（P1 の結果を見て足した）
 PAIRS = [("distinguishing_axiom_law", "axiom_law"), ("distinguishing_axiom_law", "theorem_law"), ("distinguishing_axiom_law", "law_rule"),
-         ("axiom_law", "theorem_law"), ("distinguishing_theorem_law", "theorem_law"), ("distinguishing_theorem_law", "axiom_law"), ("distinguishing_theorem_law", "distinguishing_axiom_law")]
+         ("axiom_law", "theorem_law"), ("distinguishing_theorem_law", "theorem_law"), ("distinguishing_theorem_law", "axiom_law"), ("distinguishing_theorem_law", "distinguishing_axiom_law"), ("distinguishing_theorem_law", "distinguishing_law"), ("distinguishing_theorem_law", "law_rule")]
 
 CODE2 = r'''
 import contextlib, io, json, sys
@@ -76,6 +78,7 @@ def jobs():
         J.append((f"{v}_ind/W1", VARIANTS[v], KINDS[v], "W1", (ind, f)))
         J.append((f"{v}_P1/W0", VARIANTS[v] + P1, KINDS[v] + ["distinguishing_law", "distinguishing_theorem_law"], "W0", None))
         J.append((f"{v}_P2/W0", VARIANTS[v] + P2, KINDS[v] + ["distinguishing_theorem_law"], "W0", None))
+        J.append((f"{v}_P3/W0", VARIANTS[v] + P3, KINDS[v] + ["distinguishing_law", "distinguishing_theorem_law"], "W0", None))
     return J
 
 if __name__ == "__main__":

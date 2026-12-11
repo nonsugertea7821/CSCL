@@ -1,0 +1,10 @@
+'DAx.twinS_mono' depends on axioms: [propext]
+'DAx.dax_mono_basis' depends on axioms: [propext]
+'DAx.dax_mono_domain' depends on axioms: [propext]
+'DAx.twinS_refs_iff_twin' depends on axioms: [propext]
+'DAx.one_structure_is_dax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DAx.nested_iff_joint' does not depend on any axioms
+'DAx.alias_caught' depends on axioms: [propext]
+'DAx.pound_passes' does not depend on any axioms
+'DAx.days_hours_distinct' does not depend on any axioms
+'DAx.undeclared_alias_passes' does not depend on any axioms

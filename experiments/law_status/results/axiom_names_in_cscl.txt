@@ -1,0 +1,5 @@
+propext 0
+Classical.choice 0
+Quot.sound 0
+sorryAx 0
+Lean.ofReduceBool 0
