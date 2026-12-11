@@ -1,0 +1,19 @@
+domain: axkind
+
+individuals:
+  axkind: {is: domain, display: 軸の個体の使う側の実験}
+  ax_yen: {is: axis, display: 円の軸}
+  ax_dollar: {is: axis, display: ドルの軸}
+  k_money: {is: magnitude, display: 金額}
+  conv_dollar_yen: {is: magnitude, display: 換算, val: {amount: 150}}
+  conv_dollar_yen2: {is: magnitude, display: 別の換算, val: {amount: 155}}
+
+facts:
+  - {is: v_use, from: axkind, to: syntax}
+  - {is: v_presume, from: axkind, to: closed_world}
+  - {is: v_refer, from: ax_yen, to: k_money}
+  - {is: v_refer, from: ax_dollar, to: k_money}
+  - {is: v_depend, from: ax_dollar, to: conv_dollar_yen}
+  - {is: v_depend, from: conv_dollar_yen, to: ax_yen}
+  - {is: v_depend, from: ax_dollar, to: conv_dollar_yen2}
+  - {is: v_depend, from: conv_dollar_yen2, to: ax_yen}

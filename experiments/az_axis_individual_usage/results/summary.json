@@ -1,0 +1,108 @@
+{
+ "D0 基準（実験AX の個体の形）": {
+  "ok": true,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": [],
+  "crashed": null,
+  "axis_rows": [
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))"
+  ]
+ },
+ "D1c 対照: 使う側が既存の軸 amount を指す": {
+  "ok": true,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": [],
+  "crashed": null,
+  "axis_rows": [
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))"
+  ]
+ },
+ "D1 使う側が軸の個体を指す（axis: ax_yen）": {
+  "ok": false,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "axkind.fee_yen: axis ax_yen は数の軸でない"
+  ],
+  "crashed": null,
+  "axis_rows": [
+   "('axis', ('axkind.fee_yen', 'ax_yen'))",
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))"
+  ]
+ },
+ "D2 使う側が軸の個体を with に書く（mod の with）": {
+  "ok": true,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": [],
+  "crashed": null,
+  "axis_rows": [
+   "('mod', ('axkind.fee_dep', 'of:\\n- ontology.v_depend\\n- from\\nwith: ax_yen'))",
+   "('refer', ('axkind.fee_dep', 'ax_yen'))",
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))"
+  ]
+ },
+ "D3 個体（金額の事例）から、軸の個体への事実": {
+  "ok": true,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": [],
+  "crashed": null,
+  "axis_rows": [
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 6', 'ax_yen'))"
+  ]
+ },
+ "D4 別名の個体（円と事実がすべて同じ）": {
+  "ok": true,
+  "n_errors": 0,
+  "new_errors": 0,
+  "new_by_law": {},
+  "new_head": [],
+  "crashed": null,
+  "axis_rows": [
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('is', ('ax_yen2', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 6', 'ax_yen2'))"
+  ]
+ },
+ "D5 矛盾する換算（ドル→円に比が2つ）": {
+  "ok": false,
+  "n_errors": 1,
+  "new_errors": 1,
+  "new_by_law": {
+   "その他": 1
+  },
+  "new_head": [
+   "experiments/az_axis_individual_usage/results/tmp/axkind.yaml ax_dollar: 関係 continuant の事実が2つ以上ある"
+  ],
+  "crashed": null,
+  "axis_rows": [
+   "('is', ('ax_yen', 'syntax.axis'))",
+   "('fact_from', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 2', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 5', 'ax_yen'))",
+   "('fact_to', ('ifact experiments/az_axis_individual_usage/results/tmp/axkind.yaml 7', 'ax_yen'))"
+  ]
+ }
+}
