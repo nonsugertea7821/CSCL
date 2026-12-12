@@ -1,0 +1,2 @@
+== p2
+{'constraint_laws': 54, 'type_counts': {'反対称': 3, '非対称': 2, 'どの型にも当てはまらない': 40, '反射の否定': 1, '関数従属': 3, '包含の要請': 3, '単射': 1, '推移の要請': 1}, 'matched': 14, 'declarations': 14, 'same_on_data': True, 'violations_on_data': 0, 'worlds': 200, 'worlds_agree': 200, 'worlds_with_violation': 114, 'sigma': {'O': {'L': 14, 'S': 36, 'D': 0, 'W': 0, 'F': 67424}, 'A': {'L': 7, 'S': 18, 'D': 14, 'W': 1, 'F': 67424}, 'B': {'L': 7, 'S': 44, 'D': 31, 'W': 2, 'F': 201190}}}

@@ -1,0 +1,25 @@
+{
+ "law_rule": 213,
+ "incl_py": 26,
+ "comp_py": 20,
+ "incl_by_meta": 26,
+ "comp_by_meta": 20,
+ "incl_equal": true,
+ "comp_equal": true,
+ "only_py_incl": [],
+ "only_meta_incl": [],
+ "only_py_comp": [],
+ "only_meta_comp": [],
+ "closure_total_orig": 67424,
+ "closure_total_C": 67424,
+ "relations_differing": [],
+ "sigma_C": {
+  "L": 7,
+  "S": 65,
+  "D": 0,
+  "W": 2,
+  "F": 71522,
+  "structure_facts_all": 4098,
+  "structure_facts_46": 580
+ }
+}
