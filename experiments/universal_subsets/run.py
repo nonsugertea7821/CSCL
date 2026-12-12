@@ -327,7 +327,7 @@ def cmd_p2():
 
 
 # ---------------------------------------------------------------- P4
-FN3 = ("fact_from", "fact_to", "fact_3")
+FN3 = ("fact_from", "fact_to", "fact_3", "fact_4")
 
 
 def reify3_rule(name, prem, heads):
@@ -552,5 +552,113 @@ def cmd_p1():
     dump("p1_forms", dict(forms=forms, struct_facts=nf(SF0)))
 
 
+# ---------------------------------------------------------------- P3
+def p3_universal():
+    w, ex, l, R_, S_, T_ = "?w", "?ex", "?l", "?R", "?S", "?T"
+    x, y, z = "?x", "?y", "?z"
+    return [
+        ("u_incl", [(False, "world", (w, ex)), (False, "incl", (l, R_, S_)), (True, "same", (l, ex)), (False, "holds", (w, R_, x, y))], [("holds", (w, S_, x, y))]),
+        ("u_comp", [(False, "world", (w, ex)), (False, "comp", (l, R_, S_, T_)), (True, "same", (l, ex)), (False, "holds", (w, R_, x, z)), (False, "holds", (w, S_, z, y))], [("holds", (w, T_, x, y))]),
+        ("seed_incl", [(False, "world", (w, l)), (False, "incl", (l, R_, S_))], [("holds", (w, R_, "ca", "cb"))]),
+        ("seed_comp", [(False, "world", (w, l)), (False, "comp", (l, R_, S_, T_))], [("holds", (w, R_, "ca", "cz")), ("holds", (w, S_, "cz", "cb"))]),
+        ("thm_incl", [(False, "world", (w, l)), (False, "incl", (l, R_, S_)), (False, "holds", (w, S_, "ca", "cb"))], [("thm", (l,))]),
+        ("thm_comp", [(False, "world", (w, l)), (False, "comp", (l, R_, S_, T_)), (False, "holds", (w, T_, "ca", "cb"))], [("thm", (l,))]),
+    ]
+
+
+def p3_meta():
+    out = list(R.META0)
+    for name, prem, heads in R.META1:
+        if name == "incl":
+            heads = [("incl", ("?L", "?R", "?S"))]
+        else:
+            heads = [("comp", ("?L", "?R", "?S", "?T"))]
+        out.append((name, prem, heads))
+    return out
+
+
+def cmd_p3():
+    X = setup()
+    rules46 = X["rules46"]
+    ids = [r[0] for r in rules46]
+    laws = {lid: l for lid, l in T.law_rules(X["O"])}
+    f1 = [lid for lid in ids if R.py_shape(laws[lid], X["V"]) == "incl"]; f2 = [lid for lid in ids if R.py_shape(laws[lid], X["V"]) == "comp"]
+    inc_py, comp_py = R.decls(T, X["O"], f1, f2)
+    decl = T.Facts()
+    for a, b, lid in inc_py:
+        decl.add("incl", (lid, a, b))
+    for a, b, c, lid in comp_py:
+        decl.add("comp", (lid, a, b, c))
+    worlds = T.Facts([("world", (("w", lid), lid)) for lid in ids])
+    uni = p3_universal(); meta = p3_meta()
+    def orig_status():
+        thm = set()
+        for name, prem, heads in rules46:
+            W = T.Facts(); sk = {}
+            for neg, rel, args in prem:
+                W.add(rel, tuple(("s" + a if E.isvar(a) else a) for a in args))
+            E.run([r for r in rules46 if r[0] != name], W)
+            if all(W.has(rel, tuple(("s" + a if E.isvar(a) else a) for a in args)) for rel, args in heads):
+                thm.add(name)
+        return thm
+    reset(); t0 = time.time()
+    ref = orig_status()
+    st0 = dict(COUNT)
+    cells = {"∅": dict(same=True, sigma=dict(L=len(rules46), S=E.sentences(rules46), D=0), steps=st0, theorems=len(ref), seconds=round(time.time() - t0, 1))}
+    print("∅", cells["∅"], flush=True)
+    def run_form(Rr, Ff, Ll):
+        rt = reify3_rule if Ff else (lambda *r: r)
+        rf = reify3_facts if Ff else E.copy_facts
+        reset(); t0 = time.time()
+        if not Rr:
+            # 元の形（法則ごとに評価を回す）。{F} は規則と世界の文を事実に直して回す
+            thm = set()
+            rr = [rt(*r) for r in rules46]
+            for name, prem, heads in rules46:
+                W = T.Facts()
+                for neg, rel, args in prem:
+                    W.add(rel, tuple(("s" + a if E.isvar(a) else a) for a in args))
+                Wf = rf(W)
+                if Ll:
+                    for f, ss in rf(X["SF"]).by.items():
+                        for xs in ss:
+                            Wf.add(f, xs)
+                    E.run([rt(*m) for m in meta], Wf)
+                E.run([r for r, o in zip(rr, rules46) if o[0] != name], Wf)
+                ok = all((("sk", rel) + tuple(("s" + a if E.isvar(a) else a) for a in args) in {sk for sk, r_ in Wf.by.get("fact_verb", ()) if r_ == rel}) if Ff
+                         else Wf.has(rel, tuple(("s" + a if E.isvar(a) else a) for a in args)) for rel, args in heads)
+                if ok:
+                    thm.add(name)
+            rules_used = rr; n_decl = 0
+            n_rules_sig = len(rr) + (len(meta) if Ll else 0)
+            sS = E.sentences(rr) + (E.sentences([rt(*m) for m in meta]) if Ll else 0)
+        else:
+            st = rf(worlds)
+            if Ll:
+                for f, ss in rf(X["SF"]).by.items():
+                    for xs in ss:
+                        st.add(f, xs)
+                E.run([rt(*m) for m in meta], st)
+                n_decl = 0
+            else:
+                for f, ss in rf(decl).by.items():
+                    for xs in ss:
+                        st.add(f, xs)
+                n_decl = nr(decl) if Ff else nf(decl)
+            rr = [rt(*u) for u in uni]
+            E.run(rr, st)
+            thm = {t[0] for t in (unreify3(st, "thm") if Ff else st.by.get("thm", ()))}
+            n_rules_sig = len(rr) + (len(meta) if Ll else 0) + (len(rules46) if Ll else 0)
+            sS = E.sentences(rr) + (E.sentences([rt(*m) for m in meta]) if Ll else 0) + (E.sentences([rt(*o) for o in rules46]) if Ll else 0)
+        steps = dict(COUNT)
+        return dict(same=thm == ref, theorems=len(thm), sigma=dict(L=n_rules_sig, S=sS, D=n_decl), steps=steps, seconds=round(time.time() - t0, 1))
+    for k in range(1, 4):
+        for S_ in itertools.combinations("RFL", k):
+            key = "".join(sorted(S_))
+            cells[key] = run_form("R" in S_, "F" in S_, "L" in S_)
+            print(key, cells[key], flush=True)
+    dump("p3_cells", dict(cells=cells, laws=len(ids), incl=len(f1), comp=len(f2)))
+
+
 if __name__ == "__main__":
-    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4, "p1": cmd_p1}[sys.argv[1]]()
+    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4, "p1": cmd_p1, "p3": cmd_p3}[sys.argv[1]]()
