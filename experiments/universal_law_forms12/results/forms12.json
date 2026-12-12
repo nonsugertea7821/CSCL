@@ -146,5 +146,75 @@
   "n_errors": 0,
   "tail": [],
   "earlier": "D2"
+ },
+ "前提／変数／事実（関係の個体）": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - 法則 u_x: assume の {'is': 'var_r', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "前提／新しい個体／事実（関係の個体）": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - 法則 u_x: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'ulaw.u_incl2'} に、肯定の前提に出てこない変数がある"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "前提／同じ個体／事実（関係の個体）": {
+  "exit": 0,
+  "head": [
+   "検査に成功: ノード 269（うち動詞の語根 37、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "errors": [],
+  "n_errors": 0,
+  "tail": [],
+  "earlier": ""
+ },
+ "導く文／変数／事実（関係の個体）": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - 法則 u_x: derive の {'is': 'var_s', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "導く文／新しい個体／事実（関係の個体）": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 3 件"
+  ],
+  "errors": [
+   " - 法則 u_x: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'var_s'} に、肯定の前提に出てこない変数がある",
+   " - 法則 u_x: derive の {'is': 'fact_from', 'from': 'var4', 'to': 'var2'} に、肯定の前提に出てこない変数がある",
+   " - 法則 u_x: derive の {'is': 'fact_to', 'from': 'var4', 'to': 'var3'} に、肯定の前提に出てこない変数がある"
+  ],
+  "n_errors": 3,
+  "tail": [],
+  "earlier": ""
+ },
+ "導く文／同じ個体／事実（関係の個体）": {
+  "exit": 0,
+  "head": [
+   "検査に成功: ノード 269（うち動詞の語根 37、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "errors": [],
+  "n_errors": 0,
+  "tail": [],
+  "earlier": ""
  }
 }
