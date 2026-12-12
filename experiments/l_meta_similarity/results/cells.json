@@ -1,0 +1,1328 @@
+{
+ "cells": {
+  "P1|R": {
+   "A": [
+    "R"
+   ],
+   "groups": 0,
+   "members": 0,
+   "n_meta": 0,
+   "n_u": 0,
+   "n_rules0": 9,
+   "q2_meta": {},
+   "q2_u": {},
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 7,
+     "sum": 47
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 9
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 0,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 0,
+   "q3_distinct_u_skel": 0,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_rules0": {
+    "groups": 2,
+    "members": 6,
+    "rules_after": 5,
+    "rules_before": 9
+   },
+   "q5_meta": [],
+   "q5_u": [],
+   "q5_rules0": [],
+   "n_struct": 65
+  },
+  "P1|P": {
+   "A": [
+    "P"
+   ],
+   "groups": 0,
+   "members": 0,
+   "n_meta": 0,
+   "n_u": 0,
+   "n_rules0": 9,
+   "q2_meta": {},
+   "q2_u": {},
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 7,
+     "sum": 47
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 9
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 0,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 0,
+   "q3_distinct_u_skel": 0,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_rules0": {
+    "groups": 2,
+    "members": 6,
+    "rules_after": 5,
+    "rules_before": 9
+   },
+   "q5_meta": [],
+   "q5_u": [],
+   "q5_rules0": [],
+   "n_struct": 65
+  },
+  "P1|P+R": {
+   "A": [
+    "P",
+    "R"
+   ],
+   "groups": 2,
+   "members": 6,
+   "n_meta": 2,
+   "n_u": 2,
+   "n_rules0": 9,
+   "q2_meta": {
+    "prem": {
+     "min": 25,
+     "max": 32,
+     "sum": 57
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 2
+    },
+    "neg_same": {
+     "min": 16,
+     "max": 22,
+     "sum": 38
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 7,
+     "max": 8,
+     "sum": 15
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 2
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 1,
+     "max": 1,
+     "sum": 2
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 7,
+     "sum": 47
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 9
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 4,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 2,
+   "q3_distinct_u_skel": 2,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 2,
+    "rules_before": 2
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 2,
+    "rules_before": 2
+   },
+   "q4_rules0": {
+    "groups": 2,
+    "members": 6,
+    "rules_after": 5,
+    "rules_before": 9
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 65
+  },
+  "P2|R": {
+   "A": [
+    "R"
+   ],
+   "groups": 4,
+   "members": 11,
+   "n_meta": 4,
+   "n_u": 4,
+   "n_rules0": 14,
+   "q2_meta": {
+    "prem": {
+     "min": 7,
+     "max": 10,
+     "sum": 33
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 3,
+     "max": 6,
+     "sum": 15
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 3,
+     "max": 4,
+     "sum": 14
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 1,
+     "sum": 2
+    },
+    "relvar": {
+     "min": 3,
+     "max": 3,
+     "sum": 12
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 36
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 14
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 1,
+     "sum": 7
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 16,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 4,
+   "q3_distinct_u_skel": 4,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 11,
+    "rules_after": 7,
+    "rules_before": 14
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 64
+  },
+  "P2|P": {
+   "A": [
+    "P"
+   ],
+   "groups": 0,
+   "members": 0,
+   "n_meta": 0,
+   "n_u": 0,
+   "n_rules0": 14,
+   "q2_meta": {},
+   "q2_u": {},
+   "q2_rules0": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 36
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 14
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 1,
+     "sum": 7
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 0,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 0,
+   "q3_distinct_u_skel": 0,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 11,
+    "rules_after": 7,
+    "rules_before": 14
+   },
+   "q5_meta": [],
+   "q5_u": [],
+   "q5_rules0": [],
+   "n_struct": 64
+  },
+  "P2|P+R": {
+   "A": [
+    "P",
+    "R"
+   ],
+   "groups": 4,
+   "members": 11,
+   "n_meta": 4,
+   "n_u": 4,
+   "n_rules0": 14,
+   "q2_meta": {
+    "prem": {
+     "min": 7,
+     "max": 10,
+     "sum": 33
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 3,
+     "max": 6,
+     "sum": 15
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 3,
+     "max": 4,
+     "sum": 14
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 1,
+     "sum": 2
+    },
+    "relvar": {
+     "min": 3,
+     "max": 3,
+     "sum": 12
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 36
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 14
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 1,
+     "sum": 7
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 16,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 4,
+   "q3_distinct_u_skel": 4,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 11,
+    "rules_after": 7,
+    "rules_before": 14
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 64
+  },
+  "P3|R": {
+   "A": [
+    "R"
+   ],
+   "groups": 6,
+   "members": 143,
+   "n_meta": 6,
+   "n_u": 6,
+   "n_rules0": 144,
+   "q2_meta": {
+    "prem": {
+     "min": 8,
+     "max": 15,
+     "sum": 64
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 6
+    },
+    "neg_same": {
+     "min": 3,
+     "max": 10,
+     "sum": 37
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 3,
+     "max": 4,
+     "sum": 21
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 6
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 3,
+     "max": 4,
+     "sum": 21
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 312
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 144
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 36,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 6,
+   "q3_distinct_u_skel": 6,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 6,
+    "rules_before": 6
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 6,
+    "rules_before": 6
+   },
+   "q4_rules0": {
+    "groups": 6,
+    "members": 143,
+    "rules_after": 7,
+    "rules_before": 144
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 600
+  },
+  "P3|P": {
+   "A": [
+    "P"
+   ],
+   "groups": 0,
+   "members": 0,
+   "n_meta": 0,
+   "n_u": 0,
+   "n_rules0": 144,
+   "q2_meta": {},
+   "q2_u": {},
+   "q2_rules0": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 312
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 144
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 0,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 0,
+   "q3_distinct_u_skel": 0,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_rules0": {
+    "groups": 6,
+    "members": 143,
+    "rules_after": 7,
+    "rules_before": 144
+   },
+   "q5_meta": [],
+   "q5_u": [],
+   "q5_rules0": [],
+   "n_struct": 600
+  },
+  "P3|P+R": {
+   "A": [
+    "P",
+    "R"
+   ],
+   "groups": 6,
+   "members": 143,
+   "n_meta": 6,
+   "n_u": 6,
+   "n_rules0": 144,
+   "q2_meta": {
+    "prem": {
+     "min": 8,
+     "max": 15,
+     "sum": 64
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 6
+    },
+    "neg_same": {
+     "min": 3,
+     "max": 10,
+     "sum": 37
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 3,
+     "max": 4,
+     "sum": 21
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 6
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 3,
+     "max": 4,
+     "sum": 21
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 312
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 144
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 36,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 6,
+   "q3_distinct_u_skel": 6,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 6,
+    "rules_before": 6
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 6,
+    "rules_before": 6
+   },
+   "q4_rules0": {
+    "groups": 6,
+    "members": 143,
+    "rules_after": 7,
+    "rules_before": 144
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 600
+  },
+  "P4|R": {
+   "A": [
+    "R"
+   ],
+   "groups": 4,
+   "members": 12,
+   "n_meta": 4,
+   "n_u": 4,
+   "n_rules0": 12,
+   "q2_meta": {
+    "prem": {
+     "min": 6,
+     "max": 10,
+     "sum": 34
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 3,
+     "max": 5,
+     "sum": 18
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 2,
+     "max": 4,
+     "sum": 12
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 2,
+     "max": 2,
+     "sum": 8
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 3,
+     "sum": 24
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 12
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 16,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 4,
+   "q3_distinct_u_skel": 4,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 12,
+    "rules_after": 4,
+    "rules_before": 12
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 48
+  },
+  "P4|P": {
+   "A": [
+    "P"
+   ],
+   "groups": 0,
+   "members": 0,
+   "n_meta": 0,
+   "n_u": 0,
+   "n_rules0": 12,
+   "q2_meta": {},
+   "q2_u": {},
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 3,
+     "sum": 24
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 12
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 0,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 0,
+   "q3_distinct_u_skel": 0,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 12,
+    "rules_after": 4,
+    "rules_before": 12
+   },
+   "q5_meta": [],
+   "q5_u": [],
+   "q5_rules0": [],
+   "n_struct": 48
+  },
+  "P4|P+R": {
+   "A": [
+    "P",
+    "R"
+   ],
+   "groups": 4,
+   "members": 12,
+   "n_meta": 4,
+   "n_u": 4,
+   "n_rules0": 12,
+   "q2_meta": {
+    "prem": {
+     "min": 6,
+     "max": 10,
+     "sum": 34
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 3,
+     "max": 5,
+     "sum": 18
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 2,
+     "max": 4,
+     "sum": 12
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 2,
+     "max": 2,
+     "sum": 8
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 3,
+     "sum": 24
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 12
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 16,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 4,
+   "q3_distinct_u_skel": 4,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 12,
+    "rules_after": 4,
+    "rules_before": 12
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 48
+  },
+  "P5|R": {
+   "A": [
+    "R"
+   ],
+   "groups": 4,
+   "members": 45,
+   "n_meta": 4,
+   "n_u": 4,
+   "n_rules0": 46,
+   "q2_meta": {
+    "prem": {
+     "min": 5,
+     "max": 10,
+     "sum": 28
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 1,
+     "max": 6,
+     "sum": 13
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 11
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 2,
+     "max": 3,
+     "sum": 11
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 2,
+     "sum": 66
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 46
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 16,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 4,
+   "q3_distinct_u_skel": 4,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 45,
+    "rules_after": 5,
+    "rules_before": 46
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 158
+  },
+  "P5|P": {
+   "A": [
+    "P"
+   ],
+   "groups": 0,
+   "members": 0,
+   "n_meta": 0,
+   "n_u": 0,
+   "n_rules0": 46,
+   "q2_meta": {},
+   "q2_u": {},
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 2,
+     "sum": 66
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 46
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 0,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 0,
+   "q3_distinct_u_skel": 0,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 0,
+    "rules_before": 0
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 45,
+    "rules_after": 5,
+    "rules_before": 46
+   },
+   "q5_meta": [],
+   "q5_u": [],
+   "q5_rules0": [],
+   "n_struct": 158
+  },
+  "P5|P+R": {
+   "A": [
+    "P",
+    "R"
+   ],
+   "groups": 4,
+   "members": 45,
+   "n_meta": 4,
+   "n_u": 4,
+   "n_rules0": 46,
+   "q2_meta": {
+    "prem": {
+     "min": 5,
+     "max": 10,
+     "sum": 28
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 1,
+     "max": 6,
+     "sum": 13
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q2_u": {
+    "prem": {
+     "min": 2,
+     "max": 3,
+     "sum": 11
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 4
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 2,
+     "max": 3,
+     "sum": 11
+    }
+   },
+   "q2_rules0": {
+    "prem": {
+     "min": 1,
+     "max": 2,
+     "sum": 66
+    },
+    "head": {
+     "min": 1,
+     "max": 1,
+     "sum": 46
+    },
+    "neg_same": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "relvar": {
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    }
+   },
+   "q3_pairs": 16,
+   "q3_match": 0,
+   "q3_match_list": [],
+   "q3_distinct_meta_skel": 4,
+   "q3_distinct_u_skel": 4,
+   "q4_meta": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_u": {
+    "groups": 0,
+    "members": 0,
+    "rules_after": 4,
+    "rules_before": 4
+   },
+   "q4_rules0": {
+    "groups": 4,
+    "members": 45,
+    "rules_after": 5,
+    "rules_before": 46
+   },
+   "q5_meta": [],
+   "q5_u": [
+    "c_R"
+   ],
+   "q5_rules0": [],
+   "n_struct": 158
+  }
+ },
+ "laws_as_facts": {
+  "laws": 213,
+  "relations_total": 98,
+  "related_relations": {
+   "law_domain": 218,
+   "assume_neg": 54
+  }
+ }
+}
