@@ -577,8 +577,54 @@ def p3_meta():
     return out
 
 
-def cmd_p3():
+def extend_gamma(O, V):
+    """Γ1: 46 本に、導ける包含（推移）と、導く関係を広げた合成を足した O を返す。"""
+    import copy
+    O2 = copy.deepcopy(O)
+    laws = dict(T.law_rules(O2))
+    sh = {lid: R.py_shape(l, V) for lid, l in laws.items()}
+    inc = {}
+    for lid, l in laws.items():
+        if sh[lid] == "incl":
+            inc.setdefault(T.atom(l["assume"][0])[1], set()).add(T.atom(l["derive"][0])[1])
+    direct = {(a, b) for a in inc for b in inc[a]}
+    names = set(inc) | {b for a in inc for b in inc[a]}
+    reach = {(a, b) for a in names for b in names if a != b and any(True for _ in [0]) and False}
+    # 推移閉包
+    clo = set(direct)
+    ch = True
+    while ch:
+        ch = False
+        for (a, b) in list(clo):
+            for (c, d) in list(clo):
+                if b == c and a != d and (a, d) not in clo:
+                    clo.add((a, d)); ch = True
+    tmpl = next(l for lid, l in laws.items() if sh[lid] == "incl")
+    n = 0
+    for a, c in sorted(clo - direct):
+        l = copy.deepcopy(tmpl)
+        l["assume"][0]["is"] = a; l["derive"][0]["is"] = c
+        O2["laws"][f"syn_incl_{a}_{c}"] = l; n += 1
+    m = 0
+    for lid, l in list(laws.items()):
+        if sh[lid] == "comp":
+            t = T.atom(l["derive"][0])[1]
+            for tt in sorted(inc.get(t, ())):
+                l2 = copy.deepcopy(l)
+                l2["derive"][0]["is"] = tt
+                O2["laws"][f"syn_comp_{lid}_{tt}"] = l2; m += 1
+    return O2, n, m
+
+
+def cmd_p3(ext=False):
     X = setup()
+    if ext:
+        O2, n_i, n_c = extend_gamma(X["O"], X["V"])
+        X["O"] = O2
+        laws2 = T.law_rules(O2)
+        X["rules46"] = [E.to_rule(lid, l, X["V"]) for lid, l in laws2 if lid in {x[0] for x in X["rules46"]} or lid.startswith("syn_")]
+        X["SF"] = R.struct_facts(O2, X["V"])
+        print("synthetic", n_i, n_c, flush=True)
     rules46 = X["rules46"]
     ids = [r[0] for r in rules46]
     laws = {lid: l for lid, l in T.law_rules(X["O"])}
@@ -614,16 +660,17 @@ def cmd_p3():
             # 元の形（法則ごとに評価を回す）。{F} は規則と世界の文を事実に直して回す
             thm = set()
             rr = [rt(*r) for r in rules46]
+            if Ll:   # 構造の事実とメタ規則は、1 回だけ評価する（宣言は、この形では使わない）
+                Ws = rf(T.Facts())
+                for f, ss in rf(X["SF"]).by.items():
+                    for xs in ss:
+                        Ws.add(f, xs)
+                E.run([rt(*m) for m in meta], Ws)
             for name, prem, heads in rules46:
                 W = T.Facts()
                 for neg, rel, args in prem:
                     W.add(rel, tuple(("s" + a if E.isvar(a) else a) for a in args))
                 Wf = rf(W)
-                if Ll:
-                    for f, ss in rf(X["SF"]).by.items():
-                        for xs in ss:
-                            Wf.add(f, xs)
-                    E.run([rt(*m) for m in meta], Wf)
                 E.run([r for r, o in zip(rr, rules46) if o[0] != name], Wf)
                 ok = all((("sk", rel) + tuple(("s" + a if E.isvar(a) else a) for a in args) in {sk for sk, r_ in Wf.by.get("fact_verb", ()) if r_ == rel}) if Ff
                          else Wf.has(rel, tuple(("s" + a if E.isvar(a) else a) for a in args)) for rel, args in heads)
@@ -657,8 +704,8 @@ def cmd_p3():
             key = "".join(sorted(S_))
             cells[key] = run_form("R" in S_, "F" in S_, "L" in S_)
             print(key, cells[key], flush=True)
-    dump("p3_cells", dict(cells=cells, laws=len(ids), incl=len(f1), comp=len(f2)))
+    dump("p3x_cells" if ext else "p3_cells", dict(cells=cells, laws=len(ids), incl=len(f1), comp=len(f2), synthetic=(n_i, n_c) if ext else None))
 
 
 if __name__ == "__main__":
-    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4, "p1": cmd_p1, "p3": cmd_p3}[sys.argv[1]]()
+    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4, "p1": cmd_p1, "p3": cmd_p3, "p3x": lambda: cmd_p3(True)}[sys.argv[1]]()
