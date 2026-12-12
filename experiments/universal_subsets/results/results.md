@@ -75,9 +75,11 @@ P4 では、F を含むと、事実を 3 文に直す（`fact_verb`・`fact_from
 
 
 ## 限界
-- 案 × 前例のうち実行したセルの数（P5・P2・P4 のそれぞれ 7、計 21）が限界であることを #236 で Lean を用いて証明した。
 - 実験用の評価と型検査器の評価の対応が限界であることを #42 で Lean を用いて証明する。
-- 項 P を含む案と、前例 P1・P3 のセルの数（54）が限界であることを #237 で Lean を用いて証明する。
+
+## 進捗（限界でなく、実行する作業）
+実行済み: P5・P2・P4 の R・F・L の 7 通りずつ（21 セル）。実行中の作業: 前例 P1・P3 の R・F・L、項 P を含む案すべて（54 セル）。#237 で実行する。実行するたびに、ここに追記する。
+（#233・#234・#236 は、実行したセルの数を限界に置いて Lean で数えたもの。実行すれば消える限界で、作業の回避に当たる。CLAUDE.md の指示の追加は PR #238。）
 
 ## 記録の場所
 ブランチ `exp/universal-subsets`、`experiments/universal_subsets/`（README、run.py、Statements.lean、Proofs.lean、results/p5_cells.json、results/p2_cells.json、results/p4_cells.json、results/*_seconds.json、results/results.md）。
