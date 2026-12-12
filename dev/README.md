@@ -9,17 +9,71 @@
 | シェルで `exit` | 対象の開発コンテナを終了 | 最後のシェル終了時に条件を満たせば Desktop も終了 |
 | サインイン時の更新 | 開発者が更新時期を管理 | `windows\option\Register.ps1` で登録 |
 
-## 初回と更新
+## 1. 初回の準備
 
-1. [Microsoft の WSL 手順](https://learn.microsoft.com/windows/wsl/install)と [Docker 公式の導入手順](https://docs.docker.com/desktop/setup/install/windows-install/)を参照し、WSL 2 と Docker Desktop を用意する。既存環境では Docker Desktop を起動し、`docker --context desktop-linux info` で Linux エンジンへの接続を確認する。
-2. レビュー済みコミットから dev ディレクトリを取得し、自分のローカル領域（例 `%LOCALAPPDATA%\CSCL\dev`）に置く。ダウンロードしたスクリプトがブロックされた場合は内容と配布元を確認して対象ファイルだけプロパティで許可する。
-3. CSCL のシェルを閉じ、dev ディレクトリで通常権限の PowerShell から次を実行する。初回と手動更新に同じコマンドを使う。
+Windows 11 x64、WSL 2、Docker Desktop（Linux コンテナ）、Windows PowerShell 5.1 を使う。Windows 側の Git、Python、Node.js は任意。公開リポジトリの試用は GitHub、Claude、Codex へのログイン前に行える。
+
+1. [Microsoft の手順](https://learn.microsoft.com/windows/wsl/install)に沿って仮想化を有効にする。WSL の新規導入時は管理者の PowerShell で `wsl --install --no-distribution` を実行し、Windows を再起動する。
+2. [Docker 公式の Windows 向け手順](https://docs.docker.com/desktop/setup/install/windows-install/)から x86_64 版を取得し、WSL 2 バックエンドで導入する。初回起動時に利用条件と対応する Windows ビルドを確認する。日常利用の端末では Settings → General のログイン時自動起動をオフにできる。
+3. Docker Desktop を起動し、通常権限の Windows PowerShell を開き直して次を実行する。
+
+```powershell
+wsl --version
+docker --context desktop-linux info --format '{{.OSType}}/{{.Architecture}}'
+docker --context desktop-linux system df
+```
+
+2行目の期待値は `linux/x86_64` または `linux/amd64`。接続エラーの場合は Docker Desktop の起動完了と Linux コンテナへの切り替えを確認する。ビルドには外部通信と Docker のデータ領域の空き容量が必要になる。
+
+## 2. GitHub から取得する
+
+| 目的 | 取得するコミット | 次の手順 |
+|---|---|---|
+| マージ前にレビューする | PR の **Commits** で最後のコミットを開き、完全な SHA をコピーする | 3 の試用 |
+| マージ後に開発する | main の **Commits** からレビュー済みのコミットの完全な SHA をコピーする | 4 の通常導入 |
+
+CSCL は SHA-256 形式で、完全な SHA は小文字の16進数64桁。GitHub のコミット画面でリポジトリ名と差分を確認する。次のコードは ZIP の取得と展開だけを行う。PowerShell に貼り付け、入力欄に SHA を入れる。
+
+```powershell
+$sha = (Read-Host 'CSCL commit SHA').Trim()
+if ($sha -cnotmatch '^[0-9a-f]{64}$') { throw 'Expected the full commit SHA' }
+$dir = Join-Path $env:TEMP ("cscl-" + [guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null
+$zip = Join-Path $dir 'source.zip'
+Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/nonsugertea7821/CSCL/archive/$sha.zip" -OutFile $zip -ErrorAction Stop
+Expand-Archive -LiteralPath $zip -DestinationPath $dir -ErrorAction Stop
+Set-Location -LiteralPath (Join-Path $dir "CSCL-$sha\dev") -ErrorAction Stop
+Get-Location
+Get-ChildItem -Force
+```
+
+ブラウザーから同じ ZIP を取得した場合は「すべて展開」を選び、`CSCL-<完全なSHA>\dev` で PowerShell を開く。どちらの手順でも、ここからは `dev` が作業ディレクトリ。隠しファイル `.dockerignore`、`Dockerfile`、`windows`、`tests` を確認する。
+
+## 3. マージ前の試用
+
+まず PR の Files changed で Windows 側のスクリプトと Dockerfile、シェルスクリプトの内容を確認する。Windows がダウンロードしたファイルの実行を制限する場合は、配布元と内容を確認したファイルごとにプロパティから許可する。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Test-Pr.ps1
+```
+
+- GitHub の ZIP が作る親フォルダー名から SHA を読み、展開した dev で試用専用イメージをビルドする。コンテナ内で公開リポジトリを clone し、指定 SHA をチェックアウトして HEAD と照合する。対象は PR の先端コミット。マージ後の検査は main の SHA で実行する。
+- **成功の目印**は両 CLI の版、CSCL の検査5件（通常の型検査、世界の対称性、層別化、限界の記述、sig_class 構成の型検査）、最後の `PASS CSCL trial <完全なSHA>`。この試験はビルドと検査が対象。エージェントの認証、永続化、任意の端末管理は別に確認する。
+- 通常の `current` と `candidate`、開発ボリューム、ログオン設定は元の状態を保つ。コンテナと試用タグは終了時に削除する。Docker のベースイメージとビルドキャッシュは残る。強制終了時は `docker --context desktop-linux image ls cscl-dev` で冒頭に表示された `trial-…` タグを照合し、そのタグだけを整理する。
+- 試用後は別のディレクトリへ移り、今回作った一時フォルダー（上記の `$dir`）を削除できる。Docker Desktop は他プロジェクトの利用状況に合わせて終了する。
+- エラー時は SHA、Windows と Docker の版、失敗したコマンド、最初のエラーを記録する。PR に共有する前に個人情報・資格情報を取り除く。SHA の取得エラーは PR の最新コミットと ZIP の再確認、容量エラーは Docker のディスク使用量の確認から始める。
+
+## 4. マージ後の通常導入と更新
+
+2 で main のレビュー済みコミットを取得し、展開先の `dev` 一式を隠しファイルごと自分専用の常設ディレクトリ（例 `%LOCALAPPDATA%\CSCL\dev`）にコピーする。更新時は新しい版を別のディレクトリに展開し、既存のログオン登録を使っている場合は登録先も確認する。
+
+CSCL のシェルを閉じ、常設の `dev` で通常権限の PowerShell から次を実行する。初回構築と手動更新に同じコマンドを使う。検査対象は実行時の公開 main。成功時に `cscl-dev:current` のイメージ ID が表示される。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Update.ps1
 ```
 
-## 開発
+## 5. 開発
 
 別々の PowerShell でそれぞれ起動する。
 
