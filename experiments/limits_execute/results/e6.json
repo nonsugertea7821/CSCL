@@ -1,0 +1,14 @@
+{
+ "p1": {
+  "worlds": 2000,
+  "same": 2000,
+  "differ_from_first_world": 427,
+  "seconds": 205.6
+ },
+ "p4": {
+  "worlds": 2000,
+  "same": 2000,
+  "eq_facts_total": 131499,
+  "seconds": 4.4
+ }
+}

@@ -163,5 +163,98 @@ def cmd_e4():
     dump("e4", out); print(out)
 
 
+# ---------------------------------------------------------------- E5
+def sig_req(l, V):
+    num = {}
+    def arg(a):
+        return num.setdefault(a, len(num)) if a in V else ("const", a)
+    def atom(f):
+        neg, rel, args = T.atom(f)
+        return (bool(neg), bool(f.get("at")), tuple(arg(a) for a in args))
+    return (tuple(atom(f) for f in l["assume"]), tuple(atom(f) for f in l["derive"]), tuple(atom(f) for f in l["require"]), bool(l.get("govern")))
+
+
+def cmd_e5():
+    TT, O, V = R.load()
+    laws = [(lid, l) for lid, l in T.law_rules(O) if l.get("require")]
+    groups = defaultdict(list)
+    for lid, l in laws:
+        groups[sig_req(l, V)].append(lid)
+    sizes = sorted((len(v) for v in groups.values()), reverse=True)
+    out = dict(constraint_laws=len(laws), signatures=len(groups), sizes=sizes, singleton=sum(1 for s in sizes if s == 1),
+               in_families_ge2=sum(s for s in sizes if s >= 2), families_ge2=sum(1 for s in sizes if s >= 2),
+               top=[dict(size=len(v), laws=v[:4]) for k, v in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:10]])
+    dump("e5", out); print(json.dumps(out, ensure_ascii=False)[:1500])
+
+
+# ---------------------------------------------------------------- E6
+def cmd_e6():
+    import random
+    NW = 2000
+    # P1
+    TT, O, V = R.load()
+    allrules = T.law_rules(O)
+    placed = [(lid, l) for lid, l in allrules if lid in R.PLACED9]
+    rest = [(lid, l) for lid, l in allrules if lid not in R.PLACED9]
+    F = T.Facts(TT.syntax_facts()); T.evaluate(rest, F, V)
+    rel_used = sorted({T.atom(f)[1] for _, l in placed for f in l["assume"]} | {"r_placed"})
+    base_rels = [r for r in rel_used if r != "r_placed"]
+    FS = T.Facts([(r, xs) for r in base_rels for xs in F.by.get(r, ())])
+    RR = {lid: E.to_rule(lid, l, V) for lid, l in placed}
+    pos_end = [("from", "r_end_from"), ("to", "r_end_to"), ("new", "r_end_new_kind")]
+    (mP, mH), _ = R.generalize([RR[f"placed_by_mod_{s}"] for s in ("from", "to", "new")], pos_end)
+    (uP, uH), _ = R.generalize([RR[f"placed_by_mod_up_{s}"] for s in ("from", "to", "new")], pos_end)
+    A = [RR["placed_root"], ("placed_mod", mP, mH), ("placed_mod_up", uP, uH), RR["placed_by_form"], RR["placed_by_parent"]]
+    orig = [RR[x] for x in R.PLACED9]
+    declA = [("end_rel", (p, e)) for p, e in pos_end]
+    rng = random.Random(20261212)
+    arity = {r: (len(next(iter(FS.by[r]))) if FS.by.get(r) else 2) for r in base_rels}
+    allvals = sorted({x for r in base_rels for xs in FS.by.get(r, ()) for x in xs}, key=repr)
+    same = changed = 0
+    w0 = None
+    t0 = time.time()
+    for t in range(NW):
+        W = T.Facts([(r, xs) for r in base_rels for xs in FS.by.get(r, ())])
+        for _ in range(rng.randint(1, 5)):
+            r = rng.choice(base_rels); W.add(r, tuple(rng.choice(allvals) for _ in range(arity[r])))
+        Wo = E.copy_facts(W); E.run(orig, Wo)
+        Wa = E.copy_facts(W)
+        for r, xs in declA:
+            Wa.add(r, xs)
+        E.run(A, Wa)
+        a, b = set(Wo.by.get("r_placed", ())), set(Wa.by.get("r_placed", ()))
+        same += a == b
+        if w0 is None:
+            w0 = a
+        changed += a != w0
+    p1 = dict(worlds=NW, same=same, differ_from_first_world=changed, seconds=round(time.time() - t0, 1))
+    # P4
+    rels, O_, A4 = SR.p4_rules()
+    same4 = 0; n4 = 0
+    t0 = time.time()
+    for t in range(NW):
+        els = list(range(6)); k = rng.choice([2, 3])
+        cls = {e: rng.randrange(k) for e in els}
+        W = T.Facts()
+        for a_ in els:
+            for b_ in els:
+                if cls[a_] == cls[b_]:
+                    W.add("cc", (a_, b_))
+        for r in rels:
+            for _ in range(rng.randint(2, 6)):
+                W.add(r, (rng.choice(els), rng.choice(els)))
+        Wo = E.copy_facts(W); E.run(O_, Wo)
+        Wa = E.copy_facts(W)
+        for r in rels:
+            Wa.add("declared", (r,))
+        E.run(A4, Wa)
+        so = {(r, a_, b_) for r in rels for a_, b_ in Wo.by.get("eq_" + r, ())}
+        sa = {tuple(xs) for xs in Wa.by.get("eq3", ())}
+        same4 += so == sa; n4 += len(so)
+    p4 = dict(worlds=NW, same=same4, eq_facts_total=n4, seconds=round(time.time() - t0, 1))
+    out = dict(p1=p1, p4=p4)
+    dump("e6", out); print(out)
+
+
 if __name__ == "__main__":
-    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4}[sys.argv[1]]()
+    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e6": cmd_e6}[sys.argv[1]]()

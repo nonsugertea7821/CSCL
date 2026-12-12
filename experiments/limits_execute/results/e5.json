@@ -1,0 +1,125 @@
+{
+ "constraint_laws": 54,
+ "signatures": 42,
+ "sizes": [
+  3,
+  3,
+  3,
+  3,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "singleton": 34,
+ "in_families_ge2": 20,
+ "families_ge2": 8,
+ "top": [
+  {
+   "size": 3,
+   "laws": [
+    "part_antisymmetric",
+    "kdep_antisymmetric",
+    "kpart_antisymmetric"
+   ]
+  },
+  {
+   "size": 3,
+   "laws": [
+    "one_spelling",
+    "single",
+    "world_unique"
+   ]
+  },
+  {
+   "size": 3,
+   "laws": [
+    "one_name",
+    "above_is_ancestor",
+    "specific"
+   ]
+  },
+  {
+   "size": 3,
+   "laws": [
+    "closed_under",
+    "closed_under_back",
+    "closed_under_new"
+   ]
+  },
+  {
+   "size": 2,
+   "laws": [
+    "after_asymmetric",
+    "above_asymmetric"
+   ]
+  },
+  {
+   "size": 2,
+   "laws": [
+    "depend_end_exists",
+    "involve_end_exists"
+   ]
+  },
+  {
+   "size": 2,
+   "laws": [
+    "narrow_from",
+    "narrow_to"
+   ]
+  },
+  {
+   "size": 2,
+   "laws": [
+    "one_form",
+    "unique_in_domain"
+   ]
+  },
+  {
+   "size": 1,
+   "laws": [
+    "acyclic"
+   ]
+  },
+  {
+   "size": 1,
+   "laws": [
+    "mod_new_no_with"
+   ]
+  }
+ ]
+}
