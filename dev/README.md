@@ -1,26 +1,23 @@
 # Windows 11 x64 で CSCL を開発する
 
-Docker Desktop の Linux コンテナを使う。Windows には WSL 2、Docker Desktop、起動用の dev ディレクトリを置く。Git、Python、エージェントはコンテナ内で動く。Docker Desktop はこのユーザー専用とし、他の利用者とデーモンを共有しない。
+通常の手順では、開発者が起動した Docker Desktop の Linux コンテナ環境（`desktop-linux`）を使う。CSCL が操作するのは専用のイメージ、コンテナ、ボリュームとローカルの作業状態。WSL と Docker Desktop の管理は開発者が行う。
 
-## 初回
+| 操作 | 標準のコマンド | 端末管理も行う場合（任意） |
+|---|---|---|
+| 初回構築・更新 | `windows\Update.ps1` | `windows\option\Update.ps1` |
+| 開発シェルを開く | `windows\Start.ps1 codex` | `windows\option\Start.ps1 codex` |
+| シェルで `exit` | 対象の開発コンテナを終了 | 最後のシェル終了時に条件を満たせば Desktop も終了 |
+| サインイン時の更新 | 開発者が更新時期を管理 | `windows\option\Register.ps1` で登録 |
 
-1. 仮想化を有効にする。[Microsoft の WSL 手順](https://learn.microsoft.com/windows/wsl/install)に従い、管理者の PowerShell で `wsl --install --no-distribution` を実行し、再起動する。既に WSL 2 を使っている場合は `wsl --update` と `wsl --version` で確認する。
-2. [Docker 公式インストーラー](https://docs.docker.com/desktop/setup/install/windows-install/)で per-user、WSL 2、Linux containers を選ぶ。初回起動時に利用条件を確認する。Settings → General で **Start Docker Desktop when you sign in to your computer** をオフにする。TCP 2375 の公開もオフのままにする。通常権限の PowerShell を開き直し、`docker desktop update --help` に `--quiet` があり、`docker --context desktop-linux info` が通ることを確認する。初回設定が終わったらタスクトレイの **Quit Docker Desktop** で終了する。
-3. GitHub のレビュー済みコミットの ZIP を取得し、内容を確認して dev フォルダーだけを自分のローカル領域（例 `%LOCALAPPDATA%\CSCL\dev`）に置く。このコピーは Windows がログオン時に実行する。エージェントの書き込み先や共有フォルダーから切り離し、変更はレビュー後に手動で反映する。ダウンロードしたスクリプトがブロックされた場合は内容と配布元を確認して対象ファイルだけプロパティで許可する。
-4. その dev フォルダーで通常権限の PowerShell から実行する。
+## 初回と更新
+
+1. [Microsoft の WSL 手順](https://learn.microsoft.com/windows/wsl/install)と [Docker 公式の導入手順](https://docs.docker.com/desktop/setup/install/windows-install/)を参照し、WSL 2 と Docker Desktop を用意する。既存環境では Docker Desktop を起動し、`docker --context desktop-linux info` で Linux エンジンへの接続を確認する。
+2. レビュー済みコミットから dev ディレクトリを取得し、自分のローカル領域（例 `%LOCALAPPDATA%\CSCL\dev`）に置く。ダウンロードしたスクリプトがブロックされた場合は内容と配布元を確認して対象ファイルだけプロパティで許可する。
+3. CSCL のシェルを閉じ、dev ディレクトリで通常権限の PowerShell から次を実行する。初回と手動更新に同じコマンドを使う。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Update.ps1
-# 成功後、自動更新を登録する
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Register.ps1
 ```
-
-## 普段の起動と終了
-
-- Windows 再起動後の初回サインイン時は、更新のために Docker Desktop を一時起動する。更新や検査に失敗した場合も終了処理を行う。イメージの再ビルドと検査中は CPU、ディスク、回線を使う。
-- 開発するときだけ Start.ps1 を実行する。更新中なら最大15分待つ。Docker Desktop が停止中なら自動で起動する。
-- 作業を終えたらエージェントを終了し、コンテナのシェルで `exit` を実行する。Codex と Claude を併用する場合は最後のシェルの終了時に Docker Desktop を停止する。
-- 自動停止の対象は CSCL が起動した Docker Desktop だけ。ほかのコンテナが動作中の場合も起動状態を保つ。起動状態の取得失敗時や端末の強制終了時は、タスクトレイで状態を確認する。必要なら作業を保存して **Quit Docker Desktop** を選ぶ。他の WSL ディストリビューションは停止しない。
 
 ## 開発
 
@@ -33,7 +30,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Start.ps
 
 初回だけ各ホームの CSCL に clone する。Git の SHA-256 形式を確認し、改行変換をオフにする。作業中の変更は再起動後も残る。作業開始時に各シェルで `git fetch origin` と `git status -sb` で状態を確認する。main から別々のブランチを作る。単独で5件の検査を実行するコマンドは `cscl-check`。
 
-各シェルで本人が認証する。Codex は `codex login --device-auth` の後に `codex`、Claude Code は `claude`。必要に応じて `gh auth login --web` と `gh auth setup-git` を使う。ログイン情報もそれぞれの Docker ボリューム（cscl-codex-home、cscl-claude-home）に残る。Docker 管理者と当該エージェントはその情報にアクセスできる。Windows のホーム、Docker ソケット、SSH エージェントを共有しない。ボリュームを削除する前に作業を保存する。
+各シェルで本人が認証する。Codex は `codex login --device-auth` の後に `codex`、Claude Code は `claude`。必要に応じて `gh auth login --web` と `gh auth setup-git` を使う。ログイン情報もそれぞれの Docker ボリューム（cscl-codex-home、cscl-claude-home）に残る。Docker 管理者と当該エージェントはその情報にアクセスできる。Windows のホーム、Docker ソケット、SSH エージェントはホスト側に隔離する。ボリュームを削除する前に作業を保存する。
 
 ## M3 の生成物を試す
 
@@ -44,17 +41,44 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Run-Elf.
 ```
 
 - 入力は通常ファイル1個（8 MiB 以下）。PowerShell 5.1 を通るので Base64 で転送する。出力はバイト列の SHA-256 と終了コード（例 `exit 42`）またはシグナル番号。子の標準入出力は捨てる。スクリプト自身の成功は観測の成功を示す。
-- 毎回別の非 root コンテナで実行し、ネットワーク、作業ボリューム、ホストのディレクトリ、認証情報、Docker ソケットを渡さない。ルートファイルシステムを読み取り専用にし、実行用に 16 MiB の tmpfs を使う。Linux capabilities は全て外し、権限昇格を禁止する。
+- 毎回別のコンテナで一般ユーザーとして実行する。通信はループバックに限定し、作業ボリューム、ホストのディレクトリ、認証情報、Docker ソケットから隔離する。ルートファイルシステムを読み取り専用にし、実行用に 16 MiB の tmpfs を使う。Linux capabilities は全て外し、権限昇格を禁止する。
 - Docker に CPU 1個、メモリ 256 MiB、プロセス数32を指定する。子には CPU 時間3秒、仮想アドレス空間128 MiB などの制限をかけ、5秒でタイムアウトする。Docker 側の制限は cgroup の有効な環境で確認する。
 - この保護が及ぶのはこのコマンドで実行した生成物だけ。既存の AP の run.py は生成直後に自分で実行するため、開発コンテナでそのまま起動すると作業ファイルやログイン情報にアクセスできる。実行箇所を分離して使う。CSCL の domain は語の参照範囲を制御する。
 - コンテナは Docker Desktop の Linux カーネルを共有する。意図的に敵対的なコード、カーネルの実験、実デバイスへのアクセスは対象外。必要になる段階でホスト共有を切った使い捨て VM を使う。
 
-## 更新の範囲と復旧
+## イメージの更新範囲
 
-- 登録先は現在のユーザーの `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `CSCL-Update`。再起動後の初回サインイン時に実行する。ログオン前は動かない。起動時刻で成功を記録し、同じ起動中の再ログインでは成功済みの更新を省く。
-- Microsoft の `wsl --update`、[Docker Desktop の更新](https://docs.docker.com/reference/cli/docker/desktop/update/)（`docker desktop update --quiet`）、Docker の `build --pull --no-cache` の順で実行する。既存の開発コンテナを閉じてから手動更新する。Windows 側で再起動や権限確認を求められた場合は対応後に再実行する。
 - Docker Official Images の Ubuntu 24.04 LTS と Node.js 24 LTS を使用する。Python 3.12、PyYAML、Git、GitHub CLI、GCC、elan などは Ubuntu 公式の署名付きアーカイブから取得する。個々のパッケージ（特に universe）の保守期間は Ubuntu 本体と異なる。LTS 系列の切り替えは Dockerfile のレビューで行う。
-- LTS 系列を指定しない例外は WSL と Docker Desktop の通常配布版、npm 公式レジストリの `@openai/codex@latest` と `@anthropic-ai/claude-code@latest`。プレビュー版は指定しない。Lean 本体は実験の指定に従って elan で別途取得する。版指定がある証明の再現性を保つため、ホーム内のツールチェーンはイメージ更新の対象外。
-- 新しいイメージで公開 main を一時 clone して5件の検査を行う。成功時だけ `cscl-dev:current` を更新する。開発ボリュームはこの検査に使わない。イメージの更新に失敗した場合は直前の current が残る。WSL と Docker Desktop の更新は独立して適用される。
-- ログは `%LOCALAPPDATA%\CSCL\update.log`。失敗時は初回と同じ Update.ps1 で再試行できる。登録解除は `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Register.ps1 -Remove`。キャッシュや旧イメージは自動削除しない。空き容量を `docker system df` で確認する。
+- 公式安定版を使う例外は WSL と Docker Desktop の通常配布版、npm 公式レジストリの `@openai/codex@latest` と `@anthropic-ai/claude-code@latest`。Lean 本体は実験の指定に従って elan で別途取得する。版指定がある証明の再現性を保つため、ホーム内のツールチェーンは実験ごとに管理する。
+- 新しいイメージで公開 main を一時 clone して5件の検査を行う。成功時だけ `cscl-dev:current` を更新する。検査用の clone は開発ボリュームから分離する。イメージの更新に失敗した場合は直前の current が残る。空き容量は `docker system df` で確認する。
 - イメージ更新で版が変わる。実験の記録には `docker --context desktop-linux image inspect --format '{{.Id}}' cscl-dev:current` の値と実際に使ったツールの版、Git のコミットを残す。
+
+## 任意の端末管理（windows/option）
+
+WSL と Docker Desktop は端末上の他プロジェクトも利用する。端末全体の更新や Desktop の起動・停止を CSCL の操作と連動させたい場合に、以下から目的のコマンドを選ぶ。標準の手順は option ディレクトリを省いても動作する。
+
+- **起動と終了** — `option\Start.ps1` は停止中の Desktop を起動する。自動終了を使う場合は Docker Desktop の Settings → General → Start Docker Desktop when you sign in to your computer をオフにする。最後のシェル終了時、スクリプトが起動した Desktop がアイドルなら停止する。既に起動していた場合や他のコンテナが稼働中の場合は起動状態を保つ。端末を強制終了した場合はタスクトレイで状態を確認する。
+- **一括更新** — 他のプロジェクトも含めて作業を保存し、コンテナを閉じる。`docker desktop update --help` で `--quiet` の対応を確認する。`option\Update.ps1` は `wsl --update`、[Docker Desktop の更新](https://docs.docker.com/reference/cli/docker/desktop/update/)、CSCL のイメージ更新の順に実行する。更新のために一時起動した Desktop は検査失敗時も終了処理を行う。ログは `%LOCALAPPDATA%\CSCL\update.log`。
+- **ログオン登録** — `option\Register.ps1` は現在のユーザーの `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` に `CSCL-Update` を登録する。再起動後の初回サインイン時に一括更新し、成功した回の起動時刻を記録する。旧版で登録済みの場合は、下記の解除コマンドで旧登録を削除し、継続する場合に新しいパスで再登録する。登録先の dev はエージェントの書き込み先から分離し、レビューした変更だけを反映する。
+
+```powershell
+# 必要な操作を個別に実行する。エージェント名には claude も指定できる。
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\option\Start.ps1 codex
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\option\Update.ps1
+```
+
+ログオン登録
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\option\Register.ps1
+```
+
+登録解除
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\option\Register.ps1 -Remove
+```
+
+## PowerShell の操作テスト
+
+通常権限で `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tests\WindowsCommands.ps1` を実行する。Docker、WSL、レジストリの操作を模擬して、標準と任意の処理の範囲を確認する。

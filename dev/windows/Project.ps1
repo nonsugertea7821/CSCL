@@ -1,9 +1,8 @@
-# Shared by Update.ps1 and Start.ps1. Never stop Docker started outside CSCL.
 $state = Join-Path $env:LOCALAPPDATA 'CSCL'
 New-Item -ItemType Directory -Force -Path $state | Out-Null
 $sessionFile = Join-Path $state 'sessions.lock'
 
-function Lock-Desktop {
+function Lock-Cscl {
     $path = Join-Path $state 'update.lock'
     for ($attempt = 0; ; $attempt++) {
         try {
@@ -31,17 +30,15 @@ function Invoke-Docker {
     if ($LASTEXITCODE -ne 0) { throw "Docker failed ($LASTEXITCODE): $args" }
 }
 
-function Get-DesktopStatus {
-    $status = (Invoke-Docker desktop status --format json | ConvertFrom-Json).Status
-    if ($status -notin 'running','stopped') { throw "Unexpected Docker Desktop status: $status" }
-    return $status
+$buildContext = Split-Path $PSScriptRoot -Parent
+
+function Update-CsclImage {
+    Invoke-Docker --context desktop-linux build --pull --no-cache -t cscl-dev:candidate $buildContext
+    Invoke-Docker --context desktop-linux run --rm --cap-drop=ALL --security-opt=no-new-privileges cscl-dev:candidate cscl-check
+    Invoke-Docker --context desktop-linux tag cscl-dev:candidate cscl-dev:current
+    Invoke-Docker --context desktop-linux image inspect --format '{{.Id}}' cscl-dev:current
 }
 
-function Stop-IdleDesktop {
-    if ((Get-DesktopStatus) -eq 'stopped') { return }
-    if (Invoke-Docker --context desktop-linux ps --quiet) {
-        Write-Warning 'Containers still running. Leaving Docker Desktop open.'
-        return
-    }
-    Invoke-Docker desktop stop --timeout 120
+function Start-CsclShell([string]$Agent) {
+    Invoke-Docker --context desktop-linux run --rm -it --name "cscl-$Agent" --pull=never --init --cap-drop=ALL --security-opt=no-new-privileges --mount "type=volume,source=cscl-$Agent-home,target=/home/ubuntu" cscl-dev:current bash
 }
