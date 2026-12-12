@@ -95,3 +95,19 @@ def measuredByRun : List Prec := [Prec.P1, Prec.P2, Prec.P4, Prec.P5]
 theorem count : measuredByRun.length = 4 := by decide
 theorem P3_not : Prec.P3 ∉ measuredByRun := by decide
 end C219
+
+/-! ## #209: 書き方の空間 18 通り（`universal_law_forms12`）。型検査器が受け付けるのは、導く側の個体が前提の個体で、宣言を事実（動詞の位置が事実）以外で書く 4 つ -/
+namespace C209
+inductive Pos | premise | head deriving DecidableEq
+inductive Ind | variable | fresh | reuse deriving DecidableEq
+inductive Decl | fact | law | factOfRelationIndividuals deriving DecidableEq
+def space : List (Pos × Ind × Decl) :=
+  [Pos.premise, Pos.head].flatMap fun p => [Ind.variable, Ind.fresh, Ind.reuse].flatMap fun i =>
+    [Decl.fact, Decl.law, Decl.factOfRelationIndividuals].map fun d => (p, i, d)
+/-- 型検査器の観測した受け付け（`results/forms12.json`）。 -/
+def accepts (c : Pos × Ind × Decl) : Bool := c.2.1 == Ind.reuse && c.2.2 != Decl.fact
+theorem space_card : space.length = 18 := by decide
+theorem accepted_card : (space.filter accepts).length = 4 := by decide
+theorem D2_accepted : accepts (Pos.head, Ind.reuse, Decl.law) = true := by decide
+theorem A_rejected : accepts (Pos.premise, Ind.variable, Decl.fact) = false := by decide
+end C209
