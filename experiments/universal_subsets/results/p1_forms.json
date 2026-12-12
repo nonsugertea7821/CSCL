@@ -1,0 +1,133 @@
+{
+ "forms": {
+  "-": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 9,
+    "S": 56,
+    "D": 0,
+    "F": 2225
+   },
+   "seconds": 0.2,
+   "steps": {
+    "scan": 103991,
+    "add": 21095
+   },
+   "r_placed": 233
+  },
+  "-L": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 11,
+    "S": 68,
+    "D": 0,
+    "F": 2459
+   },
+   "seconds": 0.2,
+   "steps": {
+    "scan": 106986,
+    "add": 23390
+   },
+   "r_placed": 233
+  },
+  "-F": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "F": 19278
+   },
+   "seconds": 37.8,
+   "steps": {
+    "scan": 27442963,
+    "add": 42110
+   },
+   "r_placed": 233
+  },
+  "-FL": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 11,
+    "S": 167,
+    "D": 0,
+    "F": 21375
+   },
+   "seconds": 37.9,
+   "steps": {
+    "scan": 27598648,
+    "add": 48980
+   },
+   "r_placed": 233
+  },
+  "RP": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 5,
+    "S": 28,
+    "D": 3,
+    "F": 2228
+   },
+   "seconds": 0.3,
+   "steps": {
+    "scan": 99696,
+    "add": 21140
+   },
+   "r_placed": 233
+  },
+  "RPL": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 16,
+    "S": 96,
+    "D": 0,
+    "F": 2459
+   },
+   "seconds": 0.4,
+   "steps": {
+    "scan": 113513,
+    "add": 23390
+   },
+   "r_placed": 233
+  },
+  "RPF": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 5,
+    "S": 66,
+    "D": 9,
+    "F": 19305
+   },
+   "seconds": 80.3,
+   "steps": {
+    "scan": 54836635,
+    "add": 42215
+   },
+   "r_placed": 233
+  },
+  "RPFL": {
+   "same_worlds": 5,
+   "worlds": 5,
+   "sigma": {
+    "L": 16,
+    "S": 233,
+    "D": 0,
+    "F": 21375
+   },
+   "seconds": 86.3,
+   "steps": {
+    "scan": 59116280,
+    "add": 48980
+   },
+   "r_placed": 233
+  }
+ },
+ "struct_facts": 225
+}

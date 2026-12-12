@@ -465,5 +465,92 @@ def cmd_p4():
     dump("p4_cells", dict(cells=cells, struct_facts=nf(SF0)))
 
 
+# ---------------------------------------------------------------- P1
+def p1_struct(placed_rules):
+    F = T.Facts()
+    for name, prem, _ in placed_rules:
+        for i, (_, rel, args) in enumerate(prem):
+            p = ("p", name, i)
+            F.add("pre", (p, name)); F.add("pre_idx", (p, i)); F.add("rel", (p, rel))
+            for j, a in enumerate(args[:2]):
+                F.add(f"a{j}", (p, a))
+    return F
+
+
+P1_META = [("hasanc", [(False, "pre", ("?p", "?L")), (False, "rel", ("?p", "r_ancestor"))], [("hasanc", ("?L",))]),
+           ("end_decl", [(False, "pre", ("?q", "?L")), (False, "pre_idx", ("?q", 2)), (False, "rel", ("?q", "position")), (False, "a1", ("?q", "?c")),
+                         (False, "pre", ("?r", "?L")), (False, "pre_idx", ("?r", 4)), (False, "rel", ("?r", "?E")), (True, "hasanc", ("?L",))],
+            [("end_rel", ("?c", "?E"))])]
+
+
+def cmd_p1():
+    TT, O, V = R.load()
+    allrules = T.law_rules(O)
+    placed = [(lid, l) for lid, l in allrules if lid in R.PLACED9]
+    assert len(placed) == 9
+    rest = [(lid, l) for lid, l in allrules if lid not in R.PLACED9]
+    F = T.Facts(TT.syntax_facts()); T.evaluate(rest, F, V)
+    rel_used = sorted({T.atom(f)[1] for _, l in placed for f in l["assume"]} | {"r_placed"})
+    base_rels = [r for r in rel_used if r != "r_placed"]
+    FS = T.Facts([(r, xs) for r in base_rels for xs in F.by.get(r, ())])
+    RR = {lid: E.to_rule(lid, l, V) for lid, l in placed}
+    orig = [RR[x] for x in R.PLACED9]
+    mod3 = [RR[f"placed_by_mod_{s}"] for s in ("from", "to", "new")]
+    up3 = [RR[f"placed_by_mod_up_{s}"] for s in ("from", "to", "new")]
+    pos_end = [("from", "r_end_from"), ("to", "r_end_to"), ("new", "r_end_new_kind")]
+    (mP, mH), _ = R.generalize(mod3, pos_end)
+    (uP, uH), _ = R.generalize(up3, pos_end)
+    rulesA = [RR["placed_root"], ("placed_mod", mP, mH), ("placed_mod_up", uP, uH), RR["placed_by_form"], RR["placed_by_parent"]]
+    declA = [("end_rel", (p, e)) for p, e in pos_end]
+    SF0 = p1_struct(orig)
+    rng = random.Random(20261212)
+    arity = {r: (len(next(iter(FS.by[r]))) if FS.by.get(r) else 2) for r in base_rels}
+    allvals = sorted({x for r in base_rels for xs in FS.by.get(r, ()) for x in xs}, key=repr)
+    worlds = [[]]
+    for _ in range(4):
+        worlds.append([(r, tuple(rng.choice(allvals) for _ in range(arity[r]))) for r in [rng.choice(base_rels) for _ in range(rng.randint(1, 5))]])
+    def world(extra):
+        W = T.Facts([(r, xs) for r in base_rels for xs in FS.by.get(r, ())])
+        for r, xs in extra:
+            W.add(r, xs)
+        return W
+    ref = []
+    for ex in worlds:
+        W2 = E.copy_facts(world(ex)); T.evaluate(placed, W2, V); ref.append(set(W2.by.get("r_placed", ())))
+    forms = {}
+    for gen in (False, True):
+        for Ff in (False, True):
+            for Ll in (False, True):
+                rt = reify3_rule if Ff else (lambda *r: r)
+                rf = reify3_facts if Ff else E.copy_facts
+                rules = [rt(*r) for r in (rulesA if gen else orig)]
+                meta = [rt(*m) for m in P1_META]
+                reset(); t0 = time.time(); same = 0; last = None
+                for ex, p in zip(worlds, ref):
+                    st = rf(world(ex))
+                    if Ll:
+                        for f, ss in rf(SF0).by.items():
+                            for xs in ss:
+                                st.add(f, xs)
+                        E.run(meta, st)
+                    elif gen:
+                        for f, ss in rf(T.Facts(declA)).by.items():
+                            for xs in ss:
+                                st.add(f, xs)
+                    E.run(rules, st)
+                    got = unreify3(st, "r_placed") if Ff else set(st.by.get("r_placed", ()))
+                    same += got == p; last = st
+                steps = dict(COUNT)
+                orig_in = orig if (Ll and gen) else []
+                sig_L = len(rules) + len(orig_in) + (len(meta) if Ll else 0)
+                sig_S = E.sentences(rules) + E.sentences([rt(*o) for o in orig_in]) + (E.sentences(meta) if Ll else 0)
+                nD = 0 if Ll else ((9 if Ff else 3) if gen else 0)
+                key = f"{'RP' if gen else '-'}{'F' if Ff else ''}{'L' if Ll else ''}"
+                forms[key] = dict(same_worlds=same, worlds=len(worlds), sigma=dict(L=sig_L, S=sig_S, D=nD, F=(nr(last) if Ff else nf(last))),
+                                  seconds=round(time.time() - t0, 1), steps=steps, r_placed=len(ref[0]))
+                print(key, forms[key], flush=True)
+    dump("p1_forms", dict(forms=forms, struct_facts=nf(SF0)))
+
+
 if __name__ == "__main__":
-    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4}[sys.argv[1]]()
+    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4, "p1": cmd_p1}[sys.argv[1]]()
