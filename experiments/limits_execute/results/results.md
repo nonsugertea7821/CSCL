@@ -43,8 +43,20 @@ META の 5 本（`has2`・`has3`・`hh2`・包含の認識・合成の認識）�
 - (b) 継承の規則（領域 = 宣言があればその領域、なければ親の領域）と、宣言 107 個（根 16 と、親と領域が違う要素など）で、233/233 個の領域を、実際と同じに導いた。親と領域が違う要素は 63 個。
 - (c) 親の領域ごとの、子の領域: {"ontology": ["ja_basic", "ontology", "runtime", "std", "syntax"], "std": ["ja_basic", "std"], "syntax": ["ja_basic", "runtime", "std", "syntax"], "runtime": ["runtime"]}。
 
+## E8・E9（#231・#230）包含・合成・層を付けた否定を 1 つの閉包に入れた（Lean）
+`lean/Statements.lean`（事前登録の命題）に、`lean/Proofs.lean` で証明を付けた（`lean Proofs.lean` が通り、`sorry` は 0。使った公理は `propext`・`Quot.sound` で、`results/e8_e9_axioms.txt`）。
+閉包 `ClS lvl P base L` は、基礎の事実 `base`、宣言の導出（`decl`）、包含（`incl`）、合成（`comp`）、層を付けた否定（`neg`。否定の前提を世界 L で判定）の 5 つの規則を持つ。層 `lvl` は、関係の番号に付ける数で、各規則は、前提の関係の層が導く文の関係の層以下（否定の前提は真に小さい）のときだけ働く。完全モデル `W` は `W f ↔ ClS W f`。
+- `model_exists`: 任意の層 `lvl`・否定の組 `P`・基礎の事実 `base` で、完全モデルが存在する（層ごとの再帰 `Mk` で構成）。
+- `model_unique`: 完全モデルは一意（層についての強い帰納法）。
+- `conservative`: 層が一定で否定の組が空なら、`ClS` は包含・合成だけの閉包 `Clo2` と同じ文を導く。
+- `closedS`・`leastS`: `ClS L` は閉じていて、閉じた世界のうち最小。
+- 補題 `congr`: 否定の前提を判定する世界を、層が n 未満の文で同じ世界に替えても、層が n 以下の文の導出は保たれる。`model_exists`・`model_unique` の両方に使った。
+- 具体例（`ex_comp`・`ex_incl`・`ex_neg1`・`ex_neg2`）: 合成（`comp(10,11,12)` と `10(a,b)`・`11(b,c)` から `12(a,c)`）、包含（`incl(12,13)` から `13(a,c)`）、否定（`P 20 21` では `21(a,c)` が導かれ、`P 13 21` では導かれない）が、1 つの世界で一緒に働く。
+- 証明が通らなかった命題、反例を作った命題、判定できなかった命題: なし。命題の文は、事前登録のまま。
+- 読めること: 完全モデルの一意性は、層の条件（前提の層が導く文の層以下、否定は真に小さい）の下で成り立った。この条件を外した形（同じ層の中の否定）は、この実験の範囲外。
+
 ## 限界
 - 実験用の評価が型検査器の外にあることが限界であることを #42 で Lean を用いて証明する。
 
 ## 記録の場所
-ブランチ `exp/limits-execute`、`experiments/limits_execute/`（README、run.py、results/e1〜e7.json、results/e1_first.json）。
+ブランチ `exp/limits-execute`、`experiments/limits_execute/`（README、run.py、results/e1〜e7.json、results/e1_first.json、lean/Statements.lean、lean/Proofs.lean、results/e8_e9_axioms.txt）。
