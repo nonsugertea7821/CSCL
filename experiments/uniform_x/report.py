@@ -46,6 +46,19 @@ def main():
             share = case_name(c["same_program_as"]) if "same_program_as" in c else ""
             out.append(f"| {case_name(key)} | {sg['L']} | {sg['S']} | {sg['D']} | {sg['W']} | {fmt(sg['F'])} | {fmt(st['scan'])} | {fmt(st['add'])} | {rs:.2f} | {ra:.2f} | {c['same_worlds']}/{c['worlds']} | {share} |")
         out.append("")
+    # 15 案 × 前例の一覧
+    def grid(title, f):
+        g = [f"### {title}", "", "| 案 | " + " | ".join(NAMES[p] for p in data) + " |", "|---|" + "---|" * len(data)]
+        g.append("| 元 | " + " | ".join(f(d["source"], d["source"]) for d in data.values()) + " |")
+        for key in data["P1"]["cells"]:
+            g.append(f"| {case_name(key)} | " + " | ".join(f(d["cells"][key], d["source"]) for d in data.values()) + " |")
+        return g + [""]
+    summary = []
+    summary += grid("法則の本数 σ_L / 規則を書く文 σ_S", lambda c, s0: f"{c['sigma']['L']} / {c['sigma']['S']}")
+    summary += grid("宣言の文 σ_D / 言語への追加 σ_W", lambda c, s0: f"{c['sigma']['D']} / {c['sigma']['W']}")
+    summary += grid("照合の比（元 = 1.0）", lambda c, s0: f"{c['steps']['scan'] / s0['steps']['scan']:.2f}")
+    summary += grid("追加の比（元 = 1.0）", lambda c, s0: f"{c['steps']['add'] / s0['steps']['add']:.2f}")
+    (RES / "grids.md").write_text("\n".join(summary), encoding="utf-8")
     (RES / "tables.md").write_text("\n".join(out), encoding="utf-8")
     print("\n".join(out))
 
