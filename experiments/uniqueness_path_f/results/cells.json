@@ -1,0 +1,360 @@
+{
+ "sizes": {
+  "individuals": 98,
+  "ifacts": 18,
+  "kinds": {
+   "syntax.law_relation": 80,
+   "syntax.domain": 7,
+   "syntax.law_given": 5,
+   "syntax.variable": 6
+  }
+ },
+ "levels": {
+  "f1": {
+   "n_entities": 98,
+   "n_shapes": 1,
+   "groups": [
+    80,
+    7,
+    6,
+    5
+   ],
+   "n_classes": 4,
+   "direct_pairs": 3206,
+   "b1": {
+    "n_rules": 1,
+    "sigma_s": 6,
+    "caps": [],
+    "pairs": 3206,
+    "equal_direct": true,
+    "count": {
+     "scan": 70644,
+     "add": 6608
+    }
+   },
+   "b2": {
+    "n_rules": 2,
+    "sigma_s": 7,
+    "caps": [
+     "c_H"
+    ],
+    "pairs": 3206,
+    "equal_direct": true,
+    "count": {
+     "scan": 26922,
+     "add": 6706
+    },
+    "req_skeleton_equals_one_structure": true
+   }
+  },
+  "f2": {
+   "n_entities": 98,
+   "n_shapes": 1,
+   "groups": [
+    80,
+    7,
+    6,
+    5
+   ],
+   "n_classes": 4,
+   "direct_pairs": 3206,
+   "b1": {
+    "n_rules": 1,
+    "sigma_s": 8,
+    "caps": [],
+    "pairs": 3206,
+    "equal_direct": true,
+    "count": {
+     "scan": 96684,
+     "add": 6706
+    }
+   },
+   "b2": {
+    "n_rules": 2,
+    "sigma_s": 8,
+    "caps": [
+     "c_H"
+    ],
+    "pairs": 3206,
+    "equal_direct": true,
+    "count": {
+     "scan": 27216,
+     "add": 6804
+    },
+    "req_skeleton_equals_one_structure": true
+   }
+  },
+  "f3": {
+   "n_entities": 98,
+   "n_shapes": 1,
+   "groups": [],
+   "n_classes": 98,
+   "direct_pairs": 0,
+   "b1": {
+    "n_rules": 1,
+    "sigma_s": 12,
+    "caps": [],
+    "pairs": 0,
+    "equal_direct": true,
+    "count": {
+     "scan": 55146,
+     "add": 490
+    }
+   },
+   "b2": {
+    "n_rules": 2,
+    "sigma_s": 10,
+    "caps": [
+     "c_H"
+    ],
+    "pairs": 0,
+    "equal_direct": true,
+    "count": {
+     "scan": 1372,
+     "add": 588
+    },
+    "req_skeleton_equals_one_structure": true
+   }
+  },
+  "f3b": {
+   "n_entities": 98,
+   "n_shapes": 1,
+   "groups": [
+    80,
+    7,
+    6,
+    5
+   ],
+   "n_classes": 4,
+   "direct_pairs": 3206,
+   "b1": {
+    "n_rules": 1,
+    "sigma_s": 10,
+    "caps": [],
+    "pairs": 3206,
+    "equal_direct": true,
+    "count": {
+     "scan": 122724,
+     "add": 6804
+    }
+   },
+   "b2": {
+    "n_rules": 2,
+    "sigma_s": 9,
+    "caps": [
+     "c_H"
+    ],
+    "pairs": 3206,
+    "equal_direct": true,
+    "count": {
+     "scan": 27510,
+     "add": 6902
+    },
+    "req_skeleton_equals_one_structure": true
+   }
+  }
+ },
+ "ifact": {
+  "n_entities": 18,
+  "n_shapes": 1,
+  "groups": [],
+  "n_classes": 18,
+  "direct_pairs": 0,
+  "b1": {
+   "n_rules": 1,
+   "sigma_s": 10,
+   "caps": [
+    "c_S"
+   ],
+   "pairs": 0,
+   "equal_direct": true,
+   "count": {
+    "scan": 1262,
+    "add": 72
+   }
+  },
+  "b2": {
+   "n_rules": 2,
+   "sigma_s": 9,
+   "caps": [
+    "c_H",
+    "c_S"
+   ],
+   "pairs": 0,
+   "equal_direct": true,
+   "count": {
+    "scan": 216,
+    "add": 90
+   },
+   "req_skeleton_equals_one_structure": true
+  }
+ },
+ "controls": {
+  "f1": {
+   "C1": {
+    "n_added": 1,
+    "expected": 80,
+    "direct_added": 80,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 3286,
+    "b2_pairs": 3286,
+    "direct_pairs": 3286
+   },
+   "C2": {
+    "n_added": 1,
+    "expected": 0,
+    "direct_added": 0,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 3206,
+    "b2_pairs": 3206,
+    "direct_pairs": 3206
+   }
+  },
+  "f2": {
+   "C1": {
+    "n_added": 1,
+    "expected": 80,
+    "direct_added": 80,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 3286,
+    "b2_pairs": 3286,
+    "direct_pairs": 3286
+   },
+   "C2": {
+    "n_added": 1,
+    "expected": 0,
+    "direct_added": 0,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 3206,
+    "b2_pairs": 3206,
+    "direct_pairs": 3206
+   }
+  },
+  "f3": {
+   "C1": {
+    "n_added": 1,
+    "expected": 1,
+    "direct_added": 1,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 1,
+    "b2_pairs": 1,
+    "direct_pairs": 1
+   },
+   "C2": {
+    "n_added": 1,
+    "expected": 0,
+    "direct_added": 0,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 0,
+    "b2_pairs": 0,
+    "direct_pairs": 0
+   }
+  },
+  "f3b": {
+   "C1": {
+    "n_added": 1,
+    "expected": 80,
+    "direct_added": 80,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 3286,
+    "b2_pairs": 3286,
+    "direct_pairs": 3286
+   },
+   "C2": {
+    "n_added": 1,
+    "expected": 0,
+    "direct_added": 0,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 3206,
+    "b2_pairs": 3206,
+    "direct_pairs": 3206
+   }
+  },
+  "ifact": {
+   "C1": {
+    "n_added": 1,
+    "expected": 1,
+    "direct_added": 1,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 1,
+    "b2_pairs": 1,
+    "direct_pairs": 1
+   },
+   "C2": {
+    "n_added": 1,
+    "expected": 0,
+    "direct_added": 0,
+    "direct_added_equals_expected": true,
+    "b1_equal_direct": true,
+    "b2_equal_direct": true,
+    "b1_pairs": 0,
+    "b2_pairs": 0,
+    "direct_pairs": 0
+   }
+  }
+ },
+ "multivalued": {
+  "r_below": {
+   "multiplicity": {
+    "7": 93,
+    "10": 5
+   },
+   "classes": 4,
+   "pairs": 3206
+  },
+  "r_ind_kind": {
+   "multiplicity": {
+    "5": 93,
+    "8": 5
+   },
+   "classes": 4,
+   "pairs": 3206
+  },
+  "r_overlap": {
+   "multiplicity": {
+    "7": 93,
+    "10": 5
+   },
+   "classes": 4,
+   "pairs": 3206
+  },
+  "r_kmp": {
+   "multiplicity": {
+    "0": 12,
+    "1": 86
+   },
+   "classes": 2,
+   "pairs": 3721
+  },
+  "r_visible": {
+   "multiplicity": {
+    "0": 91,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 3,
+    "5": 1
+   },
+   "classes": 7,
+   "pairs": 4096
+  }
+ }
+}
