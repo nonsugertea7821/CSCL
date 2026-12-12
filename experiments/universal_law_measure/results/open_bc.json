@@ -1,0 +1,22 @@
+{
+ "incl_C": 26,
+ "comp_C": 20,
+ "incl_CB": 26,
+ "comp_CB": 20,
+ "incl_equal": true,
+ "comp_equal": true,
+ "seconds_C": 0.3,
+ "seconds_CB": 49.4,
+ "sigma": {
+  "C": {
+   "L": 5,
+   "S": 56,
+   "F": 3797
+  },
+  "CB": {
+   "L": 5,
+   "S": 130,
+   "F": 11262
+  }
+ }
+}

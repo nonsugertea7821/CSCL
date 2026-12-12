@@ -1,0 +1,18 @@
+{
+ "laws": 14,
+ "declarations": 14,
+ "real_data": {
+  "same_A": true,
+  "same_B": true,
+  "violations": 0
+ },
+ "seconds_per_world": 9.5,
+ "worlds": 10,
+ "worlds_agree_A": 10,
+ "worlds_agree_B": 10,
+ "worlds_with_violation": 4,
+ "sigma_B_run": {
+  "L": 14,
+  "S": 157
+ }
+}
