@@ -1,0 +1,150 @@
+{
+ "前提／変数／事実": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 2 件"
+  ],
+  "errors": [
+   " - ontology.yaml facts[4]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 u_x: assume の {'is': 'var_r', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "n_errors": 2,
+  "tail": [],
+  "earlier": "A"
+ },
+ "前提／変数／法則": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - 法則 u_x: assume の {'is': 'var_r', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "前提／新しい個体／事実": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 2 件"
+  ],
+  "errors": [
+   " - ontology.yaml facts[6]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 u_x: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'u_include'} に、肯定の前提に出てこない変数がある"
+  ],
+  "n_errors": 2,
+  "tail": [],
+  "earlier": ""
+ },
+ "前提／新しい個体／法則": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - 法則 u_x: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'u_include'} に、肯定の前提に出てこない変数がある"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "前提／同じ個体／事実": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - ontology.yaml facts[6]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "前提／同じ個体／法則": {
+  "exit": 0,
+  "head": [
+   "検査に成功: ノード 268（うち動詞の語根 36、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "errors": [],
+  "n_errors": 0,
+  "tail": [],
+  "earlier": ""
+ },
+ "導く文／変数／事実": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 2 件"
+  ],
+  "errors": [
+   " - ontology.yaml facts[4]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 u_x: derive の {'is': 'var_s', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "n_errors": 2,
+  "tail": [],
+  "earlier": "B"
+ },
+ "導く文／変数／法則": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - 法則 u_x: derive の {'is': 'var_s', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": ""
+ },
+ "導く文／新しい個体／事実": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 4 件"
+  ],
+  "errors": [
+   " - ontology.yaml facts[8]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 u_x: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'var_s'} に、肯定の前提に出てこない変数がある",
+   " - 法則 u_x: derive の {'is': 'fact_from', 'from': 'var4', 'to': 'var2'} に、肯定の前提に出てこない変数がある",
+   " - 法則 u_x: derive の {'is': 'fact_to', 'from': 'var4', 'to': 'var3'} に、肯定の前提に出てこない変数がある"
+  ],
+  "n_errors": 4,
+  "tail": [],
+  "earlier": "C"
+ },
+ "導く文／新しい個体／法則": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 3 件"
+  ],
+  "errors": [
+   " - 法則 u_x: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'var_s'} に、肯定の前提に出てこない変数がある",
+   " - 法則 u_x: derive の {'is': 'fact_from', 'from': 'var4', 'to': 'var2'} に、肯定の前提に出てこない変数がある",
+   " - 法則 u_x: derive の {'is': 'fact_to', 'from': 'var4', 'to': 'var3'} に、肯定の前提に出てこない変数がある"
+  ],
+  "n_errors": 3,
+  "tail": [],
+  "earlier": ""
+ },
+ "導く文／同じ個体／事実": {
+  "exit": 1,
+  "head": [
+   "検査に失敗: 1 件"
+  ],
+  "errors": [
+   " - ontology.yaml facts[6]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）"
+  ],
+  "n_errors": 1,
+  "tail": [],
+  "earlier": "D3"
+ },
+ "導く文／同じ個体／法則": {
+  "exit": 0,
+  "head": [
+   "検査に成功: ノード 268（うち動詞の語根 36、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "errors": [],
+  "n_errors": 0,
+  "tail": [],
+  "earlier": "D2"
+ }
+}

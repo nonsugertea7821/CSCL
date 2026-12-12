@@ -25,18 +25,29 @@ DECL = {
 EARLIER = {("前提", "変数", "事実"): "A", ("導く文", "変数", "事実"): "B", ("導く文", "新しい個体", "事実"): "C", ("導く文", "同じ個体", "法則"): "D2", ("導く文", "同じ個体", "事実"): "D3"}
 
 
+DECL3 = "事実（関係の個体）"
+NODE3 = ["  u_incl2: {display: 包含する2, extends: occurrent, from: law_relation, to: law_relation, holds: [{is: refer, from: from, to: to}]}"]
+IND3 = ["  u_ra: {is: law_relation, display: 関係a}", "  u_rb: {is: law_relation, display: 関係b}"]
+
+
 def main():
     out = {}
-    for i, ((pos, ind), (dk, (dinds, dfacts))) in enumerate(itertools.product(CORE.items(), DECL.items())):
+    for i, ((pos, ind), (dk, (dinds, dfacts))) in enumerate(itertools.product(CORE.keys(), DECL.items())):
         inds = ["  u_x: {is: law_rule, display: 試み}"] + dinds
         r = F.run_copy(f"f12_{i}", inds, CORE[(pos, ind)] + dfacts)
         key = f"{pos}／{ind}／{dk}"
         r["earlier"] = EARLIER.get((pos, ind, dk), "")
         out[key] = r
         print(key, "→ exit", r["exit"], r["earlier"], r["errors"][:2])
+    for (pos, ind) in CORE:
+        core = [x.replace("u_include", "u_incl2") for x in CORE[(pos, ind)]]
+        r = F.run_copy(f"f12_{pos}_{ind}_3", ["  u_x: {is: law_rule, display: 試み}"] + IND3, core + ["  - {is: u_incl2, from: u_ra, to: u_rb}"], NODE3)
+        r["earlier"] = ""
+        out[f"{pos}／{ind}／{DECL3}"] = r
+        print(f"{pos}／{ind}／{DECL3}", "→ exit", r["exit"], r["errors"][:2])
     (HERE / "results" / "forms12.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     acc = [k for k, v in out.items() if v["exit"] == 0]
-    print("受け付けた:", len(acc), "/", len(out))
+    print("受け付けた:", len(acc), "/", len(out)); print([k for k in acc])
 
 
 if __name__ == "__main__":
