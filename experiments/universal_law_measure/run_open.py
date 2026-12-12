@@ -126,9 +126,82 @@ def cmd_bc():
     return out
 
 
+def cmd_fam217():
+    TT, O, V = R.load()
+    laws = T.law_rules(O)
+    cons = [(l, x) for l, x in laws if x["require"] and not x["derive"] and not R.classify(x, V)]
+    ROLE = {"from", "to", "new", "r_end_from", "r_end_to", "r_end_new_kind", "r_kmp", "r_kmw"}
+    def canon(l):
+        vm, rm = {}, {}
+        def nm(a):
+            if a in V:
+                return vm.setdefault(a, "v%d" % len(vm))
+            if a in ROLE:
+                return rm.setdefault(a, "ρ%d" % len(rm))
+            return a
+        A = [(n, nm(r), tuple(nm(a) for a in args)) for n, r, args in map(T.atom, l["assume"])]
+        Q = [(n, nm(r), tuple(nm(a) for a in args)) for n, r, args in map(T.atom, l["require"])]
+        return repr((A, Q))
+    g = {}
+    for lid, l in cons:
+        g.setdefault(canon(l), []).append(lid)
+    out = dict(outside_types=len(cons), shapes_after_role_variable=len(g), families=[v for v in g.values() if len(v) > 1])
+    dump("open_fam217", out); print(out)
+    return out
+
+
+def cmd_p4():
+    rng = random.Random(20261212)
+    rels = ["R0", "R1", "R2"]
+    x, y, u, v = "?x", "?y", "?u", "?v"
+    def orig_rules():
+        out = []
+        for r in rels:
+            e = "eq_" + r
+            out += [(f"{r}_id", [(False, r, (x, y))], [(e, (x, y))]),
+                    (f"{r}_first", [(False, r, (u, y)), (False, "cc", (x, u))], [(e, (x, y))]),
+                    (f"{r}_second", [(False, r, (x, v)), (False, "cc", (y, v))], [(e, (x, y))]),
+                    (f"{r}_both", [(False, r, (u, v)), (False, "cc", (x, u)), (False, "cc", (y, v))], [(e, (x, y))])]
+        return out
+    D = (False, "declared", ("?R",))
+    A = [("A_id", [D, (False, "?R", (x, y))], [("eq3", ("?R", x, y))]),
+         ("A_first", [D, (False, "?R", (u, y)), (False, "cc", (x, u))], [("eq3", ("?R", x, y))]),
+         ("A_second", [D, (False, "?R", (x, v)), (False, "cc", (y, v))], [("eq3", ("?R", x, y))]),
+         ("A_both", [D, (False, "?R", (u, v)), (False, "cc", (x, u)), (False, "cc", (y, v))], [("eq3", ("?R", x, y))])]
+    O_ = orig_rules()
+    same = 0; n_o = n_a = 0
+    for t in range(50):
+        els = list(range(6))
+        k = rng.choice([2, 3])
+        cls = {e: rng.randrange(k) for e in els}
+        W = T.Facts()
+        for a in els:
+            for b in els:
+                if cls[a] == cls[b]:
+                    W.add("cc", (a, b))
+        for r in rels:
+            for _ in range(rng.randint(2, 6)):
+                W.add(r, (rng.choice(els), rng.choice(els)))
+        WO = E.copy_facts(W); E.run(O_, WO)
+        WA = E.copy_facts(W)
+        for r in rels:
+            WA.add("declared", (r,))
+        E.run(A, WA)
+        so = {(r, a, b) for r in rels for a, b in WO.by.get("eq_" + r, ())}
+        sa = {tuple(xs) for xs in WA.by.get("eq3", ())}
+        same += so == sa; n_o += len(so)
+    out = dict(worlds=50, same=same, eq_facts_total=n_o, sigma=dict(O=dict(L=len(O_), S=E.sentences(O_)), A=dict(L=len(A), S=E.sentences(A), D=len(rels))))
+    dump("open_p4", out); print(out)
+    return out
+
+
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "all"
     N = int(sys.argv[2]) if len(sys.argv) > 2 else 20
+    if c in ("fam217", "all"):
+        print("== fam217"); cmd_fam217()
+    if c in ("p4", "all"):
+        print("== p4"); cmd_p4()
     if c in ("bc", "all"):
         print("== bc"); cmd_bc()
     if c in ("b2", "all"):
