@@ -5,7 +5,7 @@ Docker Desktop の Linux コンテナを使う。Windows には WSL 2、Docker D
 ## 初回
 
 1. 仮想化を有効にする。[Microsoft の WSL 手順](https://learn.microsoft.com/windows/wsl/install)に従い、管理者の PowerShell で `wsl --install --no-distribution` を実行し、再起動する。既に WSL 2 を使っている場合は `wsl --update` と `wsl --version` で確認する。
-2. [Docker 公式インストーラー](https://docs.docker.com/desktop/setup/install/windows-install/)で per-user、WSL 2、Linux containers を選ぶ。初回起動時に利用条件を確認する。TCP 2375 の公開はオフのままにする。通常権限の PowerShell を開き直し、`docker desktop update --help` に `--quiet` があり、`docker --context desktop-linux info` が通ることを確認する。
+2. [Docker 公式インストーラー](https://docs.docker.com/desktop/setup/install/windows-install/)で per-user、WSL 2、Linux containers を選ぶ。初回起動時に利用条件を確認する。Settings → General で **Start Docker Desktop when you sign in to your computer** をオフにする。TCP 2375 の公開もオフのままにする。通常権限の PowerShell を開き直し、`docker desktop update --help` に `--quiet` があり、`docker --context desktop-linux info` が通ることを確認する。初回設定が終わったらタスクトレイの **Quit Docker Desktop** で終了する。
 3. GitHub のレビュー済みコミットの ZIP を取得し、内容を確認して dev フォルダーだけを自分のローカル領域（例 `%LOCALAPPDATA%\CSCL\dev`）に置く。このコピーは Windows がログオン時に実行する。エージェントの書き込み先や共有フォルダーから切り離し、変更はレビュー後に手動で反映する。ダウンロードしたスクリプトがブロックされた場合は内容と配布元を確認して対象ファイルだけプロパティで許可する。
 4. その dev フォルダーで通常権限の PowerShell から実行する。
 
@@ -14,6 +14,13 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Update.p
 # 成功後、自動更新を登録する
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Register.ps1
 ```
+
+## 普段の起動と終了
+
+- Windows 再起動後の初回サインイン時は、更新のために Docker Desktop を一時起動する。更新や検査に失敗した場合も終了処理を行う。イメージの再ビルドと検査中は CPU、ディスク、回線を使う。
+- 開発するときだけ Start.ps1 を実行する。更新中なら最大15分待つ。Docker Desktop が停止中なら自動で起動する。
+- 作業を終えたらエージェントを終了し、コンテナのシェルで `exit` を実行する。Codex と Claude を併用する場合は最後のシェルの終了時に Docker Desktop を停止する。
+- 自動停止の対象は CSCL が起動した Docker Desktop だけ。ほかのコンテナが動作中の場合も起動状態を保つ。起動状態の取得失敗時や端末の強制終了時は、タスクトレイで状態を確認する。必要なら作業を保存して **Quit Docker Desktop** を選ぶ。他の WSL ディストリビューションは停止しない。
 
 ## 開発
 
