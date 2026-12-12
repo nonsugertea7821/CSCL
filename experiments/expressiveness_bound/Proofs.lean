@@ -1,4 +1,5 @@
 /- #246 の S1 の証明（`sorry` なし）。定義は Statements.lean と同じ。-/
+/- #246 の命題（事前登録: 命題だけ。証明は `sorry`）。抽象と実装の対応は #42。-/
 namespace Expr
 
 inductive Ind : Type
@@ -9,14 +10,14 @@ structure Fact where
   rel : Nat
   args : List Ind
 
-inductive Term : Type
-  | var : Nat → Term
-  | const : Nat → Term
-  | sk : Nat → List Nat → Term      -- c_H: 内容で決める項 sk t [v₁, …]
-
 inductive RelSym : Type
   | const : Nat → RelSym
   | var : Nat → RelSym              -- c_R
+
+inductive Term : Type
+  | var : Nat → Term
+  | const : Nat → Term
+  | sk : RelSym → List Nat → Term      -- c_H: 内容で決める項 sk t [v₁, …]（タグ t は関係の記号。変数なら c_R も使う）
 
 structure Atom where
   rel : RelSym
@@ -30,17 +31,17 @@ structure Rule where
   prem : List Prem
   head : List Atom
 
-def Term.eval (σ : Nat → Ind) : Term → Ind
-  | .var v => σ v
-  | .const k => Ind.el k
-  | .sk t vs => Ind.sk t (vs.map σ)
-
 def RelSym.eval (ρ : Nat → Nat) : RelSym → Nat
   | .const r => r
   | .var v => ρ v
 
+def Term.eval (σ : Nat → Ind) (ρ : Nat → Nat) : Term → Ind
+  | .var v => σ v
+  | .const k => Ind.el k
+  | .sk t vs => Ind.sk (t.eval ρ) (vs.map σ)
+
 def Atom.inst (σ : Nat → Ind) (ρ : Nat → Nat) (a : Atom) : Fact :=
-  ⟨a.rel.eval ρ, a.args.map (Term.eval σ)⟩
+  ⟨a.rel.eval ρ, a.args.map (Term.eval σ ρ)⟩
 
 def Prem.matches (σ : Nat → Ind) (ρ : Nat → Nat) : Prem → Fact → Prop
   | .atom a, g => g = a.inst σ ρ
@@ -75,7 +76,6 @@ def stated (f : Fact) : Fact := ⟨S, [Ind.sk f.rel f.args]⟩
 /-- S1: 世界のどの文についても stated が導かれる。 -/
 def ExpressesStated (Γ : List Rule) : Prop :=
   ∀ (W : Fact → Prop) (f : Fact), W f → Der Γ W (stated f)
-
 
 /-- 個体のすべての要素が K を満たす。 -/
 inductive Good (K : Nat → Prop) : Ind → Prop
@@ -198,7 +198,7 @@ theorem good_of_der (Γ : List Rule) (hs : ∀ r ∈ Γ, r.Safe) (hn : NoSent Γ
       simp [Prem.matches] at hmp
       simp [Prem.vars] at hv
       obtain ⟨t, ht, hvt⟩ := hv
-      have hGt : Good (fun k => k < N) (t.eval σ) := by
+      have hGt : Good (fun k => k < N) (t.eval σ ρ) := by
         apply hG
         rw [hmp]
         simp [Atom.inst]

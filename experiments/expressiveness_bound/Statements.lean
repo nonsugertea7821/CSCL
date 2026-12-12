@@ -9,14 +9,14 @@ structure Fact where
   rel : Nat
   args : List Ind
 
-inductive Term : Type
-  | var : Nat → Term
-  | const : Nat → Term
-  | sk : Nat → List Nat → Term      -- c_H: 内容で決める項 sk t [v₁, …]
-
 inductive RelSym : Type
   | const : Nat → RelSym
   | var : Nat → RelSym              -- c_R
+
+inductive Term : Type
+  | var : Nat → Term
+  | const : Nat → Term
+  | sk : RelSym → List Nat → Term      -- c_H: 内容で決める項 sk t [v₁, …]（タグ t は関係の記号。変数なら c_R も使う）
 
 structure Atom where
   rel : RelSym
@@ -30,17 +30,17 @@ structure Rule where
   prem : List Prem
   head : List Atom
 
-def Term.eval (σ : Nat → Ind) : Term → Ind
-  | .var v => σ v
-  | .const k => Ind.el k
-  | .sk t vs => Ind.sk t (vs.map σ)
-
 def RelSym.eval (ρ : Nat → Nat) : RelSym → Nat
   | .const r => r
   | .var v => ρ v
 
+def Term.eval (σ : Nat → Ind) (ρ : Nat → Nat) : Term → Ind
+  | .var v => σ v
+  | .const k => Ind.el k
+  | .sk t vs => Ind.sk (t.eval ρ) (vs.map σ)
+
 def Atom.inst (σ : Nat → Ind) (ρ : Nat → Nat) (a : Atom) : Fact :=
-  ⟨a.rel.eval ρ, a.args.map (Term.eval σ)⟩
+  ⟨a.rel.eval ρ, a.args.map (Term.eval σ ρ)⟩
 
 def Prem.matches (σ : Nat → Ind) (ρ : Nat → Nat) : Prem → Fact → Prop
   | .atom a, g => g = a.inst σ ρ
