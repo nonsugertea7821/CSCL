@@ -111,3 +111,11 @@ theorem accepted_card : (space.filter accepts).length = 4 := by decide
 theorem D2_accepted : accepts (Pos.head, Ind.reuse, Decl.law) = true := by decide
 theorem A_rejected : accepts (Pos.premise, Ind.variable, Decl.fact) = false := by decide
 end C209
+
+/-! ## #213: 案 C を実行した前例の数が 2（P2・P5）。P2 は `run_open.py c2`（事前登録の命題は 1） -/
+namespace C213
+inductive Prec | P1 | P2 | P3 | P4 | P5 deriving DecidableEq
+def executedUnderC : List Prec := [Prec.P2, Prec.P5]
+theorem count : executedUnderC.length = 2 := by decide
+theorem P1_not : Prec.P1 ∉ executedUnderC := by decide
+end C213
