@@ -1,0 +1,186 @@
+{
+ "laws": 213,
+ "with_position_constants": 41,
+ "by_category": {
+  "他": 27,
+  "P2": 8,
+  "P1": 6
+ },
+ "p5_with_position": 0,
+ "only_derived_relations": 9,
+ "world_sentences": 20510,
+ "expected_derived": 40,
+ "orig_steps": {
+  "scan": 10481438,
+  "add": 4124975
+ },
+ "worlds_with_violation": 142,
+ "worlds_derived_differs_from_real": 109,
+ "violations_total": 977,
+ "worlds": 200,
+ "violating_laws_orig": 7,
+ "orig_sigma_S": 241,
+ "forms": {
+  "P": {
+   "groups": 41,
+   "universal_rules": 33,
+   "universal_requires": 8,
+   "declaration_sentences": 41,
+   "derived_equal_worlds": 200,
+   "violations_equal_worlds": 200,
+   "worlds": 200,
+   "steps": {
+    "scan": 10502838,
+    "add": 4133175
+   },
+   "seconds": 25.0,
+   "sigma_S": 282
+  },
+  "RP": {
+   "groups": 20,
+   "universal_rules": 15,
+   "universal_requires": 5,
+   "declaration_sentences": 41,
+   "derived_equal_worlds": 200,
+   "violations_equal_worlds": 200,
+   "worlds": 200,
+   "steps": {
+    "scan": 10502838,
+    "add": 4133175
+   },
+   "seconds": 25.4,
+   "sigma_S": 137
+  }
+ },
+ "laws_by_position_constants": {
+  "closed_op_by_mod": [
+   "from"
+  ],
+  "has_by_depth": [
+   "from"
+  ],
+  "is_from_with_concept": [
+   "from"
+  ],
+  "kdep_by_mod": [
+   "from"
+  ],
+  "kdep_by_sum": [
+   "from"
+  ],
+  "kind_up_by_form_from": [
+   "from"
+  ],
+  "kind_up_by_form_new": [
+   "new"
+  ],
+  "kind_up_by_form_new_any": [
+   "new"
+  ],
+  "kind_up_by_form_to": [
+   "to"
+  ],
+  "kpart_by_mod_from": [
+   "from"
+  ],
+  "kpart_by_mod_to": [
+   "to"
+  ],
+  "kpart_by_sum_part": [
+   "from"
+  ],
+  "kpart_by_sum_whole": [
+   "new"
+  ],
+  "mod_fits_from": [
+   "from"
+  ],
+  "mod_fits_to": [
+   "to"
+  ],
+  "mod_new_no_with": [
+   "new"
+  ],
+  "mod_with_fits_from": [
+   "from"
+  ],
+  "mod_with_fits_to": [
+   "to"
+  ],
+  "parent_by_is": [
+   "from"
+  ],
+  "placed_by_mod_from": [
+   "from"
+  ],
+  "placed_by_mod_new": [
+   "new"
+  ],
+  "placed_by_mod_to": [
+   "to"
+  ],
+  "placed_by_mod_up_from": [
+   "from"
+  ],
+  "placed_by_mod_up_new": [
+   "new"
+  ],
+  "placed_by_mod_up_to": [
+   "to"
+  ],
+  "role_part_from": [
+   "from"
+  ],
+  "role_part_from_new": [
+   "from"
+  ],
+  "role_part_to": [
+   "to"
+  ],
+  "role_part_to_new": [
+   "to"
+  ],
+  "role_whole_from": [
+   "from"
+  ],
+  "role_whole_from_new": [
+   "from"
+  ],
+  "role_whole_to": [
+   "to"
+  ],
+  "role_whole_to_new": [
+   "to"
+  ],
+  "verb_ref_with_verb_from": [
+   "from"
+  ],
+  "verb_ref_with_verb_to": [
+   "to"
+  ],
+  "vpart_fn": [
+   "from",
+   "new"
+  ],
+  "vpart_ft": [
+   "from",
+   "to"
+  ],
+  "vpart_nf": [
+   "from",
+   "new"
+  ],
+  "vpart_nt": [
+   "new",
+   "to"
+  ],
+  "vpart_tf": [
+   "from",
+   "to"
+  ],
+  "vpart_tn": [
+   "new",
+   "to"
+  ]
+ }
+}
