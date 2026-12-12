@@ -1,0 +1,147 @@
+{
+ "laws": 14,
+ "types": [
+  "包含の要請",
+  "単射",
+  "反対称",
+  "反射の否定",
+  "推移の要請",
+  "関数従属",
+  "非対称"
+ ],
+ "decl_derived_by_L_equal_python": true,
+ "decl_derived_by_reified_L_equal_python": true,
+ "seconds_meta": 0.1,
+ "seconds_meta_reified": 33.0,
+ "worlds_with_violation": 1,
+ "cells": {
+  "∅": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 14,
+    "S": 50,
+    "D": 0,
+    "W": 0,
+    "F": 19460
+   },
+   "seconds": 0.5,
+   "steps": {
+    "scan": 206428,
+    "add": 272408
+   }
+  },
+  "R": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 7,
+    "S": 33,
+    "D": 17,
+    "W": 1,
+    "F": 19477
+   },
+   "seconds": 0.5,
+   "steps": {
+    "scan": 206564,
+    "add": 272646
+   }
+  },
+  "F": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 14,
+    "S": 126,
+    "D": 0,
+    "W": 1,
+    "F": 175140
+   },
+   "seconds": 41.1,
+   "steps": {
+    "scan": 29432120,
+    "add": 544818
+   }
+  },
+  "L": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 24,
+    "S": 235,
+    "D": 0,
+    "W": 1,
+    "F": 19460
+   },
+   "seconds": 0.5,
+   "steps": {
+    "scan": 206428,
+    "add": 272408
+   }
+  },
+  "FR": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 7,
+    "S": 87,
+    "D": 51,
+    "W": 2,
+    "F": 175293
+   },
+   "seconds": 42.2,
+   "steps": {
+    "scan": 29432624,
+    "add": 545294
+   }
+  },
+  "LR": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 31,
+    "S": 268,
+    "D": 0,
+    "W": 2,
+    "F": 19477
+   },
+   "seconds": 0.5,
+   "steps": {
+    "scan": 206564,
+    "add": 272646
+   }
+  },
+  "FL": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 24,
+    "S": 541,
+    "D": 0,
+    "W": 2,
+    "F": 175140
+   },
+   "seconds": 41.2,
+   "steps": {
+    "scan": 29432120,
+    "add": 544818
+   }
+  },
+  "FLR": {
+   "same_worlds": 7,
+   "worlds": 7,
+   "sigma": {
+    "L": 31,
+    "S": 628,
+    "D": 0,
+    "W": 3,
+    "F": 175293
+   },
+   "seconds": 42.4,
+   "steps": {
+    "scan": 29432624,
+    "add": 545294
+   }
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "only46": [
+  "after",
+  "part",
+  "r_acc",
+  "r_ancestor",
+  "r_in_op",
+  "r_ind_kind",
+  "r_kmp",
+  "r_kmw",
+  "r_limit",
+  "r_mod_part_up",
+  "r_mod_whole_up",
+  "r_op_of"
+ ],
+ "expected": 4905,
+ "cells": {
+  "∅": {
+   "subset": "∅",
+   "same": true,
+   "sigma": {
+    "L": 46,
+    "S": 112,
+    "D": 0,
+    "W": 0,
+    "F": 51416
+   },
+   "seconds": 0.7,
+   "steps": {
+    "scan": 558547,
+    "add": 51416
+   },
+   "derived": 4905
+  },
+  "R": {
+   "subset": "R",
+   "same": true,
+   "sigma": {
+    "L": 2,
+    "S": 9,
+    "D": 86,
+    "W": 1,
+    "F": 51502
+   },
+   "seconds": 0.7,
+   "steps": {
+    "scan": 559321,
+    "add": 51502
+   },
+   "derived": 4905
+  },
+  "F": {
+   "subset": "F",
+   "same": true,
+   "sigma": {
+    "L": 46,
+    "S": 336,
+    "D": 0,
+    "W": 1,
+    "F": 462744
+   },
+   "seconds": 97.4,
+   "steps": {
+    "scan": 64007885,
+    "add": 154248
+   },
+   "derived": 4905
+  },
+  "L": {
+   "subset": "L",
+   "same": true,
+   "sigma": {
+    "L": 51,
+    "S": 170,
+    "D": 0,
+    "W": 1,
+    "F": 55554
+   },
+   "seconds": 0.9,
+   "steps": {
+    "scan": 703837,
+    "add": 59351
+   },
+   "derived": 4905
+  },
+  "FR": {
+   "subset": "FR",
+   "same": true,
+   "sigma": {
+    "L": 2,
+    "S": 27,
+    "D": 258,
+    "W": 2,
+    "F": 463518
+   },
+   "seconds": 102.9,
+   "steps": {
+    "scan": 64023887,
+    "add": 154764
+   },
+   "derived": 4905
+  },
+  "LR": {
+   "subset": "LR",
+   "same": true,
+   "sigma": {
+    "L": 53,
+    "S": 179,
+    "D": 0,
+    "W": 2,
+    "F": 55554
+   },
+   "seconds": 1.0,
+   "steps": {
+    "scan": 704611,
+    "add": 59351
+   },
+   "derived": 4905
+  },
+  "FL": {
+   "subset": "FL",
+   "same": true,
+   "sigma": {
+    "L": 51,
+    "S": 472,
+    "D": 0,
+    "W": 2,
+    "F": 498834
+   },
+   "seconds": 149.6,
+   "steps": {
+    "scan": 98707007,
+    "add": 177540
+   },
+   "derived": 4905
+  },
+  "FLR": {
+   "subset": "FLR",
+   "same": true,
+   "sigma": {
+    "L": 53,
+    "S": 499,
+    "D": 0,
+    "W": 3,
+    "F": 498834
+   },
+   "seconds": 153.0,
+   "steps": {
+    "scan": 98723009,
+    "add": 177540
+   },
+   "derived": 4905
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "placed": 233,
+ "domains": 6,
+ "per_domain": {
+  "signature": 14,
+  "ja_basic": 16,
+  "ontology": 44,
+  "runtime": 19,
+  "std": 22,
+  "syntax": 118
+ },
+ "roots": 16,
+ "roots_placed": 16,
+ "declarations": 107,
+ "derived_equal": 233,
+ "parent_edges": 233,
+ "edges_with_domain_change": 63,
+ "child_domains_per_parent_domain": {
+  "ontology": [
+   "ja_basic",
+   "ontology",
+   "runtime",
+   "std",
+   "syntax"
+  ],
+  "std": [
+   "ja_basic",
+   "std"
+  ],
+  "syntax": [
+   "ja_basic",
+   "runtime",
+   "std",
+   "syntax"
+  ],
+  "runtime": [
+   "runtime"
+  ]
+ }
+}

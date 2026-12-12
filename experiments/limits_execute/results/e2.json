@@ -1,0 +1,205 @@
+{
+ "laws": 213,
+ "signatures": 115,
+ "sizes_top": [
+  26,
+  20,
+  8,
+  7,
+  7,
+  5,
+  4,
+  4,
+  3,
+  3,
+  3,
+  3,
+  3,
+  2,
+  2
+ ],
+ "singleton_signatures": 87,
+ "laws_in_families_ge2": 126,
+ "families_ge2": 28,
+ "incl": 26,
+ "comp": 20,
+ "covered_by_incl_comp": 46,
+ "top": [
+  {
+   "size": 26,
+   "example": [
+    "parent_by_extends",
+    "ancestor_by_parent",
+    "inherit_from_own"
+   ],
+   "premises": 1,
+   "neg": [
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 20,
+   "example": [
+    "part_transitive",
+    "after_transitive",
+    "ancestor_by_step"
+   ],
+   "premises": 2,
+   "neg": [
+    false,
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 8,
+   "example": [
+    "lacks",
+    "mod_lacks_with",
+    "mod_lacks_neg"
+   ],
+   "premises": 3,
+   "neg": [
+    false,
+    false,
+    true
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 7,
+   "example": [
+    "after_asymmetric",
+    "acyclic",
+    "one_name"
+   ],
+   "premises": 1,
+   "neg": [
+    false
+   ],
+   "derive": 0,
+   "require": 1
+  },
+  {
+   "size": 7,
+   "example": [
+    "verb_by_holds",
+    "verb_by_pre",
+    "qualified_by_neg"
+   ],
+   "premises": 1,
+   "neg": [
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 5,
+   "example": [
+    "overlap_up",
+    "pair_back",
+    "mod_differ_right"
+   ],
+   "premises": 1,
+   "neg": [
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 4,
+   "example": [
+    "one_spelling",
+    "single",
+    "parents_unordered"
+   ],
+   "premises": 2,
+   "neg": [
+    false,
+    false
+   ],
+   "derive": 0,
+   "require": 1
+  },
+  {
+   "size": 4,
+   "example": [
+    "def_back_step",
+    "defined_by_fact_from",
+    "defined_by_fact_to"
+   ],
+   "premises": 2,
+   "neg": [
+    false,
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 3,
+   "example": [
+    "exists_self_same",
+    "below_self",
+    "kind_self"
+   ],
+   "premises": 1,
+   "neg": [
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 3,
+   "example": [
+    "part_antisymmetric",
+    "kdep_antisymmetric",
+    "kpart_antisymmetric"
+   ],
+   "premises": 2,
+   "neg": [
+    false,
+    false
+   ],
+   "derive": 0,
+   "require": 1
+  },
+  {
+   "size": 3,
+   "example": [
+    "inherit_from",
+    "inherit_to",
+    "inherit_new_kind"
+   ],
+   "premises": 3,
+   "neg": [
+    false,
+    false,
+    true
+   ],
+   "derive": 1,
+   "require": 0
+  },
+  {
+   "size": 3,
+   "example": [
+    "placed_root",
+    "role_any_part",
+    "role_any_whole"
+   ],
+   "premises": 1,
+   "neg": [
+    false
+   ],
+   "derive": 1,
+   "require": 0
+  }
+ ]
+}

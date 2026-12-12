@@ -1,0 +1,35 @@
+{
+ "laws": 213,
+ "meta_rules": 5,
+ "incl_without_meta": 26,
+ "comp_without_meta": 20,
+ "incl_with_meta": 26,
+ "comp_with_meta": 20,
+ "incl_equal": true,
+ "comp_equal": true,
+ "meta_recognized_incl": [],
+ "meta_recognized_comp": [],
+ "derived_flags_on_meta": {
+  "has2": [
+   "comp",
+   "has2",
+   "has3",
+   "hh2",
+   "incl"
+  ],
+  "has3": [
+   "comp",
+   "incl"
+  ],
+  "hh2": [],
+  "hasreq": [],
+  "hasgov": []
+ },
+ "struct_facts_before": 3797,
+ "struct_facts_after": 4391,
+ "steps": {
+  "scan": 146354,
+  "add": 308
+ },
+ "seconds": 0.3
+}

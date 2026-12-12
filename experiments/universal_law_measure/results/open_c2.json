@@ -1,0 +1,68 @@
+{
+ "types": 7,
+ "rules": 7,
+ "sentences": 175,
+ "derived": {
+  "関数従属": [
+   "one_spelling",
+   "single",
+   "world_unique"
+  ],
+  "単射": [
+   "one_structure"
+  ],
+  "反対称": [
+   "kdep_antisymmetric",
+   "kpart_antisymmetric",
+   "part_antisymmetric"
+  ],
+  "非対称": [
+   "above_asymmetric",
+   "after_asymmetric"
+  ],
+  "反射の否定": [
+   "acyclic"
+  ],
+  "包含の要請": [
+   "above_is_ancestor",
+   "one_name",
+   "specific"
+  ],
+  "推移の要請": [
+   "above_transitive"
+  ]
+ },
+ "python": {
+  "反対称": [
+   "kdep_antisymmetric",
+   "kpart_antisymmetric",
+   "part_antisymmetric"
+  ],
+  "非対称": [
+   "above_asymmetric",
+   "after_asymmetric"
+  ],
+  "反射の否定": [
+   "acyclic"
+  ],
+  "関数従属": [
+   "one_spelling",
+   "single",
+   "world_unique"
+  ],
+  "包含の要請": [
+   "above_is_ancestor",
+   "one_name",
+   "specific"
+  ],
+  "単射": [
+   "one_structure"
+  ],
+  "推移の要請": [
+   "above_transitive"
+  ]
+ },
+ "equal": true,
+ "n_derived": 14,
+ "n_python": 14
+}

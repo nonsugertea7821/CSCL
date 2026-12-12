@@ -1,0 +1,6 @@
+'Mix.model_exists' depends on axioms: [propext, Quot.sound]
+'Mix.model_unique' depends on axioms: [propext, Quot.sound]
+'Mix.conservative' does not depend on any axioms
+'Mix.leastS' does not depend on any axioms
+'Mix.ex_neg1' depends on axioms: [propext]
+'Mix.ex_neg2' depends on axioms: [propext, Quot.sound]

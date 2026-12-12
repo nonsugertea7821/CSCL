@@ -1,0 +1,115 @@
+{
+ "constraint_laws": 54,
+ "by_type": {
+  "反対称": [
+   "kdep_antisymmetric",
+   "kpart_antisymmetric",
+   "part_antisymmetric"
+  ],
+  "非対称": [
+   "above_asymmetric",
+   "after_asymmetric"
+  ],
+  "どの型にも当てはまらない": [
+   "at_axis",
+   "closed_has_op",
+   "closed_op_ternary",
+   "closed_under",
+   "closed_under_back",
+   "closed_under_mod",
+   "closed_under_mod_back",
+   "closed_under_mod_some",
+   "closed_under_new",
+   "closed_under_some",
+   "collection_level",
+   "depend_end_exists",
+   "involve_end_exists",
+   "is_from_with_concept",
+   "layered",
+   "mod_fits_from",
+   "mod_fits_to",
+   "mod_new_no_with",
+   "mod_with_fits_from",
+   "mod_with_fits_to",
+   "mod_with_named",
+   "monotone",
+   "named_mod_share",
+   "named_mod_use",
+   "narrow_from",
+   "narrow_to",
+   "one_form",
+   "one_mod",
+   "op_defined",
+   "parents_unordered",
+   "part_dir_part",
+   "part_dir_whole",
+   "placed_deduced",
+   "stratified_rule",
+   "truth_only",
+   "truth_two",
+   "unique_in_domain",
+   "verb_ref_with_verb_from",
+   "verb_ref_with_verb_to",
+   "world_rule"
+  ],
+  "反射の否定": [
+   "acyclic"
+  ],
+  "関数従属": [
+   "one_spelling",
+   "single",
+   "world_unique"
+  ],
+  "包含の要請": [
+   "above_is_ancestor",
+   "one_name",
+   "specific"
+  ],
+  "単射": [
+   "one_structure"
+  ],
+  "推移の要請": [
+   "above_transitive"
+  ]
+ },
+ "type_counts": {
+  "反対称": 3,
+  "非対称": 2,
+  "どの型にも当てはまらない": 40,
+  "反射の否定": 1,
+  "関数従属": 3,
+  "包含の要請": 3,
+  "単射": 1,
+  "推移の要請": 1
+ },
+ "matched": 14,
+ "declarations": 14,
+ "same_on_data": true,
+ "violations_on_data": 0,
+ "worlds": 200,
+ "worlds_agree": 200,
+ "worlds_with_violation": 114,
+ "sigma": {
+  "O": {
+   "L": 14,
+   "S": 36,
+   "D": 0,
+   "W": 0,
+   "F": 67424
+  },
+  "A": {
+   "L": 7,
+   "S": 18,
+   "D": 14,
+   "W": 1,
+   "F": 67424
+  },
+  "B": {
+   "L": 7,
+   "S": 44,
+   "D": 31,
+   "W": 2,
+   "F": 201190
+  }
+ }
+}
