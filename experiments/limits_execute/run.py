@@ -278,5 +278,38 @@ def cmd_e5b():
     dump("e5b", out); print(out)
 
 
+# ---------------------------------------------------------------- E7
+def dom_of(x):
+    return x.split(".", 1)[0] if "." in x else "signature"
+
+
+def cmd_e7():
+    TT, O, V = R.load()
+    laws = T.law_rules(O)
+    F = T.Facts(TT.syntax_facts()); T.evaluate(laws, F, V)
+    placed = sorted(x for (x,) in F.by["r_placed"])
+    parent = {a: b for a, b in F.by.get("r_parent", ())}
+    roots = sorted(x for (x,) in F.by.get("r_root", ()))
+    doms = Counter(dom_of(x) for x in placed)
+    # (a) 配置の関数か: r_placed は 1 引数の事実で、すべての要素に同じ値（真）。領域の数が 1 のときだけ、配置の関数
+    # (b) 継承の規則: dom(x) = 宣言があればそれ、なければ dom(parent(x))
+    decl = {x: dom_of(x) for x in placed if x in roots or x not in parent or dom_of(parent[x]) != dom_of(x)}
+    def derive(x, seen=()):
+        if x in decl:
+            return decl[x]
+        return derive(parent[x], seen + (x,))
+    ok = sum(1 for x in placed if derive(x) == dom_of(x))
+    # (c) 親の領域 → 子の領域の集合
+    ch = defaultdict(set)
+    for x in placed:
+        if x in parent:
+            ch[dom_of(parent[x])].add(dom_of(x))
+    out = dict(placed=len(placed), domains=len(doms), per_domain=dict(doms), roots=len(roots), roots_placed=sum(1 for r in roots if r in set(placed)),
+               declarations=len(decl), derived_equal=ok, parent_edges=len(parent),
+               edges_with_domain_change=sum(1 for x in placed if x in parent and dom_of(parent[x]) != dom_of(x)),
+               child_domains_per_parent_domain={k: sorted(v) for k, v in ch.items()})
+    dump("e7", out); print(json.dumps(out, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e5b": cmd_e5b, "e6": cmd_e6}[sys.argv[1]]()
+    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e5b": cmd_e5b, "e6": cmd_e6, "e7": cmd_e7}[sys.argv[1]]()
