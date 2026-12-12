@@ -150,6 +150,76 @@ def cmd_fam217():
     return out
 
 
+def struct_facts2(O, V):
+    """案 C の構造の事実に、求める文の事実を足したもの。"""
+    SF = R.struct_facts(O, V)
+    for lid, l in T.law_rules(O):
+        if l["derive"]:
+            SF.add("hasder", (lid,))
+        if len(l["require"]) >= 2:
+            SF.add("hasrq2", (lid,))
+        for j, f in enumerate(l["require"]):
+            q = ("q", lid, j)
+            SF.add("rq", (q, lid)); SF.add("rq_idx", (q, j))
+            neg, rel, args = T.atom(f)
+            SF.add("rqrel", (q, rel))
+            if neg:
+                SF.add("rqneg", (q,))
+            for k, a in enumerate(args):
+                SF.add(f"rq{k}", (q, a))
+    return SF
+
+
+def type_rules():
+    P = lambda i, p: [(False, "pre", (p, "?L")), (False, "pre_idx", (p, i)), (True, "negp", (p,))]
+    V2 = lambda *vs: [(False, "isvar", (v,)) for v in vs]
+    base = [(True, "hasder", ("?L",)), (True, "hasrq2", ("?L",))]
+    Q = lambda neg_req=False: [(False, "rq", ("?r", "?L")), (False, "rq_idx", ("?r", 0))] + ([(False, "rqneg", ("?r",))] if neg_req else [(True, "rqneg", ("?r",))])
+    two = P(0, "?p") + P(1, "?q") + [(True, "has3", ("?L",))]
+    one = P(0, "?p") + [(True, "has2", ("?L",))]
+    nd = lambda *ps: [(True, "same", p) for p in ps]
+    rel = lambda p, r: [(False, "rel", (p, r))]
+    a = lambda p, k, t: [(False, f"a{k}", (p, t))]
+    rr = lambda r, t0, t1: [(False, "rq0", (r, t0)), (False, "rq1", (r, t1))]
+    rules = []
+    rules.append(("t_fd", base + two + Q() + [(False, "rqrel", ("?r", "same"))] + rel("?p", "?R") + rel("?q", "?R") + a("?p", 0, "?k") + a("?q", 0, "?k") + a("?p", 1, "?a") + a("?q", 1, "?b")
+                  + rr("?r", "?a", "?b") + V2("?k", "?a", "?b") + nd(("?a", "?b"), ("?k", "?a"), ("?k", "?b")) + [(True, "same", ("?R", "same"))], [("t_fd", ("?L",))]))
+    rules.append(("t_inj", base + two + Q() + [(False, "rqrel", ("?r", "same"))] + rel("?p", "?R") + rel("?q", "?R") + a("?p", 1, "?c") + a("?q", 1, "?c") + a("?p", 0, "?x") + a("?q", 0, "?y")
+                  + rr("?r", "?x", "?y") + V2("?c", "?x", "?y") + nd(("?x", "?y"), ("?x", "?c"), ("?y", "?c")) + [(True, "same", ("?R", "same"))], [("t_inj", ("?L",))]))
+    rules.append(("t_antisym", base + two + Q() + [(False, "rqrel", ("?r", "same"))] + rel("?p", "?R") + rel("?q", "?R") + a("?p", 0, "?x") + a("?p", 1, "?y") + a("?q", 0, "?y") + a("?q", 1, "?x")
+                  + rr("?r", "?x", "?y") + V2("?x", "?y") + nd(("?x", "?y")) + [(True, "same", ("?R", "same"))], [("t_antisym", ("?L",))]))
+    rules.append(("t_asym", base + one + Q(True) + rel("?p", "?R") + [(False, "rqrel", ("?r", "?R"))] + a("?p", 0, "?x") + a("?p", 1, "?y") + rr("?r", "?y", "?x") + V2("?x", "?y") + nd(("?x", "?y"))
+                  + [(True, "same", ("?R", "same"))], [("t_asym", ("?L",))]))
+    rules.append(("t_irrefl", base + one + Q(True) + rel("?p", "?R") + [(False, "rqrel", ("?r", "same"))] + a("?p", 0, "?x") + a("?p", 1, "?y") + rr("?r", "?x", "?y") + V2("?x", "?y") + nd(("?x", "?y"))
+                  + [(True, "same", ("?R", "same"))], [("t_irrefl", ("?L",))]))
+    rules.append(("t_incl", base + one + Q() + rel("?p", "?R") + [(False, "rqrel", ("?r", "?Q"))] + a("?p", 0, "?x") + a("?p", 1, "?y") + rr("?r", "?x", "?y") + V2("?x", "?y") + nd(("?x", "?y"), ("?R", "?Q"))
+                  + [(True, "same", ("?R", "same")), (True, "same", ("?Q", "same"))], [("t_incl", ("?L",))]))
+    rules.append(("t_trans", base + two + Q() + rel("?p", "?R") + rel("?q", "?R") + [(False, "rqrel", ("?r", "?R"))] + a("?p", 0, "?x") + a("?p", 1, "?y") + a("?q", 0, "?y") + a("?q", 1, "?z")
+                  + rr("?r", "?x", "?z") + V2("?x", "?y", "?z") + nd(("?x", "?y"), ("?y", "?z"), ("?x", "?z")) + [(True, "same", ("?R", "same"))], [("t_trans", ("?L",))]))
+    return rules
+
+
+def cmd_c2():
+    TT, O, V = R.load()
+    laws = T.law_rules(O)
+    SF = struct_facts2(O, V)
+    E.run(R.META0, SF)
+    rules = type_rules()
+    E.run(rules, SF)
+    names = {"t_fd": "関数従属", "t_inj": "単射", "t_antisym": "反対称", "t_asym": "非対称", "t_irrefl": "反射の否定", "t_incl": "包含の要請", "t_trans": "推移の要請"}
+    got = {names[k]: sorted(x[0] for x in SF.by.get(k, ())) for k in names}
+    cons = [(lid, l) for lid, l in laws if l["require"] and not l["derive"]]
+    py = {}
+    for lid, l in cons:
+        c = R.classify(l, V)
+        if c:
+            py.setdefault(c[0], []).append(lid)
+    py = {k: sorted(v) for k, v in py.items()}
+    out = dict(types=len(names), rules=len(rules), sentences=E.sentences(rules), derived=got, python=py, equal=got == py, n_derived=sum(len(v) for v in got.values()), n_python=sum(len(v) for v in py.values()))
+    dump("open_c2", out); print(out)
+    return out
+
+
 def cmd_p4():
     rng = random.Random(20261212)
     rels = ["R0", "R1", "R2"]
@@ -198,6 +268,8 @@ def cmd_p4():
 if __name__ == "__main__":
     c = sys.argv[1] if len(sys.argv) > 1 else "all"
     N = int(sys.argv[2]) if len(sys.argv) > 2 else 20
+    if c in ("c2", "all"):
+        print("== c2"); cmd_c2()
     if c in ("fam217", "all"):
         print("== fam217"); cmd_fam217()
     if c in ("p4", "all"):

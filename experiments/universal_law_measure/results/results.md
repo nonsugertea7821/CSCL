@@ -132,3 +132,27 @@ ADR 0013 の規模 σ = (σ_L, σ_S, σ_D, σ_W, σ_F) を、P1（配置）・P2
 ## 限界（追記 2 の分）
 - 規模を実行して測った前例の数（4）が限界であることを #219 で Lean を用いて証明した。
 - 案 A の型に書き直した制約の数（14）が限界であることを #217 で Lean を用いて証明した。
+
+## 追記 3: P2 の型の判定を案 C の規則で書いて実行した（#213）
+理由は README「手順の追加の記録 3」。`run_open.py c2`、`results/open_c2.json`。
+
+**調べたこと**: P2 の 7 つの型の判定（どの制約がどの型か）を、法則の構造の事実から導く規則（案 C）で書いて、Python の `classify` と同じ型の内訳を導くか。
+**世界の作り方・資料**: P5 と同じ法則の構造の事実（法則 213 本）に、求める文の事実を足したもの。
+**規模**: 規則 7 本（型ごとに 1 本）、規則を書く文 175。
+
+| 型 | 規則が導いた法則 | Python の `classify` |
+|---|---|---|
+| 関数従属 | one_spelling、single、world_unique | 同じ |
+| 単射 | one_structure | 同じ |
+| 反対称 | kdep_antisymmetric、kpart_antisymmetric、part_antisymmetric | 同じ |
+| 非対称 | above_asymmetric、after_asymmetric | 同じ |
+| 反射の否定 | acyclic | 同じ |
+| 包含の要請 | above_is_ancestor、one_name、specific | 同じ |
+| 推移の要請 | above_transitive | 同じ |
+
+**読めること**
+- 型の判定を案 C の規則で書いて実行でき、14 本・7 つの型の内訳は Python の `classify` と同じ。案 C を実行した前例は P2・P5 の 2。
+- 型ごとの規則は 7 本で、1 本あたり約 25 文。案 A の同じ型の全称法則（7 本・32 文）より、規則を書く文が多い。
+
+## 限界（追記 3 の分）
+- 案 C を実行した前例の数（2）が限界であることを #213 で Lean を用いて証明した。
