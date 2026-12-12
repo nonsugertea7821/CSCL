@@ -1,0 +1,818 @@
+{
+ "base_facts": 4588,
+ "orig_total": 67424,
+ "schema_total": 67424,
+ "relations": 98,
+ "relations_differing": [],
+ "head_relations_of_F1_F2": 30,
+ "derived_in_head_relations_orig": 37307,
+ "violations_orig": 0,
+ "violations_schema": 0,
+ "include_decls": 26,
+ "compose_decls": 20,
+ "decls_include": [
+  [
+   "extends",
+   "r_parent"
+  ],
+  [
+   "r_parent",
+   "r_ancestor"
+  ],
+  [
+   "from",
+   "r_end_from"
+  ],
+  [
+   "to",
+   "r_end_to"
+  ],
+  [
+   "new_kind",
+   "r_end_new_kind"
+  ],
+  [
+   "r_parent",
+   "r_kind_up"
+  ],
+  [
+   "r_below",
+   "r_overlap"
+  ],
+  [
+   "mod",
+   "r_limit"
+  ],
+  [
+   "val",
+   "r_limit"
+  ],
+  [
+   "cmp",
+   "r_limit"
+  ],
+  [
+   "r_limit",
+   "r_own"
+  ],
+  [
+   "from",
+   "r_own"
+  ],
+  [
+   "to",
+   "r_own"
+  ],
+  [
+   "new_kind",
+   "r_own"
+  ],
+  [
+   "r_own",
+   "r_acc"
+  ],
+  [
+   "r_near",
+   "r_pair"
+  ],
+  [
+   "r_mod_lacks",
+   "r_mod_differ"
+  ],
+  [
+   "r_lacks",
+   "r_differ"
+  ],
+  [
+   "r_ancestor",
+   "above"
+  ],
+  [
+   "r_acc",
+   "r_has"
+  ],
+  [
+   "v_use",
+   "r_visible"
+  ],
+  [
+   "r_mod_part",
+   "r_mod_part_up"
+  ],
+  [
+   "r_mod_whole",
+   "r_mod_whole_up"
+  ],
+  [
+   "is",
+   "r_kind"
+  ],
+  [
+   "is",
+   "r_ind_kind"
+  ],
+  [
+   "of",
+   "r_op_of"
+  ]
+ ],
+ "decls_compose": [
+  [
+   "part",
+   "part",
+   "part"
+  ],
+  [
+   "after",
+   "after",
+   "after"
+  ],
+  [
+   "r_parent",
+   "r_ancestor",
+   "r_ancestor"
+  ],
+  [
+   "is",
+   "r_below",
+   "r_below"
+  ],
+  [
+   "r_kind_up",
+   "r_below",
+   "r_below"
+  ],
+  [
+   "r_ancestor",
+   "r_own",
+   "r_acc"
+  ],
+  [
+   "r_entail",
+   "axis",
+   "r_entail"
+  ],
+  [
+   "r_acc",
+   "r_entail",
+   "r_has"
+  ],
+  [
+   "r_visible",
+   "r_visible",
+   "r_visible"
+  ],
+  [
+   "r_parent",
+   "r_mod_part_up",
+   "r_mod_part_up"
+  ],
+  [
+   "r_parent",
+   "r_mod_whole_up",
+   "r_mod_whole_up"
+  ],
+  [
+   "r_kind",
+   "r_mod_part_up",
+   "r_kmp"
+  ],
+  [
+   "r_kind",
+   "r_mod_whole_up",
+   "r_kmw"
+  ],
+  [
+   "is",
+   "r_ancestor",
+   "r_ind_kind"
+  ],
+  [
+   "of",
+   "r_ancestor",
+   "r_op_of"
+  ],
+  [
+   "r_ancestor",
+   "r_kdep",
+   "r_kdep"
+  ],
+  [
+   "r_kdep",
+   "r_kdep",
+   "r_kdep"
+  ],
+  [
+   "r_kpart",
+   "r_kpart",
+   "r_kpart"
+  ],
+  [
+   "r_ancestor",
+   "r_kpart",
+   "r_kpart"
+  ],
+  [
+   "r_in",
+   "r_closed_op",
+   "r_in_op"
+  ]
+ ],
+ "per_relation": {
+  "above": {
+   "orig": 812,
+   "schema": 812,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "assume_neg": {
+   "orig": 54,
+   "schema": 54,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "at": {
+   "orig": 13,
+   "schema": 13,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "axis": {
+   "orig": 13,
+   "schema": 13,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "cmp": {
+   "orig": 1,
+   "schema": 1,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "display": {
+   "orig": 298,
+   "schema": 298,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "domain": {
+   "orig": 586,
+   "schema": 586,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "exists": {
+   "orig": 281,
+   "schema": 281,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "extends": {
+   "orig": 233,
+   "schema": 233,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "fact_from": {
+   "orig": 18,
+   "schema": 18,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "fact_to": {
+   "orig": 18,
+   "schema": 18,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "fact_verb": {
+   "orig": 18,
+   "schema": 18,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "form": {
+   "orig": 31,
+   "schema": 31,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "from": {
+   "orig": 42,
+   "schema": 42,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "holds": {
+   "orig": 32,
+   "schema": 32,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "is": {
+   "orig": 311,
+   "schema": 311,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "law_domain": {
+   "orig": 218,
+   "schema": 218,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "mod": {
+   "orig": 154,
+   "schema": 154,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "mod_by_name": {
+   "orig": 50,
+   "schema": 50,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "mod_content": {
+   "orig": 32,
+   "schema": 32,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "neg": {
+   "orig": 11,
+   "schema": 11,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "new_kind": {
+   "orig": 10,
+   "schema": 10,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "of": {
+   "orig": 164,
+   "schema": 164,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "part_from": {
+   "orig": 6,
+   "schema": 6,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "part_of_verb": {
+   "orig": 6,
+   "schema": 6,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "part_to": {
+   "orig": 6,
+   "schema": 6,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "position": {
+   "orig": 207,
+   "schema": 207,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "pre": {
+   "orig": 17,
+   "schema": 17,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "presume": {
+   "orig": 5,
+   "schema": 5,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "quant": {
+   "orig": 1,
+   "schema": 1,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_acc": {
+   "orig": 812,
+   "schema": 812,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_adds": {
+   "orig": 200,
+   "schema": 200,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_ancestor": {
+   "orig": 812,
+   "schema": 812,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_below": {
+   "orig": 4408,
+   "schema": 4408,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_candidate": {
+   "orig": 2580,
+   "schema": 2580,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_concept": {
+   "orig": 157,
+   "schema": 157,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_deep_end": {
+   "orig": 82,
+   "schema": 82,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_def_back": {
+   "orig": 92,
+   "schema": 92,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_def_edge": {
+   "orig": 376,
+   "schema": 376,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_def_neg": {
+   "orig": 4,
+   "schema": 4,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_defined": {
+   "orig": 535,
+   "schema": 535,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_differ": {
+   "orig": 5698,
+   "schema": 5698,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_end_from": {
+   "orig": 44,
+   "schema": 44,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_end_new_kind": {
+   "orig": 10,
+   "schema": 10,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_end_to": {
+   "orig": 44,
+   "schema": 44,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_entail": {
+   "orig": 61,
+   "schema": 61,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_has": {
+   "orig": 1128,
+   "schema": 1128,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_ind_kind": {
+   "orig": 2209,
+   "schema": 2209,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_isverb": {
+   "orig": 44,
+   "schema": 44,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_kdep": {
+   "orig": 15,
+   "schema": 15,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_kind": {
+   "orig": 592,
+   "schema": 592,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_kind_up": {
+   "orig": 264,
+   "schema": 264,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_kmp": {
+   "orig": 149,
+   "schema": 149,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_kmw": {
+   "orig": 291,
+   "schema": 291,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_kpart": {
+   "orig": 323,
+   "schema": 323,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_lacks": {
+   "orig": 5635,
+   "schema": 5635,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_limit": {
+   "orig": 158,
+   "schema": 158,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_missing": {
+   "orig": 2580,
+   "schema": 2580,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_mod_differ": {
+   "orig": 4290,
+   "schema": 4290,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_mod_lacks": {
+   "orig": 4172,
+   "schema": 4172,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_mod_part": {
+   "orig": 11,
+   "schema": 11,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_mod_part_up": {
+   "orig": 63,
+   "schema": 63,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_mod_whole": {
+   "orig": 17,
+   "schema": 17,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_mod_whole_up": {
+   "orig": 59,
+   "schema": 59,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_named": {
+   "orig": 586,
+   "schema": 586,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_named_content": {
+   "orig": 32,
+   "schema": 32,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_near": {
+   "orig": 3292,
+   "schema": 3292,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_op_of": {
+   "orig": 352,
+   "schema": 352,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_overlap": {
+   "orig": 8535,
+   "schema": 8535,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_own": {
+   "orig": 224,
+   "schema": 224,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_pair": {
+   "orig": 5698,
+   "schema": 5698,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_parent": {
+   "orig": 233,
+   "schema": 233,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_placed": {
+   "orig": 233,
+   "schema": 233,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_qualified": {
+   "orig": 25,
+   "schema": 25,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_root": {
+   "orig": 16,
+   "schema": 16,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_same_slot": {
+   "orig": 4454,
+   "schema": 4454,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_shallow": {
+   "orig": 40,
+   "schema": 40,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_t_part": {
+   "orig": 15,
+   "schema": 15,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_t_role": {
+   "orig": 34,
+   "schema": 34,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_t_whole": {
+   "orig": 19,
+   "schema": 19,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_ternary": {
+   "orig": 10,
+   "schema": 10,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_two_ends": {
+   "orig": 44,
+   "schema": 44,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_verb": {
+   "orig": 44,
+   "schema": 44,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_visible": {
+   "orig": 23,
+   "schema": 23,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_vpart_fn": {
+   "orig": 1,
+   "schema": 1,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_vpart_ft": {
+   "orig": 2,
+   "schema": 2,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_vpart_nf": {
+   "orig": 1,
+   "schema": 1,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_vpart_nt": {
+   "orig": 1,
+   "schema": 1,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_vpart_tn": {
+   "orig": 1,
+   "schema": 1,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "r_written": {
+   "orig": 507,
+   "schema": 507,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "refer": {
+   "orig": 708,
+   "schema": 708,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "same": {
+   "orig": 281,
+   "schema": 281,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "sig_class": {
+   "orig": 267,
+   "schema": 267,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "to": {
+   "orig": 43,
+   "schema": 43,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "v_use": {
+   "orig": 8,
+   "schema": 8,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "val": {
+   "orig": 3,
+   "schema": 3,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "value": {
+   "orig": 2,
+   "schema": 2,
+   "only_orig": 0,
+   "only_schema": 0
+  },
+  "with": {
+   "orig": 127,
+   "schema": 127,
+   "only_orig": 0,
+   "only_schema": 0
+  }
+ },
+ "include_distinct_pairs": 26,
+ "compose_distinct_triples": 20,
+ "violations_control": 442,
+ "control_total_without_F1_F2": 20656,
+ "control_relations_differing": 43,
+ "include_R_eq_S": 0,
+ "compose_all_same": 5
+}

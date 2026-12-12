@@ -1,0 +1,11 @@
+{
+ "law_rule_orig": 213,
+ "law_rule_after": 169,
+ "sentences_F1_orig": 52,
+ "sentences_F2_orig": 60,
+ "sentences_orig": 112,
+ "sentences_universal": 9,
+ "decl_sentences_include": 26,
+ "decl_sentences_compose_split": 60,
+ "sentences_after": 95
+}

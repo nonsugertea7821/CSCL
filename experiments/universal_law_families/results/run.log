@@ -1,0 +1,15 @@
+== families
+{'law_rule': 213, 'types_rel_abstracted': 121, 'types_ge2': 27, 'laws_in_types_ge2': 119, 'types_all_abstracted': 91, 'F1_n': 26, 'F2_n': 20}
+== checker
+OK（対照: 関係が定数の普通の法則） → exit 0 ['検査に成功: ノード 268（うち動詞の語根 36、役割 4）、基礎の関係 8、分類の軸 6、領域 0'] []
+A（前提の関係の位置に変数） → exit 1 ['検査に失敗: 1 件'] [" - 法則 u_a: assume の {'is': 'var_r', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"]
+B（導く文の関係の位置に変数。包含 include(R, S)） → exit 1 ['検査に失敗: 1 件'] [" - 法則 u_b: derive の {'is': 'var_s', 'from': 'var1', 'to': 'var2'} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない"]
+C（3つの関係の書き方。導く側に新しい個体 var4） → exit 1 ['検査に失敗: 3 件'] [" - 法則 u_c: derive の {'is': 'fact_verb', 'from': 'var4', 'to': 'var_s'} に、肯定の前提に出てこない変数がある", " - 法則 u_c: derive の {'is': 'fact_from', 'from': 'var4', 'to': 'var2'} に、肯定の前提に出てこない変数がある", " - 法則 u_c: derive の {'is': 'fact_to', 'from': 'var4', 'to': 'var3'} に、肯定の前提に出てこない変数がある"]
+D（3つの関係の書き方。導く側の個体は前提の var1。動詞をもう1つ付ける） → exit 0 ['検査に成功: ノード 268（うち動詞の語根 36、役割 4）、基礎の関係 8、分類の軸 6、領域 0'] []
+D2（Dの宣言を、前提が `exists` だけの法則 `u_decl` が導く文 `u_include(v_use, v_depend)` で書く。ulaw の事実 v_use に v_depend の動詞が付くことを、別の法則 u_w が求める） → exit 0 ['検査に成功: ノード 268（うち動詞の語根 36、役割 4）、基礎の関係 8、分類の軸 6、領域 0'] []
+D2 対照（宣言を導く法則 u_decl を置かない） → exit 1 ['検査に失敗: 9 件'] [' - 法則 u_w（D2 の確認）に反する: var1=ifact cscl/library/ja_basic/ja_basic.yaml 0', ' - 法則 u_w（D2 の確認）に反する: var1=ifact ulaw.yaml 0', ' - 法則 u_w（D2 の確認）に反する: var1=ifact cscl/library/syntax/syntax.yaml 0']
+D3（宣言を、領域の事実 `{is: u_incl, from: v_use, to: v_depend}` として書く） → exit 1 ['検査に失敗: 1 件'] [' - ontology.yaml facts[4]: 動詞 ulaw.u_incl のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）']
+== equiv
+{'base_facts': 4588, 'orig_total': 67424, 'schema_total': 67424, 'relations': 98, 'relations_differing': [], 'head_relations_of_F1_F2': 30, 'derived_in_head_relations_orig': 37307, 'violations_orig': 0, 'violations_schema': 0, 'include_decls': 26, 'compose_decls': 20, 'include_distinct_pairs': 26, 'compose_distinct_triples': 20, 'violations_control': 442, 'control_total_without_F1_F2': 20656, 'control_relations_differing': 43, 'include_R_eq_S': 0, 'compose_all_same': 5}
+== count
+{'law_rule_orig': 213, 'law_rule_after': 169, 'sentences_F1_orig': 52, 'sentences_F2_orig': 60, 'sentences_orig': 112, 'sentences_universal': 9, 'decl_sentences_include': 26, 'decl_sentences_compose_split': 60, 'sentences_after': 95}
