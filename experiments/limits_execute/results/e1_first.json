@@ -1,0 +1,13 @@
+{
+ "generated": 46,
+ "generated_equal_original": 41,
+ "closure_equal": true,
+ "derived": 4905,
+ "relations": 12,
+ "steps": {
+  "scan": 80642,
+  "add": 9810
+ },
+ "seconds": 0.1,
+ "world_facts": 46511
+}
