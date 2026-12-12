@@ -1,0 +1,8 @@
+（Γ1 の最初の実行。FL・FLR の前に止めた。{L} を含む元の形は、構造の事実とメタ規則を、世界ごとに 72 回評価していた）
+synthetic 22 4
+∅ same True, sigma L72 S168 D0, scan 1395 add 266, theorems 26
+R same True, sigma L6 S26 D72, scan 84868 add 508, theorems 26
+F same True, sigma L72 S504 D0, scan 4015 add 894, theorems 26
+L same True, sigma L77 S224 D0, scan 14418531 add 612938, theorems 26
+FR same True, sigma L6 S101 D312, scan 9780404 add 2222, theorems 26
+LR same True, sigma L83 S250 D0, scan 304209 add 8891, theorems 26
