@@ -1,0 +1,120 @@
+{
+ "cells": {
+  "∅": {
+   "same": true,
+   "sigma": {
+    "L": 46,
+    "S": 112,
+    "D": 0
+   },
+   "steps": {
+    "scan": 390,
+    "add": 108
+   },
+   "theorems": 0,
+   "seconds": 0.0
+  },
+  "R": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 6,
+    "S": 26,
+    "D": 46
+   },
+   "steps": {
+    "scan": 27450,
+    "add": 246
+   },
+   "seconds": 0.0
+  },
+  "F": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 46,
+    "S": 336,
+    "D": 0
+   },
+   "steps": {
+    "scan": 1046,
+    "add": 390
+   },
+   "seconds": 0.0
+  },
+  "L": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 51,
+    "S": 168,
+    "D": 0
+   },
+   "steps": {
+    "scan": 145692,
+    "add": 8092
+   },
+   "seconds": 0.3
+  },
+  "FR": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 6,
+    "S": 101,
+    "D": 204
+   },
+   "steps": {
+    "scan": 1809657,
+    "add": 1086
+   },
+   "seconds": 2.6
+  },
+  "LR": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 57,
+    "S": 194,
+    "D": 0
+   },
+   "steps": {
+    "scan": 181236,
+    "add": 8083
+   },
+   "seconds": 0.3
+  },
+  "FL": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 51,
+    "S": 469,
+    "D": 0
+   },
+   "steps": {
+    "scan": 34699953,
+    "add": 23728
+   },
+   "seconds": 49.6
+  },
+  "FLR": {
+   "same": true,
+   "theorems": 0,
+   "sigma": {
+    "L": 57,
+    "S": 570,
+    "D": 0
+   },
+   "steps": {
+    "scan": 37558686,
+    "add": 24071
+   },
+   "seconds": 53.5
+  }
+ },
+ "laws": 46,
+ "incl": 26,
+ "comp": 20,
+ "synthetic": null
+}
