@@ -1,0 +1,145 @@
+{
+ "precedent": "P5",
+ "rules0": 46,
+ "worlds": 5,
+ "base_sentences": 46511,
+ "answers": 12,
+ "answer_sentences": 4905,
+ "worlds_differ_from_world0": 3,
+ "source": {
+  "sigma": {
+   "L": 46,
+   "S": 112,
+   "D": 0,
+   "W": 0,
+   "F": 51416,
+   "W_items": []
+  },
+  "steps": {
+   "scan": 2796292,
+   "add": 257430
+  },
+  "same_worlds": 5
+ },
+ "cells": {
+  "R": {
+   "key": "R",
+   "program": "240c79b34368",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 2798317,
+    "add": 257655
+   },
+   "sigma": {
+    "L": 5,
+    "S": 18,
+    "D": 45,
+    "W": 1,
+    "F": 51461,
+    "W_items": [
+     "関係の位置の変数"
+    ]
+   },
+   "groups": 4,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 5.5
+  },
+  "P": {
+   "key": "P",
+   "program": "145ada9a7b01",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 2796292,
+    "add": 257430
+   },
+   "sigma": {
+    "L": 46,
+    "S": 112,
+    "D": 0,
+    "W": 0,
+    "F": 51416,
+    "W_items": []
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 4.5
+  },
+  "F": {
+   "key": "F",
+   "program": "8e1955ef0269",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 320949066,
+    "add": 772290
+   },
+   "sigma": {
+    "L": 46,
+    "S": 336,
+    "D": 0,
+    "W": 1,
+    "F": 154248,
+    "W_items": [
+     "導く側の項"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 495.4
+  },
+  "L": {
+   "key": "L",
+   "program": "95fc7ad46694",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 2796292,
+    "add": 258220
+   },
+   "sigma": {
+    "L": 46,
+    "S": 112,
+    "D": 0,
+    "W": 1,
+    "F": 51574,
+    "W_items": [
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 158,
+   "decl_derived_equal": null,
+   "seconds": 4.2
+  },
+  "RP": {
+   "key": "RP",
+   "program": "240c79b34368",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 2798317,
+    "add": 257655
+   },
+   "sigma": {
+    "L": 5,
+    "S": 18,
+    "D": 45,
+    "W": 1,
+    "F": 51461,
+    "W_items": [
+     "関係の位置の変数"
+    ]
+   },
+   "groups": 4,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 5.5,
+   "same_program_as": "R"
+  }
+ }
+}

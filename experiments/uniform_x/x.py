@@ -278,7 +278,7 @@ def build(src, S):
 
 def sigma_W(P):
     feats = set()
-    if any(isvar(rl) for _, p, h in P.rules_plain for _, rl, _ in p) or any(isvar(rl) for _, p, h in P.rules_plain for rl, _ in h):
+    if any(isvar(rl) for _, p, h in P.rules for _, rl, _ in p) or any(isvar(rl) for _, p, h in P.rules for rl, _ in h):
         feats.add("関係の位置の変数")
     if "F" in P.S:
         feats.add("導く側の項")

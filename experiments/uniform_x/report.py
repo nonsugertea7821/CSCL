@@ -3,6 +3,9 @@
 import json
 from pathlib import Path
 
+import x as X
+import sources as SRC
+
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 NAMES = {"P1": "P1 配置", "P2": "P2 制約", "P3": "P3 地位", "P4": "P4 合同", "P5": "P5 法則の型"}
@@ -22,6 +25,11 @@ def main():
         f = RES / f"cells_{p}.json"
         if f.exists():
             data[p] = json.loads(f.read_text(encoding="utf-8"))
+            # σ_W は、最終の規則（F を含む案は、事実の個体化したあとの規則）から数え直す（README 手順の追加の記録 2）
+            src = SRC.SOURCES[p]()
+            for key, c in data[p]["cells"].items():
+                P = X.build(src, set(key))
+                c["sigma"]["W"] = len(X.sigma_W(P)); c["sigma"]["W_items"] = X.sigma_W(P)
     out = []
     for p, d in data.items():
         s0 = d["source"]

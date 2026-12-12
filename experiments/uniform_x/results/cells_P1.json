@@ -1,0 +1,405 @@
+{
+ "precedent": "P1",
+ "rules0": 9,
+ "worlds": 5,
+ "base_sentences": 1990,
+ "answers": 1,
+ "answer_sentences": 233,
+ "worlds_differ_from_world0": 0,
+ "source": {
+  "sigma": {
+   "L": 9,
+   "S": 56,
+   "D": 0,
+   "W": 0,
+   "F": 2223,
+   "W_items": []
+  },
+  "steps": {
+   "scan": 104141,
+   "add": 11119
+  },
+  "same_worlds": 5
+ },
+ "cells": {
+  "R": {
+   "key": "R",
+   "program": "77706f65a187",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 104141,
+    "add": 11119
+   },
+   "sigma": {
+    "L": 9,
+    "S": 56,
+    "D": 0,
+    "W": 0,
+    "F": 2223,
+    "W_items": []
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 0.2
+  },
+  "P": {
+   "key": "P",
+   "program": "77706f65a187",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 104141,
+    "add": 11119
+   },
+   "sigma": {
+    "L": 9,
+    "S": 56,
+    "D": 0,
+    "W": 0,
+    "F": 2223,
+    "W_items": []
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 0.2,
+   "same_program_as": "R"
+  },
+  "F": {
+   "key": "F",
+   "program": "404a5a31c368",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27460897,
+    "add": 32112
+   },
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "W": 2,
+    "F": 6420,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 45.4
+  },
+  "L": {
+   "key": "L",
+   "program": "aa0517283005",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 104141,
+    "add": 11444
+   },
+   "sigma": {
+    "L": 9,
+    "S": 56,
+    "D": 0,
+    "W": 1,
+    "F": 2288,
+    "W_items": [
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 65,
+   "decl_derived_equal": null,
+   "seconds": 0.2
+  },
+  "RP": {
+   "key": "RP",
+   "program": "7e9fc4464482",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 104291,
+    "add": 11149
+   },
+   "sigma": {
+    "L": 5,
+    "S": 28,
+    "D": 6,
+    "W": 1,
+    "F": 2229,
+    "W_items": [
+     "関係の位置の変数"
+    ]
+   },
+   "groups": 2,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 0.3
+  },
+  "RF": {
+   "key": "RF",
+   "program": "404a5a31c368",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27460897,
+    "add": 32112
+   },
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "W": 2,
+    "F": 6420,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 45.4,
+   "same_program_as": "F"
+  },
+  "RL": {
+   "key": "RL",
+   "program": "aa0517283005",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 104141,
+    "add": 11444
+   },
+   "sigma": {
+    "L": 9,
+    "S": 56,
+    "D": 0,
+    "W": 1,
+    "F": 2288,
+    "W_items": [
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 65,
+   "decl_derived_equal": null,
+   "seconds": 0.2,
+   "same_program_as": "L"
+  },
+  "PF": {
+   "key": "PF",
+   "program": "404a5a31c368",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27460897,
+    "add": 32112
+   },
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "W": 2,
+    "F": 6420,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 45.4,
+   "same_program_as": "F"
+  },
+  "PL": {
+   "key": "PL",
+   "program": "aa0517283005",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 104141,
+    "add": 11444
+   },
+   "sigma": {
+    "L": 9,
+    "S": 56,
+    "D": 0,
+    "W": 1,
+    "F": 2288,
+    "W_items": [
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 65,
+   "decl_derived_equal": null,
+   "seconds": 0.2,
+   "same_program_as": "L"
+  },
+  "FL": {
+   "key": "FL",
+   "program": "e5ffe3b3f6cb",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27460897,
+    "add": 34112
+   },
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "W": 3,
+    "F": 6820,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項",
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 65,
+   "decl_derived_equal": null,
+   "seconds": 37.4
+  },
+  "RPF": {
+   "key": "RPF",
+   "program": "03bbb19ca8b1",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27461347,
+    "add": 32202
+   },
+   "sigma": {
+    "L": 5,
+    "S": 66,
+    "D": 18,
+    "W": 3,
+    "F": 6438,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項",
+     "関係の位置の変数"
+    ]
+   },
+   "groups": 2,
+   "struct_facts": 0,
+   "decl_derived_equal": null,
+   "seconds": 37.6
+  },
+  "RPL": {
+   "key": "RPL",
+   "program": "b425bdfd1f0d",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 178812,
+    "add": 11489
+   },
+   "sigma": {
+    "L": 13,
+    "S": 132,
+    "D": 3,
+    "W": 2,
+    "F": 2297,
+    "W_items": [
+     "法則の構造の事実",
+     "関係の位置の変数"
+    ]
+   },
+   "groups": 2,
+   "struct_facts": 65,
+   "decl_derived_equal": true,
+   "seconds": 0.3
+  },
+  "RFL": {
+   "key": "RFL",
+   "program": "e5ffe3b3f6cb",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27460897,
+    "add": 34112
+   },
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "W": 3,
+    "F": 6820,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項",
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 65,
+   "decl_derived_equal": null,
+   "seconds": 37.4,
+   "same_program_as": "FL"
+  },
+  "PFL": {
+   "key": "PFL",
+   "program": "e5ffe3b3f6cb",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 27460897,
+    "add": 34112
+   },
+   "sigma": {
+    "L": 9,
+    "S": 134,
+    "D": 0,
+    "W": 3,
+    "F": 6820,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項",
+     "法則の構造の事実"
+    ]
+   },
+   "groups": 0,
+   "struct_facts": 65,
+   "decl_derived_equal": null,
+   "seconds": 37.4,
+   "same_program_as": "FL"
+  },
+  "RPFL": {
+   "key": "RPFL",
+   "program": "835fcf19bb44",
+   "same_worlds": 5,
+   "worlds": 5,
+   "steps": {
+    "scan": 48080614,
+    "add": 34232
+   },
+   "sigma": {
+    "L": 13,
+    "S": 332,
+    "D": 6,
+    "W": 4,
+    "F": 6844,
+    "W_items": [
+     "否定の前提の項",
+     "導く側の項",
+     "法則の構造の事実",
+     "関係の位置の変数"
+    ]
+   },
+   "groups": 2,
+   "struct_facts": 65,
+   "decl_derived_equal": true,
+   "seconds": 64.9
+  }
+ },
+ "seconds": 190.1
+}
