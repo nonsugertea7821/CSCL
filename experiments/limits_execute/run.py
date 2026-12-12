@@ -256,5 +256,27 @@ def cmd_e6():
     dump("e6", out); print(out)
 
 
+def cmd_e5b():
+    """E5 の追加: 型検査器の判定（classify）の 14 本と、外の 40 本の署名の分布。"""
+    TT, O, V = R.load()
+    cons = [(lid, l) for lid, l in T.law_rules(O) if l["require"] and not l["derive"]]
+    cls = {lid: R.classify(l, V) for lid, l in cons}
+    groups = defaultdict(list)
+    for lid, l in cons:
+        groups[sig_req(l, V)].append(lid)
+    inn = {lid for lid, c in cls.items() if c}
+    out14 = [len([x for x in v if x in inn]) for v in groups.values() if any(x in inn for x in v)]
+    outside = [lid for lid, _ in cons if lid not in inn]
+    g40 = defaultdict(list)
+    for lid, l in cons:
+        if lid not in inn:
+            g40[sig_req(l, V)].append(lid)
+    sizes40 = sorted((len(v) for v in g40.values()), reverse=True)
+    mixed = sum(1 for v in groups.values() if any(x in inn for x in v) and any(x not in inn for x in v))
+    out = dict(laws=len(cons), classified=len(inn), signatures_of_classified=len(out14), sizes_classified=sorted(out14, reverse=True),
+               outside=len(outside), signatures_of_outside=len(g40), sizes_outside=sizes40, signatures_shared_between_inside_and_outside=mixed)
+    dump("e5b", out); print(out)
+
+
 if __name__ == "__main__":
-    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e6": cmd_e6}[sys.argv[1]]()
+    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e5b": cmd_e5b, "e6": cmd_e6}[sys.argv[1]]()
