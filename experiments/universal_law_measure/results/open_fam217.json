@@ -1,0 +1,27 @@
+{
+ "outside_types": 40,
+ "shapes_after_role_variable": 34,
+ "families": [
+  [
+   "verb_ref_with_verb_from",
+   "verb_ref_with_verb_to"
+  ],
+  [
+   "mod_fits_from",
+   "mod_fits_to"
+  ],
+  [
+   "mod_with_fits_from",
+   "mod_with_fits_to"
+  ],
+  [
+   "narrow_from",
+   "narrow_to"
+  ],
+  [
+   "closed_under",
+   "closed_under_back",
+   "closed_under_new"
+  ]
+ ]
+}
