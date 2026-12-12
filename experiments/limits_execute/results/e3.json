@@ -1,0 +1,41 @@
+{
+ "facts_with_derivation": 29723,
+ "derivations_total": 30475,
+ "equal_per_fact": true,
+ "distribution_of_counts": [
+  [
+   1,
+   29393
+  ],
+  [
+   2,
+   138
+  ],
+  [
+   3,
+   60
+  ],
+  [
+   4,
+   66
+  ],
+  [
+   5,
+   40
+  ],
+  [
+   6,
+   20
+  ],
+  [
+   7,
+   6
+  ]
+ ],
+ "max_derivations": 7,
+ "steps": {
+  "scan": 913271,
+  "add": 35380
+ },
+ "seconds": 2.4
+}

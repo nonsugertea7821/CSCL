@@ -83,5 +83,85 @@ def cmd_e2():
     for t in out["top"]: print(t)
 
 
+# ---------------------------------------------------------------- E3
+def cmd_e3():
+    X = SR.setup()
+    O, V = X["O"], X["V"]
+    laws = dict(T.law_rules(O))
+    ids46 = [r[0] for r in X["rules46"]]
+    f1 = [l for l in ids46 if R.py_shape(laws[l], V) == "incl"]; f2 = [l for l in ids46 if R.py_shape(laws[l], V) == "comp"]
+    inc_py, comp_py = R.decls(T, O, f1, f2)
+    # (a) 直接の計数: 閉じた世界で、法則ごとの当てはめ（前提を満たす束縛）のうち、導く文が f になるものの数
+    Fc = E.copy_facts(X["W0"]); E.run(X["rules46"], Fc)
+    direct = Counter()
+    for name, prem, heads in X["rules46"]:
+        for b in E.match(E.order(prem), 0, Fc, {}):
+            for rel, args in heads:
+                direct[(rel,) + tuple(E.ground(a, b) for a in args)] += 1
+    # (b) 全称法則（導出を個体にする頭を足したもの）: 導出の個体 d は、法則の識別子と束縛の組（内容で決まる）
+    x, y, z = "?x", "?y", "?z"
+    UI = ("u_incl", [(False, "incl", ("?l", "?R", "?S")), (False, "?R", (x, y))], [("?S", (x, y)), ("deriv", (("d", "?l", x, y), ("?S", x, y)))])
+    UC = ("u_comp", [(False, "comp", ("?l", "?R", "?S", "?T")), (False, "?R", (x, z)), (False, "?S", (z, y))], [("?T", (x, y)), ("deriv", (("d", "?l", x, z, y), ("?T", x, y)))])
+    W = E.copy_facts(X["W0"])
+    for a, b, lid in inc_py:
+        W.add("incl", (lid, a, b))
+    for a, b, c, lid in comp_py:
+        W.add("comp", (lid, a, b, c))
+    SR.reset(); t0 = time.time()
+    E.run([UI, UC], W)
+    steps = dict(SR.COUNT)
+    cnt = Counter(f for (_, f) in W.by.get("deriv", ()))
+    cnt_u = {f: n for f, n in cnt.items()}
+    same = {f: n for f, n in direct.items()} == cnt_u
+    dist = Counter(direct.values())
+    out = dict(facts_with_derivation=len(direct), derivations_total=sum(direct.values()), equal_per_fact=same, distribution_of_counts=sorted(dist.items()),
+               max_derivations=max(direct.values()), steps=steps, seconds=round(time.time() - t0, 1))
+    dump("e3", out); print(out)
+
+
+# ---------------------------------------------------------------- E4
+def rule_struct(F, rules, V=()):
+    for name, prem, heads in rules:
+        lid = ("meta", name)
+        for i, (neg, rel, args) in enumerate(prem):
+            p = ("p", lid, i)
+            F.add("pre", (p, lid)); F.add("pre_idx", (p, i)); F.add("rel", (p, rel))
+            if neg:
+                F.add("negp", (p,))
+            for j, a in enumerate(args[:2]):
+                F.add(f"a{j}", (p, a))
+                if isinstance(a, str) and a.startswith("?"):
+                    F.add("isvar", (a,))
+        for i, (rel, args) in enumerate(heads):
+            h = ("h", lid, i)
+            F.add("hd", (h, lid)); F.add("hd_idx", (h, i)); F.add("hrel", (h, rel))
+            for j, a in enumerate(args[:2]):
+                F.add(f"h{j}", (h, a))
+                if isinstance(a, str) and a.startswith("?"):
+                    F.add("isvar", (a,))
+    return F
+
+
+def cmd_e4():
+    TT, O, V = R.load()
+    SF = R.struct_facts(O, V)
+    base = T.Facts([(r, xs) for r, s in SF.by.items() for xs in s])
+    E.run(R.META0, base); E.run(R.META1, base)
+    inc0, comp0 = set(base.by.get("incl", ())), set(base.by.get("comp", ()))
+    metas = R.META0 + R.META1
+    W = E.copy_facts(SF)
+    rule_struct(W, metas)
+    SR.reset(); t0 = time.time()
+    E.run(R.META0, W); E.run(R.META1, W)
+    steps = dict(SR.COUNT)
+    inc1, comp1 = set(W.by.get("incl", ())), set(W.by.get("comp", ()))
+    meta_ids = {("meta", n) for n, _, _ in metas}
+    flags = {f: sorted(n for (m,) in [x for x in W.by.get(f, ())] if m in meta_ids for n in [m[1]]) for f in ("has2", "has3", "hh2", "hasreq", "hasgov")}
+    out = dict(laws=len(T.law_rules(O)), meta_rules=len(metas), incl_without_meta=len(inc0), comp_without_meta=len(comp0), incl_with_meta=len(inc1), comp_with_meta=len(comp1),
+               incl_equal=inc0 == inc1, comp_equal=comp0 == comp1, meta_recognized_incl=sorted(n for (a,b) in inc1 - inc0 for n in [(a,b)]), meta_recognized_comp=sorted(comp1 - comp0),
+               derived_flags_on_meta=flags, struct_facts_before=SR.nf(SF), struct_facts_after=SR.nf(W), steps=steps, seconds=round(time.time() - t0, 1))
+    dump("e4", out); print(out)
+
+
 if __name__ == "__main__":
-    {"e1": cmd_e1, "e2": cmd_e2}[sys.argv[1]]()
+    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4}[sys.argv[1]]()
