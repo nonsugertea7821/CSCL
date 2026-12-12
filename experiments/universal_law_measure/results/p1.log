@@ -1,0 +1,2 @@
+== p1
+{'placed_laws': 9, 'other_laws_using_r_placed': [], 'generalized_mod_same': True, 'generalized_mod_up_same': True, 'r_placed_orig': 233, 'r_placed_A': 233, 'r_placed_B': 233, 'same_A': True, 'same_B': True, 'worlds': 200, 'worlds_B': 20, 'worlds_agree_A': 200, 'worlds_agree_B': 20, 'worlds_where_perturbation_changes_r_placed': 44, 'store_facts_closed': 67191, 'sigma': {'O': {'L': 9, 'S': 56, 'D': 0, 'W': 0, 'F': 67191}, 'A': {'L': 5, 'S': 28, 'D': 3, 'W': 1, 'F': 67191}, 'B': {'L': 5, 'S': 66, 'D': 9, 'W': 2, 'F': 200724}}}

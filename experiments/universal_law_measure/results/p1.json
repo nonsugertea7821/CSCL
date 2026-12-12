@@ -1,0 +1,321 @@
+{
+ "placed_laws": 9,
+ "other_laws_using_r_placed": [],
+ "generalized_mod_same": true,
+ "generalized_mod_up_same": true,
+ "r_placed_orig": 233,
+ "r_placed_A": 233,
+ "r_placed_B": 233,
+ "same_A": true,
+ "same_B": true,
+ "worlds": 200,
+ "worlds_B": 20,
+ "worlds_agree_A": 200,
+ "worlds_agree_B": 20,
+ "worlds_where_perturbation_changes_r_placed": 44,
+ "base_relations": [
+  "form",
+  "mod",
+  "neg",
+  "of",
+  "position",
+  "r_ancestor",
+  "r_end_from",
+  "r_end_new_kind",
+  "r_end_to",
+  "r_kind_up",
+  "r_parent",
+  "r_root"
+ ],
+ "store_facts_closed": 67191,
+ "sigma": {
+  "O": {
+   "L": 9,
+   "S": 56,
+   "D": 0,
+   "W": 0,
+   "F": 67191
+  },
+  "A": {
+   "L": 5,
+   "S": 28,
+   "D": 3,
+   "W": 1,
+   "F": 67191
+  },
+  "B": {
+   "L": 5,
+   "S": 66,
+   "D": 9,
+   "W": 2,
+   "F": 200724
+  }
+ },
+ "rulesA": [
+  [
+   "placed_root",
+   [
+    [
+     false,
+     "r_root",
+     [
+      "?var1"
+     ]
+    ]
+   ],
+   [
+    [
+     "r_placed",
+     [
+      "?var1"
+     ]
+    ]
+   ]
+  ],
+  [
+   "placed_mod",
+   [
+    [
+     false,
+     "mod",
+     [
+      "?var1",
+      "?var2"
+     ]
+    ],
+    [
+     false,
+     "of",
+     [
+      "?var2",
+      "?var3"
+     ]
+    ],
+    [
+     false,
+     "position",
+     [
+      "?var2",
+      "?p"
+     ]
+    ],
+    [
+     true,
+     "neg",
+     [
+      "?var2",
+      "true"
+     ]
+    ],
+    [
+     false,
+     "?E",
+     [
+      "?var3",
+      "?var4"
+     ]
+    ],
+    [
+     false,
+     "r_placed",
+     [
+      "?var4"
+     ]
+    ],
+    [
+     false,
+     "end_rel",
+     [
+      "?p",
+      "?E"
+     ]
+    ]
+   ],
+   [
+    [
+     "r_placed",
+     [
+      "?var1"
+     ]
+    ]
+   ]
+  ],
+  [
+   "placed_mod_up",
+   [
+    [
+     false,
+     "mod",
+     [
+      "?var1",
+      "?var2"
+     ]
+    ],
+    [
+     false,
+     "of",
+     [
+      "?var2",
+      "?var3"
+     ]
+    ],
+    [
+     false,
+     "position",
+     [
+      "?var2",
+      "?p"
+     ]
+    ],
+    [
+     true,
+     "neg",
+     [
+      "?var2",
+      "true"
+     ]
+    ],
+    [
+     false,
+     "r_ancestor",
+     [
+      "?var3",
+      "?var5"
+     ]
+    ],
+    [
+     false,
+     "?E",
+     [
+      "?var5",
+      "?var4"
+     ]
+    ],
+    [
+     false,
+     "r_placed",
+     [
+      "?var4"
+     ]
+    ],
+    [
+     false,
+     "end_rel",
+     [
+      "?p",
+      "?E"
+     ]
+    ]
+   ],
+   [
+    [
+     "r_placed",
+     [
+      "?var1"
+     ]
+    ]
+   ]
+  ],
+  [
+   "placed_by_form",
+   [
+    [
+     false,
+     "form",
+     [
+      "?var1",
+      "?var2"
+     ]
+    ],
+    [
+     false,
+     "r_kind_up",
+     [
+      "?var1",
+      "?var3"
+     ]
+    ],
+    [
+     true,
+     "r_parent",
+     [
+      "?var1",
+      "?var3"
+     ]
+    ],
+    [
+     false,
+     "r_placed",
+     [
+      "?var3"
+     ]
+    ]
+   ],
+   [
+    [
+     "r_placed",
+     [
+      "?var1"
+     ]
+    ]
+   ]
+  ],
+  [
+   "placed_by_parent",
+   [
+    [
+     false,
+     "r_parent",
+     [
+      "?var1",
+      "?var2"
+     ]
+    ],
+    [
+     false,
+     "r_placed",
+     [
+      "?var2"
+     ]
+    ],
+    [
+     true,
+     "r_root",
+     [
+      "?var2"
+     ]
+    ]
+   ],
+   [
+    [
+     "r_placed",
+     [
+      "?var1"
+     ]
+    ]
+   ]
+  ]
+ ],
+ "rulesB_sentences": [
+  [
+   "placed_root",
+   4
+  ],
+  [
+   "placed_mod",
+   20
+  ],
+  [
+   "placed_mod_up",
+   23
+  ],
+  [
+   "placed_by_form",
+   11
+  ],
+  [
+   "placed_by_parent",
+   8
+  ]
+ ]
+}
