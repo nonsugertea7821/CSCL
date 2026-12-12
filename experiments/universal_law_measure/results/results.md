@@ -84,3 +84,6 @@ ADR 0013 の規模 σ = (σ_L, σ_S, σ_D, σ_W, σ_F) を、P1（配置）・P2
 
 ## 記録の場所
 ブランチ `exp/universal-law-measure`、`experiments/universal_law_measure/`（`README.md`、`engine.py`、`run.py`、`results/p1.json`・`p2.json`・`c.json`・`p3p4.json`、`results/results.md`）。
+
+## 追記: P5 の案 B の再計数
+#206 の案 B の値（σ_S 15、σ_D 86、σ_F 202,272）は、案 A の形の各文を同じ書き方で直した数でなく、数え方が混在していた。案 A の形（包含 3 文、合成 6 文、宣言 86）の各文を、1 + 引数の数の文に機械的に直すと、σ_S 27（包含 9、合成 18）、σ_D 258、σ_F 201,190。ADR 0013 は、この再計数の値を使う。
