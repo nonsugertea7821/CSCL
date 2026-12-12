@@ -311,5 +311,111 @@ def cmd_e7():
     dump("e7", out); print(json.dumps(out, ensure_ascii=False))
 
 
+# ---------------------------------------------------------------- E10
+import inspect, difflib
+
+
+def _depth(t):
+    return 1 + max((_depth(x) for x in t), default=0) if isinstance(t, tuple) else 0
+
+
+def make_evaluate_sk():
+    """型検査器の `_match` と `evaluate` を、項（tuple）を置ける形に直した版。変更は 2 か所: (1) 前提の位置の項の変数の置き換え、(2) 導く文の位置の項の変数の置き換え。"""
+    src_m, src_e = inspect.getsource(T._match), inspect.getsource(T.evaluate)
+    a1 = "pat = tuple(b.get(a) if a in V else a for a in args)"
+    a2 = "heads = lambda cs, b, outs: [(rel, tuple(b.get(a, a) if a in V else a for a in args)) for rel, args in outs]"
+    assert src_m.count(a1) == 1 and src_e.count(a2) == 1
+    new_m = src_m.replace(a1, "pat = tuple(_g(a, b, V) for a in args)").replace("_match(", "_match_sk(")
+    new_e = src_e.replace(a2, "heads = lambda cs, b, outs: [(rel, tuple(_gh(a, b, V) for a in args)) for rel, args in outs]").replace("_match(", "_match_sk(")
+    ns = dict(T.__dict__)
+    ns["_g"] = lambda a, b, V: tuple(ns["_g"](x, b, V) for x in a) if isinstance(a, tuple) else (b.get(a) if a in V else a)
+    ns["_gh"] = lambda a, b, V: tuple(ns["_gh"](x, b, V) for x in a) if isinstance(a, tuple) else (b.get(a, a) if a in V else a)
+    exec(new_m, ns); exec(new_e, ns)
+    diff = "".join(difflib.unified_diff(src_m.splitlines(1), new_m.splitlines(1), "_match", "_match_sk", n=0)) + "".join(difflib.unified_diff(src_e.splitlines(1), new_e.splitlines(1), "evaluate", "evaluate_sk", n=0))
+    return ns["evaluate"], diff
+
+
+def atom_dict(neg, rel, args):
+    assert len(args) <= 2, (rel, args)
+    f = {"is": rel}
+    for k, a in zip(("from", "to"), args):
+        f[k] = a
+    if neg:
+        f["neg"] = True
+    return f
+
+
+def to_law(name, prem, heads):
+    return (name, dict(kind="law_rule", assume=[atom_dict(*a) for a in prem], derive=[atom_dict(False, r, a) for r, a in heads], require=[], govern=[]))
+
+
+def build_form(S, X):
+    """SR.cell と同じ規則・世界を作る（実行はしない）。S ⊆ {R, F, L}。戻り値: (規則, 世界, 元の形に戻す関数)。"""
+    Rr, Ff, Ll = "R" in S, "F" in S, "L" in S
+    orig = X["rules46"]; univ = [SR.INCL_U, SR.COMP_U]; meta = SR.meta_rules()
+    rt = (lambda r: E.reify_rule(*r)) if Ff else (lambda r: r)
+    store = E.reify_facts(X["W0"]) if Ff else E.copy_facts(X["W0"])
+    rules = []
+    if Ll:
+        SF = E.reify_facts(X["SF"]) if Ff else E.copy_facts(X["SF"])
+        for f in SF.by:
+            for xs in SF.by[f]:
+                store.add(f, xs)
+        rules += [rt(m) for m in meta]
+    elif Rr:
+        D = E.reify_facts(X["decl"]) if Ff else X["decl"]
+        for f in D.by:
+            for xs in D.by[f]:
+                store.add(f, xs)
+    rules += [rt(u) for u in univ] if Rr else [rt(o) for o in orig]
+    return rules, store
+
+
+def cmd_e10():
+    X = SR.setup()
+    evaluate_sk, diff = make_evaluate_sk()
+    (RES / "e10_patch.diff").write_text(diff)
+    out = dict(patch_lines=len(diff.splitlines()))
+    forms = [("F",), ("R", "F"), ("F", "L"), ("R", "F", "L")]
+    for S in forms:
+        key = "".join(S)
+        rules, store = build_form(set(S), X)
+        if any(a[1] == "?R" or (isinstance(a[1], str) and a[1].startswith("?")) for _, p, h in rules for a in p):
+            pass
+        V = {a for _, p, h in rules for _, rel, args in p for a in (rel, *args) if isinstance(a, str) and a.startswith("?")} | \
+            {a for _, p, h in rules for rel, args in h for a in args if isinstance(a, str) and a.startswith("?")} | \
+            {x for _, p, h in rules for rel, args in h for a in args if isinstance(a, tuple) for x in a if isinstance(x, str) and x.startswith("?")} | \
+            {x for _, p, h in rules for _, rel, args in p for a in args if isinstance(a, tuple) for x in a if isinstance(x, str) and x.startswith("?")}
+        laws = [to_law(*r) for r in rules]
+        res = dict(rules=len(laws), vars=len(V), world_sentences=SR.nr(store))
+        W = T.Facts([(r, xs) for r, s in store.by.items() for xs in s])
+        SR.reset(); t0 = time.time()
+        evaluate_sk(list(laws), W, V)
+        res["steps"] = dict(SR.COUNT); res["seconds"] = round(time.time() - t0, 1)
+        got = {h: E.unreify(W, h) for h in X["only46"]}
+        res["closure_equal"] = all(got[h] == X["expect"][h] for h in X["only46"])
+        res["derived"] = sum(len(v) for v in got.values())
+        sks = {x for r, s in W.by.items() for xs in s for x in xs if isinstance(x, tuple)}
+        res["sk_individuals"] = len(sks); res["sk_depth_max"] = max((_depth(t) for t in sks), default=0)
+        res["sk_depth_in_rules"] = max((_depth(a) for _, p, h in rules for r_, args in h for a in args), default=0)
+        # (d) 変更前の T.evaluate に同じ規則を渡す（300 秒で打ち切る）
+        import signal
+        def _to(*a): raise TimeoutError("300 秒で打ち切り")
+        signal.signal(signal.SIGALRM, _to); signal.alarm(300)
+        W2 = T.Facts([(r, xs) for r, s in store.by.items() for xs in s]); t1 = time.time()
+        try:
+            T.evaluate(list(laws), W2, V)
+            res["original_T_evaluate"] = "実行できた"
+            res["original_T_evaluate_derived_equal"] = all(E.unreify(W2, h) == X["expect"][h] for h in X["only46"])
+        except Exception as e:
+            res["original_T_evaluate"] = f"{type(e).__name__}: {str(e)[:120]}"
+        finally:
+            signal.alarm(0)
+        res["original_T_evaluate_seconds"] = round(time.time() - t1, 1)
+        out[key] = res; print(key, res, flush=True)
+        dump("e10", out)
+    dump("e10", out)
+
+
 if __name__ == "__main__":
-    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e5b": cmd_e5b, "e6": cmd_e6, "e7": cmd_e7}[sys.argv[1]]()
+    {"e1": cmd_e1, "e2": cmd_e2, "e3": cmd_e3, "e4": cmd_e4, "e5": cmd_e5, "e5b": cmd_e5b, "e6": cmd_e6, "e7": cmd_e7, "e10": cmd_e10}[sys.argv[1]]()

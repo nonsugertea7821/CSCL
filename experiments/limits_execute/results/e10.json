@@ -1,0 +1,73 @@
+{
+ "patch_lines": 37,
+ "F": {
+  "rules": 46,
+  "vars": 5,
+  "world_sentences": 418599,
+  "steps": {
+   "scan": 97233143,
+   "add": 29430
+  },
+  "seconds": 135.4,
+  "closure_equal": true,
+  "derived": 4905,
+  "sk_individuals": 51416,
+  "sk_depth_max": 1,
+  "sk_depth_in_rules": 1,
+  "original_T_evaluate": "TimeoutError: 300 秒で打ち切り",
+  "original_T_evaluate_seconds": 299.6
+ },
+ "RF": {
+  "rules": 2,
+  "vars": 12,
+  "world_sentences": 419373,
+  "steps": {
+   "scan": 97361257,
+   "add": 29430
+  },
+  "seconds": 142.3,
+  "closure_equal": true,
+  "derived": 4905,
+  "sk_individuals": 51522,
+  "sk_depth_max": 2,
+  "sk_depth_in_rules": 1,
+  "original_T_evaluate": "TimeoutError: 300 秒で打ち切り",
+  "original_T_evaluate_seconds": 302.2
+ },
+ "FL": {
+  "rules": 51,
+  "vars": 31,
+  "world_sentences": 452385,
+  "steps": {
+   "scan": 0,
+   "add": 0
+  },
+  "seconds": 0.0,
+  "closure_equal": false,
+  "derived": 0,
+  "sk_individuals": 51063,
+  "sk_depth_max": 2,
+  "sk_depth_in_rules": 1,
+  "original_T_evaluate": "実行できた",
+  "original_T_evaluate_derived_equal": false,
+  "original_T_evaluate_seconds": 0.0
+ },
+ "RFL": {
+  "rules": 7,
+  "vars": 29,
+  "world_sentences": 452385,
+  "steps": {
+   "scan": 0,
+   "add": 0
+  },
+  "seconds": 0.0,
+  "closure_equal": false,
+  "derived": 0,
+  "sk_individuals": 51063,
+  "sk_depth_max": 2,
+  "sk_depth_in_rules": 1,
+  "original_T_evaluate": "実行できた",
+  "original_T_evaluate_derived_equal": false,
+  "original_T_evaluate_seconds": 0.0
+ }
+}

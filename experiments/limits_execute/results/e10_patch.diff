@@ -1,0 +1,37 @@
+--- _match
++++ _match_sk
+@@ -1 +1 @@
+-def _match(cs, i, F, V, b, first=None):
++def _match_sk(cs, i, F, V, b, first=None):
+@@ -11 +11 @@
+-                yield from _match(cs, i + 1, F, V, b, first)
++                yield from _match_sk(cs, i + 1, F, V, b, first)
+@@ -14 +14 @@
+-                yield from _match(cs, i + 1, F, V, b, first)
++                yield from _match_sk(cs, i + 1, F, V, b, first)
+@@ -17 +17 @@
+-            yield from _match(cs, i + 1, F, V, b | {a: known for a in args if a in V and a not in b}, first)
++            yield from _match_sk(cs, i + 1, F, V, b | {a: known for a in args if a in V and a not in b}, first)
+@@ -19 +19 @@
+-    pat = tuple(b.get(a) if a in V else a for a in args)
++    pat = tuple(_g(a, b, V) for a in args)
+@@ -23 +23 @@
+-            yield from _match(cs, i + 1, F, V, b, first)
++            yield from _match_sk(cs, i + 1, F, V, b, first)
+@@ -27 +27 @@
+-            yield from _match(cs, i + 1, F, V, b, first)
++            yield from _match_sk(cs, i + 1, F, V, b, first)
+@@ -38 +38 @@
+-            yield from _match(cs, i + 1, F, V, nb, first)
++            yield from _match_sk(cs, i + 1, F, V, nb, first)
+--- evaluate
++++ evaluate_sk
+@@ -11 +11 @@
+-        heads = lambda cs, b, outs: [(rel, tuple(b.get(a, a) if a in V else a for a in args)) for rel, args in outs]
++        heads = lambda cs, b, outs: [(rel, tuple(_gh(a, b, V) for a in args)) for rel, args in outs]
+@@ -14 +14 @@
+-            for b in list(_match(cs, 0, F, V, {})):
++            for b in list(_match_sk(cs, 0, F, V, {})):
+@@ -27 +27 @@
+-                    for b in list(_match(cs, 0, F, V, {}, (i, delta))):
++                    for b in list(_match_sk(cs, 0, F, V, {}, (i, delta))):
