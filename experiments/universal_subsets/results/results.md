@@ -55,9 +55,9 @@ P2 の scan・add は、7 世界の評価の合計。{L} を含む案の宣言�
 - add は、F を含むと増える（P5 で約 3 倍、P2 で約 2 倍）。
 
 ## 限界
-- 案 × 前例のうち実行したセルの数（P5・P2 のそれぞれ 7、計 14）が限界であることを #234 で Lean を用いて証明する。
+- 案 × 前例のうち実行したセルの数（P5・P2 のそれぞれ 7、計 14）が限界であることを #234 で Lean を用いて証明した。
 - 実験用の評価と型検査器の評価の対応が限界であることを #42 で Lean を用いて証明する。
-- 項 P を含む案と、前例 P1・P3・P4 のセルの数（61）が限界であることを #234 で Lean を用いて証明する。
+- 項 P を含む案と、前例 P1・P3・P4 のセルの数（61）が限界であることを #235 で Lean を用いて証明する。
 
 ## 記録の場所
 ブランチ `exp/universal-subsets`、`experiments/universal_subsets/`（README、run.py、Statements.lean、Proofs.lean、results/p5_cells.json、results/p2_cells.json、results/*_seconds.json、results/results.md）。
