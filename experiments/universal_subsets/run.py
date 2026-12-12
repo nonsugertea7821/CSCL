@@ -326,5 +326,144 @@ def cmd_p2():
     print({k: v for k, v in out.items() if k != "cells"})
 
 
+# ---------------------------------------------------------------- P4
+FN3 = ("fact_from", "fact_to", "fact_3")
+
+
+def reify3_rule(name, prem, heads):
+    """案 F: 規則の各文を、3 つ以下の位置の文に直す（P4 の eq3 は 3 項）。"""
+    out_prem, k = [], 0
+    for neg, rel, args in prem:
+        if rel == "same":
+            out_prem.append((neg, rel, args))
+        elif neg:
+            out_prem.append((True, "fact_verb", (("sk", rel) + tuple(args), rel)))
+        else:
+            f = f"?f{k}"; k += 1
+            out_prem.append((False, "fact_verb", (f, rel)))
+            for pos, nm in zip(args, FN3):
+                out_prem.append((False, nm, (f, pos)))
+    out_heads = []
+    for rel, args in heads:
+        sk = ("sk", rel) + tuple(args)
+        out_heads.append(("fact_verb", (sk, rel)))
+        for pos, nm in zip(args, FN3):
+            out_heads.append((nm, (sk, pos)))
+    return (name, out_prem, out_heads)
+
+
+def reify3_facts(F):
+    out = T.Facts()
+    for r, s in F.by.items():
+        for xs in s:
+            sk = ("sk", r) + tuple(xs)
+            out.add("fact_verb", (sk, r))
+            for pos, nm in zip(xs, FN3):
+                out.add(nm, (sk, pos))
+    return out
+
+
+def unreify3(F, rel):
+    return {tuple(sk[2:]) for (sk, r) in F.by.get("fact_verb", ()) if r == rel}
+
+
+def p4_rules():
+    rels = ["R0", "R1", "R2"]
+    x, y, u, v = "?x", "?y", "?u", "?v"
+    O_ = []
+    for r in rels:
+        e = "eq_" + r
+        O_ += [(f"{r}_id", [(False, r, (x, y))], [(e, (x, y))]),
+               (f"{r}_first", [(False, r, (u, y)), (False, "cc", (x, u))], [(e, (x, y))]),
+               (f"{r}_second", [(False, r, (x, v)), (False, "cc", (y, v))], [(e, (x, y))]),
+               (f"{r}_both", [(False, r, (u, v)), (False, "cc", (x, u)), (False, "cc", (y, v))], [(e, (x, y))])]
+    D = (False, "declared", ("?R",))
+    A = [("A_id", [D, (False, "?R", (x, y))], [("eq3", ("?R", x, y))]),
+         ("A_first", [D, (False, "?R", (u, y)), (False, "cc", (x, u))], [("eq3", ("?R", x, y))]),
+         ("A_second", [D, (False, "?R", (x, v)), (False, "cc", (y, v))], [("eq3", ("?R", x, y))]),
+         ("A_both", [D, (False, "?R", (u, v)), (False, "cc", (x, u)), (False, "cc", (y, v))], [("eq3", ("?R", x, y))])]
+    return rels, O_, A
+
+
+def p4_struct(O_):
+    F = T.Facts()
+    for name, prem, _ in O_:
+        for i, (_, rel, _a) in enumerate(prem):
+            p = ("p", name, i)
+            F.add("pre", (p, name)); F.add("pre_idx", (p, i)); F.add("rel", (p, rel))
+    return F
+
+
+P4_META = [R.META0[0],
+           ("declared_of_id", [(False, "pre", ("?p", "?L")), (False, "pre_idx", ("?p", 0)), (False, "rel", ("?p", "?R")), (True, "has2", ("?L",))],
+            [("declared", ("?R",))])]
+
+
+def cmd_p4():
+    rng = random.Random(20261212)
+    rels, O_, A = p4_rules()
+    worlds = []
+    for t in range(50):
+        els = list(range(6)); k = rng.choice([2, 3])
+        cls = {e: rng.randrange(k) for e in els}
+        W = T.Facts()
+        for a in els:
+            for b in els:
+                if cls[a] == cls[b]:
+                    W.add("cc", (a, b))
+        for r in rels:
+            for _ in range(rng.randint(2, 6)):
+                W.add(r, (rng.choice(els), rng.choice(els)))
+        worlds.append(W)
+    ref = []
+    for W in worlds:
+        WO = E.copy_facts(W); E.run(O_, WO)
+        ref.append({(r, a, b) for r in rels for a, b in WO.by.get("eq_" + r, ())})
+    SF0 = p4_struct(O_)
+    cells = {}
+    for k in range(0, 4):
+        for S in itertools.combinations("RFL", k):
+            S = set(S)
+            key = "".join(sorted(S)) or "∅"
+            Rr, Ff, Ll = "R" in S, "F" in S, "L" in S
+            rt = reify3_rule if Ff else (lambda *r: r)
+            rf = reify3_facts if Ff else E.copy_facts
+            rules = [rt(*a) for a in (A if Rr else O_)]
+            meta = [rt(*m) for m in P4_META]
+            reset(); same = 0; t0 = time.time(); last = None
+            for W, p in zip(worlds, ref):
+                st = rf(W)
+                if Ll:
+                    for f, ss in rf(SF0).by.items():
+                        for xs in ss:
+                            st.add(f, xs)
+                    E.run(meta, st)
+                elif Rr:
+                    for r in rels:
+                        for f, ss in rf(T.Facts([("declared", (r,))])).by.items():
+                            for xs in ss:
+                                st.add(f, xs)
+                E.run(rules, st)
+                if Rr:
+                    got = unreify3(st, "eq3") if Ff else set(st.by.get("eq3", ()))
+                else:
+                    got = set()
+                    for r in rels:
+                        for ab in (unreify3(st, "eq_" + r) if Ff else set(st.by.get("eq_" + r, ()))):
+                            got.add((r,) + tuple(ab))
+                same += got == p; last = st
+            steps = dict(COUNT)
+            orig_in = O_ if (Ll and Rr) else []
+            sig_L = len(rules) + len(orig_in) + (len(meta) if Ll else 0)
+            sig_S = E.sentences(rules) + E.sentences([rt(*o) for o in orig_in]) + (E.sentences(meta) if Ll else 0)
+            nD = 0 if Ll else (3 * (3 if Ff else 1) if Rr else 0)
+            if Ll and Rr:
+                pass
+            cells[key] = dict(same_worlds=same, worlds=len(worlds), sigma=dict(L=sig_L, S=sig_S, D=nD, W=len(S), F=(nr(last) if Ff else nf(last)) if last else 0),
+                              seconds=round(time.time() - t0, 1), steps=steps, eq_facts_total=sum(len(p) for p in ref))
+            print(key, cells[key])
+    dump("p4_cells", dict(cells=cells, struct_facts=nf(SF0)))
+
+
 if __name__ == "__main__":
-    {"p5": cmd_p5, "p2": cmd_p2}[sys.argv[1]]()
+    {"p5": cmd_p5, "p2": cmd_p2, "p4": cmd_p4}[sys.argv[1]]()
