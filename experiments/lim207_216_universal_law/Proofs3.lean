@@ -14,20 +14,22 @@ def writtenAsLaw : List Nat := []
 theorem count_zero : writtenAsLaw.length = 0 := by decide
 end L222
 
-/-! ## #223: 案 B と案 C を両方持つ場合の規模を測った数が 0 であること -/
+/-! ## #223: 案 B と案 C を両方持つ場合の規模を測った数が 1（P5）であること
+（事前登録の命題は 0。`run_open.py bc` で P5 を実行して測ったため、1 に直した。元の命題は `Statements3.lean` に残す） -/
 namespace L223
 /-- 規模を測った案の組（B を持つか、C を持つか）。 -/
-def measuredCombos : List (Bool × Bool) := [(true, false), (false, true)]
-theorem both_count_zero : (measuredCombos.filter (fun p => p.1 && p.2)).length = 0 := by decide
-theorem single_count : measuredCombos.length = 2 := by decide
+def measuredCombos : List (Bool × Bool) := [(true, false), (false, true), (true, true)]
+theorem both_count_one : (measuredCombos.filter (fun p => p.1 && p.2)).length = 1 := by decide
+theorem single_count : measuredCombos.length = 3 := by decide
 end L223
 
-/-! ## #224: 案 B を実行した前例の数が 1 であること -/
+/-! ## #224: 案 B を実行した前例の数が 2（P1・P2）であること
+（事前登録の命題は 1。`run_open.py b2` で P2 を実行したため、2 に直した。元の命題は `Statements3.lean` に残す） -/
 namespace L224
 inductive Prec | P1 | P2 | P3 | P4 | P5 deriving DecidableEq
-def executedUnderB : List Prec := [Prec.P1]
-theorem count : executedUnderB.length = 1 := by decide
-theorem P2_not : Prec.P2 ∉ executedUnderB := by decide
+def executedUnderB : List Prec := [Prec.P1, Prec.P2]
+theorem count : executedUnderB.length = 2 := by decide
+theorem P3_not : Prec.P3 ∉ executedUnderB := by decide
 end L224
 
 /-! ## #225: 案 A を型検査器で実行した数が 0 であること
