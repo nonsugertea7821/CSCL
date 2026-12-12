@@ -394,6 +394,18 @@ def t4_writings(C, items, dr):
                     rules=[("u_base", [(False, "fact_verb", ("?f", "?r")), (True, "same", ("?r", "says"))], [("sup", ("?f",))]),
                            ("u_says", [(False, "fact_verb", ("?f", "says")), (False, "fact_to", ("?f", "?g")), (False, "sup", ("?g",))], [("sup", ("?f",))])],
                     decode=lambda Wd: {tops[x[0]] for x in Wd.by.get("sup", ()) if x[0] in tops})
+    # T4d: 導く側の項 sk(…) で文の個体を作り、深さによらない 2 本（c_R・c_H。c_S なし）。世界は、入れ子の文を個体（sk の入れ子）で持つ says(話者, 文)
+    sayfacts, tops2 = [], {}
+    for ch, r, x in items:
+        cur = ("sk", r) + x
+        for sp in reversed(ch):
+            sayfacts.append(("says", (sp, cur)))
+            cur = ("sk", "says", sp, cur)
+        tops2[cur] = (ch, r, x)
+    W["T4d"] = dict(label="関係の位置の変数 + 導く側の項 + 2 本（深さによらない。文の個体は sk の入れ子で、世界に says(話者, 文) で置く）", data=None, extra=[], world=list(Cfacts) + sayfacts,
+                    rules=[("u_base", [(False, "?r", ("?x", "?y")), (True, "same", ("?r", "says"))], [("sup", (("sk", "?r", "?x", "?y"),))]),
+                           ("u_step", [(False, "says", ("?a", "?s")), (False, "sup", ("?s",))], [("sup", (("sk", "says", "?a", "?s"),))])],
+                    decode=lambda Wd: {tops2[x[0]] for x in Wd.by.get("sup", ()) if x[0] in tops2})
     return W
 
 
@@ -491,7 +503,7 @@ def cmd_say():
         C, items, refT4 = t4_world(maxd)
         for dr in (3, 4, 5):
             for key, wr in t4_writings(C, items, dr).items():
-                if key == "T4c" and dr != 3:
+                if key in ("T4c", "T4d") and dr != 3:
                     continue
                 X.reset(); Wd = X.close(wr["rules"], wr["world"]); cnt = dict(X.COUNT)
                 got = wr["decode"](Wd)
