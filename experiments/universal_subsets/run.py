@@ -111,5 +111,180 @@ def cmd_p5():
     dump("p5_cells", dict(only46=X["only46"], expected=sum(len(v) for v in X["expect"].values()), cells=out))
 
 
+# ---------------------------------------------------------------- P2
+import random
+import run_open as RO
+
+
+def vars_of(atoms):
+    return sorted({a for _, _, args in atoms for a in args if E.isvar(a)})
+
+
+def schema_rules(nm):
+    prem, reqs, ps = R.SCHEMA[nm]
+    dec = [(False, "decl_" + nm, ("?L", "?O"))] + ([(False, "declq", ("?L", "?Q"))] if "Q" in ps else [])
+    out = []
+    for i, (neg, rel, args) in enumerate(reqs):
+        p = dec + list(prem) + [(not neg, rel, args)]
+        vs = [v for v in vars_of(p) if v not in ("?L", "?O", "?Q")]
+        out.append(("v_%s_%d" % (nm, i), p, [("viol_" + nm, ("?L",) + tuple(vs))]))
+    return out
+
+
+def law_rules_plain(lid, l, V):
+    """制約 1 本の違反の規則（元の法則）。"""
+    name, prem, _ = E.to_rule(lid, l, V)
+    out = []
+    for i, f in enumerate(l["require"]):
+        neg, rel, args = T.atom(f)
+        args = tuple(("?" + a if a in V else a) for a in args)
+        p = list(prem) + [(not bool(neg), rel, args)]
+        vs = vars_of(p)
+        out.append((f"w_{lid}_{i}", p, [("viol_" + lid, tuple(vs))]))
+    return out
+
+
+def type_rules_decl():
+    """#213 の型の判定の規則を、宣言の事実（decl_<型>(法則, 関係)・declq）を導く形に直したもの。"""
+    names = {"t_fd": "関数従属", "t_inj": "単射", "t_antisym": "反対称", "t_asym": "非対称", "t_irrefl": "反射の否定", "t_incl": "包含の要請", "t_trans": "推移の要請"}
+    out = []
+    for name, prem, heads in RO.type_rules():
+        nm = names[name]
+        rel_of_first = [a for a in prem if a[0] is False and a[1] == "rel" and a[2][0] == "?p"][0][2][1]
+        hs = [("decl_" + nm, ("?L", rel_of_first))]
+        if nm == "包含の要請":
+            hs.append(("declq", ("?L", "?Q")))
+        out.append((name, prem, hs))
+    return out
+
+
+def cmd_p2():
+    TT, O, V = R.load()
+    laws = T.law_rules(O)
+    F = T.Facts(TT.syntax_facts()); T.evaluate(laws, F, V)
+    cons = [(lid, l) for lid, l in laws if l["require"] and not l["derive"]]
+    cls = {lid: R.classify(l, V) for lid, l in cons}
+    matched = [lid for lid, c in cls.items() if c]
+    rels_inv = sorted({r for lid in matched for r in cls[lid][1]})
+    byid = dict(cons)
+    rules_orig = [r for lid in matched for r in law_rules_plain(lid, byid[lid], V)]
+    types = sorted({cls[lid][0] for lid in matched})
+    rules_schema = [r for nm in types for r in schema_rules(nm)]
+    # 宣言の事実（Python で数えたもの）
+    decl_py = T.Facts()
+    for lid in matched:
+        nm, rs = cls[lid]
+        decl_py.add("decl_" + nm, (lid, rs[0]))
+        if nm == "包含の要請":
+            decl_py.add("declq", (lid, rs[1]))
+    # L: 構造の事実から宣言を導く
+    SF = RO.struct_facts2(O, V)
+    t0 = time.time()
+    SFp = E.copy_facts(SF); E.run(R.META0, SFp); tr = type_rules_decl(); E.run(tr, SFp)
+    decl_L = T.Facts([(r, xs) for r, s in SFp.by.items() if r.startswith("decl_") or r == "declq" for xs in s])
+    same_decl = {r: set(decl_py.by.get(r, ())) for r in set(decl_py.by) | set(decl_L.by)} == {r: set(decl_L.by.get(r, ())) for r in set(decl_py.by) | set(decl_L.by)}
+    t_meta = time.time() - t0
+    t0 = time.time()
+    SFr = E.reify_facts(SF)
+    meta_r = [E.reify_rule(*m) for m in R.META0]
+    tr_r = [E.reify_rule(*m) for m in tr]
+    E.run(meta_r, SFr); E.run(tr_r, SFr)
+    decl_Lr = T.Facts()
+    for r in list(SFr.by.get("fact_verb", ())):
+        sk, rel = r
+        if rel.startswith("decl_") or rel == "declq":
+            decl_Lr.add(rel, tuple(sk[2:]))
+    same_decl_r = {r: set(decl_Lr.by.get(r, ())) for r in set(decl_py.by)} == {r: set(decl_py.by.get(r, ())) for r in set(decl_py.by)} and set(decl_Lr.by) == set(decl_py.by)
+    t_meta_r = time.time() - t0
+
+    def orig_viol(W):
+        out = {}
+        for lid in matched:
+            s = set()
+            for b in T.matches(byid[lid]["assume"], W, V):
+                for f in byid[lid]["require"]:
+                    if next(T.matches([f], W, V, b), None) is None:
+                        s.add(tuple(sorted(map(repr, (b[k] for k in sorted(b))))))
+            out[lid] = s
+        return out
+
+    def collect(store, reified):
+        res = {lid: set() for lid in matched}
+        if reified:
+            for sk, rel in store.by.get("fact_verb", ()):
+                if rel.startswith("viol_"):
+                    t = sk[2:]
+                    nm = rel[5:]
+                    lid = t[0] if nm in types else nm
+                    vals = t[1:] if nm in types else t
+                    if lid in res:
+                        res[lid].add(tuple(sorted(map(repr, vals))))
+        else:
+            for rel, s in store.by.items():
+                if rel.startswith("viol_"):
+                    nm = rel[5:]
+                    for t in s:
+                        lid = t[0] if nm in types else nm
+                        vals = t[1:] if nm in types else t
+                        if lid in res:
+                            res[lid].add(tuple(sorted(map(repr, vals))))
+        return res
+
+    def run_cell(S, W):
+        Rr, Ff, Ll = "R" in S, "F" in S, "L" in S
+        base = T.Facts([(r, xs) for r in rels_inv for xs in W.by.get(r, ())])
+        D = (decl_Lr if Ff else decl_L) if Ll else decl_py
+        if Rr:
+            rules = rules_schema
+            for r_, s in D.by.items():
+                for xs in s:
+                    base.add(r_, xs)
+        else:
+            rules = rules_orig
+        if Ff:
+            st = E.reify_facts(base)
+            E.run([E.reify_rule(*r) for r in rules], st)
+        else:
+            st = E.copy_facts(base)
+            E.run(rules, st)
+        return collect(st, Ff), st
+
+    rng = random.Random(20261212)
+    allvals = sorted({x for r in rels_inv for xs in F.by.get(r, ()) for x in xs}, key=repr)
+    worlds = [F]
+    for _ in range(6):
+        W = E.copy_facts(F)
+        for _ in range(rng.randint(1, 5)):
+            W.add(rng.choice(rels_inv), tuple(rng.choice(allvals) for _ in range(2)))
+        worlds.append(W)
+    po = [orig_viol(W) for W in worlds]
+    with_viol = sum(1 for p in po if any(p.values()))
+    cells = {}
+    for k in range(0, 4):
+        for S in itertools.combinations("RFL", k):
+            S = set(S)
+            key = "".join(sorted(S)) or "∅"
+            t0 = time.time()
+            eq = 0
+            for W, p in zip(worlds, po):
+                got, st = run_cell(S, W)
+                eq += got == p
+            Rr, Ff, Ll = "R" in S, "F" in S, "L" in S
+            rules = rules_schema if Rr else rules_orig
+            rt = (lambda r: E.reify_rule(*r)) if Ff else (lambda r: r)
+            meta = R.META0 + tr
+            sig_S = E.sentences([rt(r) for r in rules]) + (E.sentences([rt(o) for o in rules_orig]) if (Ll and Rr) else 0) + (E.sentences([rt(m) for m in meta]) if Ll else 0)
+            sig_L = len(rules) + (len(rules_orig) if (Ll and Rr) else 0) + (len(meta) if Ll else 0)
+            nD = sum(len(s) for s in decl_py.by.values())
+            sig_D = 0 if Ll else ((3 * nD) if Ff else nD) if Rr else 0
+            sig_F = (nr(st) if Ff else nf(st))
+            cells[key] = dict(same_worlds=eq, worlds=len(worlds), sigma=dict(L=sig_L, S=sig_S, D=sig_D, W=len(S), F=sig_F), seconds=round(time.time() - t0, 1))
+            print(key, cells[key])
+    out = dict(laws=len(matched), types=types, decl_derived_by_L_equal_python=same_decl, decl_derived_by_reified_L_equal_python=same_decl_r, seconds_meta=round(t_meta, 1), seconds_meta_reified=round(t_meta_r, 1),
+               worlds_with_violation=with_viol, cells=cells)
+    dump("p2_cells", out)
+    print({k: v for k, v in out.items() if k != "cells"})
+
+
 if __name__ == "__main__":
-    {"p5": cmd_p5}[sys.argv[1]]()
+    {"p5": cmd_p5, "p2": cmd_p2}[sys.argv[1]]()
