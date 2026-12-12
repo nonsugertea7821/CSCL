@@ -1,0 +1,321 @@
+{
+ "a": {
+  "n": 14,
+  "rows": [
+   {
+    "law": "part_antisymmetric",
+    "n_assume": 2,
+    "n_vars": 2,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "part",
+     "part"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v1', '?v0'))), ((None, ('H', 1), ('?v0', '?v1')),))"
+   },
+   {
+    "law": "acyclic",
+    "n_assume": 1,
+    "n_vars": 2,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "r_ancestor"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')),), ((None, ('H', 1), ('?v0', '?v1')),))"
+   },
+   {
+    "law": "one_spelling",
+    "n_assume": 2,
+    "n_vars": 3,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "r_written",
+     "r_written"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v0', '?v2'))), ((None, ('H', 1), ('?v1', '?v2')),))"
+   },
+   {
+    "law": "single",
+    "n_assume": 2,
+    "n_vars": 3,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "r_limit",
+     "r_limit"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v0', '?v2'))), ((None, ('H', 1), ('?v1', '?v2')),))"
+   },
+   {
+    "law": "one_mod",
+    "n_assume": 4,
+    "n_vars": 2,
+    "require": [
+     "r_mod_differ"
+    ],
+    "assume_rels": [
+     "r_same_slot",
+     "exists",
+     "exists",
+     "same"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 1), ('?v0',)), (False, ('H', 1), ('?v1',)), (True, 'same', ('?v0', '?v1'))), ((None, ('H', 2), ('?v0', '?v1')),))"
+   },
+   {
+    "law": "one_form",
+    "n_assume": 4,
+    "n_vars": 4,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "form",
+     "form",
+     "position",
+     "position"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1')), (False, ('H', 1), ('?v0', '?v3')), (False, ('H', 1), ('?v2', '?v3'))), ((None, ('H', 2), ('?v0', '?v2')),))"
+   },
+   {
+    "law": "one_name",
+    "n_assume": 1,
+    "n_vars": 2,
+    "require": [
+     "r_differ"
+    ],
+    "assume_rels": [
+     "r_pair"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')),), ((None, ('H', 1), ('?v0', '?v1')),))"
+   },
+   {
+    "law": "one_structure",
+    "n_assume": 2,
+    "n_vars": 3,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "sig_class",
+     "sig_class"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1'))), ((None, ('H', 1), ('?v0', '?v2')),))"
+   },
+   {
+    "law": "unique_in_domain",
+    "n_assume": 4,
+    "n_vars": 4,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "display",
+     "display",
+     "domain",
+     "domain"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1')), (False, ('H', 1), ('?v0', '?v3')), (False, ('H', 1), ('?v2', '?v3'))), ((None, ('H', 2), ('?v0', '?v2')),))"
+   },
+   {
+    "law": "truth_only",
+    "n_assume": 2,
+    "n_vars": 1,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "value",
+     "same"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('truth', '?v0')), (True, 'same', ('?v0', 'true'))), ((None, ('H', 1), ('?v0', 'false')),))"
+   },
+   {
+    "law": "world_unique",
+    "n_assume": 2,
+    "n_vars": 3,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "presume",
+     "presume"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v0', '?v2'))), ((None, ('H', 1), ('?v1', '?v2')),))"
+   },
+   {
+    "law": "collection_level",
+    "n_assume": 2,
+    "n_vars": 2,
+    "require": [
+     "r_ancestor",
+     "same"
+    ],
+    "assume_rels": [
+     "of",
+     "to"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', 'syntax.v_collect')), (False, ('H', 1), ('?v0', '?v1'))), ((None, ('H', 2), ('?v1', 'syntax.kind_collection')), (None, ('H', 3), ('?v1', 'syntax.kind_collection'))))"
+   },
+   {
+    "law": "kdep_antisymmetric",
+    "n_assume": 2,
+    "n_vars": 2,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "r_kdep",
+     "r_kdep"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v1', '?v0'))), ((None, ('H', 1), ('?v0', '?v1')),))"
+   },
+   {
+    "law": "kpart_antisymmetric",
+    "n_assume": 2,
+    "n_vars": 2,
+    "require": [
+     "same"
+    ],
+    "assume_rels": [
+     "r_kpart",
+     "r_kpart"
+    ],
+    "caps": [],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v1', '?v0'))), ((None, ('H', 1), ('?v0', '?v1')),))"
+   }
+  ],
+  "groups": [
+   {
+    "laws": [
+     "part_antisymmetric",
+     "kdep_antisymmetric",
+     "kpart_antisymmetric"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v1', '?v0'))), ((None, ('H', 1), ('?v0', '?v1')),))"
+   },
+   {
+    "laws": [
+     "acyclic",
+     "one_name"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')),), ((None, ('H', 1), ('?v0', '?v1')),))"
+   },
+   {
+    "laws": [
+     "one_spelling",
+     "single",
+     "world_unique"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v0', '?v2'))), ((None, ('H', 1), ('?v1', '?v2')),))"
+   },
+   {
+    "laws": [
+     "one_mod"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 1), ('?v0',)), (False, ('H', 1), ('?v1',)), (True, 'same', ('?v0', '?v1'))), ((None, ('H', 2), ('?v0', '?v1')),))"
+   },
+   {
+    "laws": [
+     "one_form",
+     "unique_in_domain"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1')), (False, ('H', 1), ('?v0', '?v3')), (False, ('H', 1), ('?v2', '?v3'))), ((None, ('H', 2), ('?v0', '?v2')),))"
+   },
+   {
+    "laws": [
+     "one_structure"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1'))), ((None, ('H', 1), ('?v0', '?v2')),))"
+   },
+   {
+    "laws": [
+     "truth_only"
+    ],
+    "skeleton": "(((False, ('H', 0), ('truth', '?v0')), (True, 'same', ('?v0', 'true'))), ((None, ('H', 1), ('?v0', 'false')),))"
+   },
+   {
+    "laws": [
+     "collection_level"
+    ],
+    "skeleton": "(((False, ('H', 0), ('?v0', 'syntax.v_collect')), (False, ('H', 1), ('?v0', '?v1'))), ((None, ('H', 2), ('?v1', 'syntax.kind_collection')), (None, ('H', 3), ('?v1', 'syntax.kind_collection'))))"
+   }
+  ]
+ },
+ "b": {
+  "n_laws": 213,
+  "n_shapes": 39,
+  "n_struct_facts": 1026,
+  "direct_pairs": 0,
+  "direct_list": [],
+  "b1": {
+   "n_rules": 39,
+   "sigma_s": 532,
+   "caps": [],
+   "pairs": 0,
+   "equal_direct": true,
+   "count": {
+    "scan": 41776,
+    "add": 1026
+   }
+  },
+  "b2": {
+   "n_rules": 40,
+   "n_shape_rules": 39,
+   "sigma_s": 270,
+   "caps": [
+    "c_H"
+   ],
+   "pairs": 0,
+   "equal_direct": true,
+   "count": {
+    "scan": 22742,
+    "add": 1239
+   },
+   "req_skeleton_equals_one_structure": true,
+   "req_skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1'))), ((None, ('H', 1), ('?v0', '?v2')),))",
+   "one_structure_skeleton": "(((False, ('H', 0), ('?v0', '?v1')), (False, ('H', 0), ('?v2', '?v1'))), ((None, ('H', 1), ('?v0', '?v2')),))"
+  }
+ },
+ "controls": {
+  "C1": {
+   "n_added": 39,
+   "expected_pairs": 39,
+   "direct": 39,
+   "b1_pairs": 39,
+   "b1_equal_direct": true,
+   "b2_pairs": 39,
+   "b2_equal_direct": true,
+   "direct_equals_expected": true
+  },
+  "C2": {
+   "n_added": 39,
+   "expected_pairs": 0,
+   "direct": 0,
+   "b1_pairs": 0,
+   "b1_equal_direct": true,
+   "b2_pairs": 0,
+   "b2_equal_direct": true,
+   "direct_equals_expected": true
+  }
+ }
+}
