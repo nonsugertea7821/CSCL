@@ -11,6 +11,42 @@ T = E.T
 RES = HERE / "results"; RES.mkdir(exist_ok=True)
 
 
+COUNT = {"scan": 0, "add": 0}
+_find, _has, _add = T.Facts.find, T.Facts.has, T.Facts.add
+
+
+def _count_find(self, rel, pat):
+    cands = None
+    for i, x in enumerate(pat):
+        if x is not None:
+            c = self.idx.get((rel, i, x), set())
+            cands = c if cands is None or len(c) < len(cands) else cands
+    pool = self.by.get(rel, ()) if cands is None else list(cands)
+    COUNT["scan"] += len(pool)
+    for xs in pool:
+        if len(xs) == len(pat) and all(p is None or p == x for p, x in zip(pat, xs)):
+            yield xs
+
+
+def _count_has(self, rel, xs):
+    COUNT["scan"] += 1
+    return _has(self, rel, xs)
+
+
+def _count_add(self, rel, xs):
+    r = _add(self, rel, xs)
+    if r:
+        COUNT["add"] += 1
+    return r
+
+
+T.Facts.find, T.Facts.has, T.Facts.add = _count_find, _count_has, _count_add
+
+
+def reset():
+    COUNT["scan"] = COUNT["add"] = 0
+
+
 def dump(name, obj):
     (RES / f"{name}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
@@ -66,6 +102,7 @@ def cell(S, X):
     Rr, Ff, Ll = "R" in S, "F" in S, "L" in S
     t0 = time.time()
     orig = X["rules46"]
+    reset()
     univ = [INCL_U, COMP_U]
     meta = meta_rules()
     rt = (lambda r: E.reify_rule(*r)) if Ff else (lambda r: r)
@@ -88,6 +125,7 @@ def cell(S, X):
         n_decl_sent = nr(X["decl"]) if Ff else nf(X["decl"])
     rules = [rt(u) for u in univ] if Rr else [rt(o) for o in orig]
     E.run(rules, store)
+    steps = dict(COUNT)
     got = {}
     for h in X["only46"]:
         got[h] = E.unreify(store, h) if Ff else set(store.by.get(h, ()))
@@ -96,7 +134,7 @@ def cell(S, X):
     sig_L = len(rules) + (len(orig) if (Ll and Rr) else 0) + (len(meta) if Ll else 0)
     sig_S = E.sentences(rules) + (E.sentences([rt(o) for o in orig]) if (Ll and Rr) else 0) + (E.sentences([rt(m) for m in meta]) if Ll else 0)
     sig_F = (nr(store) if Ff else nf(store))
-    return dict(subset="".join(sorted(S)) or "∅", same=same, sigma=dict(L=sig_L, S=sig_S, D=0 if Ll else n_decl_sent, W=len(S), F=sig_F), seconds=round(time.time() - t0, 1),
+    return dict(subset="".join(sorted(S)) or "∅", same=same, sigma=dict(L=sig_L, S=sig_S, D=0 if Ll else n_decl_sent, W=len(S), F=sig_F), seconds=round(time.time() - t0, 1), steps=steps,
                 derived=sum(len(v) for v in got.values()))
 
 
@@ -266,9 +304,11 @@ def cmd_p2():
             key = "".join(sorted(S)) or "∅"
             t0 = time.time()
             eq = 0
+            reset()
             for W, p in zip(worlds, po):
                 got, st = run_cell(S, W)
                 eq += got == p
+            steps = dict(COUNT)
             Rr, Ff, Ll = "R" in S, "F" in S, "L" in S
             rules = rules_schema if Rr else rules_orig
             rt = (lambda r: E.reify_rule(*r)) if Ff else (lambda r: r)
@@ -278,7 +318,7 @@ def cmd_p2():
             nD = sum(len(s) for s in decl_py.by.values())
             sig_D = 0 if Ll else ((3 * nD) if Ff else nD) if Rr else 0
             sig_F = (nr(st) if Ff else nf(st))
-            cells[key] = dict(same_worlds=eq, worlds=len(worlds), sigma=dict(L=sig_L, S=sig_S, D=sig_D, W=len(S), F=sig_F), seconds=round(time.time() - t0, 1))
+            cells[key] = dict(same_worlds=eq, worlds=len(worlds), sigma=dict(L=sig_L, S=sig_S, D=sig_D, W=len(S), F=sig_F), seconds=round(time.time() - t0, 1), steps=steps)
             print(key, cells[key])
     out = dict(laws=len(matched), types=types, decl_derived_by_L_equal_python=same_decl, decl_derived_by_reified_L_equal_python=same_decl_r, seconds_meta=round(t_meta, 1), seconds_meta_reified=round(t_meta_r, 1),
                worlds_with_violation=with_viol, cells=cells)
