@@ -26,9 +26,12 @@ jobs:
         with:
           node-version: 24
       - working-directory: dev
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B ci/test_resolve.py
           python3 ci/resolve.py
+          bash ci/github-cli.sh
       - uses: actions/upload-artifact@v4
         with:
           name: inputs
@@ -36,6 +39,8 @@ jobs:
             dev/Cargo.lock
             dev/package-lock.json
             dev/resolution.json
+            dev/gh.deb
+            dev/gh.sha256
   windows:
     needs: resolve
     runs-on: windows-2025

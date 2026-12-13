@@ -8,8 +8,9 @@ RUN --mount=type=tmpfs,target=/mnt/codex-probe \
     --mount=type=bind,from=node,source=/usr/local,target=/node \
     --mount=type=bind,target=/src \
     apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
- && apt-get install -y --no-install-recommends ca-certificates git gh curl python3 python3-yaml \
-    elan zstd gcc libc6-dev make ripgrep less openssh-client jq unzip \
+ && apt-get install -y --no-install-recommends ca-certificates git curl python3 python3-yaml \
+    elan zstd make ripgrep less openssh-client jq unzip \
+ && cd /src && sha256sum --check gh.sha256 && dpkg -i gh.deb && cd / \
  && rm -rf /var/lib/apt/lists/* \
  && cp -a /node/. /usr/local/ \
  && if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi \

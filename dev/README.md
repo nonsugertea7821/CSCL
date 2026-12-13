@@ -100,11 +100,11 @@ tmpfs 16 MiB、1 CPU、256 MiB、32プロセス、入力合計8 MiB、出力各1
 Git には依存先と互換範囲を保存する。クリーンな dev で `python3 ci/resolve.py` を実行し、
 公式の crates.io と npm で公開後168時間経過した版から依存を解決する。
 両 OS で同じ Cargo.lock を使い、`cargo test --locked` と `cargo build --release --locked` を実行する。
-Linux では `target/release/cscl-exp` を dev 直下へコピーし、`docker build -t cscl-dev:trial-ci .` を行う。
+Linux では GitHub CLI の認証後に `bash ci/github-cli.sh` で公式 deb の公開時刻と SHA-256 を照合し、`target/release/cscl-exp` を dev 直下へコピーし、`docker build -t cscl-dev:trial-ci .` を行う。
 `PATH="$PWD/target/release:$PATH" python3 tests/test_experiment.py` で隔離試験を行う。
 CI が署名する audit.json に両ロックとイメージ、ランチャーの SHA-256 を記録する。
 Critical、High、深刻度の欠落は起動停止とする。保留期間中も脆弱性情報は取得時に評価する。
-168時間の対象は Cargo と npm の依存ツリー。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、
+168時間の対象は Cargo と npm の依存ツリー、イメージ内の GitHub CLI。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、
 両エージェント、Docker Desktop、WSL、GitHub CLI は公式安定版を使う。
 
 main のワークフローは互換範囲を超える直接依存の候補を実行概要に記録する。
