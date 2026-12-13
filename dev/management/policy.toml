@@ -1,0 +1,6 @@
+# 管理 CLI が強制する配布方針。変更はリポジトリでレビューする。
+hold_hours = 168
+block_severities = ["high", "critical", "unknown"]
+official_sources = ["crates.io", "registry.npmjs.org", "github.com/cli/cli"]
+repair_scope = "local-dependency"
+development_session_start = "human"

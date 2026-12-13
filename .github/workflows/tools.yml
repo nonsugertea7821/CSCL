@@ -55,12 +55,14 @@ jobs:
         shell: bash
         run: |
           cargo test --locked
-          cargo build --release --locked --bin cscl-dev
+          cargo build --release --locked --bin cscl-dev --bin cscl-installer
           ./target/release/cscl-dev.exe help
       - uses: actions/upload-artifact@v4
         with:
           name: launcher
-          path: dev/target/release/cscl-dev.exe
+          path: |
+            dev/target/release/cscl-dev.exe
+            dev/target/release/cscl-installer.exe
   linux:
     needs: [resolve, windows]
     runs-on: ubuntu-24.04
@@ -89,7 +91,7 @@ jobs:
           cargo test --locked --bin cscl-dev -- --ignored --nocapture
           docker save -o bundle/image.tar cscl-dev:trial-ci
           cp Cargo.lock package-lock.json bundle/
-          cp -r windows bundle/
+          mv bundle/cscl-installer.exe stub.exe
       - name: Audit resolved packages and the Ubuntu filesystem
         run: |
           cargo install cargo-audit --locked
@@ -111,9 +113,17 @@ jobs:
         with:
           name: cscl-audit
           path: dev/bundle/audit.json
+      - name: Build the self-contained per-user installer
+        run: python3 ci/package.py stub.exe bundle dist
       - uses: actions/upload-artifact@v4
         with:
           name: cscl-dev-win-x64
+          path: dev/dist/*.exe
+          compression-level: 1
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
+        with:
+          name: cscl-update
           path: dev/bundle/
           compression-level: 1
   sign:
@@ -130,11 +140,41 @@ jobs:
         with:
           name: cscl-dev-win-x64
           path: bundle
+      - &audit
+        uses: actions/download-artifact@v4
+        with:
+          name: cscl-audit
+          path: bundle
       - uses: actions/attest-build-provenance@v3
         with:
-          subject-path: bundle/audit.json
-  publish:
+          subject-path: |
+            bundle/audit.json
+            bundle/*.exe
+  install-test:
     needs: sign
+    runs-on: windows-2025
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - *bundle
+      - *audit
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = (Get-Item bundle/*.exe).FullName
+          $dest = Join-Path $env:RUNNER_TEMP 'CSCL 試用'
+          gh attestation verify $exe --repo $env:GITHUB_REPOSITORY --source-digest $env:GITHUB_SHA --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/tools.yml"
+          if ($LASTEXITCODE) { throw 'Installer provenance' }
+          & $exe --trial $env:GITHUB_SHA $dest
+          if ($LASTEXITCODE) { throw 'Install failed' }
+          if ((Get-FileHash "$dest/bin/audit.json").Hash -ne (Get-FileHash bundle/audit.json).Hash) { throw 'Audit mismatch' }
+          & "$dest/bin/cscl-dev.exe" diagnosis
+          if ($LASTEXITCODE) { throw 'Diagnosis failed' }
+          if (!(Test-Path "$dest/management/AGENTS.md") -or !(Test-Path "$dest/management/CLAUDE.md")) { throw 'Instructions missing' }
+  publish:
+    needs: install-test
     if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -142,10 +182,22 @@ jobs:
     concurrency: cscl-release
     steps:
       - *bundle
+      - uses: actions/download-artifact@v4
+        with:
+          name: cscl-update
+          path: bundle
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          installer=$(basename bundle/CSCL-dev-env-Installer-v*-windows-x64.exe)
+          version=${installer#CSCL-dev-env-Installer-}
+          version=${version%-windows-x64.exe}
+          [[ "$version" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          if ! gh release view "dev-env-$version"; then
+            gh release create "dev-env-$version" "bundle/$installer" bundle/audit.json --target "$GITHUB_SHA" \
+              --title "CSCL-dev-env-Installer-$version" --notes "Windows x64 · $GITHUB_SHA" --latest=false
+          fi
           if ! gh release view cscl-dev; then
             gh release create cscl-dev --target "$GITHUB_SHA" --title 'CSCL development tools' --notes 'Signed release manifest in audit.json' --latest=false
           fi

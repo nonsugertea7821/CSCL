@@ -65,6 +65,34 @@ fn load_image(dir: &Path, r: &Report) -> Result<String> {
     ensure!(id == format!("sha256:{}", r.image), "wrong image");
     Ok(id)
 }
+pub fn diagnosis(bin: &Path) -> Result<()> {
+    let r: Report = serde_json::from_reader(File::open(bin.join("audit.json"))?)?;
+    r.validate()?;
+    println!(
+        "Bundled revision {} | audit {} | {} findings",
+        r.revision,
+        r.built,
+        r.findings.len()
+    );
+    for item in r.findings.iter().filter(|v| v.blocks()) {
+        println!(
+            "{} ({})",
+            item.id,
+            item.severity.as_deref().unwrap_or("unknown")
+        );
+    }
+    println!(
+        "Bundled decision: {}",
+        if r.blocked() { "BLOCKED" } else { "ALLOW" }
+    );
+    if let Some(root) = bin.parent() {
+        println!("Management: {}", root.join("management").display());
+    }
+    if r.blocked() {
+        println!("Wait for a verified release or request local repair. See audit.json.");
+    }
+    Ok(())
+}
 pub fn trial(rev: &str) -> Result<String> {
     let exe = env::current_exe()?;
     let dir = exe.parent().unwrap();
@@ -236,6 +264,15 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
     }
     ensure!(image("trial-ci")?.is_none(), "trial tag in use");
     let attempt = (|| -> Result<()> {
+        let exe = env::current_exe()?;
+        let local = exe.parent().context("missing install directory")?;
+        if local.join("image.tar").try_exists()?
+            && digest(&exe)? == r.launcher
+            && digest(&local.join("image.tar"))? == r.archive
+        {
+            let id = load_image(local, &r)?;
+            return install(dir, &mut s, &r, local, &id, cur.as_deref());
+        }
         for name in [
             "Cargo.lock",
             "package-lock.json",

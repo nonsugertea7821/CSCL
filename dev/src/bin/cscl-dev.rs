@@ -234,8 +234,20 @@ fn main() -> Result<()> {
     let args: Vec<_> = env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("help");
     if cmd == "help" {
-        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\nupdate | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
+        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | update | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
         return Ok(());
+    }
+    let exe = env::current_exe()?;
+    let bin = exe.parent().context("missing bin directory")?;
+    let trial_marker = bin.join("trial.sha");
+    if cmd == "diagnosis" {
+        return release::diagnosis(bin);
+    }
+    if trial_marker.try_exists()? {
+        ensure!(
+            cmd == "trial" && arg(&args, 2)? == fs::read_to_string(&trial_marker)?,
+            "PR installation: use trial SHA or diagnosis"
+        );
     }
     let dir = PathBuf::from(
         env::var_os(if cfg!(windows) {
