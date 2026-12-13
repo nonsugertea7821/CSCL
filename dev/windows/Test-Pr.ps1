@@ -1,6 +1,6 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([switch]$Persistence)
+param([switch]$Persistence,[switch]$Experiments)
 $ErrorActionPreference = 'Stop'
 $dev = Split-Path $PSScriptRoot -Parent
 $root = Split-Path (Split-Path $dev -Parent) -Leaf
@@ -62,6 +62,18 @@ try {
     $check = 'git checkout --detach $1; git rev-parse HEAD | grep -Fx $1; codex --version; claude --version; cscl-check'
     Invoke-TrialDocker run --pull=never --rm --cap-drop=ALL --security-opt=no-new-privileges $image bash -ec $check trial $revision
     if ($Persistence) { Test-TrialPersistence }
+    if ($Experiments) {
+        . "$PSScriptRoot/Launcher.ps1"
+        $trialImage = Invoke-TrialDocker image inspect --format '{{.Id}}' $image
+        if ($trialImage -cnotmatch '^sha256:[a-f0-9]{64}$') { throw 'Invalid trial image' }
+        foreach ($who in 'codex','claude') {
+            $volume = Invoke-TrialDocker volume create --label "cscl.trial=$image"
+            if ($volume -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid trial home' }
+            try { Invoke-Session $who $volume $trialImage cscl-replay $revision }
+            finally { Invoke-TrialDocker volume rm $volume }
+        }
+        Write-Host 'PASS CSCL experiments'
+    }
 } finally {
     Invoke-TrialDocker image rm $image
 }

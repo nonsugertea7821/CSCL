@@ -5,6 +5,10 @@ $windows = Join-Path (Split-Path $PSScriptRoot -Parent) 'windows'
 $option = Join-Path $windows 'option'
 $env:LOCALAPPDATA = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $mock = @{ calls = @(); status = 'stopped'; busy = $false; fail = $false }
+$images = @{}
+$owners = @{}
+$sessionIds = @{}
+function Start-Job { param($FilePath,$ArgumentList) }
 function Get-CimInstance { [pscustomobject]@{ LastBootUpTime = [datetime]'2026-12-12' } }
 function Start-Sleep {}
 function wsl.exe { $mock.calls += "wsl $args"; $global:LASTEXITCODE = 0 }
@@ -15,7 +19,16 @@ function docker.exe {
         'desktop status*' { @{Status=$mock.status} | ConvertTo-Json }
         'desktop start*' { $mock.status = 'running' }
         'desktop stop*' { $mock.status = 'stopped' }
-        '* info *' { 'linux' }
+        '* info *' { if ($args[-1] -match 'Architecture') { 'linux/x86_64' } else { 'linux' } }
+        '* image ls *' { if ($images[$args[-1]]) { $images[$args[-1]] } }
+        '* image inspect *' { '{"org.cscl.dev":"1"}' }
+        '* volume create *' {
+            $owners[$args[-1]] = $args[-2].Split('=')[1]
+            $args[-1]
+        }
+        '* volume inspect *' { @{'cscl.home'=$owners[$args[-1]]} | ConvertTo-Json }
+        '* tag *' { $images[$args[-1]] = 'sha256:' + ('a' * 64) }
+        '* --name *' { 'b' * 64 }
         '* ps *' { if ($mock.busy) { 'other-project' } }
         '* run *' { if ($mock.fail) { $global:LASTEXITCODE = 1 } }
     }
@@ -29,9 +42,18 @@ function Remove-ItemProperty { param($Path,$Name)
 & "$windows/Update.ps1"
 & "$windows/Start.ps1" codex
 & "$windows/Start.ps1" claude
-if ($mock.calls.Count -ne 6 -or ($mock.calls -notmatch '^--context desktop-linux ')) {
+if (!($mock.calls -match 'cscl-session bash') -or $owners.Count -ne 2 -or ($mock.calls -notmatch '^--context desktop-linux ')) {
     throw "Unexpected standard operations: $($mock.calls)"
 }
+$cli = "$windows/cscl-dev.ps1"
+& $cli codex
+& $cli claude
+if ($owners.Count -ne 2 -or !($mock.calls -match 'cscl-session codex') -or !($mock.calls -match 'cscl-session claude')) { throw 'Agent dispatch failed' }
+& $cli update
+if (!$images['cscl-dev:previous']) { throw 'Missing previous image' }
+& $cli rollback
+& $cli test-recovery ('c' * 64)
+if (@($mock.calls -match 'volume rm').Count -ne 2) { throw 'Missing recovery cleanup' }
 if (-not (Test-Path $option)) { return }
 & "$option/Register.ps1"
 if ($mock.calls[-1] -notlike '*option*Update.ps1" -AtLogon') { throw 'Wrong logon target' }

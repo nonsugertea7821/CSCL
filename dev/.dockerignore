@@ -2,3 +2,9 @@
 !start.sh
 !check.sh
 !elf.py
+!experiment.py
+!session.py
+!gate.py
+!replay.py
+!exit42.yaml
+!push.sh

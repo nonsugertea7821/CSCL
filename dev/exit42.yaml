@@ -1,0 +1,16 @@
+individuals:
+  rax: {is: x86.syscall_register}
+  rdi: {is: x86.argument_register}
+  v0: {is: x86.value}
+  v60: {is: x86.exit_number}
+  v42: {is: x86.value}
+facts:
+  - {is: refer, from: rax, to: v0}
+  - {is: refer, from: rdi, to: v0}
+steps:
+  - {is: x86.v_load, from: rax, to: v60, new: v0}
+  - {is: x86.v_load, from: rdi, to: v42, new: v0}
+  - {is: x86.v_select_exit, from: rax, to: rdi, new: v60}
+  - {is: x86.v_exit, from: rdi, to: v42, new: rax}
+expect:
+  - {is: refer, from: rdi, to: v42}

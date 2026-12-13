@@ -33,12 +33,15 @@ function Invoke-Docker {
 $buildContext = Split-Path $PSScriptRoot -Parent
 
 function Update-CsclImage {
+    Assert-Engine
+    $old = Get-DevImage
+    $null = Get-DevImage candidate
+    $null = Get-DevImage previous
     Invoke-Docker --context desktop-linux build --pull --no-cache -t cscl-dev:candidate $buildContext
     Invoke-Docker --context desktop-linux run --rm --cap-drop=ALL --security-opt=no-new-privileges cscl-dev:candidate cscl-check
+    if ($old) { Engine tag $old cscl-dev:previous }
     Invoke-Docker --context desktop-linux tag cscl-dev:candidate cscl-dev:current
     Invoke-Docker --context desktop-linux image inspect --format '{{.Id}}' cscl-dev:current
 }
 
-function Start-CsclShell([string]$Agent) {
-    Invoke-Docker --context desktop-linux run --rm -it --name "cscl-$Agent" --pull=never --init --cap-drop=ALL --security-opt=no-new-privileges --mount "type=volume,source=cscl-$Agent-home,target=/home/ubuntu" cscl-dev:current bash
-}
+. "$PSScriptRoot/Launcher.ps1"

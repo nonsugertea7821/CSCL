@@ -19,7 +19,8 @@ try {
     } finally {
         $lock.Dispose()
     }
-    Start-CsclShell $Agent
+    # The outer lease also keeps optional Desktop ownership alive.
+    & "$PSScriptRoot/../Start.ps1" $Agent
 } finally {
     if ($session) {
         $lock = Lock-Cscl
