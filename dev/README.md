@@ -15,7 +15,7 @@ Windows 11 x64、WSL 2、Docker Desktop（Linux コンテナ）、Windows PowerS
 
 1. [Microsoft の手順](https://learn.microsoft.com/windows/wsl/install)に沿って仮想化を有効にする。WSL の新規導入時は管理者の PowerShell で `wsl --install --no-distribution` を実行し、Windows を再起動する。
 2. [Docker 公式の Windows 向け手順](https://docs.docker.com/desktop/setup/install/windows-install/)から x86_64 版を取得し、WSL 2 バックエンドで導入する。初回起動時に利用条件と対応する Windows ビルドを確認する。日常利用の端末では Settings → General のログイン時自動起動をオフにできる。
-3. Docker Desktop を起動し、通常権限の Windows PowerShell を開き直して次を実行する。
+3. 初回は Docker Desktop の画面で利用条件を確認する。通常権限の Windows PowerShell を開き直し、`docker desktop status` で状態を確認する。停止中は `docker desktop start` またはスタートメニューから手動で起動する。起動後に次を実行する。
 
 ```powershell
 wsl --version
@@ -47,11 +47,19 @@ Get-Location
 Get-ChildItem -Force
 ```
 
-ブラウザーから同じ ZIP を取得した場合は「すべて展開」を選び、`CSCL-<完全なSHA>\dev` で PowerShell を開く。どちらの手順でも、ここからは `dev` が作業ディレクトリ。隠しファイル `.dockerignore`、`Dockerfile`、`windows`、`tests` を確認する。
+ブラウザーから同じ ZIP を取得した場合は「すべて展開」を選ぶ。任意のドライブで書き込める短いパス（例 `D:\CSCL`）を展開先にする。Docker Desktop のデータ保存先は全プロジェクト共通の別設定。展開してできた `CSCL-<完全なSHA>\dev` で PowerShell を開く。どちらの手順でも、ここからは `dev` が作業ディレクトリ。隠しファイル `.dockerignore`、`Dockerfile`、`windows`、`tests` を確認する。
 
 ## 3. マージ前の試用
 
-まず PR の Files changed で Windows 側のスクリプトと Dockerfile、シェルスクリプトの内容を確認する。Windows がダウンロードしたファイルの実行を制限する場合は、配布元と内容を確認したファイルごとにプロパティから許可する。
+まず PR の Files changed で Windows 側のスクリプトと Dockerfile、シェルスクリプトの内容を確認する。Windows が「デジタル署名されていません」と表示したときは、次のコマンドで内容を表示して対象コミットと照合する。
+
+```powershell
+Get-Content -LiteralPath .\windows\Test-Pr.ps1
+```
+
+配布元と内容を確認し、信頼する場合に限り `Unblock-File -LiteralPath .\windows\Test-Pr.ps1` でこのファイルのブロックを解除する。通常導入でも対象ごとに同じ手順で確認する。組織の署名要件がある場合はその方針に従う。
+
+次のコマンドで試用する。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Test-Pr.ps1
@@ -60,8 +68,22 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Test-Pr.
 - GitHub の ZIP が作る親フォルダー名から SHA を読み、展開した dev で試用専用イメージをビルドする。コンテナ内で公開リポジトリを clone し、指定 SHA をチェックアウトして HEAD と照合する。対象は PR の先端コミット。マージ後の検査は main の SHA で実行する。
 - **成功の目印**は両 CLI の版、CSCL の検査5件（通常の型検査、世界の対称性、層別化、限界の記述、sig_class 構成の型検査）、最後の `PASS CSCL trial <完全なSHA>`。この試験はビルドと検査が対象。エージェントの認証、永続化、任意の端末管理は別に確認する。
 - 通常の `current` と `candidate`、開発ボリューム、ログオン設定は元の状態を保つ。コンテナと試用タグは終了時に削除する。Docker のベースイメージとビルドキャッシュは残る。強制終了時は `docker --context desktop-linux image ls cscl-dev` で冒頭に表示された `trial-…` タグを照合し、そのタグだけを整理する。
-- 試用後は別のディレクトリへ移り、今回作った一時フォルダー（上記の `$dir`）を削除できる。Docker Desktop は他プロジェクトの利用状況に合わせて終了する。
+- 試用後は別のディレクトリへ移り、今回作った一時フォルダー（上記の `$dir`）を削除できる。他プロジェクトも含めて Docker の利用を終えたら `docker desktop stop` で終了できる。
 - エラー時は SHA、Windows と Docker の版、失敗したコマンド、最初のエラーを記録する。PR に共有する前に個人情報・資格情報を取り除く。SHA の取得エラーは PR の最新コミットと ZIP の再確認、容量エラーは Docker のディスク使用量の確認から始める。
+
+### 追加試験：ホームの永続化と分離
+
+初回から次のコマンドを選ぶと、上の検査と永続化試験を1回のビルドで実行できる。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Test-Pr.ps1 -Persistence
+```
+
+Docker が新規に割り当てたボリュームを各エージェントの `/home/ubuntu` にマウントする。各 clone で対象 SHA に移動し、作業ツリーにそれぞれの名前を書き込む。コンテナを作り直して同じボリュームを接続し、HEAD、名前、各 CLI の起動を確認する。試用ボリューム2個の削除後に `PASS CSCL persistence`、続いて試用タグの削除後に `PASS CSCL trial <完全なSHA>` と出る。認証と通常の Start.ps1 の動作は通常導入で確認する。
+
+強制終了時は `docker --context desktop-linux volume ls --filter label=cscl.trial` の結果を今回の `Temporary home` の ID と照合する。対象を確認したうえで、今回の ID ごとに `docker --context desktop-linux volume rm <ID>` を実行する。
+
+Codex の `failed to clean up stale arg0 temp dirs` 警告が出た場合は、最初の検査と再起動後のどちらで出たかを CLI の版と一緒に記録する。ビルド時の Codex の作業領域は専用の tmpfs に置き、実行時のホームを新規に初期化できるようにしている。
 
 ## 4. マージ後の通常導入と更新
 
@@ -101,6 +123,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\windows\Run-Elf.
 - コンテナは Docker Desktop の Linux カーネルを共有する。意図的に敵対的なコード、カーネルの実験、実デバイスへのアクセスは対象外。必要になる段階でホスト共有を切った使い捨て VM を使う。
 
 ## イメージの更新範囲
+
+Codex CLI と Claude Code は両方とも共通イメージに入る。`windows\Update.ps1` は毎回キャッシュを使わずに再ビルドし、両 CLI の latest を取得して版を確認する。`Start.ps1` は切り替え済みのイメージを使い、作業ツリーと認証情報はエージェント別のホームから引き継ぐ。再起動後の自動更新は次節の任意登録で有効にする。`Test-Pr.ps1` の更新対象は試用イメージだけ。
 
 - Docker Official Images の Ubuntu 24.04 LTS と Node.js 24 LTS を使用する。Python 3.12、PyYAML、Git、GitHub CLI、GCC、elan などは Ubuntu 公式の署名付きアーカイブから取得する。個々のパッケージ（特に universe）の保守期間は Ubuntu 本体と異なる。LTS 系列の切り替えは Dockerfile のレビューで行う。
 - 公式安定版を使う例外は WSL と Docker Desktop の通常配布版、npm 公式レジストリの `@openai/codex@latest` と `@anthropic-ai/claude-code@latest`。Lean 本体は実験の指定に従って elan で別途取得する。版指定がある証明の再現性を保つため、ホーム内のツールチェーンは実験ごとに管理する。

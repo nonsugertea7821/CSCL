@@ -30,3 +30,44 @@ foreach ($fail in $false,$true) {
         $calls[3] -ne "--context desktop-linux image rm $image") { throw 'Trial isolation or cleanup failed' }
 }
 Write-Host 'PASS trial command tests'
+
+foreach ($fail in $false,$true) {
+    $mock.calls = @()
+    $mock.index = 0
+    $mock.volumes = @(('a' * 64), ('b' * 64))
+    function docker.exe {
+        $mock.calls += "$args"
+        $global:LASTEXITCODE = 0
+        switch ($args[2]) {
+            'info' { 'linux/x86_64' }
+            'volume' {
+                if ($args[3] -eq 'create') {
+                    $mock.volumes[$mock.index]
+                    $mock.index++
+                }
+            }
+            'run' {
+                if ($fail -and "$args" -like '*grep -Fx $2*codex') { $global:LASTEXITCODE = 1 }
+            }
+        }
+    }
+    try {
+        & $trial -Persistence
+        if ($fail) { throw 'Expected failed restart' }
+    } catch {
+        if (!$fail -or $_ -notlike 'Docker failed (1): run *') { throw }
+    }
+    $runs = @($mock.calls | Where-Object { $_ -like '* --mount *' })
+    if ($runs.Count -ne (4 - [int]$fail)) { throw 'Unexpected persistence run count' }
+    for ($i = 0; $i -lt $runs.Count; $i++) {
+        $agent = @('codex','claude')[$i % 2]
+        $id = $mock.volumes[$i % 2]
+        if (!$runs[$i].Contains("--mount type=volume,source=$id,target=/home/ubuntu ") -or
+            !$runs[$i].EndsWith(" $revision $agent")) { throw 'Incorrect agent home' }
+    }
+    foreach ($id in $mock.volumes) {
+        if ($mock.calls -notcontains "--context desktop-linux volume rm $id") { throw 'Missing cleanup' }
+    }
+    if ($mock.calls[-1] -notlike '* image rm cscl-dev:trial-*') { throw 'Missing image cleanup' }
+}
+Write-Host 'PASS persistence command tests'
