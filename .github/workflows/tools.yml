@@ -1,0 +1,131 @@
+name: CSCL tools
+on:
+  push:
+    branches: [codex/docker-dev, main]
+    paths: ['dev/**', '.github/workflows/tools.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    steps:
+      - &checkout
+        name: Fetch SHA-256 commit
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: dev
+        run: |
+          python3 -B ci/test_resolve.py
+          python3 ci/resolve.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs
+          path: |
+            dev/Cargo.lock
+            dev/package-lock.json
+            dev/resolution.json
+  windows:
+    needs: resolve
+    runs-on: windows-2025
+    steps:
+      - *checkout
+      - &inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: inputs
+          path: dev
+      - working-directory: dev
+        shell: bash
+        run: |
+          cargo test --locked
+          cargo build --release --locked --bin cscl-dev
+          ./target/release/cscl-dev.exe help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher
+          path: dev/target/release/cscl-dev.exe
+  linux:
+    needs: [resolve, windows]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: dev
+    steps:
+      - *checkout
+      - *inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: launcher
+          path: dev/bundle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          cargo test --locked
+          cargo build --release --locked
+          cp target/release/cscl-exp .
+          docker build --pull -t cscl-dev:trial-ci .
+          sudo apt-get update
+          sudo apt-get install -y python3-yaml
+          bash check.sh
+          PATH="$PWD/target/release:$PATH" python3 tests/test_experiment.py
+          docker save -o bundle/image.tar cscl-dev:trial-ci
+          cp Cargo.lock package-lock.json bundle/
+          cp -r windows bundle/
+      - name: Audit resolved packages and the Ubuntu filesystem
+        run: |
+          cargo install cargo-audit --locked
+          docker run --rm -v "$PWD/bundle:/scan:ro" aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c image \
+            --input /scan/image.tar --scanners vuln --pkg-types os --format json >os.json
+          python3 ci/report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cscl-dev-win-x64
+          path: dev/bundle/
+          compression-level: 1
+  sign:
+    needs: linux
+    if: github.repository == 'nonsugertea7821/CSCL' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/docker-dev')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - &bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: cscl-dev-win-x64
+          path: bundle
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: bundle/audit.json
+  publish:
+    needs: sign
+    if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: cscl-release
+    steps:
+      - *bundle
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view cscl-dev; then
+            gh release create cscl-dev --target "$GITHUB_SHA" --title 'CSCL development tools' --notes 'Signed release manifest in audit.json' --latest=false
+          fi
+          gh release upload cscl-dev bundle/{image.tar,cscl-dev.exe,Cargo.lock,package-lock.json} --clobber
+          gh release upload cscl-dev bundle/audit.json --clobber

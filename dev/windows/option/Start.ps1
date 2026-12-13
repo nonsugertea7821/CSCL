@@ -3,7 +3,6 @@
 param([Parameter(Mandatory)][ValidateSet('codex','claude')][string]$Agent)
 $ErrorActionPreference = 'Stop'
 $Agent = $Agent.ToLowerInvariant()
-. "$PSScriptRoot/../Project.ps1"
 . "$PSScriptRoot/Desktop.ps1"
 $session = $null
 $lock = Lock-Cscl
@@ -20,7 +19,8 @@ try {
         $lock.Dispose()
     }
     # The outer lease also keeps optional Desktop ownership alive.
-    & "$PSScriptRoot/../Start.ps1" $Agent
+    & "$PSScriptRoot/../../cscl-dev.exe" $Agent
+    if ($LASTEXITCODE) { throw "Session failed ($LASTEXITCODE)" }
 } finally {
     if ($session) {
         $lock = Lock-Cscl

@@ -1,5 +1,6 @@
 FROM node:24-bookworm-slim AS node
 FROM ubuntu:24.04
+ENV PATH="/opt/cscl/node_modules/.bin:${PATH}" DISABLE_AUTOUPDATER=1
 ENV LANG=C.UTF-8 PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
 # Keep Codex's build-time arg0 helpers out of the image layers.
 RUN --mount=type=tmpfs,target=/mnt/codex-probe \
@@ -12,15 +13,13 @@ RUN --mount=type=tmpfs,target=/mnt/codex-probe \
  && rm -rf /var/lib/apt/lists/* \
  && cp -a /node/. /usr/local/ \
  && if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi \
- && npm install --global --no-audit --no-fund \
-        --allow-scripts=@anthropic-ai/claude-code @openai/codex@latest @anthropic-ai/claude-code@latest \
+ && mkdir -p /opt/cscl && cp /src/package*.json /opt/cscl/ \
+ && npm ci --prefix /opt/cscl --no-audit --no-fund --allow-scripts=@anthropic-ai/claude-code \
  && npm cache clean --force \
  && install -m 755 /src/start.sh /usr/local/bin/cscl \
  && install -m 755 /src/check.sh /usr/local/bin/cscl-check \
- && install -m 644 /src/elf.py /usr/local/lib/cscl-elf.py \
  && install -d /usr/local/lib/cscl \
- && install -m 755 /src/experiment.py /usr/local/bin/cscl-exp \
- && install -m 755 /src/session.py /usr/local/bin/cscl-session \
+ && install -m 755 /src/cscl-exp /usr/local/bin/cscl-exp \
  && install -m 755 /src/push.sh /usr/local/bin/cscl-pre-push \
  && install -m 755 /src/gate.py /usr/local/lib/cscl/gate.py \
  && ln -s /usr/local/lib/cscl/gate.py /usr/local/bin/cscl-gate \

@@ -2,7 +2,6 @@
 [CmdletBinding()]
 param([switch]$AtLogon)
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/../Project.ps1"
 . "$PSScriptRoot/Desktop.ps1"
 $lock = Lock-Cscl
 function Wait-Engine {
@@ -36,7 +35,8 @@ try {
         Invoke-Docker desktop update --quiet
         Start-Sleep -Seconds 10
         Wait-Engine
-        Update-CsclImage
+        & "$PSScriptRoot/../../cscl-dev.exe" update
+        if ($LASTEXITCODE) { throw "Update failed ($LASTEXITCODE)" }
     } finally {
         try {
             if ($startedHere) { Stop-IdleDesktop }

@@ -1,91 +1,89 @@
-import base64
+"""Exercise the Rust client and a fresh, isolated Docker runner per request."""
 import json
 import os
 from pathlib import Path
-import subprocess
+import subprocess as sp
 import sys
 import tempfile
-import unittest
+import time
+import statistics
 
-DEV = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(DEV))
-import experiment as api
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import replay
 
-
-class Experiments(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.home = Path(tmp.name)
-        self.info = self.cli("create", "same")
-        self.id = self.info["id"]
-        self.work = Path(self.info["path"])
-        (self.work / "exit").write_bytes(replay.generate())
-
-    def cli(self, *args, owner="codex", fail=False, data=b""):
-        p = subprocess.run([sys.executable, str(DEV / "experiment.py"), *args],
-                           env=dict(os.environ, CSCL_AGENT=owner, HOME=str(self.home)),
-                           input=data, capture_output=True, timeout=10)
-        if fail:
-            self.assertNotEqual(p.returncode, 0)
-            return p.stderr.decode()
-        self.assertEqual(p.returncode, 0, p.stderr)
-        return json.loads(p.stdout)
-
-    def run_once(self, program, *args, opts=(), data=b""):
-        rid = self.cli("run", self.id, *opts, "--", program, *args, data=data)["run_id"]
-        pending = self.work.parent / "runs" / rid / "pending"
-        req = json.loads(base64.b64decode(pending.read_bytes()))
-        with tempfile.TemporaryDirectory() as tmp:
-            result = api.execute(req, Path(tmp))
-        api.finish(pending.parent, result)
-        return self.cli("result", rid)
-
-    def test_replay_and_isolation(self):
-        self.assertNotEqual(self.cli("create", "same")["id"], self.id)
-        self.assertIn("owner", self.cli("destroy", self.id, owner="claude", fail=True))
-        result = self.run_once("exit")
-        self.assertEqual(result["exit_code"], 42)
-        self.assertEqual(api.load(Path(result["environment"]))["sha256"], replay.EXPECTED)
-        self.cli("reset", self.id)
-        self.assertFalse(list(self.work.iterdir()))
-        self.cli("destroy", self.id)
-        self.assertFalse(self.work.exists())
-
-    def test_io(self):
-        (self.work / "shell").write_bytes(Path("/bin/sh").read_bytes())
-        (self.work / "input").write_text("original")
-        result = self.run_once("shell", "-c", 'read x; printf "%s:%s:%s" "$x" "$1" "$2"; echo err >&2; echo hi > made; echo changed > input',
-                               "_", "", "a b", opts=["--stdin"], data=b"test\n")
-        self.assertEqual((result["stdout"], result["stderr"]), ("test::a b", "err\n"))
-        self.assertEqual((self.work / "input").read_text(), "original")
-        self.assertFalse((self.work / "made").exists())
-        result = self.run_once("shell", "-c", "cat made input", opts=["--take", result["run_id"], "made"])
-        self.assertEqual(result["stdout"], "hi\noriginal")
-        self.assertEqual(self.run_once("shell", "-c", "kill -TERM $$")["signal"], 15)
-        self.assertTrue(self.run_once("shell", "-c", "sleep 10")["timeout"])
-
-    def test_interruption(self):
-        rid = self.cli("run", self.id, "--", "exit")["run_id"]
-        for action in ("reset", "destroy", "run"):
-            self.assertIn(rid, self.cli(action, self.id, fail=True))
-        self.cli("stop", rid)
-        self.assertTrue((self.work.parent / "runs" / rid / "cancel").exists())
-        self.cli("stop", rid, owner="claude", fail=True)
-        self.assertTrue((self.work / "exit").exists())
-
-    def test_limits(self):
-        for path in ("../file", "/file", "a//b", "a/./b"):
-            with self.assertRaises(ValueError):
-                api.relative(path)
-        (self.work / "link").symlink_to("/etc/passwd")
-        self.cli("run", self.id, "--", "exit", fail=True)
-        (self.work / "link").unlink()
-        with (self.work / "huge").open("wb") as stream:
-            stream.truncate(api.LIMIT + 1)
-        self.cli("run", self.id, "--", "exit", fail=True)
+image = os.getenv("CSCL_TEST_IMAGE", "cscl-dev:trial-ci")
 
 
-if __name__ == "__main__":
-    unittest.main()
+def cli(*args, data=b""):
+    return sp.check_output(["cscl-exp", *args], input=data, timeout=20)
+
+
+def exp(*args, data=b""):
+    return json.loads(cli(*args, data=data))
+
+
+def execute(key, *args, data=b""):
+    run = exp("run", key, *args, data=data)["run_id"]
+    rid, frame = cli("_relay", "next").split(b"\n", 1)
+    assert rid.decode() == run
+    start = time.monotonic_ns()
+    output = sp.check_output([
+        "docker", "run", "-i", "--rm", "--pull=never", "--network=none",
+        "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--pids-limit=32", "--cpus=1", "--memory=256m", "--memory-swap=256m",
+        "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=16m", "--log-driver=none",
+        "--env", "CSCL_RUNNER=1", "--entrypoint", "/usr/bin/timeout",
+        image, "-k", "1", "15", "/usr/local/bin/cscl-exp", "_execute"
+    ], input=frame, timeout=30)
+    elapsed = (time.monotonic_ns() - start) // 1000
+    cli("_relay", "deliver", run, data=output)
+    result = exp("result", run)
+    assert result["status"] != "error", result
+    return result, elapsed
+
+
+with tempfile.TemporaryDirectory() as home:
+    os.environ.update(HOME=home, CSCL_AGENT="codex", CSCL_IMAGE=image)
+    info = exp("create", "example")
+    key, work = info["id"], Path(info["path"])
+    assert key != exp("create", "example")["id"]
+    assert sp.run(["cscl-exp", "inspect", key.replace("codex", "claude")],
+                  capture_output=True).returncode
+    (work / "prog").write_bytes(replay.generate())
+    times = []
+    for _ in range(int(os.getenv("CSCL_REPEAT", "2"))):
+        result, duration = execute(key, "--", "prog")
+        assert result["exit_code"] == 42, result
+        times.append(duration)
+        print("exit42", duration, result["elapsed_us"], "us")
+    print("Docker us", len(times), statistics.median(times), sorted(times)[(95*len(times)-1)//100])
+    sp.run(["gcc", "-x", "c", "-", "-o", work / "io"], check=True, input=br"""
+#include <unistd.h>
+#include <stdio.h>
+#include <string.h>
+#include <signal.h>
+int main(int argc, char **argv){
+ if(argc==1) return raise(SIGTERM);
+ if(argc==2) return sleep(10);
+ if(getuid()==0 || argc!=3 || *argv[1] || strcmp(argv[2],"a b")) return 1;
+ if(!access("/var/run/docker.sock",F_OK) || !access("/",W_OK)) return 2;
+ FILE *f=fopen("x","r"); putchar(fgetc(f)); fclose(f);
+ f=fopen("x","w"); fputs("b",f); fclose(f);
+ int c; while((c=getchar())!=EOF) putchar(c);
+ fputs("err",stderr); return 0;
+}""")
+    (work / "x").write_text("a")
+    args = ["--", "io", "", "a b"]
+    result, _ = execute(key, "--stdin", *args, data=b"\0\xff")
+    assert result["exit_code"] == 0 and result["stderr"] == "err", result
+    assert Path(result["stdout_path"]).read_bytes() == b"a\0\xff"
+    assert (Path(result["output"]) / "x").read_text() == "b"
+    assert execute(key, "--take", result["run_id"], "x", *args)[0]["stdout"] == "b"
+    assert (work / "x").read_text() == "a"
+    assert execute(key, "--", "io")[0]["signal"] == 15
+    assert execute(key, "--", "io", "sleep")[0]["timeout"]
+    exp("reset", key)
+    assert not list(work.iterdir())
+    exp("destroy", key)
+    assert not work.exists()
+    print("PASS isolated Rust runner")

@@ -1,0 +1,307 @@
+// A signed report binds the launcher and the exact OCI export. A failed
+// transport can use the last local decision; a bad signature cannot.
+use super::*;
+use cscl_tools::audit::{Report, State};
+use sha2::{Digest, Sha256};
+use std::{io::Read, process::Command};
+const REPO: &str = "nonsugertea7821/CSCL";
+const WORKFLOW: &str = "nonsugertea7821/CSCL/.github/workflows/tools.yml";
+fn digest(path: &Path) -> Result<String> {
+    let mut file = File::open(path)?;
+    let mut h = Sha256::new();
+    let mut buf = [0u8; 65536];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        h.update(&buf[..n])
+    }
+    Ok(format!("{:x}", h.finalize()))
+}
+fn report(dir: &Path, trial: Option<&str>) -> Result<Report> {
+    let path = dir.join("audit.json");
+    let r: Report = serde_json::from_slice(&fs::read(&path)?)?;
+    r.validate()?;
+    let mut gh = Command::new("gh");
+    gh.args(["attestation", "verify"]).arg(&path).args([
+        "--repo",
+        REPO,
+        "--signer-workflow",
+        WORKFLOW,
+        "--source-digest",
+        &r.revision,
+    ]);
+    if let Some(rev) = trial {
+        ensure!(r.revision == rev, "different source revision")
+    } else {
+        gh.args(["--source-ref", "refs/heads/main"]);
+    }
+    ensure!(gh.status()?.success(), "invalid provenance");
+    Ok(r)
+}
+fn check_files(dir: &Path, r: &Report) -> Result<()> {
+    ensure!(
+        digest(&dir.join("Cargo.lock"))? == r.lock
+            && digest(&dir.join("package-lock.json"))? == r.npm,
+        "dependency manifest mismatch"
+    );
+    let tar = dir.join("image.tar");
+    ensure!(
+        digest(&tar)? == r.archive && digest(&dir.join("cscl-dev.exe"))? == r.launcher,
+        "artifact mismatch"
+    );
+    Ok(())
+}
+fn load_image(dir: &Path, r: &Report) -> Result<String> {
+    check_files(dir, r)?;
+    let tar = dir.join("image.tar");
+    ensure!(
+        image("trial-ci")?.is_none(),
+        "trial tag in use; inspect before clean"
+    );
+    run(&["load", "-i", tar.to_str().context("path")?])?;
+    let id = image("trial-ci")?.context("unexpected tag")?;
+    ensure!(id == format!("sha256:{}", r.image), "wrong image");
+    Ok(id)
+}
+pub fn trial(rev: &str) -> Result<String> {
+    let exe = env::current_exe()?;
+    let dir = exe.parent().unwrap();
+    let r = report(dir, Some(rev))?;
+    ensure!(
+        !r.blocked(),
+        "High or unknown vulnerability; review audit.json"
+    );
+    load_image(dir, &r)
+}
+fn tag(id: &str, name: &str) -> Result<()> {
+    run(&["tag", id, &format!("cscl-dev:{name}")])
+}
+fn state(p: &Path) -> Result<State> {
+    if p.try_exists()? {
+        Ok(serde_json::from_slice(&fs::read(p)?)?)
+    } else {
+        Ok(State::default())
+    }
+}
+fn check_current(s: &State, current: &str) -> Result<()> {
+    ensure!(!s.blocked, "High or unknown vulnerability; use update");
+    let r = s.last.as_ref().context("missing audit record")?;
+    ensure!(
+        format!("sha256:{}", r.image) == current,
+        "image differs from audit"
+    );
+    Ok(())
+}
+fn download(raw: &str, dest: &Path) -> Result<bool> {
+    let mut cmd = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
+    let rc = cmd
+        .args([
+            "-q",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "-fsSL",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            if raw == "image.tar" { "1800" } else { "60" },
+            "-o",
+        ])
+        .arg(dest)
+        .arg(format!(
+            "https://github.com/{REPO}/releases/download/cscl-dev/{raw}"
+        ))
+        .status()?;
+    match rc.code() {
+        Some(0) => Ok(true),
+        Some(5 | 6 | 7 | 28 | 52 | 56) => Ok(false),
+        _ => bail!("release download failed: {rc}"),
+    }
+}
+pub fn rollback(dir: &Path) -> Result<()> {
+    let id = image("previous")?.context("missing previous image")?;
+    let file = dir.join("previous.json");
+    let mut old = state(&file)?;
+    let prior = state(&dir.join("audit.json"))?;
+    old.blocked |= prior.blocked;
+    ensure!(
+        old.last
+            .as_ref()
+            .is_some_and(|r| format!("sha256:{}", r.image) == id),
+        "missing matching report"
+    );
+    old.event = "rollback".into();
+    save(&dir.join("audit.json"), &json!(old))?;
+    tag(&id, "current")
+}
+pub fn update(dir: &Path, free: bool) -> Result<()> {
+    let file = dir.join("audit.json");
+    let mut s = state(&file)?;
+    let cur = image("current")?;
+    let staging = dir.join("staging");
+    fs::create_dir_all(&staging)?;
+    if !download("audit.json", &staging.join("audit.json"))? {
+        eprintln!("Audit unavailable; using last recorded decision");
+        s.decide(None, "offline")?;
+        save(&file, &json!(s))?;
+        if cur.is_none() && s.last.is_none() && !s.blocked {
+            // A first offline installation requires a locally verified bundle.
+            let exe = env::current_exe()?;
+            let local = exe.parent().unwrap();
+            let r = report(local, None)?;
+            ensure!(!r.blocked(), "blocked bundle");
+            let id = load_image(local, &r)?;
+            install(dir, &file, &mut s, &r, local, &id, None)?;
+        }
+        return check_current(&s, &image("current")?.context("no local installation")?);
+    }
+    let r = report(&staging, None)?;
+    let same = s
+        .last
+        .as_ref()
+        .is_some_and(|old| old.image == r.image && old.launcher == r.launcher);
+    if r.blocked() && !same && cur.is_some() {
+        eprintln!("Candidate blocked. Using the assessment for the installed bundle.");
+        s.decide(None, "candidate blocked")?;
+        save(&file, &json!(s))?;
+        return check_current(&s, cur.as_deref().unwrap());
+    }
+    if r.blocked() {
+        s.decide(Some(r), "High or unknown")?;
+        save(&file, &json!(s))?;
+        bail!("blocked: see audit.json")
+    }
+    if same && cur.as_deref() == Some(&format!("sha256:{}", r.image)) {
+        s.decide(Some(r), "checked")?;
+        save(&file, &json!(s))?;
+        return Ok(());
+    }
+    if !free {
+        return check_current(&s, cur.as_deref().context("close sessions first")?);
+    }
+    ensure!(image("trial-ci")?.is_none(), "trial tag in use");
+    let attempt = (|| -> Result<()> {
+        for name in [
+            "Cargo.lock",
+            "package-lock.json",
+            "cscl-dev.exe",
+            "image.tar",
+        ] {
+            ensure!(download(name, &staging.join(name))?, "download interrupted")
+        }
+        let id = load_image(&staging, &r)?;
+        install(dir, &file, &mut s, &r, &staging, &id, cur.as_deref())
+    })();
+    if let Err(e) = attempt {
+        eprintln!("Update failed: {e}");
+        let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
+        s.decide(None, &format!("update failed: {e}"))?;
+        save(&file, &json!(s))?;
+        check_current(&s, cur.as_deref().context("initial installation failed")?)?;
+    }
+    Ok(())
+}
+fn install(
+    dir: &Path,
+    file: &Path,
+    s: &mut State,
+    r: &Report,
+    src: &Path,
+    id: &str,
+    cur: Option<&str>,
+) -> Result<()> {
+    ensure!(
+        !s.last.as_ref().is_some_and(|old| old.built > r.built),
+        "stale release"
+    );
+    run(&[
+        "run",
+        "--pull=never",
+        "--rm",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        id,
+        "cscl-check",
+    ])?;
+    let version = dir.join(&r.image).join(&r.launcher);
+    fs::create_dir_all(&version)?;
+    for name in ["Cargo.lock", "package-lock.json", "audit.json"] {
+        fs::copy(src.join(name), version.join(name))?;
+    }
+    let exe = version.join("cscl-dev.exe");
+    if !exe.exists() {
+        fs::copy(src.join("cscl-dev.exe"), &exe)?;
+    }
+    ensure!(digest(&exe)? == r.launcher, "launcher mismatch");
+    if let Some(old) = cur {
+        image("previous")?;
+        save(&dir.join("previous.json"), &json!(&s))?;
+        tag(old, "previous")?;
+    }
+    tag(id, "current")?;
+    s.decide(Some(r.clone()), "installed")?;
+    save(file, &json!(s))?;
+    let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
+    Ok(())
+}
+pub fn selected(dir: &Path) -> Result<Option<PathBuf>> {
+    let s = state(&dir.join("audit.json"))?;
+    let r = s.last.context("missing audit")?;
+    let root = dir.join(&r.image).join(&r.launcher);
+    ensure!(
+        digest(&root.join("Cargo.lock"))? == r.lock
+            && digest(&root.join("package-lock.json"))? == r.npm,
+        "dependency manifest mismatch"
+    );
+    if digest(&env::current_exe()?)? == r.launcher {
+        return Ok(None);
+    }
+    let exe = dir.join(&r.image).join(&r.launcher).join("cscl-dev.exe");
+    ensure!(digest(&exe)? == r.launcher, "launcher mismatch");
+    Ok(Some(exe))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tampering_fails_before_docker_load() -> Result<()> {
+        let dir = env::temp_dir().join(format!("cscl-check-{}", now()));
+        fs::create_dir(&dir)?;
+        let files = [
+            "image.tar",
+            "cscl-dev.exe",
+            "Cargo.lock",
+            "package-lock.json",
+        ];
+        for name in files {
+            fs::write(dir.join(name), name)?;
+        }
+        let r = Report {
+            revision: "a".repeat(64),
+            built: 1,
+            image: "b".repeat(64),
+            launcher: hash(b"cscl-dev.exe"),
+            archive: hash(b"image.tar"),
+            lock: hash(b"Cargo.lock"),
+            npm: hash(b"package-lock.json"),
+            findings: vec![],
+        };
+        check_files(&dir, &r)?;
+        for name in files {
+            fs::write(dir.join(name), "corrupt")?;
+            assert!(check_files(&dir, &r).is_err());
+            fs::write(dir.join(name), name)?;
+        }
+        let mut state = State::default();
+        state.decide(Some(r.clone()), "installed")?;
+        check_current(&state, &format!("sha256:{}", r.image))?;
+        assert!(check_current(&state, "other-image").is_err());
+        fs::remove_dir_all(dir)?;
+        Ok(())
+    }
+}

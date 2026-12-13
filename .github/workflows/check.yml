@@ -45,12 +45,8 @@ jobs:
         run: |
           python dev/tests/test_gate.py
           pwsh -NoProfile -File dev/tests/WindowsCommands.ps1
-          folder="$RUNNER_TEMP/CSCL-$(git rev-parse HEAD)"
-          mkdir "$folder"
-          cp -r dev "$folder/"
-          pwsh -NoProfile -File "$folder/dev/tests/Trial.ps1"
           docker build --check dev
-          docker build -t cscl-checks - < dev/tests/Dockerfile
-          docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges --read-only \
-            --tmpfs /tmp:exec,size=64m --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
-            -v "$PWD:/src:ro" -w /src cscl-checks python3 dev/tests/test_experiment.py
+          cd dev
+          python -B ci/test_resolve.py
+          python ci/resolve.py
+          cargo test --locked

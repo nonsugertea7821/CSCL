@@ -1,9 +1,9 @@
 *
 !start.sh
 !check.sh
-!elf.py
-!experiment.py
-!session.py
+!cscl-exp
+!package.json
+!package-lock.json
 !gate.py
 !replay.py
 !exit42.yaml

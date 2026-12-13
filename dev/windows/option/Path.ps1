@@ -1,7 +1,7 @@
 #requires -Version 5.1
 param([switch]$Remove)
 $ErrorActionPreference = 'Stop'
-$bin = (Resolve-Path -LiteralPath "$PSScriptRoot/../bin").Path
+$bin = (Resolve-Path -LiteralPath "$PSScriptRoot/../..").Path
 if ($bin.Contains(';')) { throw 'Choose a folder without semicolons' }
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$true)
 try {
