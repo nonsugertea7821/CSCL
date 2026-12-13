@@ -22,3 +22,35 @@ jobs:
       - run: python cscl/bootstrap/type_checker/test_strata.py
       - run: python cscl/bootstrap/limits/test_limits.py
       - run: CSCL_CONFIG=cscl.sig_class.yaml python cscl/bootstrap/type_checker/type_checker.py
+      - name: Changed ADR, results and pinned Lean checks
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            git fetch --no-tags origin main "$HEAD_SHA" --unshallow
+            BASE=$(git merge-base origin/main HEAD)
+          elif [[ "${{ github.event_name }}" == pull_request ]]; then
+            git fetch --no-tags origin "$BASE" "$HEAD_SHA" --unshallow
+            BASE=$(git merge-base "$BASE" HEAD)
+          else
+            git fetch --depth=1 origin "$BASE"
+          fi
+          if git diff --name-only "$BASE" HEAD | grep -E '[.]lean$'; then
+            sudo apt-get update
+            sudo apt-get install -y elan
+          fi
+          python dev/gate.py --base "$BASE"
+      - name: Launcher and experiment tests
+        run: |
+          python dev/tests/test_gate.py
+          pwsh -NoProfile -File dev/tests/WindowsCommands.ps1
+          folder="$RUNNER_TEMP/CSCL-$(git rev-parse HEAD)"
+          mkdir "$folder"
+          cp -r dev "$folder/"
+          pwsh -NoProfile -File "$folder/dev/tests/Trial.ps1"
+          docker build --check dev
+          docker build -t cscl-checks - < dev/tests/Dockerfile
+          docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+            --tmpfs /tmp:exec,size=64m --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD:/src:ro" -w /src cscl-checks python3 dev/tests/test_experiment.py
