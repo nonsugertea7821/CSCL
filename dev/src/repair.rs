@@ -144,7 +144,7 @@ fn apply_verified(dir: &Path, bin: &Path, trial: Option<&str>, base: Report) -> 
         );
         let receipt = json!({"source":base,"package":"serde_json","version":"1.0.154","crate":CRATE,
             "patches":FIXES,"ids":IDS,"result":local,"cscl_exp":release::digest(&out.join("cscl-exp"))?,
-            "checked_us":now().to_string(),"tests":["source hashes","cargo test","both homes","exit42"],
+            "checked_us":now().to_string(),"tests":["source hashes","cargo test","both homes"],
             "expires":"next verified official replacement or changed assessment","trial":trial.is_some()});
         save(&work.join("receipt.json"), &receipt)?;
         if trial.is_none() {

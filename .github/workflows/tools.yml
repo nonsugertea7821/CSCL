@@ -29,8 +29,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -B ci/test_resolve.py
-          python3 ci/resolve.py
+          rustc --edition 2021 --test ci/resolve.rs -o "$RUNNER_TEMP/test-resolve"
+          "$RUNNER_TEMP/test-resolve"
+          rustc --edition 2021 ci/resolve.rs -o "$RUNNER_TEMP/resolve"
+          "$RUNNER_TEMP/resolve"
           bash ci/github-cli.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -84,11 +86,9 @@ jobs:
           cargo build --release --locked
           cp target/release/cscl-exp .
           docker build --pull -t cscl-dev:trial-ci .
-          sudo apt-get update
-          sudo apt-get install -y python3-yaml
-          bash check.sh
-          PATH="$PWD/target/release:$PATH" python3 tests/test_experiment.py
-          cargo test --locked --bin cscl-dev -- --ignored disposable_homes_and_relay --nocapture
+          cargo test --locked --example ci
+          cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture
+          cargo test --locked --bin cscl-dev -- --ignored disposable_homes --nocapture
           docker save -o bundle/image.tar cscl-dev:trial-ci
           cp Cargo.lock package-lock.json bundle/
           mv bundle/cscl-installer.exe stub.exe
@@ -105,7 +105,7 @@ jobs:
           if jq -e 'any(.[]; .tagName == "cscl-dev")' releases.json; then
             bash ci/review.sh
           fi
-      - run: python3 ci/report.py
+      - run: cargo run --locked --example ci -- report
       - name: Exercise the applicable local backport in a disposable build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,7 +124,7 @@ jobs:
           name: cscl-audit
           path: dev/bundle/audit.json
       - name: Build the self-contained per-user installer
-        run: python3 ci/package.py stub.exe bundle dist
+        run: cargo run --locked --example ci -- package stub.exe bundle dist
       - uses: actions/upload-artifact@v4
         with:
           name: cscl-dev-win-x64
@@ -224,7 +224,8 @@ jobs:
       - *checkout
       - working-directory: dev
         run: |
-          python3 -B ci/propose.py | tee -a "$GITHUB_STEP_SUMMARY"
+          rustc --edition 2021 ci/resolve.rs -o "$RUNNER_TEMP/resolve"
+          "$RUNNER_TEMP/resolve" propose | tee -a "$GITHUB_STEP_SUMMARY"
           git diff -- Cargo.toml package.json
       - if: vars.CSCL_AUTO_PR == github.repository
         env:

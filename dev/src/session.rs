@@ -54,7 +54,10 @@ fn monitor() -> Result<()> {
             watch_dir(fd, Path::new("."))?
         }
         if dirty || refresh {
-            let _ = Command::new("cscl-gate").arg("--advisory").status()?;
+            let _ = Command::new("cscl-exp")
+                .arg("gate")
+                .arg("--advisory")
+                .status()?;
         }
     }
 }
@@ -136,7 +139,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<()> {
                 "--not",
                 "--remotes",
             ],
-            &["cscl-gate"],
+            &["cscl-exp", "gate"],
         ] {
             writeln!(out, "{a:?}")?;
             let status = Command::new(a[0])

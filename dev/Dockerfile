@@ -19,15 +19,9 @@ RUN --mount=type=tmpfs,target=/mnt/codex-probe \
  && npm cache clean --force \
  && install -m 755 /src/start.sh /usr/local/bin/cscl \
  && install -m 755 /src/check.sh /usr/local/bin/cscl-check \
- && install -d /usr/local/lib/cscl \
  && install -m 755 /src/cscl-exp /usr/local/bin/cscl-exp \
  && install -m 755 /src/push.sh /usr/local/bin/cscl-pre-push \
- && install -m 755 /src/gate.py /usr/local/lib/cscl/gate.py \
- && ln -s /usr/local/lib/cscl/gate.py /usr/local/bin/cscl-gate \
- && install -m 755 /src/replay.py /usr/local/bin/cscl-replay \
- && install -m 644 /src/exit42.yaml /usr/local/bin/exit42.yaml \
- && cscl-replay --generate >/dev/null \
- && python3 -c 'import yaml' && git init -q --object-format=sha256 /tmp/test-git \
+ && git init -q --object-format=sha256 /tmp/test-git \
  && node --version > /usr/local/share/cscl-versions \
  && install -d -o ubuntu -g ubuntu -m 700 /mnt/codex-probe/home \
  && runuser -u ubuntu -- env CODEX_HOME=/mnt/codex-probe/home codex --version >> /usr/local/share/cscl-versions \

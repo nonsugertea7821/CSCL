@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$(git rev-parse --show-toplevel)\" && python3 dev/gate.py --hook"
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && cscl-exp gate --hook"
           }
         ]
       }

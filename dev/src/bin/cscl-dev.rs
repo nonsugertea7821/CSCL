@@ -1,5 +1,8 @@
 #[path = "../engine.rs"]
 mod engine;
+#[cfg(all(test, target_os = "linux"))]
+#[path = "../isolation_test.rs"]
+mod isolation_test;
 #[path = "../release.rs"]
 mod release;
 #[path = "../repair.rs"]
@@ -125,9 +128,7 @@ fn session(
             eprintln!("relay: {e}")
         }
     });
-    let result = if program == "cscl-replay" {
-        run(&["exec", "-w", "/home/ubuntu/CSCL", &id, program])
-    } else {
+    let result = {
         let res = run(&[
             "exec",
             "-it",
@@ -211,7 +212,6 @@ fn restore(img: &str, who: &str, revision: &str, path: &Path, trial: bool) -> Re
                 "echo $CSCL_AGENT > .trial-agent; codex --version; claude --version; cscl-check",
             ])?;
             run(&["run","--rm","--network=none","--mount",&mount(&vol),"--entrypoint","bash",img,"-ec","cd /home/ubuntu/CSCL; grep -Fx $1 .trial-agent; git rev-parse HEAD | grep -Fx $2; rm .trial-agent","verify",a,revision])?;
-            session(a, &vol, img, "cscl-replay", true, "")?;
             Ok(())
         })();
         if trial {
@@ -469,7 +469,7 @@ mod integration {
 
     #[test]
     #[ignore = "requires the local CI image and GitHub access"]
-    fn disposable_homes_and_relay() -> Result<()> {
+    fn disposable_homes() -> Result<()> {
         verify()?;
         let img = image("trial-ci")?.context("missing test image")?;
         let revision = env::var("GITHUB_SHA")?;

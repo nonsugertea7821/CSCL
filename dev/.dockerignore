@@ -4,9 +4,6 @@
 !cscl-exp
 !package.json
 !package-lock.json
-!gate.py
-!replay.py
-!exit42.yaml
 !push.sh
 !gh.deb
 !gh.sha256

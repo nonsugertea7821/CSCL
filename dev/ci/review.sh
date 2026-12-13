@@ -9,4 +9,4 @@ gh release download cscl-dev -D "$work" -p audit.json -p Cargo.lock -p package-l
     jq -r '"\(.lock)  Cargo.lock\n\(.npm)  package-lock.json\n\(.archive)  image.tar"' audit.json | sha256sum --check
     jq '.packages[""]' package-lock.json > package.json
 )
-python3 ci/report.py "$work"
+cargo run --locked --example ci -- report "$work"

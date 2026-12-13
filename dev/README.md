@@ -2,7 +2,9 @@
 
 Windows 11 x64 で Docker Desktop の Linux コンテナと GitHub CLI を使う。
 Windows の操作は Rust の `cscl-dev.exe`、実験は Linux 版の `cscl-exp` が担当する。
-CSCL 本体、検査、#43 の生成器はイメージ内の Python で動く。
+開発環境の依存解決、監査、配布、変更ファイルの判定、隔離試験は Rust で実装する。
+イメージ内の Python と PyYAML は CSCL 本体と既存検査器の実行に使う。
+`cscl-check` は既存の5件、`cscl-exp gate` は変更した ADR・実験結果・Lean の既存検査器を呼び出す。
 
 ## 初回と PR の試用
 
@@ -57,8 +59,8 @@ if ($LASTEXITCODE) { throw 'Check Docker Desktop' }
 if ($LASTEXITCODE) { throw 'Check audit.json and trial log' }
 ```
 
-6. `linux/x86_64` または `linux/amd64`、両 CLI の版、既存検査5件、両ホームでの
-   `PASS exit42` と `PASS CSCL trial <SHA>` を確認する。試用前後で
+6. `linux/x86_64` または `linux/amd64`、両 CLI の版、両ホームの既存検査5件、
+   `PASS CSCL trial <SHA>` を確認する。試用前後で
    `docker --context desktop-linux volume ls --filter name=cscl-trial-` と
    `docker --context desktop-linux ps --filter label=cscl.session` を比較する。
    試用専用のボリュームとコンテナは終了時に解放する。他プロジェクトの利用状況に応じて
@@ -83,9 +85,9 @@ Docker Desktop と GitHub CLI が必要。対象は署名を検証したイン�
 
 - 管理 CLI は署名に結び付いたソースと検査器、依存ロック、公式配布元の差分をハッシュで照合する。
 - 専用の Docker ビルドで依存資材を取得し、通信を切った工程で元の crate と修正後の4ファイルを検証する。
-  Rust のテスト後に Linux 版と Windows x64 GNU 版を生成し、両エージェントの一時ホームで共通検査と #43 を追試する。
+  Rust のテスト後に Linux 版と Windows x64 GNU 版を生成し、両エージェントの一時ホームで指定コミットと共通検査の結果を確認する。
 - 成功時は `patches/serde_json-*/receipt.json` に変更前後のハッシュと検証記録を残す。
-  PR 試用版は追試と記録で終了する。通常版は現在の監査と対象の一致を確認して切り替える。
+  PR 試用版は検証と記録で終了する。通常版は現在の監査と対象の一致を確認して切り替える。
   次の起動時に公式版が検査を通ると通常の更新経路で復帰する。
 - 別の依存先や差分には対象固有の検証方法を管理機構に追加する。個人の修復結果は端末内に保持する。
   Windows の管理エージェントには管理用指示書の参照とパッチ作業に必要な範囲の権限だけを付与する。
@@ -115,7 +117,7 @@ $cli = 'D:\CSCL\installed\bin\cscl-dev.exe'
 
 - `update` は署名・ハッシュ・イメージを確認して切り替える。`rollback` は previous に戻す。
   監査結果とホームの対応表は利用者の `%LOCALAPPDATA%\CSCL` に置く。接続失敗時は前回の停止判定を維持する。
-- `verify` は共通検査を実行する。`test-recovery SHA` は一時ホームで追試する。
+- `verify` は共通検査を実行する。`test-recovery SHA` は一時ホームで復旧を検証する。
   `restore codex SHA`、`restore claude SHA`、`restore all SHA` は新規ホームを検証して参照先を更新し、旧ホームを保持する。
 - `clean` は試用タグを表示し、対象ごとに REMOVE の入力を求める。
 - 任意の端末管理スクリプトは`bin\windows\option` に同梱する。内容を確認して使う。`Path.ps1` はユーザー PATH、`Register.ps1` は再起動後の初回サインイン更新を登録する。
@@ -124,13 +126,13 @@ $cli = 'D:\CSCL\installed\bin\cscl-dev.exe'
 
 ## 実験
 
-開発シェルで `cscl-replay` を実行すると #43 の ELF を生成し、ハッシュと終了コードを照合する。
+開発シェルで Linux x86-64 用の ELF ファイルのパスを `PROGRAM` に設定し、次を実行する。
 
 ```bash
 info=$(cscl-exp create example)
 id=$(jq -r .id <<<"$info")
 work=$(jq -r .path <<<"$info")
-cscl-replay --generate | base64 -d > "$work/program"
+cp -- "${PROGRAM:?ELF path required}" "$work/program"
 run=$(cscl-exp run "$id" -- program | jq -r .run_id)
 cscl-exp result "$run" --wait
 cscl-exp destroy "$id"
@@ -145,11 +147,12 @@ tmpfs 16 MiB、1 CPU、256 MiB、32プロセス、入力合計8 MiB、出力各1
 
 ## ビルドと監査
 
-Git には依存先と互換範囲を保存する。クリーンな dev で `python3 ci/resolve.py` を実行し、
+Git には依存先と互換範囲を保存する。Linux のクリーンな dev で `mkdir -p target && rustc --edition 2021 ci/resolve.rs -o target/resolve && target/resolve` を実行し、
 公式の crates.io と npm で公開後168時間経過した版から依存を解決する。
 両 OS で同じ Cargo.lock を使い、`cargo test --locked` と `cargo build --release --locked` を実行する。
 Linux では GitHub CLI の認証後に `bash ci/github-cli.sh` で公式 deb の公開時刻と SHA-256 を照合し、`target/release/cscl-exp` を dev 直下へコピーし、`docker build -t cscl-dev:trial-ci .` を行う。
-`PATH="$PWD/target/release:$PATH" python3 tests/test_experiment.py` で隔離試験を行う。
+`cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture` で隔離試験を行う。
+CI はテスト用 Rust プログラムで引数、入出力、終了コード、シグナル、時間制限を検証する。
 CI が署名する audit.json に両ロックとイメージ、ランチャーの SHA-256 を記録する。
 Critical、High、深刻度の欠落は起動停止とする。保留期間中も脆弱性情報は取得時に評価する。
 168時間の対象は Cargo と npm の依存ツリー、イメージ内の GitHub CLI。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、

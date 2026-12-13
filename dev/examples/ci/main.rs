@@ -1,0 +1,279 @@
+//! Release preparation after the publication cutoff and lock checks.
+use anyhow::{ensure, Context, Result};
+use cscl_tools::{
+    audit::{Finding, Report},
+    load, now, save,
+};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::BTreeMap,
+    env,
+    fs::{self, File},
+    io::{self, Seek, Write},
+    path::{Path, PathBuf},
+    process::Command,
+};
+
+fn digest(path: &Path) -> Result<String> {
+    let mut h = Sha256::new();
+    io::copy(&mut File::open(path)?, &mut h)?;
+    Ok(format!("{:x}", h.finalize()))
+}
+fn sources() -> Result<BTreeMap<String, String>> {
+    let mut paths = vec![
+        "Cargo.toml",
+        "package.json",
+        "rust-toolchain.toml",
+        "Dockerfile",
+        "build.rs",
+        "repair/Dockerfile",
+        "repair/backport.sha256",
+    ]
+    .into_iter()
+    .map(PathBuf::from)
+    .collect::<Vec<_>>();
+    let mut dirs = vec![PathBuf::from("src"), PathBuf::from("tests")];
+    while let Some(dir) = dirs.pop() {
+        for entry in fs::read_dir(dir)? {
+            let e = entry?;
+            if e.file_type()?.is_dir() {
+                dirs.push(e.path())
+            } else if e.file_type()?.is_file() && e.path().extension().is_some_and(|s| s == "rs") {
+                paths.push(e.path())
+            }
+        }
+    }
+    paths
+        .into_iter()
+        .map(|p| Ok((p.to_str().context("source path")?.to_owned(), digest(&p)?)))
+        .collect()
+}
+fn audit(tool: &str, dir: &Path) -> Result<Value> {
+    let out = Command::new(tool)
+        .current_dir(dir)
+        .args(["audit", "--json"])
+        .output()?;
+    ensure!(
+        matches!(out.status.code(), Some(0 | 1)),
+        "{tool}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let doc: Value = serde_json::from_slice(&out.stdout)?;
+    ensure!(
+        doc["error"].is_null() && doc["vulnerabilities"].is_object(),
+        "invalid {tool} audit"
+    );
+    Ok(doc)
+}
+fn findings(cargo: &Value, npm: &Value, os: &Value) -> Result<Vec<Finding>> {
+    let mut all = vec![];
+    let mut add = |id: String, s: &Value| {
+        all.push(Finding {
+            id,
+            severity: s.as_str().map(str::to_owned),
+        })
+    };
+    for row in cargo["vulnerabilities"]["list"]
+        .as_array()
+        .context("RustSec list")?
+    {
+        let a = &row["advisory"];
+        add(a["id"].as_str().context("advisory")?.into(), &a["severity"]);
+    }
+    for (name, v) in npm["vulnerabilities"].as_object().context("npm findings")? {
+        add(format!("npm/{name}"), &v["severity"]);
+        for via in v["via"]
+            .as_array()
+            .context("via")?
+            .iter()
+            .filter(|v| v.is_object())
+        {
+            let id = via.get("source").context("npm advisory")?;
+            add(
+                id.as_str()
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| id.to_string()),
+                &via["severity"],
+            );
+        }
+    }
+    ensure!(
+        os["Metadata"]["OS"]["Family"] == "ubuntu",
+        "Ubuntu scan missing"
+    );
+    let mut scanned = false;
+    for result in os["Results"]
+        .as_array()
+        .context("Trivy results")?
+        .iter()
+        .filter(|v| v["Class"] == "os-pkgs")
+    {
+        scanned = true;
+        if let Some(list) = result.get("Vulnerabilities") {
+            for v in list.as_array().context("Trivy findings")? {
+                add(
+                    format!(
+                        "{}/{}",
+                        v["VulnerabilityID"].as_str().context("CVE")?,
+                        v["PkgName"].as_str().context("package")?
+                    ),
+                    &v["Severity"],
+                );
+            }
+        }
+    }
+    ensure!(scanned, "missing OS package scan");
+    Ok(all)
+}
+fn report(prior: Option<&str>) -> Result<()> {
+    let bundle = fs::canonicalize(prior.unwrap_or("bundle"))?;
+    let dir = if prior.is_some() {
+        bundle.clone()
+    } else {
+        env::current_dir()?
+    };
+    let output=Command::new("docker").args(["run","--rm","-v",&format!("{}:/scan:ro",bundle.display()),
+ "aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c",
+ "image","--input","/scan/image.tar","--scanners","vuln","--pkg-types","os","--format","json"]).output()?;
+    ensure!(
+        output.status.success(),
+        "Trivy: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let os = serde_json::from_slice(&output.stdout)?;
+    let cargo = audit("cargo", &dir)?;
+    let npm = audit("npm", &dir)?;
+    let rows = findings(&cargo, &npm, &os)?;
+    let built = (now() / 1_000_000) as u64;
+    if prior.is_some() {
+        let mut old = load(&bundle.join("audit.json"))?;
+        old.as_object_mut().context("audit")?.remove("deployed");
+        old["findings"] = json!(rows);
+        old["built"] = json!(built);
+        return save(Path::new("deployed.json"), &old);
+    }
+    let out = Command::new("docker")
+        .args([
+            "image",
+            "inspect",
+            "--format",
+            "{{.Id}}",
+            "cscl-dev:trial-ci",
+        ])
+        .output()?;
+    ensure!(out.status.success(), "inspect image");
+    let record = Report {
+        revision: env::var("GITHUB_SHA")?,
+        built,
+        image: std::str::from_utf8(&out.stdout)?
+            .trim()
+            .strip_prefix("sha256:")
+            .context("image ID")?
+            .to_owned(),
+        launcher: digest(&bundle.join("cscl-dev.exe"))?,
+        archive: digest(&bundle.join("image.tar"))?,
+        lock: digest(&bundle.join("Cargo.lock"))?,
+        npm: digest(&bundle.join("package-lock.json"))?,
+        findings: rows,
+        deployed: None,
+    };
+    record.validate()?;
+    let mut doc = json!(record);
+    doc["sources"] = json!(sources()?);
+    doc["resolution"] = load(Path::new("resolution.json"))?;
+    doc["rustsec"] = cargo["database"].clone();
+    doc["npm_report"] = npm
+        .get("auditReportVersion")
+        .context("npm version")?
+        .clone();
+    doc["os_scan"] = os["CreatedAt"].clone();
+    if Path::new("deployed.json").try_exists()? {
+        doc["deployed"] = load(Path::new("deployed.json"))?
+    }
+    save(&bundle.join("audit.json"), &doc)
+}
+
+fn package(stub: &str, bundle: &Path, dest: &Path) -> Result<()> {
+    let doc = load(&bundle.join("audit.json"))?;
+    let audit: Report = serde_json::from_value(doc.clone())?;
+    audit.validate()?;
+    let mut files = BTreeMap::new();
+    for name in [
+        "audit.json",
+        "cscl-dev.exe",
+        "image.tar",
+        "Cargo.lock",
+        "package-lock.json",
+    ] {
+        files.insert(format!("bin/{name}"), bundle.join(name));
+    }
+    for entry in fs::read_dir("management")? {
+        let p = entry?.path();
+        files.insert(
+            p.to_str()
+                .context("management")?
+                .trim_end_matches(".in")
+                .to_owned(),
+            p,
+        );
+    }
+    for entry in fs::read_dir("windows/option")? {
+        let p = entry?.path();
+        if p.extension().is_some_and(|s| s == "ps1") {
+            files.insert(format!("bin/{}", p.display()), p);
+        }
+    }
+    let inputs = sources()?;
+    ensure!(json!(inputs) == doc["sources"], "repair inputs changed");
+    for name in inputs.keys() {
+        files.insert(format!("repair/{name}"), name.into());
+    }
+    fs::create_dir_all(dest)?;
+    let version = env!("CARGO_PKG_VERSION");
+    let path = dest.join(format!("CSCL-dev-env-Installer-v{version}-windows-x64.exe"));
+    let mut file = File::create_new(&path)?;
+    let offset = io::copy(&mut File::open(stub)?, &mut file)?;
+    let mut entries = vec![];
+    for (name, input) in files {
+        let sum = digest(&input)?;
+        let size = io::copy(&mut File::open(input)?, &mut file)?;
+        entries.push((name, size, sum));
+    }
+    let footer = serde_json::to_vec(
+        &json!({"version":version,"revision":audit.revision,"offset":offset,"entries":entries}),
+    )?;
+    file.write_all(&footer)?;
+    file.write_all(&(footer.len() as u64).to_le_bytes())?;
+    file.write_all(b"CSCLENV1")?;
+    ensure!(
+        file.stream_position()? < 1 << 31,
+        "installer exceeds release limit"
+    );
+    println!("{}", path.display());
+    Ok(())
+}
+fn main() -> Result<()> {
+    let args: Vec<_> = env::args().skip(1).collect();
+    match args.as_slice() {
+        [cmd] if cmd == "report" => report(None),
+        [cmd, dir] if cmd == "report" => report(Some(dir)),
+        [cmd, stub, bundle, dest] if cmd == "package" => {
+            package(stub, bundle.as_ref(), dest.as_ref())
+        }
+        _ => anyhow::bail!("report [previous] | package stub bundle dest"),
+    }
+}
+#[test]
+fn unknown_severity_and_incomplete_scan() {
+    let cargo = json!({"vulnerabilities":{"list":[{"advisory":{"id":"rust"}}]}});
+    let npm = json!({"vulnerabilities":{"lib":{"severity":"low","via":[{"source":1}]}}});
+    let mut os = json!({"Metadata":{"OS":{"Family":"ubuntu"}},"Results":[{"Class":"os-pkgs","Vulnerabilities":[{"VulnerabilityID":"id","PkgName":"pkg","Severity":"HIGH"}]}]});
+    let rows = findings(&cargo, &npm, &os).unwrap();
+    assert_eq!(
+        rows.iter().map(Finding::blocks).collect::<Vec<_>>(),
+        [true, false, true, true]
+    );
+    os["Results"] = json!([]);
+    assert!(findings(&cargo, &npm, &os).is_err());
+}
