@@ -158,11 +158,11 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
         }
         return check_current(&s, &image("current")?.context("no local installation")?);
     }
-    let r = report(&staging, None)?;
-    let same = s
-        .last
-        .as_ref()
-        .is_some_and(|old| old.image == r.image && old.launcher == r.launcher);
+    let mut r = report(&staging, None)?;
+    if s.refresh(&mut r)? {
+        save(&file, &json!(s))?;
+    }
+    let same = s.last.as_ref().is_some_and(|old| old.matches_bundle(&r));
     if r.blocked() && !same && cur.is_some() {
         eprintln!("Candidate blocked. Using the assessment for the installed bundle.");
         s.decide(None, "candidate blocked")?;
@@ -289,6 +289,7 @@ mod tests {
             archive: hash(b"image.tar"),
             lock: hash(b"Cargo.lock"),
             npm: hash(b"package-lock.json"),
+            deployed: None,
             findings: vec![],
         };
         check_files(&dir, &r)?;

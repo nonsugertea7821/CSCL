@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import time
+import sys
 
 
 def digest(path):
@@ -23,7 +24,15 @@ def audit(args, key):
 
 
 def report():
-    bundle = Path('bundle')
+    prior = len(sys.argv) > 1
+    bundle = Path(sys.argv[1] if prior else 'bundle').resolve()
+    root = Path.cwd()
+    if prior:
+        os.chdir(bundle)
+    subprocess.run(['docker', 'run', '--rm', '-v', f'{bundle}:/scan:ro',
+                    'aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c',
+                    'image', '--input', '/scan/image.tar', '--scanners', 'vuln',
+                    '--pkg-types', 'os', '--format', 'json'], stdout=Path('os.json').open('wb'), check=True)
     cargo = audit(['cargo', 'audit', '--json'], 'vulnerabilities')
     npm = audit(['npm', 'audit', '--json'], 'vulnerabilities')
     os_scan = json.loads(Path('os.json').read_text())
@@ -42,6 +51,12 @@ def report():
     for result in results:
         for v in result.get('Vulnerabilities', []):
             findings.append(dict(id=v['VulnerabilityID'] + '/' + v['PkgName'], severity=v.get('Severity')))
+    if prior:
+        old = json.loads(Path('audit.json').read_text())
+        old.pop('deployed', None)
+        old.update(findings=findings, built=int(time.time()))
+        (root/'deployed.json').write_text(json.dumps(old))
+        return
     image = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}',
                                      'cscl-dev:trial-ci'], text=True).strip().removeprefix('sha256:')
     record = dict(revision=os.environ['GITHUB_SHA'], built=int(time.time()), image=image,
@@ -50,6 +65,8 @@ def report():
                   resolution=json.loads(Path('resolution.json').read_text()),
                   rustsec=cargo.get('database'), npm_report=npm['auditReportVersion'],
                   os_scan=os_scan.get('CreatedAt'), findings=findings)
+    if Path('deployed.json').exists():
+        record['deployed'] = json.loads(Path('deployed.json').read_text())
     (bundle/'audit.json').write_text(json.dumps(record, indent=2))
 
 

@@ -106,3 +106,7 @@ CI が署名する audit.json に両ロックとイメージ、ランチャー�
 Critical、High、深刻度の欠落は起動停止とする。保留期間中も脆弱性情報は取得時に評価する。
 168時間の対象は Cargo と npm の依存ツリー。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、
 両エージェント、Docker Desktop、WSL、GitHub CLI は公式安定版を使う。
+
+main のワークフローは互換範囲を超える直接依存の候補を実行概要に記録する。
+自動 PR は既定でオフ。利用者が管理するリポジトリの Actions で PR 作成を許可し、
+変数 `CSCL_AUTO_PR` にそのリポジトリの `owner/name` を設定すると、同じ差分につき1件のドラフトを作成する。

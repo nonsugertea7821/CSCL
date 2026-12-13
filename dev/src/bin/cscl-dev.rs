@@ -436,3 +436,31 @@ fn main() -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod integration {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires the local CI image and GitHub access"]
+    fn disposable_homes_and_relay() -> Result<()> {
+        verify()?;
+        let img = image("trial-ci")?.context("missing test image")?;
+        let revision = env::var("GITHUB_SHA")?;
+        let file = env::temp_dir().join(format!("cscl-{}.json", now()));
+        restore(&img, "all", &revision, &file, true)?;
+        assert!(!file.exists());
+        for a in AGENTS {
+            assert!(find(a)?.is_none());
+            assert!(query(&[
+                "volume",
+                "ls",
+                "-q",
+                "--filter",
+                &format!("label=cscl.trial={a}")
+            ])?
+            .is_empty());
+        }
+        Ok(())
+    }
+}

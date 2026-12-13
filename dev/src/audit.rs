@@ -17,6 +17,8 @@ pub struct Report {
     pub lock: String,
     pub npm: String,
     pub findings: Vec<Finding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deployed: Option<Box<Report>>,
 }
 impl Report {
     pub fn validate(&self) -> Result<()> {
@@ -32,6 +34,14 @@ impl Report {
         }
         ensure!(self.built > 0, "invalid timestamp");
         Ok(())
+    }
+    pub fn matches_bundle(&self, other: &Report) -> bool {
+        self.image == other.image
+            && self.launcher == other.launcher
+            && self.lock == other.lock
+            && self.npm == other.npm
+            && self.archive == other.archive
+            && self.revision == other.revision
     }
     pub fn blocked(&self) -> bool {
         self.findings.iter().any(|f| {
@@ -54,6 +64,24 @@ pub struct State {
     pub attempted: u64,
 }
 impl State {
+    pub fn refresh(&mut self, candidate: &mut Report) -> Result<bool> {
+        if let Some(current) = candidate.deployed.take() {
+            current.validate()?;
+            ensure!(
+                current.built <= candidate.built && current.deployed.is_none(),
+                "invalid assessment"
+            );
+            if self
+                .last
+                .as_ref()
+                .is_some_and(|last| last.matches_bundle(&current) && last.built <= current.built)
+            {
+                self.decide(Some(*current), "reassessed installed version")?;
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
     pub fn decide(&mut self, report: Option<Report>, event: &str) -> Result<bool> {
         self.attempted = (now() / 1_000_000) as u64;
         self.event = event.into();
@@ -84,11 +112,25 @@ mod tests {
             launcher: h.clone(),
             lock: h.clone(),
             npm: h,
+            deployed: None,
             findings: vec![Finding {
                 id: "test".into(),
                 severity: s.map(str::to_owned),
             }],
         }
+    }
+    #[test]
+    fn assess_installed_before_fallback() -> Result<()> {
+        let mut state = State::default();
+        state.decide(Some(fixture(Some("Low"), 1)), "installed")?;
+        let mut candidate = fixture(Some("Low"), 3);
+        candidate.image = "b".repeat(64);
+        candidate.deployed = Some(Box::new(fixture(Some("High"), 2)));
+        assert!(state.refresh(&mut candidate)?);
+        assert!(!state.decide(None, "update failed")?);
+        assert!(!state.decide(None, "offline")?);
+        assert!(state.decide(Some(candidate), "installed")?);
+        Ok(())
     }
     #[test]
     fn offline_and_refresh() -> Result<()> {
