@@ -6,6 +6,7 @@ import shutil
 import struct
 import sys
 import tomllib
+from sources import repair_inputs
 
 VERSION = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
 NAME = f"CSCL-dev-env-Installer-v{VERSION}-windows-x64.exe"
@@ -19,8 +20,7 @@ def package(stub, bundle, dest):
         inputs["management/" + path.name.removesuffix(".in")] = path
     for path in Path("windows/option").glob("*.ps1"):
         inputs["bin/" + path.as_posix()] = path
-    for path in [Path("Cargo.toml"), Path("package.json"), Path("rust-toolchain.toml"),
-                 Path("Dockerfile"), Path("build.rs"), *Path("src").rglob("*.rs"), *Path("tests").glob("*.rs")]:
+    for path in repair_inputs():
         inputs["repair/" + path.as_posix()] = path
     entries = []
     dest.mkdir(exist_ok=True)

@@ -11,45 +11,94 @@ CSCL 本体、検査、#43 の生成器はイメージ内の Python で動く。
    [GitHub CLI](https://cli.github.com/) の公式安定版を導入する。
    Docker Desktop の Settings → Resources → Advanced → Disk image location で保存先を選ぶ。
    手動起動にする場合は General のサインイン時起動をオフにする。
-2. 通常権限の PowerShell で `gh auth login` を済ませ、Actions の CSCL tools の成功した実行を選ぶ。
-   PR のコミット一覧で完全な SHA と照合する。以下の取得先は新規の空ディレクトリを使う。
+2. GitHub CLI で `gh auth login` を済ませる。通常版は [Releases](https://github.com/nonsugertea7821/CSCL/releases) の `dev-env-v0.1.0`、試用版は Actions の CSCL tools から、Windows と Linux の検査、署名、install-test の成功を確認する。タグまたは PR のコミット一覧から64桁の SHA を確認する。
+3. 通常権限の PowerShell で取得先と導入先を選ぶ。以下は PR 試用の例。通常版は `$trial = $false` に変更する。導入先には新しいパスを指定する。
 
 ```powershell
+$trial = $true
 $repo = 'nonsugertea7821/CSCL'
 $sha = Read-Host 'Commit SHA (64 hex)'
 if ($sha -cnotmatch '^[0-9a-f]{64}$') { throw 'Invalid SHA' }
-$run = Read-Host 'CSCL tools run ID'
-$dir = "D:\CSCL\trial-$run"
-New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null
-gh run download $run -R $repo -n cscl-dev-win-x64 -D $dir
+$name = 'CSCL-dev-env-Installer-v0.1.0-windows-x64.exe'
+$download = Join-Path 'D:\CSCL' ([guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $download -ErrorAction Stop | Out-Null
+if ($trial) {
+    $run = Read-Host 'CSCL tools run ID'
+    $dir = Join-Path $download 'PR 試用'
+    gh run download $run -R $repo -n cscl-dev-win-x64 -D $download
+} else {
+    $dir = 'D:\CSCL\installed'
+    gh release download dev-env-v0.1.0 -R $repo -p $name -D $download
+}
 if ($LASTEXITCODE) { throw 'Download failed' }
-Set-Location -LiteralPath $dir
-gh attestation verify audit.json --repo $repo --signer-workflow "$repo/.github/workflows/tools.yml" --source-digest $sha
+$exe = Join-Path $download $name
+$verify = @('attestation','verify',$exe,'--repo',$repo,'--signer-workflow',"$repo/.github/workflows/tools.yml",'--source-digest',$sha)
+if (!$trial) { $verify += @('--source-ref','refs/heads/main') }
+gh @verify
 if ($LASTEXITCODE) { throw 'Invalid provenance' }
-$a = Get-Content audit.json -Raw | ConvertFrom-Json
-if ($a.revision -cne $sha) { throw 'Wrong commit' }
-if ((Get-FileHash .\cscl-dev.exe -Algorithm SHA256).Hash -ne $a.launcher) { throw 'Invalid launcher' }
+$mode = if ($trial) { '--trial' } else { '--install' }
+& $exe $mode $sha $dir
+if ($LASTEXITCODE) { throw 'Install failed' }
+$cli = Join-Path $dir 'bin\cscl-dev.exe'
+& $cli diagnosis
+```
+
+4. GitHub のビルド来歴で EXE のハッシュ・配布元・ワークフロー・ソース SHA を確認してから実行する。
+   Windows の Authenticode 署名は別の仕組み。インストーラーはユーザー権限で動作し、同梱ファイルの
+   ハッシュと監査記録を照合してから新規フォルダーへ切り替える。既存の導入先を保持する。
+5. `diagnosis` は Docker の停止中でも同梱版の監査結果を表示する。`BLOCKED` の場合は
+   下の管理作業へ進む。`ALLOW` の場合は手動で Docker Desktop を起動する。PR 試用では次を実行する。
+
+```powershell
 docker desktop start
 docker --context desktop-linux info --format '{{.OSType}}/{{.Architecture}}'
-.\cscl-dev.exe trial $sha
+if ($LASTEXITCODE) { throw 'Check Docker Desktop' }
+& $cli trial $sha
 if ($LASTEXITCODE) { throw 'Check audit.json and trial log' }
 ```
 
-3. `linux/x86_64` または `linux/amd64`、両 CLI の版、既存検査5件、
-   両ホームでの `PASS exit42` と最後の `PASS CSCL trial <SHA>` を確認する。
-   `trial` は対象 SHA の作業ツリーと一時ホームを使い、検査後に一時ホームと試用タグを解放する。
+6. `linux/x86_64` または `linux/amd64`、両 CLI の版、既存検査5件、両ホームでの
+   `PASS exit42` と `PASS CSCL trial <SHA>` を確認する。試用前後で
    `docker --context desktop-linux volume ls --filter name=cscl-trial-` と
-   `docker --context desktop-linux ps --filter label=cscl.session` で前後を比較する。
-   終了時に他の利用者やコンテナの状況を確認し、必要に応じて `docker desktop stop` を実行する。
+   `docker --context desktop-linux ps --filter label=cscl.session` を比較する。
+   試用専用のボリュームとコンテナは終了時に解放する。他プロジェクトの利用状況に応じて
+   `docker desktop stop` を実行する。
+
+## 管理作業
+
+ホスト側の管理エージェントは任意。人が `Set-Location (Join-Path $dir 'management')` を実行し、
+`codex` または `claude` を開いて作業を依頼する。配布時に `management/*.md.in` を
+`AGENTS.md` と `CLAUDE.md` に展開する。ポリシーは `management/policy.toml`、
+利用者の設定は `config/settings.json`、依存の修復に使う管理ソースは `repair/`、
+ローカルの修正は `patches/` に置く。開発セッションは人が別の端末で開始する。
+
+### ローカルでの修復
+
+人が管理エージェントに修復を依頼するか、自分で `& $cli repair` を実行する。
+Docker Desktop と GitHub CLI が必要。対象は署名を検証したインストーラーの同梱版。
+今回の対象は `serde_json 1.0.154` の RUSTSEC-2026-0649、0650、0659。
+ほかの停止要因がある場合は診断に戻る。公式リリースの採用には168時間の保留を適用する。
+この操作では既存の版に [修正1](https://github.com/serde-rs/json/commit/54ccea4805ddc0fc7b9749189cc408c0f5081913)
+と [修正2](https://github.com/serde-rs/json/commit/4cfdc2837fdaee3028d413e767c1f30e08e8f05a) のソース差分を適用する。
+
+- 管理 CLI は署名に結び付いたソースと検査器、依存ロック、公式配布元の差分をハッシュで照合する。
+- 専用の Docker ビルドで依存資材を取得し、通信を切った工程で元の crate と修正後の4ファイルを検証する。
+  Rust のテスト後に Linux 版と Windows x64 GNU 版を生成し、両エージェントの一時ホームで共通検査と #43 を追試する。
+- 成功時は `patches/serde_json-*/receipt.json` に変更前後のハッシュと検証記録を残す。
+  PR 試用版は追試と記録で終了する。通常版は現在の監査と対象の一致を確認して切り替える。
+  次の起動時に公式版が検査を通ると通常の更新経路で復帰する。
+- 別の依存先や差分には対象固有の検証方法を管理機構に追加する。個人の修復結果は端末内に保持する。
+  Windows の管理エージェントには管理用指示書の参照とパッチ作業に必要な範囲の権限だけを付与する。
 
 ## 通常利用
 
-管理者が main で `CSCL_PUBLISH=true` を有効化すると、署名後の配布先は GitHub Releases の
-`cscl-dev` になる。通常版は `gh release download cscl-dev -R nonsugertea7821/CSCL -D D:\CSCL\bin`
-で取得し、上の検証に `--source-ref refs/heads/main` を加える。起動前に Docker Desktop を手動で起動する。
+リポジトリで `CSCL_PUBLISH=true` を設定すると main の検証後に初版を発行する。
+`dev-env-v0.1.0` は版ごとのインストーラー、`cscl-dev` は起動前の監査・更新データの配布先。
+管理機構を更新するときは Cargo.toml の版を更新して新しいタグを使う。
+Docker Desktop は手動で起動する。
 
 ```powershell
-$cli = 'D:\CSCL\bin\cscl-dev.exe'
+$cli = 'D:\CSCL\installed\bin\cscl-dev.exe'
 & $cli doctor
 & $cli codex
 & $cli claude
@@ -69,8 +118,7 @@ $cli = 'D:\CSCL\bin\cscl-dev.exe'
 - `verify` は共通検査を実行する。`test-recovery SHA` は一時ホームで追試する。
   `restore codex SHA`、`restore claude SHA`、`restore all SHA` は新規ホームを検証して参照先を更新し、旧ホームを保持する。
 - `clean` は試用タグを表示し、対象ごとに REMOVE の入力を求める。
-- 任意の端末管理スクリプトは同じ SHA の `dev/windows/option` から内容を確認して
-  `bin\windows\option` に配置する。`Path.ps1` はユーザー PATH、`Register.ps1` は再起動後の初回サインイン更新を登録する。
+- 任意の端末管理スクリプトは`bin\windows\option` に同梱する。内容を確認して使う。`Path.ps1` はユーザー PATH、`Register.ps1` は再起動後の初回サインイン更新を登録する。
   解除はそれぞれ `-Remove` を付ける。`Start.ps1 codex` は Desktop の開始と終了も管理する。
   `Update.ps1` は WSL、Desktop、CSCL の順に更新する。
 

@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 use std::{io::Read, process::Command};
 const REPO: &str = "nonsugertea7821/CSCL";
 const WORKFLOW: &str = "nonsugertea7821/CSCL/.github/workflows/tools.yml";
-fn digest(path: &Path) -> Result<String> {
+pub(super) fn digest(path: &Path) -> Result<String> {
     let mut file = File::open(path)?;
     let mut h = Sha256::new();
     let mut buf = [0u8; 65536];
@@ -19,7 +19,7 @@ fn digest(path: &Path) -> Result<String> {
     }
     Ok(format!("{:x}", h.finalize()))
 }
-fn report(dir: &Path, trial: Option<&str>) -> Result<Report> {
+pub(super) fn report(dir: &Path, trial: Option<&str>) -> Result<Report> {
     let path = dir.join("audit.json");
     let r: Report = serde_json::from_slice(&fs::read(&path)?)?;
     r.validate()?;
@@ -40,7 +40,7 @@ fn report(dir: &Path, trial: Option<&str>) -> Result<Report> {
     ensure!(gh.status()?.success(), "invalid provenance");
     Ok(r)
 }
-fn check_files(dir: &Path, r: &Report) -> Result<()> {
+pub(super) fn check_files(dir: &Path, r: &Report) -> Result<()> {
     ensure!(
         digest(&dir.join("Cargo.lock"))? == r.lock
             && digest(&dir.join("package-lock.json"))? == r.npm,
@@ -53,7 +53,7 @@ fn check_files(dir: &Path, r: &Report) -> Result<()> {
     );
     Ok(())
 }
-fn load_image(dir: &Path, r: &Report) -> Result<String> {
+pub(super) fn load_image(dir: &Path, r: &Report) -> Result<String> {
     check_files(dir, r)?;
     let tar = dir.join("image.tar");
     ensure!(
@@ -89,6 +89,17 @@ pub fn diagnosis(bin: &Path) -> Result<()> {
         println!("Management: {}", root.join("management").display());
     }
     if r.blocked() {
+        if r.findings.iter().any(|f| {
+            f.id.starts_with("RUSTSEC-2026-06")
+                && [
+                    "RUSTSEC-2026-0649",
+                    "RUSTSEC-2026-0650",
+                    "RUSTSEC-2026-0659",
+                ]
+                .contains(&f.id.as_str())
+        }) {
+            println!("serde_json 1.0.157 eligible from 2026-12-14T03:08:15Z; verify a fresh audit. Local recipe: cscl-dev repair");
+        }
         println!("Wait for a verified release or request local repair. See audit.json.");
     }
     Ok(())
@@ -209,6 +220,30 @@ pub fn rollback(dir: &Path) -> Result<()> {
     }
     activate(dir, &old)
 }
+pub(super) fn install_repair(
+    dir: &Path,
+    base: &Report,
+    local: &Report,
+    out: &Path,
+    id: &str,
+    receipt: &Value,
+) -> Result<()> {
+    let mut state = state(&dir.join("audit.json"))?;
+    let cur = image("current")?;
+    ensure!(
+        state
+            .last
+            .as_ref()
+            .is_none_or(|r| r.matches_bundle(base) && r.built <= base.built),
+        "use the installer matching the current assessment"
+    );
+    let version = dir.join(&local.image).join(&local.launcher);
+    fs::create_dir_all(&version)?;
+    save(&version.join("repair.json"), receipt)?;
+    save(&out.join("audit.json"), &json!(local))?;
+    install(dir, &mut state, local, out, id, cur.as_deref())
+}
+
 pub fn update(dir: &Path, free: bool) -> Result<()> {
     let file = dir.join("audit.json");
     let mut s = state(&file)?;
@@ -242,6 +277,23 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             return check_current(&s, cur.as_deref().unwrap());
         }
         fs::remove_file(pin)?;
+    }
+    if let Some(current) = s.last.as_ref() {
+        if r.blocked()
+            && dir
+                .join(&current.image)
+                .join(&current.launcher)
+                .join("repair.json")
+                .try_exists()?
+        {
+            if !repair::current_matches(dir, current, &r)? {
+                s.blocked = true;
+                s.decide(None, "repair scope changed")?;
+                save(&file, &json!(s))?;
+                bail!("new assessment outside repair scope")
+            }
+            return check_current(&s, cur.as_deref().context("missing repaired image")?);
+        }
     }
     if r.blocked() && !same && cur.is_some() {
         eprintln!("Candidate blocked. Using the assessment for the installed bundle.");

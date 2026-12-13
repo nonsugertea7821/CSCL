@@ -2,6 +2,8 @@
 mod engine;
 #[path = "../release.rs"]
 mod release;
+#[path = "../repair.rs"]
+mod repair;
 use anyhow::{bail, ensure, Context, Result};
 use cscl_tools::*;
 use engine::*;
@@ -234,7 +236,7 @@ fn main() -> Result<()> {
     let args: Vec<_> = env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("help");
     if cmd == "help" {
-        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | update | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
+        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | repair | update | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
         return Ok(());
     }
     let exe = env::current_exe()?;
@@ -245,7 +247,8 @@ fn main() -> Result<()> {
     }
     if trial_marker.try_exists()? {
         ensure!(
-            cmd == "trial" && arg(&args, 2)? == fs::read_to_string(&trial_marker)?,
+            cmd == "repair"
+                || cmd == "trial" && arg(&args, 2)? == fs::read_to_string(&trial_marker)?,
             "PR installation: use trial SHA or diagnosis"
         );
     }
@@ -277,7 +280,7 @@ fn main() -> Result<()> {
     let startup = matches!(cmd, "codex" | "claude" | "shell");
     let exclusive = matches!(
         cmd,
-        "update" | "rollback" | "restore" | "test-recovery" | "clean" | "trial"
+        "repair" | "update" | "rollback" | "restore" | "test-recovery" | "clean" | "trial"
     );
     if exclusive {
         lease
@@ -286,6 +289,14 @@ fn main() -> Result<()> {
         for who in AGENTS {
             ensure!(find(who)?.is_none(), "close {who} first")
         }
+    }
+    if cmd == "repair" {
+        let trial = if trial_marker.try_exists()? {
+            Some(fs::read_to_string(&trial_marker)?)
+        } else {
+            None
+        };
+        return repair::apply(&dir, bin, trial.as_deref());
     }
     if cmd == "trial" {
         let rev = arg(&args, 2)?;

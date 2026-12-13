@@ -6,6 +6,7 @@ import os
 import subprocess
 import time
 import sys
+from sources import repair_inputs
 
 
 def digest(path):
@@ -62,6 +63,7 @@ def report():
     record = dict(revision=os.environ['GITHUB_SHA'], built=int(time.time()), image=image,
                   launcher=digest(bundle/'cscl-dev.exe'), archive=digest(bundle/'image.tar'),
                   lock=digest(bundle/'Cargo.lock'), npm=digest(bundle/'package-lock.json'),
+                  sources={p.as_posix(): digest(p) for p in repair_inputs()},
                   resolution=json.loads(Path('resolution.json').read_text()),
                   rustsec=cargo.get('database'), npm_report=npm['auditReportVersion'],
                   os_scan=os_scan.get('CreatedAt'), findings=findings)
