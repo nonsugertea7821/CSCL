@@ -44,16 +44,19 @@ impl Report {
             && self.revision == other.revision
     }
     pub fn blocked(&self) -> bool {
-        self.findings.iter().any(|f| {
-            !matches!(
-                f.severity
-                    .as_deref()
-                    .unwrap_or("")
-                    .to_ascii_lowercase()
-                    .as_str(),
-                "medium" | "moderate" | "low" | "negligible"
-            )
-        })
+        self.findings.iter().any(Finding::blocks)
+    }
+}
+impl Finding {
+    pub fn blocks(&self) -> bool {
+        !matches!(
+            self.severity
+                .as_deref()
+                .unwrap_or("")
+                .to_ascii_lowercase()
+                .as_str(),
+            "medium" | "moderate" | "low" | "negligible"
+        )
     }
 }
 #[derive(Serialize, Deserialize, Default, Debug)]

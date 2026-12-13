@@ -99,6 +99,13 @@ jobs:
             bash ci/review.sh
           fi
       - run: python3 ci/report.py
+      - name: Show launcher decision before download
+        run: cargo run --locked --example audit_summary -- bundle/audit.json | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cscl-audit
+          path: dev/bundle/audit.json
       - uses: actions/upload-artifact@v4
         with:
           name: cscl-dev-win-x64
