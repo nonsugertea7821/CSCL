@@ -14,7 +14,7 @@ RUN --mount=type=tmpfs,target=/mnt/codex-probe \
  && cp -a /node/. /usr/local/ \
  && if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi \
  && mkdir -p /opt/cscl && cp /src/package*.json /opt/cscl/ \
- && npm ci --prefix /opt/cscl --no-audit --no-fund --allow-scripts=@anthropic-ai/claude-code \
+ && npm ci --prefix /opt/cscl --no-audit --no-fund --strict-allow-scripts \
  && npm cache clean --force \
  && install -m 755 /src/start.sh /usr/local/bin/cscl \
  && install -m 755 /src/check.sh /usr/local/bin/cscl-check \

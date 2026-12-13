@@ -121,6 +121,48 @@ fn download(raw: &str, dest: &Path) -> Result<bool> {
         _ => bail!("release download failed: {rc}"),
     }
 }
+// Docker tags and a Windows file cannot share a transaction. A durable
+// intent lets the next operation finish a verified switch after a crash.
+fn activate(dir: &Path, state: &State) -> Result<()> {
+    save(&dir.join("activate.json"), &json!(state))?;
+    finish_activation(dir)
+}
+pub fn finish_activation(dir: &Path) -> Result<()> {
+    let journal = dir.join("activate.json");
+    if !journal.try_exists()? {
+        return Ok(());
+    }
+    let next = state(&journal)?;
+    let r = next.last.as_ref().context("missing activation manifest")?;
+    r.validate()?;
+    let root = dir.join(&r.image).join(&r.launcher);
+    ensure!(
+        digest(&root.join("cscl-dev.exe"))? == r.launcher
+            && digest(&root.join("Cargo.lock"))? == r.lock
+            && digest(&root.join("package-lock.json"))? == r.npm,
+        "incomplete activation"
+    );
+    let target = format!("sha256:{}", r.image);
+    let previous = image("previous")?;
+    let staged = image("trial-ci")?;
+    let current = image("current")?;
+    ensure!(
+        [&previous, &staged, &current]
+            .iter()
+            .any(|v| v.as_ref() == Some(&target)),
+        "missing verified image"
+    );
+    if current.as_ref() != Some(&target) {
+        tag(&target, "current")?;
+    }
+    save(&dir.join("audit.json"), &json!(next))?;
+    if staged.as_ref() == Some(&target) {
+        run(&["image", "rm", "cscl-dev:trial-ci"])?;
+    }
+    fs::remove_file(journal)?;
+    Ok(())
+}
+
 pub fn rollback(dir: &Path) -> Result<()> {
     let id = image("previous")?.context("missing previous image")?;
     let file = dir.join("previous.json");
@@ -134,8 +176,10 @@ pub fn rollback(dir: &Path) -> Result<()> {
         "missing matching report"
     );
     old.event = "rollback".into();
-    save(&dir.join("audit.json"), &json!(old))?;
-    tag(&id, "current")
+    if let Some(r) = prior.last {
+        save(&dir.join("rollback.json"), &json!(r))?;
+    }
+    activate(dir, &old)
 }
 pub fn update(dir: &Path, free: bool) -> Result<()> {
     let file = dir.join("audit.json");
@@ -154,7 +198,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             let r = report(local, None)?;
             ensure!(!r.blocked(), "blocked bundle");
             let id = load_image(local, &r)?;
-            install(dir, &file, &mut s, &r, local, &id, None)?;
+            install(dir, &mut s, &r, local, &id, None)?;
         }
         return check_current(&s, &image("current")?.context("no local installation")?);
     }
@@ -163,6 +207,14 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
         save(&file, &json!(s))?;
     }
     let same = s.last.as_ref().is_some_and(|old| old.matches_bundle(&r));
+    let pin = dir.join("rollback.json");
+    if pin.try_exists()? {
+        let rejected: Report = serde_json::from_slice(&fs::read(&pin)?)?;
+        if rejected.matches_bundle(&r) && !same && cur.is_some() {
+            return check_current(&s, cur.as_deref().unwrap());
+        }
+        fs::remove_file(pin)?;
+    }
     if r.blocked() && !same && cur.is_some() {
         eprintln!("Candidate blocked. Using the assessment for the installed bundle.");
         s.decide(None, "candidate blocked")?;
@@ -193,9 +245,13 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             ensure!(download(name, &staging.join(name))?, "download interrupted")
         }
         let id = load_image(&staging, &r)?;
-        install(dir, &file, &mut s, &r, &staging, &id, cur.as_deref())
+        install(dir, &mut s, &r, &staging, &id, cur.as_deref())
     })();
     if let Err(e) = attempt {
+        ensure!(
+            !dir.join("activate.json").try_exists()?,
+            "activation interrupted, retry update: {e}"
+        );
         eprintln!("Update failed: {e}");
         let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
         s.decide(None, &format!("update failed: {e}"))?;
@@ -206,7 +262,6 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
 }
 fn install(
     dir: &Path,
-    file: &Path,
     s: &mut State,
     r: &Report,
     src: &Path,
@@ -241,11 +296,8 @@ fn install(
         save(&dir.join("previous.json"), &json!(&s))?;
         tag(old, "previous")?;
     }
-    tag(id, "current")?;
     s.decide(Some(r.clone()), "installed")?;
-    save(file, &json!(s))?;
-    let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
-    Ok(())
+    activate(dir, s)
 }
 pub fn selected(dir: &Path) -> Result<Option<PathBuf>> {
     let s = state(&dir.join("audit.json"))?;

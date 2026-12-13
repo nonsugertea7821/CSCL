@@ -283,6 +283,9 @@ fn main() -> Result<()> {
         return result;
     }
     let mut map = get_map(&path)?;
+    if startup || matches!(cmd, "update" | "rollback" | "clean") {
+        release::finish_activation(&dir)?;
+    }
     if cmd == "rollback" {
         return release::rollback(&dir);
     }
