@@ -387,7 +387,7 @@ fn apply(
         // signed assessment, the entire fresh scan and per-advisory evidence.
         local.findings.retain(|f| !scope.contains_key(&f.id));
         ensure!(!local.blocked(), "unresolved findings");
-        restore(&id, "all", &base.revision, &work.join("test.json"), true)?;
+        check_homes(&id, &base.revision)?;
         ensure!(
             exp == release::digest(&out.join("cscl-exp"))?
                 && local.launcher == release::digest(&out.join("cscl-dev.exe"))?,

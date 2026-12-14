@@ -3,7 +3,6 @@ use super::*;
 use std::{
     io::Write,
     process::{Command, Stdio},
-    time::Instant,
 };
 #[test]
 #[ignore = "requires the CI development image and Docker"]
@@ -23,25 +22,16 @@ fn isolated_runner() -> Result<()> {
         "/home/ubuntu",
         "-e",
         "CSCL_AGENT=codex",
-        "-e",
-        &format!("CSCL_IMAGE={img}"),
         &img,
         "infinity",
     ])?;
     let guard = Session(id.clone());
-    run(&["exec", &id, "git", "init", "-q"])?;
     run(&[
         "exec",
         &id,
-        "git",
-        "-c",
-        "user.name=Test",
-        "-c",
-        "user.email=test@example.org",
-        "commit",
-        "--allow-empty",
-        "-qm",
-        "init",
+        "sh",
+        "-ec",
+        "printf dummy > /home/ubuntu/cscl-private-work; mkdir -p /home/ubuntu/.codex; printf dummy > /home/ubuntu/.codex/auth.json",
     ])?;
     let cli = |args: &[&str], input: &[u8]| -> Result<Value> {
         let mut child = docker()
@@ -79,40 +69,19 @@ fn isolated_runner() -> Result<()> {
     run(&["exec", "-w", work, &id, "sh", "-c", "printf a >x"])?;
     let client = id.clone();
     let worker = thread::spawn(move || relay(&client, "codex", &img));
-    let execute = |args: &[&str], input: &[u8]| -> Result<(Value, u128)> {
+    let execute = |args: &[&str], input: &[u8]| -> Result<Value> {
         let mut request = vec!["run", key];
         request.extend_from_slice(args);
         let job = cli(&request, input)?;
-        let start = Instant::now();
         let result = cli(&["result", job["run_id"].as_str().unwrap(), "--wait"], &[])?;
         ensure!(
             matches!(result["status"].as_str(), Some("finished" | "timeout")),
             "{result}"
         );
-        Ok((result, start.elapsed().as_micros()))
+        Ok(result)
     };
-    let mut times = vec![];
-    for _ in 0..env::var("CSCL_REPEAT")
-        .unwrap_or_else(|_| "2".into())
-        .parse::<usize>()?
-    {
-        let (r, duration) = execute(&["--", "probe", "status"], &[])?;
-        assert_eq!(r["exit_code"], 17, "{r}");
-        times.push(duration);
-        println!(
-            "relay and Docker {duration} us, child {} us",
-            r["elapsed_us"]
-        );
-    }
-    times.sort();
-    let n = times.len();
-    ensure!(n > 0, "CSCL_REPEAT");
-    println!(
-        "n={n} median={} p95={} us",
-        (times[(n - 1) / 2] + times[n / 2]) / 2,
-        times[(95 * n - 1) / 100]
-    );
-    let (r, _) = execute(&["--stdin", "--", "probe", "", "a b"], b"\0\xff")?;
+    assert_eq!(execute(&["--", "probe", "status"], &[])?["exit_code"], 17);
+    let r = execute(&["--stdin", "--", "probe", "", "a b"], b"\0\xff")?;
     assert_eq!(r["exit_code"], 0, "{r}");
     assert_eq!(r["stderr"], "err");
     let out = docker()
@@ -128,27 +97,10 @@ fn isolated_runner() -> Result<()> {
         ])?,
         "b"
     );
-    assert_eq!(
-        execute(
-            &[
-                "--take",
-                r["run_id"].as_str().unwrap(),
-                "x",
-                "--",
-                "probe",
-                "",
-                "a b"
-            ],
-            &[]
-        )?
-        .0["stdout"],
-        "b"
-    );
+    assert_eq!(execute(&["--", "probe", "", "a b"], &[])?["stdout"], "a");
     assert_eq!(query(&["exec", &id, "cat", &format!("{work}/x")])?, "a");
-    assert_eq!(execute(&["--", "probe", "signal"], &[])?.0["signal"], 15);
-    assert_eq!(execute(&["--", "probe", "sleep"], &[])?.0["timeout"], true);
-    cli(&["reset", key], &[])?;
-    assert!(query(&["exec", &id, "ls", "-A", work])?.is_empty());
+    assert_eq!(execute(&["--", "probe", "signal"], &[])?["signal"], 15);
+    assert_eq!(execute(&["--", "probe", "sleep"], &[])?["timeout"], true);
     cli(&["destroy", key], &[])?;
     run(&["exec", &id, "test", "!", "-e", work])?;
     drop(guard);

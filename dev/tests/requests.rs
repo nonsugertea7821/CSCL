@@ -39,9 +39,7 @@ fn pending_request_preserves_inputs() -> Result<()> {
     for terminal in ["stopped", "interrupted"] {
         let result = call(&request);
         let run = result["run_id"].as_str().unwrap();
-        for op in ["destroy", "reset"] {
-            assert!(!invoke(&[op, id]).status.success());
-        }
+        assert!(!invoke(&["destroy", id]).status.success());
         assert!(!invoke(&request).status.success());
         if terminal == "stopped" {
             call(&["stop", run]);

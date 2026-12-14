@@ -96,10 +96,7 @@ fn extract(f: &mut File, m: &Manifest, root: &Path) -> Result<bool> {
             "audit mismatch {file}"
         );
     }
-    for name in ["logs", "cache", "patches", "config"] {
-        fs::create_dir(root.join(name))?
-    }
-    fs::write(root.join("config/settings.json"), "{}\n")?;
+    fs::create_dir(root.join("patches"))?;
     Ok(r.blocked())
 }
 fn install(f: &mut File, m: &Manifest, dest: &Path) -> Result<bool> {

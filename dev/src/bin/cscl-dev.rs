@@ -52,7 +52,10 @@ fn check_volume(name: &str, who: &str) -> Result<()> {
         "{{json .Labels}}",
         name,
     ])?)?;
-    ensure!(labels["cscl.home"] == who, "home mismatch; use doctor");
+    ensure!(
+        labels["cscl.home"] == who,
+        "home volume does not match the agent"
+    );
     Ok(())
 }
 fn mount(vol: &str) -> String {
@@ -81,14 +84,7 @@ impl Drop for Session {
         let _ = query(&["stop", "-t", "2", &self.0]);
     }
 }
-fn session(
-    who: &str,
-    vol: &str,
-    image: &str,
-    program: &str,
-    existing: bool,
-    revision: &str,
-) -> Result<()> {
+fn session(who: &str, vol: &str, image: &str, program: &str, existing: bool) -> Result<()> {
     let id = query(&[
         "run",
         "--pull=never",
@@ -106,11 +102,7 @@ fn session(
         "-e",
         &format!("CSCL_AGENT={who}"),
         "-e",
-        &format!("CSCL_IMAGE={image}"),
-        "-e",
         &format!("CSCL_EXISTING={}", u8::from(existing)),
-        "-e",
-        &format!("CSCL_REVISION={revision}"),
         "--entrypoint",
         "/bin/sleep",
         image,
@@ -128,52 +120,10 @@ fn session(
             eprintln!("relay: {e}")
         }
     });
-    let result = {
-        let res = run(&[
-            "exec",
-            "-it",
-            "-w",
-            "/home/ubuntu/CSCL",
-            &id,
-            "cscl-exp",
-            "session",
-            program,
-        ]);
-        if find(who)?.as_deref() == Some(&id) {
-            run(&["exec", "-w", "/home/ubuntu/CSCL", &id, "cscl-exp", "record"])?
-        }
-        res
-    };
+    let result = run(&["exec", "-it", "-w", "/home/ubuntu/CSCL", &id, program]);
     drop(guard);
     let _ = worker.join();
     result
-}
-fn view(who: &str, vol: &str, img: &str, logs: bool) -> Result<()> {
-    check_volume(vol, who)?;
-    let m = mount(vol) + ",readonly";
-    let agent_env = format!("CSCL_AGENT={who}");
-    let mut flags = vec![
-        "run",
-        "--rm",
-        "--pull=never",
-        "--read-only",
-        "--cap-drop=ALL",
-        "--network=none",
-        "--security-opt=no-new-privileges",
-        "--mount",
-        &m,
-        "-w",
-        "/home/ubuntu/CSCL",
-        "-e",
-        &agent_env,
-        "--entrypoint",
-    ];
-    if logs {
-        flags.extend(["bash", img, "-c", "tail -n 100 ~/.cscl-logs/*.log"])
-    } else {
-        flags.extend(["cscl-exp", img, "status"])
-    }
-    run(&flags)
 }
 fn get_map(path: &Path) -> Result<Value> {
     if path.try_exists()? {
@@ -184,14 +134,10 @@ fn get_map(path: &Path) -> Result<Value> {
         Ok(json!({}))
     }
 }
-fn restore(img: &str, who: &str, revision: &str, path: &Path, disposable: bool) -> Result<()> {
+fn check_homes(img: &str, revision: &str) -> Result<()> {
     ensure!(hex(revision, 64), "64-character commit SHA required");
-    let mut map = get_map(path)?;
     for a in AGENTS {
-        if who != "all" && agent(who)? != a {
-            continue;
-        }
-        let vol = volume(a, if disposable { "disposable" } else { "home" })?;
+        let vol = volume(a, "disposable")?;
         println!("Checking {vol}");
         let result = (|| -> Result<()> {
             run(&[
@@ -214,33 +160,17 @@ fn restore(img: &str, who: &str, revision: &str, path: &Path, disposable: bool) 
             run(&["run","--rm","--network=none","--mount",&mount(&vol),"--entrypoint","bash",img,"-ec","cd /home/ubuntu/CSCL; grep -Fx $1 .recovery-agent; git rev-parse HEAD | grep -Fx $2; rm .recovery-agent","verify",a,revision])?;
             Ok(())
         })();
-        if disposable {
-            run(&["volume", "rm", &vol])?
-        }
+        run(&["volume", "rm", &vol])?;
         result?;
-        map[a] = json!(vol);
     }
-    if !disposable {
-        if path.exists() {
-            fs::copy(path, path.with_extension("bak"))?;
-        }
-        save(path, &map)?;
-    }
-    println!(
-        "PASS CSCL {} {revision}",
-        if disposable {
-            "test-recovery"
-        } else {
-            "recovery"
-        }
-    );
+    println!("Both homes passed checks at {revision}");
     Ok(())
 }
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("help");
     if cmd == "help" {
-        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | repair prepare | repair apply ID | update | rollback | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
+        println!("cscl-dev codex | claude | shell AGENT | stop [AGENT]\ndiagnosis | repair prepare | repair apply ID | update | rollback");
         return Ok(());
     }
     let exe = env::current_exe()?;
@@ -274,10 +204,7 @@ fn main() -> Result<()> {
         .truncate(false)
         .open(dir.join("sessions.lock"))?;
     let startup = matches!(cmd, "codex" | "claude" | "shell");
-    let exclusive = matches!(
-        cmd,
-        "repair" | "update" | "rollback" | "restore" | "test-recovery" | "clean"
-    );
+    let exclusive = matches!(cmd, "repair" | "update" | "rollback");
     if exclusive {
         lease
             .try_lock_exclusive()
@@ -290,14 +217,13 @@ fn main() -> Result<()> {
         return repair::command(&dir, bin, &args[2..]);
     }
     let mut map = get_map(&path)?;
-    let recovery = matches!(cmd, "restore" | "test-recovery");
-    if startup || recovery || matches!(cmd, "update" | "rollback" | "clean") {
+    if startup || matches!(cmd, "update" | "rollback") {
         release::finish_activation(&dir)?;
     }
     if cmd == "rollback" {
         return release::rollback(&dir);
     }
-    if cmd == "update" || startup || recovery {
+    if cmd == "update" || startup {
         let free = if startup {
             FileExt::try_lock_exclusive(&lease).is_ok()
         } else {
@@ -325,17 +251,6 @@ fn main() -> Result<()> {
             FileExt::lock_shared(&lease)?;
         }
     }
-    if cmd == "doctor" || cmd == "status" {
-        run(&["version"])?;
-        run(&["image", "ls", "cscl-dev"])?;
-        run(&["ps", "--filter", "label=cscl.session"])?;
-        run(&["ps", "--filter", "label=cscl.manager"])?;
-        run(&["volume", "ls", "--filter", "name=^cscl-"])?;
-        run(&["system", "df"])?;
-        if let Ok(v) = load(&dir.join("audit.json")) {
-            println!("{v}")
-        }
-    }
     if cmd == "stop" {
         for a in AGENTS {
             if args.len() > 2 && agent(arg(&args, 2)?)? != a {
@@ -343,33 +258,10 @@ fn main() -> Result<()> {
             }
             if let Some(id) = find(a)? {
                 run(&["ps", "--filter", &format!("label=cscl.manager={id}")])?;
-                let _ = run(&["exec", "-w", "/home/ubuntu/CSCL", &id, "cscl-exp", "status"]);
-                let _ = run(&["exec", "-w", "/home/ubuntu/CSCL", &id, "cscl-exp", "record"]);
                 kill_children(&id)?;
                 run(&["stop", "-t", "3", &id])?;
             }
         }
-        return Ok(());
-    }
-    if cmd == "experiment" {
-        let action = arg(&args, 2)?;
-        if action == "list" {
-            for a in AGENTS {
-                if let Some(id) = find(a)? {
-                    run(&["exec", &id, "cscl-exp", "list"])?
-                }
-            }
-            return Ok(());
-        }
-        ensure!(
-            matches!(action, "inspect" | "stop" | "destroy"),
-            "unknown operation"
-        );
-        let key = arg(&args, 3)?;
-        let id = find(owner(key)?)?.context("start owner first")?;
-        return run(&["exec", &id, "cscl-exp", action, key]);
-    }
-    if matches!(cmd, "status" | "doctor") && map.as_object().unwrap().is_empty() {
         return Ok(());
     }
     let img = image("current")?.context("run update")?;
@@ -393,7 +285,7 @@ fn main() -> Result<()> {
             ])?;
             ensure!(
                 candidates.is_empty() && legacy.is_empty(),
-                "untracked home, use doctor"
+                "untracked home volume; existing data preserved"
             );
             map[who] = json!(volume(who, "home")?);
             save(&path, &map)?;
@@ -407,73 +299,7 @@ fn main() -> Result<()> {
             &img,
             if cmd == "shell" { "bash" } else { who },
             existing,
-            "",
         );
     }
-    match cmd {
-        "doctor" | "status" => {
-            for a in AGENTS {
-                if let Some(v) = map[a].as_str() {
-                    view(a, v, &img, false)?
-                }
-            }
-        }
-        "logs" => {
-            let a = agent(arg(&args, 2)?)?;
-            view(a, map[a].as_str().context("no home")?, &img, true)?
-        }
-        "verify" => run(&[
-            "run",
-            "--rm",
-            "--pull=never",
-            "--security-opt=no-new-privileges",
-            "--cap-drop=ALL",
-            &img,
-            "cscl-check",
-        ])?,
-        "test-recovery" => restore(&img, "all", arg(&args, 2)?, &path, true)?,
-        "restore" => restore(&img, arg(&args, 2)?, arg(&args, 3)?, &path, false)?,
-        "clean" => {
-            for tag in ["candidate", "staging"] {
-                if image(tag)?.is_some() {
-                    println!("Remove cscl-dev:{tag}? Type REMOVE");
-                    let mut line = String::new();
-                    std::io::stdin().read_line(&mut line)?;
-                    if line.trim() == "REMOVE" {
-                        run(&["image", "rm", &format!("cscl-dev:{tag}")])?
-                    }
-                }
-            }
-        }
-        _ => bail!("use cscl-dev help"),
-    }
-    Ok(())
-}
-
-#[cfg(all(test, target_os = "linux"))]
-mod integration {
-    use super::*;
-
-    #[test]
-    #[ignore = "requires the local CI image and GitHub access"]
-    fn disposable_homes() -> Result<()> {
-        verify()?;
-        let img = image("staging")?.context("missing test image")?;
-        let revision = env::var("GITHUB_SHA")?;
-        let file = env::temp_dir().join(format!("cscl-{}.json", now()));
-        restore(&img, "all", &revision, &file, true)?;
-        assert!(!file.exists());
-        for a in AGENTS {
-            assert!(find(a)?.is_none());
-            assert!(query(&[
-                "volume",
-                "ls",
-                "-q",
-                "--filter",
-                &format!("label=cscl.disposable={a}")
-            ])?
-            .is_empty());
-        }
-        Ok(())
-    }
+    bail!("use cscl-dev help")
 }

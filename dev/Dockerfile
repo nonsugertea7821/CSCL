@@ -20,7 +20,6 @@ RUN --mount=type=tmpfs,target=/mnt/codex-probe \
  && install -m 755 /src/start.sh /usr/local/bin/cscl \
  && install -m 755 /src/check.sh /usr/local/bin/cscl-check \
  && install -m 755 /src/cscl-exp /usr/local/bin/cscl-exp \
- && install -m 755 /src/push.sh /usr/local/bin/cscl-pre-push \
  && git init -q --object-format=sha256 /tmp/test-git \
  && node --version > /usr/local/share/cscl-versions \
  && install -d -o ubuntu -g ubuntu -m 700 /mnt/codex-probe/home \

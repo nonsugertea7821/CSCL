@@ -14,8 +14,6 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-#[path = "session.rs"]
-mod session;
 
 fn scan(dir: &Path) -> Result<Files> {
     let mut dirs = vec![dir.to_owned()];
@@ -159,11 +157,6 @@ fn emit(v: Value) -> Result<()> {
     println!("{v}");
     Ok(())
 }
-fn git(args: &[&str]) -> Result<String> {
-    let out = Command::new("git").args(args).output()?;
-    ensure!(out.status.success(), "git failed");
-    Ok(String::from_utf8(out.stdout)?.trim().into())
-}
 fn complete(run: &Path, frame: &[u8]) -> Result<()> {
     let (mut result, mut files) = unpack(frame)?;
     for key in ["stdout", "stderr"] {
@@ -174,25 +167,11 @@ fn complete(run: &Path, frame: &[u8]) -> Result<()> {
     }
     let out = run.join("output");
     write_files(&out, &files)?;
-    let env = run.join("results/environment.json");
-    let mut meta = load(&env)?;
-    meta["outputs"] = hashes(&files);
-    meta["result"] = json!(run.join("result.json"));
-    save(&env, &meta)?;
     result["output"] = json!(out);
-    result["environment"] = json!(env);
     result["run_id"] = json!(run.file_name().unwrap().to_string_lossy());
     save(&run.join("result.json"), &result)?;
     fs::remove_file(run.join("pending"))?;
     Ok(())
-}
-fn hashes(files: &Files) -> Value {
-    Value::Object(
-        files
-            .iter()
-            .map(|(k, v)| (k.clone(), json!(hash(v))))
-            .collect(),
-    )
 }
 fn pending(root: &Path) -> Result<Option<PathBuf>> {
     for e in paths(root)? {
@@ -258,32 +237,12 @@ fn relay(root: &Path, who: &str, args: &[String]) -> Result<()> {
 }
 fn submit(exp: &Path, who: &str, opts: &[String], args: &[String]) -> Result<()> {
     let mut files = scan(&exp.join("work"))?;
-    if let Some(i) = opts.iter().position(|s| s == "--take") {
-        let old = opts.get(i + 1).context("prior run ID")?;
-        ensure!(
-            owner(old)? == who && opts.len() > i + 2,
-            "run ID and paths required"
-        );
-        let prev = exp.join("runs").join(old);
-        let report = load(&prev.join("result.json"))?;
-        let changes = scan(&prev.join("output"))?;
-        for key in &opts[i + 2..] {
-            relative(key)?;
-            if report["deleted"]
-                .as_array()
-                .is_some_and(|v| v.iter().any(|k| k == key))
-            {
-                files.remove(key);
-            } else {
-                files.insert(
-                    key.clone(),
-                    changes.get(key).context("missing output")?.clone(),
-                );
-            }
-        }
-    }
+    ensure!(
+        opts.is_empty() || opts == ["--stdin"],
+        "unexpected run option"
+    );
     let prog = relative(args.first().context("expected run ID -- file args")?)?;
-    let digest = hash(files.get(prog).context("missing program")?);
+    ensure!(files.contains_key(prog), "missing program");
     ensure!(!files.keys().any(|s| s.starts_with(':')), "reserved path");
     let stdin = if opts.iter().any(|a| a == "--stdin") {
         read_limit(io::stdin(), INPUT)?
@@ -297,11 +256,9 @@ fn submit(exp: &Path, who: &str, opts: &[String], args: &[String]) -> Result<()>
     );
     let id = unique(who)?;
     let run = exp.join("runs").join(&id);
-    let meta = json!({"program":prog,"args":&args[1..],"source":git(&["rev-parse","HEAD"])?,"image":env::var("CSCL_IMAGE").ok(),"image_source":"CSCL","tools":fs::read_to_string("/usr/local/share/cscl-versions").unwrap_or_default(),"git":git(&["--version"])?,"sha256":digest,"inputs":hashes(&files),"limits":{"cpu":1,"memory_mib":256,"pids":32,"tmpfs_mib":16,"seconds":5,"input":INPUT,"output":OUTPUT,"per_agent":1}});
+    let meta = json!({"program":prog,"args":&args[1..]});
     let data = pack(&meta, &files)?;
     fs::create_dir(&run)?;
-    fs::create_dir(run.join("results"))?;
-    save(&run.join("results/environment.json"), &meta)?;
     atomic(&run.join("pending"), &data)?;
     emit(json!({"run_id":id,"status":"pending"}))
 }
@@ -333,16 +290,6 @@ pub fn main() -> Result<()> {
     }
     match action.as_str() {
         "_relay" => return relay(&root, &who, &args[1..]),
-        "session" | "record" | "status" => return session::run(&root, &args),
-        "list" => {
-            let mut list = vec![];
-            for path in paths(&root)? {
-                if path.join("info.json").is_file() {
-                    list.push(load(&path.join("info.json"))?)
-                }
-            }
-            return emit(json!(list));
-        }
         _ => {}
     }
     let tail = args
@@ -359,7 +306,6 @@ pub fn main() -> Result<()> {
         fs::create_dir(exp.join("work"))?;
         fs::create_dir(exp.join("runs"))?;
         let info = json!({"id":key,"name":id,"path":exp.join("work")});
-        save(&exp.join("info.json"), &info)?;
         return emit(info);
     }
     ensure!(owner(id)? == who, "wrong owner");
@@ -391,11 +337,6 @@ pub fn main() -> Result<()> {
     fs2::FileExt::lock_exclusive(&lock)?;
     let exp = root.join(id);
     ensure!(exp.symlink_metadata()?.is_dir(), "invalid experiment");
-    if action == "inspect" {
-        return emit(
-            json!({"info":load(&exp.join("info.json"))?,"runs":paths(&exp.join("runs"))?}),
-        );
-    }
     if let Some(run) = pending(&root)? {
         if action == "run" || run.starts_with(&exp) {
             bail!("busy: {}", run.file_name().unwrap().to_string_lossy())
@@ -403,10 +344,6 @@ pub fn main() -> Result<()> {
     }
     match action.as_str() {
         "run" => return submit(&exp, &who, &args[2..], tail.get(1..).unwrap_or_default()),
-        "reset" => {
-            fs::remove_dir_all(exp.join("work"))?;
-            fs::create_dir(exp.join("work"))?
-        }
         "destroy" => fs::remove_dir_all(exp)?,
         _ => bail!("unknown operation"),
     }

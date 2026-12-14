@@ -14,6 +14,8 @@ fn main() {
         _ => {
             assert_eq!(args, ["", "a b"]);
             assert!(!Path::new("/var/run/docker.sock").exists());
+            assert!(!Path::new("/home/ubuntu/cscl-private-work").exists());
+            assert!(!Path::new("/home/ubuntu/.codex/auth.json").exists());
             assert!(fs::write("/forbidden", b"x").is_err());
             assert!(fs::read_to_string("/proc/self/status")
                 .unwrap()

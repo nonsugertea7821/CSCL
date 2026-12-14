@@ -261,14 +261,7 @@ fn verify_npm(cutoff: &str) -> Result<()> {
     }
     Ok(())
 }
-mod propose;
 fn main() -> Result<()> {
-    if std::env::args().nth(1).as_deref() == Some("propose") {
-        return propose::propose(utc(SystemTime::now()
-            .duration_since(UNIX_EPOCH)?
-            .as_secs()
-            - HOLD)?);
-    }
     for lock in ["Cargo.lock", "package-lock.json"] {
         if fs::exists(lock)? {
             return Err("resolve in a clean checkout".into());

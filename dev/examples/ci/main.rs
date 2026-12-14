@@ -279,12 +279,6 @@ fn package(stub: &str, bundle: &Path, dest: &Path) -> Result<()> {
             p,
         );
     }
-    for entry in fs::read_dir("windows/option")? {
-        let p = entry?.path();
-        if p.extension().is_some_and(|s| s == "ps1") {
-            files.insert(format!("bin/{}", p.display()), p);
-        }
-    }
     let inputs = sources()?;
     ensure!(json!(inputs) == doc["sources"], "repair inputs changed");
     for name in inputs.keys() {

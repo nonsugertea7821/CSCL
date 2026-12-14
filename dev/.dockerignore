@@ -4,6 +4,5 @@
 !cscl-exp
 !package.json
 !package-lock.json
-!push.sh
 !gh.deb
 !gh.sha256

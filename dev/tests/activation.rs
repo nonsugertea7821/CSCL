@@ -95,7 +95,7 @@ esac
     let denied = Command::new(env!("CARGO_BIN_EXE_cscl-dev"))
         .env("HOME", &home)
         .env("PATH", format!("{}:/usr/bin", home.display()))
-        .args(["test-recovery", &"a".repeat(64)])
+        .arg("codex")
         .output()?;
     assert!(!denied.status.success());
     assert!(String::from_utf8(denied.stderr)?.contains("High or unknown"));

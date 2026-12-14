@@ -2,11 +2,11 @@
 
 Windows 11 x64 で Docker Desktop の Linux コンテナと GitHub CLI を使う。
 Windows の操作は Rust の `cscl-dev.exe`、実験は Linux 版の `cscl-exp` が担当する。
-開発環境の依存解決、監査、配布、変更ファイルの判定、隔離試験は Rust で実装する。
+開発環境の依存解決、監査、配布、隔離試験は Rust で実装する。
 イメージ内の Python と PyYAML は CSCL 本体と既存検査器の実行に使う。
-`cscl-check` は既存の5件、`cscl-exp gate` は変更した ADR・実験結果・Lean の既存検査器を呼び出す。
+`cscl-check` は CSCL 本体の既存検査5件を実行する。
 
-## マージ前の起動判定試験（AUD-07）
+## マージ前の起動判定試験
 
 PR の対象 SHA を checkout した状態で、Linux の `dev/` から
 `cargo test --locked --test activation` を実行する。この試験は実際のランチャーを呼び出し、
@@ -27,7 +27,7 @@ main の来歴が必要なため、マージ後に行う。初版の公開前に
 起動コマンドを実行し、警告の後に同梱物の検証を通って起動することを確認する。
 GitHub の来歴検証、clone、各 CLI の認証に必要な接続は確保する。
 
-## 初回導入（INS-01、INS-02、RST-02）
+## 初回導入
 
 1. 管理者が必要に応じて `wsl --install --no-distribution` を実行し、再起動する。
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) と
@@ -76,7 +76,7 @@ $cli = Join-Path $dir 'bin\cscl-dev.exe'
    上の検証で SHA を別コミットに変えた場合と、複製した EXE の末尾に1バイト追加した場合は、
    `gh attestation verify` が失敗することを確認し、実行を中止する。
    検証済みの元の EXE で同じ導入先を再指定すると導入が失敗し、既存ファイルのハッシュが保たれる。
-2. **起動と分離（DEV-01〜03、05〜08）**　Docker Desktop の起動後に次を実行する。
+2. **起動と分離**　Docker Desktop の起動後に次を実行する。
    接続先が Linux x86-64 であることを確認する。別の PowerShell でも同じフルパスで
    `shell claude` を開く。
 
@@ -100,30 +100,20 @@ sha256sum "$file"
 
 Claude 側で、Codex が表示したパスを使って `test ! -e パス` を実行し、終了コード 0 を確認する。Codex 側で `exit` 後も
 Claude 側で `cscl-check` が通ることを確認して終了する。新しい端末から Codex のシェルを再度開き、
-同じファイルの SHA-256 を比較する。両シェル終了後に `& $cli status` で専用セッションの終了を確認する。
+同じファイルの SHA-256 を比較する。両シェル終了後に `docker --context desktop-linux ps --filter label=cscl.session` で専用セッションが残っていないことを確認する。
 `& $cli codex` と `& $cli claude` で各公式 CLI が起動し、初回認証後は各ホームを再利用できることを確認する。
 
-3. **復旧（REP-01、DEV-13）**　セッションを終了し、以下を実行する。
-   両ホームで指定 SHA と既存検査5件を確認した後に `PASS CSCL test-recovery` と SHA が表示される。
-   続いて存在しない64桁の SHA で失敗を確認する。各回の前後で一時ボリューム一覧と
-   永続ホームの確認ファイルのハッシュが同じになることを確認する。
+3. **M3 の隔離**　以下の隔離試験を実行する。実行先から開発ホームに置いた
+   ダミーの作業ファイルと認証情報、および Docker ソケットが見えず、出力と終了状態が返ることを確認する。
+   実行後も元の入力ファイルが保たれ、時間超過時に実行が終わることを確認する。
 
-```powershell
-docker --context desktop-linux volume ls --filter name=cscl-disposable-
-& $cli test-recovery $sha
-if ($LASTEXITCODE) { throw 'Recovery failed' }
-& $cli test-recovery ('0' * 64)
-if (!$LASTEXITCODE) { throw 'Unexpected success' }
-docker --context desktop-linux volume ls --filter name=cscl-disposable-
-```
-
-4. **更新と切り戻し（REP-06a、AUD-10）**　別の署名済み更新が公開されたら
-   `& $cli status` で現在の ID を記録し、`& $cli update` 後に
+4. **更新と切り戻し**　別の署名済み更新が公開されたら
+   `docker --context desktop-linux image ls --no-trunc cscl-dev` で現在の ID を記録し、`& $cli update` 後に
    `docker --context desktop-linux image ls --no-trunc cscl-dev` で旧版が previous、
    新版が current になったことを確認する。`& $cli rollback` 後に旧版が current に戻り、
    再起動時に監査判定が適用されることと、確認ファイルの保全を確認する。
    旧版または新版がない場合は未実施と記録する。
-5. **停止と修復（FIX-01〜03）**　停止対象がある場合は両 CLI と shell の起動停止を確認する。
+5. **停止と修復**　停止対象がある場合は両 CLI と shell の起動停止を確認する。
    下記の管理作業で対象外の依存や回帰試験の失敗があれば停止を維持する。
    適用成功時は受領記録と実際のイメージ ID、両ホームの再起動を確認する。
    公式修正版への更新後にも修復履歴が残ることを確認する。
@@ -133,7 +123,7 @@ docker --context desktop-linux volume ls --filter name=cscl-disposable-
 ホスト側の管理エージェントは任意。人が `Set-Location (Join-Path $dir 'management')` を実行し、
 `codex` または `claude` を開いて作業を依頼する。配布時に `management/*.md.in` を
 `AGENTS.md` と `CLAUDE.md` に展開する。ポリシーは `management/policy.toml`、
-利用者の設定は `config/settings.json`、依存の修復に使う管理ソースは `repair/`、
+依存の修復に使う管理ソースは `repair/`、
 ローカルの修正は `patches/` に置く。開発セッションは人が別の端末で開始する。
 
 ### ローカルでの修復
@@ -161,29 +151,18 @@ Docker Desktop は手動で起動する。
 
 ```powershell
 $cli = 'D:\CSCL\CSCL dev\bin\cscl-dev.exe'
-& $cli doctor
 & $cli codex
 & $cli claude
 & $cli shell codex
-& $cli status
-& $cli logs codex
 & $cli stop claude
 ```
 
 初回は専用の Docker ボリュームに clone し、公式 CLI で認証する。並行作業は別ウィンドウで行う。
 各ホームのトークンは平文の秘密情報として扱う。Docker 管理権限と各ホーム内のコードに注意する。
 保存時の暗号化には仮想ディスクを置くドライブの BitLocker 等を使う。
-作業の区切りでブランチに push し、issue に SHA を残す。終了時のログと差分は専用ホームに保存する。
 
 - `update` は署名・ハッシュ・イメージを確認して切り替える。`rollback` は previous に戻す。
   監査結果とホームの対応表は利用者の `%LOCALAPPDATA%\CSCL` に置く。接続失敗時は前回の停止判定を維持する。
-- `verify` は共通検査を実行する。`test-recovery SHA` は一時ホームで復旧を検証する。
-  `restore codex SHA`、`restore claude SHA`、`restore all SHA` は新規ホームを検証して参照先を更新し、旧ホームを保持する。
-- `clean` は一時タグを表示し、対象ごとに REMOVE の入力を求める。
-- 任意の端末管理スクリプトは`bin\windows\option` に同梱する。内容を確認して使う。`Path.ps1` はユーザー PATH、`Register.ps1` は再起動後の初回サインイン更新を登録する。
-  解除はそれぞれ `-Remove` を付ける。`Start.ps1 codex` は Desktop の開始と終了も管理する。
-  `Update.ps1` は WSL、Desktop、CSCL の順に更新する。
-
 ## 実験
 
 開発シェルで Linux x86-64 用の ELF ファイルのパスを `PROGRAM` に設定し、次を実行する。
@@ -198,9 +177,7 @@ cscl-exp result "$run" --wait
 cscl-exp destroy "$id"
 ```
 
-`run` の `--stdin` は標準入力、`--take RUN PATH...` は前回の変更を指定する。
-`stop RUN` は中断、`reset ID` は入力の初期化を行う。
-人は開発セッション中に `cscl-dev experiment list`、`inspect ID`、`stop RUN`、`destroy ID` を使う。
+`run` に `--stdin` を渡すと標準入力を利用できる。`stop RUN` で実行を中断できる。
 専用実行先は毎回新しく作る。一般ユーザー、ネットワーク none、読み取り専用ルート、
 tmpfs 16 MiB、1 CPU、256 MiB、32プロセス、入力合計8 MiB、出力各1 MiB、子プロセス5秒を上限とする。
 開発シェルからの直接実行は開発ホームの権限を持つ。生成物は専用経路で扱う。
@@ -219,7 +196,3 @@ CI はアーカイブ内の OCI マニフェストとその参照先の設定フ
 Critical、High、深刻度の欠落は起動停止とする。保留期間中も脆弱性情報は取得時に評価する。
 168時間の対象は Cargo と npm の依存ツリー、イメージ内の GitHub CLI。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、
 両エージェント、Docker Desktop、WSL、GitHub CLI は公式安定版を使う。
-
-main のワークフローは互換範囲を超える直接依存の候補を実行概要に記録する。
-自動 PR は既定でオフ。利用者が管理するリポジトリの Actions で PR 作成を許可し、
-変数 `CSCL_AUTO_PR` にそのリポジトリの `owner/name` を設定すると、同じ差分につき1件のドラフトを作成する。

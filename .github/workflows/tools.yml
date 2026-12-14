@@ -81,10 +81,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Launcher commands and Dockerfile checks
-        run: |
-          pwsh -NoProfile -File tests/WindowsCommands.ps1
-          docker build --check .
       - run: |
           cargo test --locked --all-targets
           cargo build --release --locked
@@ -92,7 +88,6 @@ jobs:
           docker build --pull -t cscl-dev:staging .
           cargo test --locked --example ci
           cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture
-          cargo test --locked --bin cscl-dev -- --ignored disposable_homes --nocapture
           docker save -o bundle/image.tar cscl-dev:staging
           cp Cargo.lock package-lock.json bundle/
           mv bundle/cscl-installer.exe stub.exe
@@ -244,34 +239,3 @@ jobs:
           fi
           gh release upload cscl-dev bundle/{image.tar,cscl-dev.exe,Cargo.lock,package-lock.json} --clobber
           gh release upload cscl-dev bundle/audit.json --clobber
-  manual-updates:
-    if: github.ref == 'refs/heads/main' && inputs.tested_run == ''
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      pull-requests: write
-    concurrency: cscl-dependency-proposals
-    steps:
-      - *checkout
-      - working-directory: dev
-        run: |
-          rustc --edition 2021 ci/resolve.rs -o "$RUNNER_TEMP/resolve"
-          "$RUNNER_TEMP/resolve" propose | tee -a "$GITHUB_STEP_SUMMARY"
-          git diff -- Cargo.toml package.json
-      - if: vars.CSCL_AUTO_PR == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git diff --quiet -- dev/Cargo.toml dev/package.json && exit 0
-          branch="deps/cscl-$(git diff -- dev/Cargo.toml dev/package.json | sha256sum | cut -c1-24)"
-          count=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$branch" --state all --json number --jq length)
-          test "$count" = 0 || exit 0
-          gh auth setup-git
-          if ! git ls-remote --exit-code --heads origin "$branch"; then
-            git switch -c "$branch"
-            git add dev/Cargo.toml dev/package.json
-            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m '開発環境の依存制約の更新案'
-            git push origin "$branch"
-          fi
-          gh pr create -R "$GITHUB_REPOSITORY" --base main --head "$branch" --draft \
-            --title '開発環境の依存制約の更新案' --body '公開から168時間を経た版への更新案です。互換性と監査結果の確認をお願いします。'
