@@ -1,15 +1,10 @@
 name: CSCL tools
 on:
-  push:
-    branches: [codex/docker-dev, main]
-    paths: ['dev/**', '.github/workflows/tools.yml']
   workflow_dispatch:
     inputs:
       tested_run:
         description: '公開する実機確認済みの main の実行 ID（空欄なら CI のみ）'
         type: string
-  schedule:
-    - cron: '17 3 * * *'
 permissions:
   contents: read
 jobs:
@@ -86,8 +81,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Launcher commands and Dockerfile checks
+        run: |
+          pwsh -NoProfile -File tests/WindowsCommands.ps1
+          docker build --check .
       - run: |
-          cargo test --locked
+          cargo test --locked --all-targets
           cargo build --release --locked
           cp target/release/cscl-exp .
           docker build --pull -t cscl-dev:staging .

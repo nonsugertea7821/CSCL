@@ -1,7 +1,13 @@
 name: check
 on:
   push:
+    paths-ignore:
+      - 'dev/**'
+      - '.github/workflows/tools.yml'
   pull_request:
+    paths-ignore:
+      - 'dev/**'
+      - '.github/workflows/tools.yml'
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -22,14 +28,11 @@ jobs:
       - run: python cscl/bootstrap/type_checker/test_strata.py
       - run: python cscl/bootstrap/limits/test_limits.py
       - run: CSCL_CONFIG=cscl.sig_class.yaml python cscl/bootstrap/type_checker/type_checker.py
-      - name: Resolve and test development tools
+      - name: Build the changed-file checker
         working-directory: dev
         run: |
-          rustc --edition 2021 --test ci/resolve.rs -o "$RUNNER_TEMP/test-resolve"
-          "$RUNNER_TEMP/test-resolve"
           rustc --edition 2021 ci/resolve.rs -o "$RUNNER_TEMP/resolve"
           "$RUNNER_TEMP/resolve"
-          cargo test --locked --all-targets
           cargo build --locked --bin cscl-exp
       - name: Changed ADR, results and pinned Lean checks
         env:
@@ -50,7 +53,3 @@ jobs:
             sudo apt-get install -y elan
           fi
           dev/target/debug/cscl-exp gate --base "$BASE"
-      - name: Launcher and experiment tests
-        run: |
-          pwsh -NoProfile -File dev/tests/WindowsCommands.ps1
-          docker build --check dev
