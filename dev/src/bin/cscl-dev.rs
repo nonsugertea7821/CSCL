@@ -236,7 +236,7 @@ fn main() -> Result<()> {
     let args: Vec<_> = env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("help");
     if cmd == "help" {
-        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | repair | update | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
+        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | repair prepare | repair apply ID | update | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
         return Ok(());
     }
     let exe = env::current_exe()?;
@@ -296,7 +296,7 @@ fn main() -> Result<()> {
         } else {
             None
         };
-        return repair::apply(&dir, bin, trial.as_deref());
+        return repair::command(&dir, bin, trial.as_deref(), &args[2..]);
     }
     if cmd == "trial" {
         let rev = arg(&args, 2)?;

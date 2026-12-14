@@ -95,6 +95,7 @@ jobs:
       - name: Audit resolved packages and the Ubuntu filesystem
         run: |
           cargo install cargo-audit --locked
+          cp "$HOME/.cargo/bin/cargo-audit" repair/cargo-audit
       - name: Reassess published version
         if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
         env:
@@ -106,9 +107,7 @@ jobs:
             bash ci/review.sh
           fi
       - run: cargo run --locked --example ci -- report
-      - name: Exercise the applicable local backport in a disposable build
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Test independent local repair with a synthetic finding
         run: |
           export CSCL_REPAIR_TEST="$RUNNER_TEMP/repair-test"
           mkdir -p "$CSCL_REPAIR_TEST"/{patches,repair}

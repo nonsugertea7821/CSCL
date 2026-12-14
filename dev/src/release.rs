@@ -89,17 +89,11 @@ pub fn diagnosis(bin: &Path) -> Result<()> {
         println!("Management: {}", root.join("management").display());
     }
     if r.blocked() {
-        if r.findings.iter().any(|f| {
-            f.id.starts_with("RUSTSEC-2026-06")
-                && [
-                    "RUSTSEC-2026-0649",
-                    "RUSTSEC-2026-0650",
-                    "RUSTSEC-2026-0659",
-                ]
-                .contains(&f.id.as_str())
-        }) {
-            println!("serde_json 1.0.157 eligible from 2026-12-14T03:08:15Z; verify a fresh audit. Local recipe: cscl-dev repair");
-        }
+        let manifest = load(&bin.join("audit.json"))?;
+        println!("Affected Cargo packages: {}", manifest["rustsec_targets"]);
+        println!(
+            "Only versions aged 168 hours qualify. For independent repair use repair prepare."
+        );
         println!("Wait for a verified release or request local repair. See audit.json.");
     }
     Ok(())

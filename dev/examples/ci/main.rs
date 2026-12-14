@@ -28,7 +28,8 @@ fn sources() -> Result<BTreeMap<String, String>> {
         "Dockerfile",
         "build.rs",
         "repair/Dockerfile",
-        "repair/backport.sha256",
+        "repair/verify.rs",
+        "repair/cargo-audit",
     ]
     .into_iter()
     .map(PathBuf::from)
@@ -65,6 +66,18 @@ fn audit(tool: &str, dir: &Path) -> Result<Value> {
         "invalid {tool} audit"
     );
     Ok(doc)
+}
+fn targets(cargo: &Value) -> Result<Value> {
+    let mut targets = json!({});
+    for row in cargo["vulnerabilities"]["list"]
+        .as_array()
+        .context("advisories")?
+    {
+        let id = row["advisory"]["id"].as_str().context("advisory id")?;
+        ensure!(targets.get(id).is_none(), "ambiguous affected version {id}");
+        targets[id] = json!({"name":row["package"]["name"],"version":row["package"]["version"]});
+    }
+    Ok(targets)
 }
 fn findings(cargo: &Value, npm: &Value, os: &Value) -> Result<Vec<Finding>> {
     let mut all = vec![];
@@ -150,6 +163,7 @@ fn report(prior: Option<&str>) -> Result<()> {
         let mut old = load(&bundle.join("audit.json"))?;
         old.as_object_mut().context("audit")?.remove("deployed");
         old["findings"] = json!(rows);
+        old["rustsec_targets"] = targets(&cargo)?;
         old["built"] = json!(built);
         return save(Path::new("deployed.json"), &old);
     }
@@ -181,6 +195,7 @@ fn report(prior: Option<&str>) -> Result<()> {
     record.validate()?;
     let mut doc = json!(record);
     doc["sources"] = json!(sources()?);
+    doc["rustsec_targets"] = targets(&cargo)?;
     doc["resolution"] = load(Path::new("resolution.json"))?;
     doc["rustsec"] = cargo["database"].clone();
     doc["npm_report"] = npm

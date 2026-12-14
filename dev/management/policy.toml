@@ -2,5 +2,5 @@
 hold_hours = 168
 block_severities = ["high", "critical", "unknown"]
 official_sources = ["crates.io", "registry.npmjs.org", "github.com/cli/cli"]
-repair_scope = "local-dependency"
+repair_scope = "local-locked-cargo-source"
 development_session_start = "human"
