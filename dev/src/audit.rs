@@ -12,6 +12,8 @@ pub struct Report {
     pub revision: String,
     pub built: u64,
     pub image: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub manifest: Option<String>,
     pub launcher: String,
     pub archive: String,
     pub lock: String,
@@ -32,11 +34,19 @@ impl Report {
         ] {
             ensure!(hex(s, 64), "invalid artifact identity")
         }
+        if let Some(v) = &self.manifest {
+            ensure!(hex(v, 64), "invalid manifest digest");
+        }
         ensure!(self.built > 0, "invalid timestamp");
         Ok(())
     }
+    pub fn accepts_image(&self, id: &str) -> bool {
+        id.strip_prefix("sha256:")
+            .is_some_and(|h| h == self.image || Some(h) == self.manifest.as_deref())
+    }
     pub fn matches_bundle(&self, other: &Report) -> bool {
         self.image == other.image
+            && self.manifest == other.manifest
             && self.launcher == other.launcher
             && self.lock == other.lock
             && self.npm == other.npm
@@ -112,6 +122,7 @@ mod tests {
             revision: h.clone(),
             built: n,
             image: h.clone(),
+            manifest: None,
             launcher: h.clone(),
             lock: h.clone(),
             npm: h,
@@ -121,6 +132,22 @@ mod tests {
                 severity: s.map(str::to_owned),
             }],
         }
+    }
+    #[test]
+    fn image_identity() {
+        let old = fixture(Some("Low"), 1);
+        let mut r = old.clone();
+        let id = format!("sha256:{}", "b".repeat(64));
+        assert!(!old.accepts_image(&id));
+        r.manifest = Some("b".repeat(64));
+        assert!(r.validate().is_ok());
+        assert!(!old.matches_bundle(&r));
+        assert!(r.accepts_image(&id));
+        assert!(r.accepts_image(&format!("sha256:{}", r.image)));
+        assert!(!r.accepts_image(&format!("sha256:{}", "c".repeat(64))));
+        assert!(!r.accepts_image(&id[7..]));
+        r.manifest = Some("short".into());
+        assert!(r.validate().is_err());
     }
     #[test]
     fn assess_installed_before_fallback() -> Result<()> {

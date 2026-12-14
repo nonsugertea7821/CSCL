@@ -62,8 +62,22 @@ pub(super) fn load_image(dir: &Path, r: &Report) -> Result<String> {
     );
     run(&["load", "-i", tar.to_str().context("path")?])?;
     let id = image("trial-ci")?.context("unexpected tag")?;
-    ensure!(id == format!("sha256:{}", r.image), "wrong image");
+    if !r.accepts_image(&id) {
+        remove_trial(&id).with_context(|| format!("wrong image {id}, cleanup failed"))?;
+        bail!(
+            "wrong image {id}, expected config {} or manifest {:?}",
+            r.image,
+            r.manifest
+        );
+    }
     Ok(id)
+}
+pub(super) fn remove_trial(id: &str) -> Result<()> {
+    ensure!(
+        image("trial-ci")?.as_deref() == Some(id),
+        "trial tag changed"
+    );
+    run(&["image", "rm", "cscl-dev:trial-ci"])
 }
 pub fn diagnosis(bin: &Path) -> Result<()> {
     let r: Report = serde_json::from_reader(File::open(bin.join("audit.json"))?)?;
@@ -121,10 +135,7 @@ fn state(p: &Path) -> Result<State> {
 fn check_current(s: &State, current: &str) -> Result<()> {
     ensure!(!s.blocked, "High or unknown vulnerability; use update");
     let r = s.last.as_ref().context("missing audit record")?;
-    ensure!(
-        format!("sha256:{}", r.image) == current,
-        "image differs from audit"
-    );
+    ensure!(r.accepts_image(current), "image differs from audit");
     Ok(())
 }
 fn download(raw: &str, dest: &Path) -> Result<bool> {
@@ -175,22 +186,20 @@ pub fn finish_activation(dir: &Path) -> Result<()> {
             && digest(&root.join("package-lock.json"))? == r.npm,
         "incomplete activation"
     );
-    let target = format!("sha256:{}", r.image);
     let previous = image("previous")?;
     let staged = image("trial-ci")?;
     let current = image("current")?;
-    ensure!(
-        [&previous, &staged, &current]
-            .iter()
-            .any(|v| v.as_ref() == Some(&target)),
-        "missing verified image"
-    );
-    if current.as_ref() != Some(&target) {
-        tag(&target, "current")?;
+    let target = [&staged, &current, &previous]
+        .into_iter()
+        .flatten()
+        .find(|id| r.accepts_image(id))
+        .context("missing verified image")?;
+    if current.as_ref() != Some(target) {
+        tag(target, "current")?;
     }
     save(&dir.join("audit.json"), &json!(next))?;
-    if staged.as_ref() == Some(&target) {
-        run(&["image", "rm", "cscl-dev:trial-ci"])?;
+    if staged.as_ref() == Some(target) {
+        remove_trial(target)?;
     }
     fs::remove_file(journal)?;
     Ok(())
@@ -203,9 +212,7 @@ pub fn rollback(dir: &Path) -> Result<()> {
     let prior = state(&dir.join("audit.json"))?;
     old.blocked |= prior.blocked;
     ensure!(
-        old.last
-            .as_ref()
-            .is_some_and(|r| format!("sha256:{}", r.image) == id),
+        old.last.as_ref().is_some_and(|r| r.accepts_image(&id)),
         "missing matching report"
     );
     old.event = "rollback".into();
@@ -300,7 +307,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
         save(&file, &json!(s))?;
         bail!("blocked: see audit.json")
     }
-    if same && cur.as_deref() == Some(&format!("sha256:{}", r.image)) {
+    if same && cur.as_deref().is_some_and(|id| r.accepts_image(id)) {
         s.decide(Some(r), "checked")?;
         save(&file, &json!(s))?;
         return Ok(());
@@ -309,6 +316,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
         return check_current(&s, cur.as_deref().context("close sessions first")?);
     }
     ensure!(image("trial-ci")?.is_none(), "trial tag in use");
+    let mut loaded = None;
     let attempt = (|| -> Result<()> {
         let exe = env::current_exe()?;
         let local = exe.parent().context("missing install directory")?;
@@ -317,6 +325,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             && digest(&local.join("image.tar"))? == r.archive
         {
             let id = load_image(local, &r)?;
+            loaded = Some(id.clone());
             return install(dir, &mut s, &r, local, &id, cur.as_deref());
         }
         for name in [
@@ -328,6 +337,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             ensure!(download(name, &staging.join(name))?, "download interrupted")
         }
         let id = load_image(&staging, &r)?;
+        loaded = Some(id.clone());
         install(dir, &mut s, &r, &staging, &id, cur.as_deref())
     })();
     if let Err(e) = attempt {
@@ -336,7 +346,9 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             "activation interrupted, retry update: {e}"
         );
         eprintln!("Update failed: {e}");
-        let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
+        if let Some(id) = loaded {
+            remove_trial(&id)?;
+        }
         s.decide(None, &format!("update failed: {e}"))?;
         save(&file, &json!(s))?;
         check_current(&s, cur.as_deref().context("initial installation failed")?)?;
@@ -420,6 +432,7 @@ mod tests {
             revision: "a".repeat(64),
             built: 1,
             image: "b".repeat(64),
+            manifest: None,
             launcher: hash(b"cscl-dev.exe"),
             archive: hash(b"image.tar"),
             lock: hash(b"Cargo.lock"),

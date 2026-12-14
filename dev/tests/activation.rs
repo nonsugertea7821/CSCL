@@ -20,11 +20,20 @@ fn interrupted_switch_offline_and_rollback() -> Result<()> {
         for file in ["cscl-dev.exe", "Cargo.lock", "package-lock.json"] {
             fs::write(root.join(file), [])?
         }
-        fs::write(home.join(format!("cscl-dev:{tag}")), format!("sha256:{id}"))?;
+        let manifest = if tag == "trial-ci" {
+            Some("c".repeat(64))
+        } else {
+            None
+        };
+        let actual = manifest.as_ref().unwrap_or(&id);
+        fs::write(
+            home.join(format!("cscl-dev:{tag}")),
+            format!("sha256:{actual}"),
+        )?;
         save(
             &state.join(record),
             &json!({"last":{
-            "revision":id,"built":1,"image":id,"launcher":h,"lock":h,"npm":h,"archive":h,"findings":[]
+            "revision":id,"built":1,"image":id,"manifest":manifest,"launcher":h,"lock":h,"npm":h,"archive":h,"findings":[]
         },"blocked":false,"event":"test","attempted":1}),
         )?;
     }
@@ -36,6 +45,7 @@ case "$1 $2" in
   'info --format') echo linux/x86_64 ;;
   'version --format') echo 1.48 ;;
   'ps --no-trunc') ;;
+  'load -i') cat "$HOME/wrong" > "$HOME/cscl-dev:trial-ci" ;;
   'image ls') if [ -f "$HOME/$5" ]; then cat "$HOME/$5"; fi ;;
   'image inspect') echo '{"org.cscl.dev":"1"}' ;;
   'image rm') unlink "$HOME/$3";;
@@ -43,7 +53,11 @@ case "$1 $2" in
   *) exit 1;;
 esac
 "#;
-    for (name, body) in [("docker", docker), ("curl", "#!/bin/sh\nexit 7\n")] {
+    for (name, body) in [
+        ("docker", docker),
+        ("gh", "#!/bin/sh\nexit 0\n"),
+        ("curl", "#!/bin/sh\nexit 7\n"),
+    ] {
         let p = home.join(name);
         fs::write(&p, body)?;
         fs::set_permissions(p, fs::Permissions::from_mode(0o700))?;
@@ -74,6 +88,34 @@ esac
     assert_eq!(load(&audit)?["last"]["image"], "a".repeat(64));
     assert!(!launch("update"));
     assert_eq!(load(&audit)?["blocked"], true);
+    // Trial failure removes only a newly loaded tag. A pre-existing tag is preserved.
+    let bin = home.join("bin");
+    fs::create_dir(&bin)?;
+    let cli = bin.join("cscl-dev.exe");
+    fs::copy(env!("CARGO_BIN_EXE_cscl-dev"), &cli)?;
+    for file in ["Cargo.lock", "package-lock.json", "image.tar"] {
+        fs::write(bin.join(file), [])?;
+    }
+    let mut report = decision["last"].clone();
+    report["launcher"] = json!(hash(&fs::read(&cli)?));
+    save(&bin.join("audit.json"), &report)?;
+    let wrong = format!("sha256:{}", "d".repeat(64));
+    fs::write(home.join("wrong"), &wrong)?;
+    let trial = || -> Result<String> {
+        let out = Command::new(&cli)
+            .env("HOME", &home)
+            .env("PATH", format!("{}:/usr/bin", home.display()))
+            .args(["trial", &"b".repeat(64)])
+            .output()?;
+        assert!(!out.status.success());
+        Ok(String::from_utf8(out.stderr)?)
+    };
+    let tag = home.join("cscl-dev:trial-ci");
+    assert!(trial()?.contains("wrong image"));
+    assert!(!tag.exists());
+    fs::write(&tag, &wrong)?;
+    assert!(trial()?.contains("trial tag in use"));
+    assert_eq!(fs::read_to_string(tag)?, wrong);
     fs::remove_dir_all(home)?;
     Ok(())
 }

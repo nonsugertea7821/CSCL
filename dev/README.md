@@ -147,7 +147,9 @@ Git には依存先と互換範囲を保存する。Linux のクリーンな dev
 Linux では GitHub CLI の認証後に `bash ci/github-cli.sh` で公式 deb の公開時刻と SHA-256 を照合し、`target/release/cscl-exp` を dev 直下へコピーし、`docker build -t cscl-dev:trial-ci .` を行う。
 `cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture` で隔離試験を行う。
 CI はテスト用 Rust プログラムで引数、入出力、終了コード、シグナル、時間制限を検証する。
-CI が署名する audit.json に両ロックとイメージ、ランチャーの SHA-256 を記録する。
+CI が署名する audit.json に両ロックとイメージアーカイブ、ランチャーの SHA-256 を記録する。
+CI はアーカイブ内の OCI マニフェストとその参照先の設定ファイルを照合し、両方の SHA-256 を
+署名対象に含める。起動時は Docker が返す ID をこの二つと照合する。
 Critical、High、深刻度の欠落は起動停止とする。保留期間中も脆弱性情報は取得時に評価する。
 168時間の対象は Cargo と npm の依存ツリー、イメージ内の GitHub CLI。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、
 両エージェント、Docker Desktop、WSL、GitHub CLI は公式安定版を使う。

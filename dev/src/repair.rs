@@ -376,6 +376,7 @@ fn apply(
         let id = image(&tag)?.context("missing repaired image")?;
         let mut local = base.clone();
         local.image = id.strip_prefix("sha256:").context("image")?.into();
+        local.manifest = None;
         local.launcher = launcher;
         local.deployed = None;
         local.lock = release::digest(&out.join("Cargo.lock"))?;

@@ -139,6 +139,41 @@ fn findings(cargo: &Value, npm: &Value, os: &Value) -> Result<Vec<Finding>> {
     ensure!(scanned, "missing OS package scan");
     Ok(all)
 }
+// Docker's classic store exposes the config ID, containerd the manifest ID.
+fn image_ids(mut read: impl FnMut(&str) -> Result<Vec<u8>>) -> Result<(String, String)> {
+    let index: Value = serde_json::from_slice(&read("index.json")?)?;
+    let entries = index["manifests"].as_array().context("OCI index")?;
+    ensure!(
+        index["schemaVersion"] == 2 && entries.len() == 1,
+        "expected a single exported image"
+    );
+    let mut blob = |desc: &Value| -> Result<(String, Value)> {
+        let id = desc["digest"]
+            .as_str()
+            .and_then(|v| v.strip_prefix("sha256:"))
+            .filter(|v| cscl_tools::hex(v, 64))
+            .context("OCI digest")?;
+        let bytes = read(&format!("blobs/sha256/{id}"))?;
+        ensure!(
+            desc["size"] == bytes.len() && cscl_tools::hash(&bytes) == id,
+            "invalid OCI blob {id}"
+        );
+        Ok((id.to_owned(), serde_json::from_slice(&bytes)?))
+    };
+    ensure!(
+        entries[0]["mediaType"] == "application/vnd.oci.image.manifest.v1+json"
+            && entries[0]["annotations"]["org.opencontainers.image.ref.name"] == "trial-ci",
+        "unexpected export"
+    );
+    let (manifest, doc) = blob(&entries[0])?;
+    ensure!(doc["schemaVersion"] == 2, "invalid manifest");
+    let (config, platform) = blob(&doc["config"])?;
+    ensure!(
+        platform["os"] == "linux" && platform["architecture"] == "amd64",
+        "unexpected platform"
+    );
+    Ok((config, manifest))
+}
 fn report(prior: Option<&str>) -> Result<()> {
     let bundle = fs::canonicalize(prior.unwrap_or("bundle"))?;
     let dir = if prior.is_some() {
@@ -177,14 +212,21 @@ fn report(prior: Option<&str>) -> Result<()> {
         ])
         .output()?;
     ensure!(out.status.success(), "inspect image");
+    let (image, manifest) = image_ids(|name| {
+        let data = Command::new("tar")
+            .args(["--occurrence=1", "-xOf"])
+            .arg(bundle.join("image.tar"))
+            .arg(name)
+            .output()?;
+        ensure!(data.status.success(), "reading {name}");
+        Ok(data.stdout)
+    })?;
+    println!("OCI config {image} manifest {manifest}");
     let record = Report {
         revision: env::var("GITHUB_SHA")?,
         built,
-        image: std::str::from_utf8(&out.stdout)?
-            .trim()
-            .strip_prefix("sha256:")
-            .context("image ID")?
-            .to_owned(),
+        image,
+        manifest: Some(manifest),
         launcher: digest(&bundle.join("cscl-dev.exe"))?,
         archive: digest(&bundle.join("image.tar"))?,
         lock: digest(&bundle.join("Cargo.lock"))?,
@@ -193,6 +235,10 @@ fn report(prior: Option<&str>) -> Result<()> {
         deployed: None,
     };
     record.validate()?;
+    ensure!(
+        record.accepts_image(std::str::from_utf8(&out.stdout)?.trim()),
+        "export differs from build"
+    );
     let mut doc = json!(record);
     doc["sources"] = json!(sources()?);
     doc["rustsec_targets"] = targets(&cargo)?;
@@ -278,6 +324,40 @@ fn main() -> Result<()> {
         }
         _ => anyhow::bail!("report [previous] | package stub bundle dest"),
     }
+}
+#[test]
+fn verified_export() -> Result<()> {
+    use cscl_tools::hash;
+    let config = br#"{"os":"linux","architecture":"amd64"}"#;
+    let manifest = serde_json::to_vec(
+        &json!({"schemaVersion":2,"config":{"digest":format!("sha256:{}",hash(config)),"size":config.len()}}),
+    )?;
+    let entry = json!({"digest":format!("sha256:{}",hash(&manifest)),"size":manifest.len(),"mediaType":"application/vnd.oci.image.manifest.v1+json","annotations":{"org.opencontainers.image.ref.name":"trial-ci"}});
+    let inspect = |entries: Vec<Value>, cfg: &[u8], doc: &[u8]| {
+        image_ids(|name| {
+            if name == "index.json" {
+                return Ok(serde_json::to_vec(
+                    &json!({"schemaVersion":2,"manifests":entries}),
+                )?);
+            }
+            if name == format!("blobs/sha256/{}", hash(&manifest)) {
+                return Ok(doc.to_vec());
+            }
+            ensure!(
+                name == format!("blobs/sha256/{}", hash(config)),
+                "unexpected member"
+            );
+            Ok(cfg.to_vec())
+        })
+    };
+    assert_eq!(
+        inspect(vec![entry.clone()], config, &manifest)?,
+        (hash(config), hash(&manifest))
+    );
+    assert!(inspect(vec![entry.clone()], b"{}", &manifest).is_err());
+    assert!(inspect(vec![entry.clone()], config, b"{}").is_err());
+    assert!(inspect(vec![entry.clone(), entry], config, &manifest).is_err());
+    Ok(())
 }
 #[test]
 fn unknown_severity_and_incomplete_scan() {

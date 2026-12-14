@@ -302,7 +302,7 @@ fn main() -> Result<()> {
         let rev = arg(&args, 2)?;
         let img = release::trial(rev)?;
         let result = restore(&img, "all", rev, &dir.join("trial.json"), true);
-        let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
+        release::remove_trial(&img)?;
         return result;
     }
     let mut map = get_map(&path)?;
