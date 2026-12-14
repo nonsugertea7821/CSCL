@@ -6,6 +6,27 @@ Windows の操作は Rust の `cscl-dev.exe`、実験は Linux 版の `cscl-exp`
 イメージ内の Python と PyYAML は CSCL 本体と既存検査器の実行に使う。
 `cscl-check` は既存の5件、`cscl-exp gate` は変更した ADR・実験結果・Lean の既存検査器を呼び出す。
 
+## マージ前の起動判定試験（AUD-07）
+
+PR の対象 SHA を checkout した状態で、Linux の `dev/` から
+`cargo test --locked --test activation` を実行する。この試験は実際のランチャーを呼び出し、
+Docker、GitHub CLI、HTTP 応答を試験用のコマンドで再現する。
+
+| 条件 | 合格条件 |
+|---|---|
+| 初回導入で更新用監査が HTTP 404 | 同梱の監査記録の来歴と配布物を検証し、共通検査を通過したイメージを起動可能にする |
+| 来歴の検証に失敗 | 監査が HTTP 404 でも起動を許可しない |
+| 前回許可、今回の監査取得に失敗 | 警告を表示し、前回確認したイメージを引き続き使用できる |
+| 既知の監査停止、今回の監査取得に失敗 | 停止判定を維持する |
+| HTTP 403 | 取得エラーとして扱い、同梱物への切り替えを行わない |
+
+対象 SHA とテストの終了コードを PR に記録する。署名済み EXE を使う Windows 11 実機試験は
+main の来歴が必要なため、マージ後に行う。初版の公開前に確認する場合は、main の
+`sign` と `install-test` が成功した Actions 実行から `cscl-dev-win-x64` を取得し、
+同じ SHA を用いて下記の来歴確認と `--install` を行う。監査 URL が 404 の状態で通常の
+起動コマンドを実行し、警告の後に同梱物の検証を通って起動することを確認する。
+GitHub の来歴検証、clone、各 CLI の認証に必要な接続は確保する。
+
 ## 初回導入（INS-01、INS-02、RST-02）
 
 1. 管理者が必要に応じて `wsl --install --no-distribution` を実行し、再起動する。
@@ -13,7 +34,7 @@ Windows の操作は Rust の `cscl-dev.exe`、実験は Linux 版の `cscl-exp`
    [GitHub CLI](https://cli.github.com/) の公式安定版を導入する。
    Docker Desktop の Settings → Resources → Advanced → Disk image location で保存先を選ぶ。
    手動起動にする場合は General のサインイン時起動をオフにする。
-2. GitHub CLI で `gh auth login` を済ませる。[Releases](https://github.com/nonsugertea7821/CSCL/releases) で初版のタグ `dev-env-v0.1.0` が指すレビュー済み main の完全な SHA を確認する。同じ SHA の CSCL tools で Windows・Linux の検査、署名、install-test、publish の成功を確認する。公開前はここで止める。
+2. GitHub CLI で `gh auth login` を済ませる。[Releases](https://github.com/nonsugertea7821/CSCL/releases) で初版のタグ `dev-env-v0.1.0` が指すレビュー済み main の完全な SHA を確認する。同じ SHA の CSCL tools で Windows・Linux の検査、署名、install-test、publish の成功を確認する。初版公開前に確認する場合は、上記の Actions 成果物を使い、下の `gh release download` の行を `gh run download 実行ID -R $repo -n cscl-dev-win-x64 -D $download` に置き換える。
 3. 通常権限の PowerShell で以下を実行する。D ドライブは利用者が管理するドライブに読み替える。導入先には新しいパスを指定する。
 
 ```powershell
