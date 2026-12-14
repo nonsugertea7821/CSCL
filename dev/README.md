@@ -1,198 +1,333 @@
 # CSCL の開発環境
 
-Windows 11 x64 で Docker Desktop の Linux コンテナと GitHub CLI を使う。
-Windows の操作は Rust の `cscl-dev.exe`、実験は Linux 版の `cscl-exp` が担当する。
-開発環境の依存解決、監査、配布、隔離試験は Rust で実装する。
-イメージ内の Python と PyYAML は CSCL 本体と既存検査器の実行に使う。
-`cscl-check` は CSCL 本体の既存検査5件を実行する。
+Windows 11 x64、WSL 2、Docker Desktop の Linux コンテナ、GitHub CLI を使う。各 CLI は共通イメージと専用ホームを使う。以下の Windows 試験は、日常用の CSCL データと分離した環境で実施する。
 
-## マージ前の起動判定試験
+## マージ前の検査（Ubuntu 24.04 x86-64）
 
-PR の対象 SHA を checkout した状態で、Linux の `dev/` から
-`cargo test --locked --test activation` を実行する。この試験は実際のランチャーを呼び出し、
-Docker、GitHub CLI、HTTP 応答を試験用のコマンドで再現する。
+```bash
+set -e
+git rev-parse HEAD
+gh auth status
+cd dev
+mkdir -p target
+rustc --edition 2021 ci/resolve.rs -o target/resolve
+target/resolve
+bash ci/github-cli.sh
+cargo test --locked --all-targets
+cargo build --release --locked --bin cscl-exp
+cp target/release/cscl-exp .
+docker build -t cscl-dev:staging .
+cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture
+rustc --edition 2021 tests/fixtures/probe.rs -o target/isolation-probe
+```
 
-| 条件 | 合格条件 |
-|---|---|
-| 初回導入で更新用監査が HTTP 404 | 同梱の監査記録の来歴と配布物を検証し、共通検査を通過したイメージを起動可能にする |
-| 来歴の検証に失敗 | 監査が HTTP 404 でも起動を許可しない |
-| 前回許可、今回の監査取得に失敗 | 警告を表示し、前回確認したイメージを引き続き使用できる |
-| 既知の監査停止、今回の監査取得に失敗 | 停止判定を維持する |
-| HTTP 403 | 取得エラーとして扱い、同梱物への切り替えを行わない |
+**合格条件**　対象 SHA のクリーンな checkout（Node.js と npm を導入済み） でブロック全体が終了コード 0。通常テストの `interrupted_switch_offline_and_rollback` が `ok` となり、監査 URL の HTTP 404、署名拒否、前回許可と既知の停止の維持、HTTP 403 の拒否を満たす。実 Docker の `isolated_runner` も `ok` となり、ダミーの作業ファイル・認証情報・Docker ソケットへのアクセス拒否、結果取得、入力保全、時間超過を満たす。
 
-対象 SHA とテストの終了コードを PR に記録する。署名済み EXE を使う Windows 11 実機試験は
-main の来歴が必要なため、マージ後に行う。初版の公開前に確認する場合は、main の
-`sign` と `install-test` が成功した Actions 実行から `cscl-dev-win-x64` を取得し、
-同じ SHA を用いて下記の来歴確認と `--install` を行う。監査 URL が 404 の状態で通常の
-起動コマンドを実行し、警告の後に同梱物の検証を通って起動することを確認する。
-GitHub の来歴検証、clone、各 CLI の認証に必要な接続は確保する。
+## Windows 11 の導入
 
-## 初回導入
-
-1. 管理者が必要に応じて `wsl --install --no-distribution` を実行し、再起動する。
-   [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) と
-   [GitHub CLI](https://cli.github.com/) の公式安定版を導入する。
-   Docker Desktop の Settings → Resources → Advanced → Disk image location で保存先を選ぶ。
-   手動起動にする場合は General のサインイン時起動をオフにする。
-2. GitHub CLI で `gh auth login` を済ませる。[Releases](https://github.com/nonsugertea7821/CSCL/releases) で初版のタグ `dev-env-v0.1.0` が指すレビュー済み main の完全な SHA を確認する。同じ SHA の CSCL tools で Windows・Linux の検査、署名、install-test、publish の成功を確認する。初版公開前に確認する場合は、上記の Actions 成果物を使い、下の `gh release download` の行を `gh run download 実行ID -R $repo -n cscl-dev-win-x64 -D $download` に置き換える。
-3. 通常権限の PowerShell で以下を実行する。D ドライブは利用者が管理するドライブに読み替える。導入先には新しいパスを指定する。
+WSL 2、[Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)、[GitHub CLI](https://cli.github.com/) を導入済みの端末で PowerShell を開く。
 
 ```powershell
+$ErrorActionPreference = 'Stop'
+wsl.exe --status
+if ($LASTEXITCODE) { throw 'WSL unavailable' }
+gh auth status
+if ($LASTEXITCODE) { throw 'Run gh auth login, then retry' }
+docker desktop start
+docker --context desktop-linux info --format '{{.OSType}}/{{.Architecture}}' |
+    ForEach-Object { if ($_ -notmatch '^linux/(x86_64|amd64)$') { throw "Unexpected engine: $_" } }
+if ($LASTEXITCODE) { throw 'Docker engine unavailable' }
+
 $repo = 'nonsugertea7821/CSCL'
-$sha = Read-Host 'Commit SHA (64 hex)'
-if ($sha -cnotmatch '^[0-9a-f]{64}$') { throw 'Invalid SHA' }
+$sha = Read-Host 'Expected main commit SHA (64 lower-case hex)'
+if ($sha -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid SHA' }
+$run = Read-Host 'Main Actions run ID (empty for published Release)'
 $name = 'CSCL-dev-env-Installer-v0.1.0-windows-x64.exe'
-$download = Join-Path 'D:\CSCL' ([guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $download -ErrorAction Stop | Out-Null
-$dir = 'D:\CSCL\CSCL dev'
-gh release download dev-env-v0.1.0 -R $repo -p $name -D $download
+$root = Join-Path $env:TEMP ('CSCL acceptance ' + [guid]::NewGuid())
+$download = New-Item -ItemType Directory -Path (Join-Path $root 'download') -Force
+$dir = Join-Path $root 'installed'
+if ($run) {
+    if ($run -notmatch '^\d+$') { throw 'Invalid run ID' }
+    $ci = gh api "repos/$repo/actions/runs/$run" | ConvertFrom-Json
+    if ($LASTEXITCODE -or $ci.head_branch -cne 'main' -or $ci.head_sha -cne $sha -or
+        $ci.path -cne '.github/workflows/tools.yml' -or $ci.conclusion -cne 'success') {
+        throw 'Unexpected workflow run'
+    }
+    gh run download $run -R $repo -n cscl-dev-win-x64 -D $download.FullName
+} else {
+    gh release download dev-env-v0.1.0 -R $repo -p $name -D $download.FullName
+}
 if ($LASTEXITCODE) { throw 'Download failed' }
-$exe = Join-Path $download $name
-$verify = @('attestation','verify',$exe,'--repo',$repo,'--signer-workflow',"$repo/.github/workflows/tools.yml",'--source-digest',$sha)
-$verify += @('--source-ref','refs/heads/main')
-gh @verify
+$exe = Join-Path $download.FullName $name
+$verify = @('--repo',$repo,'--signer-workflow',"$repo/.github/workflows/tools.yml",
+    '--source-ref','refs/heads/main','--source-digest',$sha)
+gh attestation verify $exe @verify
 if ($LASTEXITCODE) { throw 'Invalid provenance' }
-Get-FileHash $exe -Algorithm SHA256
+$installerHash = (Get-FileHash $exe -Algorithm SHA256).Hash
 & $exe --install $sha $dir
 if ($LASTEXITCODE) { throw 'Install failed' }
-$cli = Join-Path $dir 'bin\cscl-dev.exe'
-& $cli diagnosis
+$cli = Join-Path $dir 'bin/cscl-dev.exe'
+$audit = Join-Path $dir 'bin/audit.json'
+gh attestation verify $audit @verify
+if ($LASTEXITCODE) { throw 'Invalid audit provenance' }
+$diagnosis = & $cli diagnosis
+if ($LASTEXITCODE -or ($diagnosis -join "`n") -notmatch 'Bundled decision: (ALLOW|BLOCKED)' -or
+    ($diagnosis -join "`n") -notmatch "Bundled revision $sha\b") {
+    throw 'Missing audit decision'
+}
+$diagnosis
+[pscustomobject]@{ Run=$run; Commit=$sha; InstallerSHA256=$installerHash; CLI=$cli }
 ```
 
-4. GitHub のビルド来歴で EXE のハッシュ・配布元・ワークフロー・ソース SHA を確認してから実行する。
-   Windows の Authenticode 署名は別の仕組み。インストーラーはユーザー権限で動作し、同梱ファイルの
-   ハッシュと監査記録を照合してから新規フォルダーへ切り替える。既存の導入先を保持する。
-5. `diagnosis` は Docker の停止中でも同梱版の監査結果を表示する。`BLOCKED` の場合は
-   下の管理作業へ進む。`ALLOW` の場合は手動で Docker Desktop を起動する。
-
-## Windows 11 実機受け入れ試験
-
-各項目で日時、Windows・WSL・Docker Desktop・gh の版、対象 SHA、EXE の SHA-256、
-コマンドと終了コード、期待値と実測値を記録する。認証情報は記録しない。
-異常系と更新・切り戻しには、日常の Docker 資源を共有しない専用端末を使う。
-
-1. **導入の保全**　導入前後でユーザー PATH とログオン設定を比較する。管理用の
-   `management/AGENTS.md` と `management/CLAUDE.md` を確認する。
-   上の検証で SHA を別コミットに変えた場合と、複製した EXE の末尾に1バイト追加した場合は、
-   `gh attestation verify` が失敗することを確認し、実行を中止する。
-   検証済みの元の EXE で同じ導入先を再指定すると導入が失敗し、既存ファイルのハッシュが保たれる。
-2. **起動と分離**　Docker Desktop の起動後に次を実行する。
-   接続先が Linux x86-64 であることを確認する。別の PowerShell でも同じフルパスで
-   `shell claude` を開く。
+**合格条件**　来歴確認と導入が終了コード 0。診断が対象 SHA と `Bundled decision: ALLOW` または `BLOCKED` を表示する。通常起動の試験には `ALLOW` の配布物を用いる。初版公開前も同じコマンドを使い、Release の代わりに main の CI 実行 ID を入力する。
 
 ```powershell
-docker --context desktop-linux info --format '{{.OSType}}/{{.Architecture}}'
-if ($LASTEXITCODE) { throw 'Check Docker Desktop' }
+$before = (Get-FileHash $cli).Hash
+& $exe --install $sha $dir
+if ($LASTEXITCODE -eq 0 -or (Get-FileHash $cli).Hash -ne $before) {
+    throw 'Existing installation was overwritten'
+}
+$changed = Join-Path $root 'modified.exe'
+Copy-Item $exe $changed
+$stream = [IO.File]::Open($changed, [IO.FileMode]::Append)
+try { $stream.WriteByte(0) } finally { $stream.Dispose() }
+gh attestation verify $changed @verify
+if ($LASTEXITCODE -eq 0) { throw 'Modified installer accepted' }
+```
+
+**合格条件**　既存パスへの導入と改変 EXE の来歴確認が非ゼロで終了し、既存のランチャーの SHA-256 は変わらない。
+
+## 共通環境とホームの分離（Windows 11）
+
+最初の PowerShell で次を実行し、開いたシェルを維持する。
+
+```powershell
 & $cli shell codex
 ```
 
-両シェルで `git rev-parse HEAD`、`git --version`、`python3 --version`、
-`codex --version`、`claude --version`、`cscl-check` を実行し、版と検査5件の成功を記録する。
-Windows で `docker --context desktop-linux inspect --format '{{.Image}}' cscl-codex cscl-claude`
-の2値が一致し、起動時の監査記録の設定またはマニフェストの ID に対応することを確認する。
-Codex 側で次を実行する。
-
 ```bash
-file=$(mktemp "$HOME/cscl-check.XXXXXXXX")
-echo codex > "$file"
-sha256sum "$file"
+codex --version && git --version && python3 --version && cscl-check
+printf '%s\n' codex-work > "$HOME/cscl-acceptance-work"
+printf '%s\n' codex-dummy > "$HOME/cscl-acceptance-auth"
 ```
 
-Claude 側で、Codex が表示したパスを使って `test ! -e パス` を実行し、終了コード 0 を確認する。Codex 側で `exit` 後も
-Claude 側で `cscl-check` が通ることを確認して終了する。新しい端末から Codex のシェルを再度開き、
-同じファイルの SHA-256 を比較する。両シェル終了後に `docker --context desktop-linux ps --filter label=cscl.session` で専用セッションが残っていないことを確認する。
-`& $cli codex` と `& $cli claude` で各公式 CLI が起動し、初回認証後は各ホームを再利用できることを確認する。
-
-3. **M3 の隔離**　以下の隔離試験を実行する。実行先から開発ホームに置いた
-   ダミーの作業ファイルと認証情報、および Docker ソケットが見えず、出力と終了状態が返ることを確認する。
-   実行後も元の入力ファイルが保たれ、時間超過時に実行が終わることを確認する。
-
-4. **更新と切り戻し**　別の署名済み更新が公開されたら
-   `docker --context desktop-linux image ls --no-trunc cscl-dev` で現在の ID を記録し、`& $cli update` 後に
-   `docker --context desktop-linux image ls --no-trunc cscl-dev` で旧版が previous、
-   新版が current になったことを確認する。`& $cli rollback` 後に旧版が current に戻り、
-   再起動時に監査判定が適用されることと、確認ファイルの保全を確認する。
-   旧版または新版がない場合は未実施と記録する。
-5. **停止と修復**　停止対象がある場合は両 CLI と shell の起動停止を確認する。
-   下記の管理作業で対象外の依存や回帰試験の失敗があれば停止を維持する。
-   適用成功時は受領記録と実際のイメージ ID、両ホームの再起動を確認する。
-   公式修正版への更新後にも修復履歴が残ることを確認する。
-
-## 管理作業
-
-ホスト側の管理エージェントは任意。人が `Set-Location (Join-Path $dir 'management')` を実行し、
-`codex` または `claude` を開いて作業を依頼する。配布時に `management/*.md.in` を
-`AGENTS.md` と `CLAUDE.md` に展開する。ポリシーは `management/policy.toml`、
-依存の修復に使う管理ソースは `repair/`、
-ローカルの修正は `patches/` に置く。開発セッションは人が別の端末で開始する。
-
-### ローカルでの修復
-
-人が管理用ディレクトリでホスト側エージェントに「診断して、信頼済みの旧版から独立に修正し、検証まで進めて」と依頼する。適用も依頼に含める。Docker Desktop と GitHub CLI を使う。
-
-1. `cscl-dev repair prepare` はインストーラー同梱の監査記録の署名、ロック、ソース資材を照合する。対象は起動を止めた RustSec ID に対応する Cargo 依存。公式レジストリで168時間を経た版を固定したロックから、該当する crate の SHA-256 を照合し、`patches/<ID>/source/` に展開する。
-2. 管理エージェントは旧版と脆弱性情報から独立に修正を作る。保留中の公式ソースや差分は取得・参照・転用を禁止する。既存の `src/**/*.rs` を編集し、各 ID の `checks/<RustSec ID>.rs` に `#[test] fn regression()` を作る。影響する API の期待動作を検査する。具体的な手順は管理用 CLAUDE.md に記載する。
-3. `cscl-dev repair apply <ID>` は原本を照合し、変更ファイルだけを抽出する。ネットワークを切った Docker ビルドで同じテストが原本で失敗し、修正後に成功すること、共通の Rust テスト、Linux と Windows x64 GNU のビルド、ロックの一致を検査する。テストコードと配布用バイナリのビルド段階を分離する。
-4. 別コンテナで署名対象の cargo-audit を使い、元のレジストリ上の版で再監査する。ローカル修正後も元の版には同じ警告が出る。停止対象の ID・依存先・版の集合が一致し、各回帰試験と両ホームの確認が成功した場合に、検証した生成物だけに修正済みの判定を適用する。ほかの停止要因、検査失敗、対象変更時は採用を停止する。
-5. `patches/<ID>/attempt-*/` に差分、検査、再監査結果と `receipt.json` を保存する。検査を通過した生成物をローカルに適用し、署名と監査・検証を通過した公式更新で切り替える。履歴は端末に残る。
-
-CLI が機械的に確認するのは入力の一致、変更範囲、各検査の結果と生成物の対応。修正の独立性とテストが脆弱性の原因を捉えているかは、管理エージェントが作業手順と修正根拠を報告する。対象は同梱版の Cargo 依存のうち、各クレートの対象版が一つで、既存のソースとテスト用依存で修正・検証できる場合に限る。
-
-## 通常利用
-
-実機試験が済んだら、公開担当者が CSCL tools の Run workflow を main から実行し、
-`tested_run` に試験で使った main の実行 ID を指定する。同じ実行の署名済み成果物を公開する。
-開発環境の CI は CSCL tools の Run workflow で対象ブランチを選び、実行 ID を空欄にして開始する。
-GitHub の手動実行には既定ブランチへのワークフロー登録が必要。初回マージ前は上記のローカル試験を行う。
-公開済み版の再監査を行うときは main を選ぶ。
-`dev-env-v0.1.0` は版ごとのインストーラー、`cscl-dev` は起動前の監査・更新データの配布先。
-管理機構を更新するときは Cargo.toml の版を更新して新しいタグを使う。
-Docker Desktop は手動で起動する。
+別の PowerShell で導入時に表示されたパスを入力し、開いたシェルで次を実行する。
 
 ```powershell
-$cli = 'D:\CSCL\CSCL dev\bin\cscl-dev.exe'
+$cli = Read-Host 'Installed cscl-dev.exe path'
+& $cli shell claude
+```
+
+```bash
+claude --version && git --version && python3 --version && cscl-check
+test ! -e "$HOME/cscl-acceptance-work" &&
+test ! -e "$HOME/cscl-acceptance-auth" &&
+printf '%s\n' claude-dummy > "$HOME/cscl-acceptance-auth"
+```
+
+両シェルを開いたまま、第三の PowerShell で実行する。
+
+```powershell
+$images = @(docker --context desktop-linux inspect --format '{{.Image}}' cscl-codex cscl-claude)
+if ($LASTEXITCODE -or $images.Count -ne 2 -or $images[0] -cne $images[1]) {
+    throw 'Agents use different images or a container is missing'
+}
+$images[0]
+```
+
+最初の Linux シェルに戻って実行する。
+
+```bash
+test "$(cat "$HOME/cscl-acceptance-auth")" = codex-dummy && exit
+```
+
+二番目の Linux シェルで実行する。
+
+```bash
+test "$(cat "$HOME/cscl-acceptance-auth")" = claude-dummy && exit
+```
+
+最初の PowerShell で、セッション終了と再起動を検査する。
+
+```powershell
+$running = @(docker --context desktop-linux ps -q --filter label=cscl.session)
+if ($LASTEXITCODE -or $running.Count -ne 0) { throw 'A session is still running' }
+& $cli shell codex
+```
+
+```bash
+test "$(cat "$HOME/cscl-acceptance-work")" = codex-work &&
+test "$(cat "$HOME/cscl-acceptance-auth")" = codex-dummy
+```
+
+**合格条件**　両シェルの検査が終了コード 0。Git と Python の版、コンテナのイメージ ID が一致する。各ホームのダミー情報は独立し、終了後のコンテナは0件。Codex の再起動後に元の2ファイルの値が一致する。
+
+初回ログインの入口は同じ PowerShell から順に実行する。各 CLI から退出してから次を起動する。
+
+```powershell
 & $cli codex
 & $cli claude
-& $cli shell codex
-& $cli stop claude
 ```
 
-初回は専用の Docker ボリュームに clone し、公式 CLI で認証する。並行作業は別ウィンドウで行う。
-各ホームのトークンは平文の秘密情報として扱う。Docker 管理権限と各ホーム内のコードに注意する。
-保存時の暗号化には仮想ディスクを置くドライブの BitLocker 等を使う。
+**合格条件**　それぞれ公式 CLI が表示され、未ログインなら公式の認証操作を開始できる。
 
-- `update` は署名・ハッシュ・イメージを確認して切り替える。`rollback` は previous に戻す。
-  監査結果とホームの対応表は利用者の `%LOCALAPPDATA%\CSCL` に置く。接続失敗時は前回の停止判定を維持する。
-## 実験
+## M3 の隔離実行（Windows 11）
 
-開発シェルで Linux x86-64 用の ELF ファイルのパスを `PROGRAM` に設定し、次を実行する。
+マージ前検査で作った `target/isolation-probe` を Windows に転送し、開いている Codex シェルへコピーする。以下は Codex シェルを開いたまま別の PowerShell で実行する。
+
+```powershell
+$probe = Read-Host 'Windows path to isolation-probe'
+docker --context desktop-linux cp $probe cscl-codex:/tmp/cscl-isolation-probe
+if ($LASTEXITCODE) { throw 'Probe copy failed' }
+```
+
+Codex の Linux シェルで実行する。
 
 ```bash
-info=$(cscl-exp create example)
-id=$(jq -r .id <<<"$info")
-work=$(jq -r .path <<<"$info")
-cp -- "${PROGRAM:?ELF path required}" "$work/program"
-run=$(cscl-exp run "$id" -- program | jq -r .run_id)
-cscl-exp result "$run" --wait
+set -e
+test ! -e "$HOME/cscl-private-work"
+printf dummy > "$HOME/cscl-private-work"
+mkdir -p "$HOME/.codex"
+dummy_auth=0
+if [ ! -e "$HOME/.codex/auth.json" ]; then
+  (set -C; printf dummy > "$HOME/.codex/auth.json")
+  dummy_auth=1
+fi
+trap 'rm -f -- "$HOME/cscl-private-work"; if [ "$dummy_auth" = 1 ]; then rm -f -- "$HOME/.codex/auth.json"; fi' EXIT
+info=$(cscl-exp create acceptance)
+id=$(jq -er .id <<<"$info")
+work=$(jq -er .path <<<"$info")
+cp /tmp/cscl-isolation-probe "$work/probe"
+chmod u+x "$work/probe"
+printf a > "$work/x"
+run=$(cscl-exp run "$id" -- probe '' 'a b' | jq -er .run_id)
+cscl-exp result "$run" --wait |
+  jq -e '.status == "finished" and .exit_code == 0 and .stdout == "a" and .stderr == "err"'
+test "$(cat "$work/x")" = a
+run=$(cscl-exp run "$id" -- probe sleep | jq -er .run_id)
+cscl-exp result "$run" --wait | jq -e '.status == "timeout" and .timeout'
+run=$(cscl-exp run "$id" -- probe sleep | jq -er .run_id)
+cscl-exp stop "$run"
+cscl-exp result "$run" --wait | jq -e '.status == "stopped"'
 cscl-exp destroy "$id"
+test ! -e "$work"
+test "$(cat "$HOME/cscl-private-work")" = dummy
+if [ "$dummy_auth" = 1 ]; then
+  test "$(cat "$HOME/.codex/auth.json")" = dummy
+  rm -- "$HOME/.codex/auth.json"
+fi
+rm -- "$HOME/cscl-private-work"
+trap - EXIT
 ```
 
-`run` に `--stdin` を渡すと標準入力を利用できる。`stop RUN` で実行を中断できる。
-専用実行先は毎回新しく作る。一般ユーザー、ネットワーク none、読み取り専用ルート、
-tmpfs 16 MiB、1 CPU、256 MiB、32プロセス、入力合計8 MiB、出力各1 MiB、子プロセス5秒を上限とする。
-開発シェルからの直接実行は開発ホームの権限を持つ。生成物は専用経路で扱う。
+**合格条件**　全コマンドが終了コード 0。検査用 ELF が返す終了コード 0 は、開発ホームの検査用ファイル、認証ファイルのパス、Docker ソケットが実行先から見えず、読み取り専用ルートに書けなかったことを示す。元の入力の値は `a` のままで、時間超過の実行は `timeout`、停止した実行は `stopped` になる。作業ファイルとダミーの認証ファイルの内容は元のまま。
 
-## ビルドと監査
+## 依存更新と独立修復（Windows 11）
 
-Git には依存先と互換範囲を保存する。Linux のクリーンな dev で `mkdir -p target && rustc --edition 2021 ci/resolve.rs -o target/resolve && target/resolve` を実行し、
-公式の crates.io と npm で公開後168時間経過した版から依存を解決する。
-両 OS で同じ Cargo.lock を使い、`cargo test --locked` と `cargo build --release --locked` を実行する。
-Linux では GitHub CLI の認証後に `bash ci/github-cli.sh` で公式 deb の公開時刻と SHA-256 を照合し、`target/release/cscl-exp` を dev 直下へコピーし、`docker build -t cscl-dev:staging .` を行う。
-`cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture` で隔離試験を行う。
-CI はテスト用 Rust プログラムで引数、入出力、終了コード、シグナル、時間制限を検証する。
-CI が署名する audit.json に両ロックとイメージアーカイブ、ランチャーの SHA-256 を記録する。
-CI はアーカイブ内の OCI マニフェストとその参照先の設定ファイルを照合し、両方の SHA-256 を
-署名対象に含める。起動時は Docker が返す ID をこの二つと照合する。
-Critical、High、深刻度の欠落は起動停止とする。保留期間中も脆弱性情報は取得時に評価する。
-168時間の対象は Cargo と npm の依存ツリー、イメージ内の GitHub CLI。Ubuntu と Node.js は LTS、Rust は指定した公式 stable、
-両エージェント、Docker Desktop、WSL、GitHub CLI は公式安定版を使う。
+更新の試験は、現在版と対象の署名済み更新があり、開発セッションを終了した状態で行う。
+
+```powershell
+function Get-CsclImageId($tag) {
+    $value = docker --context desktop-linux image inspect --format '{{.Id}}' "cscl-dev:$tag"
+    if ($LASTEXITCODE -or !$value) { throw "Image missing: $tag" }
+    $value
+}
+$old = Get-CsclImageId current
+& $cli update
+if ($LASTEXITCODE) { throw 'Update failed' }
+$new = Get-CsclImageId current
+if ($new -eq $old -or (Get-CsclImageId previous) -ne $old) { throw 'Unexpected update' }
+& $cli rollback
+if ($LASTEXITCODE -or (Get-CsclImageId current) -ne $old) { throw 'Rollback failed' }
+```
+
+**合格条件**　更新・切り戻しが終了コード 0。更新で旧 ID が `previous` に移り、切り戻しで同じ ID が `current` に戻る。更新失敗時の現行版保全と、監査停止が切り戻しで解除されないことは、マージ前の `interrupted_switch_offline_and_rollback` を合格とする。
+
+修復の試験には、対応する Cargo 依存が停止要因になっている署名済み配布物を用いる。管理者が独立修正と回帰検査を作成する。回帰検査には安全な入力で期待する API の動作を検証するテストを使う。
+
+```powershell
+$diagnosis = & $cli diagnosis
+if ($LASTEXITCODE -or ($diagnosis -join "`n") -notmatch 'Bundled decision: BLOCKED') {
+    throw 'A blocked bundle is required'
+}
+& $cli codex
+if ($LASTEXITCODE -eq 0) { throw 'Known audit stop was bypassed' }
+$prepare = & $cli repair prepare
+if ($LASTEXITCODE) { throw 'Repair preparation failed' }
+$prepare
+$line = @($prepare | Where-Object { $_ -match '^Repair ID \d+: ' })
+if ($line.Count -ne 1 -or $line[0] -notmatch '^Repair ID (\d+): (.+)$') { throw 'Missing repair ID' }
+$repairId = $Matches[1]
+$job = $Matches[2]
+Get-Content (Join-Path $dir 'management/policy.toml')
+Get-Content (Join-Path $job 'targets.json')
+```
+
+次のコマンドで対象の Rust ソースと、対象 ID に対応する回帰検査を開く。エディターを閉じると次へ進む。
+
+```powershell
+$sourceRoot = Join-Path $job 'source'
+Get-ChildItem $sourceRoot -Recurse -Filter '*.rs' | Select-Object -ExpandProperty FullName
+$source = Read-Host 'Prepared source file to edit (absolute path)'
+$resolved = (Resolve-Path -LiteralPath $source).Path
+if (!$resolved.StartsWith($sourceRoot + [IO.Path]::DirectorySeparator,
+        [StringComparison]::OrdinalIgnoreCase)) { throw 'File is outside the prepared source' }
+$advisory = Read-Host 'RustSec ID shown in targets.json'
+if ($advisory -cnotmatch '^RUSTSEC-\d{4}-\d{4,}$') { throw 'Invalid RustSec ID' }
+$regression = Join-Path $job "checks/$advisory.rs"
+if (!(Test-Path $regression)) { New-Item -ItemType File $regression | Out-Null }
+Start-Process notepad.exe -ArgumentList ('"' + $resolved + '"') -Wait
+Start-Process notepad.exe -ArgumentList ('"' + $regression + '"') -Wait
+$apply = & $cli repair apply $repairId
+if ($LASTEXITCODE) { throw 'Repair rejected' }
+$apply
+$receiptLine = @($apply | Where-Object { $_ -like 'Repair receipt: *' })
+if ($receiptLine.Count -ne 1) { throw 'Missing repair receipt' }
+$receipt = Get-Content -LiteralPath ($receiptLine[0] -replace '^Repair receipt: ', '') -Raw | ConvertFrom-Json
+if (!$receipt.applied_us -or !$receipt.scan_sha256 -or !$receipt.result.image) { throw 'Incomplete receipt' }
+$receipt | Select-Object applied_us,scan_sha256,tests
+```
+
+**合格条件**　修復前の起動は非ゼロ。`repair prepare` と `repair apply` は終了コード 0。適用記録に適用日時、再監査の SHA-256、適用対象イメージがある。CLI の採用条件は原本での回帰検査失敗、修正版での成功、共通検査、再ビルド、再監査、両ホームでの検査。独立性は管理者が作業に使った資料と変更内容を記録する。該当の署名済み配布物がない場合、この実機項目は未実施と記録する。
+
+## CI と公開の手動操作
+
+既定ブランチにワークフローが登録された後に実行する。CI のビルド・検査だけを開始する場合は、実行 ID を空欄にする。
+
+```powershell
+$branch = Read-Host 'Branch to build'
+gh workflow run tools.yml -R $repo --ref $branch -f 'tested_run='
+if ($LASTEXITCODE) { throw 'CI dispatch failed' }
+gh run list -R $repo -w tools.yml -b $branch -e workflow_dispatch -L 5
+```
+
+実機試験を終えた成果物の公開を判断した場合に限り、試験時の main の実行 ID を指定する。
+
+```powershell
+$testedRun = Read-Host 'Main CI run used in the Windows tests'
+if ($testedRun -notmatch '^\d+$') { throw 'Invalid run ID' }
+gh workflow run tools.yml -R $repo --ref main -f "tested_run=$testedRun"
+if ($LASTEXITCODE) { throw 'Publish dispatch failed' }
+gh run list -R $repo -w tools.yml -b main -e workflow_dispatch -L 5
+```
+
+どちらも一覧に表示された新しい実行 ID を入力する。
+
+```powershell
+$startedRun = Read-Host 'New workflow run ID'
+gh run watch $startedRun -R $repo --exit-status
+if ($LASTEXITCODE) { throw 'Workflow failed' }
+gh run view $startedRun -R $repo --json jobs --jq '.jobs[] | [.name,.conclusion] | @tsv'
+```
+
+**合格条件**　CI では `resolve`、`windows`、`linux` が `success`、`publish` が `skipped`。公開では `publish` が `success`。公開された初版 EXE が実機試験と同じファイルか、試験時の `$installerHash` を使って次のコマンドで判定する。
+
+```powershell
+$published = New-Item -ItemType Directory -Path (Join-Path $root 'published')
+gh release download dev-env-v0.1.0 -R $repo -p $name -D $published.FullName
+if ($LASTEXITCODE -or (Get-FileHash (Join-Path $published.FullName $name)).Hash -ne $installerHash) {
+    throw 'Published EXE differs from the tested EXE'
+}
+```
+
+**合格条件**　公開ファイルの SHA-256 が、Windows 11 で試験した EXE と一致する。
