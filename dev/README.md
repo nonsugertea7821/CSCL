@@ -13,7 +13,12 @@ Windows の操作は Rust の `cscl-dev.exe`、実験は Linux 版の `cscl-exp`
    [GitHub CLI](https://cli.github.com/) の公式安定版を導入する。
    Docker Desktop の Settings → Resources → Advanced → Disk image location で保存先を選ぶ。
    手動起動にする場合は General のサインイン時起動をオフにする。
-2. GitHub CLI で `gh auth login` を済ませる。[Releases](https://github.com/nonsugertea7821/CSCL/releases) で初版のタグ `dev-env-v0.1.0` が指すレビュー済み main の完全な SHA を確認する。同じ SHA の CSCL tools で Windows・Linux の検査、署名、install-test、publish の成功を確認する。公開前はここで止める。
+2. GitHub CLI で `gh auth login` を済ませる。初版の**公開前**は、レビュー済み main の
+   [CSCL tools](https://github.com/nonsugertea7821/CSCL/actions/workflows/tools.yml) で
+   windows、linux、sign、install-test が成功した実行を選ぶ。URL の `/runs/` 直後の数字が実行 ID。
+   対象コミットの完全な SHA を main の履歴と照合する。publish はスキップでよい。
+   **公開後**は [Releases](https://github.com/nonsugertea7821/CSCL/releases) の
+   `dev-env-v0.1.0` が指す SHA を使う。どちらも同じ EXE と同じ導入・起動コマンドを使う。
 3. 通常権限の PowerShell で以下を実行する。D ドライブは利用者が管理するドライブに読み替える。導入先には新しいパスを指定する。
 
 ```powershell
@@ -24,18 +29,38 @@ $name = 'CSCL-dev-env-Installer-v0.1.0-windows-x64.exe'
 $download = Join-Path 'D:\CSCL' ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $download -ErrorAction Stop | Out-Null
 $dir = 'D:\CSCL\CSCL dev'
-gh release download dev-env-v0.1.0 -R $repo -p $name -D $download
+$runId = Read-Host 'Actions run ID (press Enter for published release)'
+if ($runId) {
+    if ($runId -notmatch '^[0-9]+$') { throw 'Invalid run ID' }
+    $run = gh api "repos/$repo/actions/runs/$runId" | ConvertFrom-Json
+    if ($LASTEXITCODE -or $run.path -cne '.github/workflows/tools.yml' -or
+        $run.head_branch -cne 'main' -or $run.head_sha -cne $sha -or
+        $run.conclusion -cne 'success') { throw 'Check workflow, main SHA and result' }
+    $jobs = gh api "repos/$repo/actions/runs/$runId/jobs" | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw 'Cannot read jobs' }
+    foreach ($job in 'windows','linux','sign','install-test') {
+        if (!($jobs.jobs | Where-Object { $_.name -ceq $job -and $_.conclusion -ceq 'success' })) {
+            throw "Missing successful job $job"
+        }
+    }
+    gh run download $runId -R $repo -n cscl-dev-win-x64 -D $download
+} else {
+    gh release download dev-env-v0.1.0 -R $repo -p $name -D $download
+}
 if ($LASTEXITCODE) { throw 'Download failed' }
 $exe = Join-Path $download $name
 $verify = @('attestation','verify',$exe,'--repo',$repo,'--signer-workflow',"$repo/.github/workflows/tools.yml",'--source-digest',$sha)
 $verify += @('--source-ref','refs/heads/main')
 gh @verify
 if ($LASTEXITCODE) { throw 'Invalid provenance' }
-Get-FileHash $exe -Algorithm SHA256
+$exeHash = (Get-FileHash $exe -Algorithm SHA256 -ErrorAction Stop).Hash
 & $exe --install $sha $dir
 if ($LASTEXITCODE) { throw 'Install failed' }
 $cli = Join-Path $dir 'bin\cscl-dev.exe'
+$auditHash = (Get-FileHash (Join-Path $dir 'bin/audit.json') -Algorithm SHA256 -ErrorAction Stop).Hash
+[pscustomobject]@{ Run=$runId; Commit=$sha; Installer=$exeHash; Audit=$auditHash } | Format-List
 & $cli diagnosis
+if ($LASTEXITCODE) { throw 'Diagnosis failed' }
 ```
 
 4. GitHub のビルド来歴で EXE のハッシュ・配布元・ワークフロー・ソース SHA を確認してから実行する。
@@ -46,7 +71,13 @@ $cli = Join-Path $dir 'bin\cscl-dev.exe'
 
 ## Windows 11 実機受け入れ試験
 
-各項目で日時、Windows・WSL・Docker Desktop・gh の版、対象 SHA、EXE の SHA-256、
+初版公開前は、既存の CSCL 管理記録と Docker 資源のない Windows 11 x64 端末を使う。
+導入先の変更だけでは Docker タグや利用者ごとの管理記録を分離できない。
+更新用の `cscl-dev` Release が存在しないときは監査取得の警告が出る。
+初回は main の同梱監査記録の来歴、ロック、イメージとランチャーを照合して起動する。
+2回目以降は直近の監査判定を維持する。署名異常、ハッシュ不一致、既知の停止は要調査。
+
+各項目で実行 ID、監査記録の SHA-256、日時、Windows・WSL・Docker Desktop・gh の版、対象 SHA、EXE の SHA-256、
 コマンドと終了コード、期待値と実測値を記録する。認証情報は記録しない。
 異常系と更新・切り戻しには、日常の Docker 資源を共有しない専用端末を使う。
 
@@ -129,7 +160,11 @@ CLI が機械的に確認するのは入力の一致、変更範囲、各検査�
 
 ## 通常利用
 
-リポジトリで `CSCL_PUBLISH=true` を設定すると main の検証後に初版を発行する。
+公開担当者は実機試験の記録を確認してから `CSCL_PUBLISH=true` の設定下で
+CSCL tools の Run workflow を main から実行する。`tested_run`、`installer_sha256`、
+`audit_sha256` に上で記録した Run、Installer、Audit を指定する。
+実行 ID を空欄にするとビルドと検査だけを行う。公開時は指定した実行の成果物を使い、
+main の SHA が変わった場合や成果物が失効した場合は新しい実行で実機試験をやり直す。
 `dev-env-v0.1.0` は版ごとのインストーラー、`cscl-dev` は起動前の監査・更新データの配布先。
 管理機構を更新するときは Cargo.toml の版を更新して新しいタグを使う。
 Docker Desktop は手動で起動する。

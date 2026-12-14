@@ -4,12 +4,23 @@ on:
     branches: [codex/docker-dev, main]
     paths: ['dev/**', '.github/workflows/tools.yml']
   workflow_dispatch:
+    inputs:
+      tested_run:
+        description: '実機確認済みの main の実行 ID（空欄ならビルドのみ）'
+        type: string
+      installer_sha256:
+        description: '実機で記録した EXE の SHA-256'
+        type: string
+      audit_sha256:
+        description: '実機で記録した bin/audit.json の SHA-256'
+        type: string
   schedule:
     - cron: '17 3 * * *'
 permissions:
   contents: read
 jobs:
   resolve:
+    if: inputs.tested_run == ''
     runs-on: ubuntu-24.04
     steps:
       - &checkout
@@ -97,7 +108,7 @@ jobs:
           cargo install cargo-audit --locked
           cp "$HOME/.cargo/bin/cargo-audit" repair/cargo-audit
       - name: Reassess published version
-        if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -133,7 +144,7 @@ jobs:
           path: dev/dist/*.exe
           compression-level: 1
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
+        if: github.ref == 'refs/heads/main'
         with:
           name: cscl-update
           path: dev/bundle/
@@ -186,28 +197,53 @@ jobs:
           if ($LASTEXITCODE) { throw 'Diagnosis failed' }
           if (!(Test-Path "$dest/management/AGENTS.md") -or !(Test-Path "$dest/management/CLAUDE.md")) { throw 'Instructions missing' }
   publish:
-    needs: install-test
-    if: github.ref == 'refs/heads/main' && vars.CSCL_PUBLISH == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.tested_run != '' && vars.CSCL_PUBLISH == 'true'
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
+      attestations: read
       contents: write
     concurrency: cscl-release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.tested_run }}
+      EXE_HASH: ${{ inputs.installer_sha256 }}
+      AUDIT_HASH: ${{ inputs.audit_sha256 }}
     steps:
-      - *bundle
-      - uses: actions/download-artifact@v4
-        with:
-          name: cscl-update
-          path: bundle
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - name: Verify tested run and signed files
+        shell: bash
         run: |
-          installer=$(basename bundle/CSCL-dev-env-Installer-v*-windows-x64.exe)
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$EXE_HASH" =~ ^[a-fA-F0-9]{64}$ && "$AUDIT_HASH" =~ ^[a-fA-F0-9]{64}$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e '
+            .path == ".github/workflows/tools.yml" and .head_branch == "main" and
+            .head_sha == env.GITHUB_SHA and .conclusion == "success"'
+          gh api --paginate "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" | jq -se '
+            any(.[].jobs[]; .name == "install-test" and .conclusion == "success")'
+          gh run download "$RUN_ID" -n cscl-dev-win-x64 -D installer
+          gh run download "$RUN_ID" -n cscl-update -D bundle
+          exe=$(basename installer/CSCL-dev-env-Installer-v*-windows-x64.exe)
+          [[ "$exe" =~ ^CSCL-dev-env-Installer-v[0-9]+[.][0-9]+[.][0-9]+-windows-x64[.]exe$ ]]
+          echo "${EXE_HASH,,}  installer/$exe" | sha256sum -c -
+          echo "${AUDIT_HASH,,}  bundle/audit.json" | sha256sum -c -
+          for file in "installer/$exe" bundle/audit.json; do
+            gh attestation verify "$file" --repo "$GH_REPO" --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --signer-workflow "$GH_REPO/.github/workflows/tools.yml"
+          done
+          cd bundle
+          jq -e '.revision == env.GITHUB_SHA' audit.json
+          jq -r '"\(.launcher)  cscl-dev.exe\n\(.archive)  image.tar\n\(.lock)  Cargo.lock\n\(.npm)  package-lock.json"' audit.json | sha256sum -c -
+      - name: Publish without rebuilding
+        shell: bash
+        run: |
+          installer=$(basename installer/CSCL-dev-env-Installer-v*-windows-x64.exe)
           version=${installer#CSCL-dev-env-Installer-}
           version=${version%-windows-x64.exe}
           [[ "$version" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
-          if ! gh release view "dev-env-$version"; then
-            gh release create "dev-env-$version" "bundle/$installer" bundle/audit.json --target "$GITHUB_SHA" \
+          if gh release view "dev-env-$version"; then
+            gh release download "dev-env-$version" -p "$installer" -D existing
+            echo "${EXE_HASH,,}  existing/$installer" | sha256sum -c -
+          else
+            gh release create "dev-env-$version" "installer/$installer" bundle/audit.json --target "$GITHUB_SHA" \
               --title "CSCL-dev-env-Installer-$version" --notes "Windows x64 · $GITHUB_SHA" --latest=false
           fi
           if ! gh release view cscl-dev; then
@@ -216,7 +252,7 @@ jobs:
           gh release upload cscl-dev bundle/{image.tar,cscl-dev.exe,Cargo.lock,package-lock.json} --clobber
           gh release upload cscl-dev bundle/audit.json --clobber
   manual-updates:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.tested_run == ''
     runs-on: ubuntu-24.04
     permissions:
       contents: write
