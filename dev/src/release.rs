@@ -126,7 +126,7 @@ fn check_current(s: &State, current: &str) -> Result<()> {
 }
 fn download(raw: &str, dest: &Path) -> Result<bool> {
     let mut cmd = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
-    let output = cmd
+    let rc = cmd
         .args([
             "-q",
             "--proto",
@@ -138,20 +138,15 @@ fn download(raw: &str, dest: &Path) -> Result<bool> {
             "10",
             "--max-time",
             if raw == "image.tar" { "1800" } else { "60" },
-            "--write-out",
-            "%{http_code}",
             "-o",
         ])
         .arg(dest)
         .arg(format!(
             "https://github.com/{REPO}/releases/download/cscl-dev/{raw}"
         ))
-        .output()?;
-    let rc = output.status;
+        .status()?;
     match rc.code() {
         Some(0) => Ok(true),
-        // Before the first release only the signed local assessment exists.
-        Some(22) if raw == "audit.json" && output.stdout == b"404" => Ok(false),
         Some(5 | 6 | 7 | 28 | 52 | 56) => Ok(false),
         _ => bail!("release download failed: {rc}"),
     }
@@ -243,7 +238,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
     let staging = dir.join("staging");
     fs::create_dir_all(&staging)?;
     if !download("audit.json", &staging.join("audit.json"))? {
-        eprintln!("Audit unavailable; using local assessment");
+        eprintln!("Audit unavailable; using last recorded decision");
         s.decide(None, "offline")?;
         save(&file, &json!(s))?;
         if cur.is_none() && s.last.is_none() && !s.blocked {

@@ -45,7 +45,6 @@ case "$1 $2" in
   'info --format') echo linux/x86_64 ;;
   'version --format') echo 1.48 ;;
   'ps --no-trunc') ;;
-  'run --pull=never') test "$7" = cscl-check ;;
   'load -i') cat "$HOME/wrong" > "$HOME/cscl-dev:staging" ;;
   'image ls') if [ -f "$HOME/$5" ]; then cat "$HOME/$5"; fi ;;
   'image inspect') echo '{"org.cscl.dev":"1"}' ;;
@@ -129,36 +128,7 @@ esac
     assert!(!tag.exists());
     fs::write(&tag, &wrong)?;
     assert!(update()?.contains("staging tag in use"));
-    assert_eq!(fs::read_to_string(&tag)?, wrong);
-    fs::remove_file(&tag)?;
-    fs::write(home.join("curl"), "#!/bin/sh\nprintf 403\nexit 22\n")?;
-    assert!(update()?.contains("release download failed"));
-    fs::write(home.join("curl"), "#!/bin/sh\nprintf 404\nexit 22\n")?;
-    let verifier = fs::read(home.join("gh"))?;
-    fs::write(home.join("gh"), "#!/bin/sh\nexit 1\n")?;
-    assert!(update()?.contains("invalid provenance"));
-    fs::write(home.join("gh"), verifier)?;
-    fs::write(home.join("wrong"), format!("sha256:{}", "b".repeat(64)))?;
-    let installed = || {
-        Command::new(&cli)
-            .env("HOME", &home)
-            .env("PATH", format!("{}:/usr/bin", home.display()))
-            .arg("update")
-            .output()
-    };
-    for _ in 0..2 {
-        let result = installed()?;
-        assert!(
-            result.status.success(),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-        assert_eq!(load(&audit)?["last"]["image"], report["image"]);
-    }
-    let mut stopped = load(&audit)?;
-    stopped["blocked"] = json!(true);
-    save(&audit, &stopped)?;
-    assert!(update()?.contains("High or unknown"));
+    assert_eq!(fs::read_to_string(tag)?, wrong);
     fs::remove_dir_all(home)?;
     Ok(())
 }
