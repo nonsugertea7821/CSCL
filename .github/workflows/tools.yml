@@ -1,5 +1,7 @@
 name: CSCL tools
 on:
+  push:
+    tags: ['cscl-acceptance-*']
   workflow_dispatch:
     inputs:
       tested_run:
@@ -22,6 +24,9 @@ jobs:
           git fetch --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == refs/tags/cscl-acceptance-* ]]; then
+            test "$GITHUB_REF" = "refs/tags/cscl-acceptance-$GITHUB_SHA"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -118,15 +123,15 @@ jobs:
         run: cargo run --locked --example audit_summary -- bundle/audit.json | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/cscl-acceptance-')
         with:
           name: cscl-audit
           path: dev/bundle/audit.json
       - name: Build the self-contained per-user installer
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/cscl-acceptance-')
         run: cargo run --locked --example ci -- package stub.exe bundle dist
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/cscl-acceptance-')
         with:
           name: cscl-dev-win-x64
           path: dev/dist/*.exe
@@ -139,7 +144,7 @@ jobs:
           compression-level: 1
   sign:
     needs: linux
-    if: github.repository == 'nonsugertea7821/CSCL' && github.ref == 'refs/heads/main'
+    if: github.repository == 'nonsugertea7821/CSCL' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/cscl-acceptance-'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -176,7 +181,7 @@ jobs:
         run: |
           $exe = (Get-Item bundle/*.exe).FullName
           $dest = Join-Path $env:RUNNER_TEMP 'CSCL 導入'
-          gh attestation verify $exe --repo $env:GITHUB_REPOSITORY --source-ref refs/heads/main --source-digest $env:GITHUB_SHA --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/tools.yml"
+          gh attestation verify $exe --repo $env:GITHUB_REPOSITORY --source-ref $env:GITHUB_REF --source-digest $env:GITHUB_SHA --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/tools.yml"
           if ($LASTEXITCODE) { throw 'Installer provenance' }
           & $exe --install $env:GITHUB_SHA $dest
           if ($LASTEXITCODE) { throw 'Install failed' }

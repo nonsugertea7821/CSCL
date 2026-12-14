@@ -250,7 +250,10 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             // A first offline installation requires a locally verified bundle.
             let exe = env::current_exe()?;
             let local = exe.parent().unwrap();
-            let r = report(local)?;
+            let audit = local.join("audit.json");
+            let r: Report = serde_json::from_reader(File::open(&audit)?)?;
+            r.validate()?;
+            verify_bundle_provenance(&audit, &r.revision)?;
             ensure!(!r.blocked(), "blocked bundle");
             let id = load_image(local, &r)?;
             install(dir, &mut s, &r, local, &id, None)?;

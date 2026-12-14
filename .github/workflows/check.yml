@@ -1,6 +1,7 @@
 name: check
 on:
   push:
+    branches: ["**"]
     paths-ignore:
       - 'dev/**'
       - '.github/workflows/tools.yml'

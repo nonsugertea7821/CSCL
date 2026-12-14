@@ -134,10 +134,18 @@ esac
     fs::write(home.join("curl"), "#!/bin/sh\nprintf 403\nexit 22\n")?;
     assert!(update()?.contains("release download failed"));
     fs::write(home.join("curl"), "#!/bin/sh\nprintf 404\nexit 22\n")?;
-    let verifier = fs::read(home.join("gh"))?;
     fs::write(home.join("gh"), "#!/bin/sh\nexit 1\n")?;
     assert!(update()?.contains("invalid provenance"));
-    fs::write(home.join("gh"), verifier)?;
+    let revision = report["revision"].as_str().unwrap();
+    fs::write(
+        home.join("gh"),
+        "#!/bin/sh\necho \"$*\" | grep -q -- '--source-ref refs/tags/cscl-acceptance-wrong'\n",
+    )?;
+    assert!(update()?.contains("invalid provenance"));
+    fs::write(
+        home.join("gh"),
+        format!("#!/bin/sh\necho \"$*\" | grep -q -- '--source-ref refs/tags/cscl-acceptance-{revision}'\n"),
+    )?;
     fs::write(home.join("wrong"), format!("sha256:{}", "b".repeat(64)))?;
     let installed = || {
         Command::new(&cli)

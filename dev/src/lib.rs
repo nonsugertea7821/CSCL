@@ -1,4 +1,4 @@
-use anyhow::{ensure, Result};
+use anyhow::{bail, ensure, Result};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
@@ -138,4 +138,32 @@ mod boundaries {
         assert!(read_limit(&[0, 1][..], 1).is_err());
         Ok(())
     }
+}
+
+/// Check provenance for a bundle selected by its full source commit.
+pub fn verify_bundle_provenance(path: &Path, revision: &str) -> Result<()> {
+    ensure!(hex(revision, 64), "invalid source revision");
+    let acceptance = format!("refs/tags/cscl-acceptance-{revision}");
+    for source_ref in ["refs/heads/main", acceptance.as_str()] {
+        if std::process::Command::new("gh")
+            .args(["attestation", "verify"])
+            .arg(path)
+            .args([
+                "--repo",
+                "nonsugertea7821/CSCL",
+                "--signer-workflow",
+                "nonsugertea7821/CSCL/.github/workflows/tools.yml",
+                "--source-digest",
+                revision,
+                "--source-ref",
+                source_ref,
+            ])
+            .output()?
+            .status
+            .success()
+        {
+            return Ok(());
+        }
+    }
+    bail!("invalid provenance: {}", path.display())
 }

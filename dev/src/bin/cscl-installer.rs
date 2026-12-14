@@ -9,7 +9,6 @@ use std::{
     fs::{self, File},
     io::{Read, Seek, SeekFrom, Write},
     path::Path,
-    process::Command,
 };
 
 #[derive(Deserialize)]
@@ -129,17 +128,7 @@ fn main() -> Result<()> {
     let mut f = File::open(&exe)?;
     let m = manifest(&mut f)?;
     ensure!(args[1] == m.revision, "wrong revision");
-    let mut gh = Command::new("gh");
-    gh.args(["attestation", "verify"]).arg(&exe).args([
-        "--repo",
-        "nonsugertea7821/CSCL",
-        "--signer-workflow",
-        "nonsugertea7821/CSCL/.github/workflows/tools.yml",
-        "--source-digest",
-        &m.revision,
-    ]);
-    gh.args(["--source-ref", "refs/heads/main"]);
-    ensure!(gh.status()?.success(), "invalid provenance");
+    cscl_tools::verify_bundle_provenance(&exe, &m.revision)?;
     let dest = Path::new(&args[2]);
     let blocked = install(&mut f, &m, dest)?;
     println!("Installed CSCL dev v{} at {}", m.version, dest.display());

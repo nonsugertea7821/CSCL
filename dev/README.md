@@ -23,9 +23,61 @@ rustc --edition 2021 tests/fixtures/probe.rs -o target/isolation-probe
 
 **合格条件**　対象 SHA のクリーンな checkout（Node.js と npm を導入済み） でブロック全体が終了コード 0。通常テストの `interrupted_switch_offline_and_rollback` が `ok` となり、監査 URL の HTTP 404、署名拒否、前回許可と既知の停止の維持、HTTP 403 の拒否を満たす。実 Docker の `isolated_runner` も `ok` となり、ダミーの作業ファイル・認証情報・Docker ソケットへのアクセス拒否、結果取得、入力保全、時間超過を満たす。
 
-## Windows 11 の導入
+## マージ前の Windows 11 実機試験の準備
 
-WSL 2、[Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)、[GitHub CLI](https://cli.github.com/) を導入済みの端末で PowerShell を開く。
+レビュー対象のコミットを checkout した管理者の端末で、次を実行する。
+通常のブランチ push ではこのビルドは始まらない。タグ名に対象 SHA を含めた push で明示的に開始する。
+
+```bash
+set -e
+commit=$(git rev-parse HEAD)
+tag="cscl-acceptance-$commit"
+git tag "$tag" "$commit"
+git push origin "refs/tags/$tag"
+gh run list -w tools.yml -b "$tag" -e push -L 5
+```
+
+```powershell
+$run = Read-Host 'Actions run ID for the acceptance tag'
+gh run watch $run -R nonsugertea7821/CSCL --exit-status
+if ($LASTEXITCODE) { throw 'Build or installer check failed' }
+gh run view $run -R nonsugertea7821/CSCL --json jobs --jq '.jobs[] | [.name,.conclusion] | @tsv'
+```
+
+**合格条件**　`windows`、`linux`、`sign`、`install-test` が `success`、`publish` は `skipped`。以下の本番用と同じセットアップを、初期状態の Windows 11 x64 で最後まで実行する。実機試験ではタグの実行 ID とコミット SHA を使用する。
+
+## 初期状態の Windows 11 からの導入
+
+Windows 11 x64 に初回サインインし、管理者 PowerShell で次を実行する。
+`winget` は Windows の App Installer が提供する。存在しない場合は Microsoft Store から
+App Installer を導入して PowerShell を開き直す。
+
+```powershell
+Get-Command winget.exe -ErrorAction Stop
+wsl.exe --install --no-distribution
+if ($LASTEXITCODE -notin @(0, 3010)) { throw 'WSL installation failed' }
+Restart-Computer
+```
+
+**合格条件**　WSL の導入が成功し、Windows が再起動する。再サインイン後、管理者 PowerShell で実行する。
+
+```powershell
+wsl.exe --set-default-version 2
+if ($LASTEXITCODE) { throw 'Cannot select WSL 2' }
+winget install --id Docker.DockerDesktop --exact --source winget --accept-source-agreements --accept-package-agreements
+if ($LASTEXITCODE -notin @(0, 3010)) { throw 'Docker Desktop installation failed' }
+winget install --id GitHub.cli --exact --source winget --accept-source-agreements --accept-package-agreements
+if ($LASTEXITCODE -notin @(0, 3010)) { throw 'GitHub CLI installation failed' }
+```
+
+**合格条件**　Docker Desktop と GitHub CLI の導入が成功する。再起動を要求された場合は `Restart-Computer` を実行する。初回の Docker Desktop 画面で利用条件を読み、同意できる場合は同意して Linux エンジンを起動する。CSCL の導入は新しい通常権限の PowerShell で行う。
+
+```powershell
+gh auth login --hostname github.com --web
+if ($LASTEXITCODE) { throw 'GitHub authentication failed' }
+```
+
+**合格条件**　ブラウザーでの認証を終え、コマンドが終了コード 0 を返す。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -39,20 +91,26 @@ docker --context desktop-linux info --format '{{.OSType}}/{{.Architecture}}' |
 if ($LASTEXITCODE) { throw 'Docker engine unavailable' }
 
 $repo = 'nonsugertea7821/CSCL'
-$sha = Read-Host 'Expected main commit SHA (64 lower-case hex)'
+$sha = Read-Host 'Expected commit SHA (64 lower-case hex)'
 if ($sha -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid SHA' }
-$run = Read-Host 'Main Actions run ID (empty for published Release)'
+$run = Read-Host 'Actions run ID (empty for published Release)'
 $name = 'CSCL-dev-env-Installer-v0.1.0-windows-x64.exe'
 $root = Join-Path $env:TEMP ('CSCL acceptance ' + [guid]::NewGuid())
 $download = New-Item -ItemType Directory -Path (Join-Path $root 'download') -Force
-$dir = Join-Path $root 'installed'
+$dir = Read-Host 'Absolute path to a new directory for CSCL'
+if ($dir -notmatch '^[A-Za-z]:[\\/]') { throw 'Absolute drive path required' }
+$dir = [IO.Path]::GetFullPath($dir)
+if (Test-Path -LiteralPath $dir) { throw 'Choose a new directory' }
+$sourceRef = 'refs/heads/main'
 if ($run) {
     if ($run -notmatch '^\d+$') { throw 'Invalid run ID' }
     $ci = gh api "repos/$repo/actions/runs/$run" | ConvertFrom-Json
-    if ($LASTEXITCODE -or $ci.head_branch -cne 'main' -or $ci.head_sha -cne $sha -or
+    if ($LASTEXITCODE -or $ci.head_sha -cne $sha -or
+        $ci.head_branch -cnotin @('main', "cscl-acceptance-$sha") -or
         $ci.path -cne '.github/workflows/tools.yml' -or $ci.conclusion -cne 'success') {
         throw 'Unexpected workflow run'
     }
+    if ($ci.head_branch -cne 'main') { $sourceRef = "refs/tags/cscl-acceptance-$sha" }
     gh run download $run -R $repo -n cscl-dev-win-x64 -D $download.FullName
 } else {
     gh release download dev-env-v0.1.0 -R $repo -p $name -D $download.FullName
@@ -60,7 +118,7 @@ if ($run) {
 if ($LASTEXITCODE) { throw 'Download failed' }
 $exe = Join-Path $download.FullName $name
 $verify = @('--repo',$repo,'--signer-workflow',"$repo/.github/workflows/tools.yml",
-    '--source-ref','refs/heads/main','--source-digest',$sha)
+    '--source-ref',$sourceRef,'--source-digest',$sha)
 gh attestation verify $exe @verify
 if ($LASTEXITCODE) { throw 'Invalid provenance' }
 $installerHash = (Get-FileHash $exe -Algorithm SHA256).Hash
@@ -79,7 +137,7 @@ $diagnosis
 [pscustomobject]@{ Run=$run; Commit=$sha; InstallerSHA256=$installerHash; CLI=$cli }
 ```
 
-**合格条件**　来歴確認と導入が終了コード 0。診断が対象 SHA と `Bundled decision: ALLOW` または `BLOCKED` を表示する。通常起動の試験には `ALLOW` の配布物を用いる。初版公開前も同じコマンドを使い、Release の代わりに main の CI 実行 ID を入力する。
+**合格条件**　来歴確認と導入が終了コード 0。診断が対象 SHA と `Bundled decision: ALLOW` または `BLOCKED` を表示する。通常起動の試験には `ALLOW` の配布物を用いる。指定したディレクトリ直下に `bin/cscl-dev.exe` が存在する。PR の実機試験ではタグの実行 ID を、マージ後・公開前の試験では main の実行 ID を入力する。
 
 ```powershell
 $before = (Get-FileHash $cli).Hash
@@ -131,6 +189,11 @@ printf '%s\n' claude-dummy > "$HOME/cscl-acceptance-auth"
 $images = @(docker --context desktop-linux inspect --format '{{.Image}}' cscl-codex cscl-claude)
 if ($LASTEXITCODE -or $images.Count -ne 2 -or $images[0] -cne $images[1]) {
     throw 'Agents use different images or a container is missing'
+}
+$installPath = Read-Host 'Directory selected at installation'
+$expected = Get-Content -Raw (Join-Path $installPath 'bin/audit.json') | ConvertFrom-Json
+if ($images[0] -cnotin @("sha256:$($expected.image)", "sha256:$($expected.manifest)")) {
+    throw 'Running containers are not using the tested bundle'
 }
 $images[0]
 ```
