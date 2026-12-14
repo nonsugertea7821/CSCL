@@ -9,7 +9,7 @@ use std::{
 #[ignore = "requires the CI development image and Docker"]
 fn isolated_runner() -> Result<()> {
     verify()?;
-    let img = image("trial-ci")?.context("CI image")?;
+    let img = image("staging")?.context("CI image")?;
     let id = query(&[
         "run",
         "--rm",

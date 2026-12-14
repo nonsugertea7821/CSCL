@@ -297,8 +297,8 @@ fn validate_scan(doc: &Value, scope: &Targets) -> Result<()> {
     );
     Ok(())
 }
-pub fn command(dir: &Path, bin: &Path, trial: Option<&str>, args: &[String]) -> Result<()> {
-    let base = release::report(bin, trial)?;
+pub fn command(dir: &Path, bin: &Path, args: &[String]) -> Result<()> {
+    let base = release::report(bin)?;
     release::check_files(bin, &base)?;
     let manifest = load(&bin.join("audit.json"))?;
     let root = bin.parent().context("install root")?;
@@ -311,7 +311,7 @@ pub fn command(dir: &Path, bin: &Path, trial: Option<&str>, args: &[String]) -> 
         [op, id] if op == "apply" && !id.is_empty() && id.bytes().all(|c| c.is_ascii_digit()) => {
             let job = root.join("patches").join(id);
             ensure!(job.symlink_metadata()?.is_dir(), "repair directory");
-            apply(dir, root, trial.is_some(), base, &manifest, &scope, &job)
+            apply(dir, root, base, &manifest, &scope, &job)
         }
         _ => bail!("use repair prepare or repair apply ID"),
     }
@@ -345,7 +345,6 @@ fn candidate(
 fn apply(
     dir: &Path,
     root: &Path,
-    trial: bool,
     base: Report,
     manifest: &Value,
     scope: &Targets,
@@ -360,10 +359,10 @@ fn apply(
     let temporary = format!("cscl-dev:{tag}");
     let orig = release::load_image(&root.join("bin"), &base)?;
     let result = (|| -> Result<()> {
-        ensure!(image("trial-ci")?.as_ref() == Some(&orig), "base changed");
+        ensure!(image("staging")?.as_ref() == Some(&orig), "base changed");
         fs::write(
             out.join("Dockerfile"),
-            "FROM cscl-dev:trial-ci\nCOPY --chmod=755 cscl-exp /usr/local/bin/cscl-exp\n",
+            "FROM cscl-dev:staging\nCOPY --chmod=755 cscl-exp /usr/local/bin/cscl-exp\n",
         )?;
         run(&[
             "build",
@@ -407,21 +406,18 @@ fn apply(
             "both homes"
         ]);
         receipt["expires"] = json!("verified official replacement or changed assessment");
-        receipt["trial"] = json!(trial);
         save(&work.join("receipt.json"), &receipt)?;
-        if !trial {
-            // finish_activation uses the stable staging tag for crash recovery.
-            run(&["tag", &id, "cscl-dev:trial-ci"])?;
-            release::install_repair(dir, &base, &local, &out, &id, &receipt)?;
-            receipt["applied_us"] = json!(now().to_string());
-            save(&work.join("receipt.json"), &receipt)?;
-        }
+        // finish_activation uses the stable staging tag for crash recovery.
+        run(&["tag", &id, "cscl-dev:staging"])?;
+        receipt["applied_us"] = json!(now().to_string());
+        release::install_repair(dir, &base, &local, &out, &id, &receipt)?;
+        save(&work.join("receipt.json"), &receipt)?;
         println!("Repair receipt: {}", work.join("receipt.json").display());
         Ok(())
     })();
     let _ = query(&["image", "rm", &temporary]);
-    if trial || !dir.join("activate.json").try_exists()? {
-        let _ = query(&["image", "rm", "cscl-dev:trial-ci"]);
+    if !dir.join("activate.json").try_exists()? {
+        let _ = query(&["image", "rm", "cscl-dev:staging"]);
     }
     result
 }
@@ -435,7 +431,7 @@ pub fn current_matches(dir: &Path, current: &Report, assessment: &Report) -> Res
     let source: Report = serde_json::from_value(receipt["source"].clone())?;
     let result: Report = serde_json::from_value(receipt["result"].clone())?;
     let scope: Targets = serde_json::from_value(receipt["targets"].clone())?;
-    Ok(receipt["trial"] == false
+    Ok(receipt["applied_us"].is_string()
         && !scope.is_empty()
         && current.matches_bundle(&result)
         && source.matches_bundle(assessment)
@@ -485,7 +481,7 @@ mod tests {
         fs::create_dir_all(&path)?;
         save(
             &path.join("repair.json"),
-            &json!({"source":base,"result":local,"targets":scope,"trial":false}),
+            &json!({"source":base,"result":local,"targets":scope,"applied_us":"1"}),
         )?;
         assert!(current_matches(&dir, &local, &base)?);
         let mut changed = base.clone();
@@ -570,7 +566,7 @@ mod tests {
         );
         let orig = release::load_image(&bin, &base)?;
         let scan = reassess(&work, &orig);
-        run(&["image", "rm", "cscl-dev:trial-ci"])?;
+        run(&["image", "rm", "cscl-dev:staging"])?;
         let scan = scan?;
         if let Ok(real) = targets(&base, &doc) {
             validate_scan(&scan, &real)?

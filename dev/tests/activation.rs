@@ -12,7 +12,7 @@ fn interrupted_switch_offline_and_rollback() -> Result<()> {
     let h = hash(b"");
     for (letter, tag, record) in [
         ("a", "previous", "previous.json"),
-        ("b", "trial-ci", "activate.json"),
+        ("b", "staging", "activate.json"),
     ] {
         let id = letter.repeat(64);
         let root = state.join(&id).join(&h);
@@ -20,7 +20,7 @@ fn interrupted_switch_offline_and_rollback() -> Result<()> {
         for file in ["cscl-dev.exe", "Cargo.lock", "package-lock.json"] {
             fs::write(root.join(file), [])?
         }
-        let manifest = if tag == "trial-ci" {
+        let manifest = if tag == "staging" {
             Some("c".repeat(64))
         } else {
             None
@@ -45,7 +45,7 @@ case "$1 $2" in
   'info --format') echo linux/x86_64 ;;
   'version --format') echo 1.48 ;;
   'ps --no-trunc') ;;
-  'load -i') cat "$HOME/wrong" > "$HOME/cscl-dev:trial-ci" ;;
+  'load -i') cat "$HOME/wrong" > "$HOME/cscl-dev:staging" ;;
   'image ls') if [ -f "$HOME/$5" ]; then cat "$HOME/$5"; fi ;;
   'image inspect') echo '{"org.cscl.dev":"1"}' ;;
   'image rm') unlink "$HOME/$3";;
@@ -55,7 +55,10 @@ esac
 "#;
     for (name, body) in [
         ("docker", docker),
-        ("gh", "#!/bin/sh\nexit 0\n"),
+        (
+            "gh",
+            "#!/bin/sh\necho \"$*\" | grep -q -- --source-ref.refs/heads/main\n",
+        ),
         ("curl", "#!/bin/sh\nexit 7\n"),
     ] {
         let p = home.join(name);
@@ -78,7 +81,7 @@ esac
     fs::remove_file(home.join("crash"))?;
     assert!(launch("update"));
     assert!(!state.join("activate.json").exists());
-    assert!(!home.join("cscl-dev:trial-ci").exists());
+    assert!(!home.join("cscl-dev:staging").exists());
     let audit = state.join("audit.json");
     let mut decision = load(&audit)?;
     assert_eq!(decision["last"]["image"], "b".repeat(64));
@@ -88,7 +91,17 @@ esac
     assert_eq!(load(&audit)?["last"]["image"], "a".repeat(64));
     assert!(!launch("update"));
     assert_eq!(load(&audit)?["blocked"], true);
-    // Trial failure removes only a newly loaded tag. A pre-existing tag is preserved.
+    let denied = Command::new(env!("CARGO_BIN_EXE_cscl-dev"))
+        .env("HOME", &home)
+        .env("PATH", format!("{}:/usr/bin", home.display()))
+        .args(["test-recovery", &"a".repeat(64)])
+        .output()?;
+    assert!(!denied.status.success());
+    assert!(String::from_utf8(denied.stderr)?.contains("High or unknown"));
+    assert_eq!(load(&audit)?["blocked"], true);
+    // Offline installation must preserve any pre-existing staging tag.
+    fs::rename(&state, home.join("prior"))?;
+    fs::remove_file(home.join("cscl-dev:current"))?;
     let bin = home.join("bin");
     fs::create_dir(&bin)?;
     let cli = bin.join("cscl-dev.exe");
@@ -101,20 +114,20 @@ esac
     save(&bin.join("audit.json"), &report)?;
     let wrong = format!("sha256:{}", "d".repeat(64));
     fs::write(home.join("wrong"), &wrong)?;
-    let trial = || -> Result<String> {
+    let update = || -> Result<String> {
         let out = Command::new(&cli)
             .env("HOME", &home)
             .env("PATH", format!("{}:/usr/bin", home.display()))
-            .args(["trial", &"b".repeat(64)])
+            .arg("update")
             .output()?;
         assert!(!out.status.success());
         Ok(String::from_utf8(out.stderr)?)
     };
-    let tag = home.join("cscl-dev:trial-ci");
-    assert!(trial()?.contains("wrong image"));
+    let tag = home.join("cscl-dev:staging");
+    assert!(update()?.contains("wrong image"));
     assert!(!tag.exists());
     fs::write(&tag, &wrong)?;
-    assert!(trial()?.contains("trial tag in use"));
+    assert!(update()?.contains("staging tag in use"));
     assert_eq!(fs::read_to_string(tag)?, wrong);
     fs::remove_dir_all(home)?;
     Ok(())

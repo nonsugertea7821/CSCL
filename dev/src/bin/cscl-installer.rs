@@ -51,7 +51,7 @@ fn manifest(f: &mut File) -> Result<Manifest> {
     ensure!(pos == end - n, "payload length");
     Ok(m)
 }
-fn extract(f: &mut File, m: &Manifest, root: &Path, trial: bool) -> Result<bool> {
+fn extract(f: &mut File, m: &Manifest, root: &Path) -> Result<bool> {
     f.seek(SeekFrom::Start(m.offset))?;
     let mut buf = [0; 65536];
     for (name, len, expected) in &m.entries {
@@ -100,18 +100,15 @@ fn extract(f: &mut File, m: &Manifest, root: &Path, trial: bool) -> Result<bool>
         fs::create_dir(root.join(name))?
     }
     fs::write(root.join("config/settings.json"), "{}\n")?;
-    if trial {
-        fs::write(root.join("bin/trial.sha"), &m.revision)?
-    }
     Ok(r.blocked())
 }
-fn install(f: &mut File, m: &Manifest, dest: &Path, trial: bool) -> Result<bool> {
+fn install(f: &mut File, m: &Manifest, dest: &Path) -> Result<bool> {
     ensure!(!dest.try_exists()?, "choose a new directory");
     let parent = dest.parent().context("installation directory")?;
     fs::create_dir_all(parent)?;
     let stage = parent.join(format!(".cscl-install-{}", now()));
     fs::create_dir(&stage)?;
-    let result = extract(f, m, &stage, trial).and_then(|blocked| {
+    let result = extract(f, m, &stage).and_then(|blocked| {
         ensure!(!dest.try_exists()?, "target in use");
         fs::rename(&stage, dest)?;
         Ok(blocked)
@@ -125,17 +122,16 @@ fn main() -> Result<()> {
     let exe = env::current_exe()?;
     let args: Vec<_> = env::args().skip(1).collect();
     if args.len() == 1 && args[0] == "--help" {
-        println!("cscl-installer --install SHA DEST | --trial SHA DEST");
+        println!("cscl-installer --install SHA DEST");
         return Ok(());
     }
     ensure!(
-        args.len() == 3 && matches!(args[0].as_str(), "--install" | "--trial"),
-        "use --install SHA DEST or --trial SHA DEST"
+        args.len() == 3 && args[0] == "--install",
+        "use --install SHA DEST"
     );
     let mut f = File::open(&exe)?;
     let m = manifest(&mut f)?;
     ensure!(args[1] == m.revision, "wrong revision");
-    let trial = args[0] == "--trial";
     let mut gh = Command::new("gh");
     gh.args(["attestation", "verify"]).arg(&exe).args([
         "--repo",
@@ -145,12 +141,10 @@ fn main() -> Result<()> {
         "--source-digest",
         &m.revision,
     ]);
-    if !trial {
-        gh.args(["--source-ref", "refs/heads/main"]);
-    }
+    gh.args(["--source-ref", "refs/heads/main"]);
     ensure!(gh.status()?.success(), "invalid provenance");
     let dest = Path::new(&args[2]);
-    let blocked = install(&mut f, &m, dest, trial)?;
+    let blocked = install(&mut f, &m, dest)?;
     println!("Installed CSCL dev v{} at {}", m.version, dest.display());
     if blocked {
         println!("Startup blocked. Run bin/cscl-dev.exe diagnosis");
@@ -168,7 +162,7 @@ mod tests {
     fn transactional_install() -> Result<()> {
         let temp = env::temp_dir().join(format!("cscl-{}", now()));
         fs::create_dir(&temp)?;
-        let target = temp.join("試用 folder");
+        let target = temp.join("導入 folder");
         let revision = "a".repeat(64);
         let digest = hash(b"payload");
         let audit = json!({"revision":revision,"built":1,"image":revision,"launcher":digest,
@@ -205,15 +199,15 @@ mod tests {
         fs::write(&file, &buf)?;
         let mut f = File::open(&file)?;
         let m = manifest(&mut f)?;
-        assert!(install(&mut f, &m, &target, true)?);
-        assert_eq!(fs::read_to_string(target.join("bin/trial.sha"))?, revision);
-        assert!(install(&mut f, &m, &target, false).is_err());
+        assert!(install(&mut f, &m, &target)?);
+        assert_eq!(fs::read_to_string(target.join("bin/audit.json"))?, audit);
+        assert!(install(&mut f, &m, &target).is_err());
         drop(f);
         buf[3] ^= 1;
         fs::write(&file, &buf)?;
         let mut f = File::open(&file)?;
         let bad = temp.join("broken");
-        assert!(install(&mut f, &manifest(&mut File::open(&file)?)?, &bad, false).is_err());
+        assert!(install(&mut f, &manifest(&mut File::open(&file)?)?, &bad).is_err());
         assert!(!bad.exists());
         drop(f);
         fs::remove_dir_all(temp)?;

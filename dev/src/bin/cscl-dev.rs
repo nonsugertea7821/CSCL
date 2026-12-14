@@ -184,14 +184,14 @@ fn get_map(path: &Path) -> Result<Value> {
         Ok(json!({}))
     }
 }
-fn restore(img: &str, who: &str, revision: &str, path: &Path, trial: bool) -> Result<()> {
+fn restore(img: &str, who: &str, revision: &str, path: &Path, disposable: bool) -> Result<()> {
     ensure!(hex(revision, 64), "64-character commit SHA required");
     let mut map = get_map(path)?;
     for a in AGENTS {
         if who != "all" && agent(who)? != a {
             continue;
         }
-        let vol = volume(a, if trial { "trial" } else { "home" })?;
+        let vol = volume(a, if disposable { "disposable" } else { "home" })?;
         println!("Checking {vol}");
         let result = (|| -> Result<()> {
             run(&[
@@ -209,18 +209,18 @@ fn restore(img: &str, who: &str, revision: &str, path: &Path, trial: bool) -> Re
                 img,
                 "bash",
                 "-ec",
-                "echo $CSCL_AGENT > .trial-agent; codex --version; claude --version; cscl-check",
+                "echo $CSCL_AGENT > .recovery-agent; codex --version; claude --version; cscl-check",
             ])?;
-            run(&["run","--rm","--network=none","--mount",&mount(&vol),"--entrypoint","bash",img,"-ec","cd /home/ubuntu/CSCL; grep -Fx $1 .trial-agent; git rev-parse HEAD | grep -Fx $2; rm .trial-agent","verify",a,revision])?;
+            run(&["run","--rm","--network=none","--mount",&mount(&vol),"--entrypoint","bash",img,"-ec","cd /home/ubuntu/CSCL; grep -Fx $1 .recovery-agent; git rev-parse HEAD | grep -Fx $2; rm .recovery-agent","verify",a,revision])?;
             Ok(())
         })();
-        if trial {
+        if disposable {
             run(&["volume", "rm", &vol])?
         }
         result?;
         map[a] = json!(vol);
     }
-    if !trial {
+    if !disposable {
         if path.exists() {
             fs::copy(path, path.with_extension("bak"))?;
         }
@@ -228,7 +228,11 @@ fn restore(img: &str, who: &str, revision: &str, path: &Path, trial: bool) -> Re
     }
     println!(
         "PASS CSCL {} {revision}",
-        if trial { "trial" } else { "recovery" }
+        if disposable {
+            "test-recovery"
+        } else {
+            "recovery"
+        }
     );
     Ok(())
 }
@@ -236,21 +240,13 @@ fn main() -> Result<()> {
     let args: Vec<_> = env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("help");
     if cmd == "help" {
-        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | repair prepare | repair apply ID | update | rollback | trial SHA | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
+        println!("cscl-dev codex | claude | shell AGENT | status | doctor | verify | logs AGENT | stop [AGENT]\ndiagnosis | repair prepare | repair apply ID | update | rollback | restore AGENT_OR_ALL SHA | test-recovery SHA | clean\nexperiment list | experiment inspect|destroy|stop ID");
         return Ok(());
     }
     let exe = env::current_exe()?;
     let bin = exe.parent().context("missing bin directory")?;
-    let trial_marker = bin.join("trial.sha");
     if cmd == "diagnosis" {
         return release::diagnosis(bin);
-    }
-    if trial_marker.try_exists()? {
-        ensure!(
-            cmd == "repair"
-                || cmd == "trial" && arg(&args, 2)? == fs::read_to_string(&trial_marker)?,
-            "PR installation: use trial SHA or diagnosis"
-        );
     }
     let dir = PathBuf::from(
         env::var_os(if cfg!(windows) {
@@ -280,7 +276,7 @@ fn main() -> Result<()> {
     let startup = matches!(cmd, "codex" | "claude" | "shell");
     let exclusive = matches!(
         cmd,
-        "repair" | "update" | "rollback" | "restore" | "test-recovery" | "clean" | "trial"
+        "repair" | "update" | "rollback" | "restore" | "test-recovery" | "clean"
     );
     if exclusive {
         lease
@@ -291,35 +287,24 @@ fn main() -> Result<()> {
         }
     }
     if cmd == "repair" {
-        let trial = if trial_marker.try_exists()? {
-            Some(fs::read_to_string(&trial_marker)?)
-        } else {
-            None
-        };
-        return repair::command(&dir, bin, trial.as_deref(), &args[2..]);
-    }
-    if cmd == "trial" {
-        let rev = arg(&args, 2)?;
-        let img = release::trial(rev)?;
-        let result = restore(&img, "all", rev, &dir.join("trial.json"), true);
-        release::remove_trial(&img)?;
-        return result;
+        return repair::command(&dir, bin, &args[2..]);
     }
     let mut map = get_map(&path)?;
-    if startup || matches!(cmd, "update" | "rollback" | "clean") {
+    let recovery = matches!(cmd, "restore" | "test-recovery");
+    if startup || recovery || matches!(cmd, "update" | "rollback" | "clean") {
         release::finish_activation(&dir)?;
     }
     if cmd == "rollback" {
         return release::rollback(&dir);
     }
-    if cmd == "update" || startup {
+    if cmd == "update" || startup || recovery {
         let free = if startup {
             FileExt::try_lock_exclusive(&lease).is_ok()
         } else {
             true
         };
         release::update(&dir, free)?;
-        if !startup {
+        if cmd == "update" {
             return Ok(());
         }
         if let Some(exe) = release::selected(&dir)? {
@@ -333,10 +318,12 @@ fn main() -> Result<()> {
                     .unwrap_or(1),
             );
         }
-        if free {
-            FileExt::unlock(&lease)?
+        if startup {
+            if free {
+                FileExt::unlock(&lease)?
+            }
+            FileExt::lock_shared(&lease)?;
         }
-        FileExt::lock_shared(&lease)?;
     }
     if cmd == "doctor" || cmd == "status" {
         run(&["version"])?;
@@ -447,7 +434,7 @@ fn main() -> Result<()> {
         "test-recovery" => restore(&img, "all", arg(&args, 2)?, &path, true)?,
         "restore" => restore(&img, arg(&args, 2)?, arg(&args, 3)?, &path, false)?,
         "clean" => {
-            for tag in ["candidate", "trial-ci"] {
+            for tag in ["candidate", "staging"] {
                 if image(tag)?.is_some() {
                     println!("Remove cscl-dev:{tag}? Type REMOVE");
                     let mut line = String::new();
@@ -471,7 +458,7 @@ mod integration {
     #[ignore = "requires the local CI image and GitHub access"]
     fn disposable_homes() -> Result<()> {
         verify()?;
-        let img = image("trial-ci")?.context("missing test image")?;
+        let img = image("staging")?.context("missing test image")?;
         let revision = env::var("GITHUB_SHA")?;
         let file = env::temp_dir().join(format!("cscl-{}.json", now()));
         restore(&img, "all", &revision, &file, true)?;
@@ -483,7 +470,7 @@ mod integration {
                 "ls",
                 "-q",
                 "--filter",
-                &format!("label=cscl.trial={a}")
+                &format!("label=cscl.disposable={a}")
             ])?
             .is_empty());
         }

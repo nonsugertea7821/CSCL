@@ -162,7 +162,7 @@ fn image_ids(mut read: impl FnMut(&str) -> Result<Vec<u8>>) -> Result<(String, S
     };
     ensure!(
         entries[0]["mediaType"] == "application/vnd.oci.image.manifest.v1+json"
-            && entries[0]["annotations"]["org.opencontainers.image.ref.name"] == "trial-ci",
+            && entries[0]["annotations"]["org.opencontainers.image.ref.name"] == "staging",
         "unexpected export"
     );
     let (manifest, doc) = blob(&entries[0])?;
@@ -208,7 +208,7 @@ fn report(prior: Option<&str>) -> Result<()> {
             "inspect",
             "--format",
             "{{.Id}}",
-            "cscl-dev:trial-ci",
+            "cscl-dev:staging",
         ])
         .output()?;
     ensure!(out.status.success(), "inspect image");
@@ -332,7 +332,7 @@ fn verified_export() -> Result<()> {
     let manifest = serde_json::to_vec(
         &json!({"schemaVersion":2,"config":{"digest":format!("sha256:{}",hash(config)),"size":config.len()}}),
     )?;
-    let entry = json!({"digest":format!("sha256:{}",hash(&manifest)),"size":manifest.len(),"mediaType":"application/vnd.oci.image.manifest.v1+json","annotations":{"org.opencontainers.image.ref.name":"trial-ci"}});
+    let entry = json!({"digest":format!("sha256:{}",hash(&manifest)),"size":manifest.len(),"mediaType":"application/vnd.oci.image.manifest.v1+json","annotations":{"org.opencontainers.image.ref.name":"staging"}});
     let inspect = |entries: Vec<Value>, cfg: &[u8], doc: &[u8]| {
         image_ids(|name| {
             if name == "index.json" {

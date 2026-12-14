@@ -9,9 +9,9 @@
 - `cscl/trial/` … 試作
 - `cscl.yaml` … 体系の読み込み設定
 
-## Windows 11 での初回導入と PR の試用
+## Windows 11 での初回導入と受け入れ試験
 
-[Docker Desktop での導入・試用手順](dev/README.md) に、GitHub からの取得、マージ前の検査、通常の開発開始までをまとめた。
+[Docker Desktop での導入・試験手順](dev/README.md) に、GitHub Releases からの取得、開発開始、更新と復旧の確認までをまとめた。
 
 ## 検査
 

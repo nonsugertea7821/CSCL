@@ -19,7 +19,7 @@ pub(super) fn digest(path: &Path) -> Result<String> {
     }
     Ok(format!("{:x}", h.finalize()))
 }
-pub(super) fn report(dir: &Path, trial: Option<&str>) -> Result<Report> {
+pub(super) fn report(dir: &Path) -> Result<Report> {
     let path = dir.join("audit.json");
     let r: Report = serde_json::from_slice(&fs::read(&path)?)?;
     r.validate()?;
@@ -32,11 +32,7 @@ pub(super) fn report(dir: &Path, trial: Option<&str>) -> Result<Report> {
         "--source-digest",
         &r.revision,
     ]);
-    if let Some(rev) = trial {
-        ensure!(r.revision == rev, "different source revision")
-    } else {
-        gh.args(["--source-ref", "refs/heads/main"]);
-    }
+    gh.args(["--source-ref", "refs/heads/main"]);
     ensure!(gh.status()?.success(), "invalid provenance");
     Ok(r)
 }
@@ -57,13 +53,13 @@ pub(super) fn load_image(dir: &Path, r: &Report) -> Result<String> {
     check_files(dir, r)?;
     let tar = dir.join("image.tar");
     ensure!(
-        image("trial-ci")?.is_none(),
-        "trial tag in use; inspect before clean"
+        image("staging")?.is_none(),
+        "staging tag in use; inspect before clean"
     );
     run(&["load", "-i", tar.to_str().context("path")?])?;
-    let id = image("trial-ci")?.context("unexpected tag")?;
+    let id = image("staging")?.context("unexpected tag")?;
     if !r.accepts_image(&id) {
-        remove_trial(&id).with_context(|| format!("wrong image {id}, cleanup failed"))?;
+        remove_staged(&id).with_context(|| format!("wrong image {id}, cleanup failed"))?;
         bail!(
             "wrong image {id}, expected config {} or manifest {:?}",
             r.image,
@@ -72,12 +68,12 @@ pub(super) fn load_image(dir: &Path, r: &Report) -> Result<String> {
     }
     Ok(id)
 }
-pub(super) fn remove_trial(id: &str) -> Result<()> {
+pub(super) fn remove_staged(id: &str) -> Result<()> {
     ensure!(
-        image("trial-ci")?.as_deref() == Some(id),
-        "trial tag changed"
+        image("staging")?.as_deref() == Some(id),
+        "staging tag changed"
     );
-    run(&["image", "rm", "cscl-dev:trial-ci"])
+    run(&["image", "rm", "cscl-dev:staging"])
 }
 pub fn diagnosis(bin: &Path) -> Result<()> {
     let r: Report = serde_json::from_reader(File::open(bin.join("audit.json"))?)?;
@@ -111,16 +107,6 @@ pub fn diagnosis(bin: &Path) -> Result<()> {
         println!("Wait for a verified release or request local repair. See audit.json.");
     }
     Ok(())
-}
-pub fn trial(rev: &str) -> Result<String> {
-    let exe = env::current_exe()?;
-    let dir = exe.parent().unwrap();
-    let r = report(dir, Some(rev))?;
-    ensure!(
-        !r.blocked(),
-        "High or unknown vulnerability; review audit.json"
-    );
-    load_image(dir, &r)
 }
 fn tag(id: &str, name: &str) -> Result<()> {
     run(&["tag", id, &format!("cscl-dev:{name}")])
@@ -187,7 +173,7 @@ pub fn finish_activation(dir: &Path) -> Result<()> {
         "incomplete activation"
     );
     let previous = image("previous")?;
-    let staged = image("trial-ci")?;
+    let staged = image("staging")?;
     let current = image("current")?;
     let target = [&staged, &current, &previous]
         .into_iter()
@@ -199,7 +185,7 @@ pub fn finish_activation(dir: &Path) -> Result<()> {
     }
     save(&dir.join("audit.json"), &json!(next))?;
     if staged.as_ref() == Some(target) {
-        remove_trial(target)?;
+        remove_staged(target)?;
     }
     fs::remove_file(journal)?;
     Ok(())
@@ -259,14 +245,14 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
             // A first offline installation requires a locally verified bundle.
             let exe = env::current_exe()?;
             let local = exe.parent().unwrap();
-            let r = report(local, None)?;
+            let r = report(local)?;
             ensure!(!r.blocked(), "blocked bundle");
             let id = load_image(local, &r)?;
             install(dir, &mut s, &r, local, &id, None)?;
         }
         return check_current(&s, &image("current")?.context("no local installation")?);
     }
-    let mut r = report(&staging, None)?;
+    let mut r = report(&staging)?;
     if s.refresh(&mut r)? {
         save(&file, &json!(s))?;
     }
@@ -315,7 +301,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
     if !free {
         return check_current(&s, cur.as_deref().context("close sessions first")?);
     }
-    ensure!(image("trial-ci")?.is_none(), "trial tag in use");
+    ensure!(image("staging")?.is_none(), "staging tag in use");
     let mut loaded = None;
     let attempt = (|| -> Result<()> {
         let exe = env::current_exe()?;
@@ -347,7 +333,7 @@ pub fn update(dir: &Path, free: bool) -> Result<()> {
         );
         eprintln!("Update failed: {e}");
         if let Some(id) = loaded {
-            remove_trial(&id)?;
+            remove_staged(&id)?;
         }
         s.decide(None, &format!("update failed: {e}"))?;
         save(&file, &json!(s))?;

@@ -85,11 +85,11 @@ jobs:
           cargo test --locked
           cargo build --release --locked
           cp target/release/cscl-exp .
-          docker build --pull -t cscl-dev:trial-ci .
+          docker build --pull -t cscl-dev:staging .
           cargo test --locked --example ci
           cargo test --locked --bin cscl-dev -- --ignored isolated_runner --nocapture
           cargo test --locked --bin cscl-dev -- --ignored disposable_homes --nocapture
-          docker save -o bundle/image.tar cscl-dev:trial-ci
+          docker save -o bundle/image.tar cscl-dev:staging
           cp Cargo.lock package-lock.json bundle/
           mv bundle/cscl-installer.exe stub.exe
       - name: Audit resolved packages and the Ubuntu filesystem
@@ -113,18 +113,21 @@ jobs:
           mkdir -p "$CSCL_REPAIR_TEST"/{patches,repair}
           ln -s "$PWD/bundle" "$CSCL_REPAIR_TEST/bin"
           jq -r '.sources|keys[]' bundle/audit.json | xargs cp --parents -t "$CSCL_REPAIR_TEST/repair"
-          docker image rm cscl-dev:trial-ci
+          docker image rm cscl-dev:staging
           cargo test --locked --bin cscl-dev -- --ignored staged_repair --nocapture
       - name: Show launcher decision before download
         run: cargo run --locked --example audit_summary -- bundle/audit.json | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           name: cscl-audit
           path: dev/bundle/audit.json
       - name: Build the self-contained per-user installer
+        if: github.ref == 'refs/heads/main'
         run: cargo run --locked --example ci -- package stub.exe bundle dist
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           name: cscl-dev-win-x64
           path: dev/dist/*.exe
@@ -137,7 +140,7 @@ jobs:
           compression-level: 1
   sign:
     needs: linux
-    if: github.repository == 'nonsugertea7821/CSCL' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/docker-dev')
+    if: github.repository == 'nonsugertea7821/CSCL' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -173,10 +176,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $exe = (Get-Item bundle/*.exe).FullName
-          $dest = Join-Path $env:RUNNER_TEMP 'CSCL 試用'
-          gh attestation verify $exe --repo $env:GITHUB_REPOSITORY --source-digest $env:GITHUB_SHA --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/tools.yml"
+          $dest = Join-Path $env:RUNNER_TEMP 'CSCL 導入'
+          gh attestation verify $exe --repo $env:GITHUB_REPOSITORY --source-ref refs/heads/main --source-digest $env:GITHUB_SHA --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/tools.yml"
           if ($LASTEXITCODE) { throw 'Installer provenance' }
-          & $exe --trial $env:GITHUB_SHA $dest
+          & $exe --install $env:GITHUB_SHA $dest
           if ($LASTEXITCODE) { throw 'Install failed' }
           if ((Get-FileHash "$dest/bin/audit.json").Hash -ne (Get-FileHash bundle/audit.json).Hash) { throw 'Audit mismatch' }
           & "$dest/bin/cscl-dev.exe" diagnosis
