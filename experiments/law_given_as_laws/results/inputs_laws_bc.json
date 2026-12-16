@@ -1,0 +1,235 @@
+{
+ "rules": {
+  "G1 読み取り・unique_names": 8,
+  "G2 pre が破れる": 4,
+  "G3 適用できる": 1,
+  "G4 post の文を導く・取り消す": 4,
+  "G5 frame": 1,
+  "G6 halt の準備": 5,
+  "G7 誤りの報告": 3
+ },
+ "rules_total": 26,
+ "sentences_total": 188,
+ "controls": {
+  "main": {
+   "f1_frame.yaml": {
+    "errors": [],
+    "facts_closed": 117,
+    "seconds": 0.01
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 1,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [
+     "halt:s0"
+    ],
+    "facts_closed": 93,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 109,
+    "seconds": 0.0
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 109,
+    "seconds": 0.0
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 105,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [],
+    "facts_closed": 7,
+    "seconds": 0.0
+   }
+  },
+  "no_frame": {
+   "f1_frame.yaml": {
+    "errors": [
+     "expect:('depend', ('a', 'b'))"
+    ],
+    "facts_closed": 115,
+    "seconds": 0.0
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 1,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [
+     "halt:s0"
+    ],
+    "facts_closed": 93,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 109,
+    "seconds": 0.01
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 109,
+    "seconds": 0.0
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 105,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [],
+    "facts_closed": 7,
+    "seconds": 0.0
+   }
+  },
+  "no_pre_fail": {
+   "f1_frame.yaml": {
+    "errors": [],
+    "facts_closed": 116,
+    "seconds": 0.0
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 1,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [
+     "halt:s0"
+    ],
+    "facts_closed": 93,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 108,
+    "seconds": 0.0
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [],
+    "facts_closed": 110,
+    "seconds": 0.0
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 105,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [],
+    "facts_closed": 7,
+    "seconds": 0.0
+   }
+  },
+  "no_refl": {
+   "f1_frame.yaml": {
+    "errors": [],
+    "facts_closed": 115,
+    "seconds": 0.0
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 1,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [
+     "halt:s0"
+    ],
+    "facts_closed": 93,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 107,
+    "seconds": 0.0
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 107,
+    "seconds": 0.0
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 103,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'a')"
+    ],
+    "facts_closed": 7,
+    "seconds": 0.0
+   }
+  },
+  "no_halt": {
+   "f1_frame.yaml": {
+    "errors": [],
+    "facts_closed": 117,
+    "seconds": 0.0
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 1,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [],
+    "facts_closed": 92,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 109,
+    "seconds": 0.0
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 109,
+    "seconds": 0.0
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 105,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [],
+    "facts_closed": 7,
+    "seconds": 0.0
+   }
+  }
+ }
+}

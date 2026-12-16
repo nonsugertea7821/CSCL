@@ -113,6 +113,110 @@ def equiv_same():
     return res
 
 
+def encode_input(T, path):
+    """実行の記録（yaml）を、案 B・C の事実の形（laws_bc.py）にする。(事実の一覧, 歩みの記録の順, 候補の記録の一覧) を返す。"""
+    import itertools
+    import yaml
+    import runtime as rt
+    run = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    m = rt.Machine(T, run, Path(path).name, "closed_world")
+    facts, structs = [], set()
+
+    def sk(rel, args):
+        return ("sk", rel, *args) if len(args) == 2 else ("sk1", rel, *args)
+
+    def add_fact(s, rel, args):
+        f = sk(rel, args)
+        facts.extend([("st", s, f), ("fv", f, rel), ("fa", f, len(args)), ("ff", f, args[0])] + ([("ft", f, args[1])] if len(args) == 2 else []))
+
+    def verb_struct(vid):
+        x = vid
+        while x in T.N and "pre" not in T.N[x]:
+            x = T.up(x)
+        if x in structs:
+            return
+        structs.add(x)
+        for part, pre, po in (("pre", "pre_atom", "pa"), ("post", "post_atom", "po")):
+            for i, a in enumerate(T.N[x].get(part) or []):
+                k = (x, part, i)
+                facts.extend([(pre, vid, k), (po + "_rel", k, a["is"]), (po + "_ar", k, 2 if "to" in a else 1), (po + "_from", k, a["from"]),
+                              ((po + "_neg") if a.get("neg") else (po + "_pos"), k)])
+                if "to" in a:
+                    facts.append((po + "_to", k, a["to"]))
+
+    for f in run.get("facts") or []:
+        rd, rel, args = rt.fact(f, T)
+        if rd is True:
+            add_fact("s0", rel, args)
+    steps = []
+    for i, st in enumerate(run.get("steps") or []):
+        vid, b = st["is"], {k: v for k, v in st.items() if k != "is"}
+        r = ("r", i)
+        verb_struct(vid)
+        facts.extend([("at", r, f"s{i}"), ("next", r, f"s{i+1}"), ("sv", r, vid)] + [("bd", r, pos, ind) for pos, ind in b.items()])
+        steps.append(r)
+    last = f"s{len(steps)}"
+    cands = []
+    for vid, n in T.N.items():
+        if "pre" not in n:
+            continue
+        poss = ["from", "to"] + (["new"] if any("new" in tc.atom(f)[2] for f in n["pre"] + n.get("post", [])) else [])
+        for combo in itertools.permutations(m.ind, len(poss)):
+            b = dict(zip(poss, combo))
+            if m.bind(vid, b)[0] is None:
+                continue
+            r = ("c", vid, combo)
+            verb_struct(vid)
+            facts.extend([("at", r, last), ("sv", r, vid), ("cand", r, last)] + [("bd", r, pos, ind) for pos, ind in b.items()])
+            cands.append(r)
+    if "halted" in run:
+        facts.append(("halted_claim", last, "yes" if run["halted"] else "no"))
+    return facts, steps, cands, run
+
+
+def inputs_laws():
+    """手順 3（unique_names・step・frame・halt）: 入力 7 件に、案 B・C の形の法則を当てて、実行の検査と同じ誤りの組になるか。
+    対照: 法則を 1 つの群から外した形（frame を外す、pre の破れを外す、反射の規則を外す、halt の誤りを外す）で、誤りの組が変わるか。"""
+    import glob
+    import laws_bc
+    import mini
+    with contextlib.redirect_stdout(io.StringIO()):
+        O = tc.load(tc.root_name())
+        for _, name in tc.register_domains(O):
+            tc.merge_domain(name, O)
+        T = tc.Ontology(O)
+    import runtime as rt
+    controls = {"main": set(), "no_frame": {"frame"}, "no_pre_fail": {"pf_pos2", "pf_neg2", "pf_pos1", "pf_neg1"},
+                "no_refl": {"refl_from", "refl_to"}, "no_halt": {"halt_true_wrong", "halt_false_wrong"}}
+    res = {"rules": {g: len(rs) for g, rs in laws_bc.GROUPS}, "rules_total": sum(len(rs) for _, rs in laws_bc.GROUPS),
+           "sentences_total": sum(len(prem) + len(heads) for _, rs in laws_bc.GROUPS for _, prem, heads in rs), "controls": {}}
+    for cname, drop in controls.items():
+        out = {}
+        for path in sorted(glob.glob(str(Path(__file__).resolve().parent / "inputs" / "*.yaml"))):
+            facts, steps, cands, run = encode_input(T, path)
+            w = mini.World(facts)
+            t0 = time.time()
+            keep = lambda g: [r for r in g if r[0] not in drop]
+            for r in steps:   # 時点の順に 1 歩ずつ。否定は、前の群・前の時点の結果だけを見る
+                for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G4, laws_bc.G5):
+                    mini.close(keep(g), w)
+            for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G6, laws_bc.G7):
+                mini.close(keep(g), w)
+            last = f"s{len(steps)}"
+            errs = [("step", r) for r in steps if w.has(("pre_fail", r))]
+            errs += [("halt", s) for (_, s) in w.rel.get("halt_err", ())]
+            errs += [("unique_names/part_antisymmetric", (x, y)) for (_, _, x, y) in w.rel.get("viol", ())]
+            for f in run.get("expect") or []:   # 最後の状態で成り立つこと（実行の検査の expect と同じ読み）
+                rd, rel, args = rt.fact(f, T)
+                held = w.has(("holds", last, rel, *args)) if len(args) == 2 else w.has(("holds1", last, rel, *args))
+                if rd is True and not held:
+                    errs.append(("expect", (rel, args)))
+            out[Path(path).name] = {"errors": [f"{k}:{v}" for k, v in sorted(errs, key=str)], "facts_closed": w.n, "seconds": round(time.time() - t0, 2)}
+        res["controls"][cname] = out
+        print(cname, {k: v["errors"] for k, v in out.items() if v["errors"]}, flush=True)
+    return res
+
+
 def alias_worlds():
     """ADR 0009・0010 の世界。base（元）、d0（名詞の別名）、d1（動詞の別名と、それを使う名詞の別名）。test_sig_class.py の with_aliases と同じ。"""
     with contextlib.redirect_stdout(io.StringIO()):
@@ -186,6 +290,10 @@ if __name__ == "__main__":
         stages = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else ("base", "d0", "d1")
         res = equiv_worlds(stages)
         Path(__file__).resolve().parent.joinpath("results", "equiv_worlds.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "inputs_laws":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        res = inputs_laws()
+        Path(__file__).resolve().parent.joinpath("results", "inputs_laws_bc.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "equiv_same":
         equiv_same()
     else:
