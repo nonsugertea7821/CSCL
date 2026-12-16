@@ -52,3 +52,9 @@ issue #228（σ_G: 検査器が意味を与える法則の数）。ADR 0013 の�
   - 0': `grammar.run` の書き方（`individuals`・`facts`・`steps`・`expect`・`halted`）で、5 本の法則それぞれの成り立つ記録と破れる記録を、この実験が書く。種類は、`step` の pre の破れ、`frame` の post に無い文の保存、`halt` の真と偽、`no_confusion` の報告が出る歩みと出ない歩み、`unique_names` の同名と別名。件数は、書いたあとに `run.py inputs` で数えて記録する。
   - 入力は、この実験が作ったもので、既存の入力ではない。入力の選び方が、一致の件数を決める。選び方は、5 本の意味の分け方（上の「5 本の意味」）に従い、結果を見る前に固定する。
 - 手順 3 の「実行の検査との一致」は、作った入力に対する一致を指す。
+
+### 追加 2: 先行の記録（`cscl/design/claims.yaml`、CMT 由来。事前登録のあとに通読して見つけた）
+- `h_law_given_as_rule`（形: `syntax.law_given` は型検査器に依存しない）は、状態が反証（`hyp_refuted`）。観察 `o_sys_lgr_mixed_flagged`（`sys_law_given_as_rule_fix.py_M` = 1.0）と `o_sys_lgr_mixed_same_facts`（`sys_law_given_as_rule_fix.facts_equal_MN` = 1.0）が、この仮説と矛盾（`v_contradict`）として記録されている。
+- `h_law_given_by_facts`（形: `syntax.law_given` は `syntax.law_relation` に依存する）は、状態が未検証。
+- 記録に本文はなく、何が矛盾したかは数値（1.0）からしか読み取れない。CMT の結果は主張として扱う（ADR 0010）。この実験の判定には使わない。結果を見るときに、先行の記録として並べる。
+- この実験が `law_given` を書く形は、先行の仮説（型検査器に依存しない形）と、同じとは限らない。書いたあとに、先行の記録の形と比べる。
