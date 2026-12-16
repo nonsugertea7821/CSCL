@@ -1,0 +1,162 @@
+{
+ "six": [
+  "named_mod_share",
+  "one_mod",
+  "root_kind",
+  "sibling",
+  "specific_candidate",
+  "truth_only"
+ ],
+ "stages": {
+  "d0": {
+   "V0": {
+    "facts": 2043821,
+    "violations": 296,
+    "seconds": 208.1
+   },
+   "V4": {
+    "laws": 460,
+    "facts": 2048157,
+    "violations": 296,
+    "same_m_facts": 4336,
+    "same_m_distinct_pairs": 296,
+    "sc_cc_4_pairs": 296,
+    "seconds": 209.7
+   },
+   "relations_differ": {},
+   "violations_only_V0": 0,
+   "violations_only_V4": 0,
+   "violations_per_law_V0": {
+    "scl_one_structure_by_rules": 296
+   },
+   "violations_per_law_V4": {
+    "scl_one_structure_by_rules": 296
+   },
+   "premise_matches": {
+    "named_mod_share": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "one_mod": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "root_kind": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "sibling": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "specific_candidate": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "truth_only": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    }
+   }
+  },
+  "d1": {
+   "V0": {
+    "facts": 2163178,
+    "violations": 346,
+    "seconds": 234.9
+   },
+   "V4": {
+    "laws": 460,
+    "facts": 2167917,
+    "violations": 346,
+    "same_m_facts": 4739,
+    "same_m_distinct_pairs": 346,
+    "sc_cc_4_pairs": 346,
+    "seconds": 236.0
+   },
+   "relations_differ": {},
+   "violations_only_V0": 0,
+   "violations_only_V4": 0,
+   "violations_per_law_V0": {
+    "scl_one_structure_by_rules": 346
+   },
+   "violations_per_law_V4": {
+    "scl_one_structure_by_rules": 346
+   },
+   "premise_matches": {
+    "named_mod_share": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "one_mod": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "root_kind": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "sibling": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "specific_candidate": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    },
+    "truth_only": {
+     "V0": 0,
+     "V4": 0,
+     "only_V0": 0,
+     "only_V4": 0,
+     "sample_only_V0": [],
+     "sample_only_V4": []
+    }
+   }
+  }
+ }
+}
