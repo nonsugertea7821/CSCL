@@ -1,0 +1,2592 @@
+[
+ {
+  "word": "a",
+  "occurrences": 3,
+  "functions": [
+   "check",
+   "q_node",
+   "refs"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "ontology",
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 2
+  }
+ },
+ {
+  "word": "after",
+  "occurrences": 2,
+  "functions": [
+   "compare",
+   "is_strict"
+  ],
+  "kinds": [
+   "基礎の関係"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "その他": 2
+  }
+ },
+ {
+  "word": "all",
+  "occurrences": 2,
+  "functions": [
+   "<module>",
+   "__init__"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 1
+  }
+ },
+ {
+  "word": "always",
+  "occurrences": 7,
+  "functions": [
+   "check",
+   "check_primitives",
+   "expr",
+   "syntax_facts",
+   "tops_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 4,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "any",
+  "occurrences": 16,
+  "functions": [
+   "anchor",
+   "bind",
+   "check",
+   "is_a",
+   "natural_language_only_in_ja",
+   "overlaps",
+   "q",
+   "qn_raw",
+   "resolve",
+   "spot_type"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "signature"
+  ],
+  "special": {
+   "その他": 15,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "arity",
+  "occurrences": 5,
+  "functions": [
+   "check",
+   "check_grammar",
+   "check_primitives.atoms_ok",
+   "check_state",
+   "fact_ok"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 5
+  }
+ },
+ {
+  "word": "assume_neg",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "at",
+  "occurrences": 19,
+  "functions": [
+   "__init__",
+   "anchor",
+   "check",
+   "check_counts",
+   "check_grammar",
+   "check_state",
+   "counted",
+   "gather",
+   "is_kind_fact",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 13,
+   "評価に組み込む": 6
+  }
+ },
+ {
+  "word": "axes",
+  "occurrences": 8,
+  "functions": [
+   "__init__",
+   "check_grammar",
+   "load",
+   "merge_domain"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 3,
+   "その他": 5
+  }
+ },
+ {
+  "word": "axis",
+  "occurrences": 10,
+  "functions": [
+   "check",
+   "expr",
+   "gather",
+   "own",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 4,
+   "その他": 6
+  }
+ },
+ {
+  "word": "b",
+  "occurrences": 3,
+  "functions": [
+   "check",
+   "q_node",
+   "refs"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "ontology",
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 2
+  }
+ },
+ {
+  "word": "base",
+  "occurrences": 6,
+  "functions": [
+   "__init__",
+   "check_grammar",
+   "load"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 3,
+   "その他": 3
+  }
+ },
+ {
+  "word": "between",
+  "occurrences": 2,
+  "functions": [
+   "__init__"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "binding",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "changes_state",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "choice",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "closed_world",
+  "occurrences": 3,
+  "functions": [
+   "<module>",
+   "check_laws"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2,
+   "その他": 1
+  }
+ },
+ {
+  "word": "cmp",
+  "occurrences": 12,
+  "functions": [
+   "check",
+   "expr",
+   "occupies",
+   "own",
+   "q_node",
+   "refs",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 11,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "count",
+  "occurrences": 5,
+  "functions": [
+   "anchor",
+   "check_counts",
+   "check_grammar",
+   "counted",
+   "gather"
+  ],
+  "kinds": [
+   "軸"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "その他": 4,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "definition",
+  "occurrences": 1,
+  "functions": [
+   "grounding"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "depend",
+  "occurrences": 1,
+  "functions": [
+   "anchor"
+  ],
+  "kinds": [
+   "基礎の関係"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "derive",
+  "occurrences": 15,
+  "functions": [
+   "check",
+   "check_derived",
+   "check_grammar",
+   "check_laws",
+   "core_sections",
+   "evaluate",
+   "load",
+   "strata"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 11,
+   "評価に組み込む": 4
+  }
+ },
+ {
+  "word": "display",
+  "occurrences": 22,
+  "functions": [
+   "check",
+   "core_sections",
+   "merge_domain",
+   "mod_phrases.disp",
+   "mod_phrases.stem",
+   "natural_language_only_in_ja",
+   "register_domains",
+   "sig_classes",
+   "structure_facts",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 8,
+   "その他": 14
+  }
+ },
+ {
+  "word": "distinct",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "domain",
+  "occurrences": 23,
+  "functions": [
+   "build",
+   "check_derived",
+   "check_domain",
+   "core_sections",
+   "domain_files",
+   "gather",
+   "lib_and_domain_files",
+   "load",
+   "merge_domain",
+   "register_domains",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 21,
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "every_step",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "exists",
+  "occurrences": 5,
+  "functions": [
+   "anchor",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "基礎の関係"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 2,
+   "その他": 3
+  }
+ },
+ {
+  "word": "expect",
+  "occurrences": 1,
+  "functions": [
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "extends",
+  "occurrences": 24,
+  "functions": [
+   "__init__",
+   "anchor",
+   "check_grammar",
+   "gather",
+   "is_a",
+   "is_concept",
+   "occupies",
+   "parent",
+   "parents",
+   "q_node",
+   "syntax_facts",
+   "tops_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 3,
+   "その他": 21
+  }
+ },
+ {
+  "word": "fact_from",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "fact_to",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "fact_verb",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "facts",
+  "occurrences": 21,
+  "functions": [
+   "__init__",
+   "build",
+   "check_derived",
+   "check_primitives.atoms_ok",
+   "check_state",
+   "collect_kind_facts",
+   "core_sections",
+   "fact",
+   "gather",
+   "load",
+   "main",
+   "presumed_worlds",
+   "register_domains",
+   "syntax_facts",
+   "uses_in"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 18,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "form",
+  "occurrences": 15,
+  "functions": [
+   "check",
+   "expr",
+   "field_ok",
+   "is_a",
+   "is_concept",
+   "parent",
+   "q_node",
+   "refs",
+   "syntax_facts",
+   "tops_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 6,
+   "その他": 9
+  }
+ },
+ {
+  "word": "frame",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "法則の名前"
+  ],
+  "layers": [
+   "runtime"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "from",
+  "occurrences": 57,
+  "functions": [
+   "anchor",
+   "applicable",
+   "atom",
+   "bind",
+   "check",
+   "check_derived",
+   "check_grammar",
+   "collect_kind_facts",
+   "compare",
+   "confusion",
+   "core_sections",
+   "expr",
+   "fact",
+   "field_ok",
+   "gather",
+   "grounding",
+   "is_kind_fact",
+   "is_verb",
+   "load",
+   "mod_phrases",
+   "own",
+   "parents",
+   "presumed_worlds",
+   "q_fact",
+   "q_node",
+   "refs",
+   "register_domains",
+   "syntax_facts",
+   "uses_in"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 28,
+   "その他": 29
+  }
+ },
+ {
+  "word": "function",
+  "occurrences": 1,
+  "functions": [
+   "__init__"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "ge",
+  "occurrences": 2,
+  "functions": [
+   "count_ok",
+   "ok"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "gloss",
+  "occurrences": 6,
+  "functions": [
+   "check",
+   "expr",
+   "natural_language_only_in_ja",
+   "sig_classes",
+   "structure_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 4,
+   "その他": 2
+  }
+ },
+ {
+  "word": "grammar",
+  "occurrences": 6,
+  "functions": [
+   "__init__",
+   "check_grammar",
+   "core_sections",
+   "load"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 3,
+   "その他": 3
+  }
+ },
+ {
+  "word": "gt",
+  "occurrences": 2,
+  "functions": [
+   "count_ok",
+   "ok"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "halt",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "法則の名前"
+  ],
+  "layers": [
+   "runtime"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "halted",
+  "occurrences": 2,
+  "functions": [
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "その他": 2
+  }
+ },
+ {
+  "word": "holds",
+  "occurrences": 25,
+  "functions": [
+   "anchor",
+   "base_of",
+   "bind",
+   "check",
+   "check_state",
+   "compare",
+   "confusion",
+   "expr",
+   "is_concept",
+   "is_strict",
+   "load",
+   "main",
+   "mod_phrases",
+   "syntax_facts",
+   "tops_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 10,
+   "その他": 15
+  }
+ },
+ {
+  "word": "individuals",
+  "occurrences": 32,
+  "functions": [
+   "__init__",
+   "build",
+   "check_derived",
+   "check_domain",
+   "check_grammar",
+   "collect_kind_facts",
+   "core_sections",
+   "gather",
+   "load",
+   "merge_domain",
+   "mod_phrases",
+   "natural_language_only_in_ja",
+   "register_domains",
+   "syntax_facts",
+   "variables"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 4,
+   "その他": 28
+  }
+ },
+ {
+  "word": "is",
+  "occurrences": 67,
+  "functions": [
+   "__init__",
+   "anchor",
+   "atom",
+   "build",
+   "check_derived",
+   "check_domain",
+   "check_grammar",
+   "check_primitives.atoms_ok",
+   "check_state",
+   "collect_kind_facts",
+   "confusion",
+   "core_sections",
+   "fact",
+   "gather",
+   "load",
+   "main",
+   "merge_domain",
+   "mod_phrases",
+   "natural_language_only_in_ja",
+   "presumed_worlds",
+   "q_fact",
+   "register_domains",
+   "syntax_facts",
+   "uses_in",
+   "variables"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "ontology",
+   "syntax"
+  ],
+  "special": {
+   "その他": 65,
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "kind",
+  "occurrences": 4,
+  "functions": [
+   "check_grammar",
+   "core_sections",
+   "law_rules"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 3
+  }
+ },
+ {
+  "word": "law_check",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "law_domain",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "law_given",
+  "occurrences": 2,
+  "functions": [
+   "<module>",
+   "check_grammar"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 1
+  }
+ },
+ {
+  "word": "law_relation",
+  "occurrences": 2,
+  "functions": [
+   "<module>",
+   "check_grammar"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 1
+  }
+ },
+ {
+  "word": "law_rule",
+  "occurrences": 4,
+  "functions": [
+   "<module>",
+   "check_grammar",
+   "law_rules",
+   "load"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 3
+  }
+ },
+ {
+  "word": "laws",
+  "occurrences": 11,
+  "functions": [
+   "<module>",
+   "check",
+   "check_grammar",
+   "core_sections",
+   "law_rules",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2,
+   "その他": 9
+  }
+ },
+ {
+  "word": "le",
+  "occurrences": 2,
+  "functions": [
+   "count_ok",
+   "ok"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "literal",
+  "occurrences": 1,
+  "functions": [
+   "check_value"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "logic",
+  "occurrences": 4,
+  "functions": [
+   "__init__",
+   "check",
+   "check_grammar",
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 4
+  }
+ },
+ {
+  "word": "lt",
+  "occurrences": 2,
+  "functions": [
+   "count_ok",
+   "ok"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "many",
+  "occurrences": 2,
+  "functions": [
+   "check",
+   "many"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "mod",
+  "occurrences": 28,
+  "functions": [
+   "__init__",
+   "anchor",
+   "check",
+   "confusion",
+   "expr",
+   "grounding",
+   "mod_phrases",
+   "mods_of",
+   "occupies",
+   "own",
+   "parents",
+   "q_node",
+   "refs",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 25,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "mod_by_name",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "mod_content",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "neg",
+  "occurrences": 24,
+  "functions": [
+   "__init__",
+   "anchor",
+   "atom",
+   "check_grammar",
+   "check_state",
+   "collect_kind_facts",
+   "confusion",
+   "expr",
+   "grounding",
+   "mod_phrases",
+   "parents",
+   "reading",
+   "show",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 20,
+   "評価に組み込む": 4
+  }
+ },
+ {
+  "word": "new",
+  "occurrences": 14,
+  "functions": [
+   "applicable",
+   "bind",
+   "collect_kind_facts",
+   "gather",
+   "is_kind_fact",
+   "mod_phrases",
+   "q_fact",
+   "spot_type"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 5,
+   "その他": 9
+  }
+ },
+ {
+  "word": "new_kind",
+  "occurrences": 11,
+  "functions": [
+   "bind",
+   "check",
+   "expr",
+   "mod_phrases",
+   "own",
+   "q_node",
+   "refs",
+   "spot_type",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 6,
+   "その他": 5
+  }
+ },
+ {
+  "word": "no_confusion",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "法則の名前"
+  ],
+  "layers": [
+   "runtime"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "nodes",
+  "occurrences": 23,
+  "functions": [
+   "__init__",
+   "build",
+   "check",
+   "load",
+   "merge_domain",
+   "natural_language_only_in_ja",
+   "register_domains",
+   "uses_in"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 20,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "number",
+  "occurrences": 2,
+  "functions": [
+   "check",
+   "check_value"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 2
+  }
+ },
+ {
+  "word": "o",
+  "occurrences": 4,
+  "functions": [
+   "compare_claims",
+   "gather"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 3,
+   "その他": 1
+  }
+ },
+ {
+  "word": "of",
+  "occurrences": 45,
+  "functions": [
+   "__init__",
+   "anchor",
+   "check",
+   "confusion",
+   "expr",
+   "field_ok",
+   "grounding",
+   "is_concept",
+   "mod_phrases",
+   "occupies",
+   "parents",
+   "q_node",
+   "q_node.m1",
+   "refs",
+   "syntax_facts",
+   "tops_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 8,
+   "その他": 37
+  }
+ },
+ {
+  "word": "opposite",
+  "occurrences": 5,
+  "functions": [
+   "check",
+   "compare_claims"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 3,
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "p",
+  "occurrences": 10,
+  "functions": [
+   "compare_claims",
+   "gather"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "その他": 10
+  }
+ },
+ {
+  "word": "part",
+  "occurrences": 4,
+  "functions": [
+   "mod_phrases",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "基礎の関係"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "その他": 4
+  }
+ },
+ {
+  "word": "part_from",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "part_of_verb",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "part_to",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "position",
+  "occurrences": 7,
+  "functions": [
+   "check_spot",
+   "check_state",
+   "q_fact",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 7
+  }
+ },
+ {
+  "word": "post",
+  "occurrences": 15,
+  "functions": [
+   "applicable",
+   "base_of",
+   "bind",
+   "check",
+   "check_primitives",
+   "check_state",
+   "expr",
+   "load",
+   "step",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 9,
+   "その他": 6
+  }
+ },
+ {
+  "word": "post_rule",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "pre",
+  "occurrences": 26,
+  "functions": [
+   "applicable",
+   "base_of",
+   "bind",
+   "check",
+   "check_primitives",
+   "check_state",
+   "confusion",
+   "expr",
+   "is_concept",
+   "load",
+   "main",
+   "step",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 10,
+   "その他": 16
+  }
+ },
+ {
+  "word": "pre_rule",
+  "occurrences": 3,
+  "functions": [
+   "<module>",
+   "__init__",
+   "check_grammar"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 3
+  }
+ },
+ {
+  "word": "presume",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "progress",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "quant",
+  "occurrences": 4,
+  "functions": [
+   "check",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2,
+   "その他": 2
+  }
+ },
+ {
+  "word": "r_written",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "ranges",
+  "occurrences": 4,
+  "functions": [
+   "check",
+   "check_primitives",
+   "expr"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 2,
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "recorded",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "refer",
+  "occurrences": 3,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "基礎の関係"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "その他": 3
+  }
+ },
+ {
+  "word": "rel",
+  "occurrences": 2,
+  "functions": [
+   "check"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 2
+  }
+ },
+ {
+  "word": "replace",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "role",
+  "occurrences": 2,
+  "functions": [
+   "check",
+   "occupies"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 2
+  }
+ },
+ {
+  "word": "rule_word",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "run",
+  "occurrences": 1,
+  "functions": [
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "runtime",
+  "occurrences": 11,
+  "functions": [
+   "__init__",
+   "check_grammar",
+   "load",
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "個体",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 3,
+   "その他": 8
+  }
+ },
+ {
+  "word": "s",
+  "occurrences": 3,
+  "functions": [
+   "compare_claims",
+   "gather"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 2,
+   "その他": 1
+  }
+ },
+ {
+  "word": "same",
+  "occurrences": 4,
+  "functions": [
+   "_match",
+   "check",
+   "compare_claims",
+   "evaluate"
+  ],
+  "kinds": [
+   "ノード",
+   "基礎の関係",
+   "文法の語"
+  ],
+  "layers": [
+   "ontology",
+   "signature",
+   "syntax"
+  ],
+  "special": {
+   "その他": 3,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "self",
+  "occurrences": 1,
+  "functions": [
+   "check_primitives.atoms_ok"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "signature"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "sig_class",
+  "occurrences": 1,
+  "functions": [
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "signature",
+  "occurrences": 11,
+  "functions": [
+   "build",
+   "domain",
+   "field_ok",
+   "lib_and_domain_files",
+   "load",
+   "q",
+   "scope_of",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "signature"
+  ],
+  "special": {
+   "その他": 10,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "some",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "sometime",
+  "occurrences": 9,
+  "functions": [
+   "check",
+   "check_primitives",
+   "expr",
+   "syntax_facts",
+   "tops_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 6,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "source",
+  "occurrences": 4,
+  "functions": [
+   "check"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 4
+  }
+ },
+ {
+  "word": "step",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "法則の名前"
+  ],
+  "layers": [
+   "runtime"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "steps",
+  "occurrences": 1,
+  "functions": [
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "strategy",
+  "occurrences": 1,
+  "functions": [
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "runtime",
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "syntax",
+  "occurrences": 5,
+  "functions": [
+   "check_grammar",
+   "load",
+   "qw",
+   "syntax_facts",
+   "uses_in"
+  ],
+  "kinds": [
+   "個体"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 5
+  }
+ },
+ {
+  "word": "system",
+  "occurrences": 1,
+  "functions": [
+   "check_grammar"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "system_act",
+  "occurrences": 2,
+  "functions": [
+   "check"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 2
+  }
+ },
+ {
+  "word": "text",
+  "occurrences": 1,
+  "functions": [
+   "natural_language_only_in_ja"
+  ],
+  "kinds": [
+   "軸"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "to",
+  "occurrences": 56,
+  "functions": [
+   "anchor",
+   "applicable",
+   "atom",
+   "bind",
+   "build",
+   "check",
+   "check_derived",
+   "check_grammar",
+   "collect_kind_facts",
+   "compare",
+   "confusion",
+   "core_sections",
+   "expr",
+   "fact",
+   "gather",
+   "is_kind_fact",
+   "is_verb",
+   "load",
+   "mod_phrases",
+   "own",
+   "presumed_worlds",
+   "q_fact",
+   "q_node",
+   "refs",
+   "register_domains",
+   "syntax_facts",
+   "uses_in"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 25,
+   "その他": 31
+  }
+ },
+ {
+  "word": "truth",
+  "occurrences": 3,
+  "functions": [
+   "truth_of"
+  ],
+  "kinds": [
+   "軸"
+  ],
+  "layers": [
+   "ontology"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 2
+  }
+ },
+ {
+  "word": "unique_names",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "法則の名前"
+  ],
+  "layers": [
+   "runtime"
+  ],
+  "special": {
+   "意味を与える": 1
+  }
+ },
+ {
+  "word": "use_word",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "v_assume",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "v_derive",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "v_govern",
+  "occurrences": 2,
+  "functions": [
+   "<module>",
+   "core_sections"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2
+  }
+ },
+ {
+  "word": "v_presume",
+  "occurrences": 2,
+  "functions": [
+   "<module>",
+   "presumed_worlds"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 1
+  }
+ },
+ {
+  "word": "v_refer",
+  "occurrences": 1,
+  "functions": [
+   "gather"
+  ],
+  "kinds": [
+   "ノード"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 1
+  }
+ },
+ {
+  "word": "v_require",
+  "occurrences": 1,
+  "functions": [
+   "<module>"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "v_use",
+  "occurrences": 7,
+  "functions": [
+   "<module>",
+   "q_fact",
+   "register_domains",
+   "syntax_facts",
+   "uses_in"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 2,
+   "その他": 5
+  }
+ },
+ {
+  "word": "val",
+  "occurrences": 14,
+  "functions": [
+   "check",
+   "check_domain",
+   "check_primitives.atoms_ok",
+   "check_state",
+   "expr",
+   "gather",
+   "merge_domain",
+   "natural_language_only_in_ja",
+   "own",
+   "reading",
+   "syntax_facts",
+   "truth_of"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 11,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "value",
+  "occurrences": 10,
+  "functions": [
+   "check",
+   "check_grammar",
+   "check_value",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 10
+  }
+ },
+ {
+  "word": "variable",
+  "occurrences": 4,
+  "functions": [
+   "<module>",
+   "check_primitives",
+   "load",
+   "variables"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 1,
+   "その他": 3
+  }
+ },
+ {
+  "word": "verbatim",
+  "occurrences": 3,
+  "functions": [
+   "build",
+   "load",
+   "verbatim"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 3
+  }
+ },
+ {
+  "word": "via",
+  "occurrences": 3,
+  "functions": [
+   "check",
+   "check_derived"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 2,
+   "評価に組み込む": 1
+  }
+ },
+ {
+  "word": "with",
+  "occurrences": 40,
+  "functions": [
+   "__init__",
+   "anchor",
+   "check",
+   "check_counts",
+   "confusion",
+   "field_ok",
+   "grounding",
+   "mod_phrases",
+   "parents",
+   "q_node",
+   "q_node.m1",
+   "refs",
+   "syntax_facts"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "その他": 37,
+   "評価に組み込む": 3
+  }
+ },
+ {
+  "word": "world",
+  "occurrences": 4,
+  "functions": [
+   "<module>",
+   "main"
+  ],
+  "kinds": [
+   "ノード",
+   "文法の語"
+  ],
+  "layers": [
+   "syntax"
+  ],
+  "special": {
+   "評価に組み込む": 4
+  }
+ }
+]

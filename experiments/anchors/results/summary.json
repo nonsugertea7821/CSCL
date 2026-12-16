@@ -1,0 +1,55 @@
+{
+ "literals_total": 1204,
+ "literals_distinct": 292,
+ "fstrings": {
+  "cscl/bootstrap/type_checker/type_checker.py": 150,
+  "cscl/bootstrap/runtime/runtime.py": 30
+ },
+ "anchor_occurrences": 939,
+ "anchor_words": 126,
+ "words_by_kind": {
+  "個体": 17,
+  "ノード": 97,
+  "文法の語": 89,
+  "軸": 3,
+  "基礎の関係": 6,
+  "法則の名前": 5
+ },
+ "words_by_layer": {
+  "signature": 4,
+  "syntax": 106,
+  "ontology": 16,
+  "runtime": 21
+ },
+ "words_by_special": {
+  "その他": 95,
+  "評価に組み込む": 72,
+  "意味を与える": 16
+ },
+ "by_file": {
+  "cscl/bootstrap/type_checker/type_checker.py": 109,
+  "cscl/bootstrap/runtime/runtime.py": 40
+ },
+ "multi_definition_words": [
+  "a",
+  "all",
+  "always",
+  "arity",
+  "at",
+  "axes",
+  "axis",
+  "b",
+  "base",
+  "between",
+  "binding",
+  "changes_state",
+  "choice",
+  "closed_world",
+  "cmp",
+  "derive",
+  "display",
+  "distinct",
+  "domain",
+  "every_step"
+ ]
+}
