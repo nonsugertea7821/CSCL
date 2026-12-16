@@ -1,0 +1,131 @@
+{
+ "seven": [
+  "named_mod_share",
+  "one_mod",
+  "root_kind",
+  "scl_np_all",
+  "scl_np_ref",
+  "self_same_exists",
+  "sibling",
+  "specific_candidate",
+  "truth_only"
+ ],
+ "stages": {
+  "d0": {
+   "V0": {
+    "facts": 13832,
+    "violations": 1,
+    "same_facts": 0,
+    "same_facts_distinct_pairs": 0,
+    "seconds": 0.3
+   },
+   "V3": {
+    "facts": 13832,
+    "violations": 1,
+    "same_facts": 0,
+    "same_facts_distinct_pairs": 0,
+    "seconds": 0.4
+   },
+   "relations_differ": {},
+   "violations_only_V0": 1,
+   "violations_only_V3": 1,
+   "violations_per_law_V0": {
+    "strata": 1
+   },
+   "violations_per_law_V3": {
+    "strata": 1
+   },
+   "premise_matches": {
+    "named_mod_share": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    },
+    "one_mod": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    },
+    "root_kind": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    },
+    "scl_np_all": {
+     "V0": 171810,
+     "V3": 172225,
+     "only_V0": 0,
+     "only_V3": 415,
+     "sample_only_V3": [
+      {
+       "var10": "any",
+       "var9": "any"
+      },
+      {
+       "var10": "ja_basic.j_addition",
+       "var9": "ja_basic.j_addition"
+      },
+      {
+       "var10": "ja_basic.j_addition_alias",
+       "var9": "ja_basic.j_addition_alias"
+      },
+      {
+       "var10": "ja_basic.j_animal",
+       "var9": "ja_basic.j_animal"
+      },
+      {
+       "var10": "ja_basic.j_attraction",
+       "var9": "ja_basic.j_attraction"
+      }
+     ],
+     "sample_only_V0": []
+    },
+    "scl_np_ref": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    },
+    "self_same_exists": {
+     "V0": 0,
+     "V3": null
+    },
+    "sibling": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    },
+    "specific_candidate": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    },
+    "truth_only": {
+     "V0": 0,
+     "V3": 0,
+     "only_V0": 0,
+     "only_V3": 0,
+     "sample_only_V3": [],
+     "sample_only_V0": []
+    }
+   }
+  }
+ }
+}

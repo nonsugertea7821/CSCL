@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-if len(sys.argv) > 1 and sys.argv[1] == "equiv_worlds":   # 構造の類の規則を足した範囲（cscl.sig_class.yaml）で読む
+if len(sys.argv) > 1 and sys.argv[1] in ("equiv_worlds", "equiv_merge", "equiv_merge2"):   # 構造の類の規則を足した範囲（cscl.sig_class.yaml）で読む
     os.environ["CSCL_CONFIG"] = "cscl.sig_class.yaml"
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -282,6 +282,116 @@ def equiv_worlds(stages=("base", "d0", "d1")):
     return out
 
 
+def equiv_merge(stages=("d0", "d1")):
+    """#257 の 2: 併合の読み（sc_cc_4(x,y) → same(x,y)）を足した世界で、前提に same を持つ 7 本の当たり方を V0 と V3 で数える。"""
+    T, O, with_aliases = alias_worlds()
+    V = tc.variables(O)
+    rules = tc.law_rules(O)
+    seven = sorted(l for l, r in rules if any(tc.atom(f)[1] == "same" for f in r["assume"]))
+    merge = lambda head: ("merge", {"assume": [{"is": "sc_cc_4", "from": "var1", "to": "var2"}], "derive": [{"is": head, "from": "var1", "to": "var2"}], "require": []})
+    out = {"seven": seven, "stages": {}}
+    for stage in stages:
+        N = with_aliases(stage)
+        row = {}
+        t0 = time.time()
+        r0 = list(rules) + [merge("same")]
+        F0 = tc.Facts(tc.structure_facts(N))
+        viol0 = tc.evaluate(r0, F0, V)
+        row["V0"] = {"facts": sum(len(v) for v in F0.by.values()), "violations": len(viol0), "same_facts": len(F0.by.get("same", ())),
+                     "same_facts_distinct_pairs": sum(1 for xs in F0.by.get("same", ()) if xs[0] != xs[1]), "seconds": round(time.time() - t0, 1)}
+        t0 = time.time()
+        r3 = [(l, r) for l, r in rename_same(rules) if l != "self_same_exists"] + [merge("same_r")]
+        F3 = tc.Facts(tc.structure_facts(N))
+        rels = {r for r in F3.by if F3.by[r]}
+        r3 = r3 + reflexive_rules(F3, rels)
+        viol3 = tc.evaluate(r3, F3, V)
+        row["V3"] = {"facts": sum(len(v) for v in F3.by.values()), "violations": len(viol3), "same_facts": len(F3.by.get("same_r", ())),
+                     "same_facts_distinct_pairs": sum(1 for xs in F3.by.get("same_r", ()) if xs[0] != xs[1]), "seconds": round(time.time() - t0, 1)}
+        keep0 = {r: xs for r, xs in F0.by.items() if r != "same"}
+        keep3 = {r: xs for r, xs in F3.by.items() if r != "same_r"}
+        diff = {r: (len(keep0.get(r, set()) - keep3.get(r, set())), len(keep3.get(r, set()) - keep0.get(r, set())))
+                for r in set(keep0) | set(keep3) if keep0.get(r, set()) != keep3.get(r, set())}
+        row["relations_differ"] = {r: list(d) for r, d in sorted(diff.items(), key=lambda kv: -sum(kv[1]))[:10]}
+        v0 = {(l, tuple(sorted(b.items())), str(f)) for l, b, f in viol0}
+        v3 = {(l, tuple(sorted(b.items())), str(f).replace("same_r", "same")) for l, b, f in viol3}
+        row["violations_only_V0"], row["violations_only_V3"] = len(v0 - v3), len(v3 - v0)
+        per_law = lambda vs: dict(sorted(__import__("collections").Counter(l for l, _, _ in vs).items()))
+        row["violations_per_law_V0"], row["violations_per_law_V3"] = per_law(viol0), per_law(viol3)
+        rl0, rl3 = dict(rules), dict(rename_same(rules))
+        row["premise_matches"] = {}
+        for lid in seven:
+            if lid == "self_same_exists":   # V3 では除く（前提 same(x,x) は反射の規則が与える）
+                n0 = sum(1 for _ in tc.matches(rl0[lid]["assume"], F0, V))
+                row["premise_matches"][lid] = {"V0": n0, "V3": None}
+                continue
+            m0 = [tuple(sorted(b.items())) for b in tc.matches(rl0[lid]["assume"], F0, V)]
+            m3 = [tuple(sorted(b.items())) for b in tc.matches(rl3[lid]["assume"], F3, V)]
+            row["premise_matches"][lid] = {"V0": len(m0), "V3": len(m3), "only_V0": len(set(m0) - set(m3)), "only_V3": len(set(m3) - set(m0)),
+                                           "sample_only_V3": [dict(x) for x in sorted(set(m3) - set(m0))[:5]], "sample_only_V0": [dict(x) for x in sorted(set(m0) - set(m3))[:5]]}
+        out["stages"][stage] = row
+        print(stage, json.dumps(row, ensure_ascii=False)[:3000], flush=True)
+    return out
+
+
+def equiv_merge2(stages=("d0", "d1")):
+    """#257 の 2（手順 1'）: 構造の類の計算（scl_np_all・scl_np_ref）は元の same のまま。他の 6 本の same を same_m に替え、sc_cc_4 → same_m と反射の規則を足す（V4）。V0（足さない）と比べる。"""
+    T, O, with_aliases = alias_worlds()
+    V = tc.variables(O)
+    rules = tc.law_rules(O)
+    six = ["named_mod_share", "one_mod", "root_kind", "sibling", "specific_candidate", "truth_only"]
+    import copy
+    def to_m(rs):
+        out = []
+        for lid, l in rs:
+            if lid == "self_same_exists":
+                continue
+            l2 = copy.deepcopy(l)
+            if lid in six:
+                for part in ("assume", "derive", "require"):
+                    for f in l2[part]:
+                        if isinstance(f, dict) and f.get("is") == "same":
+                            f["is"] = "same_m"
+            out.append((lid, l2))
+        return out
+    merge = ("merge_m", {"assume": [{"is": "sc_cc_4", "from": "var1", "to": "var2"}], "derive": [{"is": "same_m", "from": "var1", "to": "var2"}], "require": []})
+    out = {"six": six, "stages": {}}
+    for stage in stages:
+        N = with_aliases(stage)
+        row = {}
+        t0 = time.time()
+        F0 = tc.Facts(tc.structure_facts(N))
+        viol0 = tc.evaluate(rules, F0, V)
+        row["V0"] = {"facts": sum(len(v) for v in F0.by.values()), "violations": len(viol0), "seconds": round(time.time() - t0, 1)}
+        t0 = time.time()
+        F4 = tc.Facts(tc.structure_facts(N))
+        rels = {r for r in F4.by if F4.by[r]}
+        r4 = to_m(rules) + [merge] + reflexive_rules(F4, rels | {"sc_cc_4"})
+        r4 = [(l, r) if not l.startswith("refl_") else (l, __import__("json").loads(__import__("json").dumps(r).replace("same_r", "same_m"))) for l, r in r4]
+        viol4 = tc.evaluate(r4, F4, V)
+        row["V4"] = {"laws": len(r4), "facts": sum(len(v) for v in F4.by.values()), "violations": len(viol4), "same_m_facts": len(F4.by.get("same_m", ())),
+                     "same_m_distinct_pairs": sum(1 for xs in F4.by.get("same_m", ()) if xs[0] != xs[1]), "sc_cc_4_pairs": len(F4.by.get("sc_cc_4", ())), "seconds": round(time.time() - t0, 1)}
+        keep0 = {r: xs for r, xs in F0.by.items() if r != "same"}
+        keep4 = {r: xs for r, xs in F4.by.items() if r != "same_m"}
+        diff = {r: (len(keep0.get(r, set()) - keep4.get(r, set())), len(keep4.get(r, set()) - keep0.get(r, set())))
+                for r in set(keep0) | set(keep4) if keep0.get(r, set()) != keep4.get(r, set())}
+        row["relations_differ"] = {r: list(d) for r, d in sorted(diff.items(), key=lambda kv: -sum(kv[1]))[:12]}
+        v0 = {(l, tuple(sorted(b.items())), str(f)) for l, b, f in viol0}
+        v4 = {(l, tuple(sorted(b.items())), str(f).replace("same_m", "same")) for l, b, f in viol4}
+        row["violations_only_V0"], row["violations_only_V4"] = len(v0 - v4), len(v4 - v0)
+        per_law = lambda vs: dict(sorted(__import__("collections").Counter(l for l, _, _ in vs).items()))
+        row["violations_per_law_V0"], row["violations_per_law_V4"] = per_law(viol0), per_law(viol4)
+        rl0, rl4 = dict(rules), dict(r4)
+        row["premise_matches"] = {}
+        for lid in six:
+            m0 = [tuple(sorted(b.items())) for b in tc.matches(rl0[lid]["assume"], F0, V)]
+            m4 = [tuple(sorted(b.items())) for b in tc.matches(rl4[lid]["assume"], F4, V)]
+            row["premise_matches"][lid] = {"V0": len(m0), "V4": len(m4), "only_V0": len(set(m0) - set(m4)), "only_V4": len(set(m4) - set(m0)),
+                                           "sample_only_V0": [dict(x) for x in sorted(set(m0) - set(m4))[:5]], "sample_only_V4": [dict(x) for x in sorted(set(m4) - set(m0))[:5]]}
+        out["stages"][stage] = row
+        print(stage, json.dumps(row, ensure_ascii=False)[:4000], flush=True)
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "same_census":
@@ -290,6 +400,14 @@ if __name__ == "__main__":
         stages = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else ("base", "d0", "d1")
         res = equiv_worlds(stages)
         Path(__file__).resolve().parent.joinpath("results", "equiv_worlds.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "equiv_merge":
+        stages = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else ("d0", "d1")
+        res = equiv_merge(stages)
+        Path(__file__).resolve().parent.joinpath("results", "equiv_merge.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "equiv_merge2":
+        stages = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else ("d0", "d1")
+        res = equiv_merge2(stages)
+        Path(__file__).resolve().parent.joinpath("results", "equiv_merge2.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "inputs_laws":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws()
