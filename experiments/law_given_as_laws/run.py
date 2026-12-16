@@ -167,7 +167,9 @@ def equiv_worlds(stages=("base", "d0", "d1")):
         diff = {r: (len(keep0.get(r, set()) - keep3.get(r, set())), len(keep3.get(r, set()) - keep0.get(r, set())))
                 for r in set(keep0) | set(keep3) if keep0.get(r, set()) != keep3.get(r, set())}
         v0 = {(l, tuple(sorted(b.items())), str(f)) for l, b, f in viol0}
-        v3 = {(l, tuple(sorted(b.items())), str(f)) for l, b, f in viol3}
+        v3 = {(l, tuple(sorted(b.items())), str(f).replace("same_r", "same")) for l, b, f in viol3}   # 1 回目は same_r の表記のままで比べ、集合が違って見えた（equiv_worlds_run1.json）
+        per_law = lambda vs: dict(sorted(__import__("collections").Counter(l for l, _, _ in vs).items()))
+        row["violations_per_law_V0"], row["violations_per_law_V3"] = per_law(viol0), per_law(viol3)
         row["V3"] = {"laws": len(rs), "facts": sum(len(v) for v in F3.by.values()), "violations": len(viol3), "same_facts": len(F3.by.get("same_r", ())),
                      "relations_differ": len(diff), "diff_sample": dict(sorted(diff.items(), key=lambda kv: -sum(kv[1]))[:8]),
                      "violations_only_V3": len(v3 - v0), "violations_only_V0": len(v0 - v3), "seconds": round(time.time() - t0, 1)}

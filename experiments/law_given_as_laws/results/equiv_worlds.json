@@ -1,0 +1,79 @@
+{
+ "laws": 439,
+ "laws_with_same_in_assume": [
+  "named_mod_share",
+  "one_mod",
+  "root_kind",
+  "scl_np_all",
+  "scl_np_ref",
+  "self_same_exists",
+  "sibling",
+  "specific_candidate",
+  "truth_only"
+ ],
+ "laws_with_same_in_derive": [
+  "exists_self_same"
+ ],
+ "stages": {
+  "base": {
+   "V0": {
+    "facts_before": 9014,
+    "facts": 688575,
+    "violations": 0,
+    "same_facts": 0,
+    "seconds": 61.8
+   },
+   "V3": {
+    "laws": 459,
+    "facts": 691224,
+    "violations": 0,
+    "same_facts": 2649,
+    "relations_differ": 0,
+    "diff_sample": {},
+    "violations_only_V3": 0,
+    "violations_only_V0": 0,
+    "seconds": 61.4
+   }
+  },
+  "d0": {
+   "V0": {
+    "facts_before": 13832,
+    "facts": 2043821,
+    "violations": 296,
+    "same_facts": 0,
+    "seconds": 257.6
+   },
+   "V3": {
+    "laws": 459,
+    "facts": 2047861,
+    "violations": 296,
+    "same_facts": 4040,
+    "relations_differ": 0,
+    "diff_sample": {},
+    "violations_only_V3": 296,
+    "violations_only_V0": 296,
+    "seconds": 404.6
+   }
+  },
+  "d1": {
+   "V0": {
+    "facts_before": 15139,
+    "facts": 2163178,
+    "violations": 346,
+    "same_facts": 0,
+    "seconds": 293.5
+   },
+   "V3": {
+    "laws": 459,
+    "facts": 2167571,
+    "violations": 346,
+    "same_facts": 4393,
+    "relations_differ": 0,
+    "diff_sample": {},
+    "violations_only_V3": 346,
+    "violations_only_V0": 346,
+    "seconds": 239.7
+   }
+  }
+ }
+}
