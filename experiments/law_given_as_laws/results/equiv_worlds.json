@@ -15,33 +15,19 @@
   "exists_self_same"
  ],
  "stages": {
-  "base": {
-   "V0": {
-    "facts_before": 9014,
-    "facts": 688575,
-    "violations": 0,
-    "same_facts": 0,
-    "seconds": 61.8
-   },
-   "V3": {
-    "laws": 459,
-    "facts": 691224,
-    "violations": 0,
-    "same_facts": 2649,
-    "relations_differ": 0,
-    "diff_sample": {},
-    "violations_only_V3": 0,
-    "violations_only_V0": 0,
-    "seconds": 61.4
-   }
-  },
   "d0": {
    "V0": {
     "facts_before": 13832,
     "facts": 2043821,
     "violations": 296,
     "same_facts": 0,
-    "seconds": 257.6
+    "seconds": 233.2
+   },
+   "violations_per_law_V0": {
+    "scl_one_structure_by_rules": 296
+   },
+   "violations_per_law_V3": {
+    "scl_one_structure_by_rules": 296
    },
    "V3": {
     "laws": 459,
@@ -50,9 +36,9 @@
     "same_facts": 4040,
     "relations_differ": 0,
     "diff_sample": {},
-    "violations_only_V3": 296,
-    "violations_only_V0": 296,
-    "seconds": 404.6
+    "violations_only_V3": 0,
+    "violations_only_V0": 0,
+    "seconds": 236.8
    }
   },
   "d1": {
@@ -61,7 +47,13 @@
     "facts": 2163178,
     "violations": 346,
     "same_facts": 0,
-    "seconds": 293.5
+    "seconds": 262.5
+   },
+   "violations_per_law_V0": {
+    "scl_one_structure_by_rules": 346
+   },
+   "violations_per_law_V3": {
+    "scl_one_structure_by_rules": 346
    },
    "V3": {
     "laws": 459,
@@ -70,9 +62,9 @@
     "same_facts": 4393,
     "relations_differ": 0,
     "diff_sample": {},
-    "violations_only_V3": 346,
-    "violations_only_V0": 346,
-    "seconds": 239.7
+    "violations_only_V3": 0,
+    "violations_only_V0": 0,
+    "seconds": 255.3
    }
   }
  }
