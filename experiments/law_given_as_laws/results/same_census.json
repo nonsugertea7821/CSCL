@@ -1,0 +1,37 @@
+{
+ "law_rule": 213,
+ "facts_before": 4501,
+ "facts_after": 67424,
+ "violations": 0,
+ "same_before": 0,
+ "same_after": 281,
+ "same_reflexive": 281,
+ "same_distinct_names": 0,
+ "same_distinct_sample": [],
+ "laws_with_same_in_assume": [
+  "named_mod_share",
+  "one_mod",
+  "root_kind",
+  "self_same_exists",
+  "sibling",
+  "specific_candidate",
+  "truth_only"
+ ],
+ "laws_with_same_in_derive": [
+  "exists_self_same"
+ ],
+ "laws_with_same_in_require": [
+  "acyclic",
+  "collection_level",
+  "kdep_antisymmetric",
+  "kpart_antisymmetric",
+  "one_form",
+  "one_spelling",
+  "one_structure",
+  "part_antisymmetric",
+  "single",
+  "truth_only",
+  "unique_in_domain",
+  "world_unique"
+ ]
+}

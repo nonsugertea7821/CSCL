@@ -1,0 +1,70 @@
+{
+ "V0": {
+  "laws": 213,
+  "facts": 67424,
+  "violations": 0
+ },
+ "V1": {
+  "laws": 213,
+  "facts": 67424,
+  "violations": 388,
+  "same_facts": 281,
+  "relations_differ": 0,
+  "diff_sample(missing_in_variant,extra_in_variant)": {},
+  "violations_only_variant": 388,
+  "violations_only_original": 0
+ },
+ "V2": {
+  "laws": 250,
+  "facts": 82139,
+  "violations": 0,
+  "same_facts": 1853,
+  "relations_differ": 12,
+  "diff_sample(missing_in_variant,extra_in_variant)": {
+   "r_overlap": [
+    0,
+    4094
+   ],
+   "r_below": [
+    0,
+    2833
+   ],
+   "r_kind": [
+    0,
+    1572
+   ],
+   "exists": [
+    0,
+    1572
+   ],
+   "r_placed": [
+    0,
+    1440
+   ],
+   "r_root": [
+    0,
+    1440
+   ],
+   "r_def_edge": [
+    0,
+    103
+   ],
+   "r_def_back": [
+    0,
+    48
+   ]
+  },
+  "violations_only_variant": 0,
+  "violations_only_original": 0
+ },
+ "V3": {
+  "laws": 249,
+  "facts": 68996,
+  "violations": 0,
+  "same_facts": 1853,
+  "relations_differ": 0,
+  "diff_sample(missing_in_variant,extra_in_variant)": {},
+  "violations_only_variant": 0,
+  "violations_only_original": 0
+ }
+}
