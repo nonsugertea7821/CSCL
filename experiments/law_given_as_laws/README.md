@@ -107,3 +107,6 @@ issue #228（σ_G: 検査器が意味を与える法則の数）。ADR 0013 の�
 2. この世界で、V0（元の 213 本 + 構造の類の 226 本）と V4（6 本の `same` を `same_m` に替え、`merge_m` と反射の規則を足し、`self_same_exists` を除く）の閉包・違反・6 本の当たりを数える（`equiv_merge2` と同じ形）。
 3. 6 本の当たりが V0 と V4 で違う組（束縛）の例を 5 件記録する。
 結果の記録: `results/equiv_merge3.json`。判定は人が行う。
+
+### 追加 8: V5（類の計算以外の `same` をすべて `same_m` に替える。2026-12-16 ハートビート 4）
+理由: 追加 7 の V4 は、前提に `same` を持つ 6 本だけを替えた。求める文に `same` を持つ法則（`one_structure`・`unique_in_domain`・`one_spelling`・`scl_one_structure_by_rules` など。名前の一致を求める）は元のまま名前の一致で読まれ、違反が残った。この残りを、類の計算（`scl_np_all`・`scl_np_ref`）以外のすべての法則の `same`（前提・導く文・求める文）を `same_m` に替えた V5 で数える。V5 は追加 7 の世界（d0、別名の節点に基礎の文を与えた世界）で、V4 と同じ手順で行い、違反の法則ごとの件数を V0・V4 と並べる。`equiv_merge3.py` ではなく `run.py equiv_merge3 d0 all` として実行し、結果は `results/equiv_merge3_all.json`。

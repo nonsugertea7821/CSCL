@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-if len(sys.argv) > 1 and sys.argv[1] in ("equiv_worlds", "equiv_merge", "equiv_merge2"):   # 構造の類の規則を足した範囲（cscl.sig_class.yaml）で読む
+if len(sys.argv) > 1 and sys.argv[1] in ("equiv_worlds", "equiv_merge", "equiv_merge2", "equiv_merge3"):   # 構造の類の規則を足した範囲（cscl.sig_class.yaml）で読む
     os.environ["CSCL_CONFIG"] = "cscl.sig_class.yaml"
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -485,6 +485,49 @@ def probe_merge():
     return out
 
 
+def equiv_merge3(stage="d0", mode="six"):
+    """README 追加 7: 別名の節点に、元の節点と同じ基礎の文を与えた世界で、V0 と V4 を比べる。"""
+    T, O, with_aliases = alias_worlds()
+    V = tc.variables(O)
+    rules = tc.law_rules(O)
+    N = with_aliases(stage)
+    aliases = {k[:-len("_alias")]: k for k in N if k.endswith("_alias") and k not in T.N}
+    base_syn = list(T.syntax_facts())
+    base_sc = set(tc.structure_facts(T.N))
+    extra_sc = [f for f in tc.structure_facts(N) if f not in base_sc]
+    copies = []
+    for rel, xs in base_syn:
+        if any(a in aliases for a in xs):
+            copies.append((rel, tuple(aliases.get(a, a) for a in xs)))
+    facts = base_syn + extra_sc + copies
+    out = {"aliases": len(aliases), "base_syntax_facts": len(base_syn), "extra_sc_facts": len(extra_sc), "copied_syntax_facts": len(copies)}
+    t0 = time.time()
+    F0 = tc.Facts(facts)
+    viol0 = tc.evaluate(rules, F0, V)
+    out["V0"] = {"facts": sum(len(v) for v in F0.by.values()), "violations": len(viol0), "violations_per_law": dict(__import__("collections").Counter(l for l, _, _ in viol0)),
+                 "r_pair": len(F0.by.get("r_pair", ())), "sc_cc_4_pairs": len(F0.by.get("sc_cc_4", ())), "seconds": round(time.time() - t0, 1)}
+    t0 = time.time()
+    F4 = tc.Facts(facts)
+    only = SIX if mode == "six" else sorted(l for l, r in rules if any(isinstance(f, dict) and f.get("is") == "same" for part in ("assume", "derive", "require") for f in r[part]) and l not in ("scl_np_all", "scl_np_ref", "self_same_exists"))
+    out["mode"], out["renamed_laws"] = mode, only
+    r4 = to_same_m(rules, only) + [MERGE_M] + refl_m(F4)
+    viol4 = tc.evaluate(r4, F4, V)
+    out["V4"] = {"laws": len(r4), "facts": sum(len(v) for v in F4.by.values()), "violations": len(viol4), "violations_per_law": dict(__import__("collections").Counter(l for l, _, _ in viol4)),
+                 "r_pair": len(F4.by.get("r_pair", ())), "same_m_distinct": sum(1 for xs in F4.by.get("same_m", ()) if xs[0] != xs[1]), "seconds": round(time.time() - t0, 1)}
+    keep0 = {r: set(xs) for r, xs in F0.by.items() if r != "same"}
+    keep4 = {r: set(xs) for r, xs in F4.by.items() if r not in ("same", "same_m")}
+    diff = {r: (len(keep0.get(r, set()) - keep4.get(r, set())), len(keep4.get(r, set()) - keep0.get(r, set()))) for r in set(keep0) | set(keep4) if keep0.get(r, set()) != keep4.get(r, set())}
+    out["relations_differ"] = {r: list(d) for r, d in sorted(diff.items(), key=lambda kv: -sum(kv[1]))[:15]}
+    rl0, rl4 = dict(rules), dict(r4)
+    out["premise_matches"] = {}
+    for lid in SIX:
+        m0 = {tuple(sorted(b.items())) for b in tc.matches(rl0[lid]["assume"], F0, V)}
+        m4 = {tuple(sorted(b.items())) for b in tc.matches(rl4[lid]["assume"], F4, V)}
+        out["premise_matches"][lid] = {"V0": len(m0), "V4": len(m4), "only_V0": len(m0 - m4), "only_V4": len(m4 - m0), "sample_only_V0": [dict(x) for x in sorted(m0 - m4)[:5]], "sample_only_V4": [dict(x) for x in sorted(m4 - m0)[:5]]}
+    print(json.dumps(out, ensure_ascii=False)[:5000], flush=True)
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "same_census":
@@ -504,6 +547,10 @@ if __name__ == "__main__":
     elif cmd == "probe_merge":
         res = probe_merge()
         Path(__file__).resolve().parent.joinpath("results", "probe_merge.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "equiv_merge3":
+        mode = sys.argv[3] if len(sys.argv) > 3 else "six"
+        res = equiv_merge3(sys.argv[2] if len(sys.argv) > 2 else "d0", "six" if mode != "all" else "all")
+        Path(__file__).resolve().parent.joinpath("results", "equiv_merge3.json" if mode != "all" else "equiv_merge3_all.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "inputs_laws":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws()
