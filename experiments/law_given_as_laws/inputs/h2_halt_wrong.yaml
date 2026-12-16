@@ -1,0 +1,4 @@
+# halt: 当てはまる動詞があるのに halted: true と書いた記録。誤りになる
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts: []
+halted: true

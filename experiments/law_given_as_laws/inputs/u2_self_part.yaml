@@ -1,0 +1,4 @@
+# unique_names: a が a の部分。名前が同じなので same(a, a) が成り立ち、違反にならない
+individuals: {a: {is: continuant}}
+facts:
+  - {is: part, from: a, to: a}

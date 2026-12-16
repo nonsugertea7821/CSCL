@@ -1,0 +1,4 @@
+# halt: 個体が 1 つで、当てはまる動詞がないので、halted: true は正しい
+individuals: {a: {is: continuant}}
+facts: []
+halted: true

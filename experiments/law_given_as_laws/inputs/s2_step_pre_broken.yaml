@@ -1,0 +1,6 @@
+# step と no_confusion: pre が成り立たない適用。to を新しい個体に替えると pre が成り立つので、混同の候補が報告される
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts:
+  - {is: part, from: a, to: b}
+steps:
+  - {is: ja_basic.j_come, from: a, to: b}

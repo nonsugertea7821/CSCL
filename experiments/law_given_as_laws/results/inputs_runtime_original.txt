@@ -1,0 +1,5 @@
+実行の検査に失敗: 4 件
+ - h2_halt_wrong.yaml: halted: True と書かれているが、当てはまる動詞は 6 個（例: [('ontology.v_compute', {'from': 'a', 'to': 'b'})]）
+ - s2_step_pre_broken.yaml: steps[0] ja_basic.j_come: pre の ["not part('a', 'b')"] が成り立っていない。混同の候補（法則 no_confusion）: from の a を新しい個体 c に替えると pre が成り立つ。R(c, a) の候補: refer（c は ja_basic.j_name）; to の b を新しい個体 c に替えると pre が成り立つ。R(c, b) の候補: refer（c は ja_basic.j_name）
+ - u1_dup_part.yaml: 最初の状態: {'var1': 'a', 'var2': 'b'} が法則 part_antisymmetric（部分であることは反対称的）に反する
+ - u1_dup_part.yaml: 最初の状態: {'var1': 'b', 'var2': 'a'} が法則 part_antisymmetric（部分であることは反対称的）に反する

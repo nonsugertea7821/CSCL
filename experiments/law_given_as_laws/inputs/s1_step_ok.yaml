@@ -1,0 +1,7 @@
+# step: pre が成り立つ動詞の適用。post に置き換わる
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts: []
+steps:
+  - {is: ja_basic.j_come, from: a, to: b}
+expect:
+  - {is: part, from: a, to: b}

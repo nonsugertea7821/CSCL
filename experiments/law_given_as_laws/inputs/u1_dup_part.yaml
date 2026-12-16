@@ -1,0 +1,5 @@
+# unique_names: 名前の違う a と b が互いに部分。part_antisymmetric は same(a, b) を求めるので、名前が違えば違反になる
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts:
+  - {is: part, from: a, to: b}
+  - {is: part, from: b, to: a}

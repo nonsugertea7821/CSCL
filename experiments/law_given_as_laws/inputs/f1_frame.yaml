@@ -1,0 +1,9 @@
+# frame: post に書かれていない文 depend(a, b) は、適用のあとも変わらない
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts:
+  - {is: depend, from: a, to: b}
+steps:
+  - {is: ja_basic.j_come, from: a, to: b}
+expect:
+  - {is: depend, from: a, to: b}
+  - {is: part, from: a, to: b}
