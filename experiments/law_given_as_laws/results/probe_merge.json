@@ -1,0 +1,348 @@
+{
+ "probe": {
+  "named_mod_share": {
+   "pairs": [
+    [
+     "c1",
+     "c3"
+    ]
+   ],
+   "premise_atoms": [
+    "(False, 'mod')",
+    "(False, 'mod')",
+    "(True, 'same')"
+   ],
+   "a_control": {
+    "V0_matches": 2,
+    "V0_violations": 2,
+    "V4_matches": 2,
+    "V4_violations": 2,
+    "same_m_pairs_distinct": 0
+   },
+   "b_one_way": {
+    "V0_matches": 2,
+    "V0_violations": 2,
+    "V4_matches": 1,
+    "V4_violations": 1,
+    "same_m_pairs_distinct": 1
+   },
+   "c_both_ways": {
+    "V0_matches": 2,
+    "V0_violations": 2,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 2
+   }
+  },
+  "one_mod": {
+   "pairs": [
+    [
+     "c1",
+     "c2"
+    ]
+   ],
+   "premise_atoms": [
+    "(False, 'r_same_slot')",
+    "(False, 'exists')",
+    "(False, 'exists')",
+    "(True, 'same')"
+   ],
+   "a_control": {
+    "V0_matches": 1,
+    "V0_violations": 1,
+    "V4_matches": 1,
+    "V4_violations": 1,
+    "same_m_pairs_distinct": 0
+   },
+   "b_one_way": {
+    "V0_matches": 1,
+    "V0_violations": 1,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 1
+   },
+   "c_both_ways": {
+    "V0_matches": 1,
+    "V0_violations": 1,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 2
+   }
+  },
+  "root_kind": {
+   "pairs": [
+    [
+     "c1",
+     "any"
+    ]
+   ],
+   "premise_atoms": [
+    "(False, 'exists')",
+    "(True, 'extends')",
+    "(True, 'form')",
+    "(True, 'of')",
+    "(True, 'holds')",
+    "(True, 'pre')",
+    "(True, 'same')"
+   ],
+   "a_control": {
+    "V0_matches": 1,
+    "V0_violations": 0,
+    "V4_matches": 1,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 0
+   },
+   "b_one_way": {
+    "V0_matches": 1,
+    "V0_violations": 0,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 1
+   },
+   "c_both_ways": {
+    "V0_matches": 1,
+    "V0_violations": 0,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 2
+   }
+  },
+  "sibling": {
+   "pairs": [
+    [
+     "c1",
+     "c3"
+    ]
+   ],
+   "premise_atoms": [
+    "(False, 'r_parent')",
+    "(False, 'r_parent')",
+    "(False, 'r_concept')",
+    "(False, 'r_concept')",
+    "(True, 'same')"
+   ],
+   "a_control": {
+    "V0_matches": 2,
+    "V0_violations": 0,
+    "V4_matches": 2,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 0
+   },
+   "b_one_way": {
+    "V0_matches": 2,
+    "V0_violations": 0,
+    "V4_matches": 1,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 1
+   },
+   "c_both_ways": {
+    "V0_matches": 2,
+    "V0_violations": 0,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 2
+   }
+  },
+  "specific_candidate": {
+   "pairs": [
+    [
+     "c1",
+     "c3"
+    ]
+   ],
+   "premise_atoms": [
+    "(False, 'r_parent')",
+    "(False, 'r_ancestor')",
+    "(False, 'r_concept')",
+    "(False, 'r_concept')",
+    "(False, 'r_own')",
+    "(True, 'same')",
+    "(True, 'r_ancestor')",
+    "(True, 'r_ancestor')"
+   ],
+   "a_control": {
+    "V0_matches": 1,
+    "V0_violations": 0,
+    "V4_matches": 1,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 0
+   },
+   "b_one_way": {
+    "V0_matches": 1,
+    "V0_violations": 0,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 1
+   },
+   "c_both_ways": {
+    "V0_matches": 1,
+    "V0_violations": 0,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 2
+   }
+  },
+  "truth_only": {
+   "pairs": [
+    [
+     "c1",
+     "true"
+    ]
+   ],
+   "premise_atoms": [
+    "(False, 'value')",
+    "(True, 'same')"
+   ],
+   "a_control": {
+    "V0_matches": 1,
+    "V0_violations": 1,
+    "V4_matches": 1,
+    "V4_violations": 1,
+    "same_m_pairs_distinct": 0
+   },
+   "b_one_way": {
+    "V0_matches": 1,
+    "V0_violations": 1,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 1
+   },
+   "c_both_ways": {
+    "V0_matches": 1,
+    "V0_violations": 1,
+    "V4_matches": 0,
+    "V4_violations": 0,
+    "same_m_pairs_distinct": 2
+   }
+  }
+ },
+ "M": {
+  "sibling_pairs": 886,
+  "V0": {
+   "facts": 67424,
+   "violations": 0,
+   "r_pair": 5698,
+   "violations_per_law": {}
+  },
+  "k0": {
+   "merged_pairs_each_way": 0,
+   "V0": {
+    "facts": 67424,
+    "violations": 0,
+    "r_pair": 5698
+   },
+   "V4": {
+    "facts": 69277,
+    "violations": 0,
+    "r_pair": 5698,
+    "same_m_distinct": 0
+   },
+   "relations_differ": {
+    "same": [
+     0,
+     281
+    ]
+   },
+   "violations_per_law_V0": {},
+   "violations_per_law_V4": {},
+   "sibling_matches_V0": 886,
+   "sibling_matches_V4": 886
+  },
+  "k10": {
+   "merged_pairs_each_way": 10,
+   "V0": {
+    "facts": 67442,
+    "violations": 0,
+    "r_pair": 5698
+   },
+   "V4": {
+    "facts": 69213,
+    "violations": 0,
+    "r_pair": 5680,
+    "same_m_distinct": 18
+   },
+   "relations_differ": {
+    "same": [
+     0,
+     281
+    ],
+    "r_differ": [
+     18,
+     0
+    ],
+    "r_near": [
+     18,
+     0
+    ],
+    "r_lacks": [
+     18,
+     0
+    ],
+    "r_pair": [
+     18,
+     0
+    ],
+    "r_missing": [
+     14,
+     0
+    ],
+    "r_candidate": [
+     14,
+     0
+    ]
+   },
+   "violations_per_law_V0": {},
+   "violations_per_law_V4": {},
+   "sibling_matches_V0": 886,
+   "sibling_matches_V4": 868
+  },
+  "k100": {
+   "merged_pairs_each_way": 100,
+   "V0": {
+    "facts": 67590,
+    "violations": 0,
+    "r_pair": 5698
+   },
+   "V4": {
+    "facts": 68761,
+    "violations": 0,
+    "r_pair": 5532,
+    "same_m_distinct": 166
+   },
+   "relations_differ": {
+    "same": [
+     0,
+     281
+    ],
+    "r_differ": [
+     166,
+     0
+    ],
+    "r_near": [
+     166,
+     0
+    ],
+    "r_lacks": [
+     166,
+     0
+    ],
+    "r_pair": [
+     166,
+     0
+    ],
+    "r_missing": [
+     92,
+     0
+    ],
+    "r_candidate": [
+     92,
+     0
+    ]
+   },
+   "violations_per_law_V0": {},
+   "violations_per_law_V4": {},
+   "sibling_matches_V0": 886,
+   "sibling_matches_V4": 720
+  }
+ }
+}

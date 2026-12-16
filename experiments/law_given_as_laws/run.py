@@ -392,6 +392,99 @@ def equiv_merge2(stages=("d0", "d1")):
     return out
 
 
+SIX = ["named_mod_share", "one_mod", "root_kind", "sibling", "specific_candidate", "truth_only"]
+
+
+def to_same_m(rs, only=SIX):
+    """only の法則の same を same_m に替える。self_same_exists は除く（反射の規則が与える）。"""
+    import copy
+    out = []
+    for lid, l in rs:
+        if lid == "self_same_exists":
+            continue
+        l2 = copy.deepcopy(l)
+        if lid in only:
+            for part in ("assume", "derive", "require"):
+                for f in l2[part]:
+                    if isinstance(f, dict) and f.get("is") == "same":
+                        f["is"] = "same_m"
+        out.append((lid, l2))
+    return out
+
+
+MERGE_M = ("merge_m", {"assume": [{"is": "sc_cc_4", "from": "var1", "to": "var2"}], "derive": [{"is": "same_m", "from": "var1", "to": "var2"}], "require": []})
+
+
+def refl_m(F):
+    rels = {r for r in F.by if F.by[r] and r != "sc_cc_4"}
+    return [(l, json.loads(json.dumps(r).replace("same_r", "same_m"))) for l, r in reflexive_rules(F, rels)]
+
+
+def probe_merge():
+    """#257 の 3（README 追加 6）。6 本それぞれの前提を、定数に束縛した文として与えた小さな世界で、V0 と V4 を比べる。さらに世界 M の上で、sibling の当たる組を一部、併合する。"""
+    with contextlib.redirect_stdout(io.StringIO()):
+        T, O, _ = tc.build()
+    V = tc.variables(O)
+    rules = tc.law_rules(O)
+    rd = dict(rules)
+    out = {"probe": {}, "M": {}}
+    for lid in SIX:
+        l = rd[lid]
+        names = {}
+        sub = lambda a: names.setdefault(a, f"c{len(names) + 1}") if a in V else a
+        facts, pairs = [], []
+        for f in l["assume"]:
+            neg, rel, args = tc.atom(f)
+            xs = tuple(sub(a) for a in args)
+            if rel == "same":
+                if neg:
+                    pairs.append(xs)
+            elif not neg:
+                facts.append((rel, xs))
+        row = {"pairs": pairs, "premise_atoms": [str(tc.atom(f)[:2]) for f in l["assume"]]}
+        for cond, extra in (("a_control", []), ("b_one_way", [("sc_cc_4", p) for p in pairs]), ("c_both_ways", [("sc_cc_4", p) for p in pairs] + [("sc_cc_4", p[::-1]) for p in pairs])):
+            F0 = tc.Facts(facts + extra)
+            m0 = sum(1 for _ in tc.matches(l["assume"], F0, V))
+            v0 = tc.evaluate([(lid, l)], F0, V)
+            F4 = tc.Facts(facts + extra)
+            r4 = [(x, y) for x, y in to_same_m([(lid, l)])] + [MERGE_M] + refl_m(F4)
+            lm = dict(r4)[lid]
+            F4 = tc.Facts(facts + extra)
+            F4b = tc.Facts(facts + extra)
+            tc.evaluate(r4, F4b, V)   # same_m を導いて閉じる
+            m4 = sum(1 for _ in tc.matches(lm["assume"], F4b, V))
+            v4 = tc.evaluate(r4, tc.Facts(facts + extra), V)
+            row[cond] = {"V0_matches": m0, "V0_violations": len(v0), "V4_matches": m4, "V4_violations": len(v4), "same_m_pairs_distinct": sum(1 for xs in F4b.by.get("same_m", ()) if xs[0] != xs[1])}
+        out["probe"][lid] = row
+        print(lid, json.dumps(row, ensure_ascii=False)[:1200], flush=True)
+    # 世界 M（syntax_facts()）。sibling の当たりのうち、名前の違う組を k 組、併合する（sc_cc_4 を与える。両向き）。
+    T, rules, F0, base, viol0 = closed_world()
+    V = tc.variables(T.O)
+    rd = dict(rules)
+    ms = sorted({tuple(b[v] for v in ("var1", "var2")) for b in tc.matches(rd["sibling"]["assume"], F0, V)})
+    out["M"]["sibling_pairs"] = len(ms)
+    out["M"]["V0"] = {"facts": sum(len(v) for v in F0.by.values()), "violations": len(viol0), "r_pair": len(F0.by.get("r_pair", ())), "violations_per_law": dict(__import__("collections").Counter(l for l, _, _ in viol0))}
+    for k in (0, 10, 100):
+        pick = ms[:k]
+        extra = [("sc_cc_4", p) for p in pick] + [("sc_cc_4", p[::-1]) for p in pick]
+        F4 = tc.Facts(T.syntax_facts() + extra)
+        F0k = tc.Facts(T.syntax_facts() + extra)
+        v0 = tc.evaluate(rules, F0k, V)
+        r4 = to_same_m(rules) + [MERGE_M] + refl_m(F4)
+        v4 = tc.evaluate(r4, F4, V)
+        keep0 = {r: set(xs) for r, xs in F0k.by.items() if r not in ("same",)}
+        keep4 = {r: set(xs) for r, xs in F4.by.items() if r not in ("same_m",)}
+        diff = {r: (len(keep0.get(r, set()) - keep4.get(r, set())), len(keep4.get(r, set()) - keep0.get(r, set()))) for r in set(keep0) | set(keep4) if keep0.get(r, set()) != keep4.get(r, set())}
+        row = {"merged_pairs_each_way": k, "V0": {"facts": sum(len(v) for v in F0k.by.values()), "violations": len(v0), "r_pair": len(F0k.by.get("r_pair", ()))},
+               "V4": {"facts": sum(len(v) for v in F4.by.values()), "violations": len(v4), "r_pair": len(F4.by.get("r_pair", ())), "same_m_distinct": sum(1 for xs in F4.by.get("same_m", ()) if xs[0] != xs[1])},
+               "relations_differ": {r: list(d) for r, d in sorted(diff.items(), key=lambda kv: -sum(kv[1]))[:10]},
+               "violations_per_law_V0": dict(__import__("collections").Counter(l for l, _, _ in v0)), "violations_per_law_V4": dict(__import__("collections").Counter(l for l, _, _ in v4)),
+               "sibling_matches_V0": sum(1 for _ in tc.matches(rd["sibling"]["assume"], F0k, V)), "sibling_matches_V4": sum(1 for _ in tc.matches(dict(r4)["sibling"]["assume"], F4, V))}
+        out["M"][f"k{k}"] = row
+        print("M", k, json.dumps(row, ensure_ascii=False)[:1500], flush=True)
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "same_census":
@@ -408,6 +501,9 @@ if __name__ == "__main__":
         stages = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else ("d0", "d1")
         res = equiv_merge2(stages)
         Path(__file__).resolve().parent.joinpath("results", "equiv_merge2.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "probe_merge":
+        res = probe_merge()
+        Path(__file__).resolve().parent.joinpath("results", "probe_merge.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "inputs_laws":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws()
