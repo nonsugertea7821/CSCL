@@ -295,3 +295,30 @@ README 追加 10 の設計。群 8: `pmen`（文 k が位置 P を含む）、`c
 
 ## 記録の場所
 ブランチ `exp/law-given-as-laws`。`run.py`（`equiv_merge3 d0 <six|all> <parent|nomod>`）、`results/equiv_merge4_*.json`、README 追加 9。「74」の出どころ: `test_sig_class.py` の `with_aliases` は d0 で別名 148 を足す（ADR 0009 の「名詞の別名74」は、測定の 148 と食い違う。ADR は直さず、人が判断する）。
+
+
+# #260 結果 2: 層に分けられる条件の一般の形（Lean）
+
+## 調べたこと
+#257（`same` と `same_m`）と #244（動詞ごとの層）で、層に分けられる形と分けられない形を、辺 2〜3 本の抽象モデルで Lean を用いて個別に証明した。辺の集合が任意のとき、層に分けられる条件は何か。
+
+## 世界の作り方・資料
+`lean/General.lean`（Lean 4.37.0、標準ライブラリだけを使う）。辺 `⟨頭, 前提, 否定か⟩` の有限の並び `es`。層に分けられる（`Stratified`）: 層 `st : Nat → Nat` があり、どの辺も `st 頭 ≥ st 前提 + (否定なら 1)`。依存: 辺があれば頭は前提に依る。`Reach es a b`: a から b へ依存をたどって着く（0 回以上）。型検査器の `strata` と同じ不等式。
+
+## 結果
+`axioms` は propext・choice・Quot.sound のみ。`sorry` なし。
+
+| 定理 | 内容 |
+|---|---|
+| `stratified_iff` | `Stratified es ↔ ∀ e ∈ es, e.neg = true → ¬ Reach es e.body e.head`。層に分けられる ⇔ 否定の辺のどれも、前提から頭へ着く依存の列が 0 本 |
+| `no_neg_cycle_of_stratified` | 上の ⇒（層があれば、層の不等式を依存の列でたどり、否定の辺で矛盾） |
+| `stratified_of_no_neg_cycle` | 上の ⇐。層を「頭に着ける否定の辺の数」とする |
+| `stratified_mono` | 辺を減らしても、層に分けられる |
+
+## 読めること
+- 層に分けられる条件は、否定の辺を含む循環が 0 本であること。必要十分条件はこの 1 つ。#257 の `Stratify.lean`（3 辺の `step1`・`step1'`）と #244 の `Cycle.lean`（2 辺の `expandAll`・`expandData`）は、この定理の個別の場合に当たる。
+- 節点を細分して辺を減らす構成（`same` → `same_m`、関係 → `(関係, 動詞)`、変数の動詞 → データから求めた範囲）は、細分した辺の集合が元の辺の部分集合に写るとき（`stratified_mono`）、または否定の辺を含む循環が消えるとき（`stratified_iff`）、層を保つ。ADR 0013 の案（P2・P4・P5 を 1 つの関係に載せる形と、細分する形）について、層に分けられるかは、この条件で判定できる。判定は人が行う。
+- 層の値は、頭に着ける否定の辺の数で与えられる。層の数の上限は、否定の辺の数。
+
+## 記録の場所
+ブランチ `exp/law-given-as-laws`。`lean/General.lean`。#260 の 3 は、この結果で解消した。
