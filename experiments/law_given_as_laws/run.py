@@ -113,7 +113,7 @@ def equiv_same():
     return res
 
 
-def encode_input(T, path):
+def encode_input(T, path, enum_cands=False):
     """実行の記録（yaml）を、案 B・C の事実の形（laws_bc.py）にする。(事実の一覧, 歩みの記録の順, 候補の記録の一覧) を返す。"""
     import itertools
     import yaml
@@ -157,10 +157,16 @@ def encode_input(T, path):
         steps.append(r)
     last = f"s{len(steps)}"
     cands = []
+    facts.append(("final", last))
     for vid, n in T.N.items():
         if "pre" not in n:
             continue
         poss = ["from", "to"] + (["new"] if any("new" in tc.atom(f)[2] for f in n["pre"] + n.get("post", [])) else [])
+        if enum_cands:   # 候補の束縛は法則（laws_bc.G10）が列挙する。ここでは語彙の事実だけ与える
+            verb_struct(vid)
+            facts.extend([("vend_from", vid, T.end(vid, "from")), ("vend_to", vid, T.end(vid, "to"))])
+            facts.append(("vnew", vid, T.spot_type(vid, "new")) if "new" in poss else ("vplain", vid))
+            continue
         for combo in itertools.permutations(m.ind, len(poss)):
             b = dict(zip(poss, combo))
             if m.bind(vid, b)[0] is None:
@@ -235,6 +241,58 @@ def inputs_laws():
         res["controls"][cname] = out
         print(cname, {k: v["errors"] for k, v in out.items() if v["errors"]}, flush=True)
     return res
+
+
+def enum_cands():
+    """#259 の 2（README 追加 12）: halt の候補の束縛を、事実として与えた形と、法則（laws_bc.G10）が列挙した形で比べる。"""
+    import glob
+    import laws_bc
+    import mini
+    with contextlib.redirect_stdout(io.StringIO()):
+        O = tc.load(tc.root_name())
+        for _, name in tc.register_domains(O):
+            tc.merge_domain(name, O)
+        T = tc.Ontology(O)
+    out = {}
+    for path in sorted(glob.glob(str(Path(__file__).resolve().parent / "inputs" / "*.yaml"))):
+        name = Path(path).name
+        row = {}
+        for mode in ("given", "enum"):
+            facts, steps, cands, run = encode_input(T, path, enum_cands=(mode == "enum"))
+            w = mini.World(facts)
+            t0 = time.time()
+            if mode == "enum":
+                for g in (laws_bc.G9A, laws_bc.G10A, laws_bc.G10B):
+                    mini.close(g, w)
+            for r in steps:
+                for g in (laws_bc.G1, laws_bc.G2, laws_bc.G8P, laws_bc.G8A, laws_bc.G8B, laws_bc.G9A, laws_bc.G9B, laws_bc.G9C, laws_bc.G9D, laws_bc.G3, laws_bc.G4, laws_bc.G5):
+                    mini.close(g, w)
+            for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G6, laws_bc.G7):
+                mini.close(g, w)
+            cset = set()
+            for (_, r, _s) in w.rel.get("cand", ()):
+                cset.add((r[1],) + tuple(r[2]) if mode == "given" else (r[1],) + tuple(r[2:]))
+            errs = [("step", r) for r in steps if w.has(("pre_fail", r))]
+            errs += [("halt", s) for (_, s) in w.rel.get("halt_err", ())]
+            errs += [("no_confusion", (rr, P)) for (_, rr, P) in w.rel.get("conf", ())]
+            errs += [("no_confusion_R", (rr, P, R, kk)) for (_, rr, P, R, kk) in w.rel.get("confR", ())]
+            errs += [("unique_names/part_antisymmetric", (x, y)) for (_, _, x, y) in w.rel.get("viol", ())]
+            row[mode] = {"cands": cset, "errors": sorted(f"{k}:{v}" for k, v in errs), "facts_closed": w.n, "seconds": round(time.time() - t0, 2)}
+        # 対照: 列挙の法則から「組の中の個体が互いに違う」（not eq）、「種類が位置の種類の下位」（isa）の前提を外すと、候補の数がどう変わるか
+        ctl = {}
+        for cname, keep in (("no_distinct", lambda p: p[0] != "not"), ("no_isa", lambda p: p[0] != "isa")):
+            facts, steps, cands, run_ = encode_input(T, path, enum_cands=True)
+            w = mini.World(facts)
+            mini.close(laws_bc.G9A, w)
+            mini.close(laws_bc.G10A, w)
+            mini.close([(n, [p for p in prem if keep(p)], h) for n, prem, h in laws_bc.G10B], w)
+            ctl[cname] = len(w.rel.get("cand", ()))
+        g, e = row["given"], row["enum"]
+        out[name] = {"cands_given": len(g["cands"]), "cands_enum": len(e["cands"]), "only_given": [list(x) for x in sorted(g["cands"] - e["cands"])[:5]],
+                     "only_enum": [list(x) for x in sorted(e["cands"] - g["cands"])[:5]], "n_only_given": len(g["cands"] - e["cands"]), "n_only_enum": len(e["cands"] - g["cands"]),
+                     "controls_cands": ctl, "errors_given": g["errors"], "errors_enum": e["errors"], "errors_equal": g["errors"] == e["errors"], "seconds": [g["seconds"], e["seconds"]]}
+        print(name, {k: v for k, v in out[name].items() if k not in ("errors_given", "errors_enum")}, flush=True)
+    return out
 
 
 def alias_worlds():
@@ -589,6 +647,10 @@ if __name__ == "__main__":
         res = equiv_merge3(stage_name, "six" if mode != "all" else "all", variant)
         fname = f"equiv_merge3_{stage_name}" if variant == "copy" else f"equiv_merge4_{variant}"
         Path(__file__).resolve().parent.joinpath("results", fname + ("_all" if mode == "all" else "") + ".json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "enum_cands":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        res = enum_cands()
+        Path(__file__).resolve().parent.joinpath("results", "enum_cands.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "inputs_laws":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws()

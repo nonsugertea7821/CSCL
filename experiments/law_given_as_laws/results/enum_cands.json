@@ -1,0 +1,180 @@
+{
+ "f1_frame.yaml": {
+  "cands_given": 6,
+  "cands_enum": 6,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 28,
+   "no_isa": 8
+  },
+  "errors_given": [],
+  "errors_enum": [],
+  "errors_equal": true,
+  "seconds": [
+   1.32,
+   3.11
+  ]
+ },
+ "h1_halt_true.yaml": {
+  "cands_given": 0,
+  "cands_enum": 0,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 5,
+   "no_isa": 0
+  },
+  "errors_given": [],
+  "errors_enum": [],
+  "errors_equal": true,
+  "seconds": [
+   0.0,
+   1.23
+  ]
+ },
+ "h2_halt_wrong.yaml": {
+  "cands_given": 6,
+  "cands_enum": 6,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 28,
+   "no_isa": 8
+  },
+  "errors_given": [
+   "halt:s0"
+  ],
+  "errors_enum": [
+   "halt:s0"
+  ],
+  "errors_equal": true,
+  "seconds": [
+   0.0,
+   1.32
+  ]
+ },
+ "s1_step_ok.yaml": {
+  "cands_given": 6,
+  "cands_enum": 6,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 28,
+   "no_isa": 8
+  },
+  "errors_given": [],
+  "errors_enum": [],
+  "errors_equal": true,
+  "seconds": [
+   1.22,
+   3.22
+  ]
+ },
+ "s2_step_pre_broken.yaml": {
+  "cands_given": 6,
+  "cands_enum": 6,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 28,
+   "no_isa": 8
+  },
+  "errors_given": [
+   "no_confusion:(('r', 0), 'from')",
+   "no_confusion:(('r', 0), 'to')",
+   "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+   "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
+   "step:('r', 0)"
+  ],
+  "errors_enum": [
+   "no_confusion:(('r', 0), 'from')",
+   "no_confusion:(('r', 0), 'to')",
+   "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+   "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
+   "step:('r', 0)"
+  ],
+  "errors_equal": true,
+  "seconds": [
+   1.22,
+   3.24
+  ]
+ },
+ "s3_go_pre_positive.yaml": {
+  "cands_given": 30,
+  "cands_enum": 30,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 81,
+   "no_isa": 78
+  },
+  "errors_given": [
+   "step:('r', 0)"
+  ],
+  "errors_enum": [
+   "step:('r', 0)"
+  ],
+  "errors_equal": true,
+  "seconds": [
+   1.38,
+   3.47
+  ]
+ },
+ "u1_dup_part.yaml": {
+  "cands_given": 6,
+  "cands_enum": 6,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 28,
+   "no_isa": 8
+  },
+  "errors_given": [
+   "unique_names/part_antisymmetric:('a', 'b')",
+   "unique_names/part_antisymmetric:('b', 'a')"
+  ],
+  "errors_enum": [
+   "unique_names/part_antisymmetric:('a', 'b')",
+   "unique_names/part_antisymmetric:('b', 'a')"
+  ],
+  "errors_equal": true,
+  "seconds": [
+   0.0,
+   1.32
+  ]
+ },
+ "u2_self_part.yaml": {
+  "cands_given": 0,
+  "cands_enum": 0,
+  "only_given": [],
+  "only_enum": [],
+  "n_only_given": 0,
+  "n_only_enum": 0,
+  "controls_cands": {
+   "no_distinct": 5,
+   "no_isa": 0
+  },
+  "errors_given": [],
+  "errors_enum": [],
+  "errors_equal": true,
+  "seconds": [
+   0.0,
+   1.32
+  ]
+ }
+}

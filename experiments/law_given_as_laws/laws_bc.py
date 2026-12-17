@@ -105,5 +105,21 @@ G9C = [
 G9D = [
     ("confR", [("rcand", "?r", "?P", "?R", "?k", "?X"), ("not", ("dominated", "?r", "?P", "?X"))], [("confR", "?r", "?P", "?R", "?k")]),
 ]
+# 群 10: halt の候補の束縛を列挙する（#259 の 2）。動詞 v と、位置 from・to（・new）の個体の組。個体の種類が位置の種類の下位で、組の中の個体が互いに違う。
+# `eq` は個体ごとの反射の文。`not eq(x, y)` は、前の群 G10A の結果だけを読む。
+G10A = [
+    ("eq_refl", [("indk", "?i", "?k")], [("eq", "?i", "?i"), ("isa", "?k", "?k"), ("isa", "?k", "any")]),
+]
+G10B = [
+    ("cand_ft", [("vplain", "?v"), ("vend_from", "?v", "?A"), ("vend_to", "?v", "?B"), ("final", "?s"),
+                 ("indk", "?x", "?kx"), ("isa", "?kx", "?A"), ("indk", "?y", "?ky"), ("isa", "?ky", "?B"), ("not", ("eq", "?x", "?y"))],
+     [("cand", ("c", "?v", "?x", "?y"), "?s"), ("at", ("c", "?v", "?x", "?y"), "?s"), ("sv", ("c", "?v", "?x", "?y"), "?v"),
+      ("bd", ("c", "?v", "?x", "?y"), "from", "?x"), ("bd", ("c", "?v", "?x", "?y"), "to", "?y")]),
+    ("cand_ftn", [("vnew", "?v", "?K"), ("vend_from", "?v", "?A"), ("vend_to", "?v", "?B"), ("final", "?s"),
+                  ("indk", "?x", "?kx"), ("isa", "?kx", "?A"), ("indk", "?y", "?ky"), ("isa", "?ky", "?B"), ("indk", "?z", "?kz"), ("isa", "?kz", "?K"),
+                  ("not", ("eq", "?x", "?y")), ("not", ("eq", "?x", "?z")), ("not", ("eq", "?y", "?z"))],
+     [("cand", ("c", "?v", "?x", "?y", "?z"), "?s"), ("at", ("c", "?v", "?x", "?y", "?z"), "?s"), ("sv", ("c", "?v", "?x", "?y", "?z"), "?v"),
+      ("bd", ("c", "?v", "?x", "?y", "?z"), "from", "?x"), ("bd", ("c", "?v", "?x", "?y", "?z"), "to", "?y"), ("bd", ("c", "?v", "?x", "?y", "?z"), "new", "?z")]),
+]
 GROUPS = [("G1 読み取り・unique_names", G1), ("G2 pre が破れる", G2), ("G3 適用できる", G3), ("G4 post の文を導く・取り消す", G4),
-          ("G5 frame", G5), ("G6 halt の準備", G6), ("G7 誤りの報告", G7), ("G8 no_confusion の位置の候補", G8P + G8A + G8B), ("G9 no_confusion の関係の候補 R", G9A + G9B + G9C + G9D)]
+          ("G5 frame", G5), ("G6 halt の準備", G6), ("G7 誤りの報告", G7), ("G8 no_confusion の位置の候補", G8P + G8A + G8B), ("G9 no_confusion の関係の候補 R", G9A + G9B + G9C + G9D), ("G10 halt の候補の束縛", G10A + G10B)]
