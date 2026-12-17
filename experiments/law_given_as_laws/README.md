@@ -161,3 +161,17 @@ issue #228（σ_G: 検査器が意味を与える法則の数）。ADR 0013 の�
 3. 形 T・U の規則の数・文の数を、案 B・C・A と並べる。
 4. 形 T が通らないとき、その循環を、有限モデルで Lean に写し（`lean/Unroll.lean`）、形 U の層の割り当てが存在することを証明する。
 結果の記録: `results/stage2.json`、`results/results.md`。判定は人が行う。
+
+### 追加 15: 案 A・案 B・C の step・frame が同じ状態を導くことを、Lean で定理にする（#259 の 3 の続き。2026-12-17 ハートビート 11。実装の前に記録する）
+理由: 人が置いた優先順位（確からしさ（価値をもたらす定義・公理から Lean で証明された定理）> 将来的な面倒事の少なさ > 実行可能性）に照らして、結果 3 の「入力 8 件で一致」を、定理にする。入力の一致は、定理の見当と、定理が当てはまる範囲の確認に使う。
+定義（「私が置いた」。根拠は `runtime.py` の `step`・`pre_rule` と、`laws_bc.py`・`laws_a.py` の規則）:
+- 状態は、文（`Sent`: 2 項の `s2 R x y`、1 項の `s1 R x`）の集合 `S : Sent → Prop`（閉世界）。pre・post は、肯否つきの文（`Atom`）の並び。
+- 仕様 `Applicable S pre`: pre の肯定の文は `S` に属し、否定の文は属さない。仕様 `NextSpec S post σ`: σ は、post の肯定の文にある、または、`S` に属して post の否定の文にない。
+- 案 A: `PfA`（pre の破れ）・`AppA`（破れがない）・`KilledA`・`HoldsA`（post の追加と frame の 2 規則）を、帰納的な述語で書く。
+- 案 B・C: 文を個体 `Ind`（`ar`・`R`・`x`・`y` を持つ。`laws_bc.py` の `sk` に当たる）にし、状態を個体の述語 `St`、pre の読みを `St (sk σ)`、取り消された個体を `killedB` で書く。
+定理（予定）:
+1. `AppA S pre ↔ Applicable S pre`、適用できるとき `HoldsA σ ↔ NextSpec S post σ`。
+2. 案 B・C について同じ 2 つ（`sk` の単射性を使う）。
+3. 1・2 から、`StepA σ ↔ StepB (sk σ)`。
+4. `runtime.py` の逐次の更新（post を順に読み、肯定は真にし、否定は取り消す）が、post に同じ文の追加と取り消しがないとき `NextSpec` と一致すること（同じ文の追加と取り消しがあるときの違いも、有限の例で記録する）。
+結果の記録: `lean/StepForms.lean`、`results/results.md`。証明できた命題、反例を作った命題、判定できなかった命題に分けて記録する。判定は人が行う。
