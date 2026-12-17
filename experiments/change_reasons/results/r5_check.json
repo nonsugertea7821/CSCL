@@ -1,0 +1,12 @@
+{
+ "validation_commits_with_candidates": 23,
+ "baseline_expected_hits": 2.02,
+ "top_score_expected_hits": 6.2,
+ "top_score_unique_commits": 14,
+ "top_score_unique_hits": 6,
+ "top_score_tied_commits": 9,
+ "small_candidates_le3_commits": 6,
+ "small_candidates_le3_share": 3,
+ "unknown_library_with_candidates": 29,
+ "unknown_top_unique": 17
+}
