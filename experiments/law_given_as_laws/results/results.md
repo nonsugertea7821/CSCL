@@ -419,3 +419,37 @@ README 追加 10 の設計。群 8: `pmen`（文 k が位置 P を含む）、`c
 3. 群 8〜10（no_confusion・候補の列挙）を 2 項の形に直して通す。
 
 **記録の場所**: ブランチ `exp/law-given-as-laws`、`experiments/law_given_as_laws/`（`README.md` 追加 14、`laws_bin.py`、`run.py stage2`、`lean/Unroll.lean`、`inputs/m1_two_steps.yaml`・`m2_repeat_step.yaml`、`results/stage2.json`）。
+
+## #259 結果 5（2026-12-17）: 案 A と案 B・C の step・frame が同じ状態を導くことの定理（README 追加 15）
+**調べたこと**: 結果 3 の「入力 8 件で、案 A と案 B・C の誤りの組が一致」を、任意の状態・pre・post について成り立つ定理にできるか。
+
+**世界の作り方・資料**: `lean/StepForms.lean`（Mathlib なし、`sorry` なし。公理は propext・choice・Quot.sound）。状態は文 `Sent`（2 項 `s2 R x y`、1 項 `s1 R x`）の集合（閉世界）。pre・post は肯否つきの文 `Atom` の並び。
+- 仕様（私が置いた。根拠: `runtime.py` の `step`・`pre_rule`）: `Applicable S pre`（pre の肯定の文は S に属し、否定の文は属さない）、`NextSpec S post σ`（σ が post の肯定の文に挙がる、または、σ が S に属し、かつ post の否定の文のどれとも異なる）。
+- 案 A: `PfA`・`AppA`・`KilledA`・`HoldsA`（post の追加と frame の 2 規則）。`laws_bc` の群 2・3 と `laws_a` の群 4A・5A の読み。
+- 案 B・C: 文を個体 `Ind`（`ar`・`R`・`x`・`y`。`sk` に当たる）にし、状態を個体の述語にした `PfB`・`AppB`・`KilledB`・`StB`。
+
+**証明できた命題**:
+
+| 命題 | 内容 |
+|---|---|
+| `appA_iff`、`appB_iff` | 案 A・案 B・C の「適用できる」は、どちらも `Applicable` と同値 |
+| `holdsA_iff`、`stB_iff` | 案 A・案 B・C の次の状態は、どちらも `NextSpec` と同値（案 B・C は `sk` の単射性 `sk_inj` を使う） |
+| `A_iff_B` | `StepA S pre post σ ↔ StepB (initB S) pre post (sk σ)` |
+| `run_iff` | post に同じ文の追加と取り消しがない（`NoClash`）とき、`runtime.py` の逐次の更新（post を順に読み、肯定は真に、否定は取り消す）は `NextSpec` と同値 |
+
+**反例を作った命題**: `clash_differs`。post が同じ文の追加のあとに取り消しを持つとき、逐次の更新（あとの原子が勝つ）は偽、`NextSpec`（追加が勝つ）は真になる例（`S` は空、`post = [add s1 0 0, kill s1 0 0]`）。
+
+**判定できなかった命題**: なし。
+
+**読めること**:
+- 案 A・案 B・C は、仕様 `NextSpec` と `Applicable` に対して、任意の状態・pre・post で同じ状態を導く。入力 8 件の一致は、この定理の例である。
+- 型検査器の規則（案 B・C）は、`NoClash` の post で、`runtime.py` の逐次の更新と同じ状態を導く。
+- 現在の動的な動詞 13 個（pre を持つ動詞）の post は、同じ文の追加と取り消しの組の数が 0（`NoClash` を満たす）。値は、`run.py` から `T.N` の post の原子を調べた測定。
+- 仕様の定義は私が置いたものなので、定理は「案 A・B・C が仕様と同値」を示し、仕様が言語の意味として正しいかは、人の判断に残る。
+
+**次の作業**（実行すれば結果が出る作業なので、限界の欄に置かない）:
+1. 追加と取り消しの順序に依る仕様（`runtime.py` の逐次の更新と一致するもの）を、`NoClash` の外でも定義し、案 B・C の規則の側を、その仕様に合わせる形を作る。
+2. 3 値（述べた真・述べた偽・述べていない）の状態に、定理を広げる。`runtime.py` の閉世界でない読みに当たる。
+3. 時点を持つ形 T・U（結果 4）と、`StepA` の関係を、`StepForms.lean` で定理にする。
+
+**記録の場所**: ブランチ `exp/law-given-as-laws`、`experiments/law_given_as_laws/lean/StepForms.lean`、`README.md` 追加 15。
