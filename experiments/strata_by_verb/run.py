@@ -180,6 +180,7 @@ def evaluate_bv(rules, laws, F, V, st, verbs, doms=None):
         info.append((name, p, h, hl))
     levels = sorted(set(st.values())) or [0]
     steps = {"scan": 0, "add": 0}
+    outside = {}
     for level in levels:
         layer = [(name, T.compile_atoms(laws[i][1]["assume"]), [T.atom(f)[1:] for f, ls in zip(laws[i][1]["derive"], hl) if level in ls])
                  for i, (name, p, h, hl) in enumerate(info) if any(level in ls for ls in hl)]
@@ -187,7 +188,10 @@ def evaluate_bv(rules, laws, F, V, st, verbs, doms=None):
             res = []
             for rel, args in outs:
                 inst = tuple(gh(a, b, V) for a in args)
-                if st.get(concrete_node(rel, inst), 0) == level or concrete_node(rel, inst) not in st:
+                nd = concrete_node(rel, inst)
+                if nd not in st:
+                    outside[nd] = outside.get(nd, 0) + 1   # 展開の外の動詞の節点で導いた文（数える）
+                if st.get(nd, 0) == level or nd not in st:
                     res.append((rel, inst))
             return res
         delta = T.Facts()
@@ -212,6 +216,7 @@ def evaluate_bv(rules, laws, F, V, st, verbs, doms=None):
                             if not F.has(r, xs):
                                 new.add(r, xs)
             delta = new
+    steps["outside_nodes"] = {str(k): v for k, v in outside.items()}
     return steps
 
 

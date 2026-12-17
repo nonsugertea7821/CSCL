@@ -1,0 +1,14 @@
+[
+ [
+  "('fact_verb', 'incl')",
+  "('fact_verb', 'negp')",
+  true,
+  "incl"
+ ],
+ [
+  "('fact_verb', 'negp')",
+  "('fact_verb', 'incl')",
+  false,
+  "u_incl"
+ ]
+]
