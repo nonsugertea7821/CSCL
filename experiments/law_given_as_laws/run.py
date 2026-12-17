@@ -549,8 +549,9 @@ if __name__ == "__main__":
         Path(__file__).resolve().parent.joinpath("results", "probe_merge.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "equiv_merge3":
         mode = sys.argv[3] if len(sys.argv) > 3 else "six"
+        stage_name = sys.argv[2] if len(sys.argv) > 2 else "d0"
         res = equiv_merge3(sys.argv[2] if len(sys.argv) > 2 else "d0", "six" if mode != "all" else "all")
-        Path(__file__).resolve().parent.joinpath("results", "equiv_merge3.json" if mode != "all" else "equiv_merge3_all.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        Path(__file__).resolve().parent.joinpath("results", (f"equiv_merge3_{stage_name}.json" if mode != "all" else f"equiv_merge3_{stage_name}_all.json")).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "inputs_laws":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws()

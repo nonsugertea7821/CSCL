@@ -1,0 +1,209 @@
+{
+ "aliases": 173,
+ "base_syntax_facts": 14970,
+ "extra_sc_facts": 6125,
+ "copied_syntax_facts": 3560,
+ "V0": {
+  "facts": 2328823,
+  "violations": 1694,
+  "violations_per_law": {
+   "mod_fits_from": 10,
+   "mod_fits_to": 10,
+   "mod_with_fits_from": 8,
+   "mod_with_fits_to": 12,
+   "one_spelling": 392,
+   "one_name": 14,
+   "one_structure": 346,
+   "specific": 14,
+   "unique_in_domain": 346,
+   "named_mod_share": 196,
+   "scl_one_structure_by_rules": 346
+  },
+  "r_pair": 12698,
+  "sc_cc_4_pairs": 346,
+  "seconds": 226.7
+ },
+ "mode": "all",
+ "renamed_laws": [
+  "acyclic",
+  "collection_level",
+  "exists_self_same",
+  "kdep_antisymmetric",
+  "kpart_antisymmetric",
+  "named_mod_share",
+  "one_form",
+  "one_mod",
+  "one_spelling",
+  "one_structure",
+  "part_antisymmetric",
+  "root_kind",
+  "scl_one_structure_by_rules",
+  "sibling",
+  "single",
+  "specific_candidate",
+  "truth_only",
+  "unique_in_domain",
+  "world_unique"
+ ],
+ "V4": {
+  "laws": 497,
+  "facts": 2335283,
+  "violations": 40,
+  "violations_per_law": {
+   "mod_fits_from": 10,
+   "mod_fits_to": 10,
+   "mod_with_fits_from": 8,
+   "mod_with_fits_to": 12
+  },
+  "r_pair": 12684,
+  "same_m_distinct": 346,
+  "seconds": 224.4
+ },
+ "relations_differ": {
+  "r_candidate": [
+   14,
+   0
+  ],
+  "r_near": [
+   14,
+   0
+  ],
+  "r_pair": [
+   14,
+   0
+  ]
+ },
+ "premise_matches": {
+  "named_mod_share": {
+   "V0": 488,
+   "V4": 192,
+   "only_V0": 296,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ja_basic.j_addition",
+     "var2": "of:\n- ontology.v_stage\n- to\nwith: std.v_sum",
+     "var3": "ja_basic.j_addition_alias"
+    },
+    {
+     "var1": "ja_basic.j_addition_alias",
+     "var2": "of:\n- ontology.v_stage\n- to\nwith: std.v_sum",
+     "var3": "ja_basic.j_addition"
+    },
+    {
+     "var1": "ja_basic.j_attraction",
+     "var2": "of:\n- ontology.v_trigger\n- from\nwith: ja_basic.j_come",
+     "var3": "ja_basic.j_attraction_alias"
+    },
+    {
+     "var1": "ja_basic.j_attraction_alias",
+     "var2": "of:\n- ontology.v_trigger\n- from\nwith: ja_basic.j_come",
+     "var3": "ja_basic.j_attraction"
+    },
+    {
+     "var1": "ja_basic.j_cause",
+     "var2": "of:\n- ontology.v_trigger\n- from",
+     "var3": "ja_basic.j_cause_alias"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "one_mod": {
+   "V0": 250,
+   "V4": 250,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "root_kind": {
+   "V0": 17,
+   "V4": 17,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "sibling": {
+   "V0": 1794,
+   "V4": 1780,
+   "only_V0": 14,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ja_basic.j_meat",
+     "var2": "ja_basic.j_meat_alias",
+     "var3": "ontology.component"
+    },
+    {
+     "var1": "ja_basic.j_meat_alias",
+     "var2": "ja_basic.j_meat",
+     "var3": "ontology.component"
+    },
+    {
+     "var1": "ontology.deep_kind",
+     "var2": "ontology.deep_kind_alias",
+     "var3": "ontology.kind"
+    },
+    {
+     "var1": "ontology.deep_kind_alias",
+     "var2": "ontology.deep_kind",
+     "var3": "ontology.kind"
+    },
+    {
+     "var1": "ontology.generically_dependent_continuant",
+     "var2": "ontology.generically_dependent_continuant_alias",
+     "var3": "ontology.dependent"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "specific_candidate": {
+   "V0": 7254,
+   "V4": 7240,
+   "only_V0": 14,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ja_basic.j_meat",
+     "var2": "ja_basic.j_meat_alias",
+     "var3": "ontology.component",
+     "var4": "of:\n- ontology.v_compose\n- from\nwith: ja_basic.j_animal"
+    },
+    {
+     "var1": "ja_basic.j_meat_alias",
+     "var2": "ja_basic.j_meat",
+     "var3": "ontology.component",
+     "var4": "of:\n- ontology.v_compose\n- from\nwith: ja_basic.j_animal"
+    },
+    {
+     "var1": "ontology.deep_kind",
+     "var2": "ontology.deep_kind_alias",
+     "var3": "ontology.kind",
+     "var4": "at:\n  count:\n    gt: 2\nof:\n- ontology.v_above\n- from\nwith: any"
+    },
+    {
+     "var1": "ontology.deep_kind_alias",
+     "var2": "ontology.deep_kind",
+     "var3": "ontology.kind",
+     "var4": "at:\n  count:\n    gt: 2\nof:\n- ontology.v_above\n- from\nwith: any"
+    },
+    {
+     "var1": "ontology.generically_dependent_continuant",
+     "var2": "ontology.generically_dependent_continuant_alias",
+     "var3": "ontology.dependent",
+     "var4": "at:\n  count:\n    ge: 1\nof:\n- ontology.v_depend\n- from"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "truth_only": {
+   "V0": 1,
+   "V4": 1,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  }
+ }
+}

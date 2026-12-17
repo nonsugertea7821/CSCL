@@ -169,3 +169,65 @@ d0: 元の文 13,832、V0 の閉包 2,043,821 文、V4 の閉包 2,048,157 文�
 
 ## 記録の場所
 ブランチ `exp/law-given-as-laws`。`run.py`（`equiv_merge`、`equiv_merge2`）、`results/equiv_merge_run1.json`（手順 1）、`results/equiv_merge2.json`（手順 1'、d0・d1）。
+
+
+# #257 結果 3: 併合の読みを、6 本が当たる世界で V0・V4・V5 と比べる。層の証明（Lean）
+
+## 調べたこと
+(1) 構造の類 `sc_cc_4` から `same` を直接導く形が層に分けられないこと（結果 2 の循環）を、有限の抽象モデルで Lean を用いて証明する。`same` を 2 つの読み（類の計算の `same`、併合の後の `same_m`）に分ける形が層に分けられることも、Lean で証明する。
+(2) 結果 2 では 6 本の前提の当たりが 0 回だった。その原因（別名の世界が `syntax_facts()` の文を持たないこと）を直し、6 本が当たる世界で、V0（元）・V4（6 本の `same` を `same_m` に替える）・V5（類の計算以外の `same` をすべて `same_m` に替える）を比べる。
+
+## 世界の作り方・資料
+- 探りの世界（`probe_merge`）: 6 本それぞれの前提を、定数に束縛した文として与えた小さな世界。条件 (a) 併合の組なし（対照）、(b) 併合の組を 1 向き、(c) 両向き。さらに世界 M（`syntax_facts()`、`sc_cc_4` の組 0）に、`sibling` の当たる組の一部（10 組、100 組。両向き）を併合の組として与えた世界。
+- 別名の節点に基礎の文を与えた世界（`equiv_merge3`）: d0（別名の節点 148。`sc_cc_4` の組 296）、d1（別名の節点 173。`sc_cc_4` の組 346）に、元の節点 x を含む `syntax_facts()` の各文の、x を別名に替えた写し（d0 は 2,911 文、d1 は 3,560 文）と、別名の節点の `sc_*` の文（d0 は 4,818 文、d1 は 6,125 文）を足した。元の `syntax_facts()` は 14,970 文。
+- 訂正: 結果 1・2 の「名詞の別名 74」は、測定した別名の節点の数（d0 は 148、d1 は 173。ADR 0009 の組の数 148・173 と同じ）で、「74」と食い違う。この結果の数は測定値を使う。74 の出どころは #260 で確かめる。
+- Lean: `lean/Stratify.lean`（Lean 4.37.0）。型検査器の `strata(rules)`（頭の層 ≥ 前提の層 + 否定なら 1）を、関係 3 つ・辺 3 本に縮めた抽象モデル。縮め方: 結果 2 の最短の循環（7 本の辺）のうち、類の計算の連鎖（`sc_cc_4` ← … ← `sc_np`）を 1 本の辺 `(sc_cc4 ← sc_np)` にした。
+
+## 規模
+探りの世界は 3〜8 文。`equiv_merge3` の世界は、V0 の閉包が d0 で 2,204,146 文、d1 で 2,328,823 文。V4・V5 は法則 497 本。評価は 1 回あたり約 230〜250 秒。
+
+## 結果
+**Lean**（`#print axioms` は propext・Classical.choice・Quot.sound のみ。`sorry` なし）:
+
+| 定理 | 内容 |
+|---|---|
+| `step1_not_stratified` | `same` を、類の計算の否定の前提と併合の頭の両方に使う形（辺 `sc_np←¬same`、`same←sc_cc4`、`sc_cc4←sc_np`）は、層の割り当ての数が 0 通り |
+| `step1'_stratified` | 併合の頭を `same_m` に分けた形は、層の割り当てが存在する |
+| `step1''_stratified` | 上に `r_pair ← ¬same_m` を足した形も、層の割り当てが存在する |
+| `neg_cycle_not_stratified` | 否定の辺を含む長さ 3 の循環があれば、辺の集合がどうであっても層に分けられない（一般の形） |
+
+**探りの世界**（6 本のすべてで、条件 (a) は V0 と V4 の当たり・違反が同じ。条件 (c) の V4 の当たりは 0。`named_mod_share` は (b) で 2→1）:
+
+| 法則 | V0 の当たり | V4 の当たり (a / b / c) | V0 の違反 | V4 の違反 (a / b / c) |
+|---|---|---|---|---|
+| named_mod_share | 2 | 2 / 1 / 0 | 2 | 2 / 1 / 0 |
+| one_mod | 1 | 1 / 0 / 0 | 1 | 1 / 0 / 0 |
+| root_kind | 1 | 1 / 0 / 0 | 0 | 0 / 0 / 0 |
+| sibling | 2 | 2 / 1 / 0 | 0 | 0 / 0 / 0 |
+| specific_candidate | 1 | 1 / 0 / 0 | 0 | 0 / 0 / 0 |
+| truth_only | 1 | 1 / 0 / 0 | 1 | 1 / 0 / 0 |
+
+世界 M で、`sibling` の当たる 886 組のうち k 組を両向きに併合したとき（V0 は併合の組があっても同じ）: k=10 で `r_pair` 5,698→5,680（−18）、`sibling` の当たり 886→868、`r_differ`・`r_near`・`r_lacks` が各 −18、`r_missing`・`r_candidate` が各 −14。k=100 で `r_pair` 5,532（−166）、`sibling` の当たり 720。違反は V0・V4 とも 0。
+
+**d0・d1（別名の節点に基礎の文を与えた世界）**
+
+| 世界 | 別名の節点 | `same_m` の文（名前の違う組） | V0 違反 | V4 違反（6 本を替える） | V5 違反（類の計算以外をすべて替える） |
+|---|---|---|---|---|---|
+| d0 | 148 | 296 | 1,432 | 1,208 | 46 |
+| d1 | 173 | 346 | 1,694 | 1,470 | 40 |
+
+V0 → V4 で消えた違反は d0・d1 とも 224（`named_mod_share` 196、`one_name` 14、`specific` 14）。V5 に残る違反は、V0 にも同じ件数で現れる法則の分（d0: `mod_fits_from` 10・`mod_fits_to` 10・`mod_with_fits_from` 8・`mod_with_fits_to` 12・`narrow_from` 6。d1: 同じ 4 本の 10・10・8・12）。V5 で消えたのは、`one_structure`・`unique_in_domain`・`one_spelling`・`scl_one_structure_by_rules`・`one_name`・`specific`・`named_mod_share` の分。
+閉包の差（`same`・`same_m` を除く）は、d0・d1 とも `r_pair`・`r_near`・`r_candidate` が V0 にだけ各 14 文。6 本の前提の当たり（V0 → V4）: `named_mod_share` 488→192、`sibling` 1,794→1,780、`specific_candidate` 7,254→7,240、`one_mod` 250・`root_kind` 17・`truth_only` 1 は同じ。d0 と d1 で同じ数になった。
+
+## 読めること
+- `same` を併合の頭と類の計算の否定の前提の両方に使う形は、層に分けられないことを Lean で証明した。`same_m` に分ける形は、層に分けられることを Lean で証明し、d0・d1 で評価が通ることを測った。
+- 併合した組（名前が違い、構造の類が同じ）の間で、6 本のうち 3 本（`named_mod_share`・`sibling`・`specific_candidate`）の当たりが減り、`r_pair` など `sibling` と `specific_candidate` の下流の文が減る。
+- V0 の違反の多くは、名前の違う別名の組に由来する。併合の読みの V5 では、この組を `same_m` が同一視し、名前の一意性を求める法則（`one_structure` など）の違反が、構成から消える。併合の組は、`sc_cc_4`（同じ構造）の組そのものなので、この消え方は、併合の定義から出る（併合の規則 1 本が与える）。
+- d1 は写した基礎の文が 3,560 文（d0 は 2,911 文）、足した `sc_*` の文が 6,125 文（d0 は 4,818 文）に増えるが、6 本の前提の当たりは d0 と d1 で同じ数になった。
+
+## 限界
+- `same` を類の計算の否定の前提と併合の頭の両方に使う形の、層の割り当ての数（0 通り）が限界であることを #257 で Lean を用いて証明した（`lean/Stratify.lean` の `step1_not_stratified`、`neg_cycle_not_stratified`）。突破口: `same_m` に分ける形（`step1'_stratified`）。
+- 併合の組の種類の数（元の節点と基礎の文が同じ別名の組の 1 種類）が限界であることを #260 で Lean を用いて証明する。
+
+## 記録の場所
+ブランチ `exp/law-given-as-laws`。`run.py`（`probe_merge`、`equiv_merge3`）、`lean/Stratify.lean`、`results/probe_merge.json`、`results/equiv_merge3_{d0,d1}.json`、`results/equiv_merge3_{d0,d1}_all.json`、README 追加 6〜8。
