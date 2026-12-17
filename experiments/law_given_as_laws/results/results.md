@@ -238,24 +238,25 @@ V0 → V4 で消えた違反は d0・d1 とも 224（`named_mod_share` 196、`on
 # #259 結果 1: no_confusion の位置の候補を、案 B・C の形の法則で書く
 
 ## 調べたこと
-実行の検査（`runtime.py` の `confusion()`）が、pre が破れる歩みで報告する「位置 P の個体を新しい個体に替えると pre が成り立つ位置」を、案 B・C の形の法則（群 8、5 本）で導けるか。入力 7 件の誤りの組（実行の検査と同じか）で見る。
+実行の検査（`runtime.py` の `confusion()`）が、pre が破れる歩みで報告する「位置 P の個体を新しい個体に替えると pre が成り立つ位置」と、ずらす関係 R の候補を、案 B・C の形の法則（群 8 の 5 本、群 9 の 9 本）で導けるか。入力 7 件の誤りの組（実行の検査と同じか）で見る。
 
 ## 世界の作り方・資料
 README 追加 10 の設計。群 8: `pmen`（文 k が位置 P を含む）、`conf_bad`（新しい個体に替えても pre が成り立たない位置。肯定の pre の文が P を含む、または P を含まない破れた文がある）、`conf`（位置の候補）。入力は `inputs/` の 8 件（手順 0' の 7 件と、肯定の pre の文を持つ `s3_go_pre_positive.yaml`。`j_go` の pre は `part(from,new)` と `exists(new)`）。
 
 ## 規模
-法則は 31 本・211 文（群 1〜7 の 26 本・188 文に、群 8 の 5 本・23 文を足した）。
+法則は 40 本・247 文（群 1〜7 の 26 本・188 文に、群 8 の 5 本、群 9 の 9 本を足した）。
 
 ## 結果
 `s2_step_pre_broken.yaml`（`part(a,b)` が真のとき `j_come(a,b)` を適用。pre は `not part(from,to)`）で、`conf(r0, from)`・`conf(r0, to)` が導かれた。実行の検査の報告は「from の a を新しい個体 c に替えると pre が成り立つ」「to の b を新しい個体 c に替えると pre が成り立つ」で、位置の組が同じ。`s3_go_pre_positive.yaml`（`part(a,c)` が無く pre が破れる。破れた文の位置 from・new を新しい個体に替えても、肯定の文は成り立たない）では、`conf` は 0 件で、実行の検査も混同の候補を報告しない（step の誤りだけ。`results/inputs_runtime_8.txt`）。他の入力 6 件は、pre が破れる歩みを含まず、`conf` は 0 件。群 2〜7 の誤りの組は、群 8 を足す前と同じ（`h2` の halt、`s2` の step、`u1` の part_antisymmetric 2 行）。対照 4 つ（frame・pre の破れ・反射・halt を外す）の誤りの組も、群 8 を足す前と同じ変化を示した。
 
 ## 読めること
-- 位置の候補は、案 B・C の形の法則 5 本で導けた。
+- 位置の候補は法則 5 本、関係 R の候補は法則 9 本で導けた（語彙の事実は、型検査器の `T.N` から与えた）。
 - 否定を使う規則と、その否定が読む関係を導く規則は、別の群に置く必要があった（1 回目は同じ群に置き、`conf` が空だった）。型検査器の層（`strata`）の考え方と同じ並び。
 - 肯定の pre の文が位置を含む場合（`conf_bad` が働く場合）は、`s3` で、実行の検査と同じく候補が 0 件になった。
 
-## 次の作業
-報告する関係の候補 R（実行の検査は `refer`（c は `ja_basic.j_name`）を報告）を導く法則を書く。書く材料は、種類の上位の列（`ups`）、限定の文（`mod` の `of: [v_R, from]` と `with`）、動詞の `holds`。いちばん近い上位と結ぶものだけを選ぶ規則は、候補 X の下に別の候補 X' がある X を除く形で書く（#259）。この作業は、実行すれば終わるので、#259 の作業として書く。
+## 関係の候補 R（群 9、9 本）
+`s2_step_pre_broken.yaml` で、`no_confusion_R(r0, from, refer, ja_basic.j_name)` と `no_confusion_R(r0, to, refer, ja_basic.j_name)` が導かれた。実行の検査の報告は「R(c, a) の候補: refer（c は ja_basic.j_name）」「R(c, b) の候補: refer（c は ja_basic.j_name）」で、組が同じ。`s3` では R の候補 0 件（位置の候補が 0 件）。
+対照: `no_conf_bad`（肯定の pre の文を持つ位置を除く規則を外す）で、`s3` に位置の候補と R の候補が、`j_go` の全束縛の分（歩みと halt の候補の束縛）に現れた。`no_nearest`（いちばん近い X を選ぶ規則を外す）では、`s2` の結果が変わらなかった（この入力の候補は X が 1 つ）。
 
 ## 記録の場所
 ブランチ `exp/law-given-as-laws`。`laws_bc.py`（群 8）、`run.py`（`inputs_laws`）、`results/inputs_laws_bc.json`。

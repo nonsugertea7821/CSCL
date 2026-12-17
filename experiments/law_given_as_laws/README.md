@@ -123,3 +123,8 @@ issue #228（σ_G: 検査器が意味を与える法則の数）。ADR 0013 の�
 設計（「私が置いた」仮定。根拠は `runtime.py` の `confusion()`）: pre が破れる歩み r と位置 P について、P の個体を新しい個体に替えると pre が成り立つ ⇔ (a) 破れた pre の文のうち P を含むものがある、(b) P を含む pre の文はすべて否定の文（新しい個体には文がないので、肯定の文は成り立たない）、(c) 破れた pre の文はすべて P を含む。これを群 8（`laws_bc.G8P`・`G8A`・`G8B`、5 本）で書く。破れた文を `pf_at(r,k)` として導くため、群 2 の頭に `pf_at` を足した。
 手順の記録: 1 回目は、`pmen`（文 k が位置 P を含む）と、それを否定で読む規則を同じ群に置いたため、否定が早く評価され、`conf` が導かれなかった（`mini.close` は否定を群の頭の状態で読む）。`pmen` を前の群 `G8P` に分けて、導かれた。
 実行する関係の候補 R（`refer（c は ja_basic.j_name）` の部分）は、この追加の範囲の外。#259 に残す。
+
+### 追加 11: no_confusion の関係の候補 R を法則で書く（#259 の 1 の続き。2026-12-17 ハートビート 5。実装のあとに記録する）
+設計（「私が置いた」仮定。根拠は `runtime.py` の `confusion()` の `found`・`near`）: 位置の候補 `conf(r,P)` ごとに、(a) 個体 b の種類から `up`（最初の親）の列でたどった種類 X、(b) X を `with` に持つ限定 `{of: [v_R, from]}`（否定でない）を持つ概念 k で、k が位置の種類の下位（`is_a`。`extends` の親すべてと、`form` の位置の種類をたどる）、(c) v_R の `holds` のうち `from`→`to` の関係 R、を候補 `rcand(r,P,R,k,X)` とする。X の下（b の種類に近い側）に別の候補 X' がある X の候補を除く（`dominated`）。群 9（9 本）。語彙の事実（`up`・`par`・`mod_k`・`mod_of`・`mod_with`・`holds_rel`・`indk`・`spot`）は `encode_input` が、型検査器の `T.N` から与える。
+手順の記録: 1 回目は `rcand` の名前を、halt の候補 `cand` と同じにして衝突した。2 回目は、`is_a` を `up`（最初の親）だけでたどり、`ja_basic.j_name` が `ontology.continuant` の下位と読めなかった。3 回目で、`T.is_a` と同じ上位（`extends` の親すべて、`form` の位置の種類）を `par` として与えて、導かれた。
+対照を 2 つ足した: `no_nearest`（`dominated` を外す）、`no_conf_bad`（`bad_pos`・`bad_other` を外す）。

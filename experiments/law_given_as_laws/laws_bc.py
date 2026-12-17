@@ -82,5 +82,28 @@ G8A = [
 G8B = [
     ("conf", [("pf_at", "?r", "?k"), ("pmen", "?k", "?P"), ("bd", "?r", "?P", "?x"), ("not", ("conf_bad", "?r", "?P"))], [("conf", "?r", "?P")]),
 ]
+
+# 群 9: no_confusion の関係の候補 R（#259）。位置 P の個体 b の種類から上へたどった種類 X を `with` に持つ限定 {of: [v_R, from]} を持つ概念 k（位置の種類の下位）と、
+# v_R の関係 R。いちばん近い X（下に別の候補の X' がある X を除く）のものだけを残す。
+G9A = [
+    ("upp_base", [("up", "?x", "?y")], [("upp", "?x", "?y")]),
+    ("upp_step", [("up", "?x", "?y"), ("upp", "?y", "?z")], [("upp", "?x", "?z")]),
+    ("upr_base", [("upp", "?x", "?y")], [("upr", "?x", "?y")]),
+    ("upr_self", [("up", "?x", "?y")], [("upr", "?x", "?x"), ("upr", "?y", "?y")]),
+    # 概念の is_a は、すべての親をたどる（種類の上位の列 `up` は、最初の親だけ。実行の検査の ups と同じ）
+    ("isa_step", [("par", "?x", "?y"), ("isa", "?y", "?z")], [("isa", "?x", "?z")]),
+    ("isa_self", [("par", "?x", "?y")], [("isa", "?x", "?x"), ("isa", "?y", "?y"), ("isa", "?x", "?y")]),
+]
+G9B = [
+    ("cand_R", [("conf", "?r", "?P"), ("bd", "?r", "?P", "?b"), ("indk", "?b", "?bk"), ("upr", "?bk", "?X"), ("mod_with", "?m", "?X"), ("mod_k", "?m", "?k"),
+                ("mod_of", "?m", "?vR"), ("holds_rel", "?vR", "?R"), ("sv", "?r", "?v"), ("spot", "?v", "?P", "?kind"), ("isa", "?k", "?kind")],
+     [("rcand", "?r", "?P", "?R", "?k", "?X")]),
+]
+G9C = [
+    ("dom", [("rcand", "?r", "?P", "?R", "?k", "?X"), ("rcand", "?r", "?P", "?R2", "?k2", "?X2"), ("upp", "?X2", "?X")], [("dominated", "?r", "?P", "?X")]),
+]
+G9D = [
+    ("confR", [("rcand", "?r", "?P", "?R", "?k", "?X"), ("not", ("dominated", "?r", "?P", "?X"))], [("confR", "?r", "?P", "?R", "?k")]),
+]
 GROUPS = [("G1 読み取り・unique_names", G1), ("G2 pre が破れる", G2), ("G3 適用できる", G3), ("G4 post の文を導く・取り消す", G4),
-          ("G5 frame", G5), ("G6 halt の準備", G6), ("G7 誤りの報告", G7), ("G8 no_confusion の位置の候補", G8P + G8A + G8B)]
+          ("G5 frame", G5), ("G6 halt の準備", G6), ("G7 誤りの報告", G7), ("G8 no_confusion の位置の候補", G8P + G8A + G8B), ("G9 no_confusion の関係の候補 R", G9A + G9B + G9C + G9D)]

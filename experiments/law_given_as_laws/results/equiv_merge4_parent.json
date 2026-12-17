@@ -1,0 +1,192 @@
+{
+ "variant": "parent",
+ "aliases_with_parent": 7,
+ "aliases_parent_changed": 6,
+ "aliases": 148,
+ "base_syntax_facts": 14970,
+ "extra_sc_facts": 4818,
+ "copied_syntax_facts": 2911,
+ "V0": {
+  "facts": 2217385,
+  "violations": 1820,
+  "violations_per_law": {
+   "mod_fits_from": 195,
+   "mod_fits_to": 53,
+   "mod_with_fits_from": 122,
+   "mod_with_fits_to": 68,
+   "one_spelling": 274,
+   "narrow_from": 16,
+   "narrow_to": 4,
+   "one_name": 2,
+   "one_structure": 296,
+   "specific": 2,
+   "unique_in_domain": 296,
+   "named_mod_share": 196,
+   "scl_one_structure_by_rules": 296
+  },
+  "r_pair": 13792,
+  "sc_cc_4_pairs": 296,
+  "seconds": 168.0
+ },
+ "mode": "six",
+ "renamed_laws": [
+  "named_mod_share",
+  "one_mod",
+  "root_kind",
+  "sibling",
+  "specific_candidate",
+  "truth_only"
+ ],
+ "V4": {
+  "laws": 497,
+  "facts": 2223924,
+  "violations": 1620,
+  "violations_per_law": {
+   "mod_fits_from": 195,
+   "mod_fits_to": 53,
+   "mod_with_fits_from": 122,
+   "mod_with_fits_to": 68,
+   "one_spelling": 274,
+   "narrow_from": 16,
+   "narrow_to": 4,
+   "one_structure": 296,
+   "unique_in_domain": 296,
+   "scl_one_structure_by_rules": 296
+  },
+  "r_pair": 13788,
+  "same_m_distinct": 296,
+  "seconds": 169.6
+ },
+ "relations_differ": {
+  "r_pair": [
+   4,
+   0
+  ],
+  "r_candidate": [
+   3,
+   0
+  ],
+  "r_near": [
+   3,
+   0
+  ],
+  "r_differ": [
+   2,
+   0
+  ],
+  "r_missing": [
+   1,
+   0
+  ],
+  "r_lacks": [
+   1,
+   0
+  ]
+ },
+ "premise_matches": {
+  "named_mod_share": {
+   "V0": 488,
+   "V4": 192,
+   "only_V0": 296,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ja_basic.j_addition",
+     "var2": "of:\n- ontology.v_stage\n- to\nwith: std.v_sum",
+     "var3": "ja_basic.j_addition_alias"
+    },
+    {
+     "var1": "ja_basic.j_addition_alias",
+     "var2": "of:\n- ontology.v_stage\n- to\nwith: std.v_sum",
+     "var3": "ja_basic.j_addition"
+    },
+    {
+     "var1": "ja_basic.j_attraction",
+     "var2": "of:\n- ontology.v_trigger\n- from\nwith: ja_basic.j_come",
+     "var3": "ja_basic.j_attraction_alias"
+    },
+    {
+     "var1": "ja_basic.j_attraction_alias",
+     "var2": "of:\n- ontology.v_trigger\n- from\nwith: ja_basic.j_come",
+     "var3": "ja_basic.j_attraction"
+    },
+    {
+     "var1": "ja_basic.j_cause",
+     "var2": "of:\n- ontology.v_trigger\n- from",
+     "var3": "ja_basic.j_cause_alias"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "one_mod": {
+   "V0": 250,
+   "V4": 250,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "root_kind": {
+   "V0": 17,
+   "V4": 17,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "sibling": {
+   "V0": 1794,
+   "V4": 1792,
+   "only_V0": 2,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "syntax.law_given",
+     "var2": "syntax.law_given_alias",
+     "var3": "syntax.laws"
+    },
+    {
+     "var1": "syntax.law_given_alias",
+     "var2": "syntax.law_given",
+     "var3": "syntax.laws"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "specific_candidate": {
+   "V0": 7814,
+   "V4": 7811,
+   "only_V0": 3,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ontology.specifically_dependent_continuant",
+     "var2": "ontology.specifically_dependent_continuant_alias",
+     "var3": "ontology.dependent",
+     "var4": "at:\n  count: 1\nof:\n- ontology.v_depend\n- from"
+    },
+    {
+     "var1": "syntax.law_given",
+     "var2": "syntax.law_given_alias",
+     "var3": "syntax.laws",
+     "var4": "neg: true\nof:\n- syntax.v_assume\n- from\nwith: syntax.premise"
+    },
+    {
+     "var1": "syntax.law_given_alias",
+     "var2": "syntax.law_given",
+     "var3": "syntax.laws",
+     "var4": "neg: true\nof:\n- syntax.v_assume\n- from\nwith: syntax.premise"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "truth_only": {
+   "V0": 1,
+   "V4": 1,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  }
+ }
+}

@@ -7,54 +7,64 @@
   "G5 frame": 1,
   "G6 halt の準備": 5,
   "G7 誤りの報告": 3,
-  "G8 no_confusion の位置の候補": 5
+  "G8 no_confusion の位置の候補": 5,
+  "G9 no_confusion の関係の候補 R": 9
  },
- "rules_total": 31,
- "sentences_total": 211,
+ "rules_total": 40,
+ "sentences_total": 247,
  "controls": {
   "main": {
    "f1_frame.yaml": {
     "errors": [],
-    "facts_closed": 122,
-    "seconds": 0.0
+    "facts_closed": 4066,
+    "seconds": 1.24
    },
    "h1_halt_true.yaml": {
     "errors": [],
-    "facts_closed": 1,
+    "facts_closed": 792,
     "seconds": 0.0
    },
    "h2_halt_wrong.yaml": {
     "errors": [
      "halt:s0"
     ],
-    "facts_closed": 93,
+    "facts_closed": 885,
     "seconds": 0.0
    },
    "s1_step_ok.yaml": {
     "errors": [],
-    "facts_closed": 114,
-    "seconds": 0.0
+    "facts_closed": 4058,
+    "seconds": 1.22
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
      "no_confusion:(('r', 0), 'from')",
      "no_confusion:(('r', 0), 'to')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
      "step:('r', 0)"
     ],
-    "facts_closed": 116,
-    "seconds": 0.0
+    "facts_closed": 4064,
+    "seconds": 1.28
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4436,
+    "seconds": 1.28
    },
    "u1_dup_part.yaml": {
     "errors": [
      "unique_names/part_antisymmetric:('a', 'b')",
      "unique_names/part_antisymmetric:('b', 'a')"
     ],
-    "facts_closed": 107,
+    "facts_closed": 899,
     "seconds": 0.0
    },
    "u2_self_part.yaml": {
     "errors": [],
-    "facts_closed": 7,
+    "facts_closed": 798,
     "seconds": 0.0
    }
   },
@@ -63,180 +73,350 @@
     "errors": [
      "expect:('depend', ('a', 'b'))"
     ],
-    "facts_closed": 120,
-    "seconds": 0.0
+    "facts_closed": 4064,
+    "seconds": 1.23
    },
    "h1_halt_true.yaml": {
     "errors": [],
-    "facts_closed": 1,
+    "facts_closed": 792,
     "seconds": 0.0
    },
    "h2_halt_wrong.yaml": {
     "errors": [
      "halt:s0"
     ],
-    "facts_closed": 93,
+    "facts_closed": 885,
     "seconds": 0.0
    },
    "s1_step_ok.yaml": {
     "errors": [],
-    "facts_closed": 114,
-    "seconds": 0.0
+    "facts_closed": 4058,
+    "seconds": 1.31
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
      "no_confusion:(('r', 0), 'from')",
      "no_confusion:(('r', 0), 'to')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
      "step:('r', 0)"
     ],
-    "facts_closed": 116,
-    "seconds": 0.0
+    "facts_closed": 4064,
+    "seconds": 1.41
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4436,
+    "seconds": 1.29
    },
    "u1_dup_part.yaml": {
     "errors": [
      "unique_names/part_antisymmetric:('a', 'b')",
      "unique_names/part_antisymmetric:('b', 'a')"
     ],
-    "facts_closed": 107,
+    "facts_closed": 899,
     "seconds": 0.0
    },
    "u2_self_part.yaml": {
     "errors": [],
-    "facts_closed": 7,
+    "facts_closed": 798,
     "seconds": 0.0
    }
   },
   "no_pre_fail": {
    "f1_frame.yaml": {
     "errors": [],
-    "facts_closed": 120,
-    "seconds": 0.0
+    "facts_closed": 4064,
+    "seconds": 1.25
    },
    "h1_halt_true.yaml": {
     "errors": [],
-    "facts_closed": 1,
+    "facts_closed": 792,
     "seconds": 0.0
    },
    "h2_halt_wrong.yaml": {
     "errors": [
      "halt:s0"
     ],
-    "facts_closed": 93,
+    "facts_closed": 885,
     "seconds": 0.0
    },
    "s1_step_ok.yaml": {
     "errors": [],
-    "facts_closed": 112,
-    "seconds": 0.0
+    "facts_closed": 4056,
+    "seconds": 1.23
    },
    "s2_step_pre_broken.yaml": {
     "errors": [],
-    "facts_closed": 114,
-    "seconds": 0.0
+    "facts_closed": 4058,
+    "seconds": 1.25
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [],
+    "facts_closed": 4427,
+    "seconds": 1.34
    },
    "u1_dup_part.yaml": {
     "errors": [
      "unique_names/part_antisymmetric:('a', 'b')",
      "unique_names/part_antisymmetric:('b', 'a')"
     ],
-    "facts_closed": 105,
+    "facts_closed": 897,
     "seconds": 0.0
    },
    "u2_self_part.yaml": {
     "errors": [],
-    "facts_closed": 7,
+    "facts_closed": 798,
     "seconds": 0.0
    }
   },
   "no_refl": {
    "f1_frame.yaml": {
     "errors": [],
-    "facts_closed": 120,
-    "seconds": 0.0
+    "facts_closed": 4064,
+    "seconds": 1.24
    },
    "h1_halt_true.yaml": {
     "errors": [],
-    "facts_closed": 1,
+    "facts_closed": 792,
     "seconds": 0.0
    },
    "h2_halt_wrong.yaml": {
     "errors": [
      "halt:s0"
     ],
-    "facts_closed": 93,
+    "facts_closed": 885,
     "seconds": 0.0
    },
    "s1_step_ok.yaml": {
     "errors": [],
-    "facts_closed": 112,
-    "seconds": 0.0
+    "facts_closed": 4056,
+    "seconds": 1.26
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
      "no_confusion:(('r', 0), 'from')",
      "no_confusion:(('r', 0), 'to')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
      "step:('r', 0)"
     ],
-    "facts_closed": 114,
-    "seconds": 0.0
+    "facts_closed": 4062,
+    "seconds": 1.27
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4435,
+    "seconds": 1.27
    },
    "u1_dup_part.yaml": {
     "errors": [
      "unique_names/part_antisymmetric:('a', 'b')",
      "unique_names/part_antisymmetric:('b', 'a')"
     ],
-    "facts_closed": 105,
+    "facts_closed": 897,
     "seconds": 0.0
    },
    "u2_self_part.yaml": {
     "errors": [
      "unique_names/part_antisymmetric:('a', 'a')"
     ],
-    "facts_closed": 7,
+    "facts_closed": 798,
     "seconds": 0.0
    }
   },
   "no_halt": {
    "f1_frame.yaml": {
     "errors": [],
-    "facts_closed": 122,
-    "seconds": 0.0
+    "facts_closed": 4066,
+    "seconds": 1.24
    },
    "h1_halt_true.yaml": {
     "errors": [],
-    "facts_closed": 1,
+    "facts_closed": 792,
     "seconds": 0.0
    },
    "h2_halt_wrong.yaml": {
     "errors": [],
-    "facts_closed": 92,
+    "facts_closed": 884,
     "seconds": 0.0
    },
    "s1_step_ok.yaml": {
     "errors": [],
-    "facts_closed": 114,
-    "seconds": 0.0
+    "facts_closed": 4058,
+    "seconds": 1.22
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
      "no_confusion:(('r', 0), 'from')",
      "no_confusion:(('r', 0), 'to')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
      "step:('r', 0)"
     ],
-    "facts_closed": 116,
-    "seconds": 0.0
+    "facts_closed": 4064,
+    "seconds": 1.3
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4436,
+    "seconds": 1.3
    },
    "u1_dup_part.yaml": {
     "errors": [
      "unique_names/part_antisymmetric:('a', 'b')",
      "unique_names/part_antisymmetric:('b', 'a')"
     ],
-    "facts_closed": 107,
+    "facts_closed": 899,
     "seconds": 0.0
    },
    "u2_self_part.yaml": {
     "errors": [],
-    "facts_closed": 7,
+    "facts_closed": 798,
+    "seconds": 0.0
+   }
+  },
+  "no_nearest": {
+   "f1_frame.yaml": {
+    "errors": [],
+    "facts_closed": 4066,
+    "seconds": 1.26
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 792,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [
+     "halt:s0"
+    ],
+    "facts_closed": 885,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 4058,
+    "seconds": 1.3
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [
+     "no_confusion:(('r', 0), 'from')",
+     "no_confusion:(('r', 0), 'to')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4064,
+    "seconds": 1.26
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4436,
+    "seconds": 1.27
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 899,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [],
+    "facts_closed": 798,
+    "seconds": 0.0
+   }
+  },
+  "no_conf_bad": {
+   "f1_frame.yaml": {
+    "errors": [],
+    "facts_closed": 4066,
+    "seconds": 1.26
+   },
+   "h1_halt_true.yaml": {
+    "errors": [],
+    "facts_closed": 792,
+    "seconds": 0.0
+   },
+   "h2_halt_wrong.yaml": {
+    "errors": [
+     "halt:s0"
+    ],
+    "facts_closed": 885,
+    "seconds": 0.0
+   },
+   "s1_step_ok.yaml": {
+    "errors": [],
+    "facts_closed": 4058,
+    "seconds": 1.22
+   },
+   "s2_step_pre_broken.yaml": {
+    "errors": [
+     "no_confusion:(('r', 0), 'from')",
+     "no_confusion:(('r', 0), 'to')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'to', 'refer', 'ja_basic.j_name')",
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4064,
+    "seconds": 1.25
+   },
+   "s3_go_pre_positive.yaml": {
+    "errors": [
+     "no_confusion:(('c', 'ja_basic.j_go', ('a', 'b', 'c')), 'from')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('a', 'b', 'c')), 'new')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('a', 'c', 'b')), 'from')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('a', 'c', 'b')), 'new')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('b', 'a', 'c')), 'from')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('b', 'a', 'c')), 'new')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('b', 'c', 'a')), 'from')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('b', 'c', 'a')), 'new')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('c', 'a', 'b')), 'from')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('c', 'a', 'b')), 'new')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('c', 'b', 'a')), 'from')",
+     "no_confusion:(('c', 'ja_basic.j_go', ('c', 'b', 'a')), 'new')",
+     "no_confusion:(('r', 0), 'from')",
+     "no_confusion:(('r', 0), 'new')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('a', 'b', 'c')), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('a', 'b', 'c')), 'new', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('a', 'c', 'b')), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('a', 'c', 'b')), 'new', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('b', 'a', 'c')), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('b', 'a', 'c')), 'new', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('b', 'c', 'a')), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('b', 'c', 'a')), 'new', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('c', 'a', 'b')), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('c', 'a', 'b')), 'new', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('c', 'b', 'a')), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('c', 'ja_basic.j_go', ('c', 'b', 'a')), 'new', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'from', 'refer', 'ja_basic.j_name')",
+     "no_confusion_R:(('r', 0), 'new', 'refer', 'ja_basic.j_name')",
+     "step:('r', 0)"
+    ],
+    "facts_closed": 4457,
+    "seconds": 1.3
+   },
+   "u1_dup_part.yaml": {
+    "errors": [
+     "unique_names/part_antisymmetric:('a', 'b')",
+     "unique_names/part_antisymmetric:('b', 'a')"
+    ],
+    "facts_closed": 899,
+    "seconds": 0.0
+   },
+   "u2_self_part.yaml": {
+    "errors": [],
+    "facts_closed": 798,
     "seconds": 0.0
    }
   }

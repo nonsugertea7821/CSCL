@@ -169,6 +169,24 @@ def encode_input(T, path):
             verb_struct(vid)
             facts.extend([("at", r, last), ("sv", r, vid), ("cand", r, last)] + [("bd", r, pos, ind) for pos, ind in b.items()])
             cands.append(r)
+    # 語彙の事実（群 9 が読む）: 種類の上位、概念の限定の文、動詞の関係、個体の種類、動詞の位置の種類
+    for k, n in T.N.items():
+        p = T.up(k)
+        if p is not None:
+            facts.append(("up", k, p))
+        isa_ups = T.parents(k) if "extends" in n else ([T.spot_type(*n["form"])] if "form" in n else [])   # T.is_a と同じ上位
+        facts.extend(("par", k, q) for q in isa_ups if q)
+        if "of" not in n:
+            for i, mm in enumerate(n.get("mod") or []):
+                if isinstance(mm, dict) and not mm.get("neg") and (mm.get("of") or [None, None])[1] == "from" and "with" in mm:
+                    facts.extend([("mod_k", (k, i), k), ("mod_of", (k, i), mm["of"][0]), ("mod_with", (k, i), mm["with"])])
+        for h in n.get("holds") or []:
+            if isinstance(h, dict) and h.get("from") == "from" and h.get("to") == "to":
+                facts.append(("holds_rel", k, h["is"]))
+    facts.extend(("indk", i, kd) for i, kd in m.ind.items())
+    for st in run.get("steps") or []:
+        for pos in [x for x in st if x != "is"]:
+            facts.append(("spot", st["is"], pos, T.spot_type(st["is"], pos)))
     if "halted" in run:
         facts.append(("halted_claim", last, "yes" if run["halted"] else "no"))
     return facts, steps, cands, run
@@ -187,7 +205,7 @@ def inputs_laws():
         T = tc.Ontology(O)
     import runtime as rt
     controls = {"main": set(), "no_frame": {"frame"}, "no_pre_fail": {"pf_pos2", "pf_neg2", "pf_pos1", "pf_neg1"},
-                "no_refl": {"refl_from", "refl_to"}, "no_halt": {"halt_true_wrong", "halt_false_wrong"}}
+                "no_refl": {"refl_from", "refl_to"}, "no_halt": {"halt_true_wrong", "halt_false_wrong"}, "no_nearest": {"dom"}, "no_conf_bad": {"bad_pos", "bad_other"}}
     res = {"rules": {g: len(rs) for g, rs in laws_bc.GROUPS}, "rules_total": sum(len(rs) for _, rs in laws_bc.GROUPS),
            "sentences_total": sum(len(prem) + len(heads) for _, rs in laws_bc.GROUPS for _, prem, heads in rs), "controls": {}}
     for cname, drop in controls.items():
@@ -198,7 +216,7 @@ def inputs_laws():
             t0 = time.time()
             keep = lambda g: [r for r in g if r[0] not in drop]
             for r in steps:   # 時点の順に 1 歩ずつ。否定は、前の群・前の時点の結果だけを見る
-                for g in (laws_bc.G1, laws_bc.G2, laws_bc.G8P, laws_bc.G8A, laws_bc.G8B, laws_bc.G3, laws_bc.G4, laws_bc.G5):
+                for g in (laws_bc.G1, laws_bc.G2, laws_bc.G8P, laws_bc.G8A, laws_bc.G8B, laws_bc.G9A, laws_bc.G9B, laws_bc.G9C, laws_bc.G9D, laws_bc.G3, laws_bc.G4, laws_bc.G5):
                     mini.close(keep(g), w)
             for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G6, laws_bc.G7):
                 mini.close(keep(g), w)
@@ -206,6 +224,7 @@ def inputs_laws():
             errs = [("step", r) for r in steps if w.has(("pre_fail", r))]
             errs += [("halt", s) for (_, s) in w.rel.get("halt_err", ())]
             errs += [("no_confusion", (rr, P)) for (_, rr, P) in w.rel.get("conf", ())]
+            errs += [("no_confusion_R", (rr, P, R, kk)) for (_, rr, P, R, kk) in w.rel.get("confR", ())]
             errs += [("unique_names/part_antisymmetric", (x, y)) for (_, _, x, y) in w.rel.get("viol", ())]
             for f in run.get("expect") or []:   # 最後の状態で成り立つこと（実行の検査の expect と同じ読み）
                 rd, rel, args = rt.fact(f, T)
