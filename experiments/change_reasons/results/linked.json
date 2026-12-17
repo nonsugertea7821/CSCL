@@ -1,0 +1,976 @@
+{
+ "commits": 420,
+ "unknown_hd": 90,
+ "extra_cscl_commits_outside_population": 13,
+ "extra_subjects": [
+  "[CSCL][exp] フォルダを言語と実験に分ける",
+  "[CSCL] 公理以外を std へ移し、公理の名前空間を axiom にする",
+  "先行研究を個体として記録し、主張との関係（同じ向き・異なる・手法の元）を書く",
+  "先行研究の主張を体系の形で書き、仮説との関係（同じ・反対）を中身から導いて確かめる",
+  "仮説を登録: h_mixed_from_missing_ratio",
+  "仮説を claims から exp に移す",
+  "登録: h_dimension_contrast_in_formula（外れの次元・ばらつきの次元の「他より大きい」とい",
+  "h_dimension_contrast_in_formula を exp.yaml に移す（lang の主張は exp",
+  "登録: ベクトルの効き目は区画に頼るか。識別子を類と種差で決める仮説を、領域の道にも結ぶ",
+  "識別子化の仮説への根拠の結びを exp.yaml の側へ移す",
+  "登録: h_answer_direction_by_depth_limitation",
+  "登録の置き場を exp.yaml に移す",
+  "登録: 基礎の語の層を、検査が式で確かめるべきか（h_base_layer_checked）"
+ ],
+ "unknown_with_r1_sys": 27,
+ "unknown_with_r2": 39,
+ "unknown_with_r1_or_r2": 44,
+ "unknown_nonclaims": 52,
+ "unknown_nonclaims_with_r1_or_r2": 13,
+ "unknown_without_r1_r2": 46,
+ "r3_prev": {
+  "count": 46,
+  "gap_minutes": {
+   "n": 46,
+   "min": 0.4,
+   "q1": 4.3,
+   "median": 9.4,
+   "q3": 29.5,
+   "max": 1649.2
+  },
+  "commits_between": {
+   "n": 46,
+   "min": 0,
+   "q1": 0.0,
+   "median": 1.0,
+   "q3": 6.5,
+   "max": 108
+  }
+ },
+ "r3_next": {
+  "count": 46,
+  "gap_minutes": {
+   "n": 46,
+   "min": 0.2,
+   "q1": 2.4,
+   "median": 10.0,
+   "q3": 46.3,
+   "max": 175.5
+  },
+  "commits_between": {
+   "n": 46,
+   "min": 0,
+   "q1": 0.0,
+   "median": 0.0,
+   "q3": 3.2,
+   "max": 55
+  }
+ },
+ "r3_both": 46,
+ "r3_both_share_an_id": 13,
+ "r3_both_identical_sets": 7,
+ "unknown_without_r1_r2_nonclaims": 39,
+ "unknown_without_r1_r2_nonclaims_with_r3_prev": 39,
+ "unknown_without_r1_r2_nonclaims_with_r3_next": 39,
+ "files": {
+  "cscl/bootstrap/README.md": {
+   "commits": 6,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 6
+  },
+  "cscl/bootstrap/render/render_expr.py": {
+   "commits": 2,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 2
+  },
+  "cscl/bootstrap/runtime/runtime.py": {
+   "commits": 8,
+   "reasons": 2,
+   "h": 0,
+   "d": 1,
+   "sys": 1,
+   "unknown": 6
+  },
+  "cscl/bootstrap/type_checker/check_line.py": {
+   "commits": 2,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 2
+  },
+  "cscl/bootstrap/type_checker/type_checker.py": {
+   "commits": 43,
+   "reasons": 31,
+   "h": 10,
+   "d": 5,
+   "sys": 16,
+   "unknown": 25
+  },
+  "cscl/library/core/ontology.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml": {
+   "commits": 11,
+   "reasons": 5,
+   "h": 3,
+   "d": 1,
+   "sys": 1,
+   "unknown": 7
+  },
+  "cscl/notes.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/candidate1.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/candidate2.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full3.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full4.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full5.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full6.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/modifier_roots.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/pilot3.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_candidate1.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_candidate2.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full3.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full4.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full5.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full6.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_pilot3.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_verb_roots.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/trial/verb_roots.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml": {
+   "commits": 2,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 2
+  },
+  "cscl/bootstrap/display/display.py": {
+   "commits": 2,
+   "reasons": 2,
+   "h": 1,
+   "d": 0,
+   "sys": 1,
+   "unknown": 1
+  },
+  "cscl/design/claims.yaml": {
+   "commits": 367,
+   "reasons": 437,
+   "h": 238,
+   "d": 14,
+   "sys": 184,
+   "unknown": 12
+  },
+  "cscl/library/axiom/axiom.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml": {
+   "commits": 15,
+   "reasons": 11,
+   "h": 4,
+   "d": 2,
+   "sys": 5,
+   "unknown": 8
+  },
+  "cscl/library/runtime/runtime.yaml": {
+   "commits": 9,
+   "reasons": 6,
+   "h": 1,
+   "d": 2,
+   "sys": 3,
+   "unknown": 4
+  },
+  "cscl/library/syntax/syntax.yaml": {
+   "commits": 44,
+   "reasons": 29,
+   "h": 10,
+   "d": 1,
+   "sys": 18,
+   "unknown": 23
+  },
+  "cscl/bootstrap/runtime/test_worlds.py": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/library/signature/signature.yaml": {
+   "commits": 5,
+   "reasons": 2,
+   "h": 0,
+   "d": 0,
+   "sys": 2,
+   "unknown": 3
+  },
+  "cscl/library/ja_basic/ja_basic.yaml": {
+   "commits": 3,
+   "reasons": 3,
+   "h": 3,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  },
+  "cscl/library/en_basic/en_basic.yaml": {
+   "commits": 1,
+   "reasons": 0,
+   "h": 0,
+   "d": 0,
+   "sys": 0,
+   "unknown": 1
+  }
+ },
+ "file_reasons_nonclaims_top": [
+  [
+   "cscl/bootstrap/type_checker/type_checker.py",
+   {
+    "commits": 43,
+    "reasons": 31,
+    "h": 10,
+    "d": 5,
+    "sys": 16,
+    "unknown": 25
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml",
+   {
+    "commits": 44,
+    "reasons": 29,
+    "h": 10,
+    "d": 1,
+    "sys": 18,
+    "unknown": 23
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml",
+   {
+    "commits": 15,
+    "reasons": 11,
+    "h": 4,
+    "d": 2,
+    "sys": 5,
+    "unknown": 8
+   }
+  ],
+  [
+   "cscl/library/runtime/runtime.yaml",
+   {
+    "commits": 9,
+    "reasons": 6,
+    "h": 1,
+    "d": 2,
+    "sys": 3,
+    "unknown": 4
+   }
+  ],
+  [
+   "cscl/library/std/std.yaml",
+   {
+    "commits": 11,
+    "reasons": 5,
+    "h": 3,
+    "d": 1,
+    "sys": 1,
+    "unknown": 7
+   }
+  ],
+  [
+   "cscl/library/ja_basic/ja_basic.yaml",
+   {
+    "commits": 3,
+    "reasons": 3,
+    "h": 3,
+    "d": 0,
+    "sys": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/bootstrap/runtime/runtime.py",
+   {
+    "commits": 8,
+    "reasons": 2,
+    "h": 0,
+    "d": 1,
+    "sys": 1,
+    "unknown": 6
+   }
+  ],
+  [
+   "cscl/bootstrap/display/display.py",
+   {
+    "commits": 2,
+    "reasons": 2,
+    "h": 1,
+    "d": 0,
+    "sys": 1,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/signature/signature.yaml",
+   {
+    "commits": 5,
+    "reasons": 2,
+    "h": 0,
+    "d": 0,
+    "sys": 2,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/bootstrap/README.md",
+   {
+    "commits": 6,
+    "reasons": 0,
+    "h": 0,
+    "d": 0,
+    "sys": 0,
+    "unknown": 6
+   }
+  ],
+  [
+   "cscl/bootstrap/render/render_expr.py",
+   {
+    "commits": 2,
+    "reasons": 0,
+    "h": 0,
+    "d": 0,
+    "sys": 0,
+    "unknown": 2
+   }
+  ],
+  [
+   "cscl/bootstrap/type_checker/check_line.py",
+   {
+    "commits": 2,
+    "reasons": 0,
+    "h": 0,
+    "d": 0,
+    "sys": 0,
+    "unknown": 2
+   }
+  ]
+ ],
+ "nonclaims_commits_without_reasons": 39,
+ "nonclaims_commits": 71,
+ "files_with_r3": {
+  "cscl/bootstrap/README.md": {
+   "commits": 6,
+   "reasons": 3,
+   "h": 3,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/bootstrap/render/render_expr.py": {
+   "commits": 2,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/bootstrap/runtime/runtime.py": {
+   "commits": 8,
+   "reasons": 9,
+   "h": 4,
+   "d": 1,
+   "sys": 4,
+   "unknown": 0
+  },
+  "cscl/bootstrap/type_checker/check_line.py": {
+   "commits": 2,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/bootstrap/type_checker/type_checker.py": {
+   "commits": 43,
+   "reasons": 47,
+   "h": 24,
+   "d": 5,
+   "sys": 18,
+   "unknown": 0
+  },
+  "cscl/library/core/ontology.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/library/std/std.yaml": {
+   "commits": 11,
+   "reasons": 11,
+   "h": 8,
+   "d": 1,
+   "sys": 2,
+   "unknown": 0
+  },
+  "cscl/notes.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/candidate1.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/candidate2.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/full3.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/full4.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/full5.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/full6.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/modifier_roots.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/pilot3.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_candidate1.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_candidate2.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_full3.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_full4.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_full5.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_full6.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_pilot3.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/trial_verb_roots.py": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/trial/verb_roots.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/library/axiom/ontology.yaml": {
+   "commits": 2,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/bootstrap/display/display.py": {
+   "commits": 2,
+   "reasons": 4,
+   "h": 3,
+   "d": 0,
+   "sys": 1,
+   "unknown": 0
+  },
+  "cscl/library/axiom/axiom.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml": {
+   "commits": 15,
+   "reasons": 20,
+   "h": 11,
+   "d": 2,
+   "sys": 7,
+   "unknown": 0
+  },
+  "cscl/library/runtime/runtime.yaml": {
+   "commits": 9,
+   "reasons": 14,
+   "h": 7,
+   "d": 2,
+   "sys": 5,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml": {
+   "commits": 44,
+   "reasons": 47,
+   "h": 23,
+   "d": 2,
+   "sys": 22,
+   "unknown": 0
+  },
+  "cscl/bootstrap/runtime/test_worlds.py": {
+   "commits": 1,
+   "reasons": 1,
+   "h": 1,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/library/signature/signature.yaml": {
+   "commits": 5,
+   "reasons": 4,
+   "h": 1,
+   "d": 0,
+   "sys": 3,
+   "unknown": 0
+  },
+  "cscl/library/ja_basic/ja_basic.yaml": {
+   "commits": 3,
+   "reasons": 5,
+   "h": 5,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  },
+  "cscl/library/en_basic/en_basic.yaml": {
+   "commits": 1,
+   "reasons": 2,
+   "h": 2,
+   "d": 0,
+   "sys": 0,
+   "unknown": 0
+  }
+ },
+ "reason_places_nonclaims": {
+  "h": {
+   "0": 224,
+   "1": 6,
+   "2": 9,
+   "4": 2
+  },
+  "d": {
+   "0": 8,
+   "1": 3,
+   "2": 2,
+   "5": 1
+  },
+  "sys": {
+   "0": 165,
+   "1": 6,
+   "2": 11,
+   "4": 3,
+   "7": 1
+  }
+ },
+ "reason_top_places": [
+  [
+   "sys_confusion",
+   7
+  ],
+  [
+   "d_cscl_closed_world",
+   5
+  ],
+  [
+   "sys_layers",
+   4
+  ],
+  [
+   "sys_tops_primitives",
+   4
+  ],
+  [
+   "sys_layers_neg_dual",
+   4
+  ],
+  [
+   "h_domain_sep_by_lifting",
+   4
+  ],
+  [
+   "h_base_verb_found_by_shape",
+   4
+  ],
+  [
+   "h_ic_is_bearer",
+   2
+  ],
+  [
+   "h_state_relation_is_temporal_part",
+   2
+  ],
+  [
+   "sys_ends",
+   2
+  ],
+  [
+   "d_sig_depend_to",
+   2
+  ],
+  [
+   "h_definition_positive",
+   2
+  ]
+ ],
+ "sys_reasons": 185,
+ "elements": 1360,
+ "elements_reasons_ge1": 164,
+ "elements_reasons_ge2": 114,
+ "elements_no_reason": 1196,
+ "elements_commits_ge2": 194,
+ "elements_top_reasons": [
+  [
+   "cscl/library/syntax/syntax.yaml|facts|",
+   {
+    "commits": 28,
+    "reasons": 18,
+    "h": 7,
+    "d": 1,
+    "sys": 10,
+    "unknown": 15
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|referrer",
+   {
+    "commits": 2,
+    "reasons": 5,
+    "h": 2,
+    "d": 1,
+    "sys": 2,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|agreeing",
+   {
+    "commits": 2,
+    "reasons": 5,
+    "h": 2,
+    "d": 1,
+    "sys": 2,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|agreed",
+   {
+    "commits": 2,
+    "reasons": 5,
+    "h": 2,
+    "d": 1,
+    "sys": 2,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|deep_end",
+   {
+    "commits": 1,
+    "reasons": 4,
+    "h": 0,
+    "d": 0,
+    "sys": 4,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|r_deep_end",
+   {
+    "commits": 1,
+    "reasons": 4,
+    "h": 0,
+    "d": 0,
+    "sys": 4,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|shallow_ends",
+   {
+    "commits": 1,
+    "reasons": 4,
+    "h": 0,
+    "d": 0,
+    "sys": 4,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|r_shallow",
+   {
+    "commits": 1,
+    "reasons": 4,
+    "h": 0,
+    "d": 0,
+    "sys": 4,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|independent_continuant",
+   {
+    "commits": 2,
+    "reasons": 3,
+    "h": 1,
+    "d": 1,
+    "sys": 1,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|nodes|verb_ref",
+   {
+    "commits": 4,
+    "reasons": 3,
+    "h": 0,
+    "d": 0,
+    "sys": 3,
+    "unknown": 2
+   }
+  ]
+ ],
+ "element_reasons_dist": {
+  "0": 1196,
+  "1": 50,
+  "2": 78,
+  "3": 28,
+  "4": 4,
+  "5": 3,
+  "18": 1
+ }
+}
