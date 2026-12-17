@@ -1,0 +1,6 @@
+# 歩みが 2 つ。2 つ目は 1 つ目と同じ歩みで、pre が破れる（part(a,b) が既に成り立つ）。破れのあとの状態を数える
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts: []
+steps:
+  - {is: ja_basic.j_come, from: a, to: b}
+  - {is: ja_basic.j_come, from: a, to: b}

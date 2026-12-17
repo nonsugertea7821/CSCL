@@ -1,0 +1,145 @@
+{
+ "sizes": {
+  "T": {
+   "rules": 22,
+   "sentences": 149,
+   "max_arity": 2
+  },
+  "U_1": {
+   "rules": 22,
+   "sentences": 144,
+   "max_arity": 2
+  },
+  "U_2": {
+   "rules": 32,
+   "sentences": 228,
+   "max_arity": 2
+  }
+ },
+ "inputs": {
+  "f1_frame.yaml": {
+   "steps": 1,
+   "U_cyclic": null,
+   "U_levels": 3,
+   "violations": 0,
+   "st_last_U": 2,
+   "st_last_BC": 2,
+   "st_equal": true,
+   "only_U": [],
+   "only_BC": [],
+   "pre_fail_U": [],
+   "pre_fail_BC": [],
+   "pf_equal": true,
+   "binary_facts": 80,
+   "closed_facts": 88,
+   "seconds": 0.0
+  },
+  "m1_two_steps.yaml": {
+   "steps": 2,
+   "U_cyclic": null,
+   "U_levels": 6,
+   "violations": 0,
+   "st_last_U": 3,
+   "st_last_BC": 3,
+   "st_equal": true,
+   "only_U": [],
+   "only_BC": [],
+   "pre_fail_U": [],
+   "pre_fail_BC": [],
+   "pf_equal": true,
+   "binary_facts": 88,
+   "closed_facts": 104,
+   "seconds": 0.01
+  },
+  "m2_repeat_step.yaml": {
+   "steps": 2,
+   "U_cyclic": null,
+   "U_levels": 6,
+   "violations": 0,
+   "st_last_U": 0,
+   "st_last_BC": 0,
+   "st_equal": true,
+   "only_U": [],
+   "only_BC": [],
+   "pre_fail_U": [
+    "('r', 1)"
+   ],
+   "pre_fail_BC": [
+    "('r', 1)"
+   ],
+   "pf_equal": true,
+   "binary_facts": 76,
+   "closed_facts": 88,
+   "seconds": 0.01
+  },
+  "s1_step_ok.yaml": {
+   "steps": 1,
+   "U_cyclic": null,
+   "U_levels": 3,
+   "violations": 0,
+   "st_last_U": 1,
+   "st_last_BC": 1,
+   "st_equal": true,
+   "only_U": [],
+   "only_BC": [],
+   "pre_fail_U": [],
+   "pre_fail_BC": [],
+   "pf_equal": true,
+   "binary_facts": 68,
+   "closed_facts": 74,
+   "seconds": 0.0
+  },
+  "s2_step_pre_broken.yaml": {
+   "steps": 1,
+   "U_cyclic": null,
+   "U_levels": 3,
+   "violations": 0,
+   "st_last_U": 0,
+   "st_last_BC": 0,
+   "st_equal": true,
+   "only_U": [],
+   "only_BC": [],
+   "pre_fail_U": [
+    "('r', 0)"
+   ],
+   "pre_fail_BC": [
+    "('r', 0)"
+   ],
+   "pf_equal": true,
+   "binary_facts": 68,
+   "closed_facts": 75,
+   "seconds": 0.0
+  },
+  "s3_go_pre_positive.yaml": {
+   "steps": 1,
+   "U_cyclic": null,
+   "U_levels": 3,
+   "violations": 0,
+   "st_last_U": 0,
+   "st_last_BC": 0,
+   "st_equal": true,
+   "only_U": [],
+   "only_BC": [],
+   "pre_fail_U": [
+    "('r', 0)"
+   ],
+   "pre_fail_BC": [
+    "('r', 0)"
+   ],
+   "pf_equal": true,
+   "binary_facts": 239,
+   "closed_facts": 249,
+   "seconds": 0.03
+  }
+ },
+ "T_strata": {
+  "cyclic_relations": [
+   "app",
+   "ih",
+   "killed",
+   "pf",
+   "st"
+  ],
+  "levels": null
+ }
+}

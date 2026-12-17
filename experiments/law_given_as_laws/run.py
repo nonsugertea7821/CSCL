@@ -300,6 +300,117 @@ def inputs_laws_a():
     return res
 
 
+def run_bc(T, path):
+    """案 B・C（mini）で、入力を最後まで当て、(最後の時点の文の集合 {(R, x, y) / (R, x)}、pre が破れた歩みの集合) を返す。"""
+    import laws_bc
+    import mini
+    facts, steps, cands, run = encode_input(T, path)
+    # 歩みの文（at・next・sv・bd）は、その歩みの番になるまで世界に入れない（否定の前提が、前の歩みの結果を見てから評価されるように。README 追加 14 の手順の記録）
+    later = {r: [f for f in facts if f[0] in ("at", "next", "sv", "bd") and f[1] == r] for r in steps}
+    held_back = {f for fs in list(later.values())[1:] for f in fs}
+    w = mini.World([f for f in facts if f not in held_back])
+    for i, r in enumerate(steps):
+        if i:
+            for f in later[r]:
+                w.add(f)
+        for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G4, laws_bc.G5):
+            mini.close(g, w)
+    mini.close(laws_bc.G1, w)   # 最後の時点の文を読む
+    last = f"s{len(steps)}"
+    held = {(R, x, y) for (_, s, R, x, y) in w.rel.get("holds", ()) if s == last} | {(R, x) for (_, s, R, x) in w.rel.get("holds1", ()) if s == last}
+    return held, {r for r in steps if w.has(("pre_fail", r))}
+
+
+def to_binary(facts, steps, T):
+    """案 B・C の事実を、2 項だけ・関係名が定数の形の事実にする（README 追加 14 の事前に置く個体）。(事実の一覧, 個体の一覧) を返す。"""
+    out, inds = [], sorted({f[3] for f in facts if f[0] == "bd"} | {f[1] for f in facts if f[0] == "indk"})
+    rels, verbs = set(), {}
+    for f in facts:
+        k = f[0]
+        if k in ("pre_atom", "post_atom"):
+            verbs.setdefault(f[1], {"pre": [], "post": []})["pre" if k == "pre_atom" else "post"].append(f[2])
+        if k in ("pa_ar", "po_ar"):
+            pass
+    ar = {f[1]: f[2] for f in facts if f[0] in ("pa_ar", "po_ar")}
+    rel = {f[1]: f[2] for f in facts if f[0] in ("pa_rel", "po_rel")}
+    for f in facts:
+        k = f[0]
+        if k in ("pa_rel", "po_rel", "pa_ar", "po_ar", "pa_from", "pa_to", "po_from", "po_to"):
+            out.append((k, (f[1], f[2])))
+        elif k in ("pa_pos", "pa_neg", "po_pos", "po_neg"):
+            out.append((k, (f[1],)))
+        elif k == "bd":
+            out.append((f"bd_{f[2]}", (f[1], f[3])))
+        elif k in ("at", "next"):
+            out.append((k, (f[1], f[2])))
+    for r in steps:
+        v = next(f[2] for f in facts if f[0] == "sv" and f[1] == r)
+        for kk in [f[2] for f in facts if f[0] == "pre_atom" and f[1] == v]:
+            i = ("i", r, kk)
+            out += [("i_step", (i, r)), ("i_atom", (i, kk))]
+        for kk in [f[2] for f in facts if f[0] == "post_atom" and f[1] == v]:
+            j = ("j", r, kk)
+            out += [("j_step", (j, r)), ("j_atom", (j, kk))]
+    used = {(rel[k], ar[k]) for k in ar}
+    for f in facts:
+        if f[0] == "st":
+            sk = f[2]
+            used.add((sk[1], 2 if sk[0] == "sk" else 1))
+    for R, a in sorted(used):
+        for x in inds:
+            if a == 1:
+                F = ("F1", R, x)
+                out += [("f1v", (F, R)), ("f1f", (F, x))]
+            else:
+                for y in inds:
+                    F = ("F", R, x, y)
+                    out += [("fv", (F, R)), ("ff", (F, x)), ("ft", (F, y))]
+    return out, inds
+
+
+def stage2():
+    """#259 の 4（README 追加 14）: 形 T・形 U の規則を型検査器の strata・evaluate に通す。"""
+    import glob
+    import laws_bin as LB
+    with contextlib.redirect_stdout(io.StringIO()):
+        O = tc.load(tc.root_name())
+        for _, name in tc.register_domains(O):
+            tc.merge_domain(name, O)
+        T = tc.Ontology(O)
+    res = {"sizes": {}, "inputs": {}}
+    cnt = lambda rs: {"rules": len(rs), "sentences": sum(len(l["assume"]) + len(l["derive"]) for _, l in rs), "max_arity": 2}
+    rT = LB.form_T()
+    st, bad = tc.strata(rT)
+    res["sizes"]["T"] = cnt(rT)
+    res["T_strata"] = {"cyclic_relations": bad, "levels": None if bad else max(st.values())}
+    print("form T strata:", res["T_strata"], flush=True)
+    for path in sorted(glob.glob(str(Path(__file__).resolve().parent / "inputs" / "*.yaml"))):
+        name = Path(path).name
+        facts, steps, cands, run = encode_input(T, path)
+        if not steps:
+            continue
+        n = len(steps)
+        bf, inds = to_binary(facts, steps, T)
+        rU = LB.form_U(n)
+        stU, badU = tc.strata(rU)
+        res["sizes"][f"U_{n}"] = cnt(rU)
+        init = [("st_0", (("F", sk[1], sk[2], sk[3]),)) if sk[0] == "sk" else ("st_0", (("F1", sk[1], sk[2]),))
+                for (k, s, sk) in [f for f in facts if f[0] == "st"]]
+        Fc = tc.Facts(bf + init)
+        t0 = time.time()
+        viol = tc.evaluate(rU, Fc, LB.VARS)
+        last = Fc.by.get(f"st_{n}", set())
+        got = {(F[1], F[2], F[3]) if F[0] == "F" else (F[1], F[2]) for (F,) in last}
+        pf = {r for t in range(n) for (r,) in Fc.by.get(f"pf_{t}", ())}
+        held, pfb = run_bc(T, path)
+        res["inputs"][name] = {"steps": n, "U_cyclic": badU, "U_levels": None if badU else max(stU.values()), "violations": len(viol),
+                               "st_last_U": len(got), "st_last_BC": len(held), "st_equal": got == held, "only_U": sorted(map(str, got - held))[:5], "only_BC": sorted(map(str, held - got))[:5],
+                               "pre_fail_U": sorted(map(str, pf)), "pre_fail_BC": sorted(map(str, pfb)), "pf_equal": pf == pfb,
+                               "binary_facts": len(bf), "closed_facts": sum(len(v) for v in Fc.by.values()), "seconds": round(time.time() - t0, 2)}
+        print(name, {k: v for k, v in res["inputs"][name].items() if k not in ("only_U", "only_BC")}, flush=True)
+    return res
+
+
 def enum_cands():
     """#259 の 2（README 追加 12）: halt の候補の束縛を、事実として与えた形と、法則（laws_bc.G10）が列挙した形で比べる。"""
     import glob
@@ -708,6 +819,10 @@ if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws_a()
         Path(__file__).resolve().parent.joinpath("results", "inputs_laws_a.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "stage2":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        res = stage2()
+        Path(__file__).resolve().parent.joinpath("results", "stage2.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "enum_cands":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = enum_cands()

@@ -1,0 +1,11 @@
+# 歩みが 2 つ。1 つ目で part(a,b) が成り立ち、2 つ目は別の向きの歩み（pre が成り立つ）。frame: depend(a,b) が 2 つの歩みを通して残る
+individuals: {a: {is: continuant}, b: {is: continuant}}
+facts:
+  - {is: depend, from: a, to: b}
+steps:
+  - {is: ja_basic.j_come, from: a, to: b}
+  - {is: ja_basic.j_come, from: b, to: a}
+expect:
+  - {is: depend, from: a, to: b}
+  - {is: part, from: a, to: b}
+  - {is: part, from: b, to: a}
