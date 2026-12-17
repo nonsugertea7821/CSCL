@@ -1,0 +1,8959 @@
+{
+ "commits": 420,
+ "commits_with_h": 328,
+ "commits_with_d": 77,
+ "commits_unknown": 90,
+ "date_range": [
+  "2026-11-16",
+  "2026-12-08"
+ ],
+ "files": 36,
+ "file_stats": {
+  "commits": {
+   "n": 36,
+   "min": 1,
+   "q1": 1.0,
+   "median": 1.0,
+   "q3": 4.5,
+   "max": 367
+  },
+  "h": {
+   "n": 36,
+   "min": 0,
+   "q1": 0.0,
+   "median": 0.0,
+   "q3": 0.0,
+   "max": 238
+  },
+  "d": {
+   "n": 36,
+   "min": 0,
+   "q1": 0.0,
+   "median": 0.0,
+   "q3": 0.0,
+   "max": 14
+  }
+ },
+ "file_top_by_h": [
+  [
+   "cscl/design/claims.yaml",
+   {
+    "commits": 367,
+    "h": 238,
+    "d": 14,
+    "unknown": 48
+   }
+  ],
+  [
+   "cscl/bootstrap/type_checker/type_checker.py",
+   {
+    "commits": 43,
+    "h": 10,
+    "d": 5,
+    "unknown": 33
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml",
+   {
+    "commits": 44,
+    "h": 10,
+    "d": 1,
+    "unknown": 33
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml",
+   {
+    "commits": 15,
+    "h": 4,
+    "d": 2,
+    "unknown": 11
+   }
+  ],
+  [
+   "cscl/library/ja_basic/ja_basic.yaml",
+   {
+    "commits": 3,
+    "h": 3,
+    "d": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/std/std.yaml",
+   {
+    "commits": 11,
+    "h": 3,
+    "d": 1,
+    "unknown": 8
+   }
+  ],
+  [
+   "cscl/library/runtime/runtime.yaml",
+   {
+    "commits": 9,
+    "h": 1,
+    "d": 2,
+    "unknown": 7
+   }
+  ],
+  [
+   "cscl/bootstrap/display/display.py",
+   {
+    "commits": 2,
+    "h": 1,
+    "d": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/bootstrap/runtime/runtime.py",
+   {
+    "commits": 8,
+    "h": 0,
+    "d": 1,
+    "unknown": 7
+   }
+  ],
+  [
+   "cscl/library/en_basic/en_basic.yaml",
+   {
+    "commits": 1,
+    "h": 0,
+    "d": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/signature/signature.yaml",
+   {
+    "commits": 5,
+    "h": 0,
+    "d": 0,
+    "unknown": 5
+   }
+  ],
+  [
+   "cscl/bootstrap/README.md",
+   {
+    "commits": 6,
+    "h": 0,
+    "d": 0,
+    "unknown": 6
+   }
+  ],
+  [
+   "cscl/bootstrap/runtime/test_worlds.py",
+   {
+    "commits": 1,
+    "h": 0,
+    "d": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/axiom/axiom.yaml",
+   {
+    "commits": 1,
+    "h": 0,
+    "d": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/axiom/ontology.yaml",
+   {
+    "commits": 2,
+    "h": 0,
+    "d": 0,
+    "unknown": 2
+   }
+  ]
+ ],
+ "file_rows": {
+  "cscl/design/claims.yaml": {
+   "commits": 367,
+   "h": 238,
+   "d": 14,
+   "unknown": 48
+  },
+  "cscl/bootstrap/type_checker/type_checker.py": {
+   "commits": 43,
+   "h": 10,
+   "d": 5,
+   "unknown": 33
+  },
+  "cscl/library/ontology/ontology.yaml": {
+   "commits": 15,
+   "h": 4,
+   "d": 2,
+   "unknown": 11
+  },
+  "cscl/library/syntax/syntax.yaml": {
+   "commits": 44,
+   "h": 10,
+   "d": 1,
+   "unknown": 33
+  },
+  "cscl/library/ja_basic/ja_basic.yaml": {
+   "commits": 3,
+   "h": 3,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml": {
+   "commits": 11,
+   "h": 3,
+   "d": 1,
+   "unknown": 8
+  },
+  "cscl/bootstrap/runtime/runtime.py": {
+   "commits": 8,
+   "h": 0,
+   "d": 1,
+   "unknown": 7
+  },
+  "cscl/library/en_basic/en_basic.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml": {
+   "commits": 9,
+   "h": 1,
+   "d": 2,
+   "unknown": 7
+  },
+  "cscl/library/signature/signature.yaml": {
+   "commits": 5,
+   "h": 0,
+   "d": 0,
+   "unknown": 5
+  },
+  "cscl/bootstrap/display/display.py": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/bootstrap/README.md": {
+   "commits": 6,
+   "h": 0,
+   "d": 0,
+   "unknown": 6
+  },
+  "cscl/bootstrap/runtime/test_worlds.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/bootstrap/render/render_expr.py": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/bootstrap/type_checker/check_line.py": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/core/ontology.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/notes.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/candidate1.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/candidate2.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full3.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full4.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full5.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full6.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/modifier_roots.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/pilot3.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_candidate1.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_candidate2.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full3.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full4.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full5.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full6.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_pilot3.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_verb_roots.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/verb_roots.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  }
+ },
+ "elements": 1360,
+ "element_rows": {
+  "cscl/library/ontology/ontology.yaml|base|above": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|base|above": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|facts|": {
+   "commits": 28,
+   "h": 7,
+   "d": 1,
+   "unknown": 20
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|sig_class": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|one_structure": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_keep": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_go": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_put": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|v_vary": {
+   "commits": 4,
+   "h": 1,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|verb_ref_with_verb_from": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_two_ends": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|verb_ref_with_verb_to": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|is_from_with_concept": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|two_ends_by_ends": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_new_no_with": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_with_named": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_fits_from": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|named_by_domain": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_with_fits_from": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_overlap": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_fits_to": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|below_by_is": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_with_fits_to": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|overlap_up": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_named": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|named_any": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|overlap_down": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_be": {
+   "commits": 2,
+   "h": 2,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_depend": {
+   "commits": 2,
+   "h": 2,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_rely": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_compute": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_design": {
+   "commits": 2,
+   "h": 2,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|artifact_compute_from": {
+   "commits": 2,
+   "h": 2,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|v_transfer": {
+   "commits": 1,
+   "h": 2,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/std/std.yaml|nodes|v_compute": {
+   "commits": 2,
+   "h": 2,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|computed": {
+   "commits": 2,
+   "h": 2,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_require": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_derive": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_assume": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/en_basic/en_basic.yaml|facts|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/en_basic/en_basic.yaml|individuals|en_basic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/en_basic/en_basic.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|facts|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|individuals|ja_basic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_map": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_animal": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_learning": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_grip": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_science": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_addition": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_name": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_say": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_see": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_send": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_come": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_cause": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_mark": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_experience": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_attraction": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_chalk": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_position": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_invention": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|nodes|j_meat": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ja_basic/ja_basic.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|says_whole_side": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|disp_dir_whole": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|says_part_side": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|says_vague": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|disp_dir_part": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|disp_vague": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_part_up_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|definition_stratified": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_dir_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_def_edge": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_any_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|vpart_tn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_whole_to_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_display_explicit": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_vpart_ft": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|assume_neg": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|isverb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_vpart_tf": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kmw": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_whole_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_vpart_nf": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_whole_from_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_whole_up_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_any_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_t_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_mod_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_by_with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|vpart_tf": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_by_extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_whole_up_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|presume": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|vpart_fn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|world_unique": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|vpart_nt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|vpart_nf": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_dir_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_part_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_part_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_vpart_nt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_part_from_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_whole_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|law_domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_vpart_fn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_back_start": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_kmw": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_neg_with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_part_to_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_of_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_isverb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_neg_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|fact_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_part_up_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_mod_part_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_mod_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|world_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|role_part_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|stratified_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_def_back": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_kmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_vpart_tn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_t_role": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|def_back_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|part_fact_direction": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_def_neg": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|vpart_ft": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_t_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_mod_whole_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|world_declared": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_by_name": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|named_content": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_named_content": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|named_mod_share": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|named_mod_use": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_content": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|named_mod": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|refer_from_steps": {
+   "commits": 1,
+   "h": 1,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|choice": {
+   "commits": 2,
+   "h": 1,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_to_sentence": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|above_is_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|above_by_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|above_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|above_asymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|deep_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|role": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|word": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|information_entity_express_from_natural_language": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|referrer": {
+   "commits": 2,
+   "h": 2,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|verb_ref": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_refer": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|agreed": {
+   "commits": 2,
+   "h": 2,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|definition": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|agreeing": {
+   "commits": 2,
+   "h": 2,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|refer_from_concept": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|sentence": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|information_entity": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|express_from_natural_language": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|information_entity_compose_to_word": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|not_after_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_above": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|language": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|concept": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|not_before_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_agree": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|natural_language": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|refer_from_post": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|role_depend_from_rewrite_rule": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|refer_from_laws": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|rewrite_rule": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|state": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|deep_kind": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|role": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_post": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|agreed": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|rewrite_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|definition": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|sentence": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|information_entity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|information_entity_compose_to_word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|not_before_from": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_agree": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|referrer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|information_entity_express_from_natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|verb_ref": {
+   "commits": 4,
+   "h": 0,
+   "d": 0,
+   "unknown": 4
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|agreeing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|state": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|express_from_natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|not_after_from": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_above": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|role_depend_from_rewrite_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_laws": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|steps": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|sometime": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|always": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|occurrent": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|continuant": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|nodes|any": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|ranges": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_variable": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|nodes": {
+   "commits": 5,
+   "h": 0,
+   "d": 0,
+   "unknown": 5
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|any_above_end": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|has_by_depth": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|above_by_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|deep_end_ind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|shallow_ends_ind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|deep_end": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_deep_end": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_shallow": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|shallow_ends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|information_entity_refer_from_p": {
+   "commits": 4,
+   "h": 0,
+   "d": 0,
+   "unknown": 4
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|at_axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|entail_by_axis_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|domain": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|axes": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|entail_by_axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_mod_differ": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_lacks_quant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_lacks_neg": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_mod_lacks": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|one_form": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_lacks_at": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|one_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_lacks_with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_lacks_extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_differ_left": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_differ_right": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|mod_lacks_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|sibling": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|pair_near": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_differ": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_lacks": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|lacks": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_pair": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|pair_back": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|differ_right": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|differ_left": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|one_name": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|generically_dependent_continuant": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_sees": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_near": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|sees": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|new_kind": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|domain": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|verbatim": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_qualified": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|qualified_by_at": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|has_by_entail": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_entail": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|qualified_by_quant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|qualified_by_neg": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_has": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|has_by_acc": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|same_slot": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_same_slot": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|entail_by_with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|laws": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|rule_word": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|rule_word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|use_word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|grammar": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|strategy": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|use_word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|world": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|all": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|some": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|any": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|logic": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_written": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|one_spelling": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|v_close": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_collect": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|facts|": {
+   "commits": 3,
+   "h": 0,
+   "d": 1,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|individuals|no_confusion": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|facts|": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/ontology/ontology.yaml|axes|text": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|axes|amount": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|axes|count": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|axes|truth": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|base|refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|base|exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|var5": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|var4": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|exists_self_same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|var2": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|var3": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|self_same_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|var1": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/signature/signature.yaml|axes|text": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|axes|truth": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|axes|count": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|axes|amount": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|base|exists": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|base|refer": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|individuals|var2": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|individuals|var4": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|individuals|var3": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|individuals|self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/signature/signature.yaml|individuals|var1": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|individuals|var5": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/signature/signature.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/signature/signature.yaml|base|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/signature/signature.yaml|individuals|signature": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|open_world": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|facts": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|independent_continuant": {
+   "commits": 2,
+   "h": 1,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|state_relation": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|state_relation": {
+   "commits": 1,
+   "h": 1,
+   "d": 0,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_mod_up_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_mod_up_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_mod_up_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|temporal_part": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|later_one": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|performed": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|not_later_one": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|performer": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|depended": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|staged": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|designer": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|triggered": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|earlier_one": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|later_target": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|earlier_target": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|designed": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|component": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|not_earlier_one": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|medium": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|involving": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|not_later_target": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|not_earlier_target": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|expressed": {
+   "commits": 1,
+   "h": 2,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_mod_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|verb_by_holds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_root": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_root": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|root_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|verb_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_mod_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_form": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_deduced": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|verb_by_pre": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_placed": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|placed_by_mod_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|world": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|closed_world": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|world": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|facts|": {
+   "commits": 3,
+   "h": 0,
+   "d": 1,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|world": {
+   "commits": 1,
+   "h": 0,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_facts": {
+   "commits": 1,
+   "h": 0,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|closed_world": {
+   "commits": 1,
+   "h": 0,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|neg": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|not": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_presume": {
+   "commits": 1,
+   "h": 0,
+   "d": 1,
+   "unknown": 0
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|runtime": {
+   "commits": 2,
+   "h": 0,
+   "d": 1,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|perform_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|inference": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|binding": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|post_rule": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|strategy": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|changes_state": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|run": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|refer_from_v_execute": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|law_check": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|compose_from_model": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|role_depend_from_experiment_protocol": {
+   "commits": 4,
+   "h": 0,
+   "d": 0,
+   "unknown": 4
+  },
+  "cscl/library/std/std.yaml|nodes|weights": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|experiment_protocol": {
+   "commits": 4,
+   "h": 0,
+   "d": 0,
+   "unknown": 4
+  },
+  "cscl/library/std/std.yaml|nodes|depend_from_experiment_protocol": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|artifact_compose_from_model": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|hypothesis": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|refer_from_experiment": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|section": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|value_part": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|information_entity_express_from_cscl": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|form": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|position": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|new": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|sentence_refer_from_state_relation": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|pre": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|holds": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|logic": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|le": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_state_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_sentence": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|ge": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|gloss": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|passage_express_from_natural_language": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|sentence_refer_from_sentence": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|come_before_from_post": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_magnitude": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|facts": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|number": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|compose_from_system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|not_compose_from_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|express_from_cscl": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|concept_expression": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_p": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|val": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|function": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|base": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|value_not_before_from": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_third_participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|between": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|opposite": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|definition_compose_from_system": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_occurrent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|refer_from_individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|passage": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|post": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|pattern": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|display": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|scope": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|required": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|derived": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|premise": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|many": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|derive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|via": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|axes|text": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|axes|truth": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|axes|count": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|axes|amount": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|base|exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|base|refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|base|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|individuals|var2": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|individuals|var4": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|individuals|var3": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|individuals|axiom": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|individuals|var1": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml|individuals|var5": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|axes|order": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|axes|ratio": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_not_before": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|specifically_dependent_continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|differ": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|magnitude": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_express": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|dependent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|a": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_come_before": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|disposition": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|s": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|process": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_stage": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_trigger": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|p": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|third_participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_compose": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_perform": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_level": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|realizable_entity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|quality": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_come_after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_involve": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|participant_p_from_not": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|o": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|v_not_after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|nodes|b": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|base|after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|base|involve": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|base|part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|base|depend": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|ontology": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|part_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|depend_end_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|after_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|after_asymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|part_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/ontology/ontology.yaml|individuals|involve_end_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|every_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|runtime": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|progress": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|halted": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|recorded": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|distinct": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|executor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|replace": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|pre_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|nodes|v_execute": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|pre_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|choice": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|post_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|progress": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|binding": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|runtime|law_check": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|individuals|runtime": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|individuals|unique_names": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|individuals|step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|individuals|frame": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml|individuals|halt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|run.law_check": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.closed_world": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|artifact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|experiment": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/std/std.yaml|nodes|process_stage_to_v_vary": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/std/std.yaml|nodes|v_freeze": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|run.steps": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|learned": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|run.every_step": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|frozen_weights": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|run.world": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|disposition": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.choice": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|frozen": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|v_learn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|role_depend_from_rewrite_rule": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.post_rule": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.runtime": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.pre_rule": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.progress": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|rewrite_rule": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.binding": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.executor": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.changes_state": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|model": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|run.distinct": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.halted": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|independent_continuant": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.recorded": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.strategy": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|run.replace": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|defined_by_mod": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|r_ind_kind": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|r_in": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|collection_level": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|std": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|ind_kind_self": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|defined_inherit": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|r_collected": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|defined_by_fact_to": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|collected_kind": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|ind_kind_step": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|defined_by_fact_from": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|in_inherit": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|in_by_collect": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|defined_by_fact_new": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|op_of_up": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|r_defined": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|r_op_of": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|r_ternary": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|ternary_verb": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|op_of_self": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|individuals|defined_by_mod_with": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_govern": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|grammar": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|laws": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|system_act": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|identifier": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_measure": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|gt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|law_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|axes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|literal": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|grammar_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|v_use": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|source": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|law_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|expect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|expression_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|at": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|variable": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|nodes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|of": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|cscl": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|rel": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|arity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|law_given": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|kind_collection": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|lt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|nodes|quant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|domain|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|rel": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|function": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|base": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|grammar|position": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|parents_unordered": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|defined_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|visible_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|syntax": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|own_by_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|ancestor_by_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_up_by_form_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|own_by_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_visible": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_ind_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_end_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|specific_missing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_in": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|acc_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|collection_level": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|visible_use": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|ind_kind_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|parent_by_extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|defined_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_end_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|inherit_from_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_limit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_missing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_end_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_collected": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|monotone": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|adds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|narrow_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|limit_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|limit_by_cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|collected_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|defined_by_fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|ind_kind_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|inherit_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|truth_two": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|layered": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_adds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|defined_by_fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|in_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|specific": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_up_by_form_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|in_by_collect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|acyclic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|ancestor_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|specific_candidate": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|own_by_limit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|defined_by_fact_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|limit_by_val": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|op_of_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_defined": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|acc_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_up_by_form_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|single": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_candidate": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|below_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|unique_in_domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|inherit_to_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_op_of": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_kind_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|narrow_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_up_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_ternary": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|concept_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|ternary_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|truth_only": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|inherit_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|inherit_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|visible_trans": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|own_by_axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|op_of_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|below_by_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|below_any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|kind_up_by_form_new_any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|parent_by_is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|own_by_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_below": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|defined_by_mod_with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|r_acc": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/syntax/syntax.yaml|individuals|inherit_new_kind_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|inference": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/library/std/std.yaml|nodes|model_inference": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|facts|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|axes|order": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|axes|truth": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|axes|ratio": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|axes|text": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|axes|count": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|axes|amount": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_govern": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|section": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_not_before": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|experiment": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|role": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|differ": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|required": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|passage": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|learned": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|frozen_weights": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|artifact_compose_from_model": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|system_act": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_trigger": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|p": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|scope": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_measure": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_vary": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|value_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|information_entity_express_from_cscl": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|generically_dependent_continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|form": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|realizable_entity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|quality": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|derived": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|state_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_come_after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|definition": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|o": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|premise": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|literal": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|occurrent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|position": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_use": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|sentence_refer_from_state_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|artifact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_require": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|sentence": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|information_entity_refer_from_p": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|pre": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_freeze": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|magnitude": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|information_entity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|law_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|expect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|expression_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|at": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|information_entity_compose_to_word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|s": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|process": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|all": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|holds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|third_participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|frozen": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|cscl": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|logic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_compute": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|rel": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_derive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|le": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|law_given": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_design": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_involve": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|participant_p_from_not": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_not_after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_agree": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|ge": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|post": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|gloss": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_assume": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|passage_express_from_natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|process_stage_to_v_vary": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|artifact_compute_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|grammar": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|dependent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|a": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_come_before": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|weights": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|experiment_protocol": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|laws": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|sentence_refer_from_sentence": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|information_entity_express_from_natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_stage": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|hypothesis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|identifier": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|verb_ref": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|gt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_depend": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|law_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_level": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|facts": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|model": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|number": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|axes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|b": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|grammar_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|pattern": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|neg": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|concept_expression": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|specifically_dependent_continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|source": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|role_depend_from_experiment_protocol": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_express": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|val": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|variable": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|function": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|run.run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|nodes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|base": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|of": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|run.state": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|not": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_learn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_compose": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|value_not_before_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_perform": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|between": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|v_collect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|arity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|definition_compose_from_system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|kind_collection": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|lt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|display": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|run.v_execute": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|nodes|quant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|pre_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|choice": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|post_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|progress": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|world": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|binding": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|runtime|law_check": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|involve": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|depend": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|base|part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|runtime": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|logic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|facts": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|grammar": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|rel": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|function": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|nodes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|axes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|base": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|grammar|position": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|parents_unordered": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|after_asymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|visible_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|involve_end_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|own_by_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|ancestor_by_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|kind_up_by_form_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|own_by_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_visible": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_end_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|specific_missing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|axiom": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|acc_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|visible_use": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|parent_by_extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_end_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|inherit_from_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_limit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_missing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_end_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|monotone": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|adds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|var2": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|narrow_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|limit_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|limit_by_cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|inherit_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|truth_two": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|layered": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_adds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|specific": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|kind_up_by_form_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|part_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|acyclic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|unique_names": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|ancestor_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|specific_candidate": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|own_by_limit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|limit_by_val": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|part_fact_direction": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|acc_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|var3": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|kind_up_by_form_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|single": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_candidate": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|depend_end_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|below_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|unique_in_domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|var1": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|inherit_to_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_kind_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|narrow_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|kind_up_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|concept_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|truth_only": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|part_display_explicit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|inherit_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|var5": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|halt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|inherit_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|var4": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|frame": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|own_by_axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|after_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|below_by_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|below_any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|kind_up_by_form_new_any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|part_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|parent_by_is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|own_by_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_below": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|r_acc": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml|individuals|inherit_new_kind_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under_mod_some": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_sum_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_by_sum_fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|r_kpart": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_sum_fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under_back": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_by_sum": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_by_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_mod_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|r_closed": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|in_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_by_depend_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|r_closed_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_compose_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|op_defined": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under_mod_back": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_mod_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|r_closed_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_by_sum_fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_sum_fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_op_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_op_ternary": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kpart_by_sum_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|r_kdep": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under_some": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|r_in_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|kdep_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_has_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|individuals|closed_under": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|v_sum": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|closed_set": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|summand": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|facts|": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|axes|order": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|axes|truth": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|axes|ratio": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|axes|text": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|axes|count": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|axes|amount": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_govern": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|section": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_not_before": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.closed_world": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|role": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|differ": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|required": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|passage": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|learned": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|frozen_weights": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|artifact_compose_from_model": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|system_act": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_trigger": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|p": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|scope": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_measure": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|value_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|inference": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|information_entity_express_from_cscl": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_close": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|generically_dependent_continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|form": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|realizable_entity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|quality": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|rewrite_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|derived": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|state_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.binding": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_come_after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|definition": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.changes_state": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|o": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|premise": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|literal": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|occurrent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|position": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_use": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_sum": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|sentence_refer_from_state_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|artifact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_require": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|sentence": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|information_entity_refer_from_p": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|pre": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_freeze": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|magnitude": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|information_entity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|law_relation": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|expect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|expression_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|at": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|information_entity_compose_to_word": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|s": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|process": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|all": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|holds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|third_participant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|frozen": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|cscl": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|logic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_compute": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|summand": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|rel": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_derive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|le": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|law_given": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_design": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_involve": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|participant_p_from_not": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.distinct": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_not_after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_agree": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|ge": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|post": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.replace": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|gloss": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_assume": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.law_check": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|passage_express_from_natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|artifact_compute_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|grammar": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|dependent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.steps": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|a": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.every_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_come_before": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|weights": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|laws": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.world": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|sentence_refer_from_sentence": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|information_entity_express_from_natural_language": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.choice": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_stage": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|hypothesis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|identifier": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|verb_ref": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|gt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.post_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_depend": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|law_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_level": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.runtime": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.pre_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|facts": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|model": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|number": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.halted": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|axes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.strategy": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|b": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|grammar_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|pattern": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|neg": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|concept_expression": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|specifically_dependent_continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|source": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_express": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|val": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|variable": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|function": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|closed_set": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|nodes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|base": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|of": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.state": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|not": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_learn": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_compose": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|value_not_before_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|role_depend_from_rewrite_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_perform": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.progress": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|between": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|v_collect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|continuant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|arity": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.executor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|definition_compose_from_system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|kind_collection": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|lt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.recorded": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|display": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|run.v_execute": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|nodes|quant": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|pre_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|choice": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|post_rule": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|progress": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|world": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|binding": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|runtime|law_check": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|after": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|involve": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|refer": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|same": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|depend": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|base|part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|runtime": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|value": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|logic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|facts": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|system": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|grammar": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|rel": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|function": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|nodes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|axes": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|base": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|individuals": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|grammar|position": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|parents_unordered": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|after_asymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|defined_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|visible_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|involve_end_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|own_by_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under_back": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|ancestor_by_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|own_by_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_visible": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|acc_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_by_depend_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_compose_fact": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|collection_level": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|ind_kind_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_end_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|inherit_from_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_limit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_missing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_collected": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|adds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|var2": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_concept": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_by_sum_fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|narrow_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|limit_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|limit_by_cmp": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|ind_kind_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|collected_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_adds": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|specific": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kind_up_by_form_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|part_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_sum_part": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_sum_fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|ancestor_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_by_sum": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|defined_by_fact_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|op_of_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_defined": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_by_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kind_up_by_form_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_candidate": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|in_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|below_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|unique_in_domain": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_closed_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_op_of": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|part_display_explicit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|op_defined": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|var4": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_mod_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_op_by_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|own_by_axis": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kind_up_by_form_new_any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_in_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|part_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_below": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|defined_by_mod_with": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|inherit_new_kind_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|own_by_limit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_by_sum_fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kind_up_by_form_new": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_ind_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_end_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|specific_missing": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_in": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_mod_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|core": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|visible_use": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|defined_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|parent_by_extends": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kdep_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_end_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|monotone": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|defined_by_fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_sum_fact_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|inherit_to": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|truth_two": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|layered": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_kdep": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|defined_by_fact_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|in_inherit": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|in_by_collect": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under_mod_some": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|acyclic": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_kpart": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|unique_names": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|specific_candidate": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|limit_by_val": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|part_fact_direction": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|acc_ancestor": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|var3": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|single": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_antisymmetric": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_closed": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|depend_end_exists": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|var1": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|inherit_to_own": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_kind_up": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|narrow_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kind_up_by_parent": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under_mod": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_ternary": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|concept_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|ternary_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|truth_only": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|inherit_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|var5": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|halt": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|inherit_new_kind": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under_mod_back": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|frame": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_closed_verb": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|op_of_self": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_op_ternary": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|kpart_by_sum_whole": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|after_transitive": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|below_by_step": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|below_any": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_under_some": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|run": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|parent_by_is": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|own_by_from": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|closed_has_op": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/core/ontology.yaml|individuals|r_acc": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml|nodes|composable_set": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  }
+ },
+ "yaml_commit_file_pairs": 92,
+ "unreadable_pairs": 0,
+ "element_stats": {
+  "commits": {
+   "n": 1360,
+   "min": 1,
+   "q1": 1.0,
+   "median": 1.0,
+   "q3": 1.0,
+   "max": 28
+  },
+  "h": {
+   "n": 1360,
+   "min": 0,
+   "q1": 0.0,
+   "median": 0.0,
+   "q3": 0.0,
+   "max": 7
+  },
+  "d": {
+   "n": 1360,
+   "min": 0,
+   "q1": 0.0,
+   "median": 0.0,
+   "q3": 0.0,
+   "max": 1
+  }
+ },
+ "element_top_by_h": [
+  [
+   "cscl/library/syntax/syntax.yaml|facts|",
+   {
+    "commits": 28,
+    "h": 7,
+    "d": 1,
+    "unknown": 20
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|mod_with_named",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|mod_fits_from",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|named_by_domain",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|mod_with_fits_from",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|r_overlap",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|mod_fits_to",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|below_by_is",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|mod_with_fits_to",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|overlap_up",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|r_named",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|named_any",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|individuals|overlap_down",
+   {
+    "commits": 1,
+    "h": 2,
+    "d": 0,
+    "unknown": 0
+   }
+  ],
+  [
+   "cscl/library/ja_basic/ja_basic.yaml|nodes|j_be",
+   {
+    "commits": 2,
+    "h": 2,
+    "d": 0,
+    "unknown": 1
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|v_depend",
+   {
+    "commits": 2,
+    "h": 2,
+    "d": 0,
+    "unknown": 1
+   }
+  ]
+ ],
+ "element_top_by_commits": [
+  [
+   "cscl/library/syntax/syntax.yaml|facts|",
+   {
+    "commits": 28,
+    "h": 7,
+    "d": 1,
+    "unknown": 20
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|grammar|nodes",
+   {
+    "commits": 5,
+    "h": 0,
+    "d": 0,
+    "unknown": 5
+   }
+  ],
+  [
+   "cscl/library/std/std.yaml|nodes|v_vary",
+   {
+    "commits": 4,
+    "h": 1,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|nodes|verb_ref",
+   {
+    "commits": 4,
+    "h": 0,
+    "d": 0,
+    "unknown": 4
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|nodes|information_entity_refer_from_p",
+   {
+    "commits": 4,
+    "h": 0,
+    "d": 0,
+    "unknown": 4
+   }
+  ],
+  [
+   "cscl/library/std/std.yaml|nodes|role_depend_from_experiment_protocol",
+   {
+    "commits": 4,
+    "h": 0,
+    "d": 0,
+    "unknown": 4
+   }
+  ],
+  [
+   "cscl/library/std/std.yaml|nodes|experiment_protocol",
+   {
+    "commits": 4,
+    "h": 0,
+    "d": 0,
+    "unknown": 4
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|information_entity_express_from_natural_language",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|definition",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|information_entity",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/runtime/runtime.yaml|nodes|rewrite_rule",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/runtime/runtime.yaml|nodes|state",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/ontology/ontology.yaml|nodes|generically_dependent_continuant",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|nodes|new_kind",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ],
+  [
+   "cscl/library/syntax/syntax.yaml|nodes|domain",
+   {
+    "commits": 3,
+    "h": 0,
+    "d": 0,
+    "unknown": 3
+   }
+  ]
+ ],
+ "reasons_h": 241,
+ "reasons_d": 14,
+ "reason_h_stats_files": {
+  "n": 241,
+  "min": 1,
+  "q1": 1.0,
+  "median": 1.0,
+  "q3": 1.0,
+  "max": 5
+ },
+ "reason_d_stats_files": {
+  "n": 14,
+  "min": 1,
+  "q1": 1.0,
+  "median": 1.0,
+  "q3": 2.25,
+  "max": 6
+ },
+ "reason_h_top_files": [
+  [
+   "h_base_verb_found_by_shape",
+   5
+  ],
+  [
+   "h_domain_sep_by_lifting",
+   5
+  ],
+  [
+   "h_freeze_scope_after_new_declared",
+   3
+  ],
+  [
+   "h_require_frame_by_holds",
+   3
+  ],
+  [
+   "h_named_mod_by_writer",
+   3
+  ],
+  [
+   "h_definition_positive",
+   3
+  ],
+  [
+   "h_ic_is_bearer",
+   3
+  ],
+  [
+   "h_state_relation_is_temporal_part",
+   3
+  ],
+  [
+   "h_spot_kind_checks_as_law",
+   2
+  ],
+  [
+   "h_endpoint_law_replaces_code_check",
+   2
+  ]
+ ],
+ "reason_d_top_files": [
+  [
+   "d_cscl_closed_world",
+   6
+  ],
+  [
+   "d_cscl_display_derived",
+   3
+  ],
+  [
+   "d_sig_depend_to",
+   3
+  ],
+  [
+   "d_road_japanese",
+   2
+  ],
+  [
+   "d_metric",
+   2
+  ],
+  [
+   "d_sig_",
+   2
+  ],
+  [
+   "d_cscl_laws_in_cscl",
+   1
+  ],
+  [
+   "d_cscl_std_on_axiom",
+   1
+  ],
+  [
+   "d_road_region",
+   1
+  ],
+  [
+   "d_sig_come_after_from",
+   1
+  ]
+ ]
+}

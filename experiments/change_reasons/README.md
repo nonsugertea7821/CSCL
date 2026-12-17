@@ -23,3 +23,10 @@ CSCL の履歴は main 59 commit で短い。CMT（`nonsugertea7821/CMT`）の�
 結果の記録: `results/changes.json`、`results/results.md`。判定は人が行う。
 ## 限界（先に書く。結果を見る前の宣言）
 限界の欄は、結果を見てから書く（Lean で証明できる形になるものだけ）。
+
+## 追加 1（結果 1 を見たあとに置く。理由: `cscl/design/claims.yaml` は、仮説の台帳であり、仮説の追記が commit の理由そのものになる記録のファイルで、367 の commit が触る。他のファイルの数を、このファイルが覆う）
+元の手順と結果（`results/changes.json`）は消さない。同じデータに、次を足して数える（`run.py` の `--extra`、結果は `results/extra.json`）。
+1. `claims.yaml` を除いた、ファイルごとの数（手順 2 と同じ 4 つの数）。
+2. commit ごとの、異なる h の数の分布（1 つの commit が複数の理由を名指す度合い）。
+3. `claims.yaml` を除いて、触ったファイルが 2 つ以上の commit の数と、そのうち、`library` の YAML と、実装（`bootstrap/*.py`）の両方を触る commit の数。
+4. `claims.yaml` を除いた、理由（h）ごとの、触った場所（ファイル）の数の分布。

@@ -1,0 +1,279 @@
+{
+ "files_excluding_claims": {
+  "cscl/bootstrap/type_checker/type_checker.py": {
+   "commits": 43,
+   "h": 10,
+   "d": 5,
+   "unknown": 33
+  },
+  "cscl/library/ontology/ontology.yaml": {
+   "commits": 15,
+   "h": 4,
+   "d": 2,
+   "unknown": 11
+  },
+  "cscl/library/syntax/syntax.yaml": {
+   "commits": 44,
+   "h": 10,
+   "d": 1,
+   "unknown": 33
+  },
+  "cscl/library/ja_basic/ja_basic.yaml": {
+   "commits": 3,
+   "h": 3,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/std/std.yaml": {
+   "commits": 11,
+   "h": 3,
+   "d": 1,
+   "unknown": 8
+  },
+  "cscl/bootstrap/runtime/runtime.py": {
+   "commits": 8,
+   "h": 0,
+   "d": 1,
+   "unknown": 7
+  },
+  "cscl/library/en_basic/en_basic.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/runtime/runtime.yaml": {
+   "commits": 9,
+   "h": 1,
+   "d": 2,
+   "unknown": 7
+  },
+  "cscl/library/signature/signature.yaml": {
+   "commits": 5,
+   "h": 0,
+   "d": 0,
+   "unknown": 5
+  },
+  "cscl/bootstrap/display/display.py": {
+   "commits": 2,
+   "h": 1,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/bootstrap/README.md": {
+   "commits": 6,
+   "h": 0,
+   "d": 0,
+   "unknown": 6
+  },
+  "cscl/bootstrap/runtime/test_worlds.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/axiom.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/library/axiom/ontology.yaml": {
+   "commits": 2,
+   "h": 0,
+   "d": 0,
+   "unknown": 2
+  },
+  "cscl/bootstrap/render/render_expr.py": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/bootstrap/type_checker/check_line.py": {
+   "commits": 3,
+   "h": 0,
+   "d": 0,
+   "unknown": 3
+  },
+  "cscl/library/core/ontology.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/notes.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/candidate1.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/candidate2.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full3.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full4.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full5.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/full6.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/modifier_roots.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/pilot3.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_candidate1.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_candidate2.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full3.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full4.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full5.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_full6.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_pilot3.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/trial_verb_roots.py": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  },
+  "cscl/trial/verb_roots.yaml": {
+   "commits": 1,
+   "h": 0,
+   "d": 0,
+   "unknown": 1
+  }
+ },
+ "h_per_commit": {
+  "0": 92,
+  "1": 183,
+  "2": 95,
+  "3": 32,
+  "4": 9,
+  "5": 3,
+  "6": 3,
+  "8": 1,
+  "13": 1,
+  "17": 1
+ },
+ "commits_nonclaims_files_ge2": 42,
+ "commits_library_and_impl": 34,
+ "commits_library_only": 24,
+ "commits_impl_only": 13,
+ "commits_nonclaims_total": 71,
+ "h_nonclaims_places": {
+  "0": 224,
+  "1": 6,
+  "2": 9,
+  "4": 2
+ },
+ "h_top_nonclaims_places": [
+  [
+   "h_base_verb_found_by_shape",
+   4
+  ],
+  [
+   "h_domain_sep_by_lifting",
+   4
+  ],
+  [
+   "h_freeze_scope_after_new_declared",
+   2
+  ],
+  [
+   "h_spot_kind_checks_as_law",
+   2
+  ],
+  [
+   "h_endpoint_law_replaces_code_check",
+   2
+  ],
+  [
+   "h_endpoint_law_whole_system",
+   2
+  ],
+  [
+   "h_require_frame_by_holds",
+   2
+  ],
+  [
+   "h_named_mod_by_writer",
+   2
+  ],
+  [
+   "h_definition_positive",
+   2
+  ],
+  [
+   "h_ic_is_bearer",
+   2
+  ]
+ ]
+}
