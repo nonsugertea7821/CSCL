@@ -6,78 +6,108 @@
   "scan": 104141,
   "add": 11119
  },
- "relations_arity2": 11,
- "answers_arity2": 0,
+ "relations_arity12": 13,
+ "answers_arity12": 1,
  "systems": {
   "M1_all": {
-   "rules": 8,
-   "bridged": 11,
+   "rules": 10,
+   "bridged": 13,
    "same_answers": 5,
    "same_stated": 5,
    "worlds": 5,
-   "fact_verb": 9874,
-   "stated": 9874,
+   "fact_verb": 11119,
+   "stated": 11119,
    "cost": {
-    "scan": 779667,
-    "add": 50700
+    "scan": 1642620,
+    "add": 54445
    },
-   "seconds": 1.4,
-   "cycle_nodes_expand_all": 0,
-   "cycle_examples_all": [],
-   "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "seconds": 3.0,
+   "cycle_nodes_expand_all": 4,
+   "cycle_examples_all": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ],
+   "cycle_nodes_expand_bridged": 4,
+   "cycle_examples_bridged": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ]
   },
   "M1_ans": {
-   "rules": 8,
-   "bridged": 0,
+   "rules": 10,
+   "bridged": 1,
    "same_answers": 5,
    "same_stated": 5,
    "worlds": 5,
-   "fact_verb": 0,
-   "stated": 0,
+   "fact_verb": 1165,
+   "stated": 1165,
    "cost": {
-    "scan": 157330,
-    "add": 11149
+    "scan": 369668,
+    "add": 14649
    },
-   "seconds": 0.3,
-   "cycle_nodes_expand_all": 0,
-   "cycle_examples_all": [],
+   "seconds": 0.5,
+   "cycle_nodes_expand_all": 4,
+   "cycle_examples_all": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ],
    "cycle_nodes_expand_bridged": 0,
    "cycle_examples_bridged": []
   },
   "M3_all": {
-   "rules": 16,
-   "bridged": 11,
+   "rules": 18,
+   "bridged": 13,
    "same_answers": 5,
    "same_stated": 5,
    "worlds": 5,
-   "fact_verb": 9874,
-   "stated": 9874,
+   "fact_verb": 11119,
+   "stated": 11119,
    "cost": {
-    "scan": 855858,
-    "add": 51040
+    "scan": 1758635,
+    "add": 54785
    },
-   "seconds": 1.6,
-   "cycle_nodes_expand_all": 0,
-   "cycle_examples_all": [],
-   "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "seconds": 2.9,
+   "cycle_nodes_expand_all": 4,
+   "cycle_examples_all": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ],
+   "cycle_nodes_expand_bridged": 4,
+   "cycle_examples_bridged": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ]
   },
   "M3_ans": {
-   "rules": 16,
-   "bridged": 0,
+   "rules": 18,
+   "bridged": 1,
    "same_answers": 5,
    "same_stated": 5,
    "worlds": 5,
-   "fact_verb": 0,
-   "stated": 0,
+   "fact_verb": 1165,
+   "stated": 1165,
    "cost": {
-    "scan": 233521,
-    "add": 11489
+    "scan": 485683,
+    "add": 14989
    },
-   "seconds": 0.4,
-   "cycle_nodes_expand_all": 0,
-   "cycle_examples_all": [],
+   "seconds": 0.7,
+   "cycle_nodes_expand_all": 4,
+   "cycle_examples_all": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ],
    "cycle_nodes_expand_bridged": 0,
    "cycle_examples_bridged": []
   }
