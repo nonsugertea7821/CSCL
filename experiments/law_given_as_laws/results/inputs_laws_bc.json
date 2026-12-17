@@ -18,7 +18,7 @@
    "f1_frame.yaml": {
     "errors": [],
     "facts_closed": 4067,
-    "seconds": 1.29
+    "seconds": 1.62
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -35,7 +35,7 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4059,
-    "seconds": 1.29
+    "seconds": 1.55
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
@@ -46,14 +46,14 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4065,
-    "seconds": 1.35
+    "seconds": 1.39
    },
    "s3_go_pre_positive.yaml": {
     "errors": [
      "step:('r', 0)"
     ],
     "facts_closed": 4437,
-    "seconds": 1.29
+    "seconds": 1.38
    },
    "u1_dup_part.yaml": {
     "errors": [
@@ -75,7 +75,7 @@
      "expect:('depend', ('a', 'b'))"
     ],
     "facts_closed": 4065,
-    "seconds": 1.24
+    "seconds": 1.46
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -92,7 +92,7 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4059,
-    "seconds": 1.26
+    "seconds": 1.47
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
@@ -103,14 +103,14 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4065,
-    "seconds": 1.28
+    "seconds": 1.4
    },
    "s3_go_pre_positive.yaml": {
     "errors": [
      "step:('r', 0)"
     ],
     "facts_closed": 4437,
-    "seconds": 1.28
+    "seconds": 1.7
    },
    "u1_dup_part.yaml": {
     "errors": [
@@ -130,7 +130,7 @@
    "f1_frame.yaml": {
     "errors": [],
     "facts_closed": 4065,
-    "seconds": 1.23
+    "seconds": 2.05
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -147,17 +147,17 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4057,
-    "seconds": 1.22
+    "seconds": 2.02
    },
    "s2_step_pre_broken.yaml": {
     "errors": [],
     "facts_closed": 4059,
-    "seconds": 1.34
+    "seconds": 1.57
    },
    "s3_go_pre_positive.yaml": {
     "errors": [],
     "facts_closed": 4428,
-    "seconds": 1.37
+    "seconds": 1.44
    },
    "u1_dup_part.yaml": {
     "errors": [
@@ -177,7 +177,7 @@
    "f1_frame.yaml": {
     "errors": [],
     "facts_closed": 4065,
-    "seconds": 1.98
+    "seconds": 1.45
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -194,7 +194,7 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4057,
-    "seconds": 1.86
+    "seconds": 1.4
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
@@ -205,14 +205,14 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4063,
-    "seconds": 1.54
+    "seconds": 1.35
    },
    "s3_go_pre_positive.yaml": {
     "errors": [
      "step:('r', 0)"
     ],
     "facts_closed": 4436,
-    "seconds": 1.62
+    "seconds": 1.5
    },
    "u1_dup_part.yaml": {
     "errors": [
@@ -234,7 +234,7 @@
    "f1_frame.yaml": {
     "errors": [],
     "facts_closed": 4067,
-    "seconds": 1.67
+    "seconds": 1.38
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -249,7 +249,7 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4059,
-    "seconds": 1.46
+    "seconds": 1.44
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
@@ -260,14 +260,14 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4065,
-    "seconds": 1.3
+    "seconds": 1.49
    },
    "s3_go_pre_positive.yaml": {
     "errors": [
      "step:('r', 0)"
     ],
     "facts_closed": 4437,
-    "seconds": 1.37
+    "seconds": 1.89
    },
    "u1_dup_part.yaml": {
     "errors": [
@@ -287,7 +287,7 @@
    "f1_frame.yaml": {
     "errors": [],
     "facts_closed": 4067,
-    "seconds": 1.24
+    "seconds": 1.41
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -304,7 +304,7 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4059,
-    "seconds": 1.23
+    "seconds": 1.51
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
@@ -315,14 +315,14 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4065,
-    "seconds": 1.2
+    "seconds": 1.42
    },
    "s3_go_pre_positive.yaml": {
     "errors": [
      "step:('r', 0)"
     ],
     "facts_closed": 4437,
-    "seconds": 1.31
+    "seconds": 1.39
    },
    "u1_dup_part.yaml": {
     "errors": [
@@ -342,7 +342,7 @@
    "f1_frame.yaml": {
     "errors": [],
     "facts_closed": 4067,
-    "seconds": 1.25
+    "seconds": 1.44
    },
    "h1_halt_true.yaml": {
     "errors": [],
@@ -359,7 +359,7 @@
    "s1_step_ok.yaml": {
     "errors": [],
     "facts_closed": 4059,
-    "seconds": 1.24
+    "seconds": 1.49
    },
    "s2_step_pre_broken.yaml": {
     "errors": [
@@ -370,7 +370,7 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4065,
-    "seconds": 1.21
+    "seconds": 1.48
    },
    "s3_go_pre_positive.yaml": {
     "errors": [
@@ -405,7 +405,7 @@
      "step:('r', 0)"
     ],
     "facts_closed": 4458,
-    "seconds": 1.27
+    "seconds": 1.5
    },
    "u1_dup_part.yaml": {
     "errors": [

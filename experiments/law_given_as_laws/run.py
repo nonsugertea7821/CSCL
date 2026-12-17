@@ -243,6 +243,63 @@ def inputs_laws():
     return res
 
 
+def inputs_laws_a():
+    """#259 の 3（README 追加 13）: 案 A の形（laws_a）で、入力 8 件・対照 7 つの誤りの組を、案 B・C（inputs_laws の main）と比べる。"""
+    import glob
+    import laws_a
+    import laws_bc
+    import mini
+    with contextlib.redirect_stdout(io.StringIO()):
+        O = tc.load(tc.root_name())
+        for _, name in tc.register_domains(O):
+            tc.merge_domain(name, O)
+        T = tc.Ontology(O)
+    import runtime as rt
+    controls = {"main": set(), "no_frame": {"frame2", "frame1"}, "no_pre_fail": {"pf_pos2", "pf_neg2", "pf_pos1", "pf_neg1"},
+                "no_refl": {"refl_from", "refl_to", "refl_from1"}, "no_halt": {"halt_true_wrong", "halt_false_wrong"}, "no_nearest": {"dom"}, "no_conf_bad": {"bad_pos", "bad_other"}}
+    def stats(groups):
+        rs = [r for _, g in groups for r in g]
+        terms = lambda a: len(a) - 1
+        return {"rules": len(rs), "sentences": sum(len(p) + len(h) for _, p, h in rs), "max_arity": max(len(a) for _, p, h in rs for a in p + h if a[0] != "not"),
+                "heads_with_new_term": sum(1 for _, p, h in rs if any(isinstance(x, tuple) for a in h for x in a[1:]))}
+    res = {"stats_BC": stats(laws_bc.GROUPS), "stats_A": stats(laws_a.GROUPS), "stats_by_group_BC": {g: stats([(g, rs)]) for g, rs in laws_bc.GROUPS},
+           "stats_by_group_A": {g: stats([(g, rs)]) for g, rs in laws_a.GROUPS}, "controls": {}}
+    for cname, drop in controls.items():
+        out = {}
+        for path in sorted(glob.glob(str(Path(__file__).resolve().parent / "inputs" / "*.yaml"))):
+            facts, steps, cands, run = encode_input(T, path)
+            conv = []
+            for f in facts:   # 文の個体 → holds・holds1 の事実（入力の符号化）
+                if f[0] == "st":
+                    sk = f[2]
+                    conv.append(("holds", f[1], sk[1], sk[2], sk[3]) if sk[0] == "sk" else ("holds1", f[1], sk[1], sk[2]))
+                elif f[0] not in ("fv", "fa", "ff", "ft"):
+                    conv.append(f)
+            w = mini.World(conv)
+            t0 = time.time()
+            keep = lambda g: [r for r in g if r[0] not in drop]
+            for r in steps:
+                for g in (laws_a.GA1, laws_bc.G2, laws_bc.G8P, laws_bc.G8A, laws_bc.G8B, laws_bc.G9A, laws_bc.G9B, laws_bc.G9C, laws_bc.G9D, laws_bc.G3, laws_a.GA4, laws_a.GA5):
+                    mini.close(keep(g), w)
+            for g in (laws_a.GA1, laws_bc.G2, laws_bc.G3, laws_bc.G6, laws_bc.G7):
+                mini.close(keep(g), w)
+            last = f"s{len(steps)}"
+            errs = [("step", r) for r in steps if w.has(("pre_fail", r))]
+            errs += [("halt", s) for (_, s) in w.rel.get("halt_err", ())]
+            errs += [("no_confusion", (rr, P)) for (_, rr, P) in w.rel.get("conf", ())]
+            errs += [("no_confusion_R", (rr, P, R, kk)) for (_, rr, P, R, kk) in w.rel.get("confR", ())]
+            errs += [("unique_names/part_antisymmetric", (x, y)) for (_, _, x, y) in w.rel.get("viol", ())]
+            for f in run.get("expect") or []:
+                rd, rel, args = rt.fact(f, T)
+                held = w.has(("holds", last, rel, *args)) if len(args) == 2 else w.has(("holds1", last, rel, *args))
+                if rd is True and not held:
+                    errs.append(("expect", (rel, args)))
+            out[Path(path).name] = {"errors": [f"{k}:{v}" for k, v in sorted(errs, key=str)], "facts_closed": w.n, "seconds": round(time.time() - t0, 2)}
+        res["controls"][cname] = out
+        print(cname, {k: v["errors"] for k, v in out.items() if v["errors"]}, flush=True)
+    return res
+
+
 def enum_cands():
     """#259 の 2（README 追加 12）: halt の候補の束縛を、事実として与えた形と、法則（laws_bc.G10）が列挙した形で比べる。"""
     import glob
@@ -647,6 +704,10 @@ if __name__ == "__main__":
         res = equiv_merge3(stage_name, "six" if mode != "all" else "all", variant)
         fname = f"equiv_merge3_{stage_name}" if variant == "copy" else f"equiv_merge4_{variant}"
         Path(__file__).resolve().parent.joinpath("results", fname + ("_all" if mode == "all" else "") + ".json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif cmd == "inputs_laws_a":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        res = inputs_laws_a()
+        Path(__file__).resolve().parent.joinpath("results", "inputs_laws_a.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "enum_cands":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = enum_cands()
