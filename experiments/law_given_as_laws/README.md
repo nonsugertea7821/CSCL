@@ -128,3 +128,13 @@ issue #228（σ_G: 検査器が意味を与える法則の数）。ADR 0013 の�
 設計（「私が置いた」仮定。根拠は `runtime.py` の `confusion()` の `found`・`near`）: 位置の候補 `conf(r,P)` ごとに、(a) 個体 b の種類から `up`（最初の親）の列でたどった種類 X、(b) X を `with` に持つ限定 `{of: [v_R, from]}`（否定でない）を持つ概念 k で、k が位置の種類の下位（`is_a`。`extends` の親すべてと、`form` の位置の種類をたどる）、(c) v_R の `holds` のうち `from`→`to` の関係 R、を候補 `rcand(r,P,R,k,X)` とする。X の下（b の種類に近い側）に別の候補 X' がある X の候補を除く（`dominated`）。群 9（9 本）。語彙の事実（`up`・`par`・`mod_k`・`mod_of`・`mod_with`・`holds_rel`・`indk`・`spot`）は `encode_input` が、型検査器の `T.N` から与える。
 手順の記録: 1 回目は `rcand` の名前を、halt の候補 `cand` と同じにして衝突した。2 回目は、`is_a` を `up`（最初の親）だけでたどり、`ja_basic.j_name` が `ontology.continuant` の下位と読めなかった。3 回目で、`T.is_a` と同じ上位（`extends` の親すべて、`form` の位置の種類）を `par` として与えて、導かれた。
 対照を 2 つ足した: `no_nearest`（`dominated` を外す）、`no_conf_bad`（`bad_pos`・`bad_other` を外す）。
+
+### 追加 12: halt の候補の束縛を法則で列挙する（#259 の 2。2026-12-17 ハートビート 8。実装の前に記録する）
+これまで: 候補の束縛 `cand(r, s)`（動詞 v と、位置 from・to（・new）の個体の組。個体の種類が位置の種類の下位で、組の中の個体が互いに違うもの）は、`encode_input` が Python の `permutations` と `Machine.bind` で列挙し、事実として与えていた。
+設計（「私が置いた」仮定。根拠は `runtime.py` の `bind`・`step`）: 候補は、(a) 動的な動詞 v（自分に `pre` を持つ）、(b) 位置ごとに、個体 i の種類 k と位置の種類 A について `isa(k, A)`（`T.is_a` と同じ上位。`A = any` なら常に成り立つ）、(c) 組の中の個体が互いに違う（`eq` を個体ごとの反射の文として導き、`not eq(x, y)` で読む）、を満たす組である。これを群 10（`laws_bc.G10A`: `eq`・`isa` の反射、`G10B`: 位置が 2 つの動詞と、`new` を持つ動詞の候補。2 本）で書く。
+語彙の事実（`encode_input` が `T.N` から与える。#259 の 1 の `spot` などと同じ扱い）: `vplain(v)`（`new` を持たない動的な動詞）、`vnew(v, K)`（`new` を持つ動的な動詞と、`new` の種類）、`vend_from(v, A)`、`vend_to(v, B)`。個体の種類 `indk` は既にある。
+手順:
+1. `encode_input` に引数 `enum_cands` を足す。真のとき、`cand`・`at`・`sv`・`bd` の候補の事実を与えず、上の語彙の事実を与える。
+2. 入力 8 件で、法則が導いた候補の集合（動詞・個体の組）が、事実として与えた元の集合と一致するかを数える。違う組の例を記録する。
+3. `inputs_laws` と同じ誤りの組（step・halt・no_confusion・unique_names など）になるかを数える。
+結果の記録: `results/enum_cands.json`、`results/results.md`。判定は人が行う。
