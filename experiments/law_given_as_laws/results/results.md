@@ -194,7 +194,7 @@ d0: 元の文 13,832、V0 の閉包 2,043,821 文、V4 の閉包 2,048,157 文�
 | `step1_not_stratified` | `same` を、類の計算の否定の前提と併合の頭の両方に使う形（辺 `sc_np←¬same`、`same←sc_cc4`、`sc_cc4←sc_np`）は、層の割り当ての数が 0 通り |
 | `step1'_stratified` | 併合の頭を `same_m` に分けた形は、層の割り当てが存在する |
 | `step1''_stratified` | 上に `r_pair ← ¬same_m` を足した形も、層の割り当てが存在する |
-| `neg_cycle_not_stratified` | 否定の辺を含む長さ 3 の循環があれば、辺の集合がどうであっても層に分けられない（一般の形） |
+| `neg_cycle_not_stratified` | 否定の辺を含む長さ 3 の循環がある辺の集合は、層の割り当ての数が 0 通り（一般の形） |
 
 **探りの世界**（6 本のすべてで、条件 (a) は V0 と V4 の当たり・違反が同じ。条件 (c) の V4 の当たりは 0。`named_mod_share` は (b) で 2→1）:
 
@@ -226,8 +226,10 @@ V0 → V4 で消えた違反は d0・d1 とも 224（`named_mod_share` 196、`on
 - d1 は写した基礎の文が 3,560 文（d0 は 2,911 文）、足した `sc_*` の文が 6,125 文（d0 は 4,818 文）に増えるが、6 本の前提の当たりは d0 と d1 で同じ数になった。
 
 ## 限界
-- `same` を類の計算の否定の前提と併合の頭の両方に使う形の、層の割り当ての数（0 通り）が限界であることを #257 で Lean を用いて証明した（`lean/Stratify.lean` の `step1_not_stratified`、`neg_cycle_not_stratified`）。突破口: `same_m` に分ける形（`step1'_stratified`）。
+- `same` を類の計算の否定の前提と併合の頭の両方に使う形の、層の割り当ての数が限界であることを #257 で Lean を用いて証明した。
 - 併合の組の種類の数（元の節点と基礎の文が同じ別名の組の 1 種類）が限界であることを #260 で Lean を用いて証明する。
+
+突破口: `same_m` に分ける形（`lean/Stratify.lean` の `step1'_stratified`。d0・d1 で評価が通る）。限界の証明は同じファイルの `step1_not_stratified`・`neg_cycle_not_stratified`。
 
 ## 記録の場所
 ブランチ `exp/law-given-as-laws`。`run.py`（`probe_merge`、`equiv_merge3`）、`lean/Stratify.lean`、`results/probe_merge.json`、`results/equiv_merge3_{d0,d1}.json`、`results/equiv_merge3_{d0,d1}_all.json`、README 追加 6〜8。
