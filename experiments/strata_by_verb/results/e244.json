@@ -1,0 +1,15 @@
+{
+ "FL": {
+  "rules": 51,
+  "nodes": 108,
+  "levels": 2,
+  "cyclic_count": 0,
+  "steps": {
+   "scan": 43162,
+   "add": 15483
+  },
+  "seconds": 545.6,
+  "closure_equal": true,
+  "derived": 4905
+ }
+}

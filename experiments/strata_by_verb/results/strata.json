@@ -1,0 +1,123 @@
+{
+ "F": {
+  "rules": 46,
+  "verbs": 48,
+  "by_relation": {
+   "nodes": 3,
+   "edges": 594,
+   "levels": 1,
+   "cyclic_nodes": null,
+   "cyclic_count": 0
+  },
+  "by_verb": {
+   "nodes": 90,
+   "edges": 594,
+   "levels": 1,
+   "cyclic_nodes": null,
+   "cyclic_count": 0
+  }
+ },
+ "RF": {
+  "rules": 2,
+  "verbs": 4,
+  "by_relation": {
+   "nodes": 3,
+   "edges": 63,
+   "levels": 1,
+   "cyclic_nodes": null,
+   "cyclic_count": 0
+  },
+  "by_verb": {
+   "nodes": 15,
+   "edges": 855,
+   "levels": 1,
+   "cyclic_nodes": null,
+   "cyclic_count": 0
+  }
+ },
+ "FL": {
+  "rules": 51,
+  "verbs": 69,
+  "by_relation": {
+   "nodes": 3,
+   "edges": 1290,
+   "levels": 1,
+   "cyclic_nodes": [
+    "('fact_from', None)",
+    "('fact_to', None)",
+    "('fact_verb', None)"
+   ],
+   "cyclic_count": 3
+  },
+  "by_verb": {
+   "nodes": 108,
+   "edges": 1290,
+   "levels": 2,
+   "cyclic_nodes": null,
+   "cyclic_count": 0
+  }
+ },
+ "RFL": {
+  "rules": 7,
+  "verbs": 21,
+  "by_relation": {
+   "nodes": 3,
+   "edges": 759,
+   "levels": 1,
+   "cyclic_nodes": [
+    "('fact_from', None)",
+    "('fact_to', None)",
+    "('fact_verb', None)"
+   ],
+   "cyclic_count": 3
+  },
+  "by_verb": {
+   "nodes": 66,
+   "edges": 14556,
+   "levels": 1,
+   "cyclic_nodes": [
+    "('fact_from', '*')",
+    "('fact_from', 'a0')",
+    "('fact_from', 'a1')",
+    "('fact_from', 'comp1')",
+    "('fact_from', 'comp2')",
+    "('fact_from', 'comp3')",
+    "('fact_from', 'h0')",
+    "('fact_from', 'h1')",
+    "('fact_from', 'has2')",
+    "('fact_from', 'has3')",
+    "('fact_from', 'hasgov')",
+    "('fact_from', 'hasreq')",
+    "('fact_from', 'hd')",
+    "('fact_from', 'hd_idx')",
+    "('fact_from', 'hh2')",
+    "('fact_from', 'hrel')",
+    "('fact_from', 'incl')",
+    "('fact_from', 'isvar')",
+    "('fact_from', 'negp')",
+    "('fact_from', 'pre')",
+    "('fact_from', 'pre_idx')",
+    "('fact_from', 'rel')",
+    "('fact_to', '*')",
+    "('fact_to', 'a0')",
+    "('fact_to', 'a1')",
+    "('fact_to', 'comp1')",
+    "('fact_to', 'comp2')",
+    "('fact_to', 'comp3')",
+    "('fact_to', 'h0')",
+    "('fact_to', 'h1')",
+    "('fact_to', 'has2')",
+    "('fact_to', 'has3')",
+    "('fact_to', 'hasgov')",
+    "('fact_to', 'hasreq')",
+    "('fact_to', 'hd')",
+    "('fact_to', 'hd_idx')",
+    "('fact_to', 'hh2')",
+    "('fact_to', 'hrel')",
+    "('fact_to', 'incl')",
+    "('fact_to', 'isvar')"
+   ],
+   "cyclic_count": 66
+  }
+ }
+}
