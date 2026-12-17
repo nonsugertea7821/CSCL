@@ -1,0 +1,129 @@
+{
+ "RFL": {
+  "rules": 7,
+  "nodes": 108,
+  "levels": 2,
+  "cyclic_count": 0,
+  "result_static": "層の計算が通らない（変数の動詞を、すべての動詞に展開）",
+  "phase_A": {
+   "rules": 5,
+   "levels": 2,
+   "cyclic_count": 0,
+   "steps": {
+    "scan": 301,
+    "add": 768,
+    "outside_nodes": {}
+   }
+  },
+  "domains": {
+   "u_incl": {
+    "?S": [
+     "above",
+     "r_acc",
+     "r_ancestor",
+     "r_differ",
+     "r_end_from",
+     "r_end_new_kind",
+     "r_end_to",
+     "r_has",
+     "r_ind_kind",
+     "r_kind",
+     "r_kind_up",
+     "r_limit",
+     "r_mod_differ",
+     "r_mod_part_up",
+     "r_mod_whole_up",
+     "r_op_of",
+     "r_overlap",
+     "r_own",
+     "r_pair",
+     "r_parent",
+     "r_visible"
+    ],
+    "?R": [
+     "cmp",
+     "extends",
+     "from",
+     "is",
+     "mod",
+     "new_kind",
+     "of",
+     "r_acc",
+     "r_ancestor",
+     "r_below",
+     "r_lacks",
+     "r_limit",
+     "r_mod_lacks",
+     "r_mod_part",
+     "r_mod_whole",
+     "r_near",
+     "r_own",
+     "r_parent",
+     "to",
+     "v_use",
+     "val"
+    ]
+   },
+   "u_comp": {
+    "?T": [
+     "after",
+     "part",
+     "r_acc",
+     "r_ancestor",
+     "r_below",
+     "r_entail",
+     "r_has",
+     "r_in_op",
+     "r_ind_kind",
+     "r_kdep",
+     "r_kmp",
+     "r_kmw",
+     "r_kpart",
+     "r_mod_part_up",
+     "r_mod_whole_up",
+     "r_op_of",
+     "r_visible"
+    ],
+    "?S": [
+     "after",
+     "axis",
+     "part",
+     "r_ancestor",
+     "r_below",
+     "r_closed_op",
+     "r_entail",
+     "r_kdep",
+     "r_kpart",
+     "r_mod_part_up",
+     "r_mod_whole_up",
+     "r_own",
+     "r_visible"
+    ],
+    "?R": [
+     "after",
+     "is",
+     "of",
+     "part",
+     "r_acc",
+     "r_ancestor",
+     "r_entail",
+     "r_in",
+     "r_kdep",
+     "r_kind",
+     "r_kind_up",
+     "r_kpart",
+     "r_parent",
+     "r_visible"
+    ]
+   }
+  },
+  "steps": {
+   "scan": 43162,
+   "add": 14715,
+   "outside_nodes": {}
+  },
+  "seconds": 3434.9,
+  "closure_equal": true,
+  "derived": 4905
+ }
+}

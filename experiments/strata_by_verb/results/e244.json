@@ -11,34 +11,12 @@
    "cyclic_count": 0,
    "steps": {
     "scan": 301,
-    "add": 768
+    "add": 768,
+    "outside_nodes": {}
    }
   },
   "domains": {
    "u_incl": {
-    "?R": [
-     "cmp",
-     "extends",
-     "from",
-     "is",
-     "mod",
-     "new_kind",
-     "of",
-     "r_acc",
-     "r_ancestor",
-     "r_below",
-     "r_lacks",
-     "r_limit",
-     "r_mod_lacks",
-     "r_mod_part",
-     "r_mod_whole",
-     "r_near",
-     "r_own",
-     "r_parent",
-     "to",
-     "v_use",
-     "val"
-    ],
     "?S": [
      "above",
      "r_acc",
@@ -61,24 +39,32 @@
      "r_pair",
      "r_parent",
      "r_visible"
+    ],
+    "?R": [
+     "cmp",
+     "extends",
+     "from",
+     "is",
+     "mod",
+     "new_kind",
+     "of",
+     "r_acc",
+     "r_ancestor",
+     "r_below",
+     "r_lacks",
+     "r_limit",
+     "r_mod_lacks",
+     "r_mod_part",
+     "r_mod_whole",
+     "r_near",
+     "r_own",
+     "r_parent",
+     "to",
+     "v_use",
+     "val"
     ]
    },
    "u_comp": {
-    "?S": [
-     "after",
-     "axis",
-     "part",
-     "r_ancestor",
-     "r_below",
-     "r_closed_op",
-     "r_entail",
-     "r_kdep",
-     "r_kpart",
-     "r_mod_part_up",
-     "r_mod_whole_up",
-     "r_own",
-     "r_visible"
-    ],
     "?T": [
      "after",
      "part",
@@ -96,6 +82,21 @@
      "r_mod_part_up",
      "r_mod_whole_up",
      "r_op_of",
+     "r_visible"
+    ],
+    "?S": [
+     "after",
+     "axis",
+     "part",
+     "r_ancestor",
+     "r_below",
+     "r_closed_op",
+     "r_entail",
+     "r_kdep",
+     "r_kpart",
+     "r_mod_part_up",
+     "r_mod_whole_up",
+     "r_own",
      "r_visible"
     ],
     "?R": [
@@ -118,9 +119,10 @@
   },
   "steps": {
    "scan": 43162,
-   "add": 14715
+   "add": 14715,
+   "outside_nodes": {}
   },
-  "seconds": 3449.6,
+  "seconds": 3434.9,
   "closure_equal": true,
   "derived": 4905
  }
