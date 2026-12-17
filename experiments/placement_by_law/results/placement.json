@@ -1,0 +1,265 @@
+{
+ "uses_edges_match_Domains_lean": true,
+ "uses_edges": [
+  [
+   1,
+   0
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   3,
+   2
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   5,
+   2
+  ],
+  [
+   5,
+   4
+  ],
+  [
+   6,
+   2
+  ],
+  [
+   6,
+   4
+  ]
+ ],
+ "laws": 218,
+ "counts": {
+  "a_一致": 213,
+  "b_実際が最下より上": 5
+ },
+ "by_actual_domain": {
+  "ontology": {
+   "a_一致": 8
+  },
+  "syntax": {
+   "a_一致": 168,
+   "b_実際が最下より上": 5
+  },
+  "runtime": {
+   "a_一致": 5
+  },
+  "std": {
+   "a_一致": 32
+  }
+ },
+ "layered_ok": 218,
+ "laws_without_resolved_words": 0,
+ "unresolved_words_top": [
+  [
+   "part_from",
+   6
+  ],
+  [
+   "part_of_verb",
+   6
+  ],
+  [
+   "part_to",
+   6
+  ],
+  [
+   "mod_content",
+   2
+  ],
+  [
+   "presume",
+   2
+  ],
+  [
+   "r_written",
+   1
+  ],
+  [
+   "sig_class",
+   1
+  ],
+  [
+   "count:\n  gt: 2",
+   1
+  ],
+  [
+   "mod_by_name",
+   1
+  ],
+  [
+   "fact_from",
+   1
+  ],
+  [
+   "fact_to",
+   1
+  ],
+  [
+   "fact_verb",
+   1
+  ],
+  [
+   "assume_neg",
+   1
+  ],
+  [
+   "law_domain",
+   1
+  ]
+ ],
+ "unresolved_r_prefix": 1,
+ "unresolved_total": 31,
+ "examples": {
+  "a_一致": [
+   {
+    "law": "exists_self_same",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "self_same_exists",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "part_transitive",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "after_transitive",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "part_antisymmetric",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   }
+  ],
+  "b_実際が最下より上": [
+   {
+    "law": "one_spelling",
+    "actual": "syntax",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "one_structure",
+    "actual": "syntax",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "above_asymmetric",
+    "actual": "syntax",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "above_transitive",
+    "actual": "syntax",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "world_unique",
+    "actual": "syntax",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   }
+  ]
+ },
+ "sees": {
+  "signature": [
+   "signature"
+  ],
+  "ontology": [
+   "ontology",
+   "signature"
+  ],
+  "syntax": [
+   "ontology",
+   "signature",
+   "syntax"
+  ],
+  "runtime": [
+   "ontology",
+   "runtime",
+   "signature",
+   "syntax"
+  ],
+  "std": [
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "ja_basic": [
+   "ja_basic",
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "en_basic": [
+   "en_basic",
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ]
+ }
+}

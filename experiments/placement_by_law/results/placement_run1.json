@@ -1,0 +1,162 @@
+{
+ "laws": 218,
+ "counts": {
+  "a_一致": 122,
+  "b_実際が最下より上": 96
+ },
+ "by_actual_domain": {
+  "ontology": {
+   "a_一致": 3,
+   "b_実際が最下より上": 5
+  },
+  "syntax": {
+   "a_一致": 105,
+   "b_実際が最下より上": 68
+  },
+  "runtime": {
+   "a_一致": 5
+  },
+  "std": {
+   "b_実際が最下より上": 23,
+   "a_一致": 9
+  }
+ },
+ "layered_ok": 218,
+ "examples": {
+  "a_一致": [
+   {
+    "law": "exists_self_same",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "self_same_exists",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "part_antisymmetric",
+    "actual": "ontology",
+    "low": [
+     "ontology"
+    ],
+    "doms": [
+     "ontology"
+    ]
+   },
+   {
+    "law": "parent_by_extends",
+    "actual": "syntax",
+    "low": [
+     "syntax"
+    ],
+    "doms": [
+     "syntax"
+    ]
+   },
+   {
+    "law": "parent_by_is",
+    "actual": "syntax",
+    "low": [
+     "syntax"
+    ],
+    "doms": [
+     "ontology",
+     "syntax"
+    ]
+   }
+  ],
+  "b_実際が最下より上": [
+   {
+    "law": "part_transitive",
+    "actual": "ontology",
+    "low": [
+     "signature"
+    ],
+    "doms": []
+   },
+   {
+    "law": "after_transitive",
+    "actual": "ontology",
+    "low": [
+     "signature"
+    ],
+    "doms": []
+   },
+   {
+    "law": "after_asymmetric",
+    "actual": "ontology",
+    "low": [
+     "signature"
+    ],
+    "doms": []
+   },
+   {
+    "law": "depend_end_exists",
+    "actual": "ontology",
+    "low": [
+     "signature"
+    ],
+    "doms": []
+   },
+   {
+    "law": "involve_end_exists",
+    "actual": "ontology",
+    "low": [
+     "signature"
+    ],
+    "doms": []
+   }
+  ]
+ },
+ "sees": {
+  "signature": [
+   "signature"
+  ],
+  "ontology": [
+   "ontology",
+   "signature"
+  ],
+  "syntax": [
+   "ontology",
+   "signature",
+   "syntax"
+  ],
+  "runtime": [
+   "ontology",
+   "runtime",
+   "signature",
+   "syntax"
+  ],
+  "std": [
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "ja_basic": [
+   "ja_basic",
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "en_basic": [
+   "en_basic",
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ]
+ }
+}
