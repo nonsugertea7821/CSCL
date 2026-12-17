@@ -35,3 +35,37 @@
 
 ## 記録の場所
 ブランチ `exp/change-footprint`、`experiments/change_footprint/`（`README.md`、`lean/Footprint.lean`、`results/results.md`）。
+
+## 結果 2（第 2 段。README 追加 1。2026-12-17）
+### 調べたこと
+「変更の種類 c が x を変えうる」という関係 `affects` が与えられたとき、(a) 同じ変更を受けるノードの同値（ker）が、混在を持たない分割として最も粗いか、(b) 各変更が、ker のセルの全体に及ぶか、(c) 変更が依存の向きに伝わるとき、ker の順序が依存と整合するかを、Lean で調べた。
+
+### 世界の作り方・資料
+`lean/Kernel.lean`（Mathlib なし）。ノードの型 X、変更の種類の型 Kind、`Affects := Kind → X → Prop`、`Same A x y := ∀ c, A c x ↔ A c y`、`NoMix A r := ∀ x y, r x y → Same A x y`、`Mixed A d := ∃ x y, d x ∧ d y ∧ ¬Same A x y`、`Le A x y := ∀ c, A c x → A c y`、`Propagates A dep := ∀ c x y, dep x y → A c y → A c x`。`lean` で通した（`sorry` は 0）。
+
+### 規模
+定理 12 本（`same_equiv`・`change_covers_cell`・`same_noMix`・`coarsest`・`unique_coarsest`・`noMix_iff_cells`・`le_refl'`・`le_trans'`・`le_antisymm_iff`・`le_congr`・`dep_le`・`tc_le`）と、2 ノード・2 種類の例 2 つ（`Check`）。
+
+### 語ごとの答え
+| 定理 | 内容 | 結果 |
+|---|---|---|
+| T-K1 `same_equiv` | ker は同値関係 | 証明した |
+| T-K2 `change_covers_cell` | ker で同じ 2 ノードは、c が一方に及べば他方にも及ぶ（変更はセルの全体に及ぶ） | 証明した |
+| T-K3 `coarsest` | 混在を持たない分割は、すべて ker の細分 | 証明した |
+| T-K4 `unique_coarsest` | 混在を持たない関係のうち、他の混在を持たない関係をすべて含むものは、ker と一致する（最も粗い分割は一意） | 証明した |
+| `noMix_iff_cells` | 同値関係 r について、NoMix と「どのセルも `Mixed` でない」は同じ | 証明した（公理: propext・Classical.choice・Quot.sound） |
+| T-K5 `le_*` | `Le` は前順序で、`Le x y ∧ Le y x ↔ Same x y`。順序は ker 上の関係として定まる（`le_congr`） | 証明した |
+| T-K6 `dep_le`・`tc_le` | `Propagates` なら、`dep x y` で `Le y x`（依存される側に及ぶ種類 ⊆ 依存する側に及ぶ種類）。依存の鎖でも同じ | 証明した |
+| `Check` | 2 ノード（ノード i に種類 i だけが及ぶ）で、1 セルの分割は `Mixed`、ノード 0 と 1 は `Same` が成り立たない（別のセル） | 通った |
+
+### 読めること
+- **証明したこと**: `affects` が与えられれば、「どの種類の変更が、どのセルの全体に及ぶか」が、ker のセルごとに定まる。混在を持たない分割は、ker の細分に限られ、最も粗いものは一意に定まる（ドメインの区切りの根拠が、定理として得られる形）。
+- **証明したこと**: 変更が依存の向きに伝わるなら、依存される側のノードに及ぶ変更の種類は、依存する側に及ぶものの部分集合になる。ソースの依存が抽象に向く（依存性の逆転）と、抽象の側の `Le` の順序は、依存の向きと同じになる。
+- **私の読み**: 人の言う「使う順序は抽象と一致しない」は、実行時の「使う」の向きで、T-K6 の `dep`（変更が伝わる向き）とは別の関係と読める。この読みでは、T-K6 が保証するのは変更の伝播の向きと順序の整合に限られ、実行時の呼び出しの向きは別の定理の対象になる。ker のセルが、人の言うドメインに当たるかは、人の判断。
+- **私の読み**: ker は `affects` が区別する変更の種類の違いだけでセルを分ける。`affects` を何から作るか（法則の頭・前提の関係名、型の分類、層）で、セルの数と区切りが変わる。
+
+### この段が扱う範囲
+`affects` が与えられた後の性質。`affects` を法則の集合から取り出す規則の案は、#265・#267 で、複数の形（頭の関係名、前提の関係名、`extends` の部分木）として記録する。
+
+### 記録の場所
+ブランチ `exp/change-footprint`、`experiments/change_footprint/lean/Kernel.lean`。
