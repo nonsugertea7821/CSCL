@@ -485,7 +485,7 @@ def probe_merge():
     return out
 
 
-def equiv_merge3(stage="d0", mode="six"):
+def equiv_merge3(stage="d0", mode="six", variant="copy"):
     """README 追加 7: 別名の節点に、元の節点と同じ基礎の文を与えた世界で、V0 と V4 を比べる。"""
     T, O, with_aliases = alias_worlds()
     V = tc.variables(O)
@@ -499,8 +499,23 @@ def equiv_merge3(stage="d0", mode="six"):
     for rel, xs in base_syn:
         if any(a in aliases for a in xs):
             copies.append((rel, tuple(aliases.get(a, a) for a in xs)))
+    al_names = set(aliases.values())
+    out_variant = {}
+    if variant == "parent":
+        par = {}
+        for rel, xs in copies:
+            if rel in ("is", "extends") and len(xs) == 2 and xs[0] in al_names and xs[1] not in al_names:
+                par.setdefault(xs[0], xs[1])
+        order = sorted(par)
+        new_par = {a: par[order[(i + 1) % len(order)]] for i, a in enumerate(order)}
+        copies = [(rel, (xs[0], new_par[xs[0]]) if rel in ("is", "extends") and len(xs) == 2 and xs[0] in new_par and xs[1] == par[xs[0]] else xs) for rel, xs in copies]
+        out_variant = {"aliases_with_parent": len(order), "aliases_parent_changed": sum(1 for a in order if new_par[a] != par[a])}
+    elif variant == "nomod":
+        n0 = len(copies)
+        copies = [(rel, xs) for rel, xs in copies if not (rel in ("mod", "mod_by_name") and xs[0] in al_names)]
+        out_variant = {"dropped_facts": n0 - len(copies)}
     facts = base_syn + extra_sc + copies
-    out = {"aliases": len(aliases), "base_syntax_facts": len(base_syn), "extra_sc_facts": len(extra_sc), "copied_syntax_facts": len(copies)}
+    out = {"variant": variant, **out_variant, "aliases": len(aliases), "base_syntax_facts": len(base_syn), "extra_sc_facts": len(extra_sc), "copied_syntax_facts": len(copies)}
     t0 = time.time()
     F0 = tc.Facts(facts)
     viol0 = tc.evaluate(rules, F0, V)
@@ -550,8 +565,10 @@ if __name__ == "__main__":
     elif cmd == "equiv_merge3":
         mode = sys.argv[3] if len(sys.argv) > 3 else "six"
         stage_name = sys.argv[2] if len(sys.argv) > 2 else "d0"
-        res = equiv_merge3(sys.argv[2] if len(sys.argv) > 2 else "d0", "six" if mode != "all" else "all")
-        Path(__file__).resolve().parent.joinpath("results", (f"equiv_merge3_{stage_name}.json" if mode != "all" else f"equiv_merge3_{stage_name}_all.json")).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        variant = sys.argv[4] if len(sys.argv) > 4 else "copy"
+        res = equiv_merge3(stage_name, "six" if mode != "all" else "all", variant)
+        fname = f"equiv_merge3_{stage_name}" if variant == "copy" else f"equiv_merge4_{variant}"
+        Path(__file__).resolve().parent.joinpath("results", fname + ("_all" if mode == "all" else "") + ".json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     elif cmd == "inputs_laws":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         res = inputs_laws()
