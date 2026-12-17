@@ -260,3 +260,38 @@ README 追加 10 の設計。群 8: `pmen`（文 k が位置 P を含む）、`c
 
 ## 記録の場所
 ブランチ `exp/law-given-as-laws`。`laws_bc.py`（群 8）、`run.py`（`inputs_laws`）、`results/inputs_laws_bc.json`。
+
+
+# #260 結果 1: 基礎の文が写しでない別名の組の世界で、V0・V4・V5 を比べる
+
+## 調べたこと
+#257 結果 3 の d0（別名の節点 148。`sc_cc_4` の組 296）で、別名の節点の基礎の文（`syntax_facts()` の写し）を一部だけ替えた変種（README 追加 9）で、V0（元）・V4（6 本の `same` を `same_m` に替える）・V5（類の計算以外の `same` をすべて替える）の違反・6 本の前提の当たり・閉包の差が、写しの世界（#257 結果 3）からどう変わるか。
+
+## 世界の作り方・資料
+- `parent`: 別名の節点が第 1 項の `is`・`extends` の文の親を、別名を並べた順で次の別名の親に替える。別名の節点 148 のうち、親の文（`is`・`extends` の第 1 項が別名）を持つものは 7 で、そのうち親が変わったものは 6。
+- `nomod`: 別名の節点の `mod`・`mod_by_name` の文 198 を落とす。
+- 資料: `results/equiv_merge4_{parent,nomod}[_all].json`。
+
+## 規模
+各世界の `sc_cc_4` の組は 296、`same_m` の文（名前の違う組）は 296。評価は 1 回あたり約 4〜8 分。
+
+## 結果
+| 世界 | V0 違反 | V4 違反 | V5 違反 | `sibling` の当たり V0→V4 | `specific_candidate` の当たり V0→V4 | `named_mod_share` の当たり V0→V4 | 閉包の差（V0 だけの文） |
+|---|---|---|---|---|---|---|---|
+| 写し（#257 結果 3） | 1,432 | 1,208 | 46 | 1,794→1,780 | 7,254→7,240 | 488→192 | `r_pair` 14、`r_near` 14、`r_candidate` 14 |
+| `parent` | 1,820 | 1,620 | 458 | 1,794→1,792 | 7,814→7,811 | 488→192 | `r_pair` 4、`r_candidate` 3、`r_near` 3、`r_differ` 2、`r_missing` 1、`r_lacks` 1 |
+| `nomod` | 2,184 | 2,184 | 1,022 | 1,794→1,780 | 3,764→3,757 | 48→48 | `r_differ` 14、`r_pair` 14、`r_lacks` 7、`r_near` 7、`r_candidate` 7、`r_missing` 7 |
+
+`parent` の V0 違反の増加分は `mod_fits_from`（195）・`mod_fits_to`（53）・`mod_with_fits_from`（122）・`mod_with_fits_to`（68）・`narrow_to`（4）で、V0→V4 で消えた違反は 200（`named_mod_share` 196、`one_name` 2、`specific` 2）。`nomod` の V0 違反 2,184 には `one_name` 842、`monotone` 141、`placed_deduced` 12 が含まれ、V0→V4 で消えた違反は 0。
+
+## 読めること
+- 併合の組の基礎の文が違うと、併合の効き方が変わる。`sibling` の当たりの減りは、親が同じ組（写し）で 14、親を替えた `parent` で 2。`named_mod_share` の当たりは、別名が元と同じ `mod` を持つ（写し・`parent`）とき 488→192、別名が `mod` を失った `nomod` では 48 のまま（V4 も 48）。
+- d0 の別名の節点 148 のうち、`is`・`extends` の親の文を持つものは 7 で、`sibling` の当たりの減り 14 は、この 7 の両向きの数（7×2）と同じ。
+- `nomod` の V4 は、V0 と違反が同じ（2,184）。V5 で 1,022 に減るのは、名前の一意性を求める法則の分。
+- V5 の違反は、写しで 46、`parent` で 458、`nomod` で 1,022 残る。残りは、V0 にも同じ件数で現れる法則（`mod_fits_*`・`narrow_*`・`monotone`・`placed_deduced`・`one_name`（`nomod`）など）の分。
+
+## 次の作業
+層に分けられる条件の一般の形（併合の頭の関係が、類の計算の否定の前提の関係と別であれば層に分けられる）を、一般の辺の集合で Lean を用いて証明する（#260 の 3）。
+
+## 記録の場所
+ブランチ `exp/law-given-as-laws`。`run.py`（`equiv_merge3 d0 <six|all> <parent|nomod>`）、`results/equiv_merge4_*.json`、README 追加 9。「74」の出どころ: `test_sig_class.py` の `with_aliases` は d0 で別名 148 を足す（ADR 0009 の「名詞の別名74」は、測定の 148 と食い違う。ADR は直さず、人が判断する）。

@@ -1,0 +1,193 @@
+{
+ "variant": "nomod",
+ "dropped_facts": 198,
+ "aliases": 148,
+ "base_syntax_facts": 14970,
+ "extra_sc_facts": 4818,
+ "copied_syntax_facts": 2713,
+ "V0": {
+  "facts": 2174319,
+  "violations": 2184,
+  "violations_per_law": {
+   "mod_fits_from": 5,
+   "mod_fits_to": 6,
+   "mod_with_fits_from": 4,
+   "mod_with_fits_to": 6,
+   "one_spelling": 274,
+   "narrow_from": 6,
+   "placed_deduced": 12,
+   "monotone": 141,
+   "one_name": 842,
+   "one_structure": 296,
+   "unique_in_domain": 296,
+   "scl_one_structure_by_rules": 296
+  },
+  "r_pair": 7472,
+  "sc_cc_4_pairs": 296,
+  "seconds": 173.3
+ },
+ "mode": "six",
+ "renamed_laws": [
+  "named_mod_share",
+  "one_mod",
+  "root_kind",
+  "sibling",
+  "specific_candidate",
+  "truth_only"
+ ],
+ "V4": {
+  "laws": 497,
+  "facts": 2180816,
+  "violations": 2184,
+  "violations_per_law": {
+   "mod_fits_from": 5,
+   "mod_fits_to": 6,
+   "mod_with_fits_from": 4,
+   "mod_with_fits_to": 6,
+   "one_spelling": 274,
+   "narrow_from": 6,
+   "placed_deduced": 12,
+   "monotone": 141,
+   "one_name": 842,
+   "one_structure": 296,
+   "unique_in_domain": 296,
+   "scl_one_structure_by_rules": 296
+  },
+  "r_pair": 7458,
+  "same_m_distinct": 296,
+  "seconds": 173.7
+ },
+ "relations_differ": {
+  "r_differ": [
+   14,
+   0
+  ],
+  "r_pair": [
+   14,
+   0
+  ],
+  "r_lacks": [
+   7,
+   0
+  ],
+  "r_near": [
+   7,
+   0
+  ],
+  "r_candidate": [
+   7,
+   0
+  ],
+  "r_missing": [
+   7,
+   0
+  ]
+ },
+ "premise_matches": {
+  "named_mod_share": {
+   "V0": 48,
+   "V4": 48,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "one_mod": {
+   "V0": 250,
+   "V4": 250,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "root_kind": {
+   "V0": 17,
+   "V4": 17,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  },
+  "sibling": {
+   "V0": 1794,
+   "V4": 1780,
+   "only_V0": 14,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ja_basic.j_meat",
+     "var2": "ja_basic.j_meat_alias",
+     "var3": "ontology.component"
+    },
+    {
+     "var1": "ja_basic.j_meat_alias",
+     "var2": "ja_basic.j_meat",
+     "var3": "ontology.component"
+    },
+    {
+     "var1": "ontology.deep_kind",
+     "var2": "ontology.deep_kind_alias",
+     "var3": "ontology.kind"
+    },
+    {
+     "var1": "ontology.deep_kind_alias",
+     "var2": "ontology.deep_kind",
+     "var3": "ontology.kind"
+    },
+    {
+     "var1": "ontology.generically_dependent_continuant",
+     "var2": "ontology.generically_dependent_continuant_alias",
+     "var3": "ontology.dependent"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "specific_candidate": {
+   "V0": 3764,
+   "V4": 3757,
+   "only_V0": 7,
+   "only_V4": 0,
+   "sample_only_V0": [
+    {
+     "var1": "ja_basic.j_meat_alias",
+     "var2": "ja_basic.j_meat",
+     "var3": "ontology.component",
+     "var4": "of:\n- ontology.v_compose\n- from\nwith: ja_basic.j_animal"
+    },
+    {
+     "var1": "ontology.deep_kind_alias",
+     "var2": "ontology.deep_kind",
+     "var3": "ontology.kind",
+     "var4": "at:\n  count:\n    gt: 2\nof:\n- ontology.v_above\n- from\nwith: any"
+    },
+    {
+     "var1": "ontology.generically_dependent_continuant_alias",
+     "var2": "ontology.generically_dependent_continuant",
+     "var3": "ontology.dependent",
+     "var4": "at:\n  count:\n    ge: 1\nof:\n- ontology.v_depend\n- from"
+    },
+    {
+     "var1": "ontology.process_alias",
+     "var2": "ontology.process",
+     "var3": "ontology.occurrent",
+     "var4": "of:\n- ontology.v_stage\n- to"
+    },
+    {
+     "var1": "ontology.specifically_dependent_continuant_alias",
+     "var2": "ontology.specifically_dependent_continuant",
+     "var3": "ontology.dependent",
+     "var4": "at:\n  count: 1\nof:\n- ontology.v_depend\n- from"
+    }
+   ],
+   "sample_only_V4": []
+  },
+  "truth_only": {
+   "V0": 1,
+   "V4": 1,
+   "only_V0": 0,
+   "only_V4": 0,
+   "sample_only_V0": [],
+   "sample_only_V4": []
+  }
+ }
+}
