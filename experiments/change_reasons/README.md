@@ -55,3 +55,4 @@ CSCL の履歴は main 59 commit で短い。CMT（`nonsugertea7821/CMT`）の�
 4. 隣までの間隔（分）の四分位ごとの割合を出す。窓の閾値は置かない（人が見て決める）。
 5. 隣の commit の題の型（「観察の手順を登録」「exp:」「その他」）ごとの割合を出す。R3 の規則を、題の型で選べるかを見る材料。
 結果の記録: `results/r3_check.json`、`results/results.md` に「結果 3」を足す。判定は人が行う。
+（結果を見たあとの追記）理由不明（`h_`・`d_`・`sys_` なし、`claims.yaml` 以外を触る）commit への当てはめとして、直前の隣までの間隔を、検証の母集団の四分位の境界で分けた数を、`results/r3_check.json` の `unknown_applied_prev_gap_bins` に足した。

@@ -1,0 +1,79 @@
+{
+ "known_commits": 32,
+ "prev_hit": 20,
+ "next_hit": 12,
+ "either_hit": 26,
+ "both_hit": 6,
+ "neither_hit": 6,
+ "prev_by_gap_quartile_minutes": {
+  "≤1.9": {
+   "n": 9,
+   "hit": 6
+  },
+  "1.9〜4.0": {
+   "n": 7,
+   "hit": 5
+  },
+  "4.0〜8.0": {
+   "n": 8,
+   "hit": 7
+  },
+  ">8.0": {
+   "n": 8,
+   "hit": 2
+  }
+ },
+ "next_by_gap_quartile_minutes": {
+  "≤1.4": {
+   "n": 8,
+   "hit": 5
+  },
+  "1.4〜4.1": {
+   "n": 8,
+   "hit": 5
+  },
+  "4.1〜12.6": {
+   "n": 8,
+   "hit": 2
+  },
+  ">12.6": {
+   "n": 8,
+   "hit": 0
+  }
+ },
+ "prev_by_neighbor_kind": {
+  "exp:": {
+   "n": 1,
+   "hit": 0
+  },
+  "その他": {
+   "n": 29,
+   "hit": 19
+  },
+  "観察の手順を登録": {
+   "n": 2,
+   "hit": 1
+  }
+ },
+ "next_by_neighbor_kind": {
+  "その他": {
+   "n": 28,
+   "hit": 12
+  },
+  "exp:": {
+   "n": 1,
+   "hit": 0
+  },
+  "観察の手順を登録": {
+   "n": 3,
+   "hit": 0
+  }
+ },
+ "unknown_applied_prev_gap_bins": {
+  "n": 39,
+  ">8.0": 25,
+  "1.9〜4.0": 2,
+  "4.0〜8.0": 7,
+  "≤1.9": 5
+ }
+}
