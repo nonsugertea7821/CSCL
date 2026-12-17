@@ -1,0 +1,7 @@
+# step と no_confusion: pre に肯定の文がある動詞（j_go: part(from,new)、exists(new)）で、part(a,c) が無いので pre が破れる。
+# 破れた文の位置（from・new）を新しい個体に替えても、肯定の文は成り立たないので、混同の候補は報告されない
+individuals: {a: {is: continuant}, b: {is: continuant}, c: {is: continuant}}
+facts:
+  - {is: exists, from: c}
+steps:
+  - {is: ja_basic.j_go, from: a, to: b, new: c}

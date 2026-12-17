@@ -233,3 +233,29 @@ V0 → V4 で消えた違反は d0・d1 とも 224（`named_mod_share` 196、`on
 
 ## 記録の場所
 ブランチ `exp/law-given-as-laws`。`run.py`（`probe_merge`、`equiv_merge3`）、`lean/Stratify.lean`、`results/probe_merge.json`、`results/equiv_merge3_{d0,d1}.json`、`results/equiv_merge3_{d0,d1}_all.json`、README 追加 6〜8。
+
+
+# #259 結果 1: no_confusion の位置の候補を、案 B・C の形の法則で書く
+
+## 調べたこと
+実行の検査（`runtime.py` の `confusion()`）が、pre が破れる歩みで報告する「位置 P の個体を新しい個体に替えると pre が成り立つ位置」を、案 B・C の形の法則（群 8、5 本）で導けるか。入力 7 件の誤りの組（実行の検査と同じか）で見る。
+
+## 世界の作り方・資料
+README 追加 10 の設計。群 8: `pmen`（文 k が位置 P を含む）、`conf_bad`（新しい個体に替えても pre が成り立たない位置。肯定の pre の文が P を含む、または P を含まない破れた文がある）、`conf`（位置の候補）。入力は `inputs/` の 8 件（手順 0' の 7 件と、肯定の pre の文を持つ `s3_go_pre_positive.yaml`。`j_go` の pre は `part(from,new)` と `exists(new)`）。
+
+## 規模
+法則は 31 本・211 文（群 1〜7 の 26 本・188 文に、群 8 の 5 本・23 文を足した）。
+
+## 結果
+`s2_step_pre_broken.yaml`（`part(a,b)` が真のとき `j_come(a,b)` を適用。pre は `not part(from,to)`）で、`conf(r0, from)`・`conf(r0, to)` が導かれた。実行の検査の報告は「from の a を新しい個体 c に替えると pre が成り立つ」「to の b を新しい個体 c に替えると pre が成り立つ」で、位置の組が同じ。`s3_go_pre_positive.yaml`（`part(a,c)` が無く pre が破れる。破れた文の位置 from・new を新しい個体に替えても、肯定の文は成り立たない）では、`conf` は 0 件で、実行の検査も混同の候補を報告しない（step の誤りだけ。`results/inputs_runtime_8.txt`）。他の入力 6 件は、pre が破れる歩みを含まず、`conf` は 0 件。群 2〜7 の誤りの組は、群 8 を足す前と同じ（`h2` の halt、`s2` の step、`u1` の part_antisymmetric 2 行）。対照 4 つ（frame・pre の破れ・反射・halt を外す）の誤りの組も、群 8 を足す前と同じ変化を示した。
+
+## 読めること
+- 位置の候補は、案 B・C の形の法則 5 本で導けた。
+- 否定を使う規則と、その否定が読む関係を導く規則は、別の群に置く必要があった（1 回目は同じ群に置き、`conf` が空だった）。型検査器の層（`strata`）の考え方と同じ並び。
+- 肯定の pre の文が位置を含む場合（`conf_bad` が働く場合）は、`s3` で、実行の検査と同じく候補が 0 件になった。
+
+## 限界
+- 報告する関係の候補 R の数（実行の検査は `refer`（c は `ja_basic.j_name`）を報告。この結果は位置の候補 2 件まで）が限界であることを #259 で Lean を用いて証明する。
+
+## 記録の場所
+ブランチ `exp/law-given-as-laws`。`laws_bc.py`（群 8）、`run.py`（`inputs_laws`）、`results/inputs_laws_bc.json`。

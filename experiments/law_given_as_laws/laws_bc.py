@@ -21,13 +21,13 @@ G1 = [
 # 群 2: pre が破れる歩み（否定の前提を持つ。関係の引数の数ごとに 4 本）
 G2 = [
     ("pf_pos2", [("at", "?r", "?s"), ("sv", "?r", "?v"), ("pre_atom", "?v", "?k"), ("pa_ar", "?k", 2), ("pa_pos", "?k"), ("pa_rel", "?k", "?R"),
-                 ("pax", "?r", "?k", "?x"), ("pay", "?r", "?k", "?y"), ("not", ("holds", "?s", "?R", "?x", "?y"))], [("pre_fail", "?r")]),
+                 ("pax", "?r", "?k", "?x"), ("pay", "?r", "?k", "?y"), ("not", ("holds", "?s", "?R", "?x", "?y"))], [("pre_fail", "?r"), ("pf_at", "?r", "?k")]),
     ("pf_neg2", [("at", "?r", "?s"), ("sv", "?r", "?v"), ("pre_atom", "?v", "?k"), ("pa_ar", "?k", 2), ("pa_neg", "?k"), ("pa_rel", "?k", "?R"),
-                 ("pax", "?r", "?k", "?x"), ("pay", "?r", "?k", "?y"), ("holds", "?s", "?R", "?x", "?y")], [("pre_fail", "?r")]),
+                 ("pax", "?r", "?k", "?x"), ("pay", "?r", "?k", "?y"), ("holds", "?s", "?R", "?x", "?y")], [("pre_fail", "?r"), ("pf_at", "?r", "?k")]),
     ("pf_pos1", [("at", "?r", "?s"), ("sv", "?r", "?v"), ("pre_atom", "?v", "?k"), ("pa_ar", "?k", 1), ("pa_pos", "?k"), ("pa_rel", "?k", "?R"),
-                 ("pax", "?r", "?k", "?x"), ("not", ("holds1", "?s", "?R", "?x"))], [("pre_fail", "?r")]),
+                 ("pax", "?r", "?k", "?x"), ("not", ("holds1", "?s", "?R", "?x"))], [("pre_fail", "?r"), ("pf_at", "?r", "?k")]),
     ("pf_neg1", [("at", "?r", "?s"), ("sv", "?r", "?v"), ("pre_atom", "?v", "?k"), ("pa_ar", "?k", 1), ("pa_neg", "?k"), ("pa_rel", "?k", "?R"),
-                 ("pax", "?r", "?k", "?x"), ("holds1", "?s", "?R", "?x")], [("pre_fail", "?r")]),
+                 ("pax", "?r", "?k", "?x"), ("holds1", "?s", "?R", "?x")], [("pre_fail", "?r"), ("pf_at", "?r", "?k")]),
 ]
 
 # 群 3: 適用できる（step）。歩みの終わりの時点があれば、post の文を足し（導く側に文の個体を作る）、post に出ない文を残す（frame）
@@ -68,5 +68,19 @@ G7 = [
     ("halt_false_wrong", [("halted_claim", "?s", "no"), ("not", ("some_app", "?s"))], [("halt_err", "?s")]),
     ("part_antisymmetric", [("holds", "?s", "part", "?x", "?y"), ("holds", "?s", "part", "?y", "?x"), ("not", ("same_r", "?x", "?y"))], [("viol", "part_antisymmetric", "?x", "?y")]),
 ]
+
+# 群 8: 法則 no_confusion の位置の候補（#259）。pre が破れる歩みで、ある位置の個体を新しい個体に替えると pre が成り立つ位置。
+# 新しい個体には文がないので、その位置を含む pre の文は、否定の文だけが成り立つ。
+G8P = [
+    ("pmen_from", [("pa_from", "?k", "?P")], [("pmen", "?k", "?P")]),
+    ("pmen_to", [("pa_to", "?k", "?P")], [("pmen", "?k", "?P")]),
+]
+G8A = [
+    ("bad_pos", [("sv", "?r", "?v"), ("pre_atom", "?v", "?k2"), ("pmen", "?k2", "?P"), ("pa_pos", "?k2"), ("bd", "?r", "?P", "?x")], [("conf_bad", "?r", "?P")]),
+    ("bad_other", [("bd", "?r", "?P", "?x"), ("pf_at", "?r", "?k3"), ("not", ("pmen", "?k3", "?P"))], [("conf_bad", "?r", "?P")]),
+]
+G8B = [
+    ("conf", [("pf_at", "?r", "?k"), ("pmen", "?k", "?P"), ("bd", "?r", "?P", "?x"), ("not", ("conf_bad", "?r", "?P"))], [("conf", "?r", "?P")]),
+]
 GROUPS = [("G1 読み取り・unique_names", G1), ("G2 pre が破れる", G2), ("G3 適用できる", G3), ("G4 post の文を導く・取り消す", G4),
-          ("G5 frame", G5), ("G6 halt の準備", G6), ("G7 誤りの報告", G7)]
+          ("G5 frame", G5), ("G6 halt の準備", G6), ("G7 誤りの報告", G7), ("G8 no_confusion の位置の候補", G8P + G8A + G8B)]

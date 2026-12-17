@@ -198,13 +198,14 @@ def inputs_laws():
             t0 = time.time()
             keep = lambda g: [r for r in g if r[0] not in drop]
             for r in steps:   # 時点の順に 1 歩ずつ。否定は、前の群・前の時点の結果だけを見る
-                for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G4, laws_bc.G5):
+                for g in (laws_bc.G1, laws_bc.G2, laws_bc.G8P, laws_bc.G8A, laws_bc.G8B, laws_bc.G3, laws_bc.G4, laws_bc.G5):
                     mini.close(keep(g), w)
             for g in (laws_bc.G1, laws_bc.G2, laws_bc.G3, laws_bc.G6, laws_bc.G7):
                 mini.close(keep(g), w)
             last = f"s{len(steps)}"
             errs = [("step", r) for r in steps if w.has(("pre_fail", r))]
             errs += [("halt", s) for (_, s) in w.rel.get("halt_err", ())]
+            errs += [("no_confusion", (rr, P)) for (_, rr, P) in w.rel.get("conf", ())]
             errs += [("unique_names/part_antisymmetric", (x, y)) for (_, _, x, y) in w.rel.get("viol", ())]
             for f in run.get("expect") or []:   # 最後の状態で成り立つこと（実行の検査の expect と同じ読み）
                 rd, rel, args = rt.fact(f, T)
