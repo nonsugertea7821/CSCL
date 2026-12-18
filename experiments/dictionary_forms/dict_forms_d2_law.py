@@ -1,0 +1,42 @@
+"""追加 3: 辞書の領域に法則を足して、誤った項目が検査の失敗に変わるか。使い方: python -I dict_forms_d2_law.py（リポジトリの根から）。"""
+import os, sys, json, tempfile
+import yaml
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dict_forms as D, dict_forms_d2 as X
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+docs = D.load_lib(); P = "cscl/library/ja_dict/ja_dict.yaml"
+res = {}
+
+
+def law(d, verb_name, with_word_kind):
+    d["individuals"]["dict_target_concept"] = {"is": "law_rule", "display": "辞書の語が指す相手は概念"}
+    f = d["facts"]
+    A = lambda a: f.append({"is": "v_assume", "from": "dict_target_concept", "to": a})
+    A({"is": "fact_verb", "from": "var1", "to": verb_name})
+    A({"is": "fact_from", "from": "var1", "to": "var2"})
+    if with_word_kind: A({"is": "is", "from": "var2", "to": "word"})
+    A({"is": "fact_to", "from": "var1", "to": "var3"})
+    f.append({"is": "v_require", "from": "dict_target_concept", "to": {"is": "r_concept", "from": "var3"}})
+
+
+def attempt(stage, mode, verb_name, with_word_kind, bad):
+    with tempfile.TemporaryDirectory() as dst:
+        X.build(dst, docs, stage, mode, "v_refer")
+        d = yaml.safe_load(open(os.path.join(dst, P), encoding="utf-8"))
+        law(d, verb_name, with_word_kind)
+        if bad: d["facts"].append({"is": "v_refer", "from": "w0", "to": "std.no_such_node"})
+        yaml.safe_dump(d, open(os.path.join(dst, P), "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+        code, lines, _ = X.run(dst)
+        return {"code": code, "lines": len(lines), "head": lines[:3]}
+
+
+for verb_name in ("v_refer", "syntax.v_refer"):
+    for wk in (True, False):
+        for stage in ("a", "b"):
+            for mode in ("share", "separate"):
+                for bad in (False, True):
+                    k = f"{verb_name}|word={wk}|{stage}-{mode}|bad={bad}"
+                    res[k] = attempt(stage, mode, verb_name, wk, bad)
+                    print(k, res[k]["code"], res[k]["lines"], res[k]["head"][:2], flush=True)
+json.dump(res, open(os.path.join(HERE, "results", "d2_law.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
