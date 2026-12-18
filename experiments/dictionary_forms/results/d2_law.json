@@ -1,0 +1,242 @@
+{
+ "r_known3|v_refer|word=True|a-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 283, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=True|a-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 283, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=True|b-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 594, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=True|b-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 594, var2=w_en_basic_i_en_basic, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=False|a-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 282, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=False|a-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 282, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=False|b-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 593, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|v_refer|word=False|b-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 593, var2=w_en_basic_i_en_basic, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|a-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 283, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|a-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 283, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|b-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 594, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|b-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 594, var2=w_en_basic_i_en_basic, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|a-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 282, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|a-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 282, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|b-share|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 593, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|b-separate|bad=False": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "r_known3|syntax.v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 593, var2=w_en_basic_i_en_basic, var3=std.no_such_node"
+  ]
+ }
+}
