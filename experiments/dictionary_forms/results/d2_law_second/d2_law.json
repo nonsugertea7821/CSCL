@@ -1,0 +1,290 @@
+{
+ "domain|v_refer|word=True|a-share|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "domain|v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 277, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "domain|v_refer|word=True|a-separate|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "domain|v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 277, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "domain|v_refer|word=True|b-share|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 5, var2=w0, var3=en_basic.en_basic"
+  ]
+ },
+ "domain|v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 506, var2=w500, var3=syntax.r_kind"
+  ]
+ },
+ "domain|v_refer|word=True|b-separate|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 509, var2=w_syntax_i_r_kmw, var3=syntax.r_kmw"
+  ]
+ },
+ "domain|v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 541, var2=w_syntax_i_part_dir_part, var3=syntax.part_dir_part"
+  ]
+ },
+ "domain|v_refer|word=False|a-share|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "domain|v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 276, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "domain|v_refer|word=False|a-separate|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "domain|v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 276, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "domain|v_refer|word=False|b-share|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 340, var2=w335, var3=syntax.r_end_from"
+  ]
+ },
+ "domain|v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 132, var2=w127, var3=runtime.frame"
+  ]
+ },
+ "domain|v_refer|word=False|b-separate|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 555, var2=w_syntax_i_def_by_with, var3=syntax.def_by_with"
+  ]
+ },
+ "domain|v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 500, var2=w_syntax_i_r_t_role, var3=syntax.r_t_role"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|a-share|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|a-separate|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|b-share|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 406, var2=w401, var3=syntax.narrow_to"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 373, var2=w368, var3=syntax.inherit_from"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|b-separate|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 517, var2=w_syntax_i_vpart_tf, var3=syntax.vpart_tf"
+  ]
+ },
+ "domain|syntax.v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 572, var2=w_syntax_i_ind_kind_step, var3=syntax.ind_kind_step"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|a-share|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 276, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|a-separate|bad=False": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 4,
+  "head": [
+   "検査に失敗: 3 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|b-share|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 166, var2=w161, var3=std.std"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 179, var2=w174, var3=std.kpart_by_sum_fact_from"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|b-separate|bad=False": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 571, var2=w_syntax_i_ind_kind_self, var3=syntax.ind_kind_self"
+  ]
+ },
+ "domain|syntax.v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 314,
+  "head": [
+   "検査に失敗: 313 件",
+   " - 法則 dict_target_concept: require の {'is': 'domain', 'from': 'var3', 'to': 'var4'} に、肯定の前提に出てこない変数がある",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 496, var2=w_syntax_i_fact_from, var3=syntax.fact_from"
+  ]
+ }
+}

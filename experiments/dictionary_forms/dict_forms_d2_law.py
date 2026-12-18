@@ -12,18 +12,25 @@ res = {}
 # 最初の実行（求める文 r_concept）は results/d2_law_first/ に残す。r_concept は「動詞でないノード」を導く関係で、検査が通るはずの辞書でも 110 件（範囲 a）が反した。
 # 求める文に、ノードと個体のどちらにも成り立つ domain(c, d)（c はどこかの領域にある）を足して再実行する。
 # また、誤った項目は、最初は語の個体 w0 を使ったが、別々の作り方では w0 がなく別の理由で失敗したため、存在する語の個体の先頭を使う。
-REQS = ["r_concept", "domain"]
+# 2 回目（求める文 domain(c, d)）は、検査器が「require に、肯定の前提に出てこない変数がある」と返した（求める文の変数 d が前提にない）。結果は results/d2_law_second/ に残す。
+# 3 回目: 導出の法則 known_by_domain（domain(x, d) ならば r_known(x)）と、求める文 r_known(c)。
+REQS = ["r_concept", "domain", "r_known"]
 
 
 def law(d, verb_name, with_word_kind, req="r_concept"):
     d["individuals"]["dict_target_concept"] = {"is": "law_rule", "display": "辞書の語が指す相手は概念"}
+    if req == "r_known":
+        d["individuals"]["r_known"] = {"is": "law_relation", "display": "領域にある"}
+        d["individuals"]["known_by_domain"] = {"is": "law_rule", "display": "領域にあるものは、領域にある"}
+        d["facts"] += [{"is": "v_assume", "from": "known_by_domain", "to": {"is": "domain", "from": "var1", "to": "var2"}},
+                       {"is": "v_derive", "from": "known_by_domain", "to": {"is": "r_known", "from": "var1"}}]
     f = d["facts"]
     A = lambda a: f.append({"is": "v_assume", "from": "dict_target_concept", "to": a})
     A({"is": "fact_verb", "from": "var1", "to": verb_name})
     A({"is": "fact_from", "from": "var1", "to": "var2"})
     if with_word_kind: A({"is": "is", "from": "var2", "to": "word"})
     A({"is": "fact_to", "from": "var1", "to": "var3"})
-    f.append({"is": "v_require", "from": "dict_target_concept", "to": ({"is": "r_concept", "from": "var3"} if req == "r_concept" else {"is": "domain", "from": "var3", "to": "var4"})})
+    f.append({"is": "v_require", "from": "dict_target_concept", "to": ({"is": "r_concept", "from": "var3"} if req == "r_concept" else {"is": "domain", "from": "var3", "to": "var4"} if req == "domain" else {"is": "r_known", "from": "var3"})})
 
 
 def attempt(stage, mode, verb_name, with_word_kind, bad, req):
@@ -39,7 +46,7 @@ def attempt(stage, mode, verb_name, with_word_kind, bad, req):
         return {"code": code, "lines": len(lines), "head": lines[:3]}
 
 
-for req in REQS[1:]:
+for req in REQS[2:]:
   for verb_name in ("v_refer", "syntax.v_refer"):
     for wk in (True, False):
         for stage in ("a", "b"):
