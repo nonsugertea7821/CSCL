@@ -1,0 +1,17 @@
+橋渡しなし: 規則 213、導く文 66840、違反 0、評価 0.90 秒
+r_ancestor 1 関係: 橋渡し 1 関係、規則 216、誤り 0、違反 0、元の関係の導く文が一致 True、事実の個体 824（橋渡しした関係の文の数 824）、stated 824、評価 1.28 秒（1.43 倍）
+  差のある関係: []
+  fact_verb の例: [(('sk', 'r_ancestor', 'syntax.refer_from_magnitude', 'ontology.quality'), 'r_ancestor'), (('sk', 'r_ancestor', 'syntax.premise', 'syntax.sentence'), 'r_ancestor')] 824 r_ancestor 文 824
+橋渡しなし: 規則 213、導く文 66840、違反 0、評価 0.82 秒
+層 0 の全関係: 橋渡し 65 関係、規則 344、誤り 0、違反 0、元の関係の導く文が一致 True、事実の個体 11062（橋渡しした関係の文の数 11062）、stated 11062、評価 2.15 秒（2.62 倍）
+  差のある関係: []
+  fact_verb の例: [(('sk', 'with', 'of:\n- ontology.v_depend\n- from\nwith: std.experiment_protocol', 'std.experiment_protocol'), 'with'), (('sk', 'r_same_slot', 'runtime.refer_from_steps', 'of:\n- syntax.v_refer\n- from\nwith: syntax.value'), 'r_same_slot')] 11062 r_ancestor 文 824
+橋渡しなし: 規則 213、導く文 66840、違反 0、評価 0.85 秒
+層 1 の全関係: 橋渡し 25 関係、規則 264、誤り 0、違反 0、元の関係の導く文が一致 True、事実の個体 14642（橋渡しした関係の文の数 14642）、stated 14642、評価 2.13 秒（2.52 倍）
+  差のある関係: []
+  fact_verb の例: [(('sk', 'r_mod_lacks', 'syntax.refer_from_sentence', 'of:\n- syntax.v_refer\n- from\nwith: ontology.p'), 'r_mod_lacks'), (('sk', 'r_ancestor', 'ja_basic.j_experience', 'ontology.generically_dependent_continuant'), 'r_ancestor')] 14642 r_ancestor 文 824
+橋渡しなし: 規則 213、導く文 66840、違反 0、評価 0.86 秒
+  違反の例: ['(\'strata\', {}, "否定を通して循環している関係 [\'above\', \'after\', \'assume_neg\', \'at\', \'axis\', \'bf_from\', \'bf_stated\', \'bf_to\', \'bf_verb\', \'cmp\', \'comp_l\', \'comp_m\', \'comp_t\', \'depend\', \'display\', \'domain\', \'exists\', ']
+層 0 と層 1: 橋渡し 90 関係、規則 394、誤り 0、違反 1、元の関係の導く文が一致 False、事実の個体 0（橋渡しした関係の文の数 25704）、stated 0、評価 0.09 秒（0.10 倍）
+  差のある関係: [('r_own', 228, 0), ('r_isverb', 45, 0), ('r_acc', 826, 0), ('r_missing', 2680, 0), ('r_named', 552, 0), ('r_pair', 5858, 0), ('r_kind', 558, 0), ('r_named_content', 32, 0)]
+  fact_verb の例: [] 0 r_ancestor 文 824
