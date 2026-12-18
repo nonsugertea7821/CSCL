@@ -1,0 +1,29 @@
+{
+ "world_facts": 4588,
+ "display_facts": 300,
+ "laws_total": 218,
+ "rules_total": 213,
+ "laws_reading_display": {
+  "unique_in_domain": [
+   "assume"
+  ]
+ },
+ "F_vs_Fminus": {
+  "relations_differing_off_display": [],
+  "violations_A": 0,
+  "violations_B": 0,
+  "violation_laws_only_in_A": [],
+  "violation_laws_only_in_B": [],
+  "derived_facts_A": 67424,
+  "derived_facts_B": 67126
+ },
+ "F_vs_V1": {
+  "relations_differing_off_display": [],
+  "violations_A": 0,
+  "violations_B": 0,
+  "violation_laws_only_in_A": [],
+  "violation_laws_only_in_B": [],
+  "derived_facts_A": 67424,
+  "derived_facts_B": 67424
+ }
+}
