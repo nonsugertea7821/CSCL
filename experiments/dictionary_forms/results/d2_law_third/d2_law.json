@@ -1,0 +1,282 @@
+{
+ "r_known|v_refer|word=True|a-share|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "r_known|v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 279, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known|v_refer|word=True|a-separate|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "r_known|v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 279, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known|v_refer|word=True|b-share|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 427, var2=w422, var3=syntax.placed_by_mod_new",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 500, var2=w495, var3=syntax.r_t_role"
+  ]
+ },
+ "r_known|v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 512, var2=w506, var3=syntax.r_vpart_fn",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 440, var2=w435, var3=syntax.pair_back"
+  ]
+ },
+ "r_known|v_refer|word=True|b-separate|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 354, var2=w_syntax_i_r_mod_lacks, var3=syntax.r_mod_lacks",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 544, var2=w_syntax_i_role_any_whole, var3=syntax.role_any_whole"
+  ]
+ },
+ "r_known|v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 433, var2=w_syntax_i_placed_deduced, var3=syntax.placed_deduced",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 410, var2=w_syntax_i_single, var3=syntax.single"
+  ]
+ },
+ "r_known|v_refer|word=False|a-share|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "r_known|v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 278, var2=w0, var3=std.no_such_node"
+  ]
+ },
+ "r_known|v_refer|word=False|a-separate|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "r_known|v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 278, var2=w_ja_basic_n_j_come, var3=std.no_such_node",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "r_known|v_refer|word=False|b-share|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 555, var2=w549, var3=syntax.def_by_with",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 567, var2=w561, var3=syntax.r_defined"
+  ]
+ },
+ "r_known|v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 434, var2=w429, var3=syntax.monotone",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 360, var2=w355, var3=syntax.r_candidate"
+  ]
+ },
+ "r_known|v_refer|word=False|b-separate|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 392, var2=w_syntax_i_overlap_down, var3=syntax.overlap_down",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 171, var2=w_std_i_r_closed_verb, var3=std.r_closed_verb"
+  ]
+ },
+ "r_known|v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 424, var2=w_syntax_i_placed_root, var3=syntax.placed_root",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 404, var2=w_syntax_i_below_by_step, var3=syntax.below_by_step"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|a-share|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 279, var2=w0, var3=std.no_such_node",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|a-separate|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 279, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|b-share|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 342, var2=w337, var3=syntax.r_end_new_kind",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 473, var2=w468, var3=syntax.entail_by_with"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 99, var2=w94, var3=ontology.var5",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 96, var2=w91, var3=ontology.var2"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|b-separate|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 549, var2=w_syntax_i_world_unique, var3=syntax.world_unique",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 355, var2=w_syntax_i_r_mod_differ, var3=syntax.r_mod_differ"
+  ]
+ },
+ "r_known|syntax.v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 550, var2=w_syntax_i_world_rule, var3=syntax.world_rule",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 526, var2=w_syntax_i_role_whole_from, var3=syntax.role_whole_from"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|a-share|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 278, var2=w0, var3=std.no_such_node",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|a-separate|bad=False": {
+  "code": 1,
+  "lines": 2,
+  "head": [
+   "検査に失敗: 1 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 278, var2=w_ja_basic_n_j_come, var3=std.no_such_node"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|b-share|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 573, var2=w566, var3=syntax.ternary_verb",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 520, var2=w514, var3=syntax.vpart_nf"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 167, var2=w162, var3=std.r_kpart",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 405, var2=w400, var3=syntax.narrow_from"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|b-separate|bad=False": {
+  "code": 1,
+  "lines": 312,
+  "head": [
+   "検査に失敗: 311 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 404, var2=w_syntax_i_below_by_step, var3=syntax.below_by_step",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 397, var2=w_syntax_i_mod_with_fits_from, var3=syntax.mod_with_fits_from"
+  ]
+ },
+ "r_known|syntax.v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 313,
+  "head": [
+   "検査に失敗: 312 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 435, var2=w_syntax_i_parents_unordered, var3=syntax.parents_unordered",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 360, var2=w_syntax_i_r_candidate, var3=syntax.r_candidate"
+  ]
+ }
+}

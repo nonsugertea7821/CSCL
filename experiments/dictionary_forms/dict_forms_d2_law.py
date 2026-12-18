@@ -14,16 +14,25 @@ res = {}
 # また、誤った項目は、最初は語の個体 w0 を使ったが、別々の作り方では w0 がなく別の理由で失敗したため、存在する語の個体の先頭を使う。
 # 2 回目（求める文 domain(c, d)）は、検査器が「require に、肯定の前提に出てこない変数がある」と返した（求める文の変数 d が前提にない）。結果は results/d2_law_second/ に残す。
 # 3 回目: 導出の法則 known_by_domain（domain(x, d) ならば r_known(x)）と、求める文 r_known(c)。
-REQS = ["r_concept", "domain", "r_known"]
+# 3 回目の結果: 範囲 a は、検査が通るはずの辞書で 1 件（signature.any）、誤った項目を足すと 2 件。範囲 b は 311 件（個体のすべて）。結果は results/d2_law_third/ に残す。
+# 4 回目: r_known を導く規則を 3 本にする（exists(x)＝ノード、domain(x, d)＝個体、law_domain(x, d)＝法則の個体）。
+REQS = ["r_concept", "domain", "r_known", "r_known3"]
 
 
 def law(d, verb_name, with_word_kind, req="r_concept"):
     d["individuals"]["dict_target_concept"] = {"is": "law_rule", "display": "辞書の語が指す相手は概念"}
-    if req == "r_known":
+    if req in ("r_known", "r_known3"):
         d["individuals"]["r_known"] = {"is": "law_relation", "display": "領域にある"}
         d["individuals"]["known_by_domain"] = {"is": "law_rule", "display": "領域にあるものは、領域にある"}
         d["facts"] += [{"is": "v_assume", "from": "known_by_domain", "to": {"is": "domain", "from": "var1", "to": "var2"}},
                        {"is": "v_derive", "from": "known_by_domain", "to": {"is": "r_known", "from": "var1"}}]
+        if req == "r_known3":
+            d["individuals"]["known_by_exists"] = {"is": "law_rule", "display": "在るものは、領域にある"}
+            d["individuals"]["known_by_law_domain"] = {"is": "law_rule", "display": "領域にある法則は、領域にある"}
+            d["facts"] += [{"is": "v_assume", "from": "known_by_exists", "to": {"is": "exists", "from": "var1"}},
+                           {"is": "v_derive", "from": "known_by_exists", "to": {"is": "r_known", "from": "var1"}},
+                           {"is": "v_assume", "from": "known_by_law_domain", "to": {"is": "law_domain", "from": "var1", "to": "var2"}},
+                           {"is": "v_derive", "from": "known_by_law_domain", "to": {"is": "r_known", "from": "var1"}}]
     f = d["facts"]
     A = lambda a: f.append({"is": "v_assume", "from": "dict_target_concept", "to": a})
     A({"is": "fact_verb", "from": "var1", "to": verb_name})
@@ -46,7 +55,7 @@ def attempt(stage, mode, verb_name, with_word_kind, bad, req):
         return {"code": code, "lines": len(lines), "head": lines[:3]}
 
 
-for req in REQS[2:]:
+for req in REQS[3:]:
   for verb_name in ("v_refer", "syntax.v_refer"):
     for wk in (True, False):
         for stage in ("a", "b"):
