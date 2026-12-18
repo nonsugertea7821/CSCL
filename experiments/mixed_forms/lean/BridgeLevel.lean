@@ -61,6 +61,38 @@ theorem bad_has_cycle : ∃ k, Bad 0 1 true ∧ Path Bad 1 0 k := by
     .step e12 (.step e20 .refl)
   simpa [w] using p
 
+
+/-- 層ごとに事実の個体の関係を分ける橋渡し: 関係 r と事実の個体の関係 f の対の集合 P について、
+    対ごとに肯定の辺を両向きに足す。 -/
+def BridgedBy (E : Graph) (P : Nat → Nat → Prop) : Graph :=
+  fun a b n => E a b n ∨ (n = false ∧ (P a b ∨ P b a))
+
+/-- 橋渡しの対 (r, f) がすべて同じ層なら、範囲に入る関係の層が違っていても、層の割り当てが成り立つ。 -/
+theorem bridgedBy_valid {E lv} (hv : Valid E lv) (P : Nat → Nat → Prop)
+    (hP : ∀ r f, P r f → lv r = lv f) : Valid (BridgedBy E P) lv := by
+  intro a b n h
+  rcases h with h | ⟨rfl, h | h⟩
+  · exact hv _ _ _ h
+  · simp [w, hP _ _ h]
+  · simp [w, hP _ _ h]
+
+theorem bridgedBy_no_neg_cycle {E lv} (hv : Valid E lv) (P : Nat → Nat → Prop)
+    (hP : ∀ r f, P r f → lv r = lv f) (a b : Nat) (j : Nat) :
+    BridgedBy E P a b true → Path (BridgedBy E P) b a j → False :=
+  no_neg_cycle (bridgedBy_valid hv P hP) a b j
+
+/-- 層 0 の関係 0、層 1 の関係 1（0 -否定→ 1）。層ごとに事実の個体の関係（0 の側は 2、1 の側は 3）を分けると、
+    層の割り当て lv（0, 2 は 0、1, 3 は 1）が成り立つ。 -/
+def lv01 : Nat → Nat := fun x => if x = 0 ∨ x = 2 then 0 else 1
+def Pair01 : Nat → Nat → Prop := fun r f => (r = 0 ∧ f = 2) ∨ (r = 1 ∧ f = 3)
+theorem split_example : Valid (BridgedBy E0 Pair01) lv01 := by
+  apply bridgedBy_valid
+  · intro a b n h; obtain ⟨rfl, rfl, rfl⟩ := h; simp [w, lv01]
+  · intro r f h; rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [lv01]
+
+#print axioms bridgedBy_no_neg_cycle
+#print axioms split_example
+
 #print axioms bridged_no_neg_cycle
 #print axioms bad_has_cycle
 end BridgeLevel
