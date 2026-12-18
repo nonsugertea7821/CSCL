@@ -133,7 +133,7 @@ def q_node(n, dom):
 RULE_VERBS = ("v_assume", "v_derive", "v_require")
 RULE_ROLE = {}
 # 型検査が名前で読む語（文法の節ごと）。syntax の grammar の同じ節と等しいことを確かめる（翻訳する側が知っている語は、文法に書かれている）
-KEYWORDS = {"laws": {"law_rule", "law_given"}, "rule_word": set(RULE_VERBS) | {"v_govern", "variable", "law_relation"},
+KEYWORDS = {"laws": {"law_rule", "law_given"}, "rule_word": set(RULE_VERBS) | {"v_govern", "v_declare", "variable", "law_relation", "decl_relation"},
             "use_word": {"v_use", "v_presume"}, "world": {"world", "closed_world"}}
 
 
@@ -326,9 +326,9 @@ def core_sections(O):
     I, F = O.get("individuals") or {}, O.get("facts") or []
     kinds = set((O.get("grammar") or {}).get("laws") or [])   # 法則の種類は文法が挙げる（laws の下位と等しいことは check_grammar が確かめる）
     O["domains"] = {i: {"display": x.get("display"), "uses": []} for i, x in I.items() if short(x.get("is")) == "domain"}
-    O["laws"] = {i: {"kind": short(x["is"]), "display": x.get("display"), "assume": [], "derive": [], "require": [], "govern": []}
+    O["laws"] = {i: {"kind": short(x["is"]), "display": x.get("display"), "assume": [], "derive": [], "require": [], "govern": [], "decl": []}
                  for i, x in I.items() if short(x.get("is")) in kinds}
-    key = {**RULE_ROLE, "v_govern": "govern"}
+    key = {**RULE_ROLE, "v_govern": "govern", "v_declare": "decl"}
     for f in F:
         if not isinstance(f, dict):
             continue
@@ -761,11 +761,11 @@ def expand_relation_vars(rules, F, V):
             continue
         seen = set()
         for b in _match(compile_atoms(decl), 0, F, V, {}):
-            key = tuple(b.get(v) for v in sorted(relvars))
+            key = tuple(short(b[v]) if b.get(v) is not None else None for v in sorted(relvars))
             if None in key or key in seen:
                 continue
             seen.add(key)
-            sub = lambda f: {**f, "is": b[f["is"]]} if f.get("is") in relvars else f
+            sub = lambda f: {**f, "is": short(b[f["is"]])} if f.get("is") in relvars else f   # 位置の値は領域つきの名前になる。関係の名前は、法則の原子の is と同じ短い名前
             out.append((f"{lid}[{','.join(key)}]", {**l, "assume": [sub(f) for f in rest],
                                                      "derive": [sub(f) for f in l["derive"]], "require": [sub(f) for f in l["require"]]}))
     return out, errors_
@@ -893,20 +893,27 @@ class Ontology:
                 if not l["assume"] or not (l["derive"] or l["require"]) or l["govern"]:
                     err(f"{where}: 規則で書いた法則は、前提と、導く文か求める文を持ち、掛かる節を持たない")
                 V = variables(self.O)
-                rels = set(self.B) | {short(n) for n in self.N} | {i for i, x in (self.O.get("individuals") or {}).items() if short(x.get("is")) == "law_relation"}
+                rels = set(self.B) | {short(n) for n in self.N} | {i for i, x in (self.O.get("individuals") or {}).items() if short(x.get("is")) in ("law_relation", "decl_relation")}
                 bound = {a for f in l["assume"] if not atom(f)[0] and not counted(f) for a in atom(f)[2] if a in V}
                 for part in ("assume", "derive", "require"):
                     for f in l[part]:
                         neg, rel, args = atom(f)
+                        relvar = rel in V   # 関係の変数（ADR 0014）。宣言の前提（関係の変数を引数に持つ、定数の関係の肯定の前提）に出てくること
+                        if relvar and not any(not atom(g)[0] and atom(g)[1] not in V and rel in atom(g)[2] for g in l["assume"]):
+                            err(f"{where}: {part} の {f} の関係の変数 {rel} が、宣言の前提に出てこない")
                         keys = {"is", "from", "to", "neg"} | ({"at"} if part == "assume" and counted(f) and set(f["at"]) == {"count"} else set())
-                        if not isinstance(f, dict) or set(f) - keys or rel not in rels or not args:
-                            err(f"{where}: {part} の {f} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない")
+                        if not isinstance(f, dict) or set(f) - keys or (rel not in rels and not relvar) or not args:
+                            err(f"{where}: {part} の {f} が、関係（基礎の関係・文法の語・導いた関係・関係の変数）と項で書かれていない")
                         if rel in self.B and len(args) != self.B[rel]["arity"]:
                             err(f"{where}: {part} の {f} の端の数が、{rel} と合わない")
                         if part != "assume" and {a for a in args if a in V} - bound:
                             err(f"{where}: {part} の {f} に、肯定の前提に出てこない変数がある")
                         if part == "derive" and neg:
                             err(f"{where}: 導く文は否定にしない（書かれていない文は成り立たない）")
+                for f in l["decl"]:
+                    neg, rel, args = atom(f)
+                    if not isinstance(f, dict) or set(f) - {"is", "from", "to"} or rel not in rels or not args or any(a in V for a in args) or short(args[-1]) not in rels:
+                        err(f"{where}: 宣言の文 {f} が、関係と定数の項で書かれていない")
             else:
                 if l["assume"] or l["derive"] or l["require"] or not l["govern"]:
                     err(f"{where}: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ")
@@ -1176,6 +1183,9 @@ class Ontology:
             add("law_domain", lid, self.O["_idom"].get(lid))
             if any(isinstance(a, dict) and a.get("neg") for a in l.get("assume") or []):
                 add("assume_neg", lid, "true")
+            for f in l.get("decl") or []:   # 全称法則の宣言の文（関係の変数に当てる値。ADR 0014）
+                _, drel, dargs = atom(f)
+                add(drel, *dargs)
         for did, d in self.O["domains"].items():
             for u in d["uses"]:
                 add("v_use", did, u)
@@ -1340,7 +1350,8 @@ class Ontology:
     def check(self):
         N, AX, B = self.N, self.AX, self.B
         for bid, b in B.items():
-            ruled = any(atom(f)[1] == bid for l in self.O["laws"].values() for p in ("assume", "derive", "require") for f in l[p])
+            ruled = any(atom(f)[1] == bid for l in self.O["laws"].values() for p in ("assume", "derive", "require") for f in l[p]) \
+                or any(bid in atom(f)[2] for l in self.O["laws"].values() for f in l["decl"])   # 宣言の文が関係名を引数にする（全称法則の宣言）
             if not ruled and not b.get("system_act") and b["arity"] != 1:
                 err(f"base: {bid} に法則がない（法則を持たない基礎の関係は、体系の行為 1個だけ）")
         if sum(bool(b.get("system_act")) for b in B.values()) != 1:

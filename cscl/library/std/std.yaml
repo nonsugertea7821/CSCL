@@ -58,11 +58,7 @@ individuals:
   kdep_by_sum_fact_to: {is: law_rule, display: 合成してできたものは、合成する事実の終点に依存する}
   kpart_by_compose_fact: {is: law_rule, display: 種類どうしの「部分になる」事実は、種類としての部分}
   kdep_by_depend_fact: {is: law_rule, display: 種類どうしの「依存する」事実は、種類としての依存}
-  kdep_inherit: {is: law_rule, display: 依存する種類の下位も、同じものに依存する}
-  kdep_transitive: {is: law_rule, display: 種類としての依存は推移的}
   kdep_antisymmetric: {is: law_rule, display: 種類としての依存は反対称的（互いに依存するなら同じ種類）。生成の順序は逆に回らない}
-  kpart_transitive: {is: law_rule, display: 種類としての部分は推移的}
-  kpart_inherit: {is: law_rule, display: 部分である種類の下位も、同じ全体の部分}
   kpart_antisymmetric: {is: law_rule, display: 種類としての部分は反対称的（互いに部分なら同じ種類）}
   closed_under: {is: law_rule, display: 閉集合は、限定した動詞について閉じている。その動詞の始点が閉集合の成員（の下位）なら、終点も成員（の下位）}
   closed_under_back: {is: law_rule, display: 閉じている動詞の終点が閉集合に属するなら、始点も同じ閉集合に属する}
@@ -77,7 +73,6 @@ individuals:
   closed_op_by_mod: {is: law_rule, display: 閉集合が閉じている動詞は、その種類か上位の限定「V について閉じている」の V}
   closed_by_op: {is: law_rule, display: 閉じている動詞を持つ集まりは、閉じている}
   closed_verb: {is: law_rule, display: どこかの閉集合が閉じている動詞}
-  in_op: {is: law_rule, display: 種類が、動詞 V について閉じた閉集合に属する}
 
 facts:
   - {is: v_use, from: std, to: syntax}
@@ -142,12 +137,6 @@ facts:
   - {is: v_assume, from: kdep_by_depend_fact, to: {is: from, from: var1, to: var2}}
   - {is: v_assume, from: kdep_by_depend_fact, to: {is: to, from: var1, to: var3}}
   - {is: v_derive, from: kdep_by_depend_fact, to: {is: r_kdep, from: var2, to: var3}}
-  - {is: v_assume, from: kdep_inherit, to: {is: r_ancestor, from: var1, to: var3}}
-  - {is: v_assume, from: kdep_inherit, to: {is: r_kdep, from: var3, to: var2}}
-  - {is: v_derive, from: kdep_inherit, to: {is: r_kdep, from: var1, to: var2}}
-  - {is: v_assume, from: kdep_transitive, to: {is: r_kdep, from: var1, to: var3}}
-  - {is: v_assume, from: kdep_transitive, to: {is: r_kdep, from: var3, to: var2}}
-  - {is: v_derive, from: kdep_transitive, to: {is: r_kdep, from: var1, to: var2}}
   - {is: v_assume, from: kdep_antisymmetric, to: {is: r_kdep, from: var1, to: var2}}
   - {is: v_assume, from: kdep_antisymmetric, to: {is: r_kdep, from: var2, to: var1}}
   - {is: v_require, from: kdep_antisymmetric, to: {is: same, from: var1, to: var2}}
@@ -162,9 +151,6 @@ facts:
   - {is: v_derive, from: closed_by_op, to: {is: r_closed, from: var1}}
   - {is: v_assume, from: closed_verb, to: {is: r_closed_op, from: var1, to: var2}}
   - {is: v_derive, from: closed_verb, to: {is: r_closed_verb, from: var2}}
-  - {is: v_assume, from: in_op, to: {is: r_in, from: var1, to: var2}}
-  - {is: v_assume, from: in_op, to: {is: r_closed_op, from: var2, to: var3}}
-  - {is: v_derive, from: in_op, to: {is: r_in_op, from: var1, to: var3}}
   - {is: v_assume, from: closed_under, to: {is: r_op_of, from: var1, to: var2}}
   - {is: v_assume, from: closed_under, to: {is: from, from: var1, to: var4}}
   - {is: v_assume, from: closed_under, to: {is: r_in, from: var4, to: var3}}
@@ -218,12 +204,21 @@ facts:
   - {is: v_assume, from: op_defined, to: {is: r_closed_op, from: var2, to: var3}}
   - {is: v_assume, from: op_defined, to: {is: r_collected, from: var1, neg: true}}
   - {is: v_require, from: op_defined, to: {is: r_defined, from: var1, to: var3}}
-  - {is: v_assume, from: kpart_transitive, to: {is: r_kpart, from: var1, to: var3}}
-  - {is: v_assume, from: kpart_transitive, to: {is: r_kpart, from: var3, to: var2}}
-  - {is: v_derive, from: kpart_transitive, to: {is: r_kpart, from: var1, to: var2}}
-  - {is: v_assume, from: kpart_inherit, to: {is: r_ancestor, from: var1, to: var3}}
-  - {is: v_assume, from: kpart_inherit, to: {is: r_kpart, from: var3, to: var2}}
-  - {is: v_derive, from: kpart_inherit, to: {is: r_kpart, from: var1, to: var2}}
   - {is: v_assume, from: kpart_antisymmetric, to: {is: r_kpart, from: var1, to: var2}}
   - {is: v_assume, from: kpart_antisymmetric, to: {is: r_kpart, from: var2, to: var1}}
   - {is: v_require, from: kpart_antisymmetric, to: {is: same, from: var1, to: var2}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: kdep_inherit, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: kdep_inherit, to: r_kdep}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: kdep_inherit, to: r_kdep}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: kdep_transitive, to: r_kdep}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: kdep_transitive, to: r_kdep}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: kdep_transitive, to: r_kdep}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: kpart_transitive, to: r_kpart}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: kpart_transitive, to: r_kpart}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: kpart_transitive, to: r_kpart}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: kpart_inherit, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: kpart_inherit, to: r_kpart}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: kpart_inherit, to: r_kpart}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: in_op, to: r_in}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: in_op, to: r_closed_op}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: in_op, to: r_in_op}}

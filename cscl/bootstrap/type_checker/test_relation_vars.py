@@ -39,56 +39,39 @@ _, errs = T.expand_relation_vars([("derived_decl", INCL), ("make_decl", L([A("p"
 if not errs:
     fails.append("導かれる関係を宣言に使っても、誤りにならない")
 
-# (2) 現行の体系の包含・合成の法則
+# (2) 現行の体系の包含・合成の法則（ontology の rel_include・rel_compose と、各領域の宣言の文）。
+# 宣言の文から、関係が定数の規則を、expand_relation_vars を使わずに作り直し、全称法則の評価と導く文・違反が同じことを見る。
 TT, O, Dm = T.build()
 V = T.variables(O)
-laws = T.law_rules(O)
-
-
-def shape(l):
-    A_, H = l["assume"], l["derive"]
-    if l["require"] or len(H) != 1 or any(f.get("neg") or f.get("at") for f in A_ + H):
-        return None
-    ar = lambda f: tuple(f[k] for k in ("from", "to") if k in f)
-    if len(A_) == 1 and len(ar(A_[0])) == 2 and len(ar(H[0])) == 2:
-        x, y = ar(A_[0])
-        if x in V and y in V and x != y and ar(H[0]) == (x, y):
-            return "incl"
-    if len(A_) == 2 and all(len(ar(f)) == 2 for f in A_ + H):
-        (x, z), (z2, y), h = ar(A_[0]), ar(A_[1]), ar(H[0])
-        if all(v in V for v in (x, z, y)) and z == z2 and len({x, y, z}) == 3 and h == (x, y):
-            return "comp"
-    return None
-
-
-shapes = {lid: shape(l) for lid, l in laws}
-sel = {lid for lid, s in shapes.items() if s}
+laws = dict(T.law_rules(O))
+decl = [(f, l["decl"]) for _, l in laws.items() for f in l["decl"]]
+incl = [(T.short(f["from"]), T.short(f["to"])) for f, _ in decl if f["is"] in ("incl", "syntax.incl", "ontology.incl")]
+byname = {}
+for f, _ in decl:
+    rel = T.short(f["is"])
+    if rel in ("comp_l", "comp_m", "comp_t"):
+        byname.setdefault(f["from"], {})[rel] = T.short(f["to"])
+explicit = []
+for k, (a, b) in enumerate(incl):
+    explicit.append((f"incl{k}", L([A(a, "var1", "var2")], [A(b, "var1", "var2")])))
+for k, (name, d) in enumerate(sorted(byname.items())):
+    explicit.append((f"comp{k}", L([A(d["comp_l"], "var1", "var3"), A(d["comp_m"], "var3", "var2")], [A(d["comp_t"], "var1", "var2")])))
+univ = {lid: laws[lid] for lid in ("rel_include", "rel_compose")}
+rest = [(lid, l) for lid, l in laws.items() if lid not in univ]
 base = TT.syntax_facts()
 F1 = T.Facts(base)
-bad1 = T.evaluate(laws, F1, V)
-
-decls, n = [], 0
-for lid, l in laws:
-    if lid not in sel:
-        continue
-    r = lambda f: f["is"]
-    if shapes[lid] == "incl":
-        decls.append(("incl", (r(l["assume"][0]), r(l["derive"][0]))))
-    else:
-        n += 1
-        d = f"cd{n}"
-        decls += [("comp_l", (d, r(l["assume"][0]))), ("comp_m", (d, r(l["assume"][1]))), ("comp_t", (d, r(l["derive"][0])))]
-univ = [("univ_incl", INCL), ("univ_comp", COMP)]
-rest = [(lid, l) for lid, l in laws if lid not in sel]
-F2 = T.Facts(list(base) + decls)
-bad2 = T.evaluate(rest + univ, F2, V | V0)
-heads = {T.atom(f)[1] for lid, l in laws if lid in sel for f in l["derive"]}
+bad1 = T.evaluate(list(laws.items()), F1, V)
+F2 = T.Facts(base)
+bad2 = T.evaluate(rest + explicit, F2, V)
+heads = {T.atom(f)[1] for _, l in explicit for f in l["derive"]}
 for h in sorted(heads):
     if F1.by.get(h, set()) != F2.by.get(h, set()):
-        fails.append(f"導く文が違う: {h}（元 {len(F1.by.get(h, ()))} 件、全称法則 {len(F2.by.get(h, ()))} 件）")
+        fails.append(f"導く文が違う: {h}（全称法則 {len(F1.by.get(h, ()))} 件、定数の規則 {len(F2.by.get(h, ()))} 件）")
 if bad1 != bad2:
     fails.append("求める文の違反が違う")
-print(f"現行の包含・合成の法則 {len(sel)} 本（包含 {sum(1 for s in shapes.values() if s == 'incl')}・合成 {sum(1 for s in shapes.values() if s == 'comp')}）→ 全称法則 2 本 + 宣言の文 {len(decls)} 件。導く関係 {len(heads)} 個")
+if not (incl and byname):
+    fails.append("宣言の文が、体系に 1 件もない")
+print(f"全称法則 {len(univ)} 本 + 宣言の文 {len(decl)} 件（包含 {len(incl)}・合成 {len(byname)}）。展開した規則 {len(explicit)} 本と、導く関係 {len(heads)} 個の文・違反が同じか比べた")
 if fails:
     print("\n".join(fails))
     sys.exit(1)

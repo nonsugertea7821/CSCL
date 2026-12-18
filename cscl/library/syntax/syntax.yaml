@@ -18,7 +18,7 @@ grammar:
   strategy: [replace, every_step, distinct, recorded, changes_state]
   world: [world, closed_world]
   laws: [law_rule, law_given]
-  rule_word: [v_assume, v_derive, v_require, v_govern, variable, law_relation]
+  rule_word: [v_assume, v_derive, v_require, v_govern, v_declare, variable, law_relation, decl_relation]
   use_word: [v_use, v_presume]
   domain: [domain, axes, nodes, individuals, facts]
   individuals: [is, display, val]
@@ -121,6 +121,9 @@ nodes:
   v_require: {display: 成り立つことを求める, extends: v_refer, from: law_rule, to: required, holds: [{is: v_refer, from: from, to: to}]}
   variable: {display: 変数, extends: expression_part, mod: {of: [v_refer, from], with: law_rule}}
   law_relation: {display: 導いた関係, extends: expression_part, mod: {of: [v_refer, to], with: derived}}
+  decl_relation: {display: 宣言の関係, extends: expression_part, mod: {of: [v_refer, to], with: declared}}
+  declared: {display: 法則が宣言する文, extends: sentence_refer_from_state_relation, mod: {of: [v_declare, to], with: law_rule}, many: true}
+  v_declare: {display: 宣言する, extends: v_refer, from: law_rule, to: declared}
   v_govern: {display: 掛かる, extends: v_refer, from: law_given, to: information_entity}
   system_act: {display: 体系そのものの行為, extends: v_refer, from: system}
   grammar_rule: {display: 文法の規則, extends: sentence, mod: {of: [v_refer, from], with: expression_part}}
@@ -194,18 +197,11 @@ individuals:
   r_entail: {is: law_relation, display: 限定として含意する}
   r_has: {is: law_relation, display: 式を（含意によっても）持つ}
   r_visible: {is: law_relation, display: 参照できる}
-  parent_by_extends: {is: law_rule, display: extends に書いたものは上位}
   parent_by_is: {is: law_rule, display: 「属する」の始点として限定した種類は上位}
-  ancestor_by_parent: {is: law_rule, display: 上位は祖先}
-  ancestor_by_step: {is: law_rule, display: 上位の祖先は祖先}
   acyclic: {is: law_rule, display: 定義は自分自身を参照しない（自分の祖先にならない）}
-  inherit_from_own: {is: law_rule, display: 端 from は自分に書いたもの}
   inherit_from: {is: law_rule, display: 端 from を書かなければ上位から引き継ぐ}
-  inherit_to_own: {is: law_rule, display: 端 to は自分に書いたもの}
   inherit_to: {is: law_rule, display: 端 to を書かなければ上位から引き継ぐ}
-  inherit_new_kind_own: {is: law_rule, display: 端 new_kind は自分に書いたもの}
   inherit_new_kind: {is: law_rule, display: 端 new_kind を書かなければ上位から引き継ぐ}
-  kind_up_by_parent: {is: law_rule, display: 上位は種類として上}
   kind_up_by_form_from: {is: law_rule, display: 形（from）は、その位置の端の種類の下}
   kind_up_by_form_to: {is: law_rule, display: 形（to）は、その位置の端の種類の下}
   kind_up_by_form_new: {is: law_rule, display: 形（new）は、その位置の端の種類の下}
@@ -219,9 +215,7 @@ individuals:
   verb_ref_with_verb_from: {is: law_rule, display: 始点で限定する相手の位置が動詞を受け取るなら、相手は始点と終点の種類を持つ}
   verb_ref_with_verb_to: {is: law_rule, display: 終点で限定する相手の位置が動詞を受け取るなら、相手は始点と終点の種類を持つ}
   r_overlap: {is: law_relation, display: 種類として重なる}
-  overlap_down: {is: law_rule, display: 下なら重なる}
   overlap_up: {is: law_rule, display: 上なら重なる}
-  below_by_is: {is: law_rule, display: 個体はその種類の下}
   mod_fits_from: {is: law_rule, display: 始点で限定したものの上位は、その動詞の始点の種類と重なる}
   mod_fits_to: {is: law_rule, display: 終点で限定したものの上位は、その動詞の終点の種類と重なる}
   mod_with_fits_from: {is: law_rule, display: 始点で限定する相手は、その動詞の終点の種類と重なる}
@@ -231,20 +225,10 @@ individuals:
   named_any: {is: law_rule, display: any は名のあるもの}
   mod_with_named: {is: law_rule, display: 限定する相手は、名のあるもの}
   one_spelling: {is: law_rule, display: 同じ領域で同じ綴りの語は、どこに書かれても同じものを指す}
-  below_by_step: {is: law_rule, display: 種類として上のものの下は下}
   narrow_from: {is: law_rule, display: 下位の動詞の端 from は、上位の動詞の端を狭める}
   narrow_to: {is: law_rule, display: 下位の動詞の端 to は、上位の動詞の端を狭める}
-  limit_by_mod: {is: law_rule, display: mod は限定}
-  limit_by_val: {is: law_rule, display: val は限定}
-  limit_by_cmp: {is: law_rule, display: cmp は限定}
   single: {is: law_rule, display: 1つのノードが足せる限定は1つだけ}
-  own_by_limit: {is: law_rule, display: r_limit は自分で足した式}
-  own_by_from: {is: law_rule, display: from は自分で足した式}
-  own_by_to: {is: law_rule, display: to は自分で足した式}
-  own_by_new_kind: {is: law_rule, display: new_kind は自分で足した式}
   own_by_axis: {is: law_rule, display: axis は自分で足した式}
-  acc_own: {is: law_rule, display: 自分で足した式は積み上がった式}
-  acc_ancestor: {is: law_rule, display: 祖先が足した式は積み上がった式}
   adds: {is: law_rule, display: 上位に積み上がっていない式を自分で足している}
   concept_kind: {is: law_rule, display: 上位を持ち、修飾語・形・動詞でないものは概念}
   root_kind: {is: law_rule, display: 上位も形も位置の指定も状態も持たないものは根}
@@ -266,7 +250,6 @@ individuals:
   sees: {is: law_rule, display: 別の概念のうち、自分の領域から見えるものが候補}
   sibling: {is: law_rule, display: 同じ上位を持つ別の概念は、比べる組}
   lacks: {is: law_rule, display: 組の相手の式のうち、自分が持たないものがある}
-  pair_near: {is: law_rule, display: 上位の下にある別の概念は、比べる組}
   pair_back: {is: law_rule, display: 比べる組は向きを問わない}
   mod_lacks_with: {is: law_rule, display: 同じ位置の限定の相手が持つ with を持たない}
   mod_lacks_neg: {is: law_rule, display: 同じ位置の限定の相手が持つ neg を持たない}
@@ -274,11 +257,9 @@ individuals:
   mod_lacks_at: {is: law_rule, display: 同じ位置の限定の相手が持つ at を持たない}
   mod_lacks_extends: {is: law_rule, display: 同じ位置の限定の相手が持つ extends を持たない}
   mod_lacks_mod: {is: law_rule, display: 同じ位置の限定の相手が持つ mod を持たない}
-  mod_differ_left: {is: law_rule, display: 自分が相手の語を欠く限定は、相手と違う}
   mod_differ_right: {is: law_rule, display: 相手が自分の語を欠く限定は、相手と違う}
   one_mod: {is: law_rule, display: 同じ動詞の同じ位置を、同じ語で限定する名前は1つだけ}
   one_form: {is: law_rule, display: 同じ動詞の同じ位置に来るものの名前は1つだけ}
-  differ_left: {is: law_rule, display: 自分が相手の式を欠くなら、2つは違う}
   differ_right: {is: law_rule, display: 相手が自分の式を欠くなら、2つは違う}
   one_name: {is: law_rule, display: 互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない}
   one_structure: {is: law_rule, display: 式を最後まで展開して同じになる二つは、同じ名前で書く}
@@ -288,27 +269,21 @@ individuals:
   qualified_by_at: {is: law_rule, display: 範囲の付いた限定}
   same_slot: {is: law_rule, display: 同じ動詞の同じ位置を限定する2つ}
   entail_by_axis: {is: law_rule, display: 下位の軸は、上位の軸を含意する（円の量は量でもある）}
-  entail_by_axis_step: {is: law_rule, display: 軸の含意は、上位の軸の上位にも及ぶ}
   at_axis: {is: law_rule, display: 限定が値を指定する軸は、比べる概念の値の軸かその上位（円の量で年齢を比べない）}
   deep_end: {is: law_rule, display: 自前の式の端に、祖先が3つ以上ある種類があれば、深い端を持つ}
   shallow_ends: {is: law_rule, display: 自前の式に端があり、深い端を持たなければ、浅い端だけで定義される}
   deep_end_ind: {is: law_rule, display: 自前の式の端に、属する種類が3つ以上ある個体があれば、深い端を持つ}
   shallow_ends_ind: {is: law_rule, display: 自前の式の端に個体があり、深い端を持たなければ、浅い端だけで定義される}
-  above_by_ancestor: {is: law_rule, display: 祖先は上位である}
   above_by_fact: {is: law_rule, display: 種類どうしの事実で上位に持つと書いたものは、上位である}
   above_is_ancestor: {is: law_rule, display: 上位は祖先である}
   above_asymmetric: {is: law_rule, display: 上位の逆は上位でない}
   above_transitive: {is: law_rule, display: 上位の上位は上位である}
   has_by_depth: {is: law_rule, display: 上位を3つ以上持つものは、上位を3つ以上持つという限定を持つ}
   entail_by_with: {is: law_rule, display: 同じ動詞の同じ位置で、端が下位の限定は、端が上位の限定を含意する（どちらも否定・数量・範囲なし）}
-  has_by_acc: {is: law_rule, display: 積み上がった式は持つ}
-  has_by_entail: {is: law_rule, display: 積み上がった式が含意する式も持つ}
   specific_missing: {is: law_rule, display: 候補の式に、自分にない式がある}
   specific: {is: law_rule, display: より具体的な概念があればその下に置く}
   unique_in_domain: {is: law_rule, display: 表示語は同じ領域の中で重複しない}
   visible_self: {is: law_rule, display: 領域は自分を参照できる}
-  visible_use: {is: law_rule, display: 領域は使う領域を参照できる}
-  visible_trans: {is: law_rule, display: 使う領域が参照できる領域も参照できる}
   layered: {is: law_rule, display: 参照できるのは自分の領域と使う領域だけ}
   truth_two: {is: law_rule, display: 真偽の軸は true と false を持つ}
   truth_only: {is: law_rule, display: 真偽の軸の値は true か false}
@@ -359,15 +334,8 @@ individuals:
   role_whole_to_new: {is: law_rule, display: 作るものを部分、終点を全体とする動詞で、終点の位置の限定は作るものを持つとき、限定される種類を全体とする}
   mod_part: {is: law_rule, display: 肯定の限定で、限定される種類を部分とするものは、相手の部分と限定する}
   mod_whole: {is: law_rule, display: 肯定の限定で、限定される種類を全体とするものは、相手を部分に持つと限定する}
-  mod_part_up_own: {is: law_rule, display: 自分の、部分の限定}
-  mod_part_up_step: {is: law_rule, display: 上位の、部分の限定を引き継ぐ}
-  mod_whole_up_own: {is: law_rule, display: 自分の、全体の限定}
-  mod_whole_up_step: {is: law_rule, display: 上位の、全体の限定を引き継ぐ}
-  kind_is: {is: law_rule, display: 個体の種類}
   kind_self: {is: law_rule, display: 種類は自分の種類}
   part_fact: {is: law_rule, display: 部分の動詞の事実は、始点が終点の部分}
-  kmp: {is: law_rule, display: 種類の、部分の限定}
-  kmw: {is: law_rule, display: 種類の、全体の限定}
   part_dir_part: {is: law_rule, display: 事実で部分であるものの種類は、全体の種類が部分と限定された相手の下にない}
   part_dir_whole: {is: law_rule, display: 事実で全体であるものの種類は、部分の種類が全体と限定された相手の下にない}
   role_any_part: {is: law_rule, display: 部分とする限定は、部分と全体の限定}
@@ -398,11 +366,7 @@ individuals:
   collection_level: {is: law_rule, display: 種類の集まりの成員は、1階の種類。種類の集まりそのものを成員にしない}
   in_by_collect: {is: law_rule, display: 集まりが集めた種類は、その集まりに属する}
   in_inherit: {is: law_rule, display: 集まりに属する種類の下位も、その集まりに属する}
-  ind_kind_self: {is: law_rule, display: 個体の種類}
-  ind_kind_step: {is: law_rule, display: 個体の種類の上位}
   ternary_verb: {is: law_rule, display: 第三のものの種類を持つ動詞}
-  op_of_self: {is: law_rule, display: 事実の動詞}
-  op_of_up: {is: law_rule, display: 事実の動詞の上位の動詞}
   collected_kind: {is: law_rule, display: 集まりが直接集めた種類}
   defined_by_fact_from: {is: law_rule, display: 事実の始点の種類には、その動詞が定義されている}
   defined_by_fact_to: {is: law_rule, display: 事実の終点の種類には、その動詞が定義されている}
@@ -413,41 +377,26 @@ individuals:
 
 facts:
   - {is: v_use, from: syntax, to: ontology}
-  - {is: v_assume, from: parent_by_extends, to: {is: extends, from: var1, to: var2}}
-  - {is: v_derive, from: parent_by_extends, to: {is: r_parent, from: var1, to: var2}}
   - {is: v_assume, from: parent_by_is, to: {is: mod, from: var1, to: var3}}
   - {is: v_assume, from: parent_by_is, to: {is: of, from: var3, to: is}}
   - {is: v_assume, from: parent_by_is, to: {is: position, from: var3, to: from}}
   - {is: v_assume, from: parent_by_is, to: {is: with, from: var3, to: var2}}
   - {is: v_assume, from: parent_by_is, to: {is: neg, from: var3, to: true, neg: true}}
   - {is: v_derive, from: parent_by_is, to: {is: r_parent, from: var1, to: var2}}
-  - {is: v_assume, from: ancestor_by_parent, to: {is: r_parent, from: var1, to: var2}}
-  - {is: v_derive, from: ancestor_by_parent, to: {is: r_ancestor, from: var1, to: var2}}
-  - {is: v_assume, from: ancestor_by_step, to: {is: r_parent, from: var1, to: var3}}
-  - {is: v_assume, from: ancestor_by_step, to: {is: r_ancestor, from: var3, to: var2}}
-  - {is: v_derive, from: ancestor_by_step, to: {is: r_ancestor, from: var1, to: var2}}
   - {is: v_assume, from: acyclic, to: {is: r_ancestor, from: var1, to: var2}}
   - {is: v_require, from: acyclic, to: {is: same, from: var1, to: var2, neg: true}}
-  - {is: v_assume, from: inherit_from_own, to: {is: from, from: var1, to: var2}}
-  - {is: v_derive, from: inherit_from_own, to: {is: r_end_from, from: var1, to: var2}}
   - {is: v_assume, from: inherit_from, to: {is: extends, from: var1, to: var3}}
   - {is: v_assume, from: inherit_from, to: {is: r_end_from, from: var3, to: var2}}
   - {is: v_assume, from: inherit_from, to: {is: from, from: var1, to: var4, neg: true}}
   - {is: v_derive, from: inherit_from, to: {is: r_end_from, from: var1, to: var2}}
-  - {is: v_assume, from: inherit_to_own, to: {is: to, from: var1, to: var2}}
-  - {is: v_derive, from: inherit_to_own, to: {is: r_end_to, from: var1, to: var2}}
   - {is: v_assume, from: inherit_to, to: {is: extends, from: var1, to: var3}}
   - {is: v_assume, from: inherit_to, to: {is: r_end_to, from: var3, to: var2}}
   - {is: v_assume, from: inherit_to, to: {is: to, from: var1, to: var4, neg: true}}
   - {is: v_derive, from: inherit_to, to: {is: r_end_to, from: var1, to: var2}}
-  - {is: v_assume, from: inherit_new_kind_own, to: {is: new_kind, from: var1, to: var2}}
-  - {is: v_derive, from: inherit_new_kind_own, to: {is: r_end_new_kind, from: var1, to: var2}}
   - {is: v_assume, from: inherit_new_kind, to: {is: extends, from: var1, to: var3}}
   - {is: v_assume, from: inherit_new_kind, to: {is: r_end_new_kind, from: var3, to: var2}}
   - {is: v_assume, from: inherit_new_kind, to: {is: new_kind, from: var1, to: var4, neg: true}}
   - {is: v_derive, from: inherit_new_kind, to: {is: r_end_new_kind, from: var1, to: var2}}
-  - {is: v_assume, from: kind_up_by_parent, to: {is: r_parent, from: var1, to: var2}}
-  - {is: v_derive, from: kind_up_by_parent, to: {is: r_kind_up, from: var1, to: var2}}
   - {is: v_assume, from: kind_up_by_form_from, to: {is: form, from: var1, to: var3}}
   - {is: v_assume, from: kind_up_by_form_from, to: {is: position, from: var1, to: from}}
   - {is: v_assume, from: kind_up_by_form_from, to: {is: r_end_from, from: var3, to: var2}}
@@ -494,13 +443,8 @@ facts:
   - {is: v_assume, from: verb_ref_with_verb_to, to: {is: r_end_from, from: var3, to: var5}}
   - {is: v_assume, from: verb_ref_with_verb_to, to: {is: r_below, from: var5, to: ontology.verb_ref}}
   - {is: v_require, from: verb_ref_with_verb_to, to: {is: r_two_ends, from: var4}}
-  - {is: v_assume, from: overlap_down, to: {is: r_below, from: var1, to: var2}}
-  - {is: v_derive, from: overlap_down, to: {is: r_overlap, from: var1, to: var2}}
   - {is: v_assume, from: overlap_up, to: {is: r_below, from: var2, to: var1}}
   - {is: v_derive, from: overlap_up, to: {is: r_overlap, from: var1, to: var2}}
-  - {is: v_assume, from: below_by_is, to: {is: is, from: var1, to: var3}}
-  - {is: v_assume, from: below_by_is, to: {is: r_below, from: var3, to: var2}}
-  - {is: v_derive, from: below_by_is, to: {is: r_below, from: var1, to: var2}}
   - {is: v_assume, from: mod_fits_from, to: {is: mod, from: var1, to: var2}}
   - {is: v_assume, from: mod_fits_from, to: {is: of, from: var2, to: var3}}
   - {is: v_assume, from: mod_fits_from, to: {is: position, from: var2, to: from}}
@@ -538,9 +482,6 @@ facts:
   - {is: v_assume, from: one_spelling, to: {is: r_written, from: var1, to: var2}}
   - {is: v_assume, from: one_spelling, to: {is: r_written, from: var1, to: var3}}
   - {is: v_require, from: one_spelling, to: {is: same, from: var2, to: var3}}
-  - {is: v_assume, from: below_by_step, to: {is: r_kind_up, from: var1, to: var3}}
-  - {is: v_assume, from: below_by_step, to: {is: r_below, from: var3, to: var2}}
-  - {is: v_derive, from: below_by_step, to: {is: r_below, from: var1, to: var2}}
   - {is: v_assume, from: narrow_from, to: {is: from, from: var1, to: var2}}
   - {is: v_assume, from: narrow_from, to: {is: extends, from: var1, to: var3}}
   - {is: v_assume, from: narrow_from, to: {is: r_end_from, from: var3, to: var4}}
@@ -551,31 +492,12 @@ facts:
   - {is: v_assume, from: narrow_to, to: {is: r_end_to, from: var3, to: var4}}
   - {is: v_assume, from: narrow_to, to: {is: r_end_from, from: var3, to: var5}}
   - {is: v_require, from: narrow_to, to: {is: r_below, from: var2, to: var4}}
-  - {is: v_assume, from: limit_by_mod, to: {is: mod, from: var1, to: var2}}
-  - {is: v_derive, from: limit_by_mod, to: {is: r_limit, from: var1, to: var2}}
-  - {is: v_assume, from: limit_by_val, to: {is: val, from: var1, to: var2}}
-  - {is: v_derive, from: limit_by_val, to: {is: r_limit, from: var1, to: var2}}
-  - {is: v_assume, from: limit_by_cmp, to: {is: cmp, from: var1, to: var2}}
-  - {is: v_derive, from: limit_by_cmp, to: {is: r_limit, from: var1, to: var2}}
   - {is: v_assume, from: single, to: {is: r_limit, from: var1, to: var2}}
   - {is: v_assume, from: single, to: {is: r_limit, from: var1, to: var3}}
   - {is: v_require, from: single, to: {is: same, from: var2, to: var3}}
-  - {is: v_assume, from: own_by_limit, to: {is: r_limit, from: var1, to: var2}}
-  - {is: v_derive, from: own_by_limit, to: {is: r_own, from: var1, to: var2}}
-  - {is: v_assume, from: own_by_from, to: {is: from, from: var1, to: var2}}
-  - {is: v_derive, from: own_by_from, to: {is: r_own, from: var1, to: var2}}
-  - {is: v_assume, from: own_by_to, to: {is: to, from: var1, to: var2}}
-  - {is: v_derive, from: own_by_to, to: {is: r_own, from: var1, to: var2}}
-  - {is: v_assume, from: own_by_new_kind, to: {is: new_kind, from: var1, to: var2}}
-  - {is: v_derive, from: own_by_new_kind, to: {is: r_own, from: var1, to: var2}}
   - {is: v_assume, from: own_by_axis, to: {is: axis, from: var1, to: var2}}
   - {is: v_assume, from: own_by_axis, to: {is: exists, from: var1}}
   - {is: v_derive, from: own_by_axis, to: {is: r_own, from: var1, to: var2}}
-  - {is: v_assume, from: acc_own, to: {is: r_own, from: var1, to: var2}}
-  - {is: v_derive, from: acc_own, to: {is: r_acc, from: var1, to: var2}}
-  - {is: v_assume, from: acc_ancestor, to: {is: r_ancestor, from: var1, to: var3}}
-  - {is: v_assume, from: acc_ancestor, to: {is: r_own, from: var3, to: var2}}
-  - {is: v_derive, from: acc_ancestor, to: {is: r_acc, from: var1, to: var2}}
   - {is: v_assume, from: adds, to: {is: r_parent, from: var1, to: var3}}
   - {is: v_assume, from: adds, to: {is: r_own, from: var1, to: var2}}
   - {is: v_assume, from: adds, to: {is: r_has, from: var3, to: var2, neg: true}}
@@ -674,8 +596,6 @@ facts:
   - {is: v_assume, from: sibling, to: {is: r_concept, from: var2}}
   - {is: v_assume, from: sibling, to: {is: same, from: var1, to: var2, neg: true}}
   - {is: v_derive, from: sibling, to: {is: r_pair, from: var1, to: var2}}
-  - {is: v_assume, from: pair_near, to: {is: r_near, from: var1, to: var2}}
-  - {is: v_derive, from: pair_near, to: {is: r_pair, from: var1, to: var2}}
   - {is: v_assume, from: pair_back, to: {is: r_near, from: var2, to: var1}}
   - {is: v_derive, from: pair_back, to: {is: r_pair, from: var1, to: var2}}
   - {is: v_assume, from: mod_lacks_with, to: {is: r_same_slot, from: var1, to: var2}}
@@ -702,8 +622,6 @@ facts:
   - {is: v_assume, from: mod_lacks_mod, to: {is: mod, from: var2, to: var3}}
   - {is: v_assume, from: mod_lacks_mod, to: {is: mod, from: var1, to: var3, neg: true}}
   - {is: v_derive, from: mod_lacks_mod, to: {is: r_mod_lacks, from: var1, to: var2}}
-  - {is: v_assume, from: mod_differ_left, to: {is: r_mod_lacks, from: var1, to: var2}}
-  - {is: v_derive, from: mod_differ_left, to: {is: r_mod_differ, from: var1, to: var2}}
   - {is: v_assume, from: mod_differ_right, to: {is: r_mod_lacks, from: var2, to: var1}}
   - {is: v_derive, from: mod_differ_right, to: {is: r_mod_differ, from: var1, to: var2}}
   - {is: v_assume, from: one_mod, to: {is: r_same_slot, from: var1, to: var2}}
@@ -720,8 +638,6 @@ facts:
   - {is: v_assume, from: lacks, to: {is: r_acc, from: var2, to: var3}}
   - {is: v_assume, from: lacks, to: {is: r_has, from: var1, to: var3, neg: true}}
   - {is: v_derive, from: lacks, to: {is: r_lacks, from: var1, to: var2}}
-  - {is: v_assume, from: differ_left, to: {is: r_lacks, from: var1, to: var2}}
-  - {is: v_derive, from: differ_left, to: {is: r_differ, from: var1, to: var2}}
   - {is: v_assume, from: differ_right, to: {is: r_lacks, from: var2, to: var1}}
   - {is: v_derive, from: differ_right, to: {is: r_differ, from: var1, to: var2}}
   - {is: v_assume, from: one_name, to: {is: r_pair, from: var1, to: var2}}
@@ -764,9 +680,6 @@ facts:
   - {is: v_assume, from: entail_by_axis, to: {is: axis, from: var3, to: var1}}
   - {is: v_assume, from: entail_by_axis, to: {is: axis, from: var1, to: var2}}
   - {is: v_derive, from: entail_by_axis, to: {is: r_entail, from: var1, to: var2}}
-  - {is: v_assume, from: entail_by_axis_step, to: {is: r_entail, from: var1, to: var2}}
-  - {is: v_assume, from: entail_by_axis_step, to: {is: axis, from: var2, to: var3}}
-  - {is: v_derive, from: entail_by_axis_step, to: {is: r_entail, from: var1, to: var3}}
   - {is: v_assume, from: deep_end, to: {is: r_own, from: var1, to: var2}}
   - {is: v_assume, from: deep_end, to: {is: with, from: var2, to: var3}}
   - {is: v_assume, from: deep_end, to: {is: exists, from: var3}}
@@ -786,8 +699,6 @@ facts:
   - {is: v_assume, from: shallow_ends_ind, to: {is: r_ind_kind, from: var3, to: var4}}
   - {is: v_assume, from: shallow_ends_ind, to: {is: r_deep_end, from: var1, neg: true}}
   - {is: v_derive, from: shallow_ends_ind, to: {is: r_shallow, from: var1}}
-  - {is: v_assume, from: above_by_ancestor, to: {is: r_ancestor, from: var1, to: var2}}
-  - {is: v_derive, from: above_by_ancestor, to: {is: above, from: var1, to: var2}}
   - {is: v_assume, from: above_by_fact, to: {is: of, from: var1, to: v_above}}
   - {is: v_assume, from: above_by_fact, to: {is: from, from: var1, to: var2}}
   - {is: v_assume, from: above_by_fact, to: {is: to, from: var1, to: var3}}
@@ -810,11 +721,6 @@ facts:
   - {is: v_assume, from: at_axis, to: {is: r_entail, from: var3, to: var4}}
   - {is: v_assume, from: at_axis, to: {is: r_has, from: var2, to: var4}}
   - {is: v_require, from: at_axis, to: {is: r_has, from: var2, to: var3}}
-  - {is: v_assume, from: has_by_acc, to: {is: r_acc, from: var1, to: var2}}
-  - {is: v_derive, from: has_by_acc, to: {is: r_has, from: var1, to: var2}}
-  - {is: v_assume, from: has_by_entail, to: {is: r_acc, from: var1, to: var3}}
-  - {is: v_assume, from: has_by_entail, to: {is: r_entail, from: var3, to: var2}}
-  - {is: v_derive, from: has_by_entail, to: {is: r_has, from: var1, to: var2}}
   - {is: v_assume, from: specific_missing, to: {is: r_candidate, from: var1, to: var2}}
   - {is: v_assume, from: specific_missing, to: {is: r_acc, from: var2, to: var3}}
   - {is: v_assume, from: specific_missing, to: {is: r_acc, from: var1, to: var3, neg: true}}
@@ -828,11 +734,6 @@ facts:
   - {is: v_require, from: unique_in_domain, to: {is: same, from: var1, to: var2}}
   - {is: v_assume, from: visible_self, to: {is: domain, from: var1, to: var3}}
   - {is: v_derive, from: visible_self, to: {is: r_visible, from: var3, to: var3}}
-  - {is: v_assume, from: visible_use, to: {is: v_use, from: var1, to: var2}}
-  - {is: v_derive, from: visible_use, to: {is: r_visible, from: var1, to: var2}}
-  - {is: v_assume, from: visible_trans, to: {is: r_visible, from: var1, to: var2}}
-  - {is: v_assume, from: visible_trans, to: {is: r_visible, from: var2, to: var3}}
-  - {is: v_derive, from: visible_trans, to: {is: r_visible, from: var1, to: var3}}
   - {is: v_assume, from: layered, to: {is: refer, from: var1, to: var2}}
   - {is: v_assume, from: layered, to: {is: domain, from: var1, to: var3}}
   - {is: v_assume, from: layered, to: {is: domain, from: var2, to: var4}}
@@ -933,23 +834,11 @@ facts:
   - {is: v_assume, from: mod_part, to: {is: neg, from: var2, to: true, neg: true}}
   - {is: v_assume, from: mod_part, to: {is: r_t_part, from: var2}}
   - {is: v_derive, from: mod_part, to: {is: r_mod_part, from: var1, to: var3}}
-  - {is: v_assume, from: mod_part_up_own, to: {is: r_mod_part, from: var1, to: var2}}
-  - {is: v_derive, from: mod_part_up_own, to: {is: r_mod_part_up, from: var1, to: var2}}
-  - {is: v_assume, from: mod_part_up_step, to: {is: r_parent, from: var1, to: var3}}
-  - {is: v_assume, from: mod_part_up_step, to: {is: r_mod_part_up, from: var3, to: var2}}
-  - {is: v_derive, from: mod_part_up_step, to: {is: r_mod_part_up, from: var1, to: var2}}
   - {is: v_assume, from: mod_whole, to: {is: mod, from: var1, to: var2}}
   - {is: v_assume, from: mod_whole, to: {is: with, from: var2, to: var3}}
   - {is: v_assume, from: mod_whole, to: {is: neg, from: var2, to: true, neg: true}}
   - {is: v_assume, from: mod_whole, to: {is: r_t_whole, from: var2}}
   - {is: v_derive, from: mod_whole, to: {is: r_mod_whole, from: var1, to: var3}}
-  - {is: v_assume, from: mod_whole_up_own, to: {is: r_mod_whole, from: var1, to: var2}}
-  - {is: v_derive, from: mod_whole_up_own, to: {is: r_mod_whole_up, from: var1, to: var2}}
-  - {is: v_assume, from: mod_whole_up_step, to: {is: r_parent, from: var1, to: var3}}
-  - {is: v_assume, from: mod_whole_up_step, to: {is: r_mod_whole_up, from: var3, to: var2}}
-  - {is: v_derive, from: mod_whole_up_step, to: {is: r_mod_whole_up, from: var1, to: var2}}
-  - {is: v_assume, from: kind_is, to: {is: is, from: var1, to: var2}}
-  - {is: v_derive, from: kind_is, to: {is: r_kind, from: var1, to: var2}}
   - {is: v_assume, from: kind_self, to: {is: exists, from: var1}}
   - {is: v_derive, from: kind_self, to: {is: r_kind, from: var1, to: var1}}
   - {is: v_assume, from: part_fact, to: {is: fact_verb, from: var1, to: var2}}
@@ -957,12 +846,6 @@ facts:
   - {is: v_assume, from: part_fact, to: {is: fact_from, from: var1, to: var3}}
   - {is: v_assume, from: part_fact, to: {is: fact_to, from: var1, to: var4}}
   - {is: v_derive, from: part_fact, to: {is: r_part_fact, from: var3, to: var4}}
-  - {is: v_assume, from: kmp, to: {is: r_kind, from: var1, to: var2}}
-  - {is: v_assume, from: kmp, to: {is: r_mod_part_up, from: var2, to: var3}}
-  - {is: v_derive, from: kmp, to: {is: r_kmp, from: var1, to: var3}}
-  - {is: v_assume, from: kmw, to: {is: r_kind, from: var1, to: var2}}
-  - {is: v_assume, from: kmw, to: {is: r_mod_whole_up, from: var2, to: var3}}
-  - {is: v_derive, from: kmw, to: {is: r_kmw, from: var1, to: var3}}
   - {is: v_assume, from: part_dir_part, to: {is: r_part_fact, from: var1, to: var2}}
   - {is: v_assume, from: part_dir_part, to: {is: r_kmp, from: var2, to: var3}}
   - {is: v_assume, from: part_dir_part, to: {is: r_kind, from: var1, to: var4}}
@@ -1020,18 +903,8 @@ facts:
   - {is: v_assume, from: in_inherit, to: {is: r_in, from: var1, to: var2}}
   - {is: v_assume, from: in_inherit, to: {is: r_ancestor, from: var3, to: var1}}
   - {is: v_derive, from: in_inherit, to: {is: r_in, from: var3, to: var2}}
-  - {is: v_assume, from: ind_kind_self, to: {is: is, from: var1, to: var2}}
-  - {is: v_derive, from: ind_kind_self, to: {is: r_ind_kind, from: var1, to: var2}}
-  - {is: v_assume, from: ind_kind_step, to: {is: is, from: var1, to: var3}}
-  - {is: v_assume, from: ind_kind_step, to: {is: r_ancestor, from: var3, to: var2}}
-  - {is: v_derive, from: ind_kind_step, to: {is: r_ind_kind, from: var1, to: var2}}
   - {is: v_assume, from: ternary_verb, to: {is: r_end_new_kind, from: var1, to: var2}}
   - {is: v_derive, from: ternary_verb, to: {is: r_ternary, from: var1}}
-  - {is: v_assume, from: op_of_self, to: {is: of, from: var1, to: var2}}
-  - {is: v_derive, from: op_of_self, to: {is: r_op_of, from: var1, to: var2}}
-  - {is: v_assume, from: op_of_up, to: {is: of, from: var1, to: var3}}
-  - {is: v_assume, from: op_of_up, to: {is: r_ancestor, from: var3, to: var2}}
-  - {is: v_derive, from: op_of_up, to: {is: r_op_of, from: var1, to: var2}}
   - {is: v_assume, from: defined_by_fact_from, to: {is: r_op_of, from: var1, to: var2}}
   - {is: v_assume, from: defined_by_fact_from, to: {is: from, from: var1, to: var3}}
   - {is: v_derive, from: defined_by_fact_from, to: {is: r_defined, from: var3, to: var2}}
@@ -1061,3 +934,68 @@ facts:
   - {is: v_assume, from: collected_kind, to: {is: of, from: var1, to: v_collect}}
   - {is: v_assume, from: collected_kind, to: {is: to, from: var1, to: var2}}
   - {is: v_derive, from: collected_kind, to: {is: r_collected, from: var2}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: extends, to: r_parent}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_parent, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: ancestor_by_step, to: r_parent}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: ancestor_by_step, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: ancestor_by_step, to: r_ancestor}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: from, to: r_end_from}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: to, to: r_end_to}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: new_kind, to: r_end_new_kind}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_parent, to: r_kind_up}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_below, to: r_overlap}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: below_by_is, to: is}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: below_by_is, to: r_below}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: below_by_is, to: r_below}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: below_by_step, to: r_kind_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: below_by_step, to: r_below}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: below_by_step, to: r_below}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: mod, to: r_limit}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: val, to: r_limit}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: cmp, to: r_limit}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_limit, to: r_own}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: from, to: r_own}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: to, to: r_own}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: new_kind, to: r_own}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_own, to: r_acc}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: acc_ancestor, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: acc_ancestor, to: r_own}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: acc_ancestor, to: r_acc}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_near, to: r_pair}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_mod_lacks, to: r_mod_differ}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_lacks, to: r_differ}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: entail_by_axis_step, to: r_entail}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: entail_by_axis_step, to: axis}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: entail_by_axis_step, to: r_entail}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_ancestor, to: above}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_acc, to: r_has}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: has_by_entail, to: r_acc}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: has_by_entail, to: r_entail}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: has_by_entail, to: r_has}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: v_use, to: r_visible}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: visible_trans, to: r_visible}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: visible_trans, to: r_visible}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: visible_trans, to: r_visible}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_mod_part, to: r_mod_part_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: mod_part_up_step, to: r_parent}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: mod_part_up_step, to: r_mod_part_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: mod_part_up_step, to: r_mod_part_up}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: r_mod_whole, to: r_mod_whole_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: mod_whole_up_step, to: r_parent}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: mod_whole_up_step, to: r_mod_whole_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: mod_whole_up_step, to: r_mod_whole_up}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: is, to: r_kind}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: kmp, to: r_kind}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: kmp, to: r_mod_part_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: kmp, to: r_kmp}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: kmw, to: r_kind}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: kmw, to: r_mod_whole_up}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: kmw, to: r_kmw}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: is, to: r_ind_kind}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: ind_kind_step, to: is}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: ind_kind_step, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: ind_kind_step, to: r_ind_kind}}
+  - {is: v_declare, from: rel_include, to: {is: incl, from: of, to: r_op_of}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_l, from: op_of_up, to: of}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_m, from: op_of_up, to: r_ancestor}}
+  - {is: v_declare, from: rel_compose, to: {is: comp_t, from: op_of_up, to: r_op_of}}
