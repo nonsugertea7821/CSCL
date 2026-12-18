@@ -9,7 +9,13 @@ docs = D.load_lib(); P = "cscl/library/ja_dict/ja_dict.yaml"
 res = {}
 
 
-def law(d, verb_name, with_word_kind):
+# 最初の実行（求める文 r_concept）は results/d2_law_first/ に残す。r_concept は「動詞でないノード」を導く関係で、検査が通るはずの辞書でも 110 件（範囲 a）が反した。
+# 求める文に、ノードと個体のどちらにも成り立つ domain(c, d)（c はどこかの領域にある）を足して再実行する。
+# また、誤った項目は、最初は語の個体 w0 を使ったが、別々の作り方では w0 がなく別の理由で失敗したため、存在する語の個体の先頭を使う。
+REQS = ["r_concept", "domain"]
+
+
+def law(d, verb_name, with_word_kind, req="r_concept"):
     d["individuals"]["dict_target_concept"] = {"is": "law_rule", "display": "辞書の語が指す相手は概念"}
     f = d["facts"]
     A = lambda a: f.append({"is": "v_assume", "from": "dict_target_concept", "to": a})
@@ -17,26 +23,29 @@ def law(d, verb_name, with_word_kind):
     A({"is": "fact_from", "from": "var1", "to": "var2"})
     if with_word_kind: A({"is": "is", "from": "var2", "to": "word"})
     A({"is": "fact_to", "from": "var1", "to": "var3"})
-    f.append({"is": "v_require", "from": "dict_target_concept", "to": {"is": "r_concept", "from": "var3"}})
+    f.append({"is": "v_require", "from": "dict_target_concept", "to": ({"is": "r_concept", "from": "var3"} if req == "r_concept" else {"is": "domain", "from": "var3", "to": "var4"})})
 
 
-def attempt(stage, mode, verb_name, with_word_kind, bad):
+def attempt(stage, mode, verb_name, with_word_kind, bad, req):
     with tempfile.TemporaryDirectory() as dst:
         X.build(dst, docs, stage, mode, "v_refer")
         d = yaml.safe_load(open(os.path.join(dst, P), encoding="utf-8"))
-        law(d, verb_name, with_word_kind)
-        if bad: d["facts"].append({"is": "v_refer", "from": "w0", "to": "std.no_such_node"})
+        law(d, verb_name, with_word_kind, req)
+        if bad:
+            w = next(k for k, v in d["individuals"].items() if "val" in v)
+            d["facts"].append({"is": "v_refer", "from": w, "to": "std.no_such_node"})
         yaml.safe_dump(d, open(os.path.join(dst, P), "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
         code, lines, _ = X.run(dst)
         return {"code": code, "lines": len(lines), "head": lines[:3]}
 
 
-for verb_name in ("v_refer", "syntax.v_refer"):
+for req in REQS[1:]:
+  for verb_name in ("v_refer", "syntax.v_refer"):
     for wk in (True, False):
         for stage in ("a", "b"):
             for mode in ("share", "separate"):
                 for bad in (False, True):
-                    k = f"{verb_name}|word={wk}|{stage}-{mode}|bad={bad}"
-                    res[k] = attempt(stage, mode, verb_name, wk, bad)
+                    k = f"{req}|{verb_name}|word={wk}|{stage}-{mode}|bad={bad}"
+                    res[k] = attempt(stage, mode, verb_name, wk, bad, req)
                     print(k, res[k]["code"], res[k]["lines"], res[k]["head"][:2], flush=True)
 json.dump(res, open(os.path.join(HERE, "results", "d2_law.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

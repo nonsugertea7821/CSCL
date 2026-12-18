@@ -1,0 +1,290 @@
+{
+ "v_refer|word=True|a-share|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 75, var2=w70, var3=ontology.later_one",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 148, var2=w143, var3=syntax.v_refer"
+  ]
+ },
+ "v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 112,
+  "head": [
+   "検査に失敗: 111 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 46, var2=w41, var3=ontology.v_trigger",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 121, var2=w116, var3=std.learned"
+  ]
+ },
+ "v_refer|word=True|a-separate|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 63, var2=w_ontology_n_kind, var3=ontology.kind",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 64, var2=w_ontology_n_participant, var3=ontology.participant"
+  ]
+ },
+ "v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 112,
+  "head": [
+   "検査に失敗: 111 件",
+   " - ontology.yaml facts[1108]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w_signature_n_any, var3=signature.any"
+  ]
+ },
+ "v_refer|word=True|b-share|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 537, var2=w531, var3=syntax.kind_self",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 554, var2=w548, var3=syntax.def_by_extends"
+  ]
+ },
+ "v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 422,
+  "head": [
+   "検査に失敗: 421 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 82, var2=w77, var3=ontology.performer",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 582, var2=w575, var3=syntax.defined_inherit"
+  ]
+ },
+ "v_refer|word=True|b-separate|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 442, var2=w_syntax_i_mod_lacks_neg, var3=syntax.mod_lacks_neg",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 396, var2=w_syntax_i_mod_fits_to, var3=syntax.mod_fits_to"
+  ]
+ },
+ "v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 422,
+  "head": [
+   "検査に失敗: 421 件",
+   " - ontology.yaml facts[1419]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 131, var2=w_runtime_i_step, var3=runtime.step"
+  ]
+ },
+ "v_refer|word=False|a-share|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 231, var2=w226, var3=syntax.v_assume",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 72, var2=w67, var3=ontology.component"
+  ]
+ },
+ "v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 112,
+  "head": [
+   "検査に失敗: 111 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 54, var2=w49, var3=ontology.o",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 55, var2=w50, var3=ontology.dependent"
+  ]
+ },
+ "v_refer|word=False|a-separate|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 154, var2=w_syntax_n_refer_to_sentence, var3=syntax.refer_to_sentence",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 68, var2=w_ontology_n_b, var3=ontology.b"
+  ]
+ },
+ "v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 113,
+  "head": [
+   "検査に失敗: 112 件",
+   " - ontology.yaml facts[1107]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 78, var2=w_ontology_n_medium, var3=ontology.medium"
+  ]
+ },
+ "v_refer|word=False|b-share|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 389, var2=w384, var3=syntax.verb_ref_with_verb_from",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 365, var2=w360, var3=syntax.r_has"
+  ]
+ },
+ "v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 422,
+  "head": [
+   "検査に失敗: 421 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 570, var2=w564, var3=syntax.in_inherit",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 77, var2=w72, var3=ontology.later_one"
+  ]
+ },
+ "v_refer|word=False|b-separate|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 476, var2=w_syntax_i_specific_missing, var3=syntax.specific_missing",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 572, var2=w_syntax_i_ind_kind_step, var3=syntax.ind_kind_step"
+  ]
+ },
+ "v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 423,
+  "head": [
+   "検査に失敗: 422 件",
+   " - ontology.yaml facts[1418]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 402, var2=w_syntax_i_mod_with_named, var3=syntax.mod_with_named"
+  ]
+ },
+ "syntax.v_refer|word=True|a-share|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 33, var2=w28, var3=ontology.not_before_from",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 113, var2=w108, var3=signature.any"
+  ]
+ },
+ "syntax.v_refer|word=True|a-share|bad=True": {
+  "code": 1,
+  "lines": 112,
+  "head": [
+   "検査に失敗: 111 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 231, var2=w226, var3=syntax.v_assume",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 77, var2=w72, var3=ontology.expressed"
+  ]
+ },
+ "syntax.v_refer|word=True|a-separate|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 40, var2=w_ontology_n_v_compose, var3=ontology.v_compose",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 237, var2=w_syntax_n_system_act, var3=syntax.system_act"
+  ]
+ },
+ "syntax.v_refer|word=True|a-separate|bad=True": {
+  "code": 1,
+  "lines": 112,
+  "head": [
+   "検査に失敗: 111 件",
+   " - ontology.yaml facts[1108]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 170, var2=w_syntax_n_not_compose_from_mod, var3=syntax.not_compose_from_mod"
+  ]
+ },
+ "syntax.v_refer|word=True|b-share|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 519, var2=w513, var3=syntax.vpart_tn",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 384, var2=w379, var3=syntax.below_any"
+  ]
+ },
+ "syntax.v_refer|word=True|b-share|bad=True": {
+  "code": 1,
+  "lines": 422,
+  "head": [
+   "検査に失敗: 421 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 346, var2=w341, var3=syntax.r_own",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 189, var2=w184, var3=std.kpart_inherit"
+  ]
+ },
+ "syntax.v_refer|word=True|b-separate|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 530, var2=w_syntax_i_mod_part, var3=syntax.mod_part",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 448, var2=w_syntax_i_mod_differ_right, var3=syntax.mod_differ_right"
+  ]
+ },
+ "syntax.v_refer|word=True|b-separate|bad=True": {
+  "code": 1,
+  "lines": 422,
+  "head": [
+   "検査に失敗: 421 件",
+   " - ontology.yaml facts[1419]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 416, var2=w_syntax_i_acc_own, var3=syntax.acc_own"
+  ]
+ },
+ "syntax.v_refer|word=False|a-share|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 40, var2=w35, var3=ontology.v_compose",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 50, var2=w45, var3=ontology.v_level"
+  ]
+ },
+ "syntax.v_refer|word=False|a-share|bad=True": {
+  "code": 1,
+  "lines": 112,
+  "head": [
+   "検査に失敗: 111 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 154, var2=w149, var3=syntax.refer_to_sentence",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 9, var2=w4, var3=ja_basic.j_be"
+  ]
+ },
+ "syntax.v_refer|word=False|a-separate|bad=False": {
+  "code": 1,
+  "lines": 111,
+  "head": [
+   "検査に失敗: 110 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 8, var2=w_ja_basic_n_j_keep, var3=ja_basic.j_keep",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 84, var2=w_ontology_n_earlier_target, var3=ontology.earlier_target"
+  ]
+ },
+ "syntax.v_refer|word=False|a-separate|bad=True": {
+  "code": 1,
+  "lines": 113,
+  "head": [
+   "検査に失敗: 112 件",
+   " - ontology.yaml facts[1107]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 12, var2=w_ja_basic_n_j_send, var3=ja_basic.j_send"
+  ]
+ },
+ "syntax.v_refer|word=False|b-share|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 97, var2=w92, var3=ontology.var3",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 500, var2=w495, var3=syntax.r_t_role"
+  ]
+ },
+ "syntax.v_refer|word=False|b-share|bad=True": {
+  "code": 1,
+  "lines": 422,
+  "head": [
+   "検査に失敗: 421 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 537, var2=w531, var3=syntax.kind_self",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 558, var2=w552, var3=syntax.def_neg_mod"
+  ]
+ },
+ "syntax.v_refer|word=False|b-separate|bad=False": {
+  "code": 1,
+  "lines": 421,
+  "head": [
+   "検査に失敗: 420 件",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 143, var2=w_std_n_v_freeze, var3=std.v_freeze",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 144, var2=w_std_n_frozen, var3=std.frozen"
+  ]
+ },
+ "syntax.v_refer|word=False|b-separate|bad=True": {
+  "code": 1,
+  "lines": 423,
+  "head": [
+   "検査に失敗: 422 件",
+   " - ontology.yaml facts[1418]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）",
+   " - 法則 dict_target_concept（辞書の語が指す相手は概念）に反する: var1=ifact cscl/library/ja_dict/ja_dict.yaml 175, var2=w_std_i_kpart_by_sum_part, var3=std.kpart_by_sum_part"
+  ]
+ }
+}
