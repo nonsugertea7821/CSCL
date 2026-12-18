@@ -1,0 +1,42 @@
+{
+ "a_pair": [
+  "ontology.v_compute",
+  "ontology.v_rely",
+  "計算する"
+ ],
+ "b_cycle": [
+  "ontology.v_compute",
+  "ontology.occurrent"
+ ],
+ "a": {
+  "relations_differing_off_display": [],
+  "violations_A": 2,
+  "violations_B": 0,
+  "violation_laws_only_in_A": [
+   "unique_in_domain"
+  ],
+  "violation_laws_only_in_B": [],
+  "derived_facts_A": 67425,
+  "derived_facts_B": 67126
+ },
+ "b": {
+  "relations_differing_off_display": [],
+  "violations_A": 46,
+  "violations_B": 46,
+  "violation_laws_only_in_A": [],
+  "violation_laws_only_in_B": [],
+  "derived_facts_A": 67656,
+  "derived_facts_B": 67358
+ },
+ "a+b": {
+  "relations_differing_off_display": [],
+  "violations_A": 48,
+  "violations_B": 46,
+  "violation_laws_only_in_A": [
+   "unique_in_domain"
+  ],
+  "violation_laws_only_in_B": [],
+  "derived_facts_A": 67657,
+  "derived_facts_B": 67358
+ }
+}

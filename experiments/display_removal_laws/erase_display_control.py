@@ -9,8 +9,12 @@ nodes = [f[1][0] for f in facts if f[0] == "display"]
 dom = {f[1][0]: f[1][1] for f in facts if f[0] == "domain"}
 ext = [f[1] for f in facts if f[0] == "extends"]
 # (a) 同じ領域の 2 ノード
-first = next(n for n in nodes if n in dom and dom[n])
-second = next(n for n in nodes if n != first and dom.get(n) == dom[first])
+import collections
+by = collections.defaultdict(list)
+for n in nodes:
+    if dom.get(n): by[dom[n]].append(n)
+group = next(v for v in by.values() if len(v) >= 2)   # 最初の実行で、先頭のノードと同じ領域のノードが見つからず StopIteration。2 ノード以上ある領域を選ぶ
+first, second = group[0], group[1]
 word = next(f[1][1] for f in facts if f[0] == "display" and f[1][0] == first)
 wa = facts + [("display", (second, word))]
 # (b) extends の循環
