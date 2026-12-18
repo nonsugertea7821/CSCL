@@ -40,12 +40,14 @@ def pair(lid, d, key_pos, val_pos, extra=()):
 
 # 最初の実行の結果: Wd は範囲 b・共有型でも成功した（法則の個体 r_verb などには domain の文がなく、law_domain がある。Wd の前提に当たらない）。結果は results/d2_unique_first/ に残す。
 # 追加の実行: Wl（Wd の domain を law_domain に変える）を足して、同じ組み合わせで実行する。
+# 2 回目の結果: Wl も範囲 b・共有型で成功した。変数 var6 は structure 領域でだけ定義され（既定の設定では読まれない）、未定義の名は定数として扱われて、法則が当たらなかったと分かった（検査器は誤りとして報告しない）。results/d2_unique_second/ に残す。
+# 3 回目: Wd・Wl の領域の変数を、signature で定義された変数 self にする。
 LAWS = {
     "none": lambda d: None,
     "W": lambda d: pair("dict_word_one_concept", d, "from", "to"),
     "C": lambda d: pair("dict_concept_one_word", d, "to", "from"),
-    "Wd": lambda d: pair("dict_word_one_concept_in_domain", d, "from", "to", [{"is": "domain", "from": "var3", "to": "var6"}, {"is": "domain", "from": "var4", "to": "var6"}]),
-    "Wl": lambda d: pair("dict_word_one_concept_in_law_domain", d, "from", "to", [{"is": "law_domain", "from": "var3", "to": "var6"}, {"is": "law_domain", "from": "var4", "to": "var6"}]),
+    "Wd": lambda d: pair("dict_word_one_concept_in_domain", d, "from", "to", [{"is": "domain", "from": "var3", "to": "self"}, {"is": "domain", "from": "var4", "to": "self"}]),
+    "Wl": lambda d: pair("dict_word_one_concept_in_law_domain", d, "from", "to", [{"is": "law_domain", "from": "var3", "to": "self"}, {"is": "law_domain", "from": "var4", "to": "self"}]),
     "W+C": lambda d: (pair("dict_word_one_concept", d, "from", "to"), pair("dict_concept_one_word", d, "to", "from")),
 }
 
@@ -65,7 +67,7 @@ def attempt(stage, mode, law, synonym=False):
 
 
 res = {}
-for law in ("Wl",):
+for law in ("Wd", "Wl"):
     for stage in ("a", "b"):
         for mode in ("share", "separate"):
             k = f"{law}|{stage}-{mode}"; res[k] = attempt(stage, mode, law); print(k, res[k]["code"], res[k]["lines"], res[k]["head"][:3], flush=True)
