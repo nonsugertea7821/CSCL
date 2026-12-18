@@ -21,7 +21,7 @@
     "scan": 1642620,
     "add": 54445
    },
-   "seconds": 3.0,
+   "seconds": 4.3,
    "cycle_nodes_expand_all": 4,
    "cycle_examples_all": [
     "neg",
@@ -31,6 +31,13 @@
    ],
    "cycle_nodes_expand_bridged": 4,
    "cycle_examples_bridged": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ],
+   "cycle_nodes_decl": 4,
+   "cycle_examples_decl": [
     "neg",
     "r_parent",
     "r_placed",
@@ -49,7 +56,7 @@
     "scan": 369668,
     "add": 14649
    },
-   "seconds": 0.5,
+   "seconds": 0.6,
    "cycle_nodes_expand_all": 4,
    "cycle_examples_all": [
     "neg",
@@ -58,7 +65,9 @@
     "r_root"
    ],
    "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "cycle_examples_bridged": [],
+   "cycle_nodes_decl": 0,
+   "cycle_examples_decl": []
   },
   "M3_all": {
    "rules": 18,
@@ -72,7 +81,7 @@
     "scan": 1758635,
     "add": 54785
    },
-   "seconds": 2.9,
+   "seconds": 3.5,
    "cycle_nodes_expand_all": 4,
    "cycle_examples_all": [
     "neg",
@@ -82,6 +91,13 @@
    ],
    "cycle_nodes_expand_bridged": 4,
    "cycle_examples_bridged": [
+    "neg",
+    "r_parent",
+    "r_placed",
+    "r_root"
+   ],
+   "cycle_nodes_decl": 4,
+   "cycle_examples_decl": [
     "neg",
     "r_parent",
     "r_placed",
@@ -100,7 +116,7 @@
     "scan": 485683,
     "add": 14989
    },
-   "seconds": 0.7,
+   "seconds": 0.8,
    "cycle_nodes_expand_all": 4,
    "cycle_examples_all": [
     "neg",
@@ -109,7 +125,9 @@
     "r_root"
    ],
    "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "cycle_examples_bridged": [],
+   "cycle_nodes_decl": 0,
+   "cycle_examples_decl": []
   }
  },
  "pure_RP": {
@@ -118,6 +136,7 @@
   "cost": {
    "scan": 104291,
    "add": 11149
-  }
+  },
+  "cycle_nodes_decl": 0
  }
 }

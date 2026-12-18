@@ -21,11 +21,13 @@
     "scan": 60367261,
     "add": 1287615
    },
-   "seconds": 142.3,
+   "seconds": 165.8,
    "cycle_nodes_expand_all": 0,
    "cycle_examples_all": [],
    "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "cycle_examples_bridged": [],
+   "cycle_nodes_decl": 0,
+   "cycle_examples_decl": []
   },
   "M1_ans": {
    "rules": 10,
@@ -39,11 +41,13 @@
     "scan": 12279567,
     "add": 357007
    },
-   "seconds": 18.6,
+   "seconds": 22.1,
    "cycle_nodes_expand_all": 0,
    "cycle_examples_all": [],
    "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "cycle_examples_bridged": [],
+   "cycle_nodes_decl": 0,
+   "cycle_examples_decl": []
   },
   "M3_all": {
    "rules": 59,
@@ -57,11 +61,13 @@
     "scan": 62180260,
     "add": 1288405
    },
-   "seconds": 161.7,
+   "seconds": 182.1,
    "cycle_nodes_expand_all": 0,
    "cycle_examples_all": [],
    "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "cycle_examples_bridged": [],
+   "cycle_nodes_decl": 0,
+   "cycle_examples_decl": []
   },
   "M3_ans": {
    "rules": 59,
@@ -75,11 +81,13 @@
     "scan": 14092566,
     "add": 357797
    },
-   "seconds": 26.4,
+   "seconds": 23.5,
    "cycle_nodes_expand_all": 0,
    "cycle_examples_all": [],
    "cycle_nodes_expand_bridged": 0,
-   "cycle_examples_bridged": []
+   "cycle_examples_bridged": [],
+   "cycle_nodes_decl": 0,
+   "cycle_examples_decl": []
   }
  },
  "pure_RP": {
@@ -88,6 +96,7 @@
   "cost": {
    "scan": 2798317,
    "add": 257655
-  }
+  },
+  "cycle_nodes_decl": 0
  }
 }

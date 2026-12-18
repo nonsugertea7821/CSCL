@@ -94,6 +94,38 @@ def strata_cycle(rules, extra, expand, ar):
     return len(bad), sorted(bad)[:6]
 
 
+def decl_instances(rules, extra):
+    """宣言の事実（extra）で変数の関係を展開した規則の依存グラフ。前提に宣言の関係（extra に事実がある関係）の
+    正の原子があり、その引数が変数なら、その事実の値ごとに規則を具体化する（体系の型検査器の前処理に当たる）。"""
+    decl = {}
+    for rl, args in extra:
+        decl.setdefault(rl, []).append(args)
+    inst = []
+    for name, p, h in rules:
+        da = [(rl, a) for n, rl, a in p if not n and rl in decl]
+        binds = [{}]
+        for rl, a in da:
+            nb = []
+            for b in binds:
+                for fact in decl[rl]:
+                    if len(fact) != len(a): continue
+                    b2 = dict(b); ok = True
+                    for v, c in zip(a, fact):
+                        if isinstance(v, str) and v.startswith("?"):
+                            if b2.setdefault(v, c) != c: ok = False; break
+                        elif v != c: ok = False; break
+                    if ok: nb.append(b2)
+            binds = nb
+        for b in binds:
+            sub = lambda t: b.get(t, t) if isinstance(t, str) else t
+            inst.append((name, [(n, sub(rl), a) for n, rl, a in p], [(sub(rl), a) for rl, a in h]))
+    return inst
+
+
+def strata_cycle_decl(rules, extra, ar):
+    return strata_cycle(decl_instances(rules, extra), [], set(), ar)
+
+
 def main(name):
     src = SRC.SOURCES[name.upper()]()
     worlds = X.make_worlds(src["base"])
@@ -116,7 +148,7 @@ def main(name):
     for k, w in enumerate(worlds):
         Wc = X.close(P.rules, list(w) + list(P.extra))
         ok += X.answers(Wc, src["ans"], False) == ref_ans[k]
-    out["pure_RP"] = dict(rules=len(P.rules), same_answers=ok, cost=dict(X.COUNT))
+    out["pure_RP"] = dict(rules=len(P.rules), same_answers=ok, cost=dict(X.COUNT), cycle_nodes_decl=strata_cycle_decl(P.rules, P.extra, ar)[0])
     print("pure RP", out["pure_RP"], flush=True)
     for with_L in (False, True):
         for rng, bridged in (("all", ar2), ("ans", ans2)):
@@ -133,9 +165,10 @@ def main(name):
                 nfv += len(Wc.by.get("fact_verb", ())); nst += len(got)
             cyc_all, ex_all = strata_cycle(rules, extra, ar2, ar)
             cyc_b, ex_b = strata_cycle(rules, extra, bridged, ar)
+            cyc_d, ex_d = strata_cycle_decl(rules, extra, ar)
             out["systems"][key] = dict(rules=len(rules), bridged=len(bridged), same_answers=same_ans, same_stated=same_stated, worlds=len(worlds),
                                        fact_verb=nfv, stated=nst, cost=dict(X.COUNT), seconds=round(time.time() - t1, 1),
-                                       cycle_nodes_expand_all=cyc_all, cycle_examples_all=ex_all, cycle_nodes_expand_bridged=cyc_b, cycle_examples_bridged=ex_b)
+                                       cycle_nodes_expand_all=cyc_all, cycle_examples_all=ex_all, cycle_nodes_expand_bridged=cyc_b, cycle_examples_bridged=ex_b, cycle_nodes_decl=cyc_d, cycle_examples_decl=ex_d)
             print(key, out["systems"][key], flush=True)
     json.dump(out, open(RES / f"cells_{name}.json", "w"), ensure_ascii=False, indent=1, default=str)
 
