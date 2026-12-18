@@ -1,0 +1,138 @@
+{
+ "location": {
+  "en_basic/individuals": 1,
+  "ja_basic/individuals": 1,
+  "ja_basic/nodes": 24,
+  "ontology/axes": 6,
+  "ontology/base": 7,
+  "ontology/individuals": 14,
+  "ontology/nodes": 64,
+  "runtime/individuals": 6,
+  "runtime/nodes": 20,
+  "signature/base": 1,
+  "signature/individuals": 2,
+  "signature/nodes": 1,
+  "std/individuals": 39,
+  "std/nodes": 28,
+  "structure/individuals": 395,
+  "syntax/individuals": 248,
+  "syntax/nodes": 130
+ },
+ "total_entries": 987,
+ "distinct_words": 982,
+ "polysemy": [
+  {
+   "word": "依存する",
+   "concepts": [
+    [
+     "ontology",
+     "nodes",
+     "v_depend"
+    ],
+    [
+     "ontology",
+     "base",
+     "depend"
+    ]
+   ],
+   "same_section": false,
+   "same_domain": true
+  },
+  {
+   "word": "同じである",
+   "concepts": [
+    [
+     "ontology",
+     "nodes",
+     "same"
+    ],
+    [
+     "signature",
+     "base",
+     "same"
+    ]
+   ],
+   "same_section": false,
+   "same_domain": false
+  },
+  {
+   "word": "上位である",
+   "concepts": [
+    [
+     "ontology",
+     "base",
+     "above"
+    ],
+    [
+     "syntax",
+     "individuals",
+     "r_parent"
+    ]
+   ],
+   "same_section": false,
+   "same_domain": false
+  },
+  {
+   "word": "動詞である",
+   "concepts": [
+    [
+     "syntax",
+     "individuals",
+     "r_verb"
+    ],
+    [
+     "syntax",
+     "individuals",
+     "r_isverb"
+    ]
+   ],
+   "same_section": true,
+   "same_domain": true
+  },
+  {
+   "word": "個体の種類",
+   "concepts": [
+    [
+     "syntax",
+     "individuals",
+     "kind_is"
+    ],
+    [
+     "syntax",
+     "individuals",
+     "ind_kind_self"
+    ]
+   ],
+   "same_section": true,
+   "same_domain": true
+  }
+ ],
+ "concepts_with_many_words": 0,
+ "synonym_candidates": {
+  "groups": 0,
+  "items": 0,
+  "examples": [],
+  "nodes": 267
+ },
+ "roundtrip_yaml_equal": true,
+ "roundtrip_files": 8,
+ "checker": {
+  "base": {
+   "code": 0,
+   "lines": 1,
+   "first": [
+    "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+   ]
+  },
+  "V1": {
+   "code": 0,
+   "lines": 1,
+   "same_as_base": true
+  },
+  "restored": {
+   "code": 0,
+   "lines": 1,
+   "same_as_base": true
+  }
+ }
+}
