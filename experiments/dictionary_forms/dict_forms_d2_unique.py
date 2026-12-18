@@ -38,11 +38,14 @@ def pair(lid, d, key_pos, val_pos, extra=()):
     d["facts"].append({"is": "v_require", "from": lid, "to": {"is": "same", "from": "var3", "to": "var4"}})
 
 
+# 最初の実行の結果: Wd は範囲 b・共有型でも成功した（法則の個体 r_verb などには domain の文がなく、law_domain がある。Wd の前提に当たらない）。結果は results/d2_unique_first/ に残す。
+# 追加の実行: Wl（Wd の domain を law_domain に変える）を足して、同じ組み合わせで実行する。
 LAWS = {
     "none": lambda d: None,
     "W": lambda d: pair("dict_word_one_concept", d, "from", "to"),
     "C": lambda d: pair("dict_concept_one_word", d, "to", "from"),
     "Wd": lambda d: pair("dict_word_one_concept_in_domain", d, "from", "to", [{"is": "domain", "from": "var3", "to": "var6"}, {"is": "domain", "from": "var4", "to": "var6"}]),
+    "Wl": lambda d: pair("dict_word_one_concept_in_law_domain", d, "from", "to", [{"is": "law_domain", "from": "var3", "to": "var6"}, {"is": "law_domain", "from": "var4", "to": "var6"}]),
     "W+C": lambda d: (pair("dict_word_one_concept", d, "from", "to"), pair("dict_concept_one_word", d, "to", "from")),
 }
 
@@ -62,10 +65,10 @@ def attempt(stage, mode, law, synonym=False):
 
 
 res = {}
-for law in LAWS:
+for law in ("Wl",):
     for stage in ("a", "b"):
         for mode in ("share", "separate"):
             k = f"{law}|{stage}-{mode}"; res[k] = attempt(stage, mode, law); print(k, res[k]["code"], res[k]["lines"], res[k]["head"][:3], flush=True)
-for law in ("none", "C", "W+C"):
+for law in ():
     k = f"{law}|a-share|synonym(move)"; res[k] = attempt("a", "share", law, True); print(k, res[k]["code"], res[k]["lines"], res[k]["head"][:3], flush=True)
 json.dump(res, open(os.path.join(HERE, "results", "d2_unique.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
