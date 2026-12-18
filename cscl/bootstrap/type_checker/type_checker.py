@@ -731,8 +731,51 @@ def strata(rules):
     return st, sorted(changed_in)
 
 
+def expand_relation_vars(rules, F, V):
+    """関係の位置（is）に変数を持つ全称法則を、宣言の文の値ごとに、関係が定数の規則へ展開する（ADR 0014 の実装）。
+    関係の変数（is の位置に書いた変数）を引数に持つ、定数の関係の肯定の前提を、宣言の前提と呼ぶ。
+    宣言の前提が F の文に当たる束縛ごとに、関係の変数を定数に置き換え、宣言の前提を除いた規則を作る。
+    宣言の関係は、導かれない関係（どの規則の頭にもならない関係）に限る。展開した規則は、元の規則と同じ文を導く（Lean: #225 の `same_facts`）。
+    返す値: (展開した規則の並び, 誤りの並び)。関係の変数を持たない規則は、そのまま。"""
+    heads = {atom(f)[1] for _, l in rules for f in l["derive"]}
+    out, errors_ = [], []
+    for lid, l in rules:
+        relvars = {f.get("is") for k in ("assume", "derive", "require") for f in l[k] if f.get("is") in V}
+        if not relvars:
+            out.append((lid, l))
+            continue
+        decl = [f for f in l["assume"] if not atom(f)[0] and not counted(f) and atom(f)[1] not in V
+                and any(a in relvars for a in atom(f)[2])]
+        if not decl:
+            errors_.append((lid, {}, f"関係の変数 {sorted(relvars)} を宣言する前提の文がない"))
+            continue
+        rest = [f for f in l["assume"] if f not in decl]
+        other = {a for f in decl for a in atom(f)[2] if a in V and a not in relvars}
+        used = {a for k in ("assume", "derive", "require") for f in (rest if k == "assume" else l[k]) for a in atom(f)[2]}
+        used |= {f.get("is") for k in ("assume", "derive", "require") for f in (rest if k == "assume" else l[k])}
+        if other & used:
+            errors_.append((lid, {}, f"宣言の前提の変数 {sorted(other & used)} が、宣言の前提の外にも現れる"))
+            continue
+        if any(atom(f)[1] in heads for f in decl):
+            errors_.append((lid, {}, "宣言の関係が、規則で導かれる関係である（宣言の文は、導かれない関係に置く）"))
+            continue
+        seen = set()
+        for b in _match(compile_atoms(decl), 0, F, V, {}):
+            key = tuple(b.get(v) for v in sorted(relvars))
+            if None in key or key in seen:
+                continue
+            seen.add(key)
+            sub = lambda f: {**f, "is": b[f["is"]]} if f.get("is") in relvars else f
+            out.append((f"{lid}[{','.join(key)}]", {**l, "assume": [sub(f) for f in rest],
+                                                     "derive": [sub(f) for f in l["derive"]], "require": [sub(f) for f in l["require"]]}))
+    return out, errors_
+
+
 def evaluate(rules, F, V):
     """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す。"""
+    rules, bad_decl = expand_relation_vars(rules, F, V)
+    if bad_decl:
+        return bad_decl
     st, bad = strata(rules)
     if bad:
         return [("strata", {}, f"否定を通して循環している関係 {bad}")]
