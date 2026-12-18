@@ -6,13 +6,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dict_forms as D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# 最初の実行（refer のみ）は results/d2_first/ に残す。refer は基礎の関係で、文の動詞に置けず（検査器: 「refer は動詞でない」）、動詞 v_refer（述べる）を足して再実行した。
+VERBS = ["refer", "v_refer"]
 DEFAULT_DOMS = ["ontology", "syntax", "runtime", "std", "ja_basic", "en_basic"]
 
 
 def dom_of(path): return os.path.basename(os.path.dirname(path))
 
 
-def build(dst, docs, stage, mode="share"):
+def build(dst, docs, stage, mode="share", verb="refer"):
     """dst に cscl/ を複製し、display を id: に置換、ja_dict 領域を足す。戻り値: (個体数, 文の数)"""
     shutil.copytree(os.path.join(D.ROOT, "cscl"), os.path.join(dst, "cscl"))
     v1 = D.strip_v1(docs)
@@ -33,7 +35,7 @@ def build(dst, docs, stage, mode="share"):
         else:
             wid = f"w_{dom}_{sec[0]}_{k}"
         inds[wid] = {"is": "word", "val": {"text": w}}
-        facts.append({"is": "refer", "from": wid, "to": ref})
+        facts.append({"is": verb, "from": wid, "to": ref})
     d = {"domain": "ja_dict", "individuals": inds, "facts": facts}
     os.makedirs(os.path.join(dst, "cscl/library/ja_dict"), exist_ok=True)
     yaml.safe_dump(d, open(os.path.join(dst, "cscl/library/ja_dict/ja_dict.yaml"), "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
@@ -51,15 +53,16 @@ def run(dst):
 
 def main():
     docs = D.load_lib(); out = {}
-    for stage in ("a", "b"):
+    for verb in VERBS:
+      for stage in ("a", "b"):
         for mode in ("share", "separate"):
             with tempfile.TemporaryDirectory() as dst:
-                ni, nf = build(dst, docs, stage, mode)
+                ni, nf = build(dst, docs, stage, mode, verb)
                 ts, code, lines = [], None, None
                 for _ in range(5):
                     code, lines, dt = run(dst); ts.append(dt)
-                out[f"{stage}-{mode}"] = {"individuals": ni, "facts": nf, "code": code, "median_sec": round(statistics.median(ts), 2), "output_head": lines[:6], "output_lines": len(lines)}
-                open(os.path.join(HERE, "results", f"d2_{stage}_{mode}.log"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+                out[f"{verb}/{stage}-{mode}"] = {"individuals": ni, "facts": nf, "code": code, "median_sec": round(statistics.median(ts), 2), "output_head": lines[:6], "output_lines": len(lines)}
+                open(os.path.join(HERE, "results", f"d2_{verb}_{stage}_{mode}.log"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     # 基準の実行時間（表示語を戻した元のライブラリ）
     with tempfile.TemporaryDirectory() as dst:
         shutil.copytree(os.path.join(D.ROOT, "cscl"), os.path.join(dst, "cscl")); shutil.copy(os.path.join(D.ROOT, "cscl.yaml"), dst)

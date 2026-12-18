@@ -1,0 +1,63 @@
+{
+ "a-share": {
+  "individuals": 267,
+  "facts": 267,
+  "code": 1,
+  "median_sec": 2.82,
+  "output_head": [
+   "検査に失敗: 267 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 268
+ },
+ "a-separate": {
+  "individuals": 267,
+  "facts": 267,
+  "code": 1,
+  "median_sec": 2.85,
+  "output_head": [
+   "検査に失敗: 267 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 268
+ },
+ "b-share": {
+  "individuals": 576,
+  "facts": 578,
+  "code": 1,
+  "median_sec": 3.22,
+  "output_head": [
+   "検査に失敗: 578 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 579
+ },
+ "b-separate": {
+  "individuals": 578,
+  "facts": 578,
+  "code": 1,
+  "median_sec": 3.54,
+  "output_head": [
+   "検査に失敗: 578 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 579
+ },
+ "base_median_sec": 2.37
+}
