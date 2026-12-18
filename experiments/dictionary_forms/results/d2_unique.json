@@ -1,0 +1,64 @@
+{
+ "Wd|a-share": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "Wd|a-separate": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "Wd|b-share": {
+  "code": 1,
+  "lines": 5,
+  "head": [
+   "検査に失敗: 4 件",
+   " - 法則 dict_word_one_concept_in_domain（dict_word_one_concept_in_domain）に反する: self=signature, var1=ifact cscl/library/ja_dict/ja_dict.yaml 536, var2=w530, var3=kind_is, var4=ind_kind_self, var5=ifact cscl/library/ja_dict/ja_dict.yaml 571",
+   " - 法則 dict_word_one_concept_in_domain（dict_word_one_concept_in_domain）に反する: self=signature, var1=ifact cscl/library/ja_dict/ja_dict.yaml 571, var2=w530, var3=ind_kind_self, var4=kind_is, var5=ifact cscl/library/ja_dict/ja_dict.yaml 536",
+   " - 法則 dict_word_one_concept_in_domain（dict_word_one_concept_in_domain）に反する: self=signature, var1=ifact cscl/library/ja_dict/ja_dict.yaml 501, var2=w347, var3=r_isverb, var4=r_verb, var5=ifact cscl/library/ja_dict/ja_dict.yaml 352",
+   " - 法則 dict_word_one_concept_in_domain（dict_word_one_concept_in_domain）に反する: self=signature, var1=ifact cscl/library/ja_dict/ja_dict.yaml 352, var2=w347, var3=r_verb, var4=r_isverb, var5=ifact cscl/library/ja_dict/ja_dict.yaml 501"
+  ]
+ },
+ "Wd|b-separate": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "Wl|a-share": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "Wl|a-separate": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ },
+ "Wl|b-share": {
+  "code": 1,
+  "lines": 3,
+  "head": [
+   "検査に失敗: 2 件",
+   " - 法則 dict_word_one_concept_in_law_domain（dict_word_one_concept_in_law_domain）に反する: self=syntax, var1=ifact cscl/library/ja_dict/ja_dict.yaml 571, var2=w530, var3=ind_kind_self, var4=kind_is, var5=ifact cscl/library/ja_dict/ja_dict.yaml 536",
+   " - 法則 dict_word_one_concept_in_law_domain（dict_word_one_concept_in_law_domain）に反する: self=syntax, var1=ifact cscl/library/ja_dict/ja_dict.yaml 536, var2=w530, var3=kind_is, var4=ind_kind_self, var5=ifact cscl/library/ja_dict/ja_dict.yaml 571"
+  ]
+ },
+ "Wl|b-separate": {
+  "code": 0,
+  "lines": 1,
+  "head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ }
+}
