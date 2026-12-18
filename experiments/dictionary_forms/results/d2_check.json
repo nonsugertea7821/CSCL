@@ -1,0 +1,63 @@
+{
+ "control_bad_concept": [
+  0,
+  [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ ],
+ "control_text_number": [
+  0,
+  [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ ],
+ "control_val_key": [
+  0,
+  [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ ],
+ "control_unknown_verb": [
+  1,
+  [
+   "検査に失敗: 1 件",
+   " - ontology.yaml facts[1414]: no_such_verb は動詞でない"
+  ]
+ ],
+ "control_individual_kind": [
+  1,
+  [
+   "検査に失敗: 2 件",
+   " - ontology.yaml w0: 個体は {is: 種類, display} で書き、種類はノード",
+   " - ontology.yaml facts[836]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）"
+  ]
+ ],
+ "control_word_is_verb_kind": [
+  1,
+  [
+   "検査に失敗: 1 件",
+   " - ontology.yaml facts[836]: 動詞 syntax.v_refer のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）"
+  ]
+ ],
+ "synonym_j_go_move": [
+  0,
+  [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ]
+ ],
+ "readback_equal": true,
+ "same_name_node_and_individual": [
+  "runtime.runtime"
+ ],
+ "readback_concepts": 577,
+ "multi_word_individuals": [
+  [
+   "動詞である",
+   2
+  ],
+  [
+   "個体の種類",
+   2
+  ]
+ ]
+}

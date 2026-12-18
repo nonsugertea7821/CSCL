@@ -1,0 +1,103 @@
+{
+ "refer/a-share": {
+  "individuals": 267,
+  "facts": 267,
+  "code": 1,
+  "median_sec": 2.79,
+  "output_head": [
+   "検査に失敗: 267 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 268
+ },
+ "refer/a-separate": {
+  "individuals": 267,
+  "facts": 267,
+  "code": 1,
+  "median_sec": 2.77,
+  "output_head": [
+   "検査に失敗: 267 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 268
+ },
+ "refer/b-share": {
+  "individuals": 576,
+  "facts": 578,
+  "code": 1,
+  "median_sec": 3.22,
+  "output_head": [
+   "検査に失敗: 578 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 579
+ },
+ "refer/b-separate": {
+  "individuals": 578,
+  "facts": 578,
+  "code": 1,
+  "median_sec": 3.29,
+  "output_head": [
+   "検査に失敗: 578 件",
+   " - ontology.yaml facts[836]: refer は動詞でない",
+   " - ontology.yaml facts[837]: refer は動詞でない",
+   " - ontology.yaml facts[838]: refer は動詞でない",
+   " - ontology.yaml facts[839]: refer は動詞でない",
+   " - ontology.yaml facts[840]: refer は動詞でない"
+  ],
+  "output_lines": 579
+ },
+ "v_refer/a-share": {
+  "individuals": 267,
+  "facts": 267,
+  "code": 0,
+  "median_sec": 2.79,
+  "output_head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "output_lines": 1
+ },
+ "v_refer/a-separate": {
+  "individuals": 267,
+  "facts": 267,
+  "code": 0,
+  "median_sec": 2.73,
+  "output_head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "output_lines": 1
+ },
+ "v_refer/b-share": {
+  "individuals": 576,
+  "facts": 578,
+  "code": 0,
+  "median_sec": 3.19,
+  "output_head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "output_lines": 1
+ },
+ "v_refer/b-separate": {
+  "individuals": 578,
+  "facts": 578,
+  "code": 0,
+  "median_sec": 3.29,
+  "output_head": [
+   "検査に成功: ノード 267（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0"
+  ],
+  "output_lines": 1
+ },
+ "base_median_sec": 2.74
+}
