@@ -15,6 +15,8 @@ res = {}
 # 2 回目（求める文 domain(c, d)）は、検査器が「require に、肯定の前提に出てこない変数がある」と返した（求める文の変数 d が前提にない）。結果は results/d2_law_second/ に残す。
 # 3 回目: 導出の法則 known_by_domain（domain(x, d) ならば r_known(x)）と、求める文 r_known(c)。
 # 3 回目の結果: 範囲 a は、検査が通るはずの辞書で 1 件（signature.any）、誤った項目を足すと 2 件。範囲 b は 311 件（個体のすべて）。結果は results/d2_law_third/ に残す。
+# 4 回目の結果: 3 回目と同じ件数（範囲 a で 1 件、範囲 b で 311 件）。検査器の世界では、個体と根のノード any は領域の接頭辞を持たず、他のノードは 領域.識別子。結果は results/d2_law_fourth/ に残す。
+# 5 回目: 概念の参照を、個体と signature のノードは識別子だけ、他のノードは 領域.識別子にする（build の ref_style="bare"）。
 # 4 回目: r_known を導く規則を 3 本にする（exists(x)＝ノード、domain(x, d)＝個体、law_domain(x, d)＝法則の個体）。
 REQS = ["r_concept", "domain", "r_known", "r_known3"]
 
@@ -44,7 +46,7 @@ def law(d, verb_name, with_word_kind, req="r_concept"):
 
 def attempt(stage, mode, verb_name, with_word_kind, bad, req):
     with tempfile.TemporaryDirectory() as dst:
-        X.build(dst, docs, stage, mode, "v_refer")
+        X.build(dst, docs, stage, mode, "v_refer", "bare")
         d = yaml.safe_load(open(os.path.join(dst, P), encoding="utf-8"))
         law(d, verb_name, with_word_kind, req)
         if bad:
@@ -55,7 +57,7 @@ def attempt(stage, mode, verb_name, with_word_kind, bad, req):
         return {"code": code, "lines": len(lines), "head": lines[:3]}
 
 
-for req in REQS[3:]:
+for req in REQS[3:]:   # 5 回目も r_known3
   for verb_name in ("v_refer", "syntax.v_refer"):
     for wk in (True, False):
         for stage in ("a", "b"):

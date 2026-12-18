@@ -14,7 +14,7 @@ DEFAULT_DOMS = ["ontology", "syntax", "runtime", "std", "ja_basic", "en_basic"]
 def dom_of(path): return os.path.basename(os.path.dirname(path))
 
 
-def build(dst, docs, stage, mode="share", verb="refer"):
+def build(dst, docs, stage, mode="share", verb="refer", ref_style="qual"):
     """dst に cscl/ を複製し、display を id: に置換、ja_dict 領域を足す。戻り値: (個体数, 文の数)"""
     shutil.copytree(os.path.join(D.ROOT, "cscl"), os.path.join(dst, "cscl"))
     v1 = D.strip_v1(docs)
@@ -28,7 +28,8 @@ def build(dst, docs, stage, mode="share", verb="refer"):
         if sec == "nodes": pass
         elif sec == "individuals" and stage == "b": pass
         else: continue
-        ref = k if dom == "ja_dict" else f"{dom}.{k}"
+        # ref_style "qual": 領域.識別子（追加 2〜追加 3 の 4 回目）。"bare": 個体と signature の概念は識別子だけ、ほかのノードは 領域.識別子（追加 3 の 5 回目。型検査器の世界で、個体と根のノード any は領域の接頭辞を持たない）
+        ref = k if (dom == "ja_dict" or (ref_style == "bare" and (sec == "individuals" or dom == "signature"))) else f"{dom}.{k}"
         key = f"w_{dom}_{k}" if mode == "separate" else f"w_{abs(hash(w)) % (10**9)}_{len(words)}" if False else None
         if mode == "share":
             wid = words.setdefault(w, f"w{len(words)}")
