@@ -12,6 +12,7 @@ library:
 - cscl/library/memory/*.yaml
 - cscl/library/ja_dict/*.yaml
 - cscl/library/interp/*.yaml
+- cscl/library/obsk/*.yaml
 include: []
 exclude: []
 runs: []

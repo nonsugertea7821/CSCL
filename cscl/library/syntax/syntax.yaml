@@ -315,6 +315,12 @@ individuals:
   mod_by_name: {is: law_relation, display: 修飾を名前で書いた}
   mod_content: {is: law_relation, display: 名前を付けた修飾語の中身である}
   sig_class: {is: law_relation, display: 式を最後まで展開した類である}
+  sig_class_r1: {is: law_relation, display: 式を 1 段だけ展開した類である}
+  sig_class_r2: {is: law_relation, display: 式を 2 段だけ展開した類である}
+  sig_class_r3: {is: law_relation, display: 式を 3 段だけ展開した類である}
+  sig_class_r4: {is: law_relation, display: 式を 4 段だけ展開した類である}
+  sig_class_r5: {is: law_relation, display: 式を 5 段だけ展開した類である}
+  sig_class_r6: {is: law_relation, display: 式を 6 段だけ展開した類である}
   r_named_content: {is: law_relation, display: 名前のある中身である}
   named_content: {is: law_rule, display: 名前を付けた修飾語の中身には名前がある}
   named_mod_use: {is: law_rule, display: 名前のある中身は名前で書く}

@@ -634,9 +634,10 @@ def structure_facts(N):
     return sorted(set(out), key=repr)
 
 
-def sig_classes(N):
+def sig_classes(N, rounds=None):
     """ノードを、表示語と注釈を落とした式を最後まで展開して、類に分ける（分割の細分）。
-    類の番号は式の正規形の並びで決まり、名前に依らない。{ノード: 類の番号} を返す。"""
+    類の番号は式の正規形の並びで決まり、名前に依らない。{ノード: 類の番号} を返す。
+    rounds があれば、その段数だけ展開した類（段数 0 は全部が 1 つの類、段数が増えるほど細かい。最後まで展開すると、rounds なしと同じ）。"""
     drop = ("display", "gloss")
     cls = {q: 0 for q in N}
 
@@ -657,6 +658,10 @@ def sig_classes(N):
         if len(ids) == n:
             return cls
         n = len(ids)
+        if rounds is not None:
+            rounds -= 1
+            if rounds <= 0:
+                return cls
 
 
 def matches(atoms, F, V, b=None):
@@ -1086,6 +1091,9 @@ class Ontology:
             add("to", t, k)
         for nid, c in sig_classes(self.N).items():   # 式を最後まで展開した類（法則 one_structure が読む）
             add("sig_class", nid, f"class {c}")
+        for r_ in range(1, 7):   # 段数 r_ だけ展開した類（観測を粗くした世界で使う）
+            for nid, c in sig_classes(self.N, r_).items():
+                add(f"sig_class_r{r_}", nid, f"class {c}")
         if "sc_cc_0" in (self.O.get("individuals") or {}):   # 構造の類を規則で導く層（cscl/library/structure/）が読み込まれているとき
             out += structure_facts(self.N)
         for i in self.I:
