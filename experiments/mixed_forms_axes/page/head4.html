@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F・L・{R, P} 混在の実装案の比較（CSCL）</title>
+<meta name="claude:search" content="CSCL の ADR 0014 周りの設計を、全称の形と、実ライブラリの一例を左右に並べて示す図の集まり。包含、合成、位置の名前、文を個体にする形、法則を個体にする形、橋渡し、層の循環。同じ役割は同じ色で示す。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 配色と書体の計画: 冷たい灰色の地に、基本の形を青、F・L を琥珀、否定と循環を朱で示す。図は 1 枚 1 主張、数値は表に集める。 */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #18222d; --mute: #5a6877; --line: #c8d1db;
+  --acc: #0b6a8c; --acc-soft: #d6edf5; --amb: #8a5a00; --amb-soft: #fbeccb;
+  --warn: #b4410f; --warn-soft: #fbe1d3; --ok: #2c7a4b;
+  --sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161c; --surface: #17202a; --ink: #e5ebf1; --mute: #9aa8b6; --line: #33414f;
+    --acc: #62c3e3; --acc-soft: #123340; --amb: #f0b95c; --amb-soft: #3a2b0c;
+    --warn: #ff9a63; --warn-soft: #3b2216; --ok: #6fcf97; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161c; --surface: #17202a; --ink: #e5ebf1; --mute: #9aa8b6; --line: #33414f;
+  --acc: #62c3e3; --acc-soft: #123340; --amb: #f0b95c; --amb-soft: #3a2b0c;
+  --warn: #ff9a63; --warn-soft: #3b2216; --ok: #6fcf97; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.75; font-size: 16px; }
+main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 72px; display: flex; flex-direction: column; gap: 36px; }
+h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; text-wrap: balance; }
+p { margin: 0; max-width: 46em; }
+.lead { color: var(--mute); }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 12px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 720px; height: auto; }
+figcaption { margin-top: 10px; font-size: .93rem; color: var(--mute); max-width: 52em; }
+figcaption b { color: var(--ink); font-weight: 500; }
+section { display: flex; flex-direction: column; gap: 12px; }
+/* 図の部品: 役割ごとの色（c1 青、c2 琥珀、c3 緑、c4 紫）。全称と一例で同じ役割は同じ色 */
+:root { --c1: #0b6b8f; --c2: #a8620a; --c3: #2c7a4b; --c4: #7a4fb0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #62c3e3; --c2: #f0b95c; --c3: #6fcf97; --c4: #b99cf0; } }
+:root[data-theme="dark"] { --c1: #62c3e3; --c2: #f0b95c; --c3: #6fcf97; --c4: #b99cf0; }
+svg .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .n.f { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+svg .n.c1 { stroke: var(--c1); stroke-width: 2; } svg .n.c2 { stroke: var(--c2); stroke-width: 2; } svg .n.c3 { stroke: var(--c3); stroke-width: 2; } svg .n.warnn { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 5 4; }
+svg .e { fill: none; stroke-width: 2.2; }
+svg .e-ink { stroke: var(--ink); stroke-width: 1.5; } svg .e-c1 { stroke: var(--c1); } svg .e-c2 { stroke: var(--c2); } svg .e-c3 { stroke: var(--c3); } svg .e-c4 { stroke: var(--c4); } svg .e-warn { stroke: var(--warn); } svg .e-mute { stroke: var(--line); }
+svg .n.gen { stroke-dasharray: 6 4; }
+svg .e.der { stroke-dasharray: 7 5; stroke-width: 2.6; }
+svg .e.neg { stroke-dasharray: 5 4; }
+svg .m-ink { fill: var(--ink); } svg .m-c1 { fill: var(--c1); } svg .m-c2 { fill: var(--c2); } svg .m-c3 { fill: var(--c3); } svg .m-c4 { fill: var(--c4); } svg .m-warn { fill: var(--warn); } svg .m-mute { fill: var(--line); }
+svg .t { fill: var(--ink); font-family: var(--sans); font-size: 13px; }
+svg .t.mono { font-family: var(--mono); font-size: 13px; }
+svg .t.small { font-size: 12px; } svg .t.b { font-weight: 700; } svg .t.mute { fill: var(--mute); }
+svg .t.lab { font-weight: 500; }
+svg .l-c1 { fill: var(--c1); } svg .l-c2 { fill: var(--c2); } svg .l-c3 { fill: var(--c3); } svg .l-c4 { fill: var(--c4); } svg .l-warn { fill: var(--warn); } svg .l-ok { fill: var(--ok); } svg .l-ink { fill: var(--ink); } svg .l-mute { fill: var(--mute); }
+svg .sep { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+svg .chip { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.tablewrap, table { }
+</style>
+</head>

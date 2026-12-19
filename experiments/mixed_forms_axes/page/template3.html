@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全称と一例</title>
+<meta name="claude:search" content="CSCL の ADR 0014 周りの設計を、全称の形と、実ライブラリの一例を左右に並べて示す図の集まり。包含、合成、位置の名前、文を個体にする形、法則を個体にする形、橋渡し、層の循環。同じ役割は同じ色で示す。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 配色と書体の計画: 冷たい灰色の地に、基本の形を青、F・L を琥珀、否定と循環を朱で示す。図は 1 枚 1 主張、数値は表に集める。 */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #18222d; --mute: #5a6877; --line: #c8d1db;
+  --acc: #0b6a8c; --acc-soft: #d6edf5; --amb: #8a5a00; --amb-soft: #fbeccb;
+  --warn: #b4410f; --warn-soft: #fbe1d3; --ok: #2c7a4b;
+  --sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161c; --surface: #17202a; --ink: #e5ebf1; --mute: #9aa8b6; --line: #33414f;
+    --acc: #62c3e3; --acc-soft: #123340; --amb: #f0b95c; --amb-soft: #3a2b0c;
+    --warn: #ff9a63; --warn-soft: #3b2216; --ok: #6fcf97; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161c; --surface: #17202a; --ink: #e5ebf1; --mute: #9aa8b6; --line: #33414f;
+  --acc: #62c3e3; --acc-soft: #123340; --amb: #f0b95c; --amb-soft: #3a2b0c;
+  --warn: #ff9a63; --warn-soft: #3b2216; --ok: #6fcf97; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.75; font-size: 16px; }
+main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 72px; display: flex; flex-direction: column; gap: 36px; }
+h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; text-wrap: balance; }
+p { margin: 0; max-width: 46em; }
+.lead { color: var(--mute); }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 12px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 720px; height: auto; }
+figcaption { margin-top: 10px; font-size: .93rem; color: var(--mute); max-width: 52em; }
+figcaption b { color: var(--ink); font-weight: 500; }
+section { display: flex; flex-direction: column; gap: 12px; }
+/* 図の部品: 役割ごとの色（c1 青、c2 琥珀、c3 緑、c4 紫）。全称と一例で同じ役割は同じ色 */
+:root { --c1: #0b6b8f; --c2: #a8620a; --c3: #2c7a4b; --c4: #7a4fb0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #62c3e3; --c2: #f0b95c; --c3: #6fcf97; --c4: #b99cf0; } }
+:root[data-theme="dark"] { --c1: #62c3e3; --c2: #f0b95c; --c3: #6fcf97; --c4: #b99cf0; }
+svg .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .n.f { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+svg .n.c1 { stroke: var(--c1); stroke-width: 2; } svg .n.c2 { stroke: var(--c2); stroke-width: 2; } svg .n.c3 { stroke: var(--c3); stroke-width: 2; } svg .n.warnn { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 5 4; }
+svg .e { fill: none; stroke-width: 2.2; }
+svg .e-ink { stroke: var(--ink); stroke-width: 1.5; } svg .e-c1 { stroke: var(--c1); } svg .e-c2 { stroke: var(--c2); } svg .e-c3 { stroke: var(--c3); } svg .e-c4 { stroke: var(--c4); } svg .e-warn { stroke: var(--warn); } svg .e-mute { stroke: var(--line); }
+svg .n.gen { stroke-dasharray: 6 4; }
+svg .e.der { stroke-dasharray: 7 5; stroke-width: 2.6; }
+svg .e.neg { stroke-dasharray: 5 4; }
+svg .m-ink { fill: var(--ink); } svg .m-c1 { fill: var(--c1); } svg .m-c2 { fill: var(--c2); } svg .m-c3 { fill: var(--c3); } svg .m-c4 { fill: var(--c4); } svg .m-warn { fill: var(--warn); } svg .m-mute { fill: var(--line); }
+svg .t { fill: var(--ink); font-family: var(--sans); font-size: 13px; }
+svg .t.mono { font-family: var(--mono); font-size: 13px; }
+svg .t.small { font-size: 12px; } svg .t.b { font-weight: 700; } svg .t.mute { fill: var(--mute); }
+svg .t.lab { font-weight: 500; }
+svg .l-c1 { fill: var(--c1); } svg .l-c2 { fill: var(--c2); } svg .l-c3 { fill: var(--c3); } svg .l-c4 { fill: var(--c4); } svg .l-warn { fill: var(--warn); } svg .l-ok { fill: var(--ok); } svg .l-ink { fill: var(--ink); } svg .l-mute { fill: var(--mute); }
+svg .sep { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+svg .chip { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.tablewrap, table { }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>全称と一例</h1>
+  <p class="lead">左が全称（形）、右が実ライブラリの一例です。右は左と同じ形に名前を入れたもので、同じ役割は同じ色で描いています。実線は書いた文、破線は導かれる文です。</p>
+</header>
+
+<section><h2>1. 包含</h2>
+<figure>@@F1@@<figcaption>宣言 <code>incl(R, S)</code> が 1 件あると、R の文はそのまま S の文になります。</figcaption></figure></section>
+
+<section><h2>2. 合成</h2>
+<figure>@@F2@@<figcaption>R の文と S の文が z でつながるとき、始点と終点を結ぶ T の文が導かれます。例では S と T が同じ <code>r_ancestor</code> です。</figcaption></figure></section>
+
+<section><h2>3. 位置の名前</h2>
+<figure>@@F3@@<figcaption>位置の名前 P と、その位置に対応する関係 R を宣言で対にすると、<code>from</code>・<code>to</code>・<code>new</code> ごとの 3 本の法則が 1 本になります。</figcaption></figure></section>
+
+<section><h2>4. 文を個体にする（F）</h2>
+<figure>@@F4@@<figcaption>文を 1 つの個体にすると、動詞・始点・終点が同じ形の文になり、引数の数によらない 1 本の主張が書けます。</figcaption></figure></section>
+
+<section><h2>5. 法則を個体にする（L）</h2>
+<figure>@@F5@@<figcaption>法則も個体なので、法則についての主張（地位、型、導出の記録）を文として書けます。</figcaption></figure></section>
+
+<section><h2>6. 橋渡し（混在）</h2>
+<figure>@@F6@@<figcaption>{R, P} の世界の文を、F・L の世界の個体へ写します。写すのは、宣言のある関係だけです。</figcaption></figure></section>
+
+<section><h2>7. 層と写し先</h2>
+<figure>@@F7@@<figcaption>否定が層をまたぐ <code>extends</code>（層 0）→ <code>r_root</code>（層 1）の 2 関係を橋渡しするとき、写し先を共有すると循環し、層ごとに分けると通ります。</figcaption></figure></section>
+
+<section><h2>8. 事実の個体をいつ作るか（#274 の 3 案）</h2>
+<figure>@@F8@@<figcaption>3 案とも、できる個体の形は同じです。違うのは、個体を作る主体と時点です。案 3 は、1 段目の導出のあとに前処理が個体を作り、2 段目の評価で個体から文を読み戻します。</figcaption></figure></section>
+
+<section><h2>9. 辞書 ①: 一意辞書</h2>
+<figure>@@F9@@<figcaption>語と概念が 1 対 1 に並ぶ辞書です。表示語のあるライブラリ 987 項目のうち、同じ語を持つ組は 5 語で、一意辞書に収まらない箇所はそこです。</figcaption></figure></section>
+
+<section><h2>10. 辞書 ②: 多義・同義を許可した辞書</h2>
+<figure>@@F10@@<figcaption>実データで現れるのは多義です（「動詞である」は r_verb と r_isverb）。同義は実データに 0 組で、第二の言語を足したときの形を、私が置いた例で示しています。</figcaption></figure></section>
+
+<section><h2>11. 辞書 ③: 辞書の項目を個体・文で書く</h2>
+<figure>@@F11@@<figcaption>辞書の項目は、現行の文法（<code>val: {text}</code> と <code>v_refer</code>）だけで書けて、検査器が通ります。検査器が見るのは、動詞であること、個体の種類がノードであること、位置の種類に当たることの 3 つです。</figcaption></figure></section>
+
+<section><h2>12. 辞書の誤りを法則で検出する</h2>
+<figure>@@F12@@<figcaption>辞書の領域に法則を足すだけで、存在しない概念を指す項目が検査の失敗になります（検査器の変更は不要）。32 通りの組み合わせで、誤りなしの辞書は通り、誤りありの辞書は違反 1 件になりました。</figcaption></figure></section>
+
+<section><h2>13. 辞書の型は、置く法則の集まり</h2>
+<figure>@@F13@@<figcaption>一意辞書と、多義・同義を許可した辞書は、同じ辞書の文に、法則 W・C を置くか置かないかで書き分けられます。実装でどれを選ぶかは、領域に置く法則で決まります。</figcaption></figure></section>
+
+<section><h2>14. 評価軸（#277）</h2>
+<p>混在の実装案を比べるための 3 つの軸です。軸の根拠は、人の優先順位（確からしさ、将来的な面倒事の少なさ、実行可能性）です。右は、現行ライブラリで実際に測った値の一例です。</p>
+<figure>@@F14@@<figcaption>左が軸と、測る量の形。右が、現行ライブラリでの値。軸 1 の件数は (a) Lean で証明済み、(b) 測定済み、(c) 仮定。</figcaption></figure></section>
+<section><h2>15. 案を採ったあとの構成（#277）</h2>
+<p>実線の枠はライブラリに書かれた文、破線の枠は導かれる（生成される）文です。書き手は人でも AI でもプログラムでも同じに扱い、書かれた文の行で数えます。</p>
+<h3>案 1: 写し先を共有</h3><figure>@@F15@@<figcaption>宣言と橋渡しの規則が書かれ、評価器（頭に関数の項）が事実の個体を導きます。写し先の層が同じ関係だけを範囲にできます。</figcaption></figure>
+<h3>案 1: 写し先を層ごとに分ける</h3><figure>@@F16@@<figcaption>宣言に層を添え、橋渡しの規則を層の数だけ複製します。全 108 関係を範囲にできます。</figcaption></figure>
+<h3>案 2: 事実の個体を文として書く</h3><figure>@@F17@@<figcaption>書かれた文の行が最も多い案です。導かれる関係の文は、個体の文として置く範囲の外です。</figcaption></figure>
+<h3>案 3: 前処理（1 段）</h3><figure>@@F18@@<figcaption>書かれるのは宣言だけです。前処理が事実の個体と読み戻しの規則を作ります。</figcaption></figure>
+<h3>案 3: 前処理（2 段）</h3><figure>@@F19@@<figcaption>宣言が要らず、導かれる文も個体になります。評価を 2 回呼びます。</figcaption></figure></section>
+<section><h2>16. 変更の及ぶ範囲（#277）</h2>
+<p>変更シナリオ S1〜S5 を、5 つの案に当てた行列です。S4（層が上がる）で、案 1 の宣言を直さずに残すと、型検査器の層の検査（strata）が違反を返します。案 2・案 3 の宣言は、層に依存しません。</p>
+<figure>@@F20@@<figcaption>実線は書かれた文の行が変わる箇所、破線は導かれる個体だけが変わる箇所です。</figcaption></figure></section>
+<footer>例の出どころ: <code>cscl/library</code>（#269 のブランチ）。<code>j_be</code> は ja_basic、<code>v_transfer</code> は std、<code>occurrent</code>・<code>inference</code>・<code>v_perform</code> は ontology、<code>r_*</code> は syntax が導く関係です。</footer>
+</main>
+</body>
+</html>
