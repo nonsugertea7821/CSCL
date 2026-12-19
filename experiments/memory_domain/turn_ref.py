@@ -3,7 +3,7 @@
   turn_ref.py                 目的・規範の正本と、記憶のキーの一覧を表示し、参照をログに 1 行足す
   turn_ref.py --check         受け入れ条件の検査（終了コード 0 = 条件を満たす）
   turn_ref.py --ack "理由"    正本の今の版を、人に報告した版にする（人へ報告したあとに実行する）
-正本 = 記憶ドメインの記録 mem_q_obj（目的の発言）・mem_q_norm（規範の発言）・mem_r_root（根。人が確認済み）の本文。
+ハッシュの対象 = 記憶ドメインの記録 mem_q_obj（目的の発言）・mem_q_norm（規範の発言）・mem_r_root（根。人が確認済み）の本文。
 受け入れ条件（人の原文）: 「今後全てのターンで目的・規範・記憶を何らかの方法で参照しており、目的と規範に私の知らない変更が無いこと」
 """
 import hashlib, json, subprocess, sys, time
@@ -17,7 +17,7 @@ CANON = ["mem_q_obj", "mem_q_norm", "mem_r_root"]
 
 
 def load():
-    for ref in ("exp/memory-domain", "origin/exp/memory-domain", "main"):
+    for ref in ("exp/acceptance-def", "origin/exp/acceptance-def", "exp/memory-domain", "origin/exp/memory-domain", "main"):
         r = subprocess.run(["git", "show", f"{ref}:cscl/library/memory/memory.yaml"], cwd=REPO, capture_output=True, text=True)
         if r.returncode == 0:
             return yaml.safe_load(r.stdout)
@@ -46,8 +46,8 @@ def main():
         print("受け入れ条件:", "満たす" if ok else "満たさない（" + ("参照の記録なし " if not recent else "") + ("未報告の変更あり" if unreported else "") + "）")
         sys.exit(0 if ok else 1)
     I = D["individuals"]
-    print("【目的・規範の正本】")
-    for k in CANON:
+    print("【目的・規範・記憶の正本（種類が m_canon の記録と、根）】")
+    for k in [k for k, v in I.items() if str(v.get("is", "")).endswith("m_canon")] + ["mem_r_root"]:
         print(f"- {I[k]['display']}: {I[k]['val']['text']}")
     print("\n【記憶のキー】")
     for k, v in I.items():

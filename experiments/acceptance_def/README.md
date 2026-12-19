@@ -19,3 +19,6 @@
 3. 変異: M1 ターンから目的への参照を消す、M2 ターンの参照先を正本でない記録にする、M3 報告のあと正本の本文を書き換える、M4 報告の本文と正本の本文を一致させ直す（通るはず）。
 4. 表示語を外した書き出し（explain_stripped.py の形）を作る。
 5. Exit Check（10 検査）を通す。
+
+## 補足
+`cscl/library/memory/memory.yaml` は、初版は `experiments/memory_domain/build_memory.py` が作った。以後は、このファイルに直接書く（生成器は初版の記録）。
