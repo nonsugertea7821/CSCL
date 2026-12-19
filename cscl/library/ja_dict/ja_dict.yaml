@@ -1134,8 +1134,12 @@ individuals:
   w282:
     is: word
     val:
-      text: ターン
+      text: キーの一覧
   w283:
+    is: word
+    val:
+      text: ターン
+  w284:
     is: word
     val:
       text: 人への報告
@@ -2006,7 +2010,10 @@ facts:
   to: memory.m_canon
 - is: v_refer
   from: w282
-  to: memory.m_turn
+  to: memory.m_index
 - is: v_refer
   from: w283
+  to: memory.m_turn
+- is: v_refer
+  from: w284
   to: memory.m_report

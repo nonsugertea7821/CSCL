@@ -32,11 +32,11 @@ def check(T, O, Dm):
     for j, f in enumerate(facts):
         if isinstance(f, dict) and str(f.get("is", "")).split(".")[-1] == "v_refer":
             a, c = f.get("from"), f.get("to")
-            if a in inds and kind(inds[a]) == "m_report" and c in inds and kind(inds[c]) == "m_canon":
+            if a in inds and kind(inds[a]) == "m_report" and c in inds and kind(inds[c]) in ("m_canon", "m_index"):
                 reported[c] = reported.get(c, []) + [a]
                 if (inds[a].get("val") or {}).get("text") != (inds[c].get("val") or {}).get("text"):
                     TC.err(f"{name}: 報告 {a} が写した本文が、カノン {c} の今の本文と違う（報告のあとカノンが変わった。人へ報告し、新しい報告を作る）")
-    canon = [i for i, x in inds.items() if kind(x) == "m_canon"]
+    canon = [i for i, x in inds.items() if kind(x) in ("m_canon", "m_index")]
     shown = collections.defaultdict(list)
     for iid, x in inds.items():
         if str(x.get("is", "")).split(".")[-1].startswith("m_"):

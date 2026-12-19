@@ -61,7 +61,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - Q[mem_decision_reaches_root]: kind(a) = m_decision ⇒ ρ*ᶠ(a, mem_r_root)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_obj)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_norm)
-- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_mem)
+- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_k_index)
 
 ## 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
 

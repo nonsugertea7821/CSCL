@@ -49,6 +49,14 @@ nodes:
       of:
       - v_refer
       - to
+  m_index:
+    display: キーの一覧
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - to
+      with: m_record
   m_turn:
     display: ターン
     extends: m_record
@@ -78,6 +86,11 @@ individuals:
     display: 根
     val:
       text: '有限の窓を持つ複数の主体が、概念認識を一貫させる（出典: ADR 0002 の背景と、人の窓についての発言）'
+  mem_k_index:
+    is: m_index
+    display: 記憶のキーの一覧
+    val:
+      text: 記憶の記録すべての、種類・識別子・表示語の一覧。コンテキストウインドウの先頭（CLAUDE.md の生成区画）に常に置く。一覧は memory.yaml から生成し、手で書かない。
   mem_q_obj:
     is: m_canon
     display: 目的関数の発言
@@ -144,8 +157,8 @@ individuals:
     is: law_rule
     display: 決定は、根に着く
   mem_q_mem:
-    is: m_canon
-    display: 記憶の発言
+    is: m_quote
+    display: 記憶の実装方法の発言
     val:
       text: 必要そうなのは記憶の外部化と畳み込み。直前のトランスクリプトのうち記録するべき範囲を記憶のドメインにCSCLの概念として記述し、その識別子を介してLeanで証明し、特定のキーから引き出せるようにして検索機構から読み出せるようにして、キーの一覧のみを常に見る。これを作業開始前に行えば読み出せるだろうか。
   mem_turn_1:
@@ -274,7 +287,7 @@ facts:
   to: mem_q_norm
 - is: v_refer
   from: mem_turn_1
-  to: mem_q_mem
+  to: mem_k_index
 - is: v_refer
   from: mem_turn_2
   to: mem_q_obj
@@ -283,7 +296,7 @@ facts:
   to: mem_q_norm
 - is: v_refer
   from: mem_turn_2
-  to: mem_q_mem
+  to: mem_k_index
 - is: v_refer
   from: mem_turn_3
   to: mem_q_obj
@@ -292,7 +305,7 @@ facts:
   to: mem_q_norm
 - is: v_refer
   from: mem_turn_3
-  to: mem_q_mem
+  to: mem_k_index
 - is: v_assume
   from: mem_turn_refs_canon
   to:
@@ -316,4 +329,4 @@ facts:
   to:
     is: mem_r_reach
     from: var1
-    to: mem_q_mem
+    to: mem_k_index

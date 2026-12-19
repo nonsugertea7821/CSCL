@@ -1,11 +1,106 @@
 # このリポジトリで作業するときの取り決め
 
-目的は、言語としての CSCL の完成（ロードマップは issue #2）。判断はデータで行い、目的と規範に照らして行う。判断の理由と測定は、記憶に残す。
+<!-- canon:begin（生成: cscl/bootstrap/canon/gen_claude_block.py。直接書き換えない。SSoT は cscl/library/memory/memory.yaml） -->
+## カノン（目的・規範・記憶の定義。毎ターン従う）
+定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/library/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。
+
+生成: `experiments/acceptance_def/explain_all.py`。各層の法則を、前提 ⇒ 導く文（D）または求める文（Q）の形で、機械的に書き出した。
+記号: ρ は参照、ρ* はその推移閉包、κ(x) は x の式を最後まで展開した類、≈ は観測、ν は命名、I は解釈、N は名づけられた、
+Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩みの前の状態・後の状態・規則・前提・加える・取り除く・初期・求める・成り立つ・次がある・止まった）。
+ρ*ᶠ は、領域の事実（verb が refer の文）の上の推移閉包（ρ* は、体系の書き方の文 refer の上）。変数は a, b, c, …。ノードと個体は識別子で指す（名前は、合意のあとに辞書で付ける）。
+
+### 1 記述（目的の第 1 動詞）
+
+- Q[one_structure]: κ(a) = c ∧ κ(b) = c ⇒ a = b
+
+### 2 解釈（目的の第 2 動詞）
+
+- D[int_obs]: κ(a) = c ∧ κ(b) = c ⇒ ≈(a, b)
+- D[int_named_by]: verb(c) = refer ∧ from(c) = a ∧ to(c) = b ∧ a ∈ word ⇒ ν(a, b)
+- D[int_interp_direct]: ν(a, b) ⇒ I(a, b)
+- D[int_interp_close]: ν(a, b) ∧ ≈(b, c) ⇒ I(a, c)
+- D[int_named]: I(a, b) ⇒ N(b)
+- Q[int_no_polysemy]: I(a, b) ∧ I(a, c) ⇒ ≈(b, c)
+- Q[int_no_synonym]: I(a, b) ∧ I(c, d) ∧ ≈(b, d) ⇒ a = c
+- Q[int_total]: κ(a) = b ⇒ N(a)
+
+### 3 実行（目的の第 3 動詞）
+
+- D[x_base_before]: verb(c) = exec.v_x_before ∧ from(c) = a ∧ to(c) = b ⇒ Bf(a, b)
+- D[x_base_after]: verb(c) = exec.v_x_after ∧ from(c) = a ∧ to(c) = b ⇒ Af(a, b)
+- D[x_base_by]: verb(c) = exec.v_x_by ∧ from(c) = a ∧ to(c) = b ⇒ By(a, b)
+- D[x_base_pre]: verb(c) = exec.v_x_pre ∧ from(c) = a ∧ to(c) = b ⇒ Pre(a, b)
+- D[x_base_pos]: verb(c) = exec.v_x_pos ∧ from(c) = a ∧ to(c) = b ⇒ Pos(a, b)
+- D[x_base_neg]: verb(c) = exec.v_x_neg ∧ from(c) = a ∧ to(c) = b ⇒ Neg(a, b)
+- D[x_base_in]: verb(c) = exec.v_x_in ∧ from(c) = a ∧ to(c) = b ⇒ In(a, b)
+- D[x_base_want]: verb(c) = exec.v_x_want ∧ from(c) = a ∧ to(c) = b ⇒ Wn(a, b)
+- D[x_init]: In(a, b) ⇒ H(a, b)
+- D[x_post]: Af(a, b) ∧ By(a, c) ∧ Pos(c, d) ⇒ H(b, d)
+- D[x_frame]: Bf(a, b) ∧ Af(a, c) ∧ By(a, d) ∧ H(b, e) ∧ ¬Neg(d, e) ⇒ H(c, e)
+- D[x_next]: Bf(a, b) ⇒ Nx(b)
+- D[x_halt]: kind(a) = state ∧ ¬Nx(a) ⇒ Ht(a)
+- Q[x_step]: Bf(a, b) ∧ By(a, c) ∧ Pre(c, d) ⇒ H(b, d)
+- Q[x_path]: Bf(a, c) ∧ Bf(b, c) ⇒ a = b
+- Q[x_function]: Af(a, b) ∧ Af(a, c) ⇒ b = c
+- Q[x_expect]: Wn(a, b) ⇒ H(a, b)
+
+### 4 規範（規模に 2 乗して理解に必要な範囲を増やさない。鎖 n_c_f2〜n_c_f8 は c2 と同じ形、n_c_r2〜n_c_r60 は r2 と同じ形で、ファイルに並ぶ。扇出の上限 7、範囲の上限 59）
+
+- D[n_lt_direct]: succ(a, b) ⇒ <(a, b)
+- D[n_lt_step]: succ(a, b) ∧ <(b, c) ⇒ <(a, c)
+- D[n_reach_direct]: ρ(a, b) ⇒ ρ*(a, b)
+- D[n_reach_step]: ρ(a, b) ∧ ρ*(b, c) ⇒ ρ*(a, c)
+- D[n_f_c1]: ρ(a, b) ⇒ n_c_f1(a, b)
+- D[n_f_c2]: n_c_f1(a, b) ∧ <(b, c) ∧ ρ(a, c) ⇒ n_c_f2(a, c)
+- D[n_f_limit]: n_c_f8(a, b) ⇒ ×(a)
+- D[n_r_c1]: ρ*(a, b) ⇒ n_c_r1(a, b)
+- D[n_r_c2]: n_c_r1(a, b) ∧ <(b, c) ∧ ρ*(a, c) ⇒ n_c_r2(a, c)
+- D[n_r_limit]: n_c_r60(a, b) ⇒ ×(a)
+- Q[n_nothing_never]: ×(a) ⇒ ok(a)
+
+### 5 記憶と受け入れ条件
+
+- D[mem_reach_direct]: verb(c) = refer ∧ from(c) = a ∧ to(c) = b ⇒ ρ*ᶠ(a, b)
+- D[mem_reach_step]: verb(d) = refer ∧ from(d) = a ∧ to(d) = c ∧ ρ*ᶠ(c, b) ⇒ ρ*ᶠ(a, b)
+- Q[mem_decision_reaches_root]: kind(a) = m_decision ⇒ ρ*ᶠ(a, mem_r_root)
+- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_obj)
+- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_norm)
+- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_k_index)
+
+### 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
+
+- D[ok_obs]: κ_2(a, c) ∧ κ_2(b, c) ⇒ ≈_K(a, b)
+- D[ok_interp_direct]: ν(a, b) ⇒ I_K(a, b)
+- D[ok_interp_close]: ν(a, b) ∧ ≈_K(b, c) ⇒ I_K(a, c)
+- D[ok_ext]: I_K(a, b) ∧ ¬ν(a, b) ⇒ E_K(a, b)
+- D[ok_syn]: I_K(a, c) ∧ I_K(b, d) ∧ ≈_K(c, d) ∧ a ≠ b ⇒ S_K(a, b)
+
+### 記憶のキー（種類・識別子。表示語は付けない。名前は辞書で付ける）
+- m_quote  mem_q_root
+- m_recon  mem_r_root
+- m_index  mem_k_index
+- m_canon  mem_q_obj
+- m_canon  mem_q_norm
+- m_quote  mem_q_adr
+- m_quote  mem_q_auto
+- m_quote  mem_q_free
+- m_quote  mem_q_hold
+- m_recon  mem_r_obj
+- m_measure  mem_t_count
+- m_decision  mem_d_mem
+- m_open  mem_o_unit
+- m_quote  mem_q_mem
+- m_turn  mem_turn_1
+- m_turn  mem_turn_2
+- m_turn  mem_turn_3
+<!-- canon:end -->
+
+言語としての CSCL の完成が目的（ロードマップは issue #2）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。
 仮説駆動のパイプラインは使わない。実験は `exp/` で始まるブランチで行い、事前登録（手順と測る量）を最初の commit に、結果を後の commit に置く。
 外れ・判定できなかった結果も、捨てずに記録する。
 人は、横から知識と直観を発言として渡す。発言は原文のまま記憶に残し、案の材料に加える。
 
-毎ターンの最初に `python3 cscl/bootstrap/canon/turn_ref.py` を実行し、目的・規範・記憶を参照する。作業の前後に Exit Check（`python3 cscl/bootstrap/exit_check/exit_check.py --base origin/main --head <作業ツリー>`）を走らせる。
+毎ターンのカノンの参照は、フック（`.claude/settings.json`）が行う。作業の前後に Exit Check（`python3 cscl/bootstrap/exit_check/exit_check.py --base origin/main --head <作業ツリー>`）を走らせる。
 
 ## 書き方
 
@@ -55,8 +150,8 @@
 - 「設計」とは、案を元に、その第一原理を見つけ出して抽象化し、その規則を作り出すことで生まれるパターンに、実装が従うようにすること。個別の案がなければ、設計はできない。したがって、設計が要る項目では、止まって人に判断を求めるのではなく、次の順に進める。
   1. 仮定を置いて実験し、情報を集める（実験設計は LLM が行う）。
   2. 複数の案を作る。各案は、具体的な（仮定を置いた）形で、実験の結果と一緒に記録する。
-  3. 案が揃ったら、案から第一原理を見出して抽象化し、言語設計に落とす。どの案を実装に置くかは、目的と規範に照らして選び、理由と測定を記憶に残す。人の発言（知識と直観）が来たら、案の材料に加える。
-- 設計の決定は、理由と測定を記憶に残す。規則は、ライブラリの今の状態に置く（過去の記録を読まないと今の規則が分からない形は、規範に反する）。ADR（`docs/adr/`）は、使ってよい。基礎の関係・公理を足すときは、足りなかった理由を、記憶に必ず書く。
+  3. 案が揃ったら、案から第一原理を見出して抽象化し、言語設計に落とす。どの案を実装に置くかを選ぶ。人の発言（知識と直観）が来たら、案の材料に加える。
+- 設計の決定の規則は、ライブラリの今の状態に置く。ADR（`docs/adr/`）は、使ってよい。基礎の関係・公理を足すときは、足りなかった理由を、記憶に必ず書く。
 - 実験ごとにブランチ `exp/<名前>` を切る。PR は、指示を待たずに立ててよい（push した変更を main に入れる必要があるとき）。実験ブランチ（`exp/`）は、結果の記録なので、PR を立てなくてよい。PR を立てたら、見守る（CI、コメント、マージの通知を受ける）。
 - 最初の commit は事前登録（README に手順、スクリプト）。結果を見たあとで手順を変えるときは、理由を commit のメッセージに書き、元の手順は消さない。
 - 証明（Lean など）が通らないときは、次の順に確かめる。
@@ -64,9 +159,9 @@
   2. 命題の形式化の見直し: 形式化が、意図とずれていないか。命題の文を直すときは、理由を commit のメッセージに書き、元の文は消さない。
   3. 反例の探索: 有限の小さな例（要素2〜3個）で、`decide` などで反例を作る。作れたら、命題は偽である。
   4. 命題が偽で、形式化が正しいときは、言語に欠陥がある。公理を足すか、主張の範囲を絞る。公理を足すときは、足りなかった理由を記憶に書く（上の取り決め）。
-  5. 1〜3 で決まらないときは、判定できなかったこととして記録する。導けることの証拠でも、導けないことの証拠でもない。次の方向（証明の方針の変更、命題の変更、言語の修正）は、目的と規範に照らして選び、理由を記憶に残す。
+  5. 1〜3 で決まらないときは、判定できなかったこととして記録する。導けることの証拠でも、導けないことの証拠でもない。次の方向（証明の方針の変更、命題の変更、言語の修正）を選ぶ。
   結果は、証明できた命題、反例を作った命題、判定できなかった命題に分けて、すべて記録する。
 - push の前に、そのブランチの PR があるか、その状態（開いている、閉じている、マージ済み）を確かめる。閉じている、またはマージ済みの PR のブランチには push しない（履歴の書き換えもしない）。main から新しいブランチを作り、未マージの commit を移す。
-- 今後の作業が出たら、必ず issue にして、issue #2 のマイルストーン（M1〜M7）に紐づける。issue の題名の頭に、マイルストーンを付ける。issue #2 の該当マイルストーンの下に、`- [ ] #番号` で載せる。どのマイルストーンか決められないときは、案を書いて、目的と規範に照らして選び、理由を issue に書く。
+- 今後の作業が出たら、必ず issue にして、issue #2 のマイルストーン（M1〜M7）に紐づける。issue の題名の頭に、マイルストーンを付ける。issue #2 の該当マイルストーンの下に、`- [ ] #番号` で載せる。どのマイルストーンか決められないときは、案を書いて選び、理由を issue に書く。
 - 外部の資料（WordNet など）は、リポジトリに入れず、取得の手順（`fetch.sh`）を置く。
 - 用語だけの修正は、手順と結果の数を変えない。再実行して数が一致することを確かめる。

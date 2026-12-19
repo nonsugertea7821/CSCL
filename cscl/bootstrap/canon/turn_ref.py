@@ -35,7 +35,7 @@ def canon_hash(D):
 
 
 def canon_ids(D):
-    return [k for k, v in D["individuals"].items() if str(v.get("is", "")).split(".")[-1] == "m_canon"] + ["mem_r_root"]
+    return [k for k, v in D["individuals"].items() if str(v.get("is", "")).split(".")[-1] in ("m_canon", "m_index")] + ["mem_r_root"]
 
 
 def parse(line):

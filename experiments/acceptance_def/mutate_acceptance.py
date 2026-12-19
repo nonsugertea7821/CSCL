@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 P, C = ROOT / "cscl/library/memory/memory.yaml", ROOT / "cscl.yaml"
 good, cfg0 = yaml.safe_load(open(P, encoding="utf-8")), open(C, encoding="utf-8").read()
 cfg = yaml.safe_load(cfg0); cfg["library"] = [x for x in cfg["library"] if "norm" not in x]
-CANON = ["mem_q_obj", "mem_q_norm", "mem_q_mem"]
+CANON = ["mem_q_obj", "mem_q_norm", "mem_k_index"]
 
 
 def run(d):
@@ -38,7 +38,7 @@ def m_indirect():
 
 CASES = [("M0", "変異なし（見本のターン 3、報告なし）", lambda: copy.deepcopy(good), "通る"),
          ("M1", "ターンから目的のカノンへの参照を消す", lambda: drop("mem_turn_1", "mem_q_obj"), "落ちる"),
-         ("M2", "ターンから記憶のカノンへの参照を消す", lambda: drop("mem_turn_2", "mem_q_mem"), "落ちる"),
+         ("M2", "ターンから記憶のカノンへの参照を消す", lambda: drop("mem_turn_2", "mem_k_index"), "落ちる"),
          ("M3", "参照のないターンを足す", m_new_turn_no_refs, "落ちる"),
          ("M4", "ターンの参照先を、カノンでない記録にする", m_turn_refs_noncanon, "落ちる"),
          ("M5", "ターンが、カノンを参照する記録を経由して届く（私の復元 mem_r_obj は目的のカノンを参照する）", m_indirect, "通る"),
