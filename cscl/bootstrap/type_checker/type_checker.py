@@ -270,6 +270,11 @@ def load(name):
         return yaml.load((SPEC / name).read_text(encoding="utf-8"), Loader=_Unique)
     A = yaml.load((SPEC / name).read_text(encoding="utf-8"), Loader=_Unique)
     libs = [(str(p.relative_to(ROOT)), yaml.load(p.read_text(encoding="utf-8"), Loader=_Unique) or {}) for p in library_files()]
+    for _f, _D in libs:   # 個体の is は、1 つの種類（文字列）。2 つ以上（リスト）や欠落は、誤りとして積み、後の検査が落ちないよう、種類が不明の個体にする
+        for _iid, _x in list((_D.get("individuals") or {}).items()):
+            if not isinstance(_x, dict) or not isinstance(_x.get("is"), str):
+                err(f"{_f} {_iid}: is は、1 つの種類（文字列）で書く")
+                _D["individuals"][_iid] = {"is": "?"}
     LOCALS["signature"], USES["signature"] = set(A.get("nodes") or {}), uses_in(A, "signature")
     for _, D in libs:
         LOCALS[D["domain"]], USES[D["domain"]] = set(D.get("nodes") or {}), uses_in(D, D["domain"])

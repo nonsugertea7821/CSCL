@@ -216,6 +216,16 @@ individuals:
     is: m_open
   mem_o_lean_246:
     is: m_open
+  mem_o_ref_roles:
+    is: m_open
+  mem_o_ref_mutations:
+    is: m_open
+  mem_o_ref_ancestor:
+    is: m_open
+  mem_o_ref_main:
+    is: m_open
+  mem_o_ref_index:
+    is: m_open
   mem_o_lean_4:
     is: m_open
   mem_o_lean_284:
@@ -594,6 +604,36 @@ facts:
 - is: v_refer
   from: mem_o_lean_246
   to: interp
+- is: v_refer
+  from: mem_o_ref_roles
+  to: memory
+- is: v_refer
+  from: mem_o_ref_roles
+  to: syntax
+- is: v_refer
+  from: mem_o_ref_mutations
+  to: memory
+- is: v_refer
+  from: mem_o_ref_mutations
+  to: syntax
+- is: v_refer
+  from: mem_o_ref_ancestor
+  to: memory
+- is: v_refer
+  from: mem_o_ref_ancestor
+  to: syntax
+- is: v_refer
+  from: mem_o_ref_main
+  to: memory
+- is: v_refer
+  from: mem_o_ref_main
+  to: syntax
+- is: v_refer
+  from: mem_o_ref_index
+  to: memory
+- is: v_refer
+  from: mem_o_ref_index
+  to: syntax
 - is: v_refer
   from: mem_o_lean_4
   to: memory
