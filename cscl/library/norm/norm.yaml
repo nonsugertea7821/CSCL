@@ -1,0 +1,2153 @@
+domain: norm
+individuals:
+  norm:
+    is: domain
+    display: 規範の定義
+  n_succ:
+    is: law_relation
+    display: 識別子の順序で隣り合う
+  n_r_lt:
+    is: law_relation
+    display: 識別子の順序で前にある
+  n_r_reach:
+    is: law_relation
+    display: 参照の閉包に入る
+  n_r_never:
+    is: law_relation
+    display: 起こってはならない
+  n_lt_direct:
+    is: law_rule
+    display: 隣り合う二つは、順序で前後する
+  n_lt_step:
+    is: law_rule
+    display: 隣の先の順序も、順序に入る
+  n_reach_direct:
+    is: law_rule
+    display: 参照する先は、閉包に入る
+  n_reach_step:
+    is: law_rule
+    display: 参照する先の閉包は、参照する側の閉包に入る
+  n_c_f1:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 1 個以上ある鎖の最後
+  n_c_f2:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 2 個以上ある鎖の最後
+  n_c_f3:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 3 個以上ある鎖の最後
+  n_c_f4:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 4 個以上ある鎖の最後
+  n_c_f5:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 5 個以上ある鎖の最後
+  n_c_f6:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 6 個以上ある鎖の最後
+  n_c_f7:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 7 個以上ある鎖の最後
+  n_c_f8:
+    is: law_relation
+    display: 1 つの定義が参照する相異なる先が 8 個以上ある鎖の最後
+  n_f_c1:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖は、長さ 1 から始まる
+  n_f_c2:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_c3:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_c4:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_c5:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_c6:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_c7:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_c8:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先の鎖を、順序で後の要素へ延ばす
+  n_f_limit:
+    is: law_rule
+    display: 1 つの定義が参照する相異なる先は 7 以下
+  n_c_r1:
+    is: law_relation
+    display: 理解の範囲の要素が 1 個以上ある鎖の最後
+  n_c_r2:
+    is: law_relation
+    display: 理解の範囲の要素が 2 個以上ある鎖の最後
+  n_c_r3:
+    is: law_relation
+    display: 理解の範囲の要素が 3 個以上ある鎖の最後
+  n_c_r4:
+    is: law_relation
+    display: 理解の範囲の要素が 4 個以上ある鎖の最後
+  n_c_r5:
+    is: law_relation
+    display: 理解の範囲の要素が 5 個以上ある鎖の最後
+  n_c_r6:
+    is: law_relation
+    display: 理解の範囲の要素が 6 個以上ある鎖の最後
+  n_c_r7:
+    is: law_relation
+    display: 理解の範囲の要素が 7 個以上ある鎖の最後
+  n_c_r8:
+    is: law_relation
+    display: 理解の範囲の要素が 8 個以上ある鎖の最後
+  n_c_r9:
+    is: law_relation
+    display: 理解の範囲の要素が 9 個以上ある鎖の最後
+  n_c_r10:
+    is: law_relation
+    display: 理解の範囲の要素が 10 個以上ある鎖の最後
+  n_c_r11:
+    is: law_relation
+    display: 理解の範囲の要素が 11 個以上ある鎖の最後
+  n_c_r12:
+    is: law_relation
+    display: 理解の範囲の要素が 12 個以上ある鎖の最後
+  n_c_r13:
+    is: law_relation
+    display: 理解の範囲の要素が 13 個以上ある鎖の最後
+  n_c_r14:
+    is: law_relation
+    display: 理解の範囲の要素が 14 個以上ある鎖の最後
+  n_c_r15:
+    is: law_relation
+    display: 理解の範囲の要素が 15 個以上ある鎖の最後
+  n_c_r16:
+    is: law_relation
+    display: 理解の範囲の要素が 16 個以上ある鎖の最後
+  n_c_r17:
+    is: law_relation
+    display: 理解の範囲の要素が 17 個以上ある鎖の最後
+  n_c_r18:
+    is: law_relation
+    display: 理解の範囲の要素が 18 個以上ある鎖の最後
+  n_c_r19:
+    is: law_relation
+    display: 理解の範囲の要素が 19 個以上ある鎖の最後
+  n_c_r20:
+    is: law_relation
+    display: 理解の範囲の要素が 20 個以上ある鎖の最後
+  n_c_r21:
+    is: law_relation
+    display: 理解の範囲の要素が 21 個以上ある鎖の最後
+  n_c_r22:
+    is: law_relation
+    display: 理解の範囲の要素が 22 個以上ある鎖の最後
+  n_c_r23:
+    is: law_relation
+    display: 理解の範囲の要素が 23 個以上ある鎖の最後
+  n_c_r24:
+    is: law_relation
+    display: 理解の範囲の要素が 24 個以上ある鎖の最後
+  n_c_r25:
+    is: law_relation
+    display: 理解の範囲の要素が 25 個以上ある鎖の最後
+  n_c_r26:
+    is: law_relation
+    display: 理解の範囲の要素が 26 個以上ある鎖の最後
+  n_c_r27:
+    is: law_relation
+    display: 理解の範囲の要素が 27 個以上ある鎖の最後
+  n_c_r28:
+    is: law_relation
+    display: 理解の範囲の要素が 28 個以上ある鎖の最後
+  n_c_r29:
+    is: law_relation
+    display: 理解の範囲の要素が 29 個以上ある鎖の最後
+  n_c_r30:
+    is: law_relation
+    display: 理解の範囲の要素が 30 個以上ある鎖の最後
+  n_c_r31:
+    is: law_relation
+    display: 理解の範囲の要素が 31 個以上ある鎖の最後
+  n_c_r32:
+    is: law_relation
+    display: 理解の範囲の要素が 32 個以上ある鎖の最後
+  n_c_r33:
+    is: law_relation
+    display: 理解の範囲の要素が 33 個以上ある鎖の最後
+  n_c_r34:
+    is: law_relation
+    display: 理解の範囲の要素が 34 個以上ある鎖の最後
+  n_c_r35:
+    is: law_relation
+    display: 理解の範囲の要素が 35 個以上ある鎖の最後
+  n_c_r36:
+    is: law_relation
+    display: 理解の範囲の要素が 36 個以上ある鎖の最後
+  n_c_r37:
+    is: law_relation
+    display: 理解の範囲の要素が 37 個以上ある鎖の最後
+  n_c_r38:
+    is: law_relation
+    display: 理解の範囲の要素が 38 個以上ある鎖の最後
+  n_c_r39:
+    is: law_relation
+    display: 理解の範囲の要素が 39 個以上ある鎖の最後
+  n_c_r40:
+    is: law_relation
+    display: 理解の範囲の要素が 40 個以上ある鎖の最後
+  n_c_r41:
+    is: law_relation
+    display: 理解の範囲の要素が 41 個以上ある鎖の最後
+  n_c_r42:
+    is: law_relation
+    display: 理解の範囲の要素が 42 個以上ある鎖の最後
+  n_c_r43:
+    is: law_relation
+    display: 理解の範囲の要素が 43 個以上ある鎖の最後
+  n_c_r44:
+    is: law_relation
+    display: 理解の範囲の要素が 44 個以上ある鎖の最後
+  n_c_r45:
+    is: law_relation
+    display: 理解の範囲の要素が 45 個以上ある鎖の最後
+  n_c_r46:
+    is: law_relation
+    display: 理解の範囲の要素が 46 個以上ある鎖の最後
+  n_c_r47:
+    is: law_relation
+    display: 理解の範囲の要素が 47 個以上ある鎖の最後
+  n_c_r48:
+    is: law_relation
+    display: 理解の範囲の要素が 48 個以上ある鎖の最後
+  n_c_r49:
+    is: law_relation
+    display: 理解の範囲の要素が 49 個以上ある鎖の最後
+  n_c_r50:
+    is: law_relation
+    display: 理解の範囲の要素が 50 個以上ある鎖の最後
+  n_c_r51:
+    is: law_relation
+    display: 理解の範囲の要素が 51 個以上ある鎖の最後
+  n_c_r52:
+    is: law_relation
+    display: 理解の範囲の要素が 52 個以上ある鎖の最後
+  n_c_r53:
+    is: law_relation
+    display: 理解の範囲の要素が 53 個以上ある鎖の最後
+  n_c_r54:
+    is: law_relation
+    display: 理解の範囲の要素が 54 個以上ある鎖の最後
+  n_c_r55:
+    is: law_relation
+    display: 理解の範囲の要素が 55 個以上ある鎖の最後
+  n_c_r56:
+    is: law_relation
+    display: 理解の範囲の要素が 56 個以上ある鎖の最後
+  n_c_r57:
+    is: law_relation
+    display: 理解の範囲の要素が 57 個以上ある鎖の最後
+  n_c_r58:
+    is: law_relation
+    display: 理解の範囲の要素が 58 個以上ある鎖の最後
+  n_c_r59:
+    is: law_relation
+    display: 理解の範囲の要素が 59 個以上ある鎖の最後
+  n_c_r60:
+    is: law_relation
+    display: 理解の範囲の要素が 60 個以上ある鎖の最後
+  n_r_c1:
+    is: law_rule
+    display: 理解の範囲の要素の鎖は、長さ 1 から始まる
+  n_r_c2:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c3:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c4:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c5:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c6:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c7:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c8:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c9:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c10:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c11:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c12:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c13:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c14:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c15:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c16:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c17:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c18:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c19:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c20:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c21:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c22:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c23:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c24:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c25:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c26:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c27:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c28:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c29:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c30:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c31:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c32:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c33:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c34:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c35:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c36:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c37:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c38:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c39:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c40:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c41:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c42:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c43:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c44:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c45:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c46:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c47:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c48:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c49:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c50:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c51:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c52:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c53:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c54:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c55:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c56:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c57:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c58:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c59:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_c60:
+    is: law_rule
+    display: 理解の範囲の要素の鎖を、順序で後の要素へ延ばす
+  n_r_limit:
+    is: law_rule
+    display: 理解の範囲の要素は 59 以下
+  n_r_ok:
+    is: law_relation
+    display: 起こってよい
+  n_nothing_never:
+    is: law_rule
+    display: 起こってはならないことは起こらない
+facts:
+- is: v_use
+  from: norm
+  to: syntax
+- is: v_assume
+  from: n_lt_direct
+  to:
+    is: n_succ
+    from: var1
+    to: var2
+- is: v_derive
+  from: n_lt_direct
+  to:
+    is: n_r_lt
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_lt_step
+  to:
+    is: n_succ
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_lt_step
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_derive
+  from: n_lt_step
+  to:
+    is: n_r_lt
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_reach_direct
+  to:
+    is: refer
+    from: var1
+    to: var2
+- is: v_derive
+  from: n_reach_direct
+  to:
+    is: n_r_reach
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_reach_step
+  to:
+    is: refer
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_reach_step
+  to:
+    is: n_r_reach
+    from: var2
+    to: var3
+- is: v_derive
+  from: n_reach_step
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c1
+  to:
+    is: refer
+    from: var1
+    to: var2
+- is: v_derive
+  from: n_f_c1
+  to:
+    is: n_c_f1
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c2
+  to:
+    is: n_c_f1
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c2
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c2
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c2
+  to:
+    is: n_c_f2
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c3
+  to:
+    is: n_c_f2
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c3
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c3
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c3
+  to:
+    is: n_c_f3
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c4
+  to:
+    is: n_c_f3
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c4
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c4
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c4
+  to:
+    is: n_c_f4
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c5
+  to:
+    is: n_c_f4
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c5
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c5
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c5
+  to:
+    is: n_c_f5
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c6
+  to:
+    is: n_c_f5
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c6
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c6
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c6
+  to:
+    is: n_c_f6
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c7
+  to:
+    is: n_c_f6
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c7
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c7
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c7
+  to:
+    is: n_c_f7
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_c8
+  to:
+    is: n_c_f7
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_f_c8
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_f_c8
+  to:
+    is: refer
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_f_c8
+  to:
+    is: n_c_f8
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_f_limit
+  to:
+    is: n_c_f8
+    from: var1
+    to: var2
+- is: v_derive
+  from: n_f_limit
+  to:
+    is: n_r_never
+    from: var1
+- is: v_assume
+  from: n_r_c1
+  to:
+    is: n_r_reach
+    from: var1
+    to: var2
+- is: v_derive
+  from: n_r_c1
+  to:
+    is: n_c_r1
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c2
+  to:
+    is: n_c_r1
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c2
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c2
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c2
+  to:
+    is: n_c_r2
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c3
+  to:
+    is: n_c_r2
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c3
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c3
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c3
+  to:
+    is: n_c_r3
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c4
+  to:
+    is: n_c_r3
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c4
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c4
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c4
+  to:
+    is: n_c_r4
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c5
+  to:
+    is: n_c_r4
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c5
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c5
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c5
+  to:
+    is: n_c_r5
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c6
+  to:
+    is: n_c_r5
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c6
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c6
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c6
+  to:
+    is: n_c_r6
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c7
+  to:
+    is: n_c_r6
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c7
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c7
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c7
+  to:
+    is: n_c_r7
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c8
+  to:
+    is: n_c_r7
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c8
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c8
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c8
+  to:
+    is: n_c_r8
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c9
+  to:
+    is: n_c_r8
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c9
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c9
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c9
+  to:
+    is: n_c_r9
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c10
+  to:
+    is: n_c_r9
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c10
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c10
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c10
+  to:
+    is: n_c_r10
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c11
+  to:
+    is: n_c_r10
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c11
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c11
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c11
+  to:
+    is: n_c_r11
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c12
+  to:
+    is: n_c_r11
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c12
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c12
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c12
+  to:
+    is: n_c_r12
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c13
+  to:
+    is: n_c_r12
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c13
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c13
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c13
+  to:
+    is: n_c_r13
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c14
+  to:
+    is: n_c_r13
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c14
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c14
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c14
+  to:
+    is: n_c_r14
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c15
+  to:
+    is: n_c_r14
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c15
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c15
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c15
+  to:
+    is: n_c_r15
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c16
+  to:
+    is: n_c_r15
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c16
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c16
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c16
+  to:
+    is: n_c_r16
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c17
+  to:
+    is: n_c_r16
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c17
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c17
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c17
+  to:
+    is: n_c_r17
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c18
+  to:
+    is: n_c_r17
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c18
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c18
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c18
+  to:
+    is: n_c_r18
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c19
+  to:
+    is: n_c_r18
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c19
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c19
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c19
+  to:
+    is: n_c_r19
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c20
+  to:
+    is: n_c_r19
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c20
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c20
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c20
+  to:
+    is: n_c_r20
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c21
+  to:
+    is: n_c_r20
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c21
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c21
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c21
+  to:
+    is: n_c_r21
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c22
+  to:
+    is: n_c_r21
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c22
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c22
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c22
+  to:
+    is: n_c_r22
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c23
+  to:
+    is: n_c_r22
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c23
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c23
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c23
+  to:
+    is: n_c_r23
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c24
+  to:
+    is: n_c_r23
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c24
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c24
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c24
+  to:
+    is: n_c_r24
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c25
+  to:
+    is: n_c_r24
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c25
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c25
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c25
+  to:
+    is: n_c_r25
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c26
+  to:
+    is: n_c_r25
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c26
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c26
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c26
+  to:
+    is: n_c_r26
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c27
+  to:
+    is: n_c_r26
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c27
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c27
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c27
+  to:
+    is: n_c_r27
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c28
+  to:
+    is: n_c_r27
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c28
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c28
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c28
+  to:
+    is: n_c_r28
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c29
+  to:
+    is: n_c_r28
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c29
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c29
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c29
+  to:
+    is: n_c_r29
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c30
+  to:
+    is: n_c_r29
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c30
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c30
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c30
+  to:
+    is: n_c_r30
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c31
+  to:
+    is: n_c_r30
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c31
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c31
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c31
+  to:
+    is: n_c_r31
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c32
+  to:
+    is: n_c_r31
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c32
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c32
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c32
+  to:
+    is: n_c_r32
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c33
+  to:
+    is: n_c_r32
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c33
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c33
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c33
+  to:
+    is: n_c_r33
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c34
+  to:
+    is: n_c_r33
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c34
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c34
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c34
+  to:
+    is: n_c_r34
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c35
+  to:
+    is: n_c_r34
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c35
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c35
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c35
+  to:
+    is: n_c_r35
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c36
+  to:
+    is: n_c_r35
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c36
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c36
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c36
+  to:
+    is: n_c_r36
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c37
+  to:
+    is: n_c_r36
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c37
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c37
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c37
+  to:
+    is: n_c_r37
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c38
+  to:
+    is: n_c_r37
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c38
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c38
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c38
+  to:
+    is: n_c_r38
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c39
+  to:
+    is: n_c_r38
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c39
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c39
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c39
+  to:
+    is: n_c_r39
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c40
+  to:
+    is: n_c_r39
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c40
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c40
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c40
+  to:
+    is: n_c_r40
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c41
+  to:
+    is: n_c_r40
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c41
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c41
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c41
+  to:
+    is: n_c_r41
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c42
+  to:
+    is: n_c_r41
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c42
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c42
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c42
+  to:
+    is: n_c_r42
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c43
+  to:
+    is: n_c_r42
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c43
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c43
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c43
+  to:
+    is: n_c_r43
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c44
+  to:
+    is: n_c_r43
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c44
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c44
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c44
+  to:
+    is: n_c_r44
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c45
+  to:
+    is: n_c_r44
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c45
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c45
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c45
+  to:
+    is: n_c_r45
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c46
+  to:
+    is: n_c_r45
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c46
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c46
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c46
+  to:
+    is: n_c_r46
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c47
+  to:
+    is: n_c_r46
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c47
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c47
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c47
+  to:
+    is: n_c_r47
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c48
+  to:
+    is: n_c_r47
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c48
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c48
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c48
+  to:
+    is: n_c_r48
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c49
+  to:
+    is: n_c_r48
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c49
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c49
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c49
+  to:
+    is: n_c_r49
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c50
+  to:
+    is: n_c_r49
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c50
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c50
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c50
+  to:
+    is: n_c_r50
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c51
+  to:
+    is: n_c_r50
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c51
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c51
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c51
+  to:
+    is: n_c_r51
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c52
+  to:
+    is: n_c_r51
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c52
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c52
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c52
+  to:
+    is: n_c_r52
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c53
+  to:
+    is: n_c_r52
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c53
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c53
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c53
+  to:
+    is: n_c_r53
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c54
+  to:
+    is: n_c_r53
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c54
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c54
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c54
+  to:
+    is: n_c_r54
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c55
+  to:
+    is: n_c_r54
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c55
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c55
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c55
+  to:
+    is: n_c_r55
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c56
+  to:
+    is: n_c_r55
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c56
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c56
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c56
+  to:
+    is: n_c_r56
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c57
+  to:
+    is: n_c_r56
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c57
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c57
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c57
+  to:
+    is: n_c_r57
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c58
+  to:
+    is: n_c_r57
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c58
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c58
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c58
+  to:
+    is: n_c_r58
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c59
+  to:
+    is: n_c_r58
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c59
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c59
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c59
+  to:
+    is: n_c_r59
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_c60
+  to:
+    is: n_c_r59
+    from: var1
+    to: var2
+- is: v_assume
+  from: n_r_c60
+  to:
+    is: n_r_lt
+    from: var2
+    to: var3
+- is: v_assume
+  from: n_r_c60
+  to:
+    is: n_r_reach
+    from: var1
+    to: var3
+- is: v_derive
+  from: n_r_c60
+  to:
+    is: n_c_r60
+    from: var1
+    to: var3
+- is: v_assume
+  from: n_r_limit
+  to:
+    is: n_c_r60
+    from: var1
+    to: var2
+- is: v_derive
+  from: n_r_limit
+  to:
+    is: n_r_never
+    from: var1
+- is: v_assume
+  from: n_nothing_never
+  to:
+    is: n_r_never
+    from: var1
+- is: v_require
+  from: n_nothing_never
+  to:
+    is: n_r_ok
+    from: var1

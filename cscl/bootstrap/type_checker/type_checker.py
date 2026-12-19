@@ -757,7 +757,8 @@ def evaluate(rules, F, V):
                 for i, (neg, rel, _) in enumerate(cs):
                     if neg or rel == "same" or rel not in delta.by:
                         continue
-                    for b in list(_match(cs, 0, F, V, {}, (i, delta))):
+                    cs2 = [cs[i]] + cs[:i] + cs[i + 1:]   # 増えた文の前提を先頭に置いて結合する（全部の文を総当たりしない）
+                    for b in list(_match(cs2, 0, F, V, {}, (0, delta))):
                         for r, xs in heads(cs, b, outs):
                             if not F.has(r, xs):
                                 new.add(r, xs)
@@ -1136,6 +1137,9 @@ class Ontology:
         for did, d in self.O["domains"].items():
             for u in d["uses"]:
                 add("v_use", did, u)
+        ids_sorted = sorted(set(self.N) | {x[1] for r_, x in out if r_ == "refer"})   # ノードと、参照される識別子（基礎の語を含む）の全順序（隣り合う組）。法則が、相異なる要素の数を、増加する鎖の長さとして数える
+        for a_, b_ in zip(ids_sorted, ids_sorted[1:]):
+            add("n_succ", a_, b_)
         return out
 
     def check_laws(self):
