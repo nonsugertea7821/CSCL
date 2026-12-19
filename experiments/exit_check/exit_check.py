@@ -2,8 +2,8 @@
 作業の結果（head = カレントのリポジトリ）が合っているかを、基準（base = 既定は origin/main）と比べて、合否で返す。
 使い方: python3 exit_check.py [--base REF] [--json 出力]   （リポジトリの根で実行）
 検査:
-  目的 C1.1 型検査器が成功 / C1.2 表示語の一意性（ノードと個体。同じ領域の中）に、base にない違反がない / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（test_worlds.py）が成功
-  規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 未満（N が変わらなければ T が base 以下）/ C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下
+  目的 C1.1 型検査器が成功 / C1.2 表示語の一意性（ノードと個体。同じ領域の中）に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（test_worlds.py）が成功
+  規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい（N が変わらなければ T が base 以下）/ C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下
   文書 C3.1 変えた結果の文書（experiments/**/results*.md と docs/adr/*.md）が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。"""
 import sys, os, re, json, glob, math, shutil, subprocess, tempfile, collections, argparse, importlib
@@ -79,12 +79,12 @@ def main():
     mh = json.loads(sh([sys.executable, me, "--measure", head], head).stdout); mb = json.loads(sh([sys.executable, me, "--measure", base], base).stdout)
     r = sh([sys.executable, "cscl/bootstrap/type_checker/type_checker.py"], head); row("C1.1", "型検査器が成功", r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1][:100])
     new = sorted(set(mh["表示語の重複"]) - set(mb["表示語の重複"])); known = sorted(set(mh["表示語の重複"]) & set(mb["表示語の重複"]))
-    row("C1.2", "表示語の一意性（ノードと個体、同じ領域の中）に、base にない違反がない", not new, f"新規 {len(new)} 件 {new[:3]}。base にもある違反 {len(known)} 件 {known[:2]}")
+    row("C1.2", "表示語の一意性（ノードと個体、同じ領域の中）に、base から増えた違反が 0 件", not new, f"新規 {len(new)} 件 {new[:3]}。base にもある違反 {len(known)} 件 {known[:2]}")
     row("C1.3", "ノードの式の類の数 = ノードの数", mh["類の数"] == mh["N"], f"類 {mh['類の数']}、ノード {mh['N']}")
     r = sh([sys.executable, "cscl/bootstrap/runtime/test_worlds.py"], head); row("C1.4", "実行の検査（test_worlds.py）が成功", r.returncode == 0, ((r.stdout + r.stderr).strip().splitlines() or [""])[-1][:100])
     row("C2.1", "理解の範囲（参照の閉包）の最大が、base 以下", mh["理解の最大"] <= mb["理解の最大"], f"head {mh['理解の最大']}、base {mb['理解の最大']}")
     if mh["N"] != mb["N"] and mb["T"] > 0 and mh["T"] > 0:
-        sl = math.log(mh["T"] / mb["T"]) / math.log(mh["N"] / mb["N"]); row("C2.2", "閉包の総和 T の傾き（log T / log N）が 2 未満", sl < 2, f"N {mb['N']}→{mh['N']}、T {mb['T']}→{mh['T']}、傾き {sl:.2f}")
+        sl = math.log(mh["T"] / mb["T"]) / math.log(mh["N"] / mb["N"]); row("C2.2", "閉包の総和 T の傾き（log T / log N）が 2 より小さい", sl < 2, f"N {mb['N']}→{mh['N']}、T {mb['T']}→{mh['T']}、傾き {sl:.2f}")
     else: row("C2.2", "N が変わらないとき、T が base 以下", mh["T"] <= mb["T"], f"N {mh['N']}、T {mb['T']}→{mh['T']}")
     row("C2.3", "展開した式の最大が、base 以下", mh["Uの最大"] <= mb["Uの最大"], f"head {mh['Uの最大']}、base {mb['Uの最大']}")
     row("C2.4", "ADR の参照の推移的な閉包の最大が、base 以下", mh["ADR 推移の最大"] <= mb["ADR 推移の最大"], f"head {mh['ADR 推移の最大']}（ADR {mh['ADR の数']} 本）、base {mb['ADR 推移の最大']}（{mb['ADR の数']} 本）")
