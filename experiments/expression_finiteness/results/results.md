@@ -76,9 +76,32 @@ N4 を満たす関係の数（16）が限界であることを #281 で Lean を
 `extends` だけのノードの参照グラフの閉路の数（0）が限界であることを #281 で Lean を用いて証明する。
 `extends` 以外を含むノードの参照グラフの、閉路に入るノードの数（30）が限界であることを #281 で Lean を用いて証明する。
 structure 領域（法則 226 件）の依存グラフで、再帰する関係の数が限界であることを #281 で Lean を用いて証明する。
+自己だけを読む法則だけを持つ導かれる関係の数（2）が限界であることを #281 で Lean を用いて証明する。
+
+## 追加 2: 公理に近い関係（人の指摘「最小不動点は公理のイメージに近い。基礎の関係はそれでは」）
+結果を見たあとに、人の指摘を調べるために足した（`base_axiom.py`。元の手順は、そのまま残した）。
+
+用語: 法則の**自己だけを読む法則**とは、前提の関係が結論の関係 1 つだけの法則（例: `part` の推移律）。**他を読む法則**とは、前提に結論と別の関係がある法則（例: `r_ancestor` は `r_parent` を読む）。
+
+**表 5 導かれる関係 72 の、法則の読み先 × 宣言された基礎の関係（`base` 節）**
+
+| 自己だけを読む法則 | 他を読む法則 | 基礎の関係として宣言 | 関係数 | 該当 |
+|---|---|---|---|---|
+| あり | なし | 宣言あり | 2 | `part`、`after` |
+| あり | あり | 宣言なし | 3 | `r_kdep`、`r_kpart`、`r_visible` |
+| なし | あり | 宣言あり | 3 | `above`、`exists`、`same` |
+| なし | あり | 宣言なし | 64 | `r_ancestor` など |
+
+宣言された基礎の関係 8 のうち、`depend`・`involve`・`refer` は導く法則を持たない（文だけが置かれる）。
+
+- **確かめたこと**: 他を読まずに、自己だけを読む法則だけを持つ導かれる関係は 2 つで、どちらも宣言された基礎の関係（`part`・`after`）。
+- **確かめたこと**: 宣言された基礎の関係 8 のうち、法則が自己だけを読むのは 2、他を読むのは 3（`above`・`exists`・`same`）、法則を持たないのは 3。
+- **確かめたこと**: 自己だけを読む法則を持つ関係のうち、宣言された基礎の関係でないものが 3（`r_kdep`・`r_kpart`・`r_visible`）。この 3 つは、他を読む法則も持つ。
+- **私の読み**: `part` と `after` では、法則（推移律）が、関係自身を制約する公理の形をしている。`r_ancestor` の法則は、`r_parent` から導く定義の形をしている。公理の形と定義の形の区別は、法則が読む関係の集合として、数で出る。
+- **私の読み**: 基礎の関係の全体（8）のうち、公理の形（自己だけを読む）に当てはまるのは 2 つ（`part`・`after`）。`exists` と `same` は互いを導き、`above` は他を読む。基礎の関係であることと、自己だけを読む法則だけを持つことの一致は、8 のうち 2 で成り立つ。
 
 ## 突破口（限界でない形の候補）
 再帰する関係の Expression は、最小不動点を式に足すと、有限に書ける。例: `r_ancestor = μX. r_parent ∪ (r_parent ∘ X)`。依存グラフの強連結成分ごとに、法則から式を機械的に作れる。作れれば、再帰する関係も、Expression を持つ（静的と決定できる）。ノードの参照の閉路は、`sig_classes` の類（固定点）の番号で、Expression の同一性を決められる。どちらも、構成を #281 で作り、型検査器の導く文との一致を実行して測る。この候補を採るか、再帰を動的の印とみなすかは、人が決める。
 
 ## 記録の場所
-ブランチ `exp/expression-finiteness`、`experiments/expression_finiteness/`（`README.md`、`finiteness.py`、`node_refs.py`、`world.py`、`results/finiteness.json`、`results/node_refs.json`、`results/results.md`）。
+ブランチ `exp/expression-finiteness`、`experiments/expression_finiteness/`（`README.md`、`finiteness.py`、`node_refs.py`、`base_axiom.py`、`world.py`、`results/finiteness.json`、`results/node_refs.json`、`results/base_axiom.json`、`results/results.md`）。
