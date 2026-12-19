@@ -104,11 +104,25 @@ individuals:
     is: m_interp
   mem_r_obj:
     is: m_interp
+  mem_o_ref_scope:
+    is: m_open
+  mem_o_ref_detect:
+    is: m_open
+  mem_o_trichotomy:
+    is: m_open
+  mem_o_amend:
+    is: m_open
+  mem_o_exitcheck:
+    is: m_open
   mem_t_count:
     is: m_measure
   mem_d_mem:
     is: m_decision
   mem_o_unit:
+    is: m_open
+  mem_o_claim:
+    is: m_open
+  mem_o_concepts:
     is: m_open
   mem_q_mem:
     is: m_interp
@@ -291,6 +305,42 @@ facts:
   from: mem_r_obj
   to: mem_r_root
 - is: v_refer
+  from: mem_o_ref_scope
+  to: memory
+- is: v_refer
+  from: mem_o_ref_scope
+  to: syntax
+- is: v_refer
+  from: mem_o_ref_detect
+  to: memory
+- is: v_refer
+  from: mem_o_ref_detect
+  to: runtime
+- is: v_refer
+  from: mem_o_trichotomy
+  to: memory
+- is: v_refer
+  from: mem_o_trichotomy
+  to: norm
+- is: v_refer
+  from: mem_o_trichotomy
+  to: interp
+- is: v_refer
+  from: mem_o_amend
+  to: memory
+- is: v_refer
+  from: mem_o_amend
+  to: norm
+- is: v_refer
+  from: mem_o_amend
+  to: interp
+- is: v_refer
+  from: mem_o_exitcheck
+  to: memory
+- is: v_refer
+  from: mem_o_exitcheck
+  to: runtime
+- is: v_refer
   from: mem_t_count
   to: memory
 - is: v_refer
@@ -314,6 +364,18 @@ facts:
 - is: v_refer
   from: mem_o_unit
   to: mem_q_norm
+- is: v_refer
+  from: mem_o_claim
+  to: memory
+- is: v_refer
+  from: mem_o_claim
+  to: interp
+- is: v_refer
+  from: mem_o_concepts
+  to: memory
+- is: v_refer
+  from: mem_o_concepts
+  to: interp
 - is: v_refer
   from: mem_q_mem
   to: memory

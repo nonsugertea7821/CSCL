@@ -33,4 +33,11 @@ PAREN = "**限界（実験Mから）**:\n- 乱数の探索が限界であるこ�
 assert C.check_text(PAREN)["ok"]
 BL = "**限界**:\n\n- 軸の数 8 が限界であることを #12 で Lean を用いて証明する。\n- 世界 1 が限界であることを #13 で Lean を用いて証明する。\n\n次: 続ける。実行していない。"
 assert C.check_text(BL)["ok"] and len(C.check_text(BL)["limits"]) == 2
+# 参照 R（ADR 0016）: pin:<commit 12 文字>:<パス>[#<定理名>] と node:<記録の識別子> が合格。形の崩れた参照は違反
+PIN = "**限界**: 軸の数 8 が限界であることを pin:0123456789ab:experiments/x/Lean.lean#thm_x で Lean を用いて証明した。"
+assert C.check_text(PIN)["ok"] and C.check_text(PIN)["limits"][0]["ref"].startswith("pin:")
+NODE = "**限界**: 軸の数 8 が限界であることを node:mem_o_axes で Lean を用いて証明する。"
+assert C.check_text(NODE)["ok"] and C.check_text(NODE)["limits"][0]["ref"] == "node:mem_o_axes"
+BADREF = "**限界**: 軸の数 8 が限界であることを pin:xyz:a で Lean を用いて証明する。"
+assert statuses(BADREF) == ["形の違"]
 print("check_limits: ok")
