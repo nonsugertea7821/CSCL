@@ -137,6 +137,14 @@ def main():
         row("C5.2", "旧形式 #N の数が、天井（legacy_ceiling.txt）以下", rr["legacy"] <= ceil, f"head {rr['legacy']}、天井 {ceil}")
         t = sh([sys.executable, os.path.join(head, "cscl/bootstrap/refs/test_check_refs.py")], head)
         row("C5.3", "参照の検査の変異検査（test_check_refs.py）が合格", t.returncode == 0, ((t.stdout + t.stderr).strip().splitlines() or [""])[-1][:80])
+    cl = os.path.join(head, "experiments/trichotomy/classify.py")   # C6.1 ライブラリのすべての領域が、目的・規範・記憶のどれか 1 つの柱に割り当てられている（ADR 0017 の全域性）
+    if os.path.exists(cl):
+        x = sh([sys.executable, cl, "--json"], head)
+        try: cc = json.loads(x.stdout)
+        except Exception: cc = {"unmapped": ["出力を読めない"], "total": {}}
+        t = cc["total"]
+        tc = sh([sys.executable, os.path.join(head, "experiments/trichotomy/test_classify.py")], head)
+        row("C6.1", "ライブラリのすべての領域が、目的・規範・記憶のどれか 1 つの柱に割り当てられている（ADR 0017 の全域性。未割り当ての領域を足すと検出する変異検査つき）", not cc["unmapped"] and tc.returncode == 0, f"未割り当て {cc['unmapped']}、ノード 目的 {t.get('目的', [0,0,0])[1]}・規範 {t.get('規範', [0,0,0])[1]}・記憶 {t.get('記憶', [0,0,0])[1]}")
     print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
     for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
     if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)

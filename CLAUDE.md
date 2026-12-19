@@ -96,6 +96,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_open  mem_o_unit
 - m_open  mem_o_claim
 - m_open  mem_o_concepts
+- m_decision  mem_d_pillars
 - m_open  mem_o_lean_192
 - m_open  mem_o_lean_194
 - m_open  mem_o_lean_196

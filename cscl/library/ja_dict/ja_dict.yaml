@@ -1139,6 +1139,42 @@ individuals:
     is: word
     val:
       text: 人への報告
+  w284:
+    is: word
+    val:
+      text: 柱
+  w285:
+    is: word
+    val:
+      text: 修正する
+  w286:
+    is: word
+    val:
+      text: ADR
+  w287:
+    is: word
+    val:
+      text: Exit Check
+  w288:
+    is: word
+    val:
+      text: 自走
+  w289:
+    is: word
+    val:
+      text: 共有状態
+  w290:
+    is: word
+    val:
+      text: 外部化する
+  w291:
+    is: word
+    val:
+      text: 畳み込む
+  w292:
+    is: word
+    val:
+      text: 窓の有限性
 facts:
 - is: v_use
   from: ja_dict
@@ -2010,3 +2046,30 @@ facts:
 - is: v_refer
   from: w283
   to: memory.m_report
+- is: v_refer
+  from: w284
+  to: memory.pillar
+- is: v_refer
+  from: w285
+  to: memory.v_amend
+- is: v_refer
+  from: w286
+  to: memory.m_adr
+- is: v_refer
+  from: w287
+  to: memory.m_exit_check
+- is: v_refer
+  from: w288
+  to: memory.m_autorun
+- is: v_refer
+  from: w289
+  to: memory.m_shared
+- is: v_refer
+  from: w290
+  to: memory.v_externalize
+- is: v_refer
+  from: w291
+  to: memory.v_fold
+- is: v_refer
+  from: w292
+  to: memory.m_finite_window

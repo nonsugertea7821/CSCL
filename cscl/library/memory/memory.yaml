@@ -65,6 +65,69 @@ nodes:
       of:
       - j_say
       - to
+  pillar:
+    display: 柱
+    extends: continuant
+    mod:
+      of:
+      - v_amend
+      - from
+    many: true
+  v_amend:
+    display: 修正する
+    extends: v_refer
+    from: pillar
+    to: pillar
+  m_adr:
+    display: ADR
+    extends: m_decision
+    mod:
+      of:
+      - v_refer
+      - to
+      with: m_canon
+  m_exit_check:
+    display: Exit Check
+    extends: m_measure
+    mod:
+      of:
+      - v_refer
+      - to
+      with: m_report
+  m_autorun:
+    display: 自走
+    extends: m_turn
+    mod:
+      of:
+      - v_refer
+      - to
+      with: m_open
+  m_shared:
+    display: 共有状態
+    extends: m_index
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_turn
+  v_externalize:
+    display: 外部化する
+    extends: v_refer
+    from: continuant
+    to: m_record
+  v_fold:
+    display: 畳み込む
+    extends: v_refer
+    from: m_record
+    to: m_record
+  m_finite_window:
+    display: 窓の有限性
+    extends: m_measure
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_index
 individuals:
   memory:
     is: domain
@@ -84,6 +147,15 @@ individuals:
   mem_decision_reaches_root:
     is: law_rule
     display: 決定は、根に着く
+  pil_purpose:
+    is: pillar
+    display: 目的の柱
+  pil_norm:
+    is: pillar
+    display: 規範の柱
+  pil_record:
+    is: pillar
+    display: 記憶の柱
   mem_q_root:
     is: m_interp
   mem_r_root:
@@ -124,6 +196,8 @@ individuals:
     is: m_open
   mem_o_concepts:
     is: m_open
+  mem_d_pillars:
+    is: m_decision
   mem_o_lean_192:
     is: m_open
   mem_o_lean_194:
@@ -268,6 +342,24 @@ facts:
     is: mem_r_reach
     from: var1
     to: mem_k_index
+- is: v_amend
+  from: pil_purpose
+  to: pil_norm
+- is: v_amend
+  from: pil_purpose
+  to: pil_record
+- is: v_amend
+  from: pil_norm
+  to: pil_purpose
+- is: v_amend
+  from: pil_norm
+  to: pil_record
+- is: v_amend
+  from: pil_record
+  to: pil_purpose
+- is: v_amend
+  from: pil_record
+  to: pil_norm
 - is: v_refer
   from: mem_q_root
   to: mem_r_root
@@ -412,6 +504,42 @@ facts:
 - is: v_refer
   from: mem_o_concepts
   to: interp
+- is: v_refer
+  from: mem_o_concepts
+  to: m_adr
+- is: v_refer
+  from: mem_o_concepts
+  to: m_exit_check
+- is: v_refer
+  from: mem_o_concepts
+  to: m_autorun
+- is: v_refer
+  from: mem_o_concepts
+  to: m_shared
+- is: v_refer
+  from: mem_o_concepts
+  to: v_externalize
+- is: v_refer
+  from: mem_o_concepts
+  to: v_fold
+- is: v_refer
+  from: mem_o_concepts
+  to: m_finite_window
+- is: v_refer
+  from: mem_d_pillars
+  to: pil_purpose
+- is: v_refer
+  from: mem_d_pillars
+  to: pil_norm
+- is: v_refer
+  from: mem_d_pillars
+  to: pil_record
+- is: v_refer
+  from: mem_d_pillars
+  to: mem_q_adr
+- is: v_refer
+  from: mem_d_pillars
+  to: mem_r_root
 - is: v_refer
   from: mem_o_lean_192
   to: memory
