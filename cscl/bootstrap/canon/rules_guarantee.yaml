@@ -3,7 +3,6 @@
 # kind: mechanical = 機械で確かめられる / judgment = 判断が要り、機械では確かめられない
 # guard: 保証する仕組み（リポジトリの中のファイル）。無ければ null。null かつ mechanical は、保証する仕組みを作る課題（#296 の源）
 rules:
-- {key: "仮説駆動のパイプラインは使わない", kind: mechanical, guard: null, todo: "exp/ ブランチの最初の commit が README とスクリプトだけであることを、Exit Check で調べる"}
 - {key: "外れ・判定できなかった結果も", kind: judgment, guard: null}
 - {key: "人は、横から知識と直観を発言として渡す", kind: mechanical, guard: null, todo: "発言から、解釈の結果（概念の識別子）だけを記憶に書く手順（#295）。原文がリポジトリに入っていないことは、Exit Check C4.6 が保証する"}
 - {key: "英語や元の識別子をそのまま日本語にした語", kind: mechanical, guard: null, todo: "表の「避ける」の語を、変えた文書から検出する検査（check_limits.py と同じ形）"}
