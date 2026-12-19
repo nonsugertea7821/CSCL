@@ -37,13 +37,13 @@ def m_indirect():
 
 
 CASES = [("M0", "変異なし（見本のターン 3、報告なし）", lambda: copy.deepcopy(good), "通る"),
-         ("M1", "ターンから目的の正本への参照を消す", lambda: drop("mem_turn_1", "mem_q_obj"), "落ちる"),
-         ("M2", "ターンから記憶の正本への参照を消す", lambda: drop("mem_turn_2", "mem_q_mem"), "落ちる"),
+         ("M1", "ターンから目的のカノンへの参照を消す", lambda: drop("mem_turn_1", "mem_q_obj"), "落ちる"),
+         ("M2", "ターンから記憶のカノンへの参照を消す", lambda: drop("mem_turn_2", "mem_q_mem"), "落ちる"),
          ("M3", "参照のないターンを足す", m_new_turn_no_refs, "落ちる"),
-         ("M4", "ターンの参照先を、正本でない記録にする", m_turn_refs_noncanon, "落ちる"),
-         ("M5", "ターンが、正本を参照する記録を経由して届く（私の復元 mem_r_obj は目的の正本を参照する）", m_indirect, "通る"),
-         ("M6", "報告を足す（本文は正本と同じ）", lambda: with_report(), "通る"),
-         ("M7", "報告のあと、正本の本文を書き換える", m_edit_after_report, "落ちる")]
+         ("M4", "ターンの参照先を、カノンでない記録にする", m_turn_refs_noncanon, "落ちる"),
+         ("M5", "ターンが、カノンを参照する記録を経由して届く（私の復元 mem_r_obj は目的のカノンを参照する）", m_indirect, "通る"),
+         ("M6", "報告を足す（本文はカノンと同じ）", lambda: with_report(), "通る"),
+         ("M7", "報告のあと、カノンの本文を書き換える", m_edit_after_report, "落ちる")]
 res = {}
 try:
     yaml.safe_dump(cfg, open(C, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)

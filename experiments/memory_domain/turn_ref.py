@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """各ターンの最初に、目的・規範・記憶を参照し、参照の記録を残す。人を呼ぶ条件（2026-12-19）の検査。
-  turn_ref.py                 目的・規範の正本と、記憶のキーの一覧を表示し、参照をログに 1 行足す
+  turn_ref.py                 目的・規範のカノンと、記憶のキーの一覧を表示し、参照をログに 1 行足す
   turn_ref.py --check         受け入れ条件の検査（終了コード 0 = 条件を満たす）
-  turn_ref.py --ack "理由"    正本の今の版を、人に報告した版にする（人へ報告したあとに実行する）
+  turn_ref.py --ack "理由"    カノンの今の版を、人に報告した版にする（人へ報告したあとに実行する）
 ハッシュの対象 = 記憶ドメインの記録 mem_q_obj（目的の発言）・mem_q_norm（規範の発言）・mem_r_root（根。人が確認済み）の本文。
 受け入れ条件（人の原文）: 「今後全てのターンで目的・規範・記憶を何らかの方法で参照しており、目的と規範に私の知らない変更が無いこと」
 """
@@ -40,13 +40,13 @@ def main():
     unreported = defined and ack.get("hash") != h
     if "--check" in sys.argv:
         recent = bool(lines)
-        print(f"参照の記録 {len(lines)} 件、最後 {lines[-1].split()[0] if lines else '-'} / 正本 {h} / 報告した版 {ack.get('hash')}")
+        print(f"参照の記録 {len(lines)} 件、最後 {lines[-1].split()[0] if lines else '-'} / カノン {h} / 報告した版 {ack.get('hash')}")
         ok = recent and not unreported
-        print("目的・規範の正本: " + ("定義済み（ハッシュを検査）" if defined else "CSCL で未定義（ハッシュの検査なし）"))
+        print("目的・規範のカノン: " + ("定義済み（ハッシュを検査）" if defined else "CSCL で未定義（ハッシュの検査なし）"))
         print("受け入れ条件:", "満たす" if ok else "満たさない（" + ("参照の記録なし " if not recent else "") + ("未報告の変更あり" if unreported else "") + "）")
         sys.exit(0 if ok else 1)
     I = D["individuals"]
-    print("【目的・規範・記憶の正本（種類が m_canon の記録と、根）】")
+    print("【目的・規範・記憶のカノン（種類が m_canon の記録と、根）】")
     for k in [k for k, v in I.items() if str(v.get("is", "")).endswith("m_canon")] + ["mem_r_root"]:
         print(f"- {I[k]['display']}: {I[k]['val']['text']}")
     print("\n【記憶のキー】")
@@ -55,7 +55,7 @@ def main():
             print(f"  {v['is']}\t{k}\t{v['display']}")
     with LOG.open("a") as f:
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} canon={h} acked={ack.get('hash')}\n")
-    print(f"\n正本 {h} / 報告した版 {ack.get('hash')}" + ("  ★未報告の変更（人に報告してから --ack）" if unreported else "  （変更なし）"))
+    print(f"\nカノン {h} / 報告した版 {ack.get('hash')}" + ("  ★未報告の変更（人に報告してから --ack）" if unreported else "  （変更なし）"))
 
 
 if __name__ == "__main__":

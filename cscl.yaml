@@ -10,9 +10,9 @@ library:
 - cscl/library/exec_world/*.yaml
 - cscl/library/norm/*.yaml
 - cscl/library/memory/*.yaml
+- cscl/library/obsk/*.yaml
 - cscl/library/ja_dict/*.yaml
 - cscl/library/interp/*.yaml
-- cscl/library/obsk/*.yaml
 include: []
 exclude: []
 runs: []

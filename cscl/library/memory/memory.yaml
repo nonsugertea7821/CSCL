@@ -43,7 +43,7 @@ nodes:
       - from
       with: m_decision
   m_canon:
-    display: 正本の原文
+    display: カノン
     extends: m_quote
     mod:
       of:
@@ -139,7 +139,7 @@ individuals:
     display: 述べる先から着く先にも着く
   mem_turn_refs_canon:
     is: law_rule
-    display: すべてのターンは、目的・規範・記憶の正本に参照で届く
+    display: すべてのターンは、目的・規範・記憶のカノンに参照で届く
   mem_decision_reaches_root:
     is: law_rule
     display: 決定は、根に着く
@@ -152,17 +152,17 @@ individuals:
     is: m_turn
     display: 見本のターン 1
     val:
-      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶の正本を読む（見本）
+      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
   mem_turn_2:
     is: m_turn
     display: 見本のターン 2
     val:
-      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶の正本を読む（見本）
+      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
   mem_turn_3:
     is: m_turn
     display: 見本のターン 3
     val:
-      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶の正本を読む（見本）
+      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
 facts:
 - is: v_use
   from: memory
