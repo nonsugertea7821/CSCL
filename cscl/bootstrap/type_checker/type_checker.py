@@ -1670,7 +1670,7 @@ def build():
 def check_all():
     """言語の検査のあと、cscl.yaml の checkers に書いた領域ごとの検査を呼ぶ。(体系, ontology, 領域, {領域: 検査の結果}) を返す。"""
     T, O, Dm = build()
-    out = {dom: mod.check(T, O, Dm) for dom, mod in checkers().items() if dom in Dm}
+    out = {dom: mod.check(T, O, Dm) for dom, mod in checkers().items() if dom in Dm or dom in O["domains"]}   # include の領域と、library の層
     return T, O, Dm, out
 
 
