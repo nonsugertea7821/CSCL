@@ -19,21 +19,6 @@ def run(*a):
     return subprocess.run([sys.executable, str(TURN_REF), *a], capture_output=True, text=True, cwd=ROOT)
 
 
-def record_prompt(text):
-    """人の発言を、原文のまま、記憶（archive/MEMORY.md）に追記する（保証: CLAUDE.md の「人は、横から知識と直観を発言として渡す。発言は原文のまま記憶に残し」）。
-    システムの通知とハートビートの起動の文は、人の発言でないので、記録しない。"""
-    t = text.strip()
-    if not t or t.startswith(("[SYSTEM NOTIFICATION", "ハートビート。", "<system-reminder", "<task-notification")):
-        return
-    f = ROOT / "cscl/library/memory/archive/MEMORY.md"
-    try:
-        f.parent.mkdir(parents=True, exist_ok=True)
-        with f.open("a", encoding="utf-8") as o:
-            o.write(f"\n## {time.strftime('%Y-%m-%d %H:%M', time.gmtime())} ユーザーの発言（原文。フックが記録）\n{t}\n")
-    except Exception:
-        pass
-
-
 def main():
     try:
         data = json.load(sys.stdin)
@@ -52,7 +37,6 @@ def main():
         st[sid] = time.time()
         st[sid + "#tree"] = tree_hash(ROOT)   # このターンの始まりの作業ツリー
         STATE.write_text(json.dumps(st))
-        record_prompt(data.get("prompt") or "")
         r = run("--brief", "--session", sid)
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "【カノンの参照（このターン）】\n" + r.stdout}}, ensure_ascii=False))
     elif ev == "Stop":

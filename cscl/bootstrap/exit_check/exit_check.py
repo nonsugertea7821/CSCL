@@ -125,6 +125,8 @@ def main():
     if os.path.exists(rr):
         x = subprocess.run([sys.executable, rr, head], capture_output=True, text=True)
         row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", x.returncode == 0, " / ".join(l for l in x.stdout.splitlines() if l.startswith(("保証の重複", "規則")))[:150])
+    ar = subprocess.run(["git", "ls-files", "cscl/library/memory/archive"], capture_output=True, text=True, cwd=head).stdout.split()   # C4.6 人の発言の原文を残すファイルが、git の管理に入っていない（公開リポジトリのため）
+    row("C4.6", "記憶の追記ファイル（archive/）が git の管理に入っていない（人の発言の原文を公開しない）", not ar, f"管理に入っているファイル {ar}")
     print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
     for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
     if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)

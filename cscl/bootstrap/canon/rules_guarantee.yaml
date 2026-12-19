@@ -5,7 +5,7 @@
 rules:
 - {key: "仮説駆動のパイプラインは使わない", kind: mechanical, guard: null, todo: "exp/ ブランチの最初の commit が README とスクリプトだけであることを、Exit Check で調べる"}
 - {key: "外れ・判定できなかった結果も", kind: judgment, guard: null}
-- {key: "人は、横から知識と直観を発言として渡す", kind: mechanical, guard: .claude/hooks/canon_hook.py}
+- {key: "人は、横から知識と直観を発言として渡す", kind: mechanical, guard: null, todo: "発言から、解釈の結果（概念の識別子）だけを記憶に書く手順（#295）。原文がリポジトリに入っていないことは、Exit Check C4.6 が保証する"}
 - {key: "英語や元の識別子をそのまま日本語にした語", kind: mechanical, guard: null, todo: "表の「避ける」の語を、変えた文書から検出する検査（check_limits.py と同じ形）"}
 - {key: "学術・技術の用語が定着している概念", kind: judgment, guard: null}
 - {key: "初めて出す語には、定義の文を添える", kind: judgment, guard: null}

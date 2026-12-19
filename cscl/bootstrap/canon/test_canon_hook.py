@@ -53,12 +53,10 @@ case("その版の合格の記録があれば、Stop が通る", fire("Stop", "c
 (T / "proj/cscl/library/memory/archive").mkdir(parents=True, exist_ok=True)
 fire("UserPromptSubmit", "d"); (T / "proj/cscl/library/memory/archive/MEMORY.md").write_text("追記")
 case("記憶の追記ファイル（archive/）だけが変わったターンは、Exit Check を求めない", fire("Stop", "d") is None)
-# 人の発言は、原文のまま記憶に残る（フックが保証する）。システムの通知は残さない
-fire("UserPromptSubmit", "e", prompt="これは人の発言です。そのまま残る。")
-fire("UserPromptSubmit", "e", prompt="[SYSTEM NOTIFICATION - NOT USER INPUT] 通知")
-mf = (T / "proj/cscl/library/memory/archive/MEMORY.md").read_text(encoding="utf-8")
-case("人の発言が、原文のまま、記憶に追記される", "これは人の発言です。そのまま残る。" in mf)
-case("システムの通知は、記憶に追記されない", "[SYSTEM NOTIFICATION" not in mf)
+# 人の発言は、原文のまま記録しない（公開リポジトリに入るため）
+fire("UserPromptSubmit", "e", prompt="これは人の発言です。残してはならない。")
+mf = T / "proj/cscl/library/memory/archive/MEMORY.md"
+case("人の発言を、原文のまま、リポジトリの中に書かない", not mf.exists() or "これは人の発言です" not in mf.read_text(encoding="utf-8"))
 # 共有状態への書き込みは、PreToolUse が止める
 def guard(cmd):
     r = subprocess.run([sys.executable, str(T / "proj/.claude/hooks/shared_write_guard.py")], input=json.dumps({"tool_input": {"command": cmd}}), capture_output=True, text=True, env=ENV)
