@@ -1,0 +1,82 @@
+{
+ "ノードの数": 270,
+ "全ての鍵（extends を含む）": {
+  "辺の数": 666,
+  "参照を持つノードの数": 268,
+  "閉路に入るノードの数": 30,
+  "閉路の数": 12,
+  "閉路の例": [
+   [
+    "syntax.information_entity_compose_to_word",
+    "syntax.sentence",
+    "syntax.word"
+   ],
+   [
+    "syntax.concept_expression",
+    "syntax.cscl",
+    "syntax.definition_compose_from_system",
+    "syntax.system"
+   ],
+   [
+    "syntax.base",
+    "syntax.state_relation"
+   ],
+   [
+    "syntax.post",
+    "syntax.pre"
+   ],
+   [
+    "syntax.axis",
+    "syntax.value"
+   ]
+  ]
+ },
+ "extends だけ": {
+  "辺の数": 236,
+  "参照を持つノードの数": 236,
+  "閉路に入るノードの数": 0,
+  "閉路の数": 0,
+  "閉路の例": []
+ },
+ "extends 以外": {
+  "辺の数": 437,
+  "参照を持つノードの数": 265,
+  "閉路に入るノードの数": 22,
+  "閉路の数": 10,
+  "閉路の例": [
+   [
+    "syntax.post",
+    "syntax.pre"
+   ],
+   [
+    "syntax.concept_expression",
+    "syntax.cscl",
+    "syntax.system"
+   ],
+   [
+    "syntax.axis",
+    "syntax.value"
+   ],
+   [
+    "syntax.base",
+    "syntax.state_relation"
+   ],
+   [
+    "syntax.law_rule",
+    "syntax.premise",
+    "syntax.v_assume"
+   ]
+  ]
+ },
+ "参照を含む鍵ごとのノード数": {
+  "extends": 236,
+  "mod": 156,
+  "to": 44,
+  "from": 43,
+  "of": 32,
+  "form": 31,
+  "with": 24,
+  "new_kind": 10,
+  "cmp": 1
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "関係の数": 113,
+ "展開後の法則": 213,
+ "宣言された基礎の関係（base 節）": [
+  "above",
+  "after",
+  "depend",
+  "exists",
+  "involve",
+  "part",
+  "refer",
+  "same"
+ ],
+ "分類": {
+  "再帰する関係を読む / どちらでもない": {
+   "n": 1,
+   "examples": [
+    "above"
+   ]
+  },
+  "再帰する関係を読む / 個体 law_relation": {
+   "n": 35,
+   "examples": [
+    "r_acc",
+    "r_adds",
+    "r_candidate",
+    "r_closed",
+    "r_closed_op",
+    "r_closed_verb",
+    "r_concept",
+    "r_deep_end",
+    "r_def_edge",
+    "r_def_neg"
+   ]
+  },
+  "再帰（自分に到達する） / どちらでもない": {
+   "n": 3,
+   "examples": [
+    "after",
+    "exists",
+    "part"
+   ]
+  },
+  "再帰（自分に到達する） / ノード": {
+   "n": 1,
+   "examples": [
+    "same"
+   ]
+  },
+  "再帰（自分に到達する） / 個体 law_relation": {
+   "n": 16,
+   "examples": [
+    "r_ancestor",
+    "r_below",
+    "r_def_back",
+    "r_defined",
+    "r_end_from",
+    "r_end_new_kind",
+    "r_end_to",
+    "r_entail",
+    "r_in",
+    "r_kdep"
+   ]
+  },
+  "導く法則が無い / どちらでもない": {
+   "n": 5,
+   "examples": [
+    "comp_l",
+    "comp_m",
+    "comp_t",
+    "incl",
+    "refer"
+   ]
+  },
+  "導く法則が無い / ノード": {
+   "n": 23,
+   "examples": [
+    "at",
+    "axis",
+    "cmp",
+    "display",
+    "domain",
+    "extends",
+    "form",
+    "from",
+    "holds",
+    "is"
+   ]
+  },
+  "導く法則が無い / 個体 law_relation": {
+   "n": 13,
+   "examples": [
+    "assume_neg",
+    "fact_from",
+    "fact_to",
+    "fact_verb",
+    "law_domain",
+    "mod_by_name",
+    "mod_content",
+    "part_from",
+    "part_of_verb",
+    "part_to"
+   ]
+  },
+  "静的と決定できる（再帰に到達しない） / 個体 law_relation": {
+   "n": 16,
+   "examples": [
+    "r_collected",
+    "r_limit",
+    "r_mod_differ",
+    "r_mod_lacks",
+    "r_named",
+    "r_named_content",
+    "r_parent",
+    "r_part_fact",
+    "r_qualified",
+    "r_same_slot"
+   ]
+  }
+ },
+ "再帰する強連結成分": [
+  [
+   "r_ancestor"
+  ],
+  [
+   "after"
+  ],
+  [
+   "exists",
+   "same"
+  ],
+  [
+   "part"
+  ],
+  [
+   "r_entail"
+  ],
+  [
+   "r_end_to"
+  ],
+  [
+   "r_end_from"
+  ],
+  [
+   "r_end_new_kind"
+  ],
+  [
+   "r_below"
+  ],
+  [
+   "r_verb"
+  ],
+  [
+   "r_visible"
+  ],
+  [
+   "r_def_back"
+  ],
+  [
+   "r_defined"
+  ],
+  [
+   "r_in"
+  ],
+  [
+   "r_kdep"
+  ],
+  [
+   "r_mod_part_up"
+  ],
+  [
+   "r_mod_whole_up"
+  ],
+  [
+   "r_kpart"
+  ],
+  [
+   "r_placed"
+  ]
+ ],
+ "静的と決定できる関係の展開": {
+  "最大の段数": 3,
+  "最大の選択肢の数": 12,
+  "段数ごとの関係の数": {
+   "1": 13,
+   "2": 2,
+   "3": 1
+  }
+ },
+ "層（W.levels）ごとの関係の数": {
+  "0": 64,
+  "1": 25,
+  "2": 20,
+  "3": 4
+ },
+ "否定の前提を持つ導かれる関係の数": 26,
+ "確認: r_ancestor は再帰": true,
+ "層 × 分類": {
+  "層0 / 再帰する関係を読む": 4,
+  "層0 / 再帰（自分に到達する）": 6,
+  "層0 / 導く法則が無い": 41,
+  "層0 / 静的と決定できる（再帰に到達しない）": 13,
+  "層1 / 再帰する関係を読む": 12,
+  "層1 / 再帰（自分に到達する）": 10,
+  "層1 / 静的と決定できる（再帰に到達しない）": 3,
+  "層2 / 再帰する関係を読む": 16,
+  "層2 / 再帰（自分に到達する）": 4,
+  "層3 / 再帰する関係を読む": 4
+ }
+}
