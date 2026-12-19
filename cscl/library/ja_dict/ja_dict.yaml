@@ -1,0 +1,1893 @@
+domain: ja_dict
+individuals:
+  ja_dict:
+    is: domain
+    display: 日本語の辞書
+  w0:
+    is: word
+    val:
+      text: 何でも
+  w1:
+    is: word
+    val:
+      text: 計算する
+  w2:
+    is: word
+    val:
+      text: に頼る
+  w3:
+    is: word
+    val:
+      text: 動詞を指すもの
+  w4:
+    is: word
+    val:
+      text: 上位に持つ
+  w5:
+    is: word
+    val:
+      text: 前には置かれない（始点）
+  w6:
+    is: word
+    val:
+      text: 後ろには置かれない（始点）
+  w7:
+    is: word
+    val:
+      text: 上位を3つ以上持つ種類
+  w8:
+    is: word
+    val:
+      text: 行う（終点）
+  w9:
+    is: word
+    val:
+      text: 持続体
+  w10:
+    is: word
+    val:
+      text: 生起体
+  w11:
+    is: word
+    val:
+      text: 依存する
+  w12:
+    is: word
+    val:
+      text: 部分になる
+  w13:
+    is: word
+    val:
+      text: 時間的な部分になる
+  w14:
+    is: word
+    val:
+      text: 後ろに置かれる
+  w15:
+    is: word
+    val:
+      text: で書かれる
+  w16:
+    is: word
+    val:
+      text: に関わらせる
+  w17:
+    is: word
+    val:
+      text: 行う
+  w18:
+    is: word
+    val:
+      text: 引き起こす
+  w19:
+    is: word
+    val:
+      text: 前に置かれる
+  w20:
+    is: word
+    val:
+      text: 前には置かれない
+  w21:
+    is: word
+    val:
+      text: 後ろには置かれない
+  w22:
+    is: word
+    val:
+      text: 同じ位置にある
+  w23:
+    is: word
+    val:
+      text: 設計する
+  w24:
+    is: word
+    val:
+      text: 関係づける
+  w25:
+    is: word
+    val:
+      text: 始点に来るもの
+  w26:
+    is: word
+    val:
+      text: 終点に来るもの
+  w27:
+    is: word
+    val:
+      text: 依存するもの
+  w28:
+    is: word
+    val:
+      text: 特定依存持続体
+  w29:
+    is: word
+    val:
+      text: 汎用依存持続体
+  w30:
+    is: word
+    val:
+      text: 実現可能体
+  w31:
+    is: word
+    val:
+      text: 質
+  w32:
+    is: word
+    val:
+      text: 大きさ
+  w33:
+    is: word
+    val:
+      text: 過程
+  w34:
+    is: word
+    val:
+      text: 推論
+  w35:
+    is: word
+    val:
+      text: 種類
+  w36:
+    is: word
+    val:
+      text: 関わるもの
+  w37:
+    is: word
+    val:
+      text: 関係づけることのない関わるもの
+  w38:
+    is: word
+    val:
+      text: 第三のもの
+  w39:
+    is: word
+    val:
+      text: 比べる一方
+  w40:
+    is: word
+    val:
+      text: 比べるもう一方
+  w41:
+    is: word
+    val:
+      text: 同じである
+  w42:
+    is: word
+    val:
+      text: 違っている
+  w43:
+    is: word
+    val:
+      text: 依存されるもの
+  w44:
+    is: word
+    val:
+      text: 部分になるもの
+  w45:
+    is: word
+    val:
+      text: 時間的な部分になるもの
+  w46:
+    is: word
+    val:
+      text: 時間的な部分を持つもの
+  w47:
+    is: word
+    val:
+      text: 後ろに置かれるもの
+  w48:
+    is: word
+    val:
+      text: 後ろに置かれる相手
+  w49:
+    is: word
+    val:
+      text: で書かれるもの
+  w50:
+    is: word
+    val:
+      text: 書くのに使われるもの
+  w51:
+    is: word
+    val:
+      text: 関わらせるもの
+  w52:
+    is: word
+    val:
+      text: 行うもの
+  w53:
+    is: word
+    val:
+      text: 行われるもの
+  w54:
+    is: word
+    val:
+      text: 引き起こされるもの
+  w55:
+    is: word
+    val:
+      text: 前に置かれるもの
+  w56:
+    is: word
+    val:
+      text: 前に置かれる相手
+  w57:
+    is: word
+    val:
+      text: 前には置かれないもの
+  w58:
+    is: word
+    val:
+      text: 前には置かれない相手
+  w59:
+    is: word
+    val:
+      text: 後ろには置かれないもの
+  w60:
+    is: word
+    val:
+      text: 後ろには置かれない相手
+  w61:
+    is: word
+    val:
+      text: 設計するもの
+  w62:
+    is: word
+    val:
+      text: 設計されるもの
+  w63:
+    is: word
+    val:
+      text: 属する
+  w64:
+    is: word
+    val:
+      text: 傾向性
+  w65:
+    is: word
+    val:
+      text: 状態
+  w66:
+    is: word
+    val:
+      text: 書き換えの規則へ依存する役割
+  w67:
+    is: word
+    val:
+      text: 書き換えの規則
+  w68:
+    is: word
+    val:
+      text: 後の状態の指定へ述べる（始点）
+  w69:
+    is: word
+    val:
+      text: 法則へ述べる（始点）
+  w70:
+    is: word
+    val:
+      text: 語
+  w71:
+    is: word
+    val:
+      text: 述べる
+  w72:
+    is: word
+    val:
+      text: 一致する
+  w73:
+    is: word
+    val:
+      text: 文
+  w74:
+    is: word
+    val:
+      text: 役割
+  w75:
+    is: word
+    val:
+      text: 述べるもの
+  w76:
+    is: word
+    val:
+      text: 概念へ述べる（始点）
+  w77:
+    is: word
+    val:
+      text: 文から述べられる（終点）
+  w78:
+    is: word
+    val:
+      text: 自然言語
+  w79:
+    is: word
+    val:
+      text: 言語
+  w80:
+    is: word
+    val:
+      text: 自然言語へで書かれる情報
+  w81:
+    is: word
+    val:
+      text: 語を部分に持つ情報
+  w82:
+    is: word
+    val:
+      text: 情報
+  w83:
+    is: word
+    val:
+      text: 自然言語へで書かれる（始点）
+  w84:
+    is: word
+    val:
+      text: 定義
+  w85:
+    is: word
+    val:
+      text: 概念
+  w86:
+    is: word
+    val:
+      text: 一致するもの
+  w87:
+    is: word
+    val:
+      text: 一致する相手
+  w88:
+    is: word
+    val:
+      text: 事実へ述べる（始点）
+  w89:
+    is: word
+    val:
+      text: 生起体へ述べる（始点）
+  w90:
+    is: word
+    val:
+      text: 体系へ部分になる（始点）
+  w91:
+    is: word
+    val:
+      text: 概念体系制御言語へで書かれる（始点）
+  w92:
+    is: word
+    val:
+      text: 関係づけるへ述べる（始点）
+  w93:
+    is: word
+    val:
+      text: 修飾の指定へ部分になる（否定）（始点）
+  w94:
+    is: word
+    val:
+      text: 値へ述べる（始点）
+  w95:
+    is: word
+    val:
+      text: 第三のものへ述べる（始点）
+  w96:
+    is: word
+    val:
+      text: 状態の関係へ述べる（始点）
+  w97:
+    is: word
+    val:
+      text: 後の状態の指定へ前に置かれる（始点）
+  w98:
+    is: word
+    val:
+      text: 大きさへ述べる（始点）
+  w99:
+    is: word
+    val:
+      text: 文へ述べる（始点）
+  w100:
+    is: word
+    val:
+      text: 個体へ述べる（始点）
+  w101:
+    is: word
+    val:
+      text: 変数へ述べる（始点）
+  w102:
+    is: word
+    val:
+      text: 成員の種類にする
+  w103:
+    is: word
+    val:
+      text: 測る
+  w104:
+    is: word
+    val:
+      text: 種類の集まり
+  w105:
+    is: word
+    val:
+      text: 体系
+  w106:
+    is: word
+    val:
+      text: 概念体系制御言語
+  w107:
+    is: word
+    val:
+      text: 体系の部分である定義
+  w108:
+    is: word
+    val:
+      text: 概念式
+  w109:
+    is: word
+    val:
+      text: 文章
+  w110:
+    is: word
+    val:
+      text: 自然言語へで書かれる文章
+  w111:
+    is: word
+    val:
+      text: 概念体系制御言語へで書かれる情報
+  w112:
+    is: word
+    val:
+      text: 識別子
+  w113:
+    is: word
+    val:
+      text: 識別子の雛形
+  w114:
+    is: word
+    val:
+      text: 関係づけるへ述べる情報
+  w115:
+    is: word
+    val:
+      text: 軸
+  w116:
+    is: word
+    val:
+      text: 値
+  w117:
+    is: word
+    val:
+      text: 概念式の部分
+  w118:
+    is: word
+    val:
+      text: 表示語
+  w119:
+    is: word
+    val:
+      text: 説明文
+  w120:
+    is: word
+    val:
+      text: 上位の指定
+  w121:
+    is: word
+    val:
+      text: 位置
+  w122:
+    is: word
+    val:
+      text: 形の指定
+  w123:
+    is: word
+    val:
+      text: 修飾の指定
+  w124:
+    is: word
+    val:
+      text: もう一方の端の指定
+  w125:
+    is: word
+    val:
+      text: 示されていないことの指定
+  w126:
+    is: word
+    val:
+      text: 複数を許す指定
+  w127:
+    is: word
+    val:
+      text: 反対の動詞の指定
+  w128:
+    is: word
+    val:
+      text: 中身から導く比較の結果の指定
+  w129:
+    is: word
+    val:
+      text: 比べる中身を述べる動詞の指定
+  w130:
+    is: word
+    val:
+      text: 値をそのまま持つ指定
+  w131:
+    is: word
+    val:
+      text: 数量化の指定
+  w132:
+    is: word
+    val:
+      text: 値の指定
+  w133:
+    is: word
+    val:
+      text: 修飾の中の値の指定
+  w134:
+    is: word
+    val:
+      text: 概念が取る値の指定
+  w135:
+    is: word
+    val:
+      text: 比較の指定
+  w136:
+    is: word
+    val:
+      text: 比べた結果
+  w137:
+    is: word
+    val:
+      text: 始点の位置
+  w138:
+    is: word
+    val:
+      text: 終点の位置
+  w139:
+    is: word
+    val:
+      text: 第三のものの種類の指定
+  w140:
+    is: word
+    val:
+      text: 成り立つ状態の指定
+  w141:
+    is: word
+    val:
+      text: 前の状態の指定
+  w142:
+    is: word
+    val:
+      text: 後の状態の指定
+  w143:
+    is: word
+    val:
+      text: どのステップでも成り立つ状態の指定
+  w144:
+    is: word
+    val:
+      text: あるステップで起こる変化の指定
+  w145:
+    is: word
+    val:
+      text: 変数が動く範囲の指定
+  w146:
+    is: word
+    val:
+      text: 端の数
+  w147:
+    is: word
+    val:
+      text: 状態の関係へ述べる文
+  w148:
+    is: word
+    val:
+      text: 法則
+  w149:
+    is: word
+    val:
+      text: 規則で書いた法則
+  w150:
+    is: word
+    val:
+      text: 意味を検査が与える法則
+  w151:
+    is: word
+    val:
+      text: 法則の前提
+  w152:
+    is: word
+    val:
+      text: 法則が導く文
+  w153:
+    is: word
+    val:
+      text: 法則が求める文
+  w154:
+    is: word
+    val:
+      text: 前提に置く
+  w155:
+    is: word
+    val:
+      text: 導く
+  w156:
+    is: word
+    val:
+      text: 成り立つことを求める
+  w157:
+    is: word
+    val:
+      text: 変数
+  w158:
+    is: word
+    val:
+      text: 導いた関係
+  w159:
+    is: word
+    val:
+      text: 掛かる
+  w160:
+    is: word
+    val:
+      text: 体系そのものの行為
+  w161:
+    is: word
+    val:
+      text: 文法の規則
+  w162:
+    is: word
+    val:
+      text: 文法の記述
+  w163:
+    is: word
+    val:
+      text: 第三の位置
+  w164:
+    is: word
+    val:
+      text: 位置の指定
+  w165:
+    is: word
+    val:
+      text: 体系の節
+  w166:
+    is: word
+    val:
+      text: 基礎の節
+  w167:
+    is: word
+    val:
+      text: 状態の関係
+  w168:
+    is: word
+    val:
+      text: 軸の節
+  w169:
+    is: word
+    val:
+      text: ノードの節
+  w170:
+    is: word
+    val:
+      text: もとになる関係の指定
+  w171:
+    is: word
+    val:
+      text: 関数
+  w172:
+    is: word
+    val:
+      text: より大きいという判定
+  w173:
+    is: word
+    val:
+      text: 以上という判定
+  w174:
+    is: word
+    val:
+      text: より小さいという判定
+  w175:
+    is: word
+    val:
+      text: 以下という判定
+  w176:
+    is: word
+    val:
+      text: 数の値
+  w177:
+    is: word
+    val:
+      text: 文字の値
+  w178:
+    is: word
+    val:
+      text: 前には置かれない値
+  w179:
+    is: word
+    val:
+      text: 範囲の判定
+  w180:
+    is: word
+    val:
+      text: 述語論理の語
+  w181:
+    is: word
+    val:
+      text: 法則を組み立てる語
+  w182:
+    is: word
+    val:
+      text: 領域の宣言を組み立てる語
+  w183:
+    is: word
+    val:
+      text: 文へ述べる文
+  w184:
+    is: word
+    val:
+      text: 否定（示されていない文を述べる文）
+  w185:
+    is: word
+    val:
+      text: 書かれていない文の扱い
+  w186:
+    is: word
+    val:
+      text: 閉世界（書かれていない文は偽）
+  w187:
+    is: word
+    val:
+      text: 前提として置くと述べる
+  w188:
+    is: word
+    val:
+      text: 存在の数量化
+  w189:
+    is: word
+    val:
+      text: 全称の数量化
+  w190:
+    is: word
+    val:
+      text: 個体
+  w191:
+    is: word
+    val:
+      text: 個体か種類についての文（種類についての文は、その種類のすべてについて）
+  w192:
+    is: word
+    val:
+      text: 期待する文
+  w193:
+    is: word
+    val:
+      text: 領域
+  w194:
+    is: word
+    val:
+      text: 使う
+  w195:
+    is: word
+    val:
+      text: 実行するへ述べる（始点）
+  w196:
+    is: word
+    val:
+      text: ステップの列へ述べる（始点）
+  w197:
+    is: word
+    val:
+      text: 実行する
+  w198:
+    is: word
+    val:
+      text: 実行の記録
+  w199:
+    is: word
+    val:
+      text: 実行器
+  w200:
+    is: word
+    val:
+      text: 止まった状態
+  w201:
+    is: word
+    val:
+      text: ステップの列
+  w202:
+    is: word
+    val:
+      text: 実行の戦略
+  w203:
+    is: word
+    val:
+      text: 実行時の意味論の節
+  w204:
+    is: word
+    val:
+      text: 前の状態の確かめ方
+  w205:
+    is: word
+    val:
+      text: 後の状態の作り方
+  w206:
+    is: word
+    val:
+      text: 否定の文を取り除き肯定の文を加える
+  w207:
+    is: word
+    val:
+      text: 法則を確かめる時点
+  w208:
+    is: word
+    val:
+      text: 1歩ごとに確かめる
+  w209:
+    is: word
+    val:
+      text: 位置への個体の割り当て方
+  w210:
+    is: word
+    val:
+      text: 位置ごとに別の個体を割り当てる
+  w211:
+    is: word
+    val:
+      text: 当てはまる動詞の選び方
+  w212:
+    is: word
+    val:
+      text: 実行の記録が選び方を与える
+  w213:
+    is: word
+    val:
+      text: 当てはまるとみなす条件
+  w214:
+    is: word
+    val:
+      text: 前の状態が成り立ち後の状態がまだ成り立っていない
+  w215:
+    is: word
+    val:
+      text: に転移する
+  w216:
+    is: word
+    val:
+      text: モデルへ部分になる（始点）
+  w217:
+    is: word
+    val:
+      text: 実験へ述べる（始点）
+  w218:
+    is: word
+    val:
+      text: 実験の取り決めへ依存する（始点）
+  w219:
+    is: word
+    val:
+      text: 学習する
+  w220:
+    is: word
+    val:
+      text: 固定する
+  w221:
+    is: word
+    val:
+      text: 固定されている
+  w222:
+    is: word
+    val:
+      text: 学習で得られた
+  w223:
+    is: word
+    val:
+      text: 計算で得られた
+  w224:
+    is: word
+    val:
+      text: 仮説
+  w225:
+    is: word
+    val:
+      text: 人工物
+  w226:
+    is: word
+    val:
+      text: モデルの部分である人工物
+  w227:
+    is: word
+    val:
+      text: 重み
+  w228:
+    is: word
+    val:
+      text: 固定された重み
+  w229:
+    is: word
+    val:
+      text: 計算する人工物
+  w230:
+    is: word
+    val:
+      text: モデル
+  w231:
+    is: word
+    val:
+      text: 動かす
+  w232:
+    is: word
+    val:
+      text: 動かすを時間的な部分に持つ過程
+  w233:
+    is: word
+    val:
+      text: 実験
+  w234:
+    is: word
+    val:
+      text: 実験の取り決め
+  w235:
+    is: word
+    val:
+      text: 実験の取り決めへ依存する役割
+  w236:
+    is: word
+    val:
+      text: 適用範囲
+  w237:
+    is: word
+    val:
+      text: 合成について閉じた集合
+  w238:
+    is: word
+    val:
+      text: について閉じている
+  w239:
+    is: word
+    val:
+      text: 合成する
+  w240:
+    is: word
+    val:
+      text: モデルの推論
+  w241:
+    is: word
+    val:
+      text: 合成できる情報
+  w242:
+    is: word
+    val:
+      text: 閉集合
+  w243:
+    is: word
+    val:
+      text: 到来
+  w244:
+    is: word
+    val:
+      text: 動く
+  w245:
+    is: word
+    val:
+      text: 置く
+  w246:
+    is: word
+    val:
+      text: 続ける
+  w247:
+    is: word
+    val:
+      text: ではある
+  w248:
+    is: word
+    val:
+      text: 発語
+  w249:
+    is: word
+    val:
+      text: ご覧になる
+  w250:
+    is: word
+    val:
+      text: 向かわせる
+  w251:
+    is: word
+    val:
+      text: 動物
+  w252:
+    is: word
+    val:
+      text: 発明
+  w253:
+    is: word
+    val:
+      text: 科学
+  w254:
+    is: word
+    val:
+      text: 修得
+  w255:
+    is: word
+    val:
+      text: 方策
+  w256:
+    is: word
+    val:
+      text: 白墨
+  w257:
+    is: word
+    val:
+      text: 場所
+  w258:
+    is: word
+    val:
+      text: 食肉
+  w259:
+    is: word
+    val:
+      text: 添
+  w260:
+    is: word
+    val:
+      text: 握っていること
+  w261:
+    is: word
+    val:
+      text: 点数
+  w262:
+    is: word
+    val:
+      text: 引力
+  w263:
+    is: word
+    val:
+      text: 経験
+  w264:
+    is: word
+    val:
+      text: 導因
+  w265:
+    is: word
+    val:
+      text: 呼称
+  w266:
+    is: word
+    val:
+      text: 軍用地図
+facts:
+- is: v_use
+  from: ja_dict
+  to: syntax
+- is: v_use
+  from: ja_dict
+  to: ontology
+- is: v_use
+  from: ja_dict
+  to: std
+- is: v_use
+  from: ja_dict
+  to: runtime
+- is: v_use
+  from: ja_dict
+  to: ja_basic
+- is: v_use
+  from: ja_dict
+  to: en_basic
+- is: v_refer
+  from: w0
+  to: any
+- is: v_refer
+  from: w1
+  to: ontology.v_compute
+- is: v_refer
+  from: w2
+  to: ontology.v_rely
+- is: v_refer
+  from: w3
+  to: ontology.verb_ref
+- is: v_refer
+  from: w4
+  to: ontology.v_above
+- is: v_refer
+  from: w5
+  to: ontology.not_before_from
+- is: v_refer
+  from: w6
+  to: ontology.not_after_from
+- is: v_refer
+  from: w7
+  to: ontology.deep_kind
+- is: v_refer
+  from: w8
+  to: ontology.perform_to
+- is: v_refer
+  from: w9
+  to: ontology.continuant
+- is: v_refer
+  from: w10
+  to: ontology.occurrent
+- is: v_refer
+  from: w11
+  to: ontology.v_depend
+- is: v_refer
+  from: w12
+  to: ontology.v_compose
+- is: v_refer
+  from: w13
+  to: ontology.v_stage
+- is: v_refer
+  from: w14
+  to: ontology.v_come_after
+- is: v_refer
+  from: w15
+  to: ontology.v_express
+- is: v_refer
+  from: w16
+  to: ontology.v_involve
+- is: v_refer
+  from: w17
+  to: ontology.v_perform
+- is: v_refer
+  from: w18
+  to: ontology.v_trigger
+- is: v_refer
+  from: w19
+  to: ontology.v_come_before
+- is: v_refer
+  from: w20
+  to: ontology.v_not_before
+- is: v_refer
+  from: w21
+  to: ontology.v_not_after
+- is: v_refer
+  from: w22
+  to: ontology.v_level
+- is: v_refer
+  from: w23
+  to: ontology.v_design
+- is: v_refer
+  from: w24
+  to: ontology.p
+- is: v_refer
+  from: w25
+  to: ontology.s
+- is: v_refer
+  from: w26
+  to: ontology.o
+- is: v_refer
+  from: w27
+  to: ontology.dependent
+- is: v_refer
+  from: w28
+  to: ontology.specifically_dependent_continuant
+- is: v_refer
+  from: w29
+  to: ontology.generically_dependent_continuant
+- is: v_refer
+  from: w30
+  to: ontology.realizable_entity
+- is: v_refer
+  from: w31
+  to: ontology.quality
+- is: v_refer
+  from: w32
+  to: ontology.magnitude
+- is: v_refer
+  from: w33
+  to: ontology.process
+- is: v_refer
+  from: w34
+  to: ontology.inference
+- is: v_refer
+  from: w35
+  to: ontology.kind
+- is: v_refer
+  from: w36
+  to: ontology.participant
+- is: v_refer
+  from: w37
+  to: ontology.participant_p_from_not
+- is: v_refer
+  from: w38
+  to: ontology.third_participant
+- is: v_refer
+  from: w39
+  to: ontology.a
+- is: v_refer
+  from: w40
+  to: ontology.b
+- is: v_refer
+  from: w41
+  to: ontology.same
+- is: v_refer
+  from: w42
+  to: ontology.differ
+- is: v_refer
+  from: w43
+  to: ontology.depended
+- is: v_refer
+  from: w44
+  to: ontology.component
+- is: v_refer
+  from: w45
+  to: ontology.temporal_part
+- is: v_refer
+  from: w46
+  to: ontology.staged
+- is: v_refer
+  from: w47
+  to: ontology.later_one
+- is: v_refer
+  from: w48
+  to: ontology.later_target
+- is: v_refer
+  from: w49
+  to: ontology.expressed
+- is: v_refer
+  from: w50
+  to: ontology.medium
+- is: v_refer
+  from: w51
+  to: ontology.involving
+- is: v_refer
+  from: w52
+  to: ontology.performer
+- is: v_refer
+  from: w53
+  to: ontology.performed
+- is: v_refer
+  from: w54
+  to: ontology.triggered
+- is: v_refer
+  from: w55
+  to: ontology.earlier_one
+- is: v_refer
+  from: w56
+  to: ontology.earlier_target
+- is: v_refer
+  from: w57
+  to: ontology.not_earlier_one
+- is: v_refer
+  from: w58
+  to: ontology.not_earlier_target
+- is: v_refer
+  from: w59
+  to: ontology.not_later_one
+- is: v_refer
+  from: w60
+  to: ontology.not_later_target
+- is: v_refer
+  from: w61
+  to: ontology.designer
+- is: v_refer
+  from: w62
+  to: ontology.designed
+- is: v_refer
+  from: w63
+  to: ontology.is
+- is: v_refer
+  from: w64
+  to: ontology.disposition
+- is: v_refer
+  from: w65
+  to: syntax.state
+- is: v_refer
+  from: w66
+  to: syntax.role_depend_from_rewrite_rule
+- is: v_refer
+  from: w67
+  to: syntax.rewrite_rule
+- is: v_refer
+  from: w68
+  to: syntax.refer_from_post
+- is: v_refer
+  from: w69
+  to: syntax.refer_from_laws
+- is: v_refer
+  from: w70
+  to: syntax.word
+- is: v_refer
+  from: w71
+  to: syntax.v_refer
+- is: v_refer
+  from: w72
+  to: syntax.v_agree
+- is: v_refer
+  from: w73
+  to: syntax.sentence
+- is: v_refer
+  from: w74
+  to: syntax.role
+- is: v_refer
+  from: w75
+  to: syntax.referrer
+- is: v_refer
+  from: w76
+  to: syntax.refer_from_concept
+- is: v_refer
+  from: w77
+  to: syntax.refer_to_sentence
+- is: v_refer
+  from: w78
+  to: syntax.natural_language
+- is: v_refer
+  from: w79
+  to: syntax.language
+- is: v_refer
+  from: w80
+  to: syntax.information_entity_express_from_natural_language
+- is: v_refer
+  from: w81
+  to: syntax.information_entity_compose_to_word
+- is: v_refer
+  from: w82
+  to: syntax.information_entity
+- is: v_refer
+  from: w83
+  to: syntax.express_from_natural_language
+- is: v_refer
+  from: w84
+  to: syntax.definition
+- is: v_refer
+  from: w85
+  to: syntax.concept
+- is: v_refer
+  from: w86
+  to: syntax.agreeing
+- is: v_refer
+  from: w87
+  to: syntax.agreed
+- is: v_refer
+  from: w88
+  to: syntax.refer_from_facts
+- is: v_refer
+  from: w89
+  to: syntax.refer_from_occurrent
+- is: v_refer
+  from: w90
+  to: syntax.compose_from_system
+- is: v_refer
+  from: w91
+  to: syntax.express_from_cscl
+- is: v_refer
+  from: w92
+  to: syntax.refer_from_p
+- is: v_refer
+  from: w93
+  to: syntax.not_compose_from_mod
+- is: v_refer
+  from: w94
+  to: syntax.refer_from_value
+- is: v_refer
+  from: w95
+  to: syntax.refer_from_third_participant
+- is: v_refer
+  from: w96
+  to: syntax.refer_from_state_relation
+- is: v_refer
+  from: w97
+  to: syntax.come_before_from_post
+- is: v_refer
+  from: w98
+  to: syntax.refer_from_magnitude
+- is: v_refer
+  from: w99
+  to: syntax.refer_from_sentence
+- is: v_refer
+  from: w100
+  to: syntax.refer_from_individuals
+- is: v_refer
+  from: w101
+  to: syntax.refer_from_variable
+- is: v_refer
+  from: w102
+  to: syntax.v_collect
+- is: v_refer
+  from: w103
+  to: syntax.v_measure
+- is: v_refer
+  from: w104
+  to: syntax.kind_collection
+- is: v_refer
+  from: w105
+  to: syntax.system
+- is: v_refer
+  from: w106
+  to: syntax.cscl
+- is: v_refer
+  from: w107
+  to: syntax.definition_compose_from_system
+- is: v_refer
+  from: w108
+  to: syntax.concept_expression
+- is: v_refer
+  from: w109
+  to: syntax.passage
+- is: v_refer
+  from: w110
+  to: syntax.passage_express_from_natural_language
+- is: v_refer
+  from: w111
+  to: syntax.information_entity_express_from_cscl
+- is: v_refer
+  from: w112
+  to: syntax.identifier
+- is: v_refer
+  from: w113
+  to: syntax.pattern
+- is: v_refer
+  from: w114
+  to: syntax.information_entity_refer_from_p
+- is: v_refer
+  from: w115
+  to: syntax.axis
+- is: v_refer
+  from: w116
+  to: syntax.value
+- is: v_refer
+  from: w117
+  to: syntax.expression_part
+- is: v_refer
+  from: w118
+  to: syntax.display
+- is: v_refer
+  from: w119
+  to: syntax.gloss
+- is: v_refer
+  from: w120
+  to: syntax.extends
+- is: v_refer
+  from: w121
+  to: syntax.position
+- is: v_refer
+  from: w122
+  to: syntax.form
+- is: v_refer
+  from: w123
+  to: syntax.mod
+- is: v_refer
+  from: w124
+  to: syntax.with
+- is: v_refer
+  from: w125
+  to: syntax.neg
+- is: v_refer
+  from: w126
+  to: syntax.many
+- is: v_refer
+  from: w127
+  to: syntax.opposite
+- is: v_refer
+  from: w128
+  to: syntax.derive
+- is: v_refer
+  from: w129
+  to: syntax.via
+- is: v_refer
+  from: w130
+  to: syntax.verbatim
+- is: v_refer
+  from: w131
+  to: syntax.quant
+- is: v_refer
+  from: w132
+  to: syntax.value_part
+- is: v_refer
+  from: w133
+  to: syntax.at
+- is: v_refer
+  from: w134
+  to: syntax.val
+- is: v_refer
+  from: w135
+  to: syntax.cmp
+- is: v_refer
+  from: w136
+  to: syntax.rel
+- is: v_refer
+  from: w137
+  to: syntax.from
+- is: v_refer
+  from: w138
+  to: syntax.to
+- is: v_refer
+  from: w139
+  to: syntax.new_kind
+- is: v_refer
+  from: w140
+  to: syntax.holds
+- is: v_refer
+  from: w141
+  to: syntax.pre
+- is: v_refer
+  from: w142
+  to: syntax.post
+- is: v_refer
+  from: w143
+  to: syntax.always
+- is: v_refer
+  from: w144
+  to: syntax.sometime
+- is: v_refer
+  from: w145
+  to: syntax.ranges
+- is: v_refer
+  from: w146
+  to: syntax.arity
+- is: v_refer
+  from: w147
+  to: syntax.sentence_refer_from_state_relation
+- is: v_refer
+  from: w148
+  to: syntax.laws
+- is: v_refer
+  from: w149
+  to: syntax.law_rule
+- is: v_refer
+  from: w150
+  to: syntax.law_given
+- is: v_refer
+  from: w151
+  to: syntax.premise
+- is: v_refer
+  from: w152
+  to: syntax.derived
+- is: v_refer
+  from: w153
+  to: syntax.required
+- is: v_refer
+  from: w154
+  to: syntax.v_assume
+- is: v_refer
+  from: w155
+  to: syntax.v_derive
+- is: v_refer
+  from: w156
+  to: syntax.v_require
+- is: v_refer
+  from: w157
+  to: syntax.variable
+- is: v_refer
+  from: w158
+  to: syntax.law_relation
+- is: v_refer
+  from: w159
+  to: syntax.v_govern
+- is: v_refer
+  from: w160
+  to: syntax.system_act
+- is: v_refer
+  from: w161
+  to: syntax.grammar_rule
+- is: v_refer
+  from: w162
+  to: syntax.grammar
+- is: v_refer
+  from: w163
+  to: syntax.new
+- is: v_refer
+  from: w164
+  to: syntax.of
+- is: v_refer
+  from: w165
+  to: syntax.section
+- is: v_refer
+  from: w166
+  to: syntax.base
+- is: v_refer
+  from: w167
+  to: syntax.state_relation
+- is: v_refer
+  from: w168
+  to: syntax.axes
+- is: v_refer
+  from: w169
+  to: syntax.nodes
+- is: v_refer
+  from: w170
+  to: syntax.source
+- is: v_refer
+  from: w171
+  to: syntax.function
+- is: v_refer
+  from: w172
+  to: syntax.gt
+- is: v_refer
+  from: w173
+  to: syntax.ge
+- is: v_refer
+  from: w174
+  to: syntax.lt
+- is: v_refer
+  from: w175
+  to: syntax.le
+- is: v_refer
+  from: w176
+  to: syntax.number
+- is: v_refer
+  from: w177
+  to: syntax.literal
+- is: v_refer
+  from: w178
+  to: syntax.value_not_before_from
+- is: v_refer
+  from: w179
+  to: syntax.between
+- is: v_refer
+  from: w180
+  to: syntax.logic
+- is: v_refer
+  from: w181
+  to: syntax.rule_word
+- is: v_refer
+  from: w182
+  to: syntax.use_word
+- is: v_refer
+  from: w183
+  to: syntax.sentence_refer_from_sentence
+- is: v_refer
+  from: w184
+  to: syntax.not
+- is: v_refer
+  from: w185
+  to: syntax.world
+- is: v_refer
+  from: w186
+  to: syntax.closed_world
+- is: v_refer
+  from: w187
+  to: syntax.v_presume
+- is: v_refer
+  from: w188
+  to: syntax.some
+- is: v_refer
+  from: w189
+  to: syntax.all
+- is: v_refer
+  from: w190
+  to: syntax.individuals
+- is: v_refer
+  from: w191
+  to: syntax.facts
+- is: v_refer
+  from: w192
+  to: syntax.expect
+- is: v_refer
+  from: w193
+  to: syntax.domain
+- is: v_refer
+  from: w194
+  to: syntax.v_use
+- is: v_refer
+  from: w195
+  to: runtime.refer_from_v_execute
+- is: v_refer
+  from: w196
+  to: runtime.refer_from_steps
+- is: v_refer
+  from: w197
+  to: runtime.v_execute
+- is: v_refer
+  from: w198
+  to: runtime.run
+- is: v_refer
+  from: w199
+  to: runtime.executor
+- is: v_refer
+  from: w200
+  to: runtime.halted
+- is: v_refer
+  from: w201
+  to: runtime.steps
+- is: v_refer
+  from: w202
+  to: runtime.strategy
+- is: v_refer
+  from: w203
+  to: runtime.runtime
+- is: v_refer
+  from: w204
+  to: runtime.pre_rule
+- is: v_refer
+  from: w205
+  to: runtime.post_rule
+- is: v_refer
+  from: w206
+  to: runtime.replace
+- is: v_refer
+  from: w207
+  to: runtime.law_check
+- is: v_refer
+  from: w208
+  to: runtime.every_step
+- is: v_refer
+  from: w209
+  to: runtime.binding
+- is: v_refer
+  from: w210
+  to: runtime.distinct
+- is: v_refer
+  from: w211
+  to: runtime.choice
+- is: v_refer
+  from: w212
+  to: runtime.recorded
+- is: v_refer
+  from: w213
+  to: runtime.progress
+- is: v_refer
+  from: w214
+  to: runtime.changes_state
+- is: v_refer
+  from: w215
+  to: std.v_transfer
+- is: v_refer
+  from: w216
+  to: std.compose_from_model
+- is: v_refer
+  from: w217
+  to: std.refer_from_experiment
+- is: v_refer
+  from: w218
+  to: std.depend_from_experiment_protocol
+- is: v_refer
+  from: w219
+  to: std.v_learn
+- is: v_refer
+  from: w220
+  to: std.v_freeze
+- is: v_refer
+  from: w221
+  to: std.frozen
+- is: v_refer
+  from: w222
+  to: std.learned
+- is: v_refer
+  from: w223
+  to: std.computed
+- is: v_refer
+  from: w224
+  to: std.hypothesis
+- is: v_refer
+  from: w225
+  to: std.artifact
+- is: v_refer
+  from: w226
+  to: std.artifact_compose_from_model
+- is: v_refer
+  from: w227
+  to: std.weights
+- is: v_refer
+  from: w228
+  to: std.frozen_weights
+- is: v_refer
+  from: w229
+  to: std.artifact_compute_from
+- is: v_refer
+  from: w230
+  to: std.model
+- is: v_refer
+  from: w231
+  to: std.v_vary
+- is: v_refer
+  from: w232
+  to: std.process_stage_to_v_vary
+- is: v_refer
+  from: w233
+  to: std.experiment
+- is: v_refer
+  from: w234
+  to: std.experiment_protocol
+- is: v_refer
+  from: w235
+  to: std.role_depend_from_experiment_protocol
+- is: v_refer
+  from: w236
+  to: std.scope
+- is: v_refer
+  from: w237
+  to: std.composable_set
+- is: v_refer
+  from: w238
+  to: std.v_close
+- is: v_refer
+  from: w239
+  to: std.v_sum
+- is: v_refer
+  from: w240
+  to: std.model_inference
+- is: v_refer
+  from: w241
+  to: std.summand
+- is: v_refer
+  from: w242
+  to: std.closed_set
+- is: v_refer
+  from: w243
+  to: ja_basic.j_come
+- is: v_refer
+  from: w244
+  to: ja_basic.j_go
+- is: v_refer
+  from: w245
+  to: ja_basic.j_put
+- is: v_refer
+  from: w246
+  to: ja_basic.j_keep
+- is: v_refer
+  from: w247
+  to: ja_basic.j_be
+- is: v_refer
+  from: w248
+  to: ja_basic.j_say
+- is: v_refer
+  from: w249
+  to: ja_basic.j_see
+- is: v_refer
+  from: w250
+  to: ja_basic.j_send
+- is: v_refer
+  from: w251
+  to: ja_basic.j_animal
+- is: v_refer
+  from: w252
+  to: ja_basic.j_invention
+- is: v_refer
+  from: w253
+  to: ja_basic.j_science
+- is: v_refer
+  from: w254
+  to: ja_basic.j_learning
+- is: v_refer
+  from: w255
+  to: ja_basic.j_step
+- is: v_refer
+  from: w256
+  to: ja_basic.j_chalk
+- is: v_refer
+  from: w257
+  to: ja_basic.j_position
+- is: v_refer
+  from: w258
+  to: ja_basic.j_meat
+- is: v_refer
+  from: w259
+  to: ja_basic.j_addition
+- is: v_refer
+  from: w260
+  to: ja_basic.j_grip
+- is: v_refer
+  from: w261
+  to: ja_basic.j_mark
+- is: v_refer
+  from: w262
+  to: ja_basic.j_attraction
+- is: v_refer
+  from: w263
+  to: ja_basic.j_experience
+- is: v_refer
+  from: w264
+  to: ja_basic.j_cause
+- is: v_refer
+  from: w265
+  to: ja_basic.j_name
+- is: v_refer
+  from: w266
+  to: ja_basic.j_map
