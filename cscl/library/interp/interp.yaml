@@ -1,0 +1,187 @@
+domain: interp
+individuals:
+  interp:
+    is: domain
+    display: 解釈
+  int_r_obs:
+    is: law_relation
+    display: 観測で同じ概念である
+  int_r_named_by:
+    is: law_relation
+    display: 語が概念を命名している
+  int_r_interp:
+    is: law_relation
+    display: 語が解釈で概念を指す
+  int_r_named:
+    is: law_relation
+    display: 解釈で名づけられた概念である
+  int_obs:
+    is: law_rule
+    display: 式を最後まで展開した類が同じ二つは、観測で同じ
+  int_named_by:
+    is: law_rule
+    display: 辞書の文は、語が概念を命名していること
+  int_interp_direct:
+    is: law_rule
+    display: 命名された概念を、語は解釈で指す
+  int_interp_close:
+    is: law_rule
+    display: 命名された概念と観測で同じ概念も、語は解釈で指す
+  int_named:
+    is: law_rule
+    display: 語が解釈で指す概念は、名づけられている
+  int_no_polysemy:
+    is: law_rule
+    display: 語が解釈で指す二つの概念は、観測で同じ
+  int_no_synonym:
+    is: law_rule
+    display: 観測で同じ概念を解釈で指す二つの語は、同じ語
+  int_total:
+    is: law_rule
+    display: 式を持つ概念は、名づけられている
+facts:
+- is: v_use
+  from: interp
+  to: syntax
+- is: v_assume
+  from: int_obs
+  to:
+    is: sig_class
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_obs
+  to:
+    is: sig_class
+    from: var2
+    to: var3
+- is: v_derive
+  from: int_obs
+  to:
+    is: int_r_obs
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_named_by
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_refer
+- is: v_assume
+  from: int_named_by
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: int_named_by
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_assume
+  from: int_named_by
+  to:
+    is: is
+    from: var1
+    to: word
+- is: v_derive
+  from: int_named_by
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_interp_direct
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_derive
+  from: int_interp_direct
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_interp_close
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_interp_close
+  to:
+    is: int_r_obs
+    from: var2
+    to: var3
+- is: v_derive
+  from: int_interp_close
+  to:
+    is: int_r_interp
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_named
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_derive
+  from: int_named
+  to:
+    is: int_r_named
+    from: var2
+- is: v_assume
+  from: int_no_polysemy
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_no_polysemy
+  to:
+    is: int_r_interp
+    from: var1
+    to: var3
+- is: v_require
+  from: int_no_polysemy
+  to:
+    is: int_r_obs
+    from: var2
+    to: var3
+- is: v_assume
+  from: int_no_synonym
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_no_synonym
+  to:
+    is: int_r_interp
+    from: var3
+    to: var4
+- is: v_assume
+  from: int_no_synonym
+  to:
+    is: int_r_obs
+    from: var2
+    to: var4
+- is: v_require
+  from: int_no_synonym
+  to:
+    is: same
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_total
+  to:
+    is: sig_class
+    from: var1
+    to: var2
+- is: v_require
+  from: int_total
+  to:
+    is: int_r_named
+    from: var1
