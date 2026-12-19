@@ -1,0 +1,130 @@
+{
+ "nodes_by_N1_N2prime_N2a": {
+  "N1=0 N2'=0 N2a=0": {
+   "n": 210,
+   "examples": [
+    "j_animal",
+    "j_invention",
+    "j_science",
+    "j_chalk",
+    "j_meat",
+    "j_mark"
+   ]
+  },
+  "N1=0 N2'=1 N2a=0": {
+   "n": 3,
+   "examples": [
+    "j_position",
+    "continuant",
+    "state_relation"
+   ]
+  },
+  "N1=1 N2'=1 N2a=0": {
+   "n": 43,
+   "examples": [
+    "j_be",
+    "j_send",
+    "j_learning",
+    "j_step",
+    "j_addition",
+    "j_grip"
+   ]
+  },
+  "N1=1 N2'=1 N2a=1": {
+   "n": 14,
+   "examples": [
+    "j_come",
+    "j_go",
+    "j_put",
+    "j_keep",
+    "j_say",
+    "j_see"
+   ]
+  }
+ },
+ "relations_in_laws": {
+  "どちらでもない / 導かれない": {
+   "n": 10,
+   "examples": [
+    "after",
+    "comp_l",
+    "comp_m",
+    "comp_t",
+    "depend",
+    "incl",
+    "involve",
+    "part"
+   ]
+  },
+  "どちらでもない / 導かれる": {
+   "n": 4,
+   "examples": [
+    "above",
+    "exists",
+    "rel_s",
+    "rel_t"
+   ]
+  },
+  "ノード / 導かれない": {
+   "n": 19,
+   "examples": [
+    "at",
+    "axis",
+    "display",
+    "domain",
+    "extends",
+    "form",
+    "from",
+    "holds"
+   ]
+  },
+  "ノード / 導かれる": {
+   "n": 1,
+   "examples": [
+    "same"
+   ]
+  },
+  "個体 law_relation / 導かれない": {
+   "n": 41,
+   "examples": [
+    "assume_neg",
+    "fact_from",
+    "fact_to",
+    "fact_verb",
+    "law_domain",
+    "mod_by_name",
+    "mod_content",
+    "part_from"
+   ]
+  },
+  "個体 law_relation / 導かれる": {
+   "n": 198,
+   "examples": [
+    "r_adds",
+    "r_below",
+    "r_candidate",
+    "r_closed",
+    "r_closed_op",
+    "r_closed_verb",
+    "r_collected",
+    "r_concept"
+   ]
+  }
+ },
+ "law_relation_individuals": {
+  "total": 242,
+  "derived": 198,
+  "not_in_any_law_conclusion": [
+   "r_in_op",
+   "sc_node",
+   "sc_obj",
+   "sc_dict",
+   "sc_lst",
+   "sc_lit",
+   "sc_refto",
+   "sc_key",
+   "sc_slot",
+   "sc_skey"
+  ]
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "nodes_total": 270,
+ "node_cells": {
+  "N1=0 N2=0 N3=0": {
+   "n": 193,
+   "examples": [
+    "j_animal",
+    "j_invention",
+    "j_science",
+    "j_chalk",
+    "j_position"
+   ]
+  },
+  "N1=0 N2=0 N3=1": {
+   "n": 19,
+   "examples": [
+    "refer_from_v_execute",
+    "refer_from_steps",
+    "run",
+    "executor",
+    "halted"
+   ]
+  },
+  "N1=0 N2=1 N3=0": {
+   "n": 1,
+   "examples": [
+    "continuant"
+   ]
+  },
+  "N1=1 N2=0 N3=0": {
+   "n": 42,
+   "examples": [
+    "j_be",
+    "j_send",
+    "j_learning",
+    "j_step",
+    "j_addition"
+   ]
+  },
+  "N1=1 N2=1 N3=0": {
+   "n": 14,
+   "examples": [
+    "j_come",
+    "j_go",
+    "j_put",
+    "j_keep",
+    "j_say"
+   ]
+  },
+  "N1=1 N2=1 N3=1": {
+   "n": 1,
+   "examples": [
+    "v_execute"
+   ]
+  }
+ },
+ "individuals_by_is": {
+  "domain": 8,
+  "variable": 15,
+  "decl_relation": 4,
+  "law_rule": 395,
+  "law_given": 5,
+  "law_relation": 242
+ },
+ "individuals_with_display": {
+  "domain": 8,
+  "variable": 15,
+  "decl_relation": 4,
+  "law_rule": 395,
+  "law_given": 5,
+  "law_relation": 242
+ },
+ "relations": {
+  "導かれる関係（いずれかの法則の結論に出る）": 203,
+  "導かれない関係": 70
+ },
+ "dictionary_entries": {
+  "ノード": 270,
+  "個体": 669
+ }
+}
