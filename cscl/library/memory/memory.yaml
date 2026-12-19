@@ -42,6 +42,28 @@ nodes:
       - v_refer
       - from
       with: m_decision
+  m_canon:
+    display: 正本の原文
+    extends: m_quote
+    mod:
+      of:
+      - v_refer
+      - to
+  m_turn:
+    display: ターン
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_canon
+  m_report:
+    display: 人への報告
+    extends: m_recon
+    mod:
+      of:
+      - j_say
+      - to
 individuals:
   memory:
     is: domain
@@ -57,12 +79,12 @@ individuals:
     val:
       text: '有限の窓を持つ複数の主体が、概念認識を一貫させる（出典: ADR 0002 の背景と、人の窓についての発言）'
   mem_q_obj:
-    is: m_quote
+    is: m_canon
     display: 目的関数の発言
     val:
       text: 目的関数は「概念を一意に記述し、解釈し、実行する」／ここまでの選択や実験は全てそれを裏付けるためのものだ
   mem_q_norm:
-    is: m_quote
+    is: m_canon
     display: 規範の発言
     val:
       text: 規模に2乗して理解に必要な範囲を増やさない。
@@ -115,9 +137,32 @@ individuals:
   mem_reach_step:
     is: law_rule
     display: 述べる先から着く先にも着く
+  mem_turn_refs_canon:
+    is: law_rule
+    display: すべてのターンは、目的・規範・記憶の正本に参照で届く
   mem_decision_reaches_root:
     is: law_rule
     display: 決定は、根に着く
+  mem_q_mem:
+    is: m_canon
+    display: 記憶の発言
+    val:
+      text: 必要そうなのは記憶の外部化と畳み込み。直前のトランスクリプトのうち記録するべき範囲を記憶のドメインにCSCLの概念として記述し、…これを作業開始前に行えば読み出せるだろうか。
+  mem_turn_1:
+    is: m_turn
+    display: 見本のターン 1
+    val:
+      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶の正本を読む（見本）
+  mem_turn_2:
+    is: m_turn
+    display: 見本のターン 2
+    val:
+      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶の正本を読む（見本）
+  mem_turn_3:
+    is: m_turn
+    display: 見本のターン 3
+    val:
+      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶の正本を読む（見本）
 facts:
 - is: v_use
   from: memory
@@ -221,3 +266,54 @@ facts:
     is: mem_r_reach
     from: var1
     to: mem_r_root
+- is: v_refer
+  from: mem_turn_1
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_1
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_1
+  to: mem_q_mem
+- is: v_refer
+  from: mem_turn_2
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_2
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_2
+  to: mem_q_mem
+- is: v_refer
+  from: mem_turn_3
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_3
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_3
+  to: mem_q_mem
+- is: v_assume
+  from: mem_turn_refs_canon
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_turn
+- is: v_require
+  from: mem_turn_refs_canon
+  to:
+    is: mem_r_reach
+    from: var1
+    to: mem_q_obj
+- is: v_require
+  from: mem_turn_refs_canon
+  to:
+    is: mem_r_reach
+    from: var1
+    to: mem_q_norm
+- is: v_require
+  from: mem_turn_refs_canon
+  to:
+    is: mem_r_reach
+    from: var1
+    to: mem_q_mem

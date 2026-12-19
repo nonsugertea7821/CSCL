@@ -25,6 +25,18 @@ def check(T, O, Dm):
             e = f.get(end)
             if isinstance(e, str) and e not in T.I and e not in T.N and not T.resolve(e, "memory"):
                 TC.err(f"{name} facts[{j}]: {end} の {e} が、個体にもノードにも解決できない（事実が法則の世界から落ちる）")
+    # 4. 報告（m_report）が写した正本の本文は、今の正本の本文と等しい。等しくなければ、報告のあと正本が変わっている。
+    #    報告のない正本は、未報告として数える（最初の報告は、人を呼ぶ時に作る）。
+    kind = lambda x: str(x.get("is", "")).split(".")[-1]
+    reported = {}
+    for j, f in enumerate(facts):
+        if isinstance(f, dict) and str(f.get("is", "")).split(".")[-1] == "v_refer":
+            a, c = f.get("from"), f.get("to")
+            if a in inds and kind(inds[a]) == "m_report" and c in inds and kind(inds[c]) == "m_canon":
+                reported[c] = reported.get(c, []) + [a]
+                if (inds[a].get("val") or {}).get("text") != (inds[c].get("val") or {}).get("text"):
+                    TC.err(f"{name}: 報告 {a} が写した本文が、正本 {c} の今の本文と違う（報告のあと正本が変わった。人へ報告し、新しい報告を作る）")
+    canon = [i for i, x in inds.items() if kind(x) == "m_canon"]
     shown = collections.defaultdict(list)
     for iid, x in inds.items():
         if str(x.get("is", "")).split(".")[-1].startswith("m_"):
@@ -35,4 +47,4 @@ def check(T, O, Dm):
     for disp, ids in shown.items():
         if len(ids) > 1:
             TC.err(f"{name}: 記録の表示語 {disp} が重複している（{', '.join(ids)}）")
-    return {"記録": sum(len(v) for v in shown.values())}
+    return {"記録": sum(len(v) for v in shown.values()), "正本": len(canon), "未報告の正本": len([c for c in canon if c not in reported])}
