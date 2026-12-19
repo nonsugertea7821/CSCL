@@ -1,12 +1,14 @@
-root: cscl/library/signature/signature.yaml
-library:
-  - cscl/library/ontology/*.yaml
-  - cscl/library/syntax/*.yaml
-  - cscl/library/runtime/*.yaml
-  - cscl/library/std/*.yaml
-  - cscl/library/ja_basic/*.yaml
-  - cscl/library/en_basic/*.yaml
-include: []
+checkers:
+  memory: cscl/bootstrap/memory/check_memory.py
 exclude: []
+include: []
+library:
+- cscl/library/ontology/*.yaml
+- cscl/library/syntax/*.yaml
+- cscl/library/runtime/*.yaml
+- cscl/library/std/*.yaml
+- cscl/library/ja_basic/*.yaml
+- cscl/library/en_basic/*.yaml
+- cscl/library/memory/*.yaml
+root: cscl/library/signature/signature.yaml
 runs: []
-checkers: {}

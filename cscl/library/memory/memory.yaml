@@ -1,0 +1,223 @@
+domain: memory
+nodes:
+  m_record:
+    display: 記録
+    extends: passage
+    mod: refer_from_sentence
+  m_quote:
+    display: 人の原文
+    extends: m_record
+    mod:
+      of:
+      - j_say
+      - new
+  m_recon:
+    display: 私の復元
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_quote
+  m_measure:
+    display: 測定
+    extends: m_record
+    mod:
+      of:
+      - v_measure
+      - to
+  m_decision:
+    display: 決定
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_measure
+  m_open:
+    display: 開いた問い
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_decision
+individuals:
+  memory:
+    is: domain
+    display: 記憶
+  mem_q_root:
+    is: m_quote
+    display: 根の確認
+    val:
+      text: あってる／それの上にCSCLの全てがある／Leanの識別子とCSCLのExpressionの対応もそうだし
+  mem_r_root:
+    is: m_recon
+    display: 根
+    val:
+      text: '有限の窓を持つ複数の主体が、概念認識を一貫させる（出典: ADR 0002 の背景と、人の窓についての発言）'
+  mem_q_obj:
+    is: m_quote
+    display: 目的関数の発言
+    val:
+      text: 目的関数は「概念を一意に記述し、解釈し、実行する」／ここまでの選択や実験は全てそれを裏付けるためのものだ
+  mem_q_norm:
+    is: m_quote
+    display: 規範の発言
+    val:
+      text: 規模に2乗して理解に必要な範囲を増やさない。
+  mem_q_adr:
+    is: m_quote
+    display: ADR 依存の発言
+    val:
+      text: ADRに依存すると過去のADRを要求し規模に比例して増大するのでダメだ
+  mem_q_auto:
+    is: m_quote
+    display: 自走の発言
+    val:
+      text: ここからは完全に自走させる／目的、規範、記憶の3つが揃い、目的と規範を忘却しない仕掛け(Exit Check)があれば自走出来ると見た
+  mem_q_free:
+    is: m_quote
+    display: ADR を自由にする発言
+    val:
+      text: ADRを使うというアイデア自体自由に弄っていい／人に依存しない方向に切り替えるので、その種の指示は全て捨ててOK／残るのは目的、規範、記憶だけだ／ExitCheckも広義で記憶に入る
+  mem_q_hold:
+    is: m_quote
+    display: 共有状態の制約の発言
+    val:
+      text: 目的・規範・記憶を整えたところで呼んで／そうしたらこの制約も外せる
+  mem_r_obj:
+    is: m_recon
+    display: 目的と根の関係
+    val:
+      text: 目的（一意に記述・解釈・実行）と規範（読込範囲の固定）は、どちらも根から導かれる。窓が有限なので、読む範囲を固定し、解釈を一意にする必要がある
+  mem_t_count:
+    is: m_measure
+    display: メモリの数え上げ
+    val:
+      text: メモリ 36,957 字（76,376 バイト）、199 記録。形式依存 52.0%、ライブラリ依存 9.8%、人の原文の候補 5.2%。種類の分類の一致は 14 行中 8 行（exp/memory-count、#285）
+  mem_d_mem:
+    is: m_decision
+    display: 記憶を規範に適用する決定
+    val:
+      text: 常に読む範囲を、キーの一覧に固定する。キーは extends の階層に並べ、最上位とたどる道だけを常に読む（私が置いた）
+  mem_o_unit:
+    is: m_open
+    display: 規範の単位が未定義
+    val:
+      text: 規範の「規模」「理解に必要な範囲の単位」「2 乗の意味」が未定義（#283）。人の過去の軌道修正を事例として推定する案
+  mem_r_reach:
+    is: law_relation
+    display: 参照の連鎖で着く
+  mem_reach_direct:
+    is: law_rule
+    display: 述べる先に着く
+  mem_reach_step:
+    is: law_rule
+    display: 述べる先から着く先にも着く
+  mem_decision_reaches_root:
+    is: law_rule
+    display: 決定は、根に着く
+facts:
+- is: v_use
+  from: memory
+  to: syntax
+- is: v_use
+  from: memory
+  to: std
+- is: v_use
+  from: memory
+  to: ja_basic
+- is: v_refer
+  from: mem_r_root
+  to: mem_q_root
+- is: v_refer
+  from: mem_r_obj
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_obj
+  to: mem_q_norm
+- is: v_refer
+  from: mem_r_obj
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_mem
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_mem
+  to: mem_q_adr
+- is: v_refer
+  from: mem_d_mem
+  to: mem_t_count
+- is: v_refer
+  from: mem_d_mem
+  to: mem_r_obj
+- is: v_refer
+  from: mem_o_unit
+  to: mem_q_norm
+- is: v_assume
+  from: mem_reach_direct
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_refer
+- is: v_assume
+  from: mem_reach_direct
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_reach_direct
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_reach_direct
+  to:
+    is: mem_r_reach
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_reach_step
+  to:
+    is: fact_verb
+    from: var4
+    to: syntax.v_refer
+- is: v_assume
+  from: mem_reach_step
+  to:
+    is: fact_from
+    from: var4
+    to: var1
+- is: v_assume
+  from: mem_reach_step
+  to:
+    is: fact_to
+    from: var4
+    to: var3
+- is: v_assume
+  from: mem_reach_step
+  to:
+    is: mem_r_reach
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_reach_step
+  to:
+    is: mem_r_reach
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_decision_reaches_root
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_decision
+- is: v_require
+  from: mem_decision_reaches_root
+  to:
+    is: mem_r_reach
+    from: var1
+    to: mem_r_root
