@@ -36,11 +36,13 @@ def main():
     if "--ack" in sys.argv:
         ack = {"hash": h, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "reason": sys.argv[sys.argv.index("--ack") + 1]}
         ACK.write_text(json.dumps(ack, ensure_ascii=False)); print("報告した版を更新:", ack); return
-    unreported = ack.get("hash") != h
+    defined = bool(ack)   # 報告した版が無いあいだは、目的・規範が CSCL で定義済みでない（人の指示 2026-12-19: 定義するまでハッシュは不要）。ハッシュの検査をしない
+    unreported = defined and ack.get("hash") != h
     if "--check" in sys.argv:
         recent = bool(lines)
         print(f"参照の記録 {len(lines)} 件、最後 {lines[-1].split()[0] if lines else '-'} / 正本 {h} / 報告した版 {ack.get('hash')}")
         ok = recent and not unreported
+        print("目的・規範の正本: " + ("定義済み（ハッシュを検査）" if defined else "CSCL で未定義（ハッシュの検査なし）"))
         print("受け入れ条件:", "満たす" if ok else "満たさない（" + ("参照の記録なし " if not recent else "") + ("未報告の変更あり" if unreported else "") + "）")
         sys.exit(0 if ok else 1)
     I = D["individuals"]
