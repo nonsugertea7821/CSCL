@@ -1,0 +1,107 @@
+"""作業の終了時の適合検査（Exit check）。目的（記述・解釈・実行の一意性）と規範（理解に必要な範囲を、規模に 2 乗して増やさない）に、
+作業の結果（head = カレントのリポジトリ）が合っているかを、基準（base = 既定は origin/main）と比べて、合否で返す。
+使い方: python3 exit_check.py [--base REF] [--json 出力]   （リポジトリの根で実行）
+検査:
+  目的 C1.1 型検査器が成功 / C1.2 表示語の一意性（ノードと個体。同じ領域の中）に、base にない違反がない / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（test_worlds.py）が成功
+  規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 未満（N が変わらなければ T が base 以下）/ C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下
+  文書 C3.1 変えた結果の文書（experiments/**/results*.md と docs/adr/*.md）が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
+閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。"""
+import sys, os, re, json, glob, math, shutil, subprocess, tempfile, collections, argparse, importlib
+def sh(cmd, cwd): return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+
+def measure(root):
+    """root の木の量を測る。別の process で呼ぶ（型検査器が、root のものを読み込まれる）。"""
+    sys.path.insert(0, root + "/cscl/bootstrap/type_checker"); sys.setrecursionlimit(100000)
+    T = importlib.import_module("type_checker"); import yaml
+    TT, O, Dm = T.build(); N = O["nodes"]; drop = ("display", "gloss")
+    def occ(x, out):
+        if isinstance(x, str):
+            if x in N: out.append(x)
+        elif isinstance(x, dict):
+            for v in x.values(): occ(v, out)
+        elif isinstance(x, list):
+            for v in x: occ(v, out)
+    def toks(x):
+        if isinstance(x, dict): return sum(toks(v) + 1 for v in x.values())
+        if isinstance(x, list): return sum(toks(v) for v in x) or 1
+        return 1
+    occs, local = {}, {}
+    for n, v in N.items():
+        b = {k: w for k, w in v.items() if k not in drop}; o = []; occ(b, o); occs[n] = [m for m in o if m != n]; local[n] = toks(b)
+    gr = {n: set(occs[n]) for n in N}
+    def clos(s):
+        seen = set(); st = [s]
+        while st:
+            x = st.pop()
+            for y in gr.get(x, ()):
+                if y not in seen and y != s: seen.add(y); st.append(y)
+        return seen
+    cl = [len(clos(n)) for n in N]; memo = {}
+    def U(n, path):
+        if n in memo: return memo[n]
+        tot = local[n]; cyc = False
+        for m in occs[n]:
+            if m in path: cyc = True; continue
+            u, c = U(m, path | {n}); tot += u - 1; cyc = cyc or c
+        if not cyc: memo[n] = (tot, False)
+        return tot, cyc
+    us = [U(n, frozenset())[0] for n in N]
+    disp = collections.defaultdict(list)
+    for p in sorted(glob.glob(root + "/cscl/library/*/*.yaml")):
+        d = yaml.safe_load(open(p, encoding="utf-8")) or {}; dom = d.get("domain")
+        for k, v in (d.get("nodes") or {}).items():
+            if isinstance(v, dict) and v.get("display"): disp[(dom, v["display"])].append(("ノード", k))
+        for k, v in (d.get("individuals") or {}).items():
+            if isinstance(v, dict) and v.get("display"): disp[(dom, v["display"])].append(("個体", k))
+    dups = sorted(f"{dom}:{w}:{'/'.join(sorted(k for _, k in ids))}" for (dom, w), ids in disp.items() if len(ids) > 1)
+    cls = T.sig_classes(N)
+    txt = {os.path.basename(p)[:4]: open(p, encoding="utf-8").read() for p in sorted(glob.glob(root + "/docs/adr/0*.md"))}
+    adr = {n: {m.zfill(4) for m in re.findall(r"ADR\s*0*(\d{1,4})", t)} - {n} for n, t in txt.items()}; adr = {n: {m for m in s if m in txt} for n, s in adr.items()}
+    def aclos(s):
+        seen = set(); st = [s]
+        while st:
+            x = st.pop()
+            for y in adr.get(x, ()):
+                if y not in seen and y != s: seen.add(y); st.append(y)
+        return seen
+    return {"N": len(N), "T": sum(cl), "理解の最大": max(cl), "Uの最大": max(us), "表示語の重複": dups, "類の数": len(set(cls.values())),
+            "ADR 推移の最大": max([len(aclos(n)) for n in txt] or [0]), "ADR の数": len(txt)}
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--base", default="origin/main"); ap.add_argument("--json"); ap.add_argument("--measure"); ap.add_argument("--head", default=".")
+    a = ap.parse_args()
+    if a.measure: print(json.dumps(measure(os.path.abspath(a.measure)), ensure_ascii=False)); return 0
+    head = os.path.abspath(a.head); me = os.path.abspath(__file__); rows = []
+    def row(i, what, ok, detail): rows.append({"検査": i, "内容": what, "結果": "合格" if ok else "FAIL", "詳細": detail})
+    tmp = tempfile.mkdtemp(); base = tmp + "/base"; os.makedirs(base)
+    ar = subprocess.run(f"git archive {a.base} | tar -x -C {base}", cwd=head, shell=True, capture_output=True, text=True)
+    if ar.returncode: print("base を取り出せませんでした:", ar.stderr); return 2
+    mh = json.loads(sh([sys.executable, me, "--measure", head], head).stdout); mb = json.loads(sh([sys.executable, me, "--measure", base], base).stdout)
+    r = sh([sys.executable, "cscl/bootstrap/type_checker/type_checker.py"], head); row("C1.1", "型検査器が成功", r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1][:100])
+    new = sorted(set(mh["表示語の重複"]) - set(mb["表示語の重複"])); known = sorted(set(mh["表示語の重複"]) & set(mb["表示語の重複"]))
+    row("C1.2", "表示語の一意性（ノードと個体、同じ領域の中）に、base にない違反がない", not new, f"新規 {len(new)} 件 {new[:3]}。base にもある違反 {len(known)} 件 {known[:2]}")
+    row("C1.3", "ノードの式の類の数 = ノードの数", mh["類の数"] == mh["N"], f"類 {mh['類の数']}、ノード {mh['N']}")
+    r = sh([sys.executable, "cscl/bootstrap/runtime/test_worlds.py"], head); row("C1.4", "実行の検査（test_worlds.py）が成功", r.returncode == 0, ((r.stdout + r.stderr).strip().splitlines() or [""])[-1][:100])
+    row("C2.1", "理解の範囲（参照の閉包）の最大が、base 以下", mh["理解の最大"] <= mb["理解の最大"], f"head {mh['理解の最大']}、base {mb['理解の最大']}")
+    if mh["N"] != mb["N"] and mb["T"] > 0 and mh["T"] > 0:
+        sl = math.log(mh["T"] / mb["T"]) / math.log(mh["N"] / mb["N"]); row("C2.2", "閉包の総和 T の傾き（log T / log N）が 2 未満", sl < 2, f"N {mb['N']}→{mh['N']}、T {mb['T']}→{mh['T']}、傾き {sl:.2f}")
+    else: row("C2.2", "N が変わらないとき、T が base 以下", mh["T"] <= mb["T"], f"N {mh['N']}、T {mb['T']}→{mh['T']}")
+    row("C2.3", "展開した式の最大が、base 以下", mh["Uの最大"] <= mb["Uの最大"], f"head {mh['Uの最大']}、base {mb['Uの最大']}")
+    row("C2.4", "ADR の参照の推移的な閉包の最大が、base 以下", mh["ADR 推移の最大"] <= mb["ADR 推移の最大"], f"head {mh['ADR 推移の最大']}（ADR {mh['ADR の数']} 本）、base {mb['ADR 推移の最大']}（{mb['ADR の数']} 本）")
+    ch = sh(["git", "diff", "--name-only", a.base], head).stdout.split() + sh(["git", "ls-files", "--others", "--exclude-standard"], head).stdout.split()
+    ch = [l for l in dict.fromkeys(ch) if os.path.exists(os.path.join(head, l))]
+    docs = [f for f in ch if f.endswith(".md") and (re.search(r"experiments/.+/results.*\.md$", f) or re.match(r"docs/adr/0\d+", f))]
+    bad = []
+    for f in docs:
+        for s in ("check_limits.py", "check_adr_negation.py"):
+            x = sh([sys.executable, f"cscl/bootstrap/limits/{s}", f], head)
+            if x.returncode: bad.append(f"{f}:{s}")
+    row("C3.1", "変えた結果の文書が、限界の検査と否定形の検査に通る", not bad, f"対象 {len(docs)} 件、不合格 {bad[:3]}")
+    lean = [f for f in ch if f.endswith(".lean")]; nol = [f for f in lean if "autoImplicit false" not in open(os.path.join(head, f), encoding="utf-8").read()]
+    row("C3.2", "変えた Lean ファイルが `set_option autoImplicit false` を持つ", not nol, f"対象 {len(lean)} 件、不足 {nol[:3]}")
+    print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
+    for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
+    if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return 1 if any(x["結果"] == "FAIL" for x in rows) else 0
+sys.exit(main())
