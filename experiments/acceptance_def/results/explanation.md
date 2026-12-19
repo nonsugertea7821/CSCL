@@ -62,3 +62,11 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_obj)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_norm)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_mem)
+
+## 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
+
+- D[ok_obs]: κ_2(a, c) ∧ κ_2(b, c) ⇒ ≈_K(a, b)
+- D[ok_interp_direct]: ν(a, b) ⇒ I_K(a, b)
+- D[ok_interp_close]: ν(a, b) ∧ ≈_K(b, c) ⇒ I_K(a, c)
+- D[ok_ext]: I_K(a, b) ∧ ¬ν(a, b) ⇒ E_K(a, b)
+- D[ok_syn]: I_K(a, c) ∧ I_K(b, d) ∧ ≈_K(c, d) ∧ a ≠ b ⇒ S_K(a, b)

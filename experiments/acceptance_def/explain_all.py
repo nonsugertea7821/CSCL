@@ -14,7 +14,7 @@ SYM = {  # 関係の識別子 → 記号。表にないものは識別子のま�
     "x_r_before": "Bf", "x_r_after": "Af", "x_r_by": "By", "x_r_pre": "Pre", "x_r_pos": "Pos", "x_r_neg": "Neg", "x_r_in": "In", "x_r_want": "Wn",
     "x_r_holds": "H", "x_r_has_next": "Nx", "x_r_halted": "Ht",
     "refer": "ρ", "n_r_reach": "ρ*", "n_r_lt": "<", "n_succ": "succ", "n_r_never": "×", "n_r_ok": "ok",
-    "mem_r_reach": "ρ*ᶠ", "syntax.v_refer": "refer", "v_refer": "refer",
+    "mem_r_reach": "ρ*ᶠ", "ok_r_obs": "≈_K", "ok_r_interp": "I_K", "ok_r_ext": "E_K", "ok_r_syn": "S_K", "sig_class_r2": "κ_2", "syntax.v_refer": "refer", "v_refer": "refer",
 }
 LAYERS = [
     ("1 記述（目的の第 1 動詞）", "cscl/library/syntax/syntax.yaml", {"one_structure"}),
@@ -22,6 +22,7 @@ LAYERS = [
     ("3 実行（目的の第 3 動詞）", "cscl/library/exec/exec.yaml", None),
     ("4 規範（規模に 2 乗して理解に必要な範囲を増やさない。鎖 n_c_f2〜n_c_f8 は c2 と同じ形、n_c_r2〜n_c_r60 は r2 と同じ形で、ファイルに並ぶ。扇出の上限 7、範囲の上限 59）", "cscl/library/norm/norm.yaml", {"n_reach_direct", "n_reach_step", "n_lt_direct", "n_lt_step", "n_f_c1", "n_f_c2", "n_f_limit", "n_r_c1", "n_r_c2", "n_r_limit", "n_nothing_never"}),
     ("5 記憶と受け入れ条件", "cscl/library/memory/memory.yaml", None),
+    ("6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）", "cscl/library/obsk/obsk.yaml", None),
 ]
 
 
