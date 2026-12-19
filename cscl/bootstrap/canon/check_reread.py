@@ -5,7 +5,8 @@
    保証する仕組み: 毎ターンの参照 = Stop フック（turn_ref.py。Exit Check C4.1）/ 作業後の Exit Check = Stop フック（exit_checks.log）/ 共有状態への書き込みの禁止 = PreToolUse フック（shared_write_guard.py）
 2. 規則ごとの保証（rules_guarantee.yaml）: CLAUDE.md の手書き部の規則のうち、(a) 保証する仕組みがある（読まなくてよい。本文を削れる）、(b) 機械で確かめられるのに、保証する仕組みが無い（保証する仕組みを作る課題）、(c) 判断が要り、機械では確かめられない、を数える。
    向きは両方: 1 は消す側（a と重複）、2 は保証に変える側（b）。
-3. 大きさ: 毎回読む文の文字数。
+3. 手作業の呼び出し（人の指摘 2026-12-19: 保証する仕組みが、私にコマンドの実行を求めるのは、読む範囲を増やし、保証にもならない。仕組みの中で実行する）: 毎回読む文の手書き部と、フックの返す文にある、コマンドを実行させる行を数える。
+4. 大きさ: 毎回読む文の文字数。
 使い方: python3 cscl/bootstrap/canon/check_reread.py [作業ツリーの場所] [--list]   重複が 0 件なら終了コード 0"""
 import re, sys
 from pathlib import Path
@@ -42,6 +43,13 @@ def main():
         if n != 1: bad.append(f"{r['key'][:16]}…（手書き部に {n} 回）")
         if r.get("guard") and not (ROOT / r["guard"]).exists(): bad.append(f"{r['guard']}（保証する仕組みのファイルが無い）")
         (a if r.get("guard") else b if r["kind"] == "mechanical" else c).append(r)
+    cmd = re.compile(r"`(python3|git -C|gh api)[^`]*`")
+    man = [(f, i, l.strip()[:60]) for f, t in files.items() for i, l in enumerate(t.splitlines(), 1) if cmd.search(l)]
+    for h in sorted((ROOT / ".claude/hooks").glob("*.py")):
+        man += [(h.name, i, l.strip()[:60]) for i, l in enumerate(h.read_text(encoding="utf-8").splitlines(), 1) if "reason" in l and re.search(r"を実行(して|し、|せよ)|python3 cscl", l)]
+    print(f"手作業の呼び出し（コマンドを私に実行させる行。仕組みの中で実行する課題）: {len(man)} 行")
+    if "--list" in sys.argv:
+        for f, i, l in man: print(f"  {f}:{i}  {l}")
     print(f"規則 {len(R)} 件: (a) 保証する仕組みがある {len(a)}、(b) 機械で確かめられるのに保証が無い {len(b)}、(c) 判断が要る {len(c)}")
     if "--list" in sys.argv:
         for r in b: print(f"  (b) {r['key'][:24]}…  → {r.get('todo','')}")

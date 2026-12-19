@@ -2,7 +2,7 @@
 """カノン（目的・規範・記憶）に従うためのフック。受け入れ条件（人の原文）: 「今後全てのターンで目的・規範・記憶を何らかの方法で参照しており、目的と規範に私の知らない変更が無いこと」
   SessionStart（startup / resume / clear / compact）: カノンと記憶のキーの一覧を、文脈に入れる（圧縮のあとの最初のターンも含む）。
   UserPromptSubmit: 毎ターンの最初に、カノンと報告の状態を文脈に入れ、参照を記録する。時刻を、そのターンの始まりとして残す。
-  Stop: このターンの参照の記録があるか、目的・規範のカノンに人へ報告していない変更が無いか、このターンで作業ツリーが変わったなら、その版の Exit Check の合格の記録があるかを調べる。満たさなければ、止めずに続けさせる。
+  Stop: このターンの参照の記録があるか、目的・規範のカノンに人へ報告していない変更が無いか、このターンで作業ツリーが変わったなら、その版の Exit Check の合格の記録が無ければ、Exit Check を実行し（所要は数分）、FAIL があれば止める。
 """
 import json, os, subprocess, sys, time
 from pathlib import Path
@@ -46,9 +46,13 @@ def main():
             since = json.loads(STATE.read_text()).get(sid) if STATE.exists() else None
         except Exception:
             since = None
-        r = run("--check", "--session", sid, *(["--since", str(since - 1)] if since else []))
+        chk = lambda: run("--check", "--session", sid, *(["--since", str(since - 1)] if since else []))
+        r = chk()
         if r.returncode != 0:
-            print(json.dumps({"decision": "block", "reason": "受け入れ条件を満たしていない:\n" + r.stdout + "cscl/bootstrap/canon/turn_ref.py を実行して目的・規範・記憶を参照し、目的・規範のカノンに変更があれば人へ報告してから続ける。"}, ensure_ascii=False))
+            run("--brief", "--session", sid)   # このターンの参照が無ければ、保証する側が参照を記録する（私に実行を求めない）
+            r = chk()
+        if r.returncode != 0:
+            print(json.dumps({"decision": "block", "reason": "受け入れ条件を満たしていない:\n" + r.stdout + "目的・規範のカノンに、人へ報告していない変更がある。人へ報告して合意を得てから続ける。"}, ensure_ascii=False))
             return 0
         # このターンで作業ツリーが変わったなら、今の版の Exit Check の合格の記録が要る
         try:
@@ -58,7 +62,17 @@ def main():
         now = tree_hash(ROOT)
         passed = EXITLOG.read_text().split() if EXITLOG.exists() else []
         if before and now not in ("-", before) and f"tree={now}" not in passed:
-            print(json.dumps({"decision": "block", "reason": f"このターンで作業ツリーが変わった（{before} → {now}）が、この版の Exit Check の合格の記録が無い。python3 cscl/bootstrap/exit_check/exit_check.py --base origin/main --head . を実行し、FAIL を直して全部合格にしてから続ける（合格すると記録される）。"}, ensure_ascii=False))
+            ec = ROOT / "cscl/bootstrap/exit_check/exit_check.py"
+            if not ec.exists():
+                return 0
+            # 保証する側が、Exit Check を実行する（私に実行を求めない）。合格すれば記録され、FAIL の行だけを返す
+            try:
+                x = subprocess.run([sys.executable, str(ec), "--base", "origin/main", "--head", str(ROOT)], capture_output=True, text=True, cwd=ROOT, timeout=840)
+            except subprocess.TimeoutExpired:
+                x = None
+            if x is None or x.returncode != 0:
+                fails = [l.strip()[:200] for l in (x.stdout.splitlines() if x else []) if "| FAIL |" in l]
+                print(json.dumps({"decision": "block", "reason": f"このターンで作業ツリーが変わった（{before} → {now}）。Exit Check を実行した結果、" + ("時間切れ（840 秒）。" if x is None else "FAIL がある:\n" + "\n".join(fails) + "\nFAIL を直して続ける（Exit Check は、次の終わりにまた実行される）。")}, ensure_ascii=False))
     return 0
 
 
