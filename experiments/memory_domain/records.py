@@ -1,15 +1,22 @@
-"""記憶ドメインの試作の記録（種類, 識別子, 表示語, 本文, 参照先）。人の発言は、解釈の結果として残し、原文は残さない。"""
+"""記憶ドメインの記録（種類, 識別子, 参照先）。記録は、自然言語（表示語・本文）を持たない。
+記録は、解釈の結果として、概念（領域の個体・ノード）と他の記録を、識別子で参照する。
+領域の個体: syntax=記述、interp=解釈、runtime=実行、norm=規範、memory=記憶、obsk=窓（観測の展開の段数 K）。"""
 RECORDS = [
- ("m_interp", "mem_q_root", "根の確認", "根の確認。CSCL の全体が根の上にある。Lean の識別子と CSCL の Expression の対応も、根の上にある。", []),
- ("m_interp", "mem_r_root", "根", "有限の窓を持つ複数の主体が、概念認識を一貫させる（出典: ADR 0002 の背景と、人の窓についての発言）", ["mem_q_root"]),
- ("m_canon", "mem_q_obj", "目的関数の発言", "目的関数は「概念を一意に記述し、解釈し、実行する」／ここまでの選択や実験は全てそれを裏付けるためのものだ", []),
- ("m_canon", "mem_q_norm", "規範の発言", "規模に2乗して理解に必要な範囲を増やさない。", []),
- ("m_interp", "mem_q_adr", "ADR 依存の整理", "ADR への依存は、過去の ADR を読む範囲を規模に比例して増やす（規範に反する）。", []),
- ("m_interp", "mem_q_auto", "自走の条件", "自走の条件は、目的・規範・記憶の 3 つが揃い、目的と規範を忘れない仕掛け（Exit Check）があること。", []),
- ("m_interp", "mem_q_free", "ADR の位置づけ", "ADR を使う案は固定でなく、変えてよい。人への依存から離れる方向に切り替え、人の指示を土台に置かない。残る土台は目的・規範・記憶で、Exit Check も広い意味で記憶に入る。", []),
- ("m_interp", "mem_q_hold", "共有状態の制約の解除条件", "目的・規範・記憶が整ったとき、人を呼ぶ。そのとき、共有状態への書き込みの制約を外せる。", []),
- ("m_interp", "mem_r_obj", "目的と根の関係", "目的（一意に記述・解釈・実行）と規範（読込範囲の固定）は、どちらも根から導かれる。窓が有限なので、読む範囲を固定し、解釈を一意にする必要がある", ["mem_q_obj", "mem_q_norm", "mem_r_root"]),
- ("m_measure", "mem_t_count", "メモリの数え上げ", "メモリ 36,957 字（76,376 バイト）、199 記録。形式依存 52.0%、ライブラリ依存 9.8%、人の原文の候補 5.2%。種類の分類の一致は 14 行中 8 行（exp/memory-count、#285）", []),
- ("m_decision", "mem_d_mem", "記憶を規範に適用する決定", "常に読む範囲を、キーの一覧に固定する。キーは extends の階層に並べ、最上位とたどる道だけを常に読む（私が置いた）", ["mem_q_norm", "mem_q_adr", "mem_t_count", "mem_r_obj"]),
- ("m_open", "mem_o_unit", "規範の単位が未定義", "規範の「規模」「理解に必要な範囲の単位」「2 乗の意味」が未定義（#283）。人の過去の軌道修正を事例として推定する案", ["mem_q_norm"]),
+ ("m_interp", "mem_q_root", ["mem_r_root", "syntax", "interp"]),
+ ("m_interp", "mem_r_root", ["mem_q_root", "obsk", "interp"]),
+ ("m_index", "mem_k_index", ["memory"]),
+ ("m_canon", "mem_q_obj", ["syntax", "interp", "runtime"]),
+ ("m_canon", "mem_q_norm", ["norm"]),
+ ("m_interp", "mem_q_adr", ["norm"]),
+ ("m_interp", "mem_q_auto", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
+ ("m_interp", "mem_q_free", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
+ ("m_interp", "mem_q_hold", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
+ ("m_interp", "mem_r_obj", ["mem_q_obj", "mem_q_norm", "mem_r_root"]),
+ ("m_measure", "mem_t_count", ["memory", "norm"]),
+ ("m_decision", "mem_d_mem", ["mem_q_norm", "mem_q_adr", "mem_t_count", "mem_r_obj", "mem_k_index"]),
+ ("m_open", "mem_o_unit", ["mem_q_norm"]),
+ ("m_interp", "mem_q_mem", ["memory", "interp", "norm"]),
+ ("m_turn", "mem_turn_1", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
+ ("m_turn", "mem_turn_2", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
+ ("m_turn", "mem_turn_3", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
 ]

@@ -20,22 +20,22 @@ def run(d):
 def m_drop_ref():
     d = copy.deepcopy(good); d["facts"] = [f for f in d["facts"] if not (f.get("from") == "mem_d_mem" and f.get("to") == "mem_r_obj")]; return d
 def m_orphan_decision():
-    d = copy.deepcopy(good); d["individuals"]["mem_d_new"] = {"is": "m_decision", "display": "参照のない決定", "val": {"text": "x"}}; return d
+    d = copy.deepcopy(good); d["individuals"]["mem_d_new"] = {"is": "m_decision"}; return d
 def m_unknown_kind():
-    d = copy.deepcopy(good); d["individuals"]["mem_x_new"] = {"is": "m_nokind", "display": "種類が不明", "val": {"text": "x"}}; return d
-def m_dup_display():
-    d = copy.deepcopy(good); d["individuals"]["mem_q_dup"] = {"is": "m_open", "display": "根の確認", "val": {"text": "重複"}}; return d
+    d = copy.deepcopy(good); d["individuals"]["mem_x_new"] = {"is": "m_nokind"}; d["facts"].append({"is": "v_refer", "from": "mem_x_new", "to": "norm"}); return d
+def m_with_display():
+    d = copy.deepcopy(good); d["individuals"]["mem_q_disp"] = {"is": "m_open", "display": "表示語を持つ記録"}; d["facts"].append({"is": "v_refer", "from": "mem_q_disp", "to": "norm"}); return d
 def m_dangling():
     d = copy.deepcopy(good); d["facts"].append({"is": "v_refer", "from": "mem_q_root", "to": "mem_nowhere"}); return d
-def m_no_text():
-    d = copy.deepcopy(good); d["individuals"]["mem_q_empty"] = {"is": "m_open", "display": "本文なし", "val": {"text": ""}}; return d
+def m_with_text():
+    d = copy.deepcopy(good); d["individuals"]["mem_q_txt"] = {"is": "m_open", "val": {"text": "x"}}; d["facts"].append({"is": "v_refer", "from": "mem_q_txt", "to": "norm"}); return d
 def m_two_kinds():
-    d = copy.deepcopy(good); d["individuals"]["mem_q_two"] = {"is": ["m_open", "m_interp"], "display": "種類が 2 つ", "val": {"text": "x"}}; return d
+    d = copy.deepcopy(good); d["individuals"]["mem_q_two"] = {"is": ["m_open", "m_interp"]}; d["facts"].append({"is": "v_refer", "from": "mem_q_two", "to": "norm"}); return d
 
 
 CASES = [("M0", "変異なし", lambda: copy.deepcopy(good)), ("M1", "決定から根へ着く参照を消す", m_drop_ref), ("M2", "参照のない決定を足す", m_orphan_decision),
-         ("M3", "存在しない種類の記録", m_unknown_kind), ("M4", "記録の表示語を重複させる", m_dup_display), ("M5", "存在しない記録への参照", m_dangling),
-         ("M6", "本文が空の記録", m_no_text), ("M7", "種類を 2 つ持つ記録", m_two_kinds)]
+         ("M3", "存在しない種類の記録", m_unknown_kind), ("M4", "記録に表示語を持たせる", m_with_display), ("M5", "存在しない記録への参照", m_dangling),
+         ("M6", "記録に本文を持たせる", m_with_text), ("M7", "種類を 2 つ持つ記録", m_two_kinds)]
 res = {}
 try:
     for k, desc, f in CASES:

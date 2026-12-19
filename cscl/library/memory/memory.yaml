@@ -2,8 +2,8 @@ domain: memory
 nodes:
   m_record:
     display: 記録
-    extends: passage
-    mod: refer_from_sentence
+    extends: information_entity_express_from_cscl
+    mod: refer_from_concept
   m_interp:
     display: 私の解釈
     extends: m_record
@@ -69,71 +69,6 @@ individuals:
   memory:
     is: domain
     display: 記憶
-  mem_q_root:
-    is: m_interp
-    display: 根の確認
-    val:
-      text: 根の確認。CSCL の全体が根の上にある。Lean の識別子と CSCL の Expression の対応も、根の上にある。
-  mem_r_root:
-    is: m_interp
-    display: 根
-    val:
-      text: '有限の窓を持つ複数の主体が、概念認識を一貫させる（出典: ADR 0002 の背景と、人の窓についての発言）'
-  mem_k_index:
-    is: m_index
-    display: 記憶のキーの一覧
-    val:
-      text: 記憶の記録すべての、種類・識別子・表示語の一覧。コンテキストウインドウの先頭（CLAUDE.md の生成区画）に常に置く。一覧は memory.yaml から生成し、手で書かない。
-  mem_q_obj:
-    is: m_canon
-    display: 目的関数の発言
-    val:
-      text: 目的関数は「概念を一意に記述し、解釈し、実行する」／ここまでの選択や実験は全てそれを裏付けるためのものだ
-  mem_q_norm:
-    is: m_canon
-    display: 規範の発言
-    val:
-      text: 規模に2乗して理解に必要な範囲を増やさない。
-  mem_q_adr:
-    is: m_interp
-    display: ADR 依存の整理
-    val:
-      text: ADR への依存は、過去の ADR を読む範囲を規模に比例して増やす（規範に反する）。
-  mem_q_auto:
-    is: m_interp
-    display: 自走の条件
-    val:
-      text: 自走の条件は、目的・規範・記憶の 3 つが揃い、目的と規範を忘れない仕掛け（Exit Check）があること。
-  mem_q_free:
-    is: m_interp
-    display: ADR の位置づけ
-    val:
-      text: ADR を使う案は固定でなく、変えてよい。人への依存から離れる方向に切り替え、人の指示を土台に置かない。残る土台は目的・規範・記憶で、Exit Check も広い意味で記憶に入る。
-  mem_q_hold:
-    is: m_interp
-    display: 共有状態の制約の解除条件
-    val:
-      text: 目的・規範・記憶が整ったとき、人を呼ぶ。そのとき、共有状態への書き込みの制約を外せる。
-  mem_r_obj:
-    is: m_interp
-    display: 目的と根の関係
-    val:
-      text: 目的（一意に記述・解釈・実行）と規範（読込範囲の固定）は、どちらも根から導かれる。窓が有限なので、読む範囲を固定し、解釈を一意にする必要がある
-  mem_t_count:
-    is: m_measure
-    display: メモリの数え上げ
-    val:
-      text: メモリ 36,957 字（76,376 バイト）、199 記録。形式依存 52.0%、ライブラリ依存 9.8%、人の原文の候補 5.2%。種類の分類の一致は 14 行中 8 行（exp/memory-count、#285）
-  mem_d_mem:
-    is: m_decision
-    display: 記憶を規範に適用する決定
-    val:
-      text: 常に読む範囲を、キーの一覧に固定する。キーは extends の階層に並べ、最上位とたどる道だけを常に読む（私が置いた）
-  mem_o_unit:
-    is: m_open
-    display: 規範の単位が未定義
-    val:
-      text: 規範の「規模」「理解に必要な範囲の単位」「2 乗の意味」が未定義（#283）。人の過去の軌道修正を事例として推定する案
   mem_r_reach:
     is: law_relation
     display: 参照の連鎖で着く
@@ -149,26 +84,40 @@ individuals:
   mem_decision_reaches_root:
     is: law_rule
     display: 決定は、根に着く
+  mem_q_root:
+    is: m_interp
+  mem_r_root:
+    is: m_interp
+  mem_k_index:
+    is: m_index
+  mem_q_obj:
+    is: m_canon
+  mem_q_norm:
+    is: m_canon
+  mem_q_adr:
+    is: m_interp
+  mem_q_auto:
+    is: m_interp
+  mem_q_free:
+    is: m_interp
+  mem_q_hold:
+    is: m_interp
+  mem_r_obj:
+    is: m_interp
+  mem_t_count:
+    is: m_measure
+  mem_d_mem:
+    is: m_decision
+  mem_o_unit:
+    is: m_open
   mem_q_mem:
     is: m_interp
-    display: 記憶の実装方法の案
-    val:
-      text: 記憶の外部化と畳み込みを行う。記録する範囲を、記憶のドメインに CSCL の概念として書き、その識別子を介して Lean で証明する。特定のキーから引き出せるようにして、検索機構から読み出し、キーの一覧だけを常に見る。作業開始前にこれを行えば読み出せるか、が問い。
   mem_turn_1:
     is: m_turn
-    display: 見本のターン 1
-    val:
-      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
   mem_turn_2:
     is: m_turn
-    display: 見本のターン 2
-    val:
-      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
   mem_turn_3:
     is: m_turn
-    display: 見本のターン 3
-    val:
-      text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
 facts:
 - is: v_use
   from: memory
@@ -179,33 +128,6 @@ facts:
 - is: v_use
   from: memory
   to: ja_basic
-- is: v_refer
-  from: mem_r_root
-  to: mem_q_root
-- is: v_refer
-  from: mem_r_obj
-  to: mem_q_obj
-- is: v_refer
-  from: mem_r_obj
-  to: mem_q_norm
-- is: v_refer
-  from: mem_r_obj
-  to: mem_r_root
-- is: v_refer
-  from: mem_d_mem
-  to: mem_q_norm
-- is: v_refer
-  from: mem_d_mem
-  to: mem_q_adr
-- is: v_refer
-  from: mem_d_mem
-  to: mem_t_count
-- is: v_refer
-  from: mem_d_mem
-  to: mem_r_obj
-- is: v_refer
-  from: mem_o_unit
-  to: mem_q_norm
 - is: v_assume
   from: mem_reach_direct
   to:
@@ -272,33 +194,6 @@ facts:
     is: mem_r_reach
     from: var1
     to: mem_r_root
-- is: v_refer
-  from: mem_turn_1
-  to: mem_q_obj
-- is: v_refer
-  from: mem_turn_1
-  to: mem_q_norm
-- is: v_refer
-  from: mem_turn_1
-  to: mem_k_index
-- is: v_refer
-  from: mem_turn_2
-  to: mem_q_obj
-- is: v_refer
-  from: mem_turn_2
-  to: mem_q_norm
-- is: v_refer
-  from: mem_turn_2
-  to: mem_k_index
-- is: v_refer
-  from: mem_turn_3
-  to: mem_q_obj
-- is: v_refer
-  from: mem_turn_3
-  to: mem_q_norm
-- is: v_refer
-  from: mem_turn_3
-  to: mem_k_index
 - is: v_assume
   from: mem_turn_refs_canon
   to:
@@ -323,3 +218,135 @@ facts:
     is: mem_r_reach
     from: var1
     to: mem_k_index
+- is: v_refer
+  from: mem_q_root
+  to: mem_r_root
+- is: v_refer
+  from: mem_q_root
+  to: syntax
+- is: v_refer
+  from: mem_q_root
+  to: interp
+- is: v_refer
+  from: mem_r_root
+  to: mem_q_root
+- is: v_refer
+  from: mem_r_root
+  to: obsk
+- is: v_refer
+  from: mem_r_root
+  to: interp
+- is: v_refer
+  from: mem_k_index
+  to: memory
+- is: v_refer
+  from: mem_q_obj
+  to: syntax
+- is: v_refer
+  from: mem_q_obj
+  to: interp
+- is: v_refer
+  from: mem_q_obj
+  to: runtime
+- is: v_refer
+  from: mem_q_norm
+  to: norm
+- is: v_refer
+  from: mem_q_adr
+  to: norm
+- is: v_refer
+  from: mem_q_auto
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_auto
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_auto
+  to: mem_k_index
+- is: v_refer
+  from: mem_q_free
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_free
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_free
+  to: mem_k_index
+- is: v_refer
+  from: mem_q_hold
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_hold
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_hold
+  to: mem_k_index
+- is: v_refer
+  from: mem_r_obj
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_obj
+  to: mem_q_norm
+- is: v_refer
+  from: mem_r_obj
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_count
+  to: memory
+- is: v_refer
+  from: mem_t_count
+  to: norm
+- is: v_refer
+  from: mem_d_mem
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_mem
+  to: mem_q_adr
+- is: v_refer
+  from: mem_d_mem
+  to: mem_t_count
+- is: v_refer
+  from: mem_d_mem
+  to: mem_r_obj
+- is: v_refer
+  from: mem_d_mem
+  to: mem_k_index
+- is: v_refer
+  from: mem_o_unit
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_mem
+  to: memory
+- is: v_refer
+  from: mem_q_mem
+  to: interp
+- is: v_refer
+  from: mem_q_mem
+  to: norm
+- is: v_refer
+  from: mem_turn_1
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_1
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_1
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_2
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_2
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_2
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_3
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_3
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_3
+  to: mem_k_index

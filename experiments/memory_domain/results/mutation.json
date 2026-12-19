@@ -3,8 +3,8 @@
   "内容": "変異なし",
   "検査の終了コード": 0,
   "出力の先頭": [
-   "検査に成功: ノード 273（うち動詞の語根 35、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
-   "  memory: {'記録': 12}"
+   "検査に成功: ノード 284（うち動詞の語根 43、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+   "  memory: {'記録': 17, 'カノン': 3, '未報告のカノン': 3}"
   ]
  },
  "M1": {
@@ -19,24 +19,26 @@
   "内容": "参照のない決定を足す",
   "検査の終了コード": 1,
   "出力の先頭": [
-   "検査に失敗: 1 件",
-   " - 法則 mem_decision_reaches_root（決定は、根に着く）に反する: var1=mem_d_new"
+   "検査に失敗: 2 件",
+   " - 法則 mem_decision_reaches_root（決定は、根に着く）に反する: var1=mem_d_new",
+   " - cscl/library/memory/memory.yaml mem_d_new: 記録は、参照先（v_refer の終点）を 1 つ以上持つ"
   ]
  },
  "M3": {
   "内容": "存在しない種類の記録",
   "検査の終了コード": 1,
   "出力の先頭": [
-   "検査に失敗: 1 件",
-   " - ontology.yaml mem_x_new: 個体は {is: 種類, display} で書き、種類はノード"
+   "検査に失敗: 3 件",
+   " - ontology.yaml mem_x_new: 個体は {is: 種類, display} で書き、種類はノード",
+   " - ontology.yaml facts[1261]: from の mem_x_new は、動詞 syntax.v_refer のその位置（ontology.continuant）を占められない"
   ]
  },
  "M4": {
-  "内容": "記録の表示語を重複させる",
+  "内容": "記録に表示語を持たせる",
   "検査の終了コード": 1,
   "出力の先頭": [
    "検査に失敗: 1 件",
-   " - cscl/library/memory/memory.yaml: 記録の表示語 根の確認 が重複している（mem_q_root, mem_q_dup）"
+   " - cscl/library/memory/memory.yaml mem_q_disp: 記録は自然言語（display・val.text）を持たない。概念の識別子で参照する"
   ]
  },
  "M5": {
@@ -44,15 +46,15 @@
   "検査の終了コード": 1,
   "出力の先頭": [
    "検査に失敗: 1 件",
-   " - cscl/library/memory/memory.yaml facts[23]: to の mem_nowhere が、個体にもノードにも解決できない（事実が法則の世界から落ちる）"
+   " - cscl/library/memory/memory.yaml facts[62]: to の mem_nowhere が、個体にもノードにも解決できない（事実が法則の世界から落ちる）"
   ]
  },
  "M6": {
-  "内容": "本文が空の記録",
+  "内容": "記録に本文を持たせる",
   "検査の終了コード": 1,
   "出力の先頭": [
    "検査に失敗: 1 件",
-   " - cscl/library/memory/memory.yaml mem_q_empty: 記録は本文（val.text）を持つ"
+   " - cscl/library/memory/memory.yaml mem_q_txt: 記録は自然言語（display・val.text）を持たない。概念の識別子で参照する"
   ]
  },
  "M7": {
@@ -60,7 +62,7 @@
   "検査の終了コード": 1,
   "出力の先頭": [
    "Traceback (most recent call last):",
-   "  File \"/tmp/claude-0/s/058073541650/scratchpad/wt20/cscl/bootstrap/type_checker/type_checker.py\", line 1694, in <module",
+   "  File \"/tmp/claude-0/s/058073541650/scratchpad/wt28/cscl/bootstrap/type_checker/type_checker.py\", line 1705, in <module",
    "    main()"
   ]
  }

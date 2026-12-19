@@ -67,13 +67,18 @@ def main():
         sys.exit(0 if ok else 1)
     I = D["individuals"]
     print("【目的・規範・記憶のカノン（種類が m_canon の記録と、根）】")
+    refs = {}
+    for f in D.get("facts", []):
+        if isinstance(f, dict) and str(f.get("is", "")).split(".")[-1] == "v_refer":
+            refs.setdefault(f.get("from"), []).append(f.get("to"))
     for k in canon_ids(D):
-        print(f"- {I[k]['display']}: {I[k]['val']['text']}")
+        print(f"- {I[k]['is']}\t{k}\t参照先: {', '.join(map(str, refs.get(k, [])))}")
+    print("  定義（表示語なしの書き出し）: CLAUDE.md の生成区画。生成元は experiments/acceptance_def/explain_all.py --stdout")
     if "--brief" not in sys.argv:
         print("\n【記憶のキー】")
         for k, v in I.items():
             if str(v.get("is", "")).split(".")[-1].startswith("m_"):
-                print(f"  {v['is']}\t{k}\t{v['display']}")
+                print(f"  {v['is']}\t{k}")
     with LOG.open("a") as f:
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} canon={h} acked={ack.get('hash')}" + (f" session={sid}" if sid else "") + f" at={time.time():.0f}\n")
     print(f"\nカノン {h} / 報告した版 {ack.get('hash')}" + ("  ★未報告の変更（人に報告してから --ack）" if unreported else "  （変更なし）"))

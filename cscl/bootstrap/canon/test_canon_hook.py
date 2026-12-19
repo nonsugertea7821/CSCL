@@ -26,7 +26,7 @@ bad = []
 def case(name, ok): print(("合格 " if ok else "不合格 ") + name); (None if ok else bad.append(name))
 
 o = fire("SessionStart", "a", source="compact")
-case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", bool(o) and "目的関数" in o["hookSpecificOutput"]["additionalContext"] and "記憶のキー" in o["hookSpecificOutput"]["additionalContext"])
+case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", bool(o) and "mem_q_obj" in o["hookSpecificOutput"]["additionalContext"] and "記憶のキー" in o["hookSpecificOutput"]["additionalContext"])
 o = fire("Stop", "b")
 case("このターンの参照がなくても、Stop が参照を記録して通す（私に実行を求めない）", o is None)
 fire("UserPromptSubmit", "b")
