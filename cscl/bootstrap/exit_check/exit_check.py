@@ -117,6 +117,10 @@ def main():
     if os.path.exists(gb):
         x = subprocess.run([sys.executable, gb, "--check"], capture_output=True, text=True, cwd=head)
         row("C4.4", "CLAUDE.md の生成区画（定義と記憶のキー）が、memory.yaml と explain_all.py の今の出力と一致", x.returncode == 0, (x.stdout.strip().splitlines() or ["出力なし"])[-1])
+    hb = os.path.join(head, "cscl/bootstrap/canon/heartbeat_prompt.py")   # C4.5 ハートビートの本文: 固定の短い文で、生成した本文と、置いてある本文が一致する
+    if os.path.exists(hb):
+        x = subprocess.run([sys.executable, hb, "--check"], capture_output=True, text=True, cwd=head)
+        row("C4.5", "ハートビートの本文（heartbeat_prompt.txt）が、生成した本文と一致", x.returncode == 0, (x.stdout.strip().splitlines() or ["出力なし"])[-1][-60:])
     print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
     for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
     if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)
