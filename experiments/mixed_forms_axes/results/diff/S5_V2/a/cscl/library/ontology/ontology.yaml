@@ -1,0 +1,8 @@
+  - {is: bridged1_0, from: exists}
+  - {is: bridged2_0, from: after}
+  - {is: bridged2_0, from: depend}
+  - {is: bridged2_0, from: involve}
+  - {is: bridged2_0, from: is}
+  - {is: bridged2_0, from: part}
+  - {is: bridged2_0, from: refer}
+  - {is: bridged2_1, from: above}

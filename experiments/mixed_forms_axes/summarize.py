@@ -21,7 +21,7 @@ line("シナリオ", *VS); line(*["---"] * 7)
 for s in SC:
     cells = []
     for v in VS:
-        c = by[(s, v)]["check"]; cells.append(f"{c['violations']} / {'一致' if c['same'] else '不一致'} / {c['individuals']:,} / {c['ratio']}")
+        c = by[(s, v)]["check"]; cells.append(f"{c['violations']} / {'一致' if c['same'] else '集合が異なる'} / {c['individuals']:,} / {c['ratio']}")
     line(s, *cells)
 out.append("")
 out.append("### 軸 2: 変更理由の混在（1 つのファイルが、S1〜S5 のうち 2 種類以上の変更理由を受けた数）")
@@ -38,7 +38,7 @@ out.append("### 軸 2: 層が上がるシナリオ（S4）で、宣言を直さ�
 st = {r["scenario"]: r for r in J["rows"] if "stale" in r}
 line("シナリオ", "R", "否定の前提 q", "R の下流", "層が上がる関係", "V1", "V2", "V3", "V4", "V5"); line(*["---"] * 10)
 for s, r in st.items():
-    line(s, r["R"], r["q"], r["downstream"], r["moved_n"], *[f"違反 {r['stale'][k]['violations']}・{'一致' if r['stale'][k]['same'] else '不一致'}" for k in ("V1", "V2", "V3", "V4", "V5")])
+    line(s, r["R"], r["q"], r["downstream"], r["moved_n"], *[f"違反 {r['stale'][k]['violations']}・{'一致' if r['stale'][k]['same'] else '集合が異なる'}" for k in ("V1", "V2", "V3", "V4", "V5")])
 out.append("")
 out.append("### 軸 3: 実行可能性（現行ライブラリ S0、基準 = 橋渡しなしの評価）")
 line("案", "個体の数", "規則（展開後）", "評価の比", "違反", "評価器の書き換え"); line(*["---"] * 6)

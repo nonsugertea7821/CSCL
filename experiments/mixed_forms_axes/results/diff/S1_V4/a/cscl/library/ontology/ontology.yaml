@@ -1,0 +1,4 @@
+  - {is: bridged2, from: depend}
+  - {is: bridged2, from: involve}
+  - {is: bridged2, from: is}
+  - {is: bridged2, from: refer}

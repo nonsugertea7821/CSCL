@@ -1,0 +1,64 @@
+S0: 108 関係、基の関係 39 層 {1: 25, 0: 61, 3: 4, 2: 18}
+初期: V1 案1 共有 {'lines': 61, 'files': 2, 'infra_lines': 25}
+初期: V2 案1 層ごと {'lines': 108, 'files': 3, 'infra_lines': 100}
+初期: V3 案2 {'lines': 12969, 'files': 2, 'infra_lines': 0}
+初期: V4 案3 1段 {'lines': 39, 'files': 2, 'infra_lines': 0}
+初期: V5 案3 2段 {'lines': 0, 'files': 0, 'infra_lines': 0}
+S0 V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S0 V1 案1 共有 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 10976, 'ratio': 2.73} 
+S0 V2 案1 層ごと +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 6.53} 
+S0 V3 案2 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.38} 
+S0 V4 案3 1段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.21} 
+S0 V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 2.66} 
+S1: r_new の層 1
+S1 V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S1 V1 案1 共有 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 10976, 'ratio': 2.57} 
+S1 V2 案1 層ごと +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 6.6} 
+S1 V3 案2 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.09} 
+S1 V4 案3 1段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.29} 
+S1 V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66582, 'ratio': 3.18} 
+S2 V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S2 V1 案1 共有 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 10976, 'ratio': 2.47} r_new の層 1 ≠ 写し先の層 0、範囲に入れると循環
+S2 V2 案1 層ごと +1 -0 ファイル 1 {'violations': 0, 'same': True, 'individuals': 66582, 'ratio': 7.21} 
+S2 V3 案2 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.26} 導かれる関係: 手で書ける文 0、導かれる文 236
+S2 V4 案3 1段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.18} 導かれる関係: 手で書ける文 0、導かれる文 236
+S2 V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66582, 'ratio': 3.4} 
+S3 の関係の候補 39 選んだ is
+S3: 文の関係 is
+S3 V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S3 V1 案1 共有 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 10988, 'ratio': 2.0} 
+S3 V2 案1 層ごと +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66364, 'ratio': 8.19} 
+S3 V3 案2 +18 -0 ファイル 1 {'violations': 0, 'same': True, 'individuals': 4177, 'ratio': 1.2} 
+S3 V4 案3 1段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4177, 'ratio': 1.28} 
+S3 V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66364, 'ratio': 3.22} 
+S4a R = r_def_back 下流 1 q = above 層が上がる関係 1
+  宣言を直さない V1 {'violations': 1, 'same': False, 'kinds': ['strata']}
+  宣言を直さない V2 {'violations': 1, 'same': False, 'kinds': ['strata']}
+  宣言を直さない V3 {'violations': 0, 'same': True, 'kinds': []}
+  宣言を直さない V4 {'violations': 0, 'same': True, 'kinds': []}
+  宣言を直さない V5 {'violations': 0, 'same': True, 'kinds': []}
+S4a V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S4a V1 案1 共有 +0 -1 ファイル 1 {'violations': 0, 'same': True, 'individuals': 10884, 'ratio': 1.91} 範囲から外した関係 1
+S4a V2 案1 層ごと +1 -1 ファイル 1 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 7.36} 層が変わった関係 1
+S4a V3 案2 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.22} 
+S4a V4 案3 1段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.22} 
+S4a V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 3.56} 
+S4b R = r_own 下流 11 q = above 層が上がる関係 3
+  宣言を直さない V1 {'violations': 1, 'same': False, 'kinds': ['strata']}
+  宣言を直さない V2 {'violations': 1, 'same': False, 'kinds': ['strata']}
+  宣言を直さない V3 {'violations': 0, 'same': True, 'kinds': []}
+  宣言を直さない V4 {'violations': 0, 'same': True, 'kinds': []}
+  宣言を直さない V5 {'violations': 0, 'same': True, 'kinds': []}
+S4b V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S4b V1 案1 共有 +0 -1 ファイル 1 {'violations': 0, 'same': True, 'individuals': 10748, 'ratio': 2.33} 範囲から外した関係 1
+S4b V2 案1 層ごと +3 -3 ファイル 1 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 8.45} 層が変わった関係 3
+S4b V3 案2 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.18} 
+S4b V4 案3 1段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 4171, 'ratio': 1.48} 
+S4b V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66346, 'ratio': 3.1} 
+S5: r_tri の層 0 項の数 3
+S5 V0 基準 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 0, 'ratio': 1.0} 
+S5 V1 案1 共有 +1 -0 ファイル 1 {'violations': 0, 'same': True, 'individuals': 10980, 'ratio': 2.67} 
+S5 V2 案1 層ごと +1 -0 ファイル 1 {'violations': 0, 'same': True, 'individuals': 66350, 'ratio': 7.48} 
+S5 V3 案2 +22 -0 ファイル 1 {'violations': 0, 'same': True, 'individuals': 4175, 'ratio': 1.22} 
+S5 V4 案3 1段 +1 -0 ファイル 1 {'violations': 0, 'same': True, 'individuals': 4175, 'ratio': 1.82} 
+S5 V5 案3 2段 +0 -0 ファイル 0 {'violations': 0, 'same': True, 'individuals': 66354, 'ratio': 3.06} 

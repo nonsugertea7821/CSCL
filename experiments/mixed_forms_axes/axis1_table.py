@@ -15,7 +15,7 @@ S0 = {r["variant"][:2]: r for r in sc["rows"] if r["scenario"] == "S0"}
 # P5: 元の型検査器（書き換えなし）と、書き換えた型検査器で、橋渡しなしの評価を比べる
 sys.path.insert(0, ROOT + "/cscl/bootstrap/type_checker")
 spec = types.ModuleType("tc_orig"); path = ROOT + "/cscl/bootstrap/type_checker/type_checker.py"; spec.__file__ = path
-exec(compile(open(path, encoding="utf-8").read(), path, "exec"), spec.__dict__)
+sys.modules["tc_orig"] = spec; exec(compile(open(path, encoding="utf-8").read(), path, "exec"), spec.__dict__)
 T0 = spec; TT0, O0, _ = T0.build(); V0 = T0.variables(O0)
 F0 = T0.Facts(list(TT0.syntax_facts())); ex0, e0 = T0.expand_relation_vars(T0.law_rules(O0), F0, V0); b0 = T0.evaluate(ex0, F0, V0)
 Tp, osrc, psrc = load_checker(ROOT); TTp, Op, _ = Tp.build(); Vp = Tp.variables(Op)
@@ -30,7 +30,7 @@ def m(v, k): return S0[v]["check"][k]
 table = {
  "P1 違反の集合が、橋渡しの有無で同じ": {
    v: {"class": "b", "text": f"S0 の違反 {m(v,'violations')} 件、橋渡しなしの違反 {S0['V0']['check']['violations']} 件（現行ライブラリ 1 つ）"} for v in ("V1", "V2", "V3", "V4", "V5")},
- "P2 否定を通る循環が無い": {
+ "P2 否定を通る循環の本数が 0": {
    "V1": {"class": "a", "text": thm("BridgeLevel.lean", "bridged_no_neg_cycle") + "（写し先の層が同じ範囲）。層の違う範囲は " + thm("BridgeLevel.lean", "bad_has_cycle") + "（循環が入る）"},
    "V2": {"class": "a", "text": thm("BridgeLevel.lean", "bridgedBy_no_neg_cycle") + "（対の層が同じ）"},
    "V3": {"class": "b", "text": f"strata を通した。違反 {m('V3','violations')} 件（個体は評価の前の事実で、規則の頭は元の関係だけ）。Lean の定理なし"},

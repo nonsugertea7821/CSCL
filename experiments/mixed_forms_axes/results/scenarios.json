@@ -1,0 +1,1372 @@
+{
+ "init": {
+  "V1 案1 共有": {
+   "lines": 61,
+   "files": 2,
+   "infra_lines": 25
+  },
+  "V2 案1 層ごと": {
+   "lines": 108,
+   "files": 3,
+   "infra_lines": 100
+  },
+  "V3 案2": {
+   "lines": 12969,
+   "files": 2,
+   "infra_lines": 0
+  },
+  "V4 案3 1段": {
+   "lines": 39,
+   "files": 2,
+   "infra_lines": 0
+  },
+  "V5 案3 2段": {
+   "lines": 0,
+   "files": 0,
+   "infra_lines": 0
+  }
+ },
+ "infra": {
+  "V1": 25,
+  "V2": 100
+ },
+ "hard_position_sites": 13,
+ "checker_patch_lines": 14,
+ "rows": [
+  {
+   "scenario": "S0",
+   "label": "現行ライブラリ（変更なし）",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V0",
+    "rules": 213,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.19,
+    "ratio": 1.0,
+    "base_sec": 1.19
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S0",
+   "label": "現行ライブラリ（変更なし）",
+   "variant": "V1 案1 共有",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V1",
+    "rules": 336,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10976,
+    "sec": 3.51,
+    "ratio": 2.73,
+    "base_sec": 1.29
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S0",
+   "label": "現行ライブラリ（変更なし）",
+   "variant": "V2 案1 層ごと",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V2",
+    "rules": 433,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 9.42,
+    "ratio": 6.53,
+    "base_sec": 1.44
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S0",
+   "label": "現行ライブラリ（変更なし）",
+   "variant": "V3 案2",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V3",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.96,
+    "ratio": 1.38,
+    "base_sec": 1.42
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S0",
+   "label": "現行ライブラリ（変更なし）",
+   "variant": "V4 案3 1段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V4",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.34,
+    "ratio": 1.21,
+    "base_sec": 1.1
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S0",
+   "label": "現行ライブラリ（変更なし）",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V5",
+    "rules": 322,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 3.88,
+    "ratio": 2.66,
+    "base_sec": 1.46,
+    "stage1_sec": 1.46
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S1",
+   "label": "関係 r_new（r_parent から導く）を足す",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "関係追加"
+    ]
+   },
+   "check": {
+    "variant": "V0",
+    "rules": 214,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.26,
+    "ratio": 1.0,
+    "base_sec": 1.26
+   },
+   "note": "",
+   "baseline_added": 4
+  },
+  {
+   "scenario": "S1",
+   "label": "関係 r_new（r_parent から導く）を足す",
+   "variant": "V1 案1 共有",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "関係追加"
+    ]
+   },
+   "check": {
+    "variant": "V1",
+    "rules": 337,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10976,
+    "sec": 3.06,
+    "ratio": 2.57,
+    "base_sec": 1.19
+   },
+   "note": "",
+   "baseline_added": 4
+  },
+  {
+   "scenario": "S1",
+   "label": "関係 r_new（r_parent から導く）を足す",
+   "variant": "V2 案1 層ごと",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "関係追加"
+    ]
+   },
+   "check": {
+    "variant": "V2",
+    "rules": 434,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 8.39,
+    "ratio": 6.6,
+    "base_sec": 1.27
+   },
+   "note": "",
+   "baseline_added": 4
+  },
+  {
+   "scenario": "S1",
+   "label": "関係 r_new（r_parent から導く）を足す",
+   "variant": "V3 案2",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "関係追加"
+    ]
+   },
+   "check": {
+    "variant": "V3",
+    "rules": 254,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.3,
+    "ratio": 1.09,
+    "base_sec": 1.19
+   },
+   "note": "",
+   "baseline_added": 4
+  },
+  {
+   "scenario": "S1",
+   "label": "関係 r_new（r_parent から導く）を足す",
+   "variant": "V4 案3 1段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "関係追加"
+    ]
+   },
+   "check": {
+    "variant": "V4",
+    "rules": 254,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.4,
+    "ratio": 1.29,
+    "base_sec": 1.09
+   },
+   "note": "",
+   "baseline_added": 4
+  },
+  {
+   "scenario": "S1",
+   "label": "関係 r_new（r_parent から導く）を足す",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "関係追加"
+    ]
+   },
+   "check": {
+    "variant": "V5",
+    "rules": 324,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66582,
+    "sec": 3.24,
+    "ratio": 3.18,
+    "base_sec": 1.02,
+    "stage1_sec": 1.02
+   },
+   "note": "",
+   "baseline_added": 4
+  },
+  {
+   "scenario": "S2",
+   "label": "r_new を橋渡しの対象に足す",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V0",
+    "rules": 214,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.11,
+    "ratio": 1.0,
+    "base_sec": 1.11
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S2",
+   "label": "r_new を橋渡しの対象に足す",
+   "variant": "V1 案1 共有",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V1",
+    "rules": 337,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10976,
+    "sec": 2.77,
+    "ratio": 2.47,
+    "base_sec": 1.12
+   },
+   "note": "r_new の層 1 ≠ 写し先の層 0、範囲に入れると循環",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S2",
+   "label": "r_new を橋渡しの対象に足す",
+   "variant": "V2 案1 層ごと",
+   "added": 1,
+   "removed": 0,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     1,
+     0
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層",
+     "範囲"
+    ]
+   },
+   "check": {
+    "variant": "V2",
+    "rules": 436,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66582,
+    "sec": 8.56,
+    "ratio": 7.21,
+    "base_sec": 1.19
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S2",
+   "label": "r_new を橋渡しの対象に足す",
+   "variant": "V3 案2",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V3",
+    "rules": 254,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.34,
+    "ratio": 1.26,
+    "base_sec": 1.06
+   },
+   "note": "導かれる関係: 手で書ける文 0、導かれる文 236",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S2",
+   "label": "r_new を橋渡しの対象に足す",
+   "variant": "V4 案3 1段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V4",
+    "rules": 254,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.6,
+    "ratio": 1.18,
+    "base_sec": 1.36
+   },
+   "note": "導かれる関係: 手で書ける文 0、導かれる文 236",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S2",
+   "label": "r_new を橋渡しの対象に足す",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {},
+   "check": {
+    "variant": "V5",
+    "rules": 324,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66582,
+    "sec": 4.24,
+    "ratio": 3.4,
+    "base_sec": 1.25,
+    "stage1_sec": 1.25
+   },
+   "note": "",
+   "baseline_added": 0
+  },
+  {
+   "scenario": "S3",
+   "label": "領域 demo を足し、is の文 6 件を置く",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/demo/demo.yaml": [
+     "領域追加"
+    ]
+   },
+   "check": {
+    "variant": "V0",
+    "rules": 213,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.71,
+    "ratio": 1.0,
+    "base_sec": 1.71
+   },
+   "note": "",
+   "baseline_added": 13
+  },
+  {
+   "scenario": "S3",
+   "label": "領域 demo を足し、is の文 6 件を置く",
+   "variant": "V1 案1 共有",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/demo/demo.yaml": [
+     "領域追加"
+    ]
+   },
+   "check": {
+    "variant": "V1",
+    "rules": 336,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10988,
+    "sec": 3.66,
+    "ratio": 2.0,
+    "base_sec": 1.83
+   },
+   "note": "",
+   "baseline_added": 13
+  },
+  {
+   "scenario": "S3",
+   "label": "領域 demo を足し、is の文 6 件を置く",
+   "variant": "V2 案1 層ごと",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/demo/demo.yaml": [
+     "領域追加"
+    ]
+   },
+   "check": {
+    "variant": "V2",
+    "rules": 433,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66364,
+    "sec": 12.32,
+    "ratio": 8.19,
+    "base_sec": 1.5
+   },
+   "note": "",
+   "baseline_added": 13
+  },
+  {
+   "scenario": "S3",
+   "label": "領域 demo を足し、is の文 6 件を置く",
+   "variant": "V3 案2",
+   "added": 18,
+   "removed": 0,
+   "files": {
+    "/dev/null => b/cscl/library/demo/demo.yaml": [
+     18,
+     0
+    ]
+   },
+   "reasons": {
+    "cscl/library/demo/demo.yaml": [
+     "文の追加",
+     "領域追加"
+    ]
+   },
+   "check": {
+    "variant": "V3",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4177,
+    "sec": 2.12,
+    "ratio": 1.2,
+    "base_sec": 1.77
+   },
+   "note": "",
+   "baseline_added": 13
+  },
+  {
+   "scenario": "S3",
+   "label": "領域 demo を足し、is の文 6 件を置く",
+   "variant": "V4 案3 1段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/demo/demo.yaml": [
+     "領域追加"
+    ]
+   },
+   "check": {
+    "variant": "V4",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4177,
+    "sec": 1.45,
+    "ratio": 1.28,
+    "base_sec": 1.13
+   },
+   "note": "",
+   "baseline_added": 13
+  },
+  {
+   "scenario": "S3",
+   "label": "領域 demo を足し、is の文 6 件を置く",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/demo/demo.yaml": [
+     "領域追加"
+    ]
+   },
+   "check": {
+    "variant": "V5",
+    "rules": 322,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66364,
+    "sec": 3.39,
+    "ratio": 3.22,
+    "base_sec": 1.05,
+    "stage1_sec": 1.05
+   },
+   "note": "",
+   "baseline_added": 13
+  },
+  {
+   "scenario": "S4a",
+   "label": "r_def_back（下流 1）の導出に、否定の前提 above を足す",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V0",
+    "rules": 213,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.22,
+    "ratio": 1.0,
+    "base_sec": 1.22
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4a",
+   "label": "r_def_back（下流 1）の導出に、否定の前提 above を足す",
+   "variant": "V1 案1 共有",
+   "added": 0,
+   "removed": 1,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     0,
+     1
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層",
+     "範囲"
+    ]
+   },
+   "check": {
+    "variant": "V1",
+    "rules": 334,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10884,
+    "sec": 2.01,
+    "ratio": 1.91,
+    "base_sec": 1.05
+   },
+   "note": "範囲から外した関係 1",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4a",
+   "label": "r_def_back（下流 1）の導出に、否定の前提 above を足す",
+   "variant": "V2 案1 層ごと",
+   "added": 1,
+   "removed": 1,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     1,
+     1
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層",
+     "範囲"
+    ]
+   },
+   "check": {
+    "variant": "V2",
+    "rules": 433,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 8.38,
+    "ratio": 7.36,
+    "base_sec": 1.14
+   },
+   "note": "層が変わった関係 1",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4a",
+   "label": "r_def_back（下流 1）の導出に、否定の前提 above を足す",
+   "variant": "V3 案2",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V3",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.46,
+    "ratio": 1.22,
+    "base_sec": 1.2
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4a",
+   "label": "r_def_back（下流 1）の導出に、否定の前提 above を足す",
+   "variant": "V4 案3 1段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V4",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.29,
+    "ratio": 1.22,
+    "base_sec": 1.06
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4a",
+   "label": "r_def_back（下流 1）の導出に、否定の前提 above を足す",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V5",
+    "rules": 322,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 3.65,
+    "ratio": 3.56,
+    "base_sec": 1.03,
+    "stage1_sec": 1.03
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4a",
+   "label": "宣言を直さない場合の検査",
+   "stale": {
+    "V1": {
+     "variant": "V1",
+     "rules": 336,
+     "errors": 0,
+     "violations": 1,
+     "kinds": [
+      "strata"
+     ],
+     "same": false,
+     "individuals": 0,
+     "sec": 0.09,
+     "ratio": 0.09,
+     "base_sec": 1.08
+    },
+    "V2": {
+     "variant": "V2",
+     "rules": 433,
+     "errors": 0,
+     "violations": 1,
+     "kinds": [
+      "strata"
+     ],
+     "same": false,
+     "individuals": 0,
+     "sec": 0.14,
+     "ratio": 0.13,
+     "base_sec": 1.07
+    },
+    "V3": {
+     "variant": "V3",
+     "rules": 253,
+     "errors": 0,
+     "violations": 0,
+     "kinds": [],
+     "same": true,
+     "individuals": 4171,
+     "sec": 1.39,
+     "ratio": 1.35,
+     "base_sec": 1.03
+    },
+    "V4": {
+     "variant": "V4",
+     "rules": 253,
+     "errors": 0,
+     "violations": 0,
+     "kinds": [],
+     "same": true,
+     "individuals": 4171,
+     "sec": 1.37,
+     "ratio": 1.32,
+     "base_sec": 1.04
+    },
+    "V5": {
+     "variant": "V5",
+     "rules": 322,
+     "errors": 0,
+     "violations": 0,
+     "kinds": [],
+     "same": true,
+     "individuals": 66346,
+     "sec": 3.33,
+     "ratio": 2.98,
+     "base_sec": 1.12,
+     "stage1_sec": 1.12
+    }
+   },
+   "R": "r_def_back",
+   "q": "above",
+   "downstream": 1,
+   "moved": [
+    "r_def_back"
+   ],
+   "moved_n": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "r_own（下流 11）の導出に、否定の前提 above を足す",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V0",
+    "rules": 213,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.28,
+    "ratio": 1.0,
+    "base_sec": 1.28
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "r_own（下流 11）の導出に、否定の前提 above を足す",
+   "variant": "V1 案1 共有",
+   "added": 0,
+   "removed": 1,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     0,
+     1
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層",
+     "範囲"
+    ]
+   },
+   "check": {
+    "variant": "V1",
+    "rules": 334,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10748,
+    "sec": 3.87,
+    "ratio": 2.33,
+    "base_sec": 1.66
+   },
+   "note": "範囲から外した関係 1",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "r_own（下流 11）の導出に、否定の前提 above を足す",
+   "variant": "V2 案1 層ごと",
+   "added": 3,
+   "removed": 3,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     3,
+     3
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層",
+     "範囲"
+    ]
+   },
+   "check": {
+    "variant": "V2",
+    "rules": 433,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 9.04,
+    "ratio": 8.45,
+    "base_sec": 1.07
+   },
+   "note": "層が変わった関係 3",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "r_own（下流 11）の導出に、否定の前提 above を足す",
+   "variant": "V3 案2",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V3",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.42,
+    "ratio": 1.18,
+    "base_sec": 1.2
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "r_own（下流 11）の導出に、否定の前提 above を足す",
+   "variant": "V4 案3 1段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V4",
+    "rules": 253,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4171,
+    "sec": 1.96,
+    "ratio": 1.48,
+    "base_sec": 1.32
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "r_own（下流 11）の導出に、否定の前提 above を足す",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "層"
+    ]
+   },
+   "check": {
+    "variant": "V5",
+    "rules": 322,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66346,
+    "sec": 4.7,
+    "ratio": 3.1,
+    "base_sec": 1.51,
+    "stage1_sec": 1.51
+   },
+   "note": "",
+   "baseline_added": 1
+  },
+  {
+   "scenario": "S4b",
+   "label": "宣言を直さない場合の検査",
+   "stale": {
+    "V1": {
+     "variant": "V1",
+     "rules": 336,
+     "errors": 0,
+     "violations": 1,
+     "kinds": [
+      "strata"
+     ],
+     "same": false,
+     "individuals": 0,
+     "sec": 0.08,
+     "ratio": 0.06,
+     "base_sec": 1.36
+    },
+    "V2": {
+     "variant": "V2",
+     "rules": 433,
+     "errors": 0,
+     "violations": 1,
+     "kinds": [
+      "strata"
+     ],
+     "same": false,
+     "individuals": 0,
+     "sec": 0.15,
+     "ratio": 0.14,
+     "base_sec": 1.13
+    },
+    "V3": {
+     "variant": "V3",
+     "rules": 253,
+     "errors": 0,
+     "violations": 0,
+     "kinds": [],
+     "same": true,
+     "individuals": 4171,
+     "sec": 1.49,
+     "ratio": 1.28,
+     "base_sec": 1.16
+    },
+    "V4": {
+     "variant": "V4",
+     "rules": 253,
+     "errors": 0,
+     "violations": 0,
+     "kinds": [],
+     "same": true,
+     "individuals": 4171,
+     "sec": 1.52,
+     "ratio": 1.38,
+     "base_sec": 1.1
+    },
+    "V5": {
+     "variant": "V5",
+     "rules": 322,
+     "errors": 0,
+     "violations": 0,
+     "kinds": [],
+     "same": true,
+     "individuals": 66346,
+     "sec": 3.32,
+     "ratio": 3.04,
+     "base_sec": 1.09,
+     "stage1_sec": 1.09
+    }
+   },
+   "R": "r_own",
+   "q": "above",
+   "downstream": 11,
+   "moved": [
+    "r_acc",
+    "r_missing",
+    "r_own"
+   ],
+   "moved_n": 3
+  },
+  {
+   "scenario": "S5",
+   "label": "位置 mid を足し、3 項の基の関係 r_tri を置く",
+   "variant": "V0 基準",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "位置追加"
+    ],
+    "cscl/bootstrap/type_checker/type_checker.py": [
+     "位置追加"
+    ]
+   },
+   "check": {
+    "variant": "V0",
+    "rules": 214,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 0,
+    "sec": 1.06,
+    "ratio": 1.0,
+    "base_sec": 1.06
+   },
+   "note": "",
+   "baseline_added": 11
+  },
+  {
+   "scenario": "S5",
+   "label": "位置 mid を足し、3 項の基の関係 r_tri を置く",
+   "variant": "V1 案1 共有",
+   "added": 1,
+   "removed": 0,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     1,
+     0
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "位置追加",
+     "範囲"
+    ],
+    "cscl/bootstrap/type_checker/type_checker.py": [
+     "位置追加"
+    ]
+   },
+   "check": {
+    "variant": "V1",
+    "rules": 339,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 10980,
+    "sec": 2.98,
+    "ratio": 2.67,
+    "base_sec": 1.12
+   },
+   "note": "",
+   "baseline_added": 11
+  },
+  {
+   "scenario": "S5",
+   "label": "位置 mid を足し、3 項の基の関係 r_tri を置く",
+   "variant": "V2 案1 層ごと",
+   "added": 1,
+   "removed": 0,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     1,
+     0
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "位置追加",
+     "層",
+     "範囲"
+    ],
+    "cscl/bootstrap/type_checker/type_checker.py": [
+     "位置追加"
+    ]
+   },
+   "check": {
+    "variant": "V2",
+    "rules": 436,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66350,
+    "sec": 8.48,
+    "ratio": 7.48,
+    "base_sec": 1.13
+   },
+   "note": "",
+   "baseline_added": 11
+  },
+  {
+   "scenario": "S5",
+   "label": "位置 mid を足し、3 項の基の関係 r_tri を置く",
+   "variant": "V3 案2",
+   "added": 22,
+   "removed": 0,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     22,
+     0
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "位置追加",
+     "文の追加",
+     "範囲"
+    ],
+    "cscl/bootstrap/type_checker/type_checker.py": [
+     "位置追加"
+    ]
+   },
+   "check": {
+    "variant": "V3",
+    "rules": 255,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4175,
+    "sec": 1.53,
+    "ratio": 1.22,
+    "base_sec": 1.25
+   },
+   "note": "",
+   "baseline_added": 11
+  },
+  {
+   "scenario": "S5",
+   "label": "位置 mid を足し、3 項の基の関係 r_tri を置く",
+   "variant": "V4 案3 1段",
+   "added": 1,
+   "removed": 0,
+   "files": {
+    "{a => b}/cscl/library/syntax/syntax.yaml": [
+     1,
+     0
+    ]
+   },
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "位置追加",
+     "範囲"
+    ],
+    "cscl/bootstrap/type_checker/type_checker.py": [
+     "位置追加"
+    ]
+   },
+   "check": {
+    "variant": "V4",
+    "rules": 255,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 4175,
+    "sec": 1.83,
+    "ratio": 1.82,
+    "base_sec": 1.01
+   },
+   "note": "",
+   "baseline_added": 11
+  },
+  {
+   "scenario": "S5",
+   "label": "位置 mid を足し、3 項の基の関係 r_tri を置く",
+   "variant": "V5 案3 2段",
+   "added": 0,
+   "removed": 0,
+   "files": {},
+   "reasons": {
+    "cscl/library/syntax/syntax.yaml": [
+     "位置追加"
+    ],
+    "cscl/bootstrap/type_checker/type_checker.py": [
+     "位置追加"
+    ]
+   },
+   "check": {
+    "variant": "V5",
+    "rules": 325,
+    "errors": 0,
+    "violations": 0,
+    "kinds": [],
+    "same": true,
+    "individuals": 66354,
+    "sec": 3.55,
+    "ratio": 3.06,
+    "base_sec": 1.16,
+    "stage1_sec": 1.16
+   },
+   "note": "",
+   "baseline_added": 11
+  }
+ ]
+}

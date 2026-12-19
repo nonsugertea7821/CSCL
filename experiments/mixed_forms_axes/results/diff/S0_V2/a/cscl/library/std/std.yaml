@@ -1,0 +1,6 @@
+  - {is: bridged1_1, from: r_closed_verb}
+  - {is: bridged1_1, from: r_closed}
+  - {is: bridged2_1, from: r_closed_op}
+  - {is: bridged2_1, from: r_in_op}
+  - {is: bridged2_1, from: r_kdep}
+  - {is: bridged2_1, from: r_kpart}

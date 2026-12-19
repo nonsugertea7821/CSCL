@@ -1,0 +1,77 @@
+{
+ "mix": {
+  "V0": {
+   "cscl/library/syntax/syntax.yaml": [
+    "位置追加",
+    "層",
+    "関係追加"
+   ]
+  },
+  "V1": {
+   "cscl/library/syntax/syntax.yaml": [
+    "位置追加",
+    "層",
+    "範囲",
+    "関係追加"
+   ]
+  },
+  "V2": {
+   "cscl/library/syntax/syntax.yaml": [
+    "位置追加",
+    "層",
+    "範囲",
+    "関係追加"
+   ]
+  },
+  "V3": {
+   "cscl/library/syntax/syntax.yaml": [
+    "位置追加",
+    "層",
+    "文の追加",
+    "範囲",
+    "関係追加"
+   ],
+   "cscl/library/demo/demo.yaml": [
+    "文の追加",
+    "領域追加"
+   ]
+  },
+  "V4": {
+   "cscl/library/syntax/syntax.yaml": [
+    "位置追加",
+    "層",
+    "範囲",
+    "関係追加"
+   ]
+  },
+  "V5": {
+   "cscl/library/syntax/syntax.yaml": [
+    "位置追加",
+    "層",
+    "関係追加"
+   ]
+  }
+ },
+ "axis1_counts": {
+  "V1": {
+   "b": 3,
+   "a": 2
+  },
+  "V2": {
+   "b": 3,
+   "a": 2
+  },
+  "V3": {
+   "b": 4,
+   "c": 1
+  },
+  "V4": {
+   "b": 4,
+   "c": 1
+  },
+  "V5": {
+   "b": 4,
+   "a": 1
+  }
+ }
+}

@@ -1,0 +1,143 @@
+{
+ "table": {
+  "P1 違反の集合が、橋渡しの有無で同じ": {
+   "V1": {
+    "class": "b",
+    "text": "S0 の違反 0 件、橋渡しなしの違反 0 件（現行ライブラリ 1 つ）"
+   },
+   "V2": {
+    "class": "b",
+    "text": "S0 の違反 0 件、橋渡しなしの違反 0 件（現行ライブラリ 1 つ）"
+   },
+   "V3": {
+    "class": "b",
+    "text": "S0 の違反 0 件、橋渡しなしの違反 0 件（現行ライブラリ 1 つ）"
+   },
+   "V4": {
+    "class": "b",
+    "text": "S0 の違反 0 件、橋渡しなしの違反 0 件（現行ライブラリ 1 つ）"
+   },
+   "V5": {
+    "class": "b",
+    "text": "S0 の違反 0 件、橋渡しなしの違反 0 件（現行ライブラリ 1 つ）"
+   }
+  },
+  "P2 否定を通る循環の本数が 0": {
+   "V1": {
+    "class": "a",
+    "text": "BridgeLevel.lean: bridged_no_neg_cycle（写し先の層が同じ範囲）。層の違う範囲は BridgeLevel.lean: bad_has_cycle（循環が入る）"
+   },
+   "V2": {
+    "class": "a",
+    "text": "BridgeLevel.lean: bridgedBy_no_neg_cycle（対の層が同じ）"
+   },
+   "V3": {
+    "class": "b",
+    "text": "strata を通した。違反 0 件（個体は評価の前の事実で、規則の頭は元の関係だけ）。Lean の定理なし"
+   },
+   "V4": {
+    "class": "b",
+    "text": "strata を通した。違反 0 件。Lean の定理なし"
+   },
+   "V5": {
+    "class": "b",
+    "text": "strata を通した。違反 0 件（2 段目の読み戻しの規則の頭に導かれる関係を含む）。Lean の定理なし"
+   }
+  },
+  "P3 導く文の集合が、橋渡しの有無で同じ": {
+   "V1": {
+    "class": "b",
+    "text": "S0 で一致 True（関係 108 本の導く文）。Lean の定理なし"
+   },
+   "V2": {
+    "class": "b",
+    "text": "S0 で一致 True（関係 108 本の導く文）。Lean の定理なし"
+   },
+   "V3": {
+    "class": "b",
+    "text": "S0 で一致 True（関係 108 本の導く文）。Lean の定理なし"
+   },
+   "V4": {
+    "class": "b",
+    "text": "S0 で一致 True（関係 108 本の導く文）。Lean の定理なし"
+   },
+   "V5": {
+    "class": "b",
+    "text": "S0 で一致 True（関係 108 本の導く文）。Lean の定理なし"
+   }
+  },
+  "P4 導かれた文の個体化に要る段数": {
+   "V1": {
+    "class": "a",
+    "text": "SkDepth.lean: depth_le_one（頭の項の深さ 1 以下。個体は評価の中で導く）"
+   },
+   "V2": {
+    "class": "a",
+    "text": "SkDepth.lean: depth_le_one（同上）"
+   },
+   "V3": {
+    "class": "c",
+    "text": "導かれた文は手で書けないので、段数の問いが立たない（範囲は基の関係の文だけ）"
+   },
+   "V4": {
+    "class": "c",
+    "text": "範囲は基の関係の文だけで、1 段。導かれた文は範囲の外"
+   },
+   "V5": {
+    "class": "a",
+    "text": "TwoPass.lean: one_pass_misses、TwoPass.lean: two_pass_reaches、TwoPass.lean: fixpoint_at_two（小さなモデル）。現行ライブラリは 2 段で一致（測定）"
+   }
+  },
+  "P5 型検査器の既存の出力が、実装の変更の前後で同じ": {
+   "V1": {
+    "class": "b",
+    "text": "評価器の書き換え 13 行。橋渡しなしの評価で、書き換え前後の導く文が一致 True（102 関係）、違反 0 = 0"
+   },
+   "V2": {
+    "class": "b",
+    "text": "V1 と同じ書き換え"
+   },
+   "V3": {
+    "class": "b",
+    "text": "評価器の書き換え 0 行（個体と読み戻しの規則はライブラリの文と法則）"
+   },
+   "V4": {
+    "class": "b",
+    "text": "評価器の書き換え 0 行（前処理は評価の外）"
+   },
+   "V5": {
+    "class": "b",
+    "text": "評価器の書き換え 0 行（前処理は評価の外、評価を 2 回呼ぶ）"
+   }
+  }
+ },
+ "counts": {
+  "V1": {
+   "b": 3,
+   "a": 2
+  },
+  "V2": {
+   "b": 3,
+   "a": 2
+  },
+  "V3": {
+   "b": 4,
+   "c": 1
+  },
+  "V4": {
+   "b": 4,
+   "c": 1
+  },
+  "V5": {
+   "b": 4,
+   "a": 1
+  }
+ },
+ "p5": {
+  "unpatched_violations": 0,
+  "patched_violations": 0,
+  "derived_sets_equal": true,
+  "relations_compared": 102,
+  "evaluator_patch_lines_bridging": 13
+ }
+}
