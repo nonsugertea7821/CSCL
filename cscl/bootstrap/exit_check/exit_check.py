@@ -127,6 +127,16 @@ def main():
         row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", x.returncode == 0, " / ".join(l for l in x.stdout.splitlines() if l.startswith(("保証の重複", "規則")))[:150])
     ar = subprocess.run(["git", "ls-files", "cscl/library/memory/archive"], capture_output=True, text=True, cwd=head).stdout.split()   # C4.6 人の発言の原文を残すファイルが、git の管理に入っていない（公開リポジトリのため）
     row("C4.6", "記憶の追記ファイル（archive/）が git の管理に入っていない（人の発言の原文を公開しない）", not ar, f"管理に入っているファイル {ar}")
+    cr = os.path.join(head, "cscl/bootstrap/refs/check_refs.py")   # C5.1 参照（pin:・node:）がすべて解決する / C5.2 旧形式 #N の数が天井以下（移行のたびに天井を下げる）/ C5.3 参照の検査の変異検査が合格
+    if os.path.exists(cr):
+        x = sh([sys.executable, cr, "--json"], head)
+        try: rr = json.loads(x.stdout)
+        except Exception: rr = {"pin": 0, "node": 0, "legacy": 0, "unresolved": ["出力を読めない"], "changed": []}
+        row("C5.1", "参照（pin:・node:）がすべて解決する（ADR 0016 の P1・P2）", not rr["unresolved"], f"pin {rr['pin']}、node {rr['node']}、解決しない {len(rr['unresolved'])} 件 {rr['unresolved'][:2]}、参照先が変わった {len(rr['changed'])} 件")
+        cp = os.path.join(head, "cscl/bootstrap/refs/legacy_ceiling.txt"); ceil = int(open(cp).read().strip()) if os.path.exists(cp) else 0
+        row("C5.2", "旧形式 #N の数が、天井（legacy_ceiling.txt）以下", rr["legacy"] <= ceil, f"head {rr['legacy']}、天井 {ceil}")
+        t = sh([sys.executable, os.path.join(head, "cscl/bootstrap/refs/test_check_refs.py")], head)
+        row("C5.3", "参照の検査の変異検査（test_check_refs.py）が合格", t.returncode == 0, ((t.stdout + t.stderr).strip().splitlines() or [""])[-1][:80])
     print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
     for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
     if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)
