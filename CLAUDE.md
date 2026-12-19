@@ -100,7 +100,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 外れ・判定できなかった結果も、捨てずに記録する。
 人は、横から知識と直観を発言として渡す。発言は原文のまま記憶に残し、案の材料に加える。
 
-毎ターンのカノンの参照は、フック（`.claude/settings.json`）が行う。作業の前後に Exit Check（`python3 cscl/bootstrap/exit_check/exit_check.py --base origin/main --head <作業ツリー>`）を走らせる。
+保証する仕組み（毎ターンの参照、作業後の Exit Check、共有状態への書き込みの禁止）は、フック（`.claude/settings.json`）が行う。ここには書かない（毎回読む範囲が増えるため。`cscl/bootstrap/canon/check_reread.py` が検査）。
 
 ## 書き方
 

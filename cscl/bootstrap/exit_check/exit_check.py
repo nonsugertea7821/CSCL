@@ -7,7 +7,7 @@
   文書 C3.1 変えた結果の文書（experiments/**/results*.md と docs/adr/*.md）が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ / C4.1 目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い（turn_ref.py --check。head にその script があるとき）
   カノン C4.1 目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い / C4.2 カノンに従うフック（SessionStart の compact を含む、UserPromptSubmit、Stop）が登録されている / C4.3 フックの検査が合格
 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。"""
-import sys, os, re, json, glob, math, shutil, subprocess, tempfile, collections, argparse, importlib
+import time, sys, os, re, json, glob, math, shutil, subprocess, tempfile, collections, argparse, importlib
 def sh(cmd, cwd): return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 def measure(root):
@@ -121,9 +121,22 @@ def main():
     if os.path.exists(hb):
         x = subprocess.run([sys.executable, hb, "--check"], capture_output=True, text=True, cwd=head)
         row("C4.5", "ハートビートの本文（heartbeat_prompt.txt）が、生成した本文と一致", x.returncode == 0, (x.stdout.strip().splitlines() or ["出力なし"])[-1][-60:])
+    rr = os.path.join(head, "cscl/bootstrap/canon/check_reread.py")   # C2.5 規範を毎回読む文に当てる: 保証と重複する行が 0、規則の一覧が CLAUDE.md と整合
+    if os.path.exists(rr):
+        x = subprocess.run([sys.executable, rr, head], capture_output=True, text=True)
+        row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", x.returncode == 0, " / ".join(l for l in x.stdout.splitlines() if l.startswith(("保証の重複", "規則")))[:150])
     print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
     for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
     if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)
     shutil.rmtree(tmp, ignore_errors=True)
-    return 1 if any(x["結果"] == "FAIL" for x in rows) else 0
+    fail = any(x["結果"] == "FAIL" for x in rows)
+    if not fail:   # 全部合格した版を記録する（Stop フックが、作業ツリーが変わったターンの終わりに調べる）
+        try:
+            log = os.path.join(os.environ.get("CSCL_MEMORY_DIR") or os.path.expanduser("~/.claude/projects/-home-user-CSCL/memory"), "exit_checks.log")
+            os.makedirs(os.path.dirname(log), exist_ok=True)
+            th = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../canon/tree_hash.py"), head], capture_output=True, text=True).stdout.strip()
+            open(log, "a").write(f"time={int(time.time())} tree={th}\n")
+        except Exception:
+            pass
+    return 1 if fail else 0
 sys.exit(main())

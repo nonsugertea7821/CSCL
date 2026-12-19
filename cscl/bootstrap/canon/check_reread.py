@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""規範（規模に 2 乗して理解に必要な範囲を増やさない）を、毎回読む文に当てる検査（人の指摘 2026-12-19: 保証する仕組みがあるものを、毎回読む文に書くと、必要な読み込み範囲が増える）。
+毎回読む文 = CLAUDE.md の全体と、ハートビートの本文（heartbeat_prompt.txt）。
+1. 保証の重複: 保証する仕組みがあるのに、毎回読む文の手書きの部分（CLAUDE.md の生成区画の外）に書いてある行を数える。
+   保証する仕組み: 毎ターンの参照 = Stop フック（turn_ref.py。Exit Check C4.1）/ 作業後の Exit Check = Stop フック（exit_checks.log）/ 共有状態への書き込みの禁止 = PreToolUse フック（shared_write_guard.py）
+2. 規則ごとの保証（rules_guarantee.yaml）: CLAUDE.md の手書き部の規則のうち、(a) 保証する仕組みがある（読まなくてよい。本文を削れる）、(b) 機械で確かめられるのに、保証する仕組みが無い（保証する仕組みを作る課題）、(c) 判断が要り、機械では確かめられない、を数える。
+   向きは両方: 1 は消す側（a と重複）、2 は保証に変える側（b）。
+3. 大きさ: 毎回読む文の文字数。
+使い方: python3 cscl/bootstrap/canon/check_reread.py [作業ツリーの場所] [--list]   重複が 0 件なら終了コード 0"""
+import re, sys
+from pathlib import Path
+import yaml
+
+ROOT = Path(next((a for a in sys.argv[1:] if not a.startswith("--")), Path(__file__).resolve().parents[3]))
+GUARANTEED = [  # (行に出る語, 保証する仕組み)
+    (r"turn_ref\.py", "Stop フック（毎ターンの参照）"),
+    (r"Exit Check（`?python3", "Stop フック（作業後の Exit Check）"),
+    (r"main への push|force-push|PR のマージ", "PreToolUse フック（共有状態への書き込みの禁止）"),
+]
+
+
+def hand_written(text):
+    return re.sub(r"<!-- canon:begin.*?<!-- canon:end -->", "", text, flags=re.S)
+
+
+def main():
+    files = {"CLAUDE.md": hand_written((ROOT / "CLAUDE.md").read_text(encoding="utf-8")),
+             "heartbeat_prompt.txt": (ROOT / "cscl/bootstrap/canon/heartbeat_prompt.txt").read_text(encoding="utf-8")}
+    dup = []
+    for f, t in files.items():
+        for i, line in enumerate(t.splitlines(), 1):
+            for pat, by in GUARANTEED:
+                if re.search(pat, line):
+                    dup.append((f, i, by, line.strip()[:70]))
+    full = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    print(f"毎回読む文: CLAUDE.md {len(full)} 文字（うち生成区画の外 {len(files['CLAUDE.md'])}）、ハートビートの本文 {len(files['heartbeat_prompt.txt'])} 文字")
+    print(f"保証の重複: {len(dup)} 行")
+    R = yaml.safe_load((Path(__file__).with_name("rules_guarantee.yaml")).read_text(encoding="utf-8"))["rules"]
+    hw, bad, a, b, c = files["CLAUDE.md"], [], [], [], []
+    for r in R:
+        n = hw.count(r["key"])
+        if n != 1: bad.append(f"{r['key'][:16]}…（手書き部に {n} 回）")
+        if r.get("guard") and not (ROOT / r["guard"]).exists(): bad.append(f"{r['guard']}（保証する仕組みのファイルが無い）")
+        (a if r.get("guard") else b if r["kind"] == "mechanical" else c).append(r)
+    print(f"規則 {len(R)} 件: (a) 保証する仕組みがある {len(a)}、(b) 機械で確かめられるのに保証が無い {len(b)}、(c) 判断が要る {len(c)}")
+    if "--list" in sys.argv:
+        for r in b: print(f"  (b) {r['key'][:24]}…  → {r.get('todo','')}")
+    for x in bad: print("  不整合:", x)
+    if bad: sys.exit(1)
+    if "--list" in sys.argv or dup:
+        for f, i, by, l in dup: print(f"  {f}:{i}  [{by}]  {l}")
+    sys.exit(1 if dup else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -8,9 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 T = Path(tempfile.mkdtemp())
 LIB = [f"cscl/library/{x}/{x}.yaml" for x in ("syntax", "interp", "exec", "norm", "memory", "obsk")]
-for rel in ["cscl/bootstrap/canon/turn_ref.py", "experiments/acceptance_def/explain_all.py", ".claude/hooks/canon_hook.py"] + LIB:
+for rel in ["cscl/bootstrap/canon/turn_ref.py", "cscl/bootstrap/canon/tree_hash.py", "experiments/acceptance_def/explain_all.py", ".claude/hooks/canon_hook.py", ".claude/hooks/shared_write_guard.py"] + LIB:
     (T / "proj" / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / rel, T / "proj" / rel)
+subprocess.run(["git", "init", "-q"], cwd=T / "proj", capture_output=True)
 ENV = {**os.environ, "CSCL_MEMORY_DIR": str(T / "mem"), "CLAUDE_PROJECT_DIR": str(T / "proj")}
 HOOK, TURN_REF, MEM = T / "proj/.claude/hooks/canon_hook.py", T / "proj/cscl/bootstrap/canon/turn_ref.py", T / "proj/cscl/library/memory/memory.yaml"
 
@@ -39,5 +40,34 @@ fire("UserPromptSubmit", "b")
 o = fire("Stop", "b")
 case("報告のあと、目的の定義（法則）を書き換えると、Stop が止める", bool(o) and o["decision"] == "block" and "報告していない変更" in o["reason"])
 case("stop_hook_active のときは、止めない（繰り返しを避ける）", fire("Stop", "b", stop_hook_active=True) is None)
+subprocess.run([sys.executable, str(TURN_REF), "--ack", "検査（定義の書き換えを報告した）"], env=ENV, capture_output=True)
+# 作業ツリーが変わったターンは、その版の Exit Check の合格の記録が要る（Stop が保証する）
+(T / "proj/cscl/x.txt").write_text("a")
+fire("UserPromptSubmit", "c")
+(T / "proj/cscl/x.txt").write_text("b")   # このターンで作業ツリーが変わった
+o = fire("Stop", "c")
+case("作業ツリーが変わったのに Exit Check の合格の記録が無いと、Stop が止める", bool(o) and o["decision"] == "block" and "Exit Check" in o["reason"])
+th = subprocess.run([sys.executable, str(T / "proj/cscl/bootstrap/canon/tree_hash.py"), str(T / "proj")], capture_output=True, text=True).stdout.strip()
+(T / "mem/exit_checks.log").open("a").write(f"time=1 tree={th}\n")
+case("その版の合格の記録があれば、Stop が通る", fire("Stop", "c") is None)
+(T / "proj/cscl/library/memory/archive").mkdir(parents=True, exist_ok=True)
+fire("UserPromptSubmit", "d"); (T / "proj/cscl/library/memory/archive/MEMORY.md").write_text("追記")
+case("記憶の追記ファイル（archive/）だけが変わったターンは、Exit Check を求めない", fire("Stop", "d") is None)
+# 人の発言は、原文のまま記憶に残る（フックが保証する）。システムの通知は残さない
+fire("UserPromptSubmit", "e", prompt="これは人の発言です。そのまま残る。")
+fire("UserPromptSubmit", "e", prompt="[SYSTEM NOTIFICATION - NOT USER INPUT] 通知")
+mf = (T / "proj/cscl/library/memory/archive/MEMORY.md").read_text(encoding="utf-8")
+case("人の発言が、原文のまま、記憶に追記される", "これは人の発言です。そのまま残る。" in mf)
+case("システムの通知は、記憶に追記されない", "[SYSTEM NOTIFICATION" not in mf)
+# 共有状態への書き込みは、PreToolUse が止める
+def guard(cmd):
+    r = subprocess.run([sys.executable, str(T / "proj/.claude/hooks/shared_write_guard.py")], input=json.dumps({"tool_input": {"command": cmd}}), capture_output=True, text=True, env=ENV)
+    return bool(r.stdout.strip()) and json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+for c in ("git push origin main", "git push -u origin HEAD:main", "git push --force origin impl/canon", "git push -f", "gh pr merge 292", "gh pr ready 292", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api repos/o/r/pulls/1/ccr/auto_merge -X PUT"):
+    case(f"止める: {c}", guard(c))
+for c in ("git push -u origin impl/canon", "git push origin exp/x", "gh api repos/o/r/issues -f title=t", "git log main..HEAD"):
+    case(f"通す: {c}", not guard(c))
+(T / "proj/.claude/shared_write_released").write_text("")
+case("人が .claude/shared_write_released を置くと、止めない", not guard("git push origin main"))
 shutil.rmtree(T, ignore_errors=True)
 sys.exit(1 if bad else 0)
