@@ -1,6 +1,6 @@
 """体系の型検査（stage0。Python による最初の実装）。言語の検査だけをする。
 
-cscl.yaml の範囲のファイル（cscl/library/, 領域のファイル）が正本。自然言語の文章は正本ではない。
+cscl.yaml の範囲のファイル（cscl/library/, 領域のファイル）がSSoT。自然言語の文章はSSoTではない。
 
 cscl.yaml の root と library  概念の体系（signature → ontology → syntax → runtime → std の層）。
   検査: 表示語の一意性 / gloss を持つのは最上位の2つだけ / 動詞の式（状態の関係・両端・第三のものの種類）の一意性 /

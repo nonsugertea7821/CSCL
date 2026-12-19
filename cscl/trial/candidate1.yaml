@@ -1,4 +1,4 @@
-# 概念の体系の構造を探すための試験の記録。正本（ontology.yaml）ではない。
+# 概念の体系の構造を探すための試験の記録。SSoT（ontology.yaml）ではない。
 # 数値は tools/trial_candidate1.py による。品詞の判定だけは手作業。
 
 constraints:   # 求める構造が満たすべきこと（利用者の言葉から）
