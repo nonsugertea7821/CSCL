@@ -1,0 +1,96 @@
+domain: exec_world
+individuals:
+  exec_world:
+    is: domain
+    display: 実行の記録の例
+  xw_p:
+    is: sentence
+    display: 文 p
+  xw_q:
+    is: sentence
+    display: 文 q
+  xw_r:
+    is: sentence
+    display: 文 r
+  xw_s:
+    is: sentence
+    display: 文 s
+  xw_o1:
+    is: rewrite_rule
+    display: 規則 o1
+  xw_o2:
+    is: rewrite_rule
+    display: 規則 o2
+  xw_s0:
+    is: state
+    display: 状態 0
+  xw_s1:
+    is: state
+    display: 状態 1
+  xw_s2:
+    is: state
+    display: 状態 2
+  xw_t1:
+    is: run
+    display: 歩み 1
+  xw_t2:
+    is: run
+    display: 歩み 2
+facts:
+- is: v_use
+  from: exec_world
+  to: syntax
+- is: v_use
+  from: exec_world
+  to: runtime
+- is: v_use
+  from: exec_world
+  to: exec
+- is: exec.v_x_in
+  from: xw_s0
+  to: xw_p
+- is: exec.v_x_in
+  from: xw_s0
+  to: xw_s
+- is: exec.v_x_pre
+  from: xw_o1
+  to: xw_p
+- is: exec.v_x_pos
+  from: xw_o1
+  to: xw_q
+- is: exec.v_x_neg
+  from: xw_o1
+  to: xw_p
+- is: exec.v_x_pre
+  from: xw_o2
+  to: xw_q
+- is: exec.v_x_pos
+  from: xw_o2
+  to: xw_r
+- is: exec.v_x_neg
+  from: xw_o2
+  to: xw_q
+- is: exec.v_x_before
+  from: xw_t1
+  to: xw_s0
+- is: exec.v_x_after
+  from: xw_t1
+  to: xw_s1
+- is: exec.v_x_by
+  from: xw_t1
+  to: xw_o1
+- is: exec.v_x_before
+  from: xw_t2
+  to: xw_s1
+- is: exec.v_x_after
+  from: xw_t2
+  to: xw_s2
+- is: exec.v_x_by
+  from: xw_t2
+  to: xw_o2
+- is: exec.v_x_want
+  from: xw_s2
+  to: xw_r
+- is: exec.v_x_want
+  from: xw_s2
+  to: xw_s

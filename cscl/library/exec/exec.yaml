@@ -1,0 +1,561 @@
+domain: exec
+nodes:
+  v_x_before:
+    display: 歩みの前の状態
+    extends: v_refer
+    from: run
+    to: state
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: after
+      from: from
+      to: to
+  v_x_after:
+    display: 歩みの後の状態
+    extends: v_refer
+    from: run
+    to: state
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: after
+      from: to
+      to: from
+  v_x_by:
+    display: 歩みが使う書き換え規則
+    extends: v_refer
+    from: run
+    to: rewrite_rule
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: depend
+      from: from
+      to: to
+  v_x_pre:
+    display: 書き換え規則の前提の文
+    extends: v_refer
+    from: rewrite_rule
+    to: information_entity
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: depend
+      from: to
+      to: from
+  v_x_pos:
+    display: 書き換え規則が加える文
+    extends: v_refer
+    from: rewrite_rule
+    to: information_entity
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: part
+      from: from
+      to: to
+  v_x_neg:
+    display: 書き換え規則が取り除く文
+    extends: v_refer
+    from: rewrite_rule
+    to: information_entity
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: part
+      from: to
+      to: from
+  v_x_in:
+    display: 状態に含まれる文
+    extends: v_refer
+    from: state
+    to: information_entity
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: above
+      from: from
+      to: to
+  v_x_want:
+    display: 状態で成り立つべき文
+    extends: v_refer
+    from: state
+    to: information_entity
+    holds:
+    - is: refer
+      from: from
+      to: to
+    - is: above
+      from: to
+      to: from
+individuals:
+  exec:
+    is: domain
+    display: 実行の定義
+  x_r_before:
+    is: law_relation
+    display: before の文が基礎の事実にある
+  x_r_after:
+    is: law_relation
+    display: after の文が基礎の事実にある
+  x_r_by:
+    is: law_relation
+    display: by の文が基礎の事実にある
+  x_r_pre:
+    is: law_relation
+    display: pre の文が基礎の事実にある
+  x_r_pos:
+    is: law_relation
+    display: pos の文が基礎の事実にある
+  x_r_neg:
+    is: law_relation
+    display: neg の文が基礎の事実にある
+  x_r_in:
+    is: law_relation
+    display: in の文が基礎の事実にある
+  x_r_want:
+    is: law_relation
+    display: want の文が基礎の事実にある
+  x_r_holds:
+    is: law_relation
+    display: 状態で文が成り立つ
+  x_r_has_next:
+    is: law_relation
+    display: 状態から出る歩みがある
+  x_r_halted:
+    is: law_relation
+    display: 止まった状態である
+  x_base_before:
+    is: law_rule
+    display: before の事実は、2 項の関係
+  x_base_after:
+    is: law_rule
+    display: after の事実は、2 項の関係
+  x_base_by:
+    is: law_rule
+    display: by の事実は、2 項の関係
+  x_base_pre:
+    is: law_rule
+    display: pre の事実は、2 項の関係
+  x_base_pos:
+    is: law_rule
+    display: pos の事実は、2 項の関係
+  x_base_neg:
+    is: law_rule
+    display: neg の事実は、2 項の関係
+  x_base_in:
+    is: law_rule
+    display: in の事実は、2 項の関係
+  x_base_want:
+    is: law_rule
+    display: want の事実は、2 項の関係
+  x_init:
+    is: law_rule
+    display: 最初の状態に含まれる文は成り立つ
+  x_post:
+    is: law_rule
+    display: 歩みの後の状態で、規則が加える文は成り立つ
+  x_frame:
+    is: law_rule
+    display: 規則が取り除かない文は、歩みの前の状態から後の状態へ残る
+  x_next:
+    is: law_rule
+    display: 歩みの前の状態には、次がある
+  x_halt:
+    is: law_rule
+    display: 次がない状態は止まっている
+  x_step:
+    is: law_rule
+    display: 歩みの前の状態で、規則の前提の文は成り立つ
+  x_path:
+    is: law_rule
+    display: 1 つの状態から出る歩みは 1 つ
+  x_function:
+    is: law_rule
+    display: 1 つの歩みの後の状態は 1 つ
+  x_expect:
+    is: law_rule
+    display: 状態で成り立つべき文は、成り立つ
+facts:
+- is: v_use
+  from: exec
+  to: syntax
+- is: v_use
+  from: exec
+  to: runtime
+- is: v_presume
+  from: exec
+  to: closed_world
+- is: v_assume
+  from: x_base_before
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_before
+- is: v_assume
+  from: x_base_before
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_before
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_before
+  to:
+    is: x_r_before
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_after
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_after
+- is: v_assume
+  from: x_base_after
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_after
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_after
+  to:
+    is: x_r_after
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_by
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_by
+- is: v_assume
+  from: x_base_by
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_by
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_by
+  to:
+    is: x_r_by
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_pre
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_pre
+- is: v_assume
+  from: x_base_pre
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_pre
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_pre
+  to:
+    is: x_r_pre
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_pos
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_pos
+- is: v_assume
+  from: x_base_pos
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_pos
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_pos
+  to:
+    is: x_r_pos
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_neg
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_neg
+- is: v_assume
+  from: x_base_neg
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_neg
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_neg
+  to:
+    is: x_r_neg
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_in
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_in
+- is: v_assume
+  from: x_base_in
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_in
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_in
+  to:
+    is: x_r_in
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_base_want
+  to:
+    is: fact_verb
+    from: var3
+    to: exec.v_x_want
+- is: v_assume
+  from: x_base_want
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: x_base_want
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: x_base_want
+  to:
+    is: x_r_want
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_init
+  to:
+    is: x_r_in
+    from: var1
+    to: var2
+- is: v_derive
+  from: x_init
+  to:
+    is: x_r_holds
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_post
+  to:
+    is: x_r_after
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_post
+  to:
+    is: x_r_by
+    from: var1
+    to: var3
+- is: v_assume
+  from: x_post
+  to:
+    is: x_r_pos
+    from: var3
+    to: var4
+- is: v_derive
+  from: x_post
+  to:
+    is: x_r_holds
+    from: var2
+    to: var4
+- is: v_assume
+  from: x_frame
+  to:
+    is: x_r_before
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_frame
+  to:
+    is: x_r_after
+    from: var1
+    to: var3
+- is: v_assume
+  from: x_frame
+  to:
+    is: x_r_by
+    from: var1
+    to: var4
+- is: v_assume
+  from: x_frame
+  to:
+    is: x_r_holds
+    from: var2
+    to: var5
+- is: v_assume
+  from: x_frame
+  to:
+    is: x_r_neg
+    from: var4
+    to: var5
+    neg: true
+- is: v_derive
+  from: x_frame
+  to:
+    is: x_r_holds
+    from: var3
+    to: var5
+- is: v_assume
+  from: x_next
+  to:
+    is: x_r_before
+    from: var1
+    to: var2
+- is: v_derive
+  from: x_next
+  to:
+    is: x_r_has_next
+    from: var2
+- is: v_assume
+  from: x_halt
+  to:
+    is: r_ind_kind
+    from: var1
+    to: state
+- is: v_assume
+  from: x_halt
+  to:
+    is: x_r_has_next
+    from: var1
+    neg: true
+- is: v_derive
+  from: x_halt
+  to:
+    is: x_r_halted
+    from: var1
+- is: v_assume
+  from: x_step
+  to:
+    is: x_r_before
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_step
+  to:
+    is: x_r_by
+    from: var1
+    to: var3
+- is: v_assume
+  from: x_step
+  to:
+    is: x_r_pre
+    from: var3
+    to: var4
+- is: v_require
+  from: x_step
+  to:
+    is: x_r_holds
+    from: var2
+    to: var4
+- is: v_assume
+  from: x_path
+  to:
+    is: x_r_before
+    from: var1
+    to: var3
+- is: v_assume
+  from: x_path
+  to:
+    is: x_r_before
+    from: var2
+    to: var3
+- is: v_require
+  from: x_path
+  to:
+    is: same
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_function
+  to:
+    is: x_r_after
+    from: var1
+    to: var2
+- is: v_assume
+  from: x_function
+  to:
+    is: x_r_after
+    from: var1
+    to: var3
+- is: v_require
+  from: x_function
+  to:
+    is: same
+    from: var2
+    to: var3
+- is: v_assume
+  from: x_expect
+  to:
+    is: x_r_want
+    from: var1
+    to: var2
+- is: v_require
+  from: x_expect
+  to:
+    is: x_r_holds
+    from: var1
+    to: var2
