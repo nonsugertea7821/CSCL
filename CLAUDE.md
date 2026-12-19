@@ -96,15 +96,33 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_open  mem_o_unit
 - m_open  mem_o_claim
 - m_open  mem_o_concepts
+- m_open  mem_o_lean_192
+- m_open  mem_o_lean_194
+- m_open  mem_o_lean_196
+- m_open  mem_o_lean_197
+- m_open  mem_o_lean_198
+- m_open  mem_o_lean_199
+- m_open  mem_o_lean_200
+- m_open  mem_o_lean_244
+- m_open  mem_o_lean_246
+- m_open  mem_o_lean_4
+- m_open  mem_o_lean_284
+- m_open  mem_o_lean_285
+- m_open  mem_o_lean_286
+- m_open  mem_o_lean_287
+- m_open  mem_o_lean_288
+- m_open  mem_o_lean_289
+- m_open  mem_o_lean_290
+- m_open  mem_o_lean_291
 - m_interp  mem_q_mem
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3
 <!-- canon:end -->
 
-言語としての CSCL の完成が目的（ロードマップは issue #2）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。
+言語としての CSCL の完成が目的（ロードマップは docs/roadmap.md）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。
 外れ・判定できなかった結果も、捨てずに記録する。
-人は、横から知識と直観を発言として渡す。発言は、解釈の結果（概念の識別子）として記憶に残し、案の材料に加える。原文は、リポジトリに入れない（公開されるため。#295）。
+人は、横から知識と直観を発言として渡す。発言は、解釈の結果（概念の識別子）として記憶に残し、案の材料に加える。原文は、リポジトリに入れない（公開されるため）。
 
 保証する仕組み（毎ターンの参照、作業後の Exit Check、共有状態への書き込みの禁止）は、フック（`.claude/settings.json`）が行う。ここには書かない（毎回読む範囲が増えるため。`cscl/bootstrap/canon/check_reread.py` が検査）。
 
@@ -168,6 +186,6 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
   5. 1〜3 で決まらないときは、判定できなかったこととして記録する。導けることの証拠でも、導けないことの証拠でもない。次の方向（証明の方針の変更、命題の変更、言語の修正）を選ぶ。
   結果は、証明できた命題、反例を作った命題、判定できなかった命題に分けて、すべて記録する。
 - push の前に、そのブランチの PR があるか、その状態（開いている、閉じている、マージ済み）を確かめる。閉じている、またはマージ済みの PR のブランチには push しない（履歴の書き換えもしない）。main から新しいブランチを作り、未マージの commit を移す。
-- 今後の作業が出たら、必ず issue にして、issue #2 のマイルストーン（M1〜M7）に紐づける。issue の題名の頭に、マイルストーンを付ける。issue #2 の該当マイルストーンの下に、`- [ ] #番号` で載せる。どのマイルストーンか決められないときは、案を書いて選び、理由を issue に書く。
+- 今後の作業が出たら、記憶の開いた問い（m_open）として記録する。参照先で、docs/roadmap.md のどのマイルストーン（M1〜M7）に関わるかを示す。どのマイルストーンか決められないときは、案を選び、理由を記憶に残す。
 - 外部の資料（WordNet など）は、リポジトリに入れず、取得の手順（`fetch.sh`）を置く。
 - 用語だけの修正は、手順と結果の数を変えない。再実行して数が一致することを確かめる。

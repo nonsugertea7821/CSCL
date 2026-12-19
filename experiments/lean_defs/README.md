@@ -1,6 +1,6 @@
 # 解釈と規範の Lean での証明
 
-注記: README は、Interp.lean、Norm.lean、Reach.lean を書いて、Lean が通ったあとに書く。命題は、#286 の定義（CSCL の法則）に合わせて、書く前に決めた。
+注記: README は、Interp.lean、Norm.lean、Reach.lean を書いて、Lean が通ったあとに書く。命題は、node:mem_o_lean_286 の定義（CSCL の法則）に合わせて、書く前に決めた。
 
 ## 調べたこと
 CSCL で定義した解釈の要請（Q6 多義なし、Q7 同義なし、Q8 全域）と、規範（N1 扇出の上限、N2 理解の範囲の上限）について、定義から導ける命題を、Lean で証明する。

@@ -124,6 +124,42 @@ individuals:
     is: m_open
   mem_o_concepts:
     is: m_open
+  mem_o_lean_192:
+    is: m_open
+  mem_o_lean_194:
+    is: m_open
+  mem_o_lean_196:
+    is: m_open
+  mem_o_lean_197:
+    is: m_open
+  mem_o_lean_198:
+    is: m_open
+  mem_o_lean_199:
+    is: m_open
+  mem_o_lean_200:
+    is: m_open
+  mem_o_lean_244:
+    is: m_open
+  mem_o_lean_246:
+    is: m_open
+  mem_o_lean_4:
+    is: m_open
+  mem_o_lean_284:
+    is: m_open
+  mem_o_lean_285:
+    is: m_open
+  mem_o_lean_286:
+    is: m_open
+  mem_o_lean_287:
+    is: m_open
+  mem_o_lean_288:
+    is: m_open
+  mem_o_lean_289:
+    is: m_open
+  mem_o_lean_290:
+    is: m_open
+  mem_o_lean_291:
+    is: m_open
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -375,6 +411,114 @@ facts:
   to: memory
 - is: v_refer
   from: mem_o_concepts
+  to: interp
+- is: v_refer
+  from: mem_o_lean_192
+  to: memory
+- is: v_refer
+  from: mem_o_lean_192
+  to: interp
+- is: v_refer
+  from: mem_o_lean_194
+  to: memory
+- is: v_refer
+  from: mem_o_lean_194
+  to: interp
+- is: v_refer
+  from: mem_o_lean_196
+  to: memory
+- is: v_refer
+  from: mem_o_lean_196
+  to: interp
+- is: v_refer
+  from: mem_o_lean_197
+  to: memory
+- is: v_refer
+  from: mem_o_lean_197
+  to: interp
+- is: v_refer
+  from: mem_o_lean_198
+  to: memory
+- is: v_refer
+  from: mem_o_lean_198
+  to: interp
+- is: v_refer
+  from: mem_o_lean_199
+  to: memory
+- is: v_refer
+  from: mem_o_lean_199
+  to: interp
+- is: v_refer
+  from: mem_o_lean_200
+  to: memory
+- is: v_refer
+  from: mem_o_lean_200
+  to: interp
+- is: v_refer
+  from: mem_o_lean_244
+  to: memory
+- is: v_refer
+  from: mem_o_lean_244
+  to: interp
+- is: v_refer
+  from: mem_o_lean_246
+  to: memory
+- is: v_refer
+  from: mem_o_lean_246
+  to: interp
+- is: v_refer
+  from: mem_o_lean_4
+  to: memory
+- is: v_refer
+  from: mem_o_lean_4
+  to: interp
+- is: v_refer
+  from: mem_o_lean_284
+  to: memory
+- is: v_refer
+  from: mem_o_lean_284
+  to: interp
+- is: v_refer
+  from: mem_o_lean_285
+  to: memory
+- is: v_refer
+  from: mem_o_lean_285
+  to: interp
+- is: v_refer
+  from: mem_o_lean_286
+  to: memory
+- is: v_refer
+  from: mem_o_lean_286
+  to: interp
+- is: v_refer
+  from: mem_o_lean_287
+  to: memory
+- is: v_refer
+  from: mem_o_lean_287
+  to: interp
+- is: v_refer
+  from: mem_o_lean_288
+  to: memory
+- is: v_refer
+  from: mem_o_lean_288
+  to: interp
+- is: v_refer
+  from: mem_o_lean_289
+  to: memory
+- is: v_refer
+  from: mem_o_lean_289
+  to: interp
+- is: v_refer
+  from: mem_o_lean_290
+  to: memory
+- is: v_refer
+  from: mem_o_lean_290
+  to: interp
+- is: v_refer
+  from: mem_o_lean_291
+  to: memory
+- is: v_refer
+  from: mem_o_lean_291
   to: interp
 - is: v_refer
   from: mem_q_mem

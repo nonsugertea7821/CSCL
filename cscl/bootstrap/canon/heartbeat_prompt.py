@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ハートビート（定期実行）の本文を生成する。本文は固定の短い文で、目的・規範・制約・次の作業の中身を持たない。中身は、カノン（CLAUDE.md の生成区画）と記憶から、起こされた側が引く（#296 案 A）。
+"""ハートビート（定期実行）の本文を生成する。本文は固定の短い文で、目的・規範・制約・次の作業の中身を持たない。中身は、カノン（CLAUDE.md の生成区画）と記憶から、起こされた側が引く。
 使い方: python3 cscl/bootstrap/canon/heartbeat_prompt.py            本文を標準出力へ
         python3 cscl/bootstrap/canon/heartbeat_prompt.py --check    cscl/bootstrap/canon/heartbeat_prompt.txt が、生成した本文と一致するか（終了コード 0 = 一致）
         python3 cscl/bootstrap/canon/heartbeat_prompt.py --write    heartbeat_prompt.txt を書き直す

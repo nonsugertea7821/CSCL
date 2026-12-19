@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """カノン（目的・規範・記憶の定義と、記憶のキーの一覧）を、CLAUDE.md の生成区画に書く。SSoT は cscl/library/memory/memory.yaml。
-CLAUDE.md は、圧縮のあとも、コンテキストウインドウの先頭に原文のまま読み込まれる（#293）。
+CLAUDE.md は、圧縮のあとも、コンテキストウインドウの先頭に原文のまま読み込まれる。
 使い方: python3 cscl/bootstrap/canon/gen_claude_block.py           区画を書き直す
         python3 cscl/bootstrap/canon/gen_claude_block.py --check   区画が memory.yaml のカノンと一致するか（終了コード 0 = 一致）"""
 import re, subprocess, sys
