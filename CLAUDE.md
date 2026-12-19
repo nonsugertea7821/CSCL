@@ -106,6 +106,11 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_open  mem_o_lean_200
 - m_open  mem_o_lean_244
 - m_open  mem_o_lean_246
+- m_open  mem_o_ref_roles
+- m_open  mem_o_ref_mutations
+- m_open  mem_o_ref_ancestor
+- m_open  mem_o_ref_main
+- m_open  mem_o_ref_index
 - m_open  mem_o_lean_4
 - m_open  mem_o_lean_284
 - m_open  mem_o_lean_285
