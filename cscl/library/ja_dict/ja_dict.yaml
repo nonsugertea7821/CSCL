@@ -1071,6 +1071,74 @@ individuals:
     is: word
     val:
       text: 軍用地図
+  w267:
+    is: word
+    val:
+      text: 歩みの前の状態
+  w268:
+    is: word
+    val:
+      text: 歩みの後の状態
+  w269:
+    is: word
+    val:
+      text: 歩みが使う書き換え規則
+  w270:
+    is: word
+    val:
+      text: 書き換え規則の前提の文
+  w271:
+    is: word
+    val:
+      text: 書き換え規則が加える文
+  w272:
+    is: word
+    val:
+      text: 書き換え規則が取り除く文
+  w273:
+    is: word
+    val:
+      text: 状態に含まれる文
+  w274:
+    is: word
+    val:
+      text: 状態で成り立つべき文
+  w275:
+    is: word
+    val:
+      text: 記録
+  w276:
+    is: word
+    val:
+      text: 人の原文
+  w277:
+    is: word
+    val:
+      text: 私の復元
+  w278:
+    is: word
+    val:
+      text: 測定
+  w279:
+    is: word
+    val:
+      text: 決定
+  w280:
+    is: word
+    val:
+      text: 開いた問い
+  w281:
+    is: word
+    val:
+      text: 正本の原文
+  w282:
+    is: word
+    val:
+      text: ターン
+  w283:
+    is: word
+    val:
+      text: 人への報告
 facts:
 - is: v_use
   from: ja_dict
@@ -1891,3 +1959,54 @@ facts:
 - is: v_refer
   from: w266
   to: ja_basic.j_map
+- is: v_refer
+  from: w267
+  to: exec.v_x_before
+- is: v_refer
+  from: w268
+  to: exec.v_x_after
+- is: v_refer
+  from: w269
+  to: exec.v_x_by
+- is: v_refer
+  from: w270
+  to: exec.v_x_pre
+- is: v_refer
+  from: w271
+  to: exec.v_x_pos
+- is: v_refer
+  from: w272
+  to: exec.v_x_neg
+- is: v_refer
+  from: w273
+  to: exec.v_x_in
+- is: v_refer
+  from: w274
+  to: exec.v_x_want
+- is: v_refer
+  from: w275
+  to: memory.m_record
+- is: v_refer
+  from: w276
+  to: memory.m_quote
+- is: v_refer
+  from: w277
+  to: memory.m_recon
+- is: v_refer
+  from: w278
+  to: memory.m_measure
+- is: v_refer
+  from: w279
+  to: memory.m_decision
+- is: v_refer
+  from: w280
+  to: memory.m_open
+- is: v_refer
+  from: w281
+  to: memory.m_canon
+- is: v_refer
+  from: w282
+  to: memory.m_turn
+- is: v_refer
+  from: w283
+  to: memory.m_report

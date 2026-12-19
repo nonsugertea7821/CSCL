@@ -6,12 +6,12 @@ library:
 - cscl/library/std/*.yaml
 - cscl/library/ja_basic/*.yaml
 - cscl/library/en_basic/*.yaml
-- cscl/library/ja_dict/*.yaml
-- cscl/library/interp/*.yaml
 - cscl/library/exec/*.yaml
 - cscl/library/exec_world/*.yaml
 - cscl/library/norm/*.yaml
 - cscl/library/memory/*.yaml
+- cscl/library/ja_dict/*.yaml
+- cscl/library/interp/*.yaml
 include: []
 exclude: []
 runs: []
