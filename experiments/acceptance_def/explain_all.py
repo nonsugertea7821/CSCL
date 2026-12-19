@@ -3,6 +3,7 @@
 法則は、各層のファイルの v_assume / v_derive / v_require から機械的に書き出す（手で書き換えない）。
 関係は、記号の表にあるものは記号、ないものは識別子。変数は a, b, c, …。
 使い方: python3 experiments/acceptance_def/explain_all.py   （リポジトリの根から。出力: results/explanation.md）"""
+import sys
 from pathlib import Path
 import yaml
 
@@ -61,7 +62,8 @@ for title, path, only in LAYERS:
             for head in l[kind]:
                 out.append(f"- {kind}[{k}]: " + (" ∧ ".join(l["A"]) or "⊤") + f" ⇒ {head}")
     out.append("")
-(Path(__file__).parent / "results").mkdir(exist_ok=True)
 text = "\n".join(out)
-open(Path(__file__).parent / "results/explanation.md", "w", encoding="utf-8").write(text)
+if "--stdout" not in sys.argv:   # --stdout: 標準出力だけ（毎ターンのハッシュ計算が、作業ツリーのファイルを書き換えない）
+    (Path(__file__).parent / "results").mkdir(exist_ok=True)
+    open(Path(__file__).parent / "results/explanation.md", "w", encoding="utf-8").write(text)
 print(text)

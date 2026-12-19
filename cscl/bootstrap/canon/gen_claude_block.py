@@ -13,7 +13,7 @@ B, E = "<!-- canon:begin（生成: cscl/bootstrap/canon/gen_claude_block.py。�
 
 def definitions():
     """目的・規範・記憶の定義（CSCL の法則を、表示語なしで書き出したもの）。experiments/acceptance_def/explain_all.py の出力。"""
-    out = subprocess.run([sys.executable, str(ROOT / "experiments/acceptance_def/explain_all.py")], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([sys.executable, str(ROOT / "experiments/acceptance_def/explain_all.py"), "--stdout"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     body = out.split("\n", 1)[1].strip("\n")                      # 先頭の題の行を除く
     return re.sub(r"^## ", "### ", body, flags=re.M)
 

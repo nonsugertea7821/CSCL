@@ -2,11 +2,13 @@
 """カノンに従うフックの検査。作業ツリーの写しと、空の状態の置き場で、フックに事象を送り、受け入れ条件の通り・落ちを確かめる。
 使い方: python3 cscl/bootstrap/canon/test_canon_hook.py   （リポジトリの根から。終了コード 0 = 全部合格）"""
 import json, os, shutil, subprocess, sys, tempfile
+import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 T = Path(tempfile.mkdtemp())
-for rel in ("cscl/bootstrap/canon/turn_ref.py", "cscl/library/memory/memory.yaml", ".claude/hooks/canon_hook.py"):
+LIB = [f"cscl/library/{x}/{x}.yaml" for x in ("syntax", "interp", "exec", "norm", "memory", "obsk")]
+for rel in ["cscl/bootstrap/canon/turn_ref.py", "experiments/acceptance_def/explain_all.py", ".claude/hooks/canon_hook.py"] + LIB:
     (T / "proj" / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / rel, T / "proj" / rel)
 ENV = {**os.environ, "CSCL_MEMORY_DIR": str(T / "mem"), "CLAUDE_PROJECT_DIR": str(T / "proj")}
@@ -29,10 +31,13 @@ fire("UserPromptSubmit", "b")
 case("UserPromptSubmit のあとなら、Stop が通る", fire("Stop", "b") is None)
 subprocess.run([sys.executable, str(TURN_REF), "--ack", "検査"], env=ENV, capture_output=True)
 case("報告した版と同じカノンなら、Stop が通る", fire("UserPromptSubmit", "b") and fire("Stop", "b") is None)
-MEM.write_text(MEM.read_text(encoding="utf-8").replace("規模に2乗して理解に必要な範囲を増やさない。", "規模に2乗して理解に必要な範囲を増やさない。（書き換え）"), encoding="utf-8")
+LAW = T / "proj/cscl/library/interp/interp.yaml"   # 目的の定義（解釈の層）から、求める文を 1 つ消す
+Y = yaml.safe_load(LAW.read_text(encoding="utf-8"))
+Y["facts"] = [f for f in Y["facts"] if not (str(f.get("is", "")).split(".")[-1] == "v_require" and f.get("from") == "int_total")]
+LAW.write_text(yaml.safe_dump(Y, allow_unicode=True, sort_keys=False), encoding="utf-8")
 fire("UserPromptSubmit", "b")
 o = fire("Stop", "b")
-case("報告のあとカノンを書き換えると、Stop が止める", bool(o) and o["decision"] == "block" and "報告していない変更" in o["reason"])
+case("報告のあと、目的の定義（法則）を書き換えると、Stop が止める", bool(o) and o["decision"] == "block" and "報告していない変更" in o["reason"])
 case("stop_hook_active のときは、止めない（繰り返しを避ける）", fire("Stop", "b", stop_hook_active=True) is None)
 shutil.rmtree(T, ignore_errors=True)
 sys.exit(1 if bad else 0)
