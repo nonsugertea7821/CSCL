@@ -74,3 +74,6 @@
 
 ## 記録の場所
 ブランチ `exp/norm-def`、ディレクトリ `experiments/norm_def/`（README.md、build_norm.py、build_norm_chain.py、results/）と `cscl/library/norm/`。検査器の変更 2 点: `syntax_facts` の末尾に `n_succ`（識別子の全順序）、`evaluate` の半 naive の結合を、増えた文の前提から始める。
+
+## Exit Check
+10 検査に合格（ノード 275、閉包の最大 53、傾き 1.70）。最初の実行で C1.2（表示語の一意性）が落ちた。鎖を延ばす法則の表示語が、段ごとに同じだったため。表示語に段の数を入れて直し、再実行して合格した。

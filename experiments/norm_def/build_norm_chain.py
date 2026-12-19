@@ -38,7 +38,7 @@ def chain(tag, base_rel, m, label):
     law(f"n_{tag}_c1", f"{label}の鎖は、長さ 1 から始まる"); add(f"n_{tag}_c1", A, at(base_rel, "var1", "var2")); add(f"n_{tag}_c1", V, at(f"n_c_{tag}1", "var1", "var2"))
     for k in range(1, m + 1):
         n = f"n_{tag}_c{k+1}"
-        law(n, f"{label}の鎖を、順序で後の要素へ延ばす")
+        law(n, f"{label}の鎖を、長さ {k} から {k+1} へ、順序で後の要素へ延ばす")
         add(n, A, at(f"n_c_{tag}{k}", "var1", "var2")); add(n, A, at("n_r_lt", "var2", "var3")); add(n, A, at(base_rel, "var1", "var3")); add(n, V, at(f"n_c_{tag}{k+1}", "var1", "var3"))
     law(f"n_{tag}_limit", f"{label}は {m} 以下"); add(f"n_{tag}_limit", A, at(f"n_c_{tag}{m+1}", "var1", "var2")); add(f"n_{tag}_limit", V, at("n_r_never", "var1"))
 
