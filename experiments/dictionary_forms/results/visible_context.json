@@ -1,0 +1,260 @@
+{
+ "r_visible_pairs": 23,
+ "visible": {
+  "en_basic": [
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "ja_basic": [
+   "ja_basic",
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "ontology": [
+   "ontology",
+   "signature"
+  ],
+  "runtime": [
+   "ontology",
+   "runtime",
+   "signature",
+   "syntax"
+  ],
+  "signature": [
+   "signature"
+  ],
+  "std": [
+   "ontology",
+   "signature",
+   "std",
+   "syntax"
+  ],
+  "syntax": [
+   "ontology",
+   "signature",
+   "syntax"
+  ]
+ },
+ "table": {
+  "signature": {
+   "依存する": [],
+   "同じである": [
+    "signature.same"
+   ],
+   "上位である": [],
+   "動詞である": [],
+   "個体の種類": []
+  },
+  "ontology": {
+   "依存する": [
+    "ontology.v_depend",
+    "ontology.depend"
+   ],
+   "同じである": [
+    "ontology.same",
+    "signature.same"
+   ],
+   "上位である": [
+    "ontology.above"
+   ],
+   "動詞である": [],
+   "個体の種類": []
+  },
+  "syntax": {
+   "依存する": [
+    "ontology.v_depend",
+    "ontology.depend"
+   ],
+   "同じである": [
+    "ontology.same",
+    "signature.same"
+   ],
+   "上位である": [
+    "ontology.above",
+    "syntax.r_parent"
+   ],
+   "動詞である": [
+    "syntax.r_verb",
+    "syntax.r_isverb"
+   ],
+   "個体の種類": [
+    "syntax.kind_is",
+    "syntax.ind_kind_self"
+   ]
+  },
+  "std": {
+   "依存する": [
+    "ontology.v_depend",
+    "ontology.depend"
+   ],
+   "同じである": [
+    "ontology.same",
+    "signature.same"
+   ],
+   "上位である": [
+    "ontology.above",
+    "syntax.r_parent"
+   ],
+   "動詞である": [
+    "syntax.r_verb",
+    "syntax.r_isverb"
+   ],
+   "個体の種類": [
+    "syntax.kind_is",
+    "syntax.ind_kind_self"
+   ]
+  },
+  "runtime": {
+   "依存する": [
+    "ontology.v_depend",
+    "ontology.depend"
+   ],
+   "同じである": [
+    "ontology.same",
+    "signature.same"
+   ],
+   "上位である": [
+    "ontology.above",
+    "syntax.r_parent"
+   ],
+   "動詞である": [
+    "syntax.r_verb",
+    "syntax.r_isverb"
+   ],
+   "個体の種類": [
+    "syntax.kind_is",
+    "syntax.ind_kind_self"
+   ]
+  },
+  "ja_basic": {
+   "依存する": [
+    "ontology.v_depend",
+    "ontology.depend"
+   ],
+   "同じである": [
+    "ontology.same",
+    "signature.same"
+   ],
+   "上位である": [
+    "ontology.above",
+    "syntax.r_parent"
+   ],
+   "動詞である": [
+    "syntax.r_verb",
+    "syntax.r_isverb"
+   ],
+   "個体の種類": [
+    "syntax.kind_is",
+    "syntax.ind_kind_self"
+   ]
+  },
+  "en_basic": {
+   "依存する": [
+    "ontology.v_depend",
+    "ontology.depend"
+   ],
+   "同じである": [
+    "ontology.same",
+    "signature.same"
+   ],
+   "上位である": [
+    "ontology.above",
+    "syntax.r_parent"
+   ],
+   "動詞である": [
+    "syntax.r_verb",
+    "syntax.r_isverb"
+   ],
+   "個体の種類": [
+    "syntax.kind_is",
+    "syntax.ind_kind_self"
+   ]
+  }
+ },
+ "summary": {
+  "signature": {
+   "2つ残る語": [],
+   "1つに決まる語": [
+    "同じである"
+   ],
+   "見えない語": [
+    "依存する",
+    "上位である",
+    "動詞である",
+    "個体の種類"
+   ]
+  },
+  "ontology": {
+   "2つ残る語": [
+    "依存する",
+    "同じである"
+   ],
+   "1つに決まる語": [
+    "上位である"
+   ],
+   "見えない語": [
+    "動詞である",
+    "個体の種類"
+   ]
+  },
+  "syntax": {
+   "2つ残る語": [
+    "依存する",
+    "同じである",
+    "上位である",
+    "動詞である",
+    "個体の種類"
+   ],
+   "1つに決まる語": [],
+   "見えない語": []
+  },
+  "std": {
+   "2つ残る語": [
+    "依存する",
+    "同じである",
+    "上位である",
+    "動詞である",
+    "個体の種類"
+   ],
+   "1つに決まる語": [],
+   "見えない語": []
+  },
+  "runtime": {
+   "2つ残る語": [
+    "依存する",
+    "同じである",
+    "上位である",
+    "動詞である",
+    "個体の種類"
+   ],
+   "1つに決まる語": [],
+   "見えない語": []
+  },
+  "ja_basic": {
+   "2つ残る語": [
+    "依存する",
+    "同じである",
+    "上位である",
+    "動詞である",
+    "個体の種類"
+   ],
+   "1つに決まる語": [],
+   "見えない語": []
+  },
+  "en_basic": {
+   "2つ残る語": [
+    "依存する",
+    "同じである",
+    "上位である",
+    "動詞である",
+    "個体の種類"
+   ],
+   "1つに決まる語": [],
+   "見えない語": []
+  }
+ }
+}

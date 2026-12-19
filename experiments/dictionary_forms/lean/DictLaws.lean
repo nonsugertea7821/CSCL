@@ -69,6 +69,29 @@ theorem remaining_all : remaining true true true = 2 := by decide
 /-- 鍵 8 通りのどれでも、残る衝突は 2 語以上。 -/
 theorem remaining_ge_two : ∀ d s i : Bool, 2 ≤ remaining d s i := by decide
 
+/-! (3) 書く領域から見える領域を鍵に足す（追加 6）。見える領域の表は results/visible_context.json から写した（私が置いた）。 -/
+def visible : String → List String
+  | "signature" => ["signature"]
+  | "ontology" => ["ontology", "signature"]
+  | "syntax" => ["ontology", "signature", "syntax"]
+  | "std" => ["ontology", "signature", "std", "syntax"]
+  | "runtime" => ["ontology", "runtime", "signature", "syntax"]
+  | "ja_basic" => ["ja_basic", "ontology", "signature", "std", "syntax"]
+  | "en_basic" => ["ontology", "signature", "std", "syntax"]
+  | _ => []
+
+/-- 書く領域 D から、2 概念の両方が見える衝突の数（D 自身も見える）。 -/
+def bothVisible (D : String) : Nat :=
+  (data.filter (fun c => (D :: visible D).contains c.a.dom && (D :: visible D).contains c.b.dom)).length
+
+theorem both_signature : bothVisible "signature" = 0 := by decide
+theorem both_ontology : bothVisible "ontology" = 2 := by decide
+theorem both_syntax : bothVisible "syntax" = 5 := by decide
+theorem both_ja_basic : bothVisible "ja_basic" = 5 := by decide
+theorem both_en_basic : bothVisible "en_basic" = 5 := by decide
+theorem both_std : bothVisible "std" = 5 := by decide
+theorem both_runtime : bothVisible "runtime" = 5 := by decide
+
 #print axioms four_types
 #print axioms remaining_ge_two
 #print axioms wB_iff

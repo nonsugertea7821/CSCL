@@ -263,3 +263,55 @@ Fin 2 の上の関係 4 つ。衝突 5 語（概念 10）。鍵の組み合わ�
 
 ## 記録の場所
 ブランチ `exp/dictionary-forms`、`experiments/dictionary_forms/lean/DictLaws.lean`。
+
+---
+
+# 追加 6 の結果: 書く領域から見える領域を鍵に足したときの、衝突 5 語（#275）
+
+## 調べたこと
+語から概念を引く向きで、書く領域 D から `v_use` で見える領域を鍵に足すと、衝突 5 語（依存する・同じである・上位である・動詞である・個体の種類）のうち、D から両方の概念が見えて曖昧さが残る語の数がどう変わるかを測った。判定は人が行う。
+
+## 世界の作り方・資料
+型検査器の世界に法則を当てて導いた `r_visible`（`visible_self`・`visible_use` と推移）。書く領域は 7（signature・ontology・syntax・std・runtime・ja_basic・en_basic）。衝突の概念の領域は、追加 1 の表。
+
+## 規模
+`r_visible` の組 23（領域 7 の各々から見える領域）。衝突 5 語（概念 10）。
+
+## 語ごとの答え
+D から両方の概念が見える語（曖昧さが残る語）の数:
+
+| 書く領域 D | 見える領域 | 残る語の数 | 残る語 |
+|---|---|---|---|
+| signature | signature | 0 | （同じである は signature の 1 概念に決まる） |
+| ontology | ontology・signature | 2 | 依存する・同じである（上位である は ontology の 1 概念に決まる） |
+| syntax | ontology・signature・syntax | 5 | すべて |
+| std | 上に std | 5 | すべて |
+| runtime | ontology・runtime・signature・syntax | 5 | すべて |
+| ja_basic | ontology・signature・std・syntax と自身 | 5 | すべて |
+| en_basic | ontology・signature・std・syntax | 5 | すべて |
+
+Lean（`lean/DictLaws.lean` の `both_signature`〜`both_runtime`）で、同じ数を `decide` で確かめた。
+
+衝突の 2 組（動詞である、個体の種類）の中身（`results/extension_pairs.json`）:
+
+| 組 | 比べたもの | 結果 |
+|---|---|---|
+| r_verb / r_isverb | 導出結果（外延） | 44 と 44 で、共通 44（完全に同じ集合） |
+| r_verb / r_isverb | 導く法則 | r_verb は verb_by_holds・verb_by_pre・verb_inherit、r_isverb は isverb |
+| r_kind / r_ind_kind | 外延 | 592 と 2,209、共通 311 |
+| kind_is / ind_kind_self | 法則の頭 | それぞれ r_kind、r_ind_kind（前提は `is` で同じ） |
+
+## 読めること
+- 見える領域を鍵に足して絞れるのは、signature と ontology で書くときだけ。語を使う側の領域（syntax・std・runtime・ja_basic・en_basic）では、5 語がすべて残る。言語の領域（ja_basic・en_basic）は、そのすべてを見る。
+- 動詞である（r_verb / r_isverb）は、導出結果が同じ集合で、導く法則が別。別の名の同じ関係（定義の重複）の可能性と、導出の根拠が別の 2 つの関係が現状は一致している可能性が、どちらもある。決めるのは人。
+- 個体の種類（kind_is / ind_kind_self）は、頭の関係が別（r_kind と r_ind_kind）で、外延も別。同じ表示語を持つ別の法則。
+- 弱い根拠: 外延は現行の世界 1 つでの比較。
+
+## 限界
+- 書く領域から見える領域を鍵に足したときに、言語の領域（ja_basic・en_basic）で残る衝突の語の数（5 語）が限界であることを #275 で Lean を用いて証明した。
+
+## 突破口
+絞る鍵として、導出先の関係（kind_is → r_kind、ind_kind_self → r_ind_kind）を足すと、個体の種類は 1 つに決まる。動詞である（r_verb / r_isverb）は、外延が同じなので、関係を 1 つにまとめる案（概念の側の整理）と、表示語を 2 つに分ける案（辞書の側）の 2 案があり、どちらを選ぶかは人の判断。次の実測は、導出先の関係を鍵に足した辞書で、衝突 5 語がどうなるかを、#275 の次の段階にする。
+
+## 記録の場所
+ブランチ `exp/dictionary-forms`、`experiments/dictionary_forms/`（`visible_context.py`、`extension_pairs.py`、`lean/DictLaws.lean`、`results/visible_context.json`、`results/extension_pairs.json`）。

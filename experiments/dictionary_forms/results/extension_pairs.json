@@ -1,0 +1,42 @@
+{
+ "r_verb/r_isverb": {
+  "a": 44,
+  "b": 44,
+  "共通": 44,
+  "aだけ": 0,
+  "bだけ": 0
+ },
+ "r_kind/r_ind_kind": {
+  "a": 592,
+  "b": 2209,
+  "共通": 311,
+  "aだけ": 281,
+  "bだけ": 1898
+ },
+ "kind_is/ind_kind_self": {
+  "kind_is": {
+   "前提": [
+    "is"
+   ],
+   "頭": [
+    "r_kind"
+   ]
+  },
+  "ind_kind_self": {
+   "前提": [
+    "is"
+   ],
+   "頭": [
+    "r_ind_kind"
+   ]
+  }
+ },
+ "r_verb を導く法則": [
+  "verb_by_holds",
+  "verb_by_pre",
+  "verb_inherit"
+ ],
+ "r_isverb を導く法則": [
+  "isverb"
+ ]
+}

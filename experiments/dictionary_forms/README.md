@@ -98,3 +98,6 @@ CLAUDE.md の「設計」の進め方に従い、これは**案づくりの材�
 - 調べること: 型検査器の世界で、法則から導かれる `r_visible(領域, 領域)`（`visible_self`・`visible_use` と推移）を求め、(a) 書く領域 D（signature・ontology・syntax・std・runtime・ja_basic・en_basic の 7）ごとに、衝突 5 語のうち、D から見える概念が 2 つ残る語の数と名前、(b) D から見える概念が 1 つに決まる語、(c) どの概念も見えない語を表にする。
 - 衝突の概念の領域は、追加 1 の表（ontology・signature・syntax）。
 - 手順: `visible_context.py`。仮定: 概念の領域は、YAML の領域（個体は、その個体を書いたファイルの領域）。閾値は置かない。判定は人が行う。
+
+### 追加 6 の追記（結果を見たあと）
+`visible_context.py` の結果、領域を鍵に足しても、言語の領域（ja_basic・en_basic）では 5 語がすべて残った。残る 2 語（動詞である = r_verb / r_isverb、個体の種類 = kind_is / ind_kind_self）が、同じ概念を 2 つの名で書いたものか、別の概念かを見るために、`extension_pairs.py` を足した。2 つの関係の導出結果（外延）を比べ、2 つの法則の頭（導出する関係）を比べる。
