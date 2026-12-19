@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""カノンに従うフックの検査。作業ツリーの写しと、空の状態の置き場で、フックに事象を送り、受け入れ条件の通り・落ちを確かめる。
+使い方: python3 cscl/bootstrap/canon/test_canon_hook.py   （リポジトリの根から。終了コード 0 = 全部合格）"""
+import json, os, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+T = Path(tempfile.mkdtemp())
+for rel in ("cscl/bootstrap/canon/turn_ref.py", "cscl/library/memory/memory.yaml", ".claude/hooks/canon_hook.py"):
+    (T / "proj" / rel).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / rel, T / "proj" / rel)
+ENV = {**os.environ, "CSCL_MEMORY_DIR": str(T / "mem"), "CLAUDE_PROJECT_DIR": str(T / "proj")}
+HOOK, TURN_REF, MEM = T / "proj/.claude/hooks/canon_hook.py", T / "proj/cscl/bootstrap/canon/turn_ref.py", T / "proj/cscl/library/memory/memory.yaml"
+
+
+def fire(ev, sid, **kw):
+    r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps({"hook_event_name": ev, "session_id": sid, **kw}), capture_output=True, text=True, env=ENV)
+    return json.loads(r.stdout) if r.stdout.strip() else None
+
+
+bad = []
+def case(name, ok): print(("合格 " if ok else "不合格 ") + name); (None if ok else bad.append(name))
+
+o = fire("SessionStart", "a", source="compact")
+case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", bool(o) and "目的関数" in o["hookSpecificOutput"]["additionalContext"] and "記憶のキー" in o["hookSpecificOutput"]["additionalContext"])
+o = fire("Stop", "b")
+case("このターンの参照がなければ、Stop が止める", bool(o) and o["decision"] == "block")
+fire("UserPromptSubmit", "b")
+case("UserPromptSubmit のあとなら、Stop が通る", fire("Stop", "b") is None)
+subprocess.run([sys.executable, str(TURN_REF), "--ack", "検査"], env=ENV, capture_output=True)
+case("報告した版と同じカノンなら、Stop が通る", fire("UserPromptSubmit", "b") and fire("Stop", "b") is None)
+MEM.write_text(MEM.read_text(encoding="utf-8").replace("規模に2乗して理解に必要な範囲を増やさない。", "規模に2乗して理解に必要な範囲を増やさない。（書き換え）"), encoding="utf-8")
+fire("UserPromptSubmit", "b")
+o = fire("Stop", "b")
+case("報告のあとカノンを書き換えると、Stop が止める", bool(o) and o["decision"] == "block" and "報告していない変更" in o["reason"])
+case("stop_hook_active のときは、止めない（繰り返しを避ける）", fire("Stop", "b", stop_hook_active=True) is None)
+shutil.rmtree(T, ignore_errors=True)
+sys.exit(1 if bad else 0)

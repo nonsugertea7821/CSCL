@@ -762,8 +762,7 @@ def evaluate(rules, F, V):
                 for i, (neg, rel, _) in enumerate(cs):
                     if neg or rel == "same" or rel not in delta.by:
                         continue
-                    cs2 = [cs[i]] + cs[:i] + cs[i + 1:]   # 増えた文の前提を先頭に置いて結合する（全部の文を総当たりしない）
-                    for b in list(_match(cs2, 0, F, V, {}, (0, delta))):
+                    for b in list(_match(cs, 0, F, V, {}, (i, delta))):
                         for r, xs in heads(cs, b, outs):
                             if not F.has(r, xs):
                                 new.add(r, xs)

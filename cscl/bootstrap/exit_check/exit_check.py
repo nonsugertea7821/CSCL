@@ -5,6 +5,7 @@
   目的 C1.1 型検査器が成功 / C1.2 表示語の一意性（ノードと個体。同じ領域の中）に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（test_worlds.py）が成功
   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい（N が変わらなければ T が base 以下）/ C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下
   文書 C3.1 変えた結果の文書（experiments/**/results*.md と docs/adr/*.md）が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ / C4.1 目的・規範・記憶を参照した記録があり、目的・規範の正本に、人へ報告していない変更が無い（turn_ref.py --check。head にその script があるとき）
+  カノン C4.1 目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い / C4.2 カノンに従うフック（SessionStart の compact を含む、UserPromptSubmit、Stop）が登録されている / C4.3 フックの検査が合格
 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。"""
 import sys, os, re, json, glob, math, shutil, subprocess, tempfile, collections, argparse, importlib
 def sh(cmd, cwd): return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
@@ -99,10 +100,19 @@ def main():
     row("C3.1", "変えた結果の文書が、限界の検査と否定形の検査に通る", not bad, f"対象 {len(docs)} 件、不合格 {bad[:3]}")
     lean = [f for f in ch if f.endswith(".lean")]; nol = [f for f in lean if "autoImplicit false" not in open(os.path.join(head, f), encoding="utf-8").read()]
     row("C3.2", "変えた Lean ファイルが `set_option autoImplicit false` を持つ", not nol, f"対象 {len(lean)} 件、不足 {nol[:3]}")
-    tr = os.path.join(head, "experiments/memory_domain/turn_ref.py")   # C4.1 人を呼ぶ受け入れ条件（2026-12-19）: 参照の記録があり、目的・規範の正本に、報告していない変更が無い
+    tr = os.path.join(head, "cscl/bootstrap/canon/turn_ref.py")   # C4.1 人を呼ぶ受け入れ条件（2026-12-19）: 参照の記録があり、目的・規範の正本に、報告していない変更が無い
     if os.path.exists(tr):
         x = subprocess.run([sys.executable, tr, "--check"], capture_output=True, text=True)
         row("C4.1", "目的・規範・記憶を参照した記録があり、目的・規範の正本に、人へ報告していない変更が無い", x.returncode == 0, (x.stdout.strip().splitlines() or ["出力なし"])[-1])
+    hk = os.path.join(head, ".claude/hooks/canon_hook.py")   # C4.2・C4.3 カノンに従うフック: 登録されていて、受け入れ条件の通り・落ちが動く
+    if os.path.exists(hk):
+        st = json.load(open(os.path.join(head, ".claude/settings.json"), encoding="utf-8")).get("hooks", {})
+        reg = lambda ev: any("canon_hook.py" in h.get("command", "") for g in st.get(ev, []) for h in g.get("hooks", []))
+        comp = any("compact" in g.get("matcher", "") for g in st.get("SessionStart", []))
+        miss = [ev for ev in ("SessionStart", "UserPromptSubmit", "Stop") if not reg(ev)] + ([] if comp else ["SessionStart の compact"])
+        row("C4.2", "カノンに従うフック（SessionStart の compact を含む、UserPromptSubmit、Stop）が登録されている", not miss, f"不足 {miss}")
+        x = subprocess.run([sys.executable, "cscl/bootstrap/canon/test_canon_hook.py"], capture_output=True, text=True, cwd=head)
+        row("C4.3", "フックの検査（参照なしで止まる、書き換えで止まる、報告後は通る）が合格", x.returncode == 0, f"不合格 {[l for l in x.stdout.splitlines() if l.startswith('不合格')][:2]}")
     print("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|")
     for x in rows: print(f"| {x['検査']} | {x['内容']} | {x['結果']} | {x['詳細']} |")
     if a.json: json.dump({"head": mh, "base": mb, "rows": rows}, open(a.json, "w"), ensure_ascii=False, indent=1)

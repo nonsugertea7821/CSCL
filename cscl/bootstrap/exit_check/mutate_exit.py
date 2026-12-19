@@ -2,7 +2,7 @@
 import subprocess, re, json, os
 os.chdir(subprocess.run("git rev-parse --show-toplevel", shell=True, capture_output=True, text=True).stdout.strip())
 def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
-def reset(): sh("git checkout -q -- . && git clean -fdq -e experiments/exit_check")
+def reset(): sh("git checkout -q -- . && git clean -fdq -e cscl/bootstrap/exit_check -e experiments/exit_check")
 def edit(p, f): s = open(p, encoding="utf-8").read(); open(p, "w", encoding="utf-8").write(f(s))
 SY = "cscl/library/syntax/syntax.yaml"; J = "cscl/library/ja_basic/ja_basic.yaml"
 def m_disp(s):
@@ -17,7 +17,7 @@ cases = [("M0 変異なし", lambda: None), ("M1 個体の表示語を重複（�
 out = []
 for name, f in cases:
     reset(); f()
-    r = sh("python3 experiments/exit_check/exit_check.py --base origin/main")
+    r = sh("python3 cscl/bootstrap/exit_check/exit_check.py --base origin/main")
     fails = [l.split("|")[1].strip() for l in r.stdout.splitlines() if "| FAIL |" in l]
     out.append({"変異": name, "FAIL の検査": fails, "終了コード": r.returncode}); print(out[-1], flush=True)
 reset(); json.dump(out, open("experiments/exit_check/results/mutation.json", "w"), ensure_ascii=False, indent=1)

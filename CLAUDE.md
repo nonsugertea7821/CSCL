@@ -5,7 +5,7 @@
 外れ・判定できなかった結果も、捨てずに記録する。
 人は、横から知識と直観を発言として渡す。発言は原文のまま記憶に残し、案の材料に加える。
 
-毎ターンの最初に `python3 experiments/memory_domain/turn_ref.py` を実行し、目的・規範・記憶を参照する。作業の前後に Exit Check（`python3 experiments/exit_check/exit_check.py --base origin/main --head <作業ツリー>`）を走らせる。
+毎ターンの最初に `python3 cscl/bootstrap/canon/turn_ref.py` を実行し、目的・規範・記憶を参照する。作業の前後に Exit Check（`python3 cscl/bootstrap/exit_check/exit_check.py --base origin/main --head <作業ツリー>`）を走らせる。
 
 ## 書き方
 
