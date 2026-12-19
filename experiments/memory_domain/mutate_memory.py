@@ -24,13 +24,13 @@ def m_orphan_decision():
 def m_unknown_kind():
     d = copy.deepcopy(good); d["individuals"]["mem_x_new"] = {"is": "m_nokind", "display": "種類が不明", "val": {"text": "x"}}; return d
 def m_dup_display():
-    d = copy.deepcopy(good); d["individuals"]["mem_q_dup"] = {"is": "m_quote", "display": "根の確認", "val": {"text": "重複"}}; return d
+    d = copy.deepcopy(good); d["individuals"]["mem_q_dup"] = {"is": "m_open", "display": "根の確認", "val": {"text": "重複"}}; return d
 def m_dangling():
     d = copy.deepcopy(good); d["facts"].append({"is": "v_refer", "from": "mem_q_root", "to": "mem_nowhere"}); return d
 def m_no_text():
-    d = copy.deepcopy(good); d["individuals"]["mem_q_empty"] = {"is": "m_quote", "display": "本文なし", "val": {"text": ""}}; return d
+    d = copy.deepcopy(good); d["individuals"]["mem_q_empty"] = {"is": "m_open", "display": "本文なし", "val": {"text": ""}}; return d
 def m_two_kinds():
-    d = copy.deepcopy(good); d["individuals"]["mem_q_two"] = {"is": ["m_quote", "m_recon"], "display": "種類が 2 つ", "val": {"text": "x"}}; return d
+    d = copy.deepcopy(good); d["individuals"]["mem_q_two"] = {"is": ["m_open", "m_interp"], "display": "種類が 2 つ", "val": {"text": "x"}}; return d
 
 
 CASES = [("M0", "変異なし", lambda: copy.deepcopy(good)), ("M1", "決定から根へ着く参照を消す", m_drop_ref), ("M2", "参照のない決定を足す", m_orphan_decision),

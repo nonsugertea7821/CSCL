@@ -4,21 +4,14 @@ nodes:
     display: 記録
     extends: passage
     mod: refer_from_sentence
-  m_quote:
-    display: 人の原文
-    extends: m_record
-    mod:
-      of:
-      - j_say
-      - new
-  m_recon:
-    display: 私の復元
+  m_interp:
+    display: 私の解釈
     extends: m_record
     mod:
       of:
       - v_refer
       - from
-      with: m_quote
+      with: m_record
   m_measure:
     display: 測定
     extends: m_record
@@ -44,7 +37,7 @@ nodes:
       with: m_decision
   m_canon:
     display: カノン
-    extends: m_quote
+    extends: m_record
     mod:
       of:
       - v_refer
@@ -67,7 +60,7 @@ nodes:
       with: m_canon
   m_report:
     display: 人への報告
-    extends: m_recon
+    extends: m_interp
     mod:
       of:
       - j_say
@@ -77,12 +70,12 @@ individuals:
     is: domain
     display: 記憶
   mem_q_root:
-    is: m_quote
+    is: m_interp
     display: 根の確認
     val:
-      text: あってる／それの上にCSCLの全てがある／Leanの識別子とCSCLのExpressionの対応もそうだし
+      text: 根の確認。CSCL の全体が根の上にある。Lean の識別子と CSCL の Expression の対応も、根の上にある。
   mem_r_root:
-    is: m_recon
+    is: m_interp
     display: 根
     val:
       text: '有限の窓を持つ複数の主体が、概念認識を一貫させる（出典: ADR 0002 の背景と、人の窓についての発言）'
@@ -102,27 +95,27 @@ individuals:
     val:
       text: 規模に2乗して理解に必要な範囲を増やさない。
   mem_q_adr:
-    is: m_quote
-    display: ADR 依存の発言
+    is: m_interp
+    display: ADR 依存の整理
     val:
-      text: ADRに依存すると過去のADRを要求し規模に比例して増大するのでダメだ
+      text: ADR への依存は、過去の ADR を読む範囲を規模に比例して増やす（規範に反する）。
   mem_q_auto:
-    is: m_quote
-    display: 自走の発言
+    is: m_interp
+    display: 自走の条件
     val:
-      text: ここからは完全に自走させる／目的、規範、記憶の3つが揃い、目的と規範を忘却しない仕掛け(Exit Check)があれば自走出来ると見た
+      text: 自走の条件は、目的・規範・記憶の 3 つが揃い、目的と規範を忘れない仕掛け（Exit Check）があること。
   mem_q_free:
-    is: m_quote
-    display: ADR を自由にする発言
+    is: m_interp
+    display: ADR の位置づけ
     val:
-      text: ADRを使うというアイデア自体自由に弄っていい／人に依存しない方向に切り替えるので、その種の指示は全て捨ててOK／残るのは目的、規範、記憶だけだ／ExitCheckも広義で記憶に入る
+      text: ADR を使う案は固定でなく、変えてよい。人への依存から離れる方向に切り替え、人の指示を土台に置かない。残る土台は目的・規範・記憶で、Exit Check も広い意味で記憶に入る。
   mem_q_hold:
-    is: m_quote
-    display: 共有状態の制約の発言
+    is: m_interp
+    display: 共有状態の制約の解除条件
     val:
-      text: 目的・規範・記憶を整えたところで呼んで／そうしたらこの制約も外せる
+      text: 目的・規範・記憶が整ったとき、人を呼ぶ。そのとき、共有状態への書き込みの制約を外せる。
   mem_r_obj:
-    is: m_recon
+    is: m_interp
     display: 目的と根の関係
     val:
       text: 目的（一意に記述・解釈・実行）と規範（読込範囲の固定）は、どちらも根から導かれる。窓が有限なので、読む範囲を固定し、解釈を一意にする必要がある
@@ -157,10 +150,10 @@ individuals:
     is: law_rule
     display: 決定は、根に着く
   mem_q_mem:
-    is: m_quote
-    display: 記憶の実装方法の発言
+    is: m_interp
+    display: 記憶の実装方法の案
     val:
-      text: 必要そうなのは記憶の外部化と畳み込み。直前のトランスクリプトのうち記録するべき範囲を記憶のドメインにCSCLの概念として記述し、その識別子を介してLeanで証明し、特定のキーから引き出せるようにして検索機構から読み出せるようにして、キーの一覧のみを常に見る。これを作業開始前に行えば読み出せるだろうか。
+      text: 記憶の外部化と畳み込みを行う。記録する範囲を、記憶のドメインに CSCL の概念として書き、その識別子を介して Lean で証明する。特定のキーから引き出せるようにして、検索機構から読み出し、キーの一覧だけを常に見る。作業開始前にこれを行えば読み出せるか、が問い。
   mem_turn_1:
     is: m_turn
     display: 見本のターン 1
@@ -176,6 +169,11 @@ individuals:
     display: 見本のターン 3
     val:
       text: 毎ターンの最初に turn_ref を実行し、目的・規範・記憶のカノンを読む（見本）
+  mem_d_new:
+    is: m_decision
+    display: 参照のない決定
+    val:
+      text: x
 facts:
 - is: v_use
   from: memory

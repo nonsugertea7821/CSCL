@@ -76,20 +76,20 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - D[ok_syn]: I_K(a, c) ∧ I_K(b, d) ∧ ≈_K(c, d) ∧ a ≠ b ⇒ S_K(a, b)
 
 ### 記憶のキー（種類・識別子。表示語は付けない。名前は辞書で付ける）
-- m_quote  mem_q_root
-- m_recon  mem_r_root
+- m_interp  mem_q_root
+- m_interp  mem_r_root
 - m_index  mem_k_index
 - m_canon  mem_q_obj
 - m_canon  mem_q_norm
-- m_quote  mem_q_adr
-- m_quote  mem_q_auto
-- m_quote  mem_q_free
-- m_quote  mem_q_hold
-- m_recon  mem_r_obj
+- m_interp  mem_q_adr
+- m_interp  mem_q_auto
+- m_interp  mem_q_free
+- m_interp  mem_q_hold
+- m_interp  mem_r_obj
 - m_measure  mem_t_count
 - m_decision  mem_d_mem
 - m_open  mem_o_unit
-- m_quote  mem_q_mem
+- m_interp  mem_q_mem
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3

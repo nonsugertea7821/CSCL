@@ -1110,36 +1110,32 @@ individuals:
   w276:
     is: word
     val:
-      text: 人の原文
+      text: 私の解釈
   w277:
     is: word
     val:
-      text: 私の復元
+      text: 測定
   w278:
     is: word
     val:
-      text: 測定
+      text: 決定
   w279:
     is: word
     val:
-      text: 決定
+      text: 開いた問い
   w280:
     is: word
     val:
-      text: 開いた問い
+      text: カノン
   w281:
     is: word
     val:
-      text: カノン
+      text: キーの一覧
   w282:
     is: word
     val:
-      text: キーの一覧
-  w283:
-    is: word
-    val:
       text: ターン
-  w284:
+  w283:
     is: word
     val:
       text: 人への報告
@@ -1992,28 +1988,25 @@ facts:
   to: memory.m_record
 - is: v_refer
   from: w276
-  to: memory.m_quote
+  to: memory.m_interp
 - is: v_refer
   from: w277
-  to: memory.m_recon
-- is: v_refer
-  from: w278
   to: memory.m_measure
 - is: v_refer
-  from: w279
+  from: w278
   to: memory.m_decision
 - is: v_refer
-  from: w280
+  from: w279
   to: memory.m_open
 - is: v_refer
-  from: w281
+  from: w280
   to: memory.m_canon
 - is: v_refer
-  from: w282
+  from: w281
   to: memory.m_index
 - is: v_refer
-  from: w283
+  from: w282
   to: memory.m_turn
 - is: v_refer
-  from: w284
+  from: w283
   to: memory.m_report
