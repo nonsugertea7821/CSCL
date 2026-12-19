@@ -2,6 +2,10 @@ name: check
 on:
   push:
   pull_request:
+# 同じブランチの push と pull_request の二重起動は、あとの 1 本だけ残す
+concurrency:
+  group: check-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -28,3 +32,4 @@ jobs:
       - run: CSCL_CONFIG=cscl.sig_class.yaml python cscl/bootstrap/type_checker/type_checker.py
       - run: python3 cscl/bootstrap/refs/test_check_refs.py
       - run: python3 cscl/bootstrap/refs/check_refs.py
+      - run: python3 experiments/trichotomy/test_classify.py

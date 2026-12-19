@@ -3,8 +3,8 @@
   "内容": "変異なし",
   "検査の終了コード": 0,
   "出力の先頭": [
-   "検査に成功: ノード 284（うち動詞の語根 43、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
-   "  memory: {'記録': 17, 'カノン': 3, '未報告のカノン': 3}"
+   "検査に成功: ノード 293（うち動詞の語根 43、役割 4）、基礎の関係 8、分類の軸 6、領域 0",
+   "  memory: {'記録': 43, 'カノン': 3, '未報告のカノン': 3}"
   ]
  },
  "M1": {
@@ -30,7 +30,7 @@
   "出力の先頭": [
    "検査に失敗: 3 件",
    " - ontology.yaml mem_x_new: 個体は {is: 種類, display} で書き、種類はノード",
-   " - ontology.yaml facts[1261]: from の mem_x_new は、動詞 syntax.v_refer のその位置（ontology.continuant）を占められない"
+   " - ontology.yaml facts[1331]: from の mem_x_new は、動詞 syntax.v_refer のその位置（ontology.continuant）を占められない"
   ]
  },
  "M4": {
@@ -46,7 +46,7 @@
   "検査の終了コード": 1,
   "出力の先頭": [
    "検査に失敗: 1 件",
-   " - cscl/library/memory/memory.yaml facts[62]: to の mem_nowhere が、個体にもノードにも解決できない（事実が法則の世界から落ちる）"
+   " - cscl/library/memory/memory.yaml facts[132]: to の mem_nowhere が、個体にもノードにも解決できない（事実が法則の世界から落ちる）"
   ]
  },
  "M6": {
@@ -62,7 +62,7 @@
   "検査の終了コード": 1,
   "出力の先頭": [
    "Traceback (most recent call last):",
-   "  File \"/tmp/claude-0/s/058073541650/scratchpad/wt28/cscl/bootstrap/type_checker/type_checker.py\", line 1705, in <module",
+   "  File \"/tmp/claude-0/s/058073541650/scratchpad/wt29/cscl/bootstrap/type_checker/type_checker.py\", line 1705, in <module",
    "    main()"
   ]
  }
