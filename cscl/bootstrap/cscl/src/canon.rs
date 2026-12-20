@@ -123,11 +123,48 @@ pub const PROMPT: &str = "ハートビート。保証する仕組み（毎ター
 4. 終わりに、記憶へ追記して commit し、数・事実・限界をチャットに短く出す。
 ";
 
+/// 自走の前提（cscl/bootstrap/canon/premises.yaml）。(識別子, 文, 保証する Exit Check の行, 課題)
+pub fn premises(root: &Path) -> Vec<(String, String, Vec<String>, String)> {
+    let y: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(root.join("cscl/bootstrap/canon/premises.yaml")).unwrap_or_default()).unwrap_or(serde_yaml::Value::Null);
+    let s = |v: &serde_yaml::Value, k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    y.get("premises")
+        .and_then(|p| p.as_sequence())
+        .map(|a| {
+            a.iter()
+                .map(|p| {
+                    let g = p.get("guards").and_then(|g| g.as_sequence()).map(|g| g.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+                    (s(p, "id"), s(p, "text"), g, s(p, "todo"))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// 前提の文（ハートビートの先頭と SessionStart の文脈に出す）
+pub fn premises_text(root: &Path) -> String {
+    let ps = premises(root);
+    if ps.is_empty() {
+        return String::new();
+    }
+    let mut o = String::from("前提（検査で保証する。cscl/bootstrap/canon/premises.yaml）:\n");
+    for (id, t, g, todo) in &ps {
+        let tail = if g.is_empty() { format!("保証: 未（課題: {todo}）") } else { format!("保証: {}", g.join("・")) };
+        o.push_str(&format!("{id} {t}（{tail}）\n"));
+    }
+    o
+}
+
+pub fn full_prompt(root: &Path) -> String {
+    format!("{}{PROMPT}", premises_text(root))
+}
+
 pub fn run_heartbeat(args: Vec<String>) -> i32 {
-    let txt = default_root().join("cscl/bootstrap/canon/heartbeat_prompt.txt");
+    let root = default_root();
+    let prompt = full_prompt(&root);
+    let txt = root.join("cscl/bootstrap/canon/heartbeat_prompt.txt");
     if args.iter().any(|a| a == "--write") {
-        std::fs::write(&txt, PROMPT).expect("write");
-        println!("書いた: heartbeat_prompt.txt {} 文字", PROMPT.chars().count());
+        std::fs::write(&txt, &prompt).expect("write");
+        println!("書いた: heartbeat_prompt.txt {} 文字", prompt.chars().count());
         return 0;
     }
     let check_file = args.iter().position(|a| a == "--check-file").and_then(|i| args.get(i + 1)).map(PathBuf::from);
@@ -136,9 +173,9 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
         let ok = match std::fs::read_to_string(&f) {
             Ok(t) => {
                 if check_file.is_none() {
-                    t.trim() == PROMPT.trim()
+                    t.trim() == prompt.trim()
                 } else {
-                    t.trim().starts_with(PROMPT.trim())
+                    t.trim().starts_with(prompt.trim())
                 }
             }
             Err(_) => false,
@@ -146,7 +183,7 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
         println!("{} は、生成した本文と{}", f.display(), if ok { "一致" } else { "違う（cscl heartbeat-prompt --write、または、アカウント側の本文の更新）" });
         return if ok { 0 } else { 1 };
     }
-    print!("{PROMPT}");
+    print!("{prompt}");
     0
 }
 

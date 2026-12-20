@@ -5,7 +5,7 @@
 //!   目的 C1.1 型検査器が成功 / C1.2 辞書の字面の一意性に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（世界の対称性）が成功
 //!   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい / C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下 / C2.5 毎回読む文
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
-//!   カノン C4.1〜C4.7、参照 C5.1〜C5.3、分類 C6.1
+//!   カノン C4.1〜C4.8、参照 C5.1〜C5.3、分類 C6.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
 use crate::canon::tree_hash;
 use crate::canon2::{mem_dir, turn_ref};
@@ -349,6 +349,33 @@ pub fn run(args: Vec<String>) -> i32 {
         let r = selfcmd(&["reread", &head.to_string_lossy()], &head);
         let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("保証の重複") || l.starts_with("規則")).collect();
         row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", r.0 == 0, d.join(" / ").chars().take(150).collect());
+    }
+    // C4.8 自走の前提（premises.yaml）が、リポジトリに在り、保証する Exit Check の行が実在し、橋渡しの文書の行が天井を超えない
+    if head.join("cscl/bootstrap/canon/premises.yaml").exists() {
+        let ps = crate::canon::premises(&head);
+        let src = std::fs::read_to_string(head.join("cscl/bootstrap/cscl/src/exit_check.rs")).unwrap_or_default();
+        let hb = std::fs::read_to_string(head.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
+        let mut bad: Vec<String> = vec![];
+        for (id, t, g, todo) in &ps {
+            if t.is_empty() || !hb.contains(t.as_str()) {
+                bad.push(format!("{id}: 本文に無い"));
+            }
+            if g.is_empty() && todo.is_empty() {
+                bad.push(format!("{id}: 保証も課題も無い"));
+            }
+            for x in g {
+                if !src.contains(&format!("row(\"{x}\"")) {
+                    bad.push(format!("{id}: 行 {x} が無い"));
+                }
+            }
+        }
+        let plan = std::fs::read_to_string(head.join("docs/plan.md")).unwrap_or_default();
+        let br = plan.lines().filter(|l| l.contains("node:mem_")).count();
+        let bc: usize = std::fs::read_to_string(head.join("cscl/library/memory/bridge_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
+        if br > bc {
+            bad.push(format!("橋渡しの行 {br} > 天井 {bc}"));
+        }
+        row("C4.8", "自走の前提（premises.yaml）: 全前提がハートビートの本文に在り、保証する Exit Check の行が実在し、内容を文書で持つ橋渡しの行（docs/plan.md の node: 行）が天井（bridge_ceiling.txt、目標 0）以下", bad.is_empty(), format!("前提 {} 件、橋渡しの行 {br}（天井 {bc}）、不合格 {}", ps.len(), pyl(&bad[..bad.len().min(3)])));
     }
     let ar = sh(Command::new("git").args(["ls-files", "cscl/library/memory/archive"]).current_dir(&head));
     let arl: Vec<String> = ar.1.split_whitespace().map(String::from).collect();
