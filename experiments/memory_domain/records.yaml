@@ -280,9 +280,13 @@ records:
 - is: m_turn
   id: mem_turn_3
   refs: [mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_measure
+  id: mem_t_rustlines
+  refs: [mem_d_all_rust, mem_t_pylines, mem_o_py_to_rust, memory]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
   mem_t_open: {count: 45}
   mem_t_pylines: {count: 3646}
   mem_t_rust: {duration: 8.4}
+  mem_t_rustlines: {count: 7709}
