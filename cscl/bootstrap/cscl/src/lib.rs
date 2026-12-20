@@ -18,3 +18,4 @@ pub mod classify;
 pub mod exit_check;
 pub mod mem;
 pub mod mutate;
+pub mod display;

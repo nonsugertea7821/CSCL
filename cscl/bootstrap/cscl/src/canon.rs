@@ -143,7 +143,7 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
             }
             Err(_) => false,
         };
-        println!("{} は、生成した本文と{}", f.display(), if ok { "一致" } else { "違う（heartbeat_prompt.py --write、または、アカウント側の本文の更新）" });
+        println!("{} は、生成した本文と{}", f.display(), if ok { "一致" } else { "違う（cscl heartbeat-prompt --write、または、アカウント側の本文の更新）" });
         return if ok { 0 } else { 1 };
     }
     print!("{PROMPT}");
@@ -165,7 +165,7 @@ pub fn run_reread(args: Vec<String>) -> i32 {
     let full = std::fs::read_to_string(root.join("CLAUDE.md")).unwrap_or_default();
     let hb = std::fs::read_to_string(root.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
     let files: Vec<(&str, String)> = vec![("CLAUDE.md", hand_written(&full)), ("heartbeat_prompt.txt", hb.clone())];
-    let guaranteed = [(r"turn_ref\.py", "Stop フック（毎ターンの参照）"), (r"Exit Check（`?python3", "Stop フック（作業後の Exit Check）"), (r"main への push|force-push|PR のマージ", "PreToolUse フック（共有状態への書き込みの禁止）")];
+    let guaranteed = [(r"turn[_-]ref(\.py)?", "Stop フック（毎ターンの参照）"), (r"Exit Check（`?(python3|cscl)", "Stop フック（作業後の Exit Check）"), (r"main への push|force-push|PR のマージ", "PreToolUse フック（共有状態への書き込みの禁止）")];
     let mut dup = vec![];
     for (f, t) in &files {
         for (i, line) in t.lines().enumerate() {

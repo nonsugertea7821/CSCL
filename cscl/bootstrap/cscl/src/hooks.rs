@@ -228,7 +228,7 @@ pub fn canon_hook() -> i32 {
         let mem0 = st.get(&format!("{sid}#mem")).and_then(|x| x.as_str()).map(String::from);
         let human = data.get("transcript_path").and_then(|x| x.as_str()).map_or(false, |tp| !tp.is_empty() && turns(tp).last().map_or(false, |l| l.contains(&"org_human")));
         if human && mem0.is_some() && mem0.as_deref() == Some(mem_hash(&root).as_str()) {
-            jout(json!({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/library/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.py → build_memory.py）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。"}));
+            jout(json!({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/library/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.yaml → `cscl build-memory`）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。"}));
             return 0;
         }
         let before = st.get(&format!("{sid}#tree")).and_then(|x| x.as_str()).map(String::from);
