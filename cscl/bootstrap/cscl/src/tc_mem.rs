@@ -36,6 +36,19 @@ pub fn check(b: &Built) -> Val {
             }
         }
     }
+    // 記録の内容の事実（v_refer・v_fold・v_come_after 以外で、記録を始点とするもの）: 終点が、動詞のその位置の種類に当たる
+    for (j, f) in facts.iter().enumerate() {
+        let (Some(verb), Some(from), Some(to)) = (f.gs("is"), f.gs("from"), f.gs("to")) else { continue };
+        if matches!(short(verb), "v_refer" | "v_fold" | "v_come_after") || !inds.get(from).map_or(false, |x| kind_of(x).starts_with("m_")) {
+            continue;
+        }
+        let vq = t.resolve(verb, "memory").unwrap_or_else(|| verb.to_string());
+        let kind = t.i.get(to).cloned().or_else(|| if t.has_n(to) { Some(to.to_string()) } else { None }).and_then(|k| t.resolve(&k, "memory")).or_else(|| t.resolve(to, "memory"));
+        let end = t.end(&vq, "to");
+        if end.is_some() && !t.occupies(kind.as_deref().unwrap_or(""), end.as_deref().unwrap_or(""), &vq) {
+            err(crate::tc_build::occupy_error(&format!("{name} facts[{j}]"), "to", to, verb, &end.unwrap_or_default()));
+        }
+    }
     for (iid, x) in &inds {
         if kind_of(x).starts_with("m_") && x.gv("val").is_map() {
             for (axis, v) in x.gv("val").as_map().unwrap() {

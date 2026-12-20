@@ -23,6 +23,8 @@ pub struct Mem {
     pub after: Vec<(String, String)>,
     /// 軸 order の値（記録 → 値）
     pub order: HashMap<String, f64>,
+    /// 記録の内容の事実（v_refer・v_fold・v_come_after 以外の、記録を始点とする事実）: 記録 → "動詞>終点" の並び
+    pub content: HashMap<String, Vec<String>>,
 }
 
 fn s_of(v: &Val) -> String {
@@ -50,6 +52,7 @@ pub fn load() -> Mem {
     let mut folded = HashSet::new();
     let mut after = vec![];
     let mut order = HashMap::new();
+    let mut content: HashMap<String, Vec<String>> = HashMap::new();
     if let Some(m) = d.get("individuals").and_then(|x| x.as_map()) {
         for (k, v) in m {
             if let Some(o) = v.get("val").and_then(|x| x.get("order")).and_then(|x| x.as_f64()) {
@@ -62,6 +65,10 @@ pub fn load() -> Mem {
         if is == "v_come_after" {
             after.push((f.get("from").map(s_of).unwrap_or_default(), f.get("to").map(s_of).unwrap_or_default()));
         }
+        let from = f.get("from").map(s_of).unwrap_or_default();
+        if kind.contains_key(&from) && !matches!(is.as_str(), "v_refer" | "v_fold" | "v_come_after") {
+            content.entry(from.clone()).or_default().push(format!("{is}>{}", f.get("to").map(s_of).unwrap_or_default()));
+        }
         if is == "v_refer" || is == "v_fold" {
             let to = f.get("to").map(s_of).unwrap_or_default();
             refs.entry(f.get("from").map(s_of).unwrap_or_default()).or_default().push(to.clone());
@@ -70,7 +77,7 @@ pub fn load() -> Mem {
             }
         }
     }
-    Mem { i, kind, refs, nodes, folded, after, order }
+    Mem { i, kind, refs, nodes, folded, after, order, content }
 }
 
 impl Mem {
@@ -92,7 +99,10 @@ impl Mem {
     pub fn line(&self, k: &str) -> String {
         match self.kind.get(k) {
             None => format!("({}) {k}", if self.nodes.contains(k) { "ノード" } else { "領域の個体" }),
-            Some(is) => format!("[{is}] {k} → {}", self.refs.get(k).map(|r| r.join(", ")).unwrap_or_default()),
+            Some(is) => {
+                let c = self.content.get(k).map(|c| format!(" | {}", c.join(", "))).unwrap_or_default();
+                format!("[{is}] {k} → {}{c}", self.refs.get(k).map(|r| r.join(", ")).unwrap_or_default())
+            }
         }
     }
 
@@ -227,6 +237,7 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             for (k, is) in &m.i {
                 if is == "m_open" && !closed.contains(k) {
                     let mut r = m.refs.get(k).cloned().unwrap_or_default();
+                    r.extend(m.content.get(k).cloned().unwrap_or_default());
                     r.sort();
                     r.dedup();
                     *g.entry(r).or_default() += 1;
@@ -241,6 +252,7 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             let mut g: indexmap::IndexMap<(String, Vec<String>), Vec<String>> = indexmap::IndexMap::new();
             for (k, is) in &m.i {
                 let mut r = m.refs.get(k).cloned().unwrap_or_default();
+                r.extend(m.content.get(k).cloned().unwrap_or_default());
                 r.sort();
                 r.dedup();
                 g.entry((is.clone(), r)).or_default().push(k.clone());
@@ -366,6 +378,8 @@ fn mp(pairs: Vec<(&str, Val)>) -> Val {
 pub fn build_memory_text() -> (String, String) {
     let r = Val::parse(&std::fs::read_to_string(tc::root().join("experiments/memory_domain/records.yaml")).expect("records.yaml")).expect("records.yaml");
     let mut d = Val::parse(&std::fs::read_to_string(memory_path()).expect("memory.yaml")).expect("memory.yaml");
+    let does: Vec<(String, String, String)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().flat_map(|x| x.gv("does").as_list().cloned().unwrap_or_default().iter().map(|p| { let l = p.as_list().cloned().unwrap_or_default(); (x.gv("id").disp(), l.get(0).map(|y| y.disp()).unwrap_or_default(), l.get(1).map(|y| y.disp()).unwrap_or_default()) }).collect::<Vec<_>>()).collect();
+    let does_verbs: HashSet<String> = does.iter().map(|d| d.1.clone()).collect();
     let recs: Vec<(String, String, Vec<String>, Vec<String>)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().map(|x| (x.gv("is").disp(), x.gv("id").disp(), x.gv("refs").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default(), x.gv("after").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default())).collect();
     let vals = r.gv("vals").clone();
     let fl = folds(&recs.iter().map(|(k, id, _, _)| (k.clone(), id.clone())).collect::<Vec<_>>());
@@ -390,7 +404,8 @@ pub fn build_memory_text() -> (String, String) {
     }
     let mut facts: Vec<Val> = d.gv("facts").as_list().cloned().unwrap_or_default().into_iter().filter(|f| {
         let is = f.get("is").map(s_of).unwrap_or_default();
-        !((is == "v_refer" || is == "v_fold" || is == "v_come_after") && f.get("from").map_or(false, |x| ids.contains(&s_of(x))))
+        let _ = (&is, &does_verbs);
+        !f.get("from").map_or(false, |x| ids.contains(&s_of(x)))
     }).collect();
     let fact = |is: &str, a: &str, b: &str| mp(vec![("is", Val::from(is)), ("from", Val::from(a)), ("to", Val::from(b))]);
     for (_, rid, refs, _) in &recs {
@@ -407,6 +422,9 @@ pub fn build_memory_text() -> (String, String) {
         for t in aft {
             facts.push(fact("v_come_after", rid, t));
         }
+    }
+    for (rid, v, t) in &does {
+        facts.push(fact(v, rid, t));
     }
     d.set("individuals", inds);
     d.set("facts", Val::List(facts));

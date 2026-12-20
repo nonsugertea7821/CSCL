@@ -243,7 +243,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
             let ov = f.gv(other);
             if let Some(os) = ov.as_str() {
                 if d.individuals.contains_key(os) && !t.occupies(t.i.get(os).map(|x| x.as_str()).unwrap_or(""), oe.as_deref().unwrap_or(""), &verb) {
-                    err(format!("{wh}: {other} の {os} は、動詞 {verb} のその位置（{}）を占められない", oe.clone().unwrap_or_default()));
+                    err(occupy_error(&wh, other, os, &verb, &oe.clone().unwrap_or_default()));
                     continue;
                 }
             }
@@ -537,6 +537,11 @@ pub fn build() -> Built {
         t.o.domains.get_mut(&did).unwrap().display = Some(d);
     }
     Built { t, dm, core }
+}
+
+/// 動詞の位置を占められない、のエラー文（領域の事実と、記憶の記録の内容の事実が使う）
+pub fn occupy_error(wh: &str, side: &str, who: &str, verb: &str, end: &str) -> String {
+    format!("{wh}: {side} の {who} は、動詞 {verb} のその位置（{end}）を占められない")
 }
 
 /// cscl.yaml の checkers に書いた、領域に固有の検査。{領域: 結果}。

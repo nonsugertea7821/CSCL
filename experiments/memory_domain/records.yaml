@@ -286,18 +286,23 @@ records:
 - is: m_open
   id: mem_o_st_3d
   refs: [memory, interp, v_measure, m_finite_window, m_turn]
+  does: [[v_measure, mem_o_compaction]]
 - is: m_open
   id: mem_o_st_4
   refs: [memory, interp, v_express, v_design, m_open]
+  does: [[v_express, m_open]]
 - is: m_open
   id: mem_o_st_5
   refs: [memory, interp, v_externalize, m_canon, m_turn, m_autorun]
+  does: [[v_externalize, m_canon]]
 - is: m_open
   id: mem_o_st_6
   refs: [memory, interp, m_shared, v_externalize, org_system]
+  does: [[v_externalize, m_shared]]
 - is: m_open
   id: mem_o_st_7
   refs: [memory, interp, v_measure, org_human, org_me, org_system]
+  does: [[v_measure, interp]]
 - is: m_open
   id: mem_o_open_order
   refs: [memory, interp, mem_o_recall]
@@ -382,6 +387,12 @@ records:
 - is: m_open
   id: mem_o_authoring
   refs: [mem_q_authoring, cscl, concept_expression, definition, org_human, v_express, v_measure]
+- is: m_measure
+  id: mem_t_content
+  refs: [memory, v_measure, v_express, v_externalize, m_open, m_shared]
+- is: m_decision
+  id: mem_d_content_facts
+  refs: [mem_t_content, memory, v_express, v_measure, mem_q_obj, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -404,6 +415,7 @@ vals:
   mem_t_vocab: {count: 6}
   mem_t_hb: {count: 34}
   mem_t_er: {count: 1}
+  mem_t_content: {count: 5}
   mem_t_indist: {count: 31}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
