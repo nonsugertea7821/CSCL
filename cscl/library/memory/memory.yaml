@@ -2422,6 +2422,21 @@ facts:
   from: mem_f_decision_2
   to: mem_d_content_facts
 - is: v_measure
+  from: mem_o_lean_262
+  to: law_rule
+- is: v_measure
+  from: mem_o_lean_265
+  to: ontology
+- is: v_measure
+  from: mem_o_lean_284
+  to: m_exit_check
+- is: v_measure
+  from: mem_o_lean_288
+  to: m_turn
+- is: v_measure
+  from: mem_o_lean_289
+  to: m_report
+- is: v_measure
   from: mem_o_st_3d
   to: mem_o_compaction
 - is: v_express

@@ -118,9 +118,11 @@ records:
 - is: m_open
   id: mem_o_lean_262
   refs: [memory, interp]
+  does: [[v_measure, law_rule]]
 - is: m_open
   id: mem_o_lean_265
   refs: [memory, interp]
+  does: [[v_measure, ontology]]
 - is: m_open
   id: mem_o_lean_267
   refs: [memory, interp]
@@ -133,6 +135,7 @@ records:
 - is: m_open
   id: mem_o_lean_284
   refs: [memory, interp]
+  does: [[v_measure, m_exit_check]]
 - is: m_open
   id: mem_o_lean_285
   refs: [memory, interp]
@@ -145,9 +148,11 @@ records:
 - is: m_open
   id: mem_o_lean_288
   refs: [memory, interp]
+  does: [[v_measure, m_turn]]
 - is: m_open
   id: mem_o_lean_289
   refs: [memory, interp]
+  does: [[v_measure, m_report]]
 - is: m_open
   id: mem_o_lean_290
   refs: [memory, interp]
