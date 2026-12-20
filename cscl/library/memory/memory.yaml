@@ -414,6 +414,10 @@ individuals:
     is: m_open
     val:
       order: 0.6
+  mem_t_indist:
+    is: m_measure
+    val:
+      count: 31
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1462,11 +1466,29 @@ facts:
   from: mem_o_st_3d
   to: interp
 - is: v_refer
+  from: mem_o_st_3d
+  to: v_measure
+- is: v_refer
+  from: mem_o_st_3d
+  to: m_finite_window
+- is: v_refer
+  from: mem_o_st_3d
+  to: m_turn
+- is: v_refer
   from: mem_o_st_4
   to: memory
 - is: v_refer
   from: mem_o_st_4
   to: interp
+- is: v_refer
+  from: mem_o_st_4
+  to: v_express
+- is: v_refer
+  from: mem_o_st_4
+  to: v_design
+- is: v_refer
+  from: mem_o_st_4
+  to: m_open
 - is: v_refer
   from: mem_o_st_5
   to: memory
@@ -1474,17 +1496,50 @@ facts:
   from: mem_o_st_5
   to: interp
 - is: v_refer
+  from: mem_o_st_5
+  to: v_externalize
+- is: v_refer
+  from: mem_o_st_5
+  to: m_canon
+- is: v_refer
+  from: mem_o_st_5
+  to: m_turn
+- is: v_refer
+  from: mem_o_st_5
+  to: m_autorun
+- is: v_refer
   from: mem_o_st_6
   to: memory
 - is: v_refer
   from: mem_o_st_6
   to: interp
 - is: v_refer
+  from: mem_o_st_6
+  to: m_shared
+- is: v_refer
+  from: mem_o_st_6
+  to: v_externalize
+- is: v_refer
+  from: mem_o_st_6
+  to: org_system
+- is: v_refer
   from: mem_o_st_7
   to: memory
 - is: v_refer
   from: mem_o_st_7
   to: interp
+- is: v_refer
+  from: mem_o_st_7
+  to: v_measure
+- is: v_refer
+  from: mem_o_st_7
+  to: org_human
+- is: v_refer
+  from: mem_o_st_7
+  to: org_me
+- is: v_refer
+  from: mem_o_st_7
+  to: org_system
 - is: v_refer
   from: mem_o_open_order
   to: memory
@@ -1728,6 +1783,21 @@ facts:
 - is: v_refer
   from: mem_o_code_nl
   to: mem_r_root
+- is: v_refer
+  from: mem_t_indist
+  to: memory
+- is: v_refer
+  from: mem_t_indist
+  to: interp
+- is: v_refer
+  from: mem_t_indist
+  to: v_measure
+- is: v_refer
+  from: mem_t_indist
+  to: v_express
+- is: v_refer
+  from: mem_t_indist
+  to: m_open
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2001,6 +2071,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_1
   to: mem_t_hb
+- is: v_fold
+  from: mem_f_measure_1
+  to: mem_t_indist
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
