@@ -1,0 +1,252 @@
+domain: heartbeat
+individuals:
+  heartbeat:
+    is: domain
+  hb_fired:
+    is: sentence
+  hb_human_read:
+    is: sentence
+  hb_next:
+    is: sentence
+  hb_worked:
+    is: sentence
+  hb_recorded:
+    is: sentence
+  hb_exit_ok:
+    is: sentence
+  hb_pushed:
+    is: sentence
+  pr_p1:
+    is: sentence
+  pr_p2:
+    is: sentence
+  pr_p3:
+    is: sentence
+  pr_p4:
+    is: sentence
+  pr_p5:
+    is: sentence
+  pr_p6:
+    is: sentence
+  hb_r1:
+    is: rewrite_rule
+  hb_r2:
+    is: rewrite_rule
+  hb_r3:
+    is: rewrite_rule
+  hb_r4:
+    is: rewrite_rule
+  hb_r5:
+    is: rewrite_rule
+  hb_r6:
+    is: rewrite_rule
+  hb_s0:
+    is: state
+  hb_s1:
+    is: state
+  hb_s2:
+    is: state
+  hb_s3:
+    is: state
+  hb_s4:
+    is: state
+  hb_s5:
+    is: state
+  hb_s6:
+    is: state
+  hb_t1:
+    is: run
+  hb_t2:
+    is: run
+  hb_t3:
+    is: run
+  hb_t4:
+    is: run
+  hb_t5:
+    is: run
+  hb_t6:
+    is: run
+facts:
+- is: v_use
+  from: heartbeat
+  to: syntax
+- is: v_use
+  from: heartbeat
+  to: runtime
+- is: v_use
+  from: heartbeat
+  to: exec
+- is: v_use
+  from: heartbeat
+  to: memory
+- is: v_refer
+  from: hb_fired
+  to: m_autorun
+- is: v_refer
+  from: hb_human_read
+  to: org_human
+- is: v_refer
+  from: hb_next
+  to: m_open
+- is: v_refer
+  from: hb_worked
+  to: v_perform
+- is: v_refer
+  from: hb_recorded
+  to: m_decision
+- is: v_refer
+  from: hb_exit_ok
+  to: m_exit_check
+- is: v_refer
+  from: hb_pushed
+  to: m_shared
+- is: exec.v_x_in
+  from: hb_s0
+  to: hb_fired
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p1
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p2
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p3
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p4
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p5
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p6
+- is: exec.v_x_pre
+  from: hb_r1
+  to: hb_fired
+- is: exec.v_x_pos
+  from: hb_r1
+  to: hb_human_read
+- is: exec.v_x_neg
+  from: hb_r1
+  to: hb_fired
+- is: exec.v_x_before
+  from: hb_t1
+  to: hb_s0
+- is: exec.v_x_after
+  from: hb_t1
+  to: hb_s1
+- is: exec.v_x_by
+  from: hb_t1
+  to: hb_r1
+- is: exec.v_x_pre
+  from: hb_r2
+  to: hb_human_read
+- is: exec.v_x_pos
+  from: hb_r2
+  to: hb_next
+- is: exec.v_x_neg
+  from: hb_r2
+  to: hb_human_read
+- is: exec.v_x_before
+  from: hb_t2
+  to: hb_s1
+- is: exec.v_x_after
+  from: hb_t2
+  to: hb_s2
+- is: exec.v_x_by
+  from: hb_t2
+  to: hb_r2
+- is: exec.v_x_pre
+  from: hb_r3
+  to: hb_next
+- is: exec.v_x_pos
+  from: hb_r3
+  to: hb_worked
+- is: exec.v_x_neg
+  from: hb_r3
+  to: hb_next
+- is: exec.v_x_before
+  from: hb_t3
+  to: hb_s2
+- is: exec.v_x_after
+  from: hb_t3
+  to: hb_s3
+- is: exec.v_x_by
+  from: hb_t3
+  to: hb_r3
+- is: exec.v_x_pre
+  from: hb_r4
+  to: hb_worked
+- is: exec.v_x_pos
+  from: hb_r4
+  to: hb_recorded
+- is: exec.v_x_neg
+  from: hb_r4
+  to: hb_worked
+- is: exec.v_x_before
+  from: hb_t4
+  to: hb_s3
+- is: exec.v_x_after
+  from: hb_t4
+  to: hb_s4
+- is: exec.v_x_by
+  from: hb_t4
+  to: hb_r4
+- is: exec.v_x_pre
+  from: hb_r5
+  to: hb_recorded
+- is: exec.v_x_pos
+  from: hb_r5
+  to: hb_exit_ok
+- is: exec.v_x_neg
+  from: hb_r5
+  to: hb_recorded
+- is: exec.v_x_before
+  from: hb_t5
+  to: hb_s4
+- is: exec.v_x_after
+  from: hb_t5
+  to: hb_s5
+- is: exec.v_x_by
+  from: hb_t5
+  to: hb_r5
+- is: exec.v_x_pre
+  from: hb_r6
+  to: hb_exit_ok
+- is: exec.v_x_pos
+  from: hb_r6
+  to: hb_pushed
+- is: exec.v_x_neg
+  from: hb_r6
+  to: hb_exit_ok
+- is: exec.v_x_before
+  from: hb_t6
+  to: hb_s5
+- is: exec.v_x_after
+  from: hb_t6
+  to: hb_s6
+- is: exec.v_x_by
+  from: hb_t6
+  to: hb_r6
+- is: exec.v_x_want
+  from: hb_s6
+  to: hb_pushed
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p1
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p2
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p3
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p4
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p5
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p6

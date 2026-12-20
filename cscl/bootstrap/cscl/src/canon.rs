@@ -116,11 +116,7 @@ pub fn run_turn_origin(args: Vec<String>) -> i32 {
 }
 
 // ---- ハートビート ----
-pub const PROMPT: &str = "ハートビート。保証する仕組み（毎ターンの参照、作業後の Exit Check、共有状態への書き込みの禁止）は、フックが行う。ここには書かない。
-1. 人の新しい発言を先に読む（チャットと GitHub のコメント。[SYSTEM NOTIFICATION] は人の入力ではない）。圧縮のあとは、トランスクリプトの最近の人の発言を読む。
-2. 作業ツリー（ブランチ impl/canon）は、リポジトリ（/home/user/CSCL）の git の worktree の一覧から探す。
-3. 記憶（リポジトリの cscl/library/memory/memory.yaml。キーの一覧は CLAUDE.md の生成区画。移行前の記録は archive/MEMORY.md の末尾）の開いた問い（m_open）のうち、目的の順序で先頭のものを進める。無ければ、本文の末尾に段取りがあれば、その未完了の先頭。
-4. 終わりに、記憶へ追記して commit し、数・事実・限界をチャットに短く出す。
+pub const PROMPT: &str = "作業ツリーは、git worktree list から探す（impl/claude-tidy）。次の作業は `cscl recall next`。[SYSTEM NOTIFICATION] は人の入力ではない。圧縮のあとは、トランスクリプトの最近の人の発言を読む。
 ";
 
 /// 自走の前提（cscl/bootstrap/canon/premises.yaml）。(識別子, 文, 保証する Exit Check の行, 課題)
@@ -154,8 +150,54 @@ pub fn premises_text(root: &Path) -> String {
     o
 }
 
+/// ハートビートの手順（cscl/library/heartbeat/heartbeat.yaml の世界の歩みを、辞書の語で書き出す）。型検査が、各歩みで規則の前提の文が成り立つこと、最終状態で目標の文（前提 P1〜P6 を含む）が成り立つことを保証する。
+pub fn heartbeat_steps(root: &Path) -> String {
+    let rd = |p: &str| -> serde_yaml::Value { serde_yaml::from_str(&std::fs::read_to_string(root.join(p)).unwrap_or_default()).unwrap_or(serde_yaml::Value::Null) };
+    let (hb, dict) = (rd("cscl/library/heartbeat/heartbeat.yaml"), rd("cscl/library/ja_dict/ja_dict.yaml"));
+    let mut text: std::collections::HashMap<String, String> = Default::default();
+    let mut wtext: std::collections::HashMap<String, String> = Default::default();
+    if let Some(m) = dict.get("individuals").and_then(|x| x.as_mapping()) {
+        for (k, v) in m {
+            if let (Some(k), Some(t)) = (k.as_str(), v.get("val").and_then(|v| v.get("text")).and_then(|t| t.as_str())) {
+                wtext.insert(k.to_string(), t.to_string());
+            }
+        }
+    }
+    for f in dict.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default() {
+        let g = |k: &str| f.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+        if let Some(t) = wtext.get(&g("from")) {
+            text.insert(g("to"), t.clone());
+        }
+    }
+    let t = |k: &str| text.get(k).cloned().unwrap_or_else(|| k.to_string());
+    let facts = hb.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default();
+    let of = |verb: &str| -> Vec<(String, String)> {
+        facts.iter().filter(|f| f.get("is").and_then(|x| x.as_str()) == Some(verb)).map(|f| (f.get("from").and_then(|x| x.as_str()).unwrap_or("").to_string(), f.get("to").and_then(|x| x.as_str()).unwrap_or("").to_string())).collect()
+    };
+    let (before, by) = (of("exec.v_x_before"), of("exec.v_x_by"));
+    let (pre, pos, neg) = (of("exec.v_x_pre"), of("exec.v_x_pos"), of("exec.v_x_neg"));
+    let list = |v: &Vec<(String, String)>, r: &str| -> String { v.iter().filter(|(a, _)| a == r).map(|(_, b)| t(b)).collect::<Vec<_>>().join("・") };
+    let init: Vec<String> = of("exec.v_x_in").into_iter().map(|(_, b)| b).collect();
+    let mut state = of("exec.v_x_in").first().map(|(a, _)| a.clone()).unwrap_or_default();
+    let (after, mut out) = (of("exec.v_x_after"), String::from("手順（cscl/library/heartbeat/heartbeat.yaml。型検査が、各歩みで前提の文が成り立つこと、最終状態で目標の文が成り立つことを保証する）:\n"));
+    let _ = init;
+    let mut n = 0;
+    while let Some((run, _)) = before.iter().find(|(_, s)| *s == state) {
+        let Some((_, rule)) = by.iter().find(|(r, _)| r == run) else { break };
+        n += 1;
+        out.push_str(&format!("{n}. {} ⇒ {}（取り除く: {}）\n", list(&pre, rule), list(&pos, rule), list(&neg, rule)));
+        match after.iter().find(|(r, _)| r == run) {
+            Some((_, s)) => state = s.clone(),
+            None => break,
+        }
+    }
+    let goals: Vec<String> = of("exec.v_x_want").into_iter().filter(|(a, _)| *a == state).map(|(_, b)| t(&b)).collect();
+    out.push_str(&format!("目標（最終状態で成り立つ）: {}\n", goals.join("・")));
+    out
+}
+
 pub fn full_prompt(root: &Path) -> String {
-    format!("{}{PROMPT}", premises_text(root))
+    format!("ハートビート。\n{}{}{PROMPT}", premises_text(root), heartbeat_steps(root))
 }
 
 pub fn run_heartbeat(args: Vec<String>) -> i32 {

@@ -3446,6 +3446,138 @@ individuals:
     is: word
     val:
       text: 字面が同じ二つの語は、同じ語
+  w862:
+    is: word
+    val:
+      text: ハートビート
+  w863:
+    is: word
+    val:
+      text: ハートビートが発火した
+  w864:
+    is: word
+    val:
+      text: 人の新しい発言を読んだ
+  w865:
+    is: word
+    val:
+      text: 次の作業を選んだ
+  w866:
+    is: word
+    val:
+      text: 作業した
+  w867:
+    is: word
+    val:
+      text: 判断と測定を記憶に記録した
+  w868:
+    is: word
+    val:
+      text: Exit Check が全て合格した
+  w869:
+    is: word
+    val:
+      text: ブランチを push した
+  w870:
+    is: word
+    val:
+      text: 前提 P1（目的・規範・記憶が揃う）
+  w871:
+    is: word
+    val:
+      text: 前提 P2（記録の内容は概念）
+  w872:
+    is: word
+    val:
+      text: 前提 P3（概念を足す前の手順）
+  w873:
+    is: word
+    val:
+      text: 前提 P4（指標は目的を測る）
+  w874:
+    is: word
+    val:
+      text: 前提 P5（判定は私）
+  w875:
+    is: word
+    val:
+      text: 前提 P6（発言の原文を入れない）
+  w876:
+    is: word
+    val:
+      text: ハートビートの規則 1
+  w877:
+    is: word
+    val:
+      text: ハートビートの規則 2
+  w878:
+    is: word
+    val:
+      text: ハートビートの規則 3
+  w879:
+    is: word
+    val:
+      text: ハートビートの規則 4
+  w880:
+    is: word
+    val:
+      text: ハートビートの規則 5
+  w881:
+    is: word
+    val:
+      text: ハートビートの規則 6
+  w882:
+    is: word
+    val:
+      text: ハートビートの状態 0
+  w883:
+    is: word
+    val:
+      text: ハートビートの状態 1
+  w884:
+    is: word
+    val:
+      text: ハートビートの状態 2
+  w885:
+    is: word
+    val:
+      text: ハートビートの状態 3
+  w886:
+    is: word
+    val:
+      text: ハートビートの状態 4
+  w887:
+    is: word
+    val:
+      text: ハートビートの状態 5
+  w888:
+    is: word
+    val:
+      text: ハートビートの状態 6
+  w889:
+    is: word
+    val:
+      text: ハートビートの歩み 1
+  w890:
+    is: word
+    val:
+      text: ハートビートの歩み 2
+  w891:
+    is: word
+    val:
+      text: ハートビートの歩み 3
+  w892:
+    is: word
+    val:
+      text: ハートビートの歩み 4
+  w893:
+    is: word
+    val:
+      text: ハートビートの歩み 5
+  w894:
+    is: word
+    val:
+      text: ハートビートの歩み 6
 facts:
 - is: v_use
   from: ja_dict
@@ -6075,3 +6207,102 @@ facts:
 - is: v_refer
   from: w861
   to: int_word_text
+- is: v_refer
+  from: w862
+  to: heartbeat
+- is: v_refer
+  from: w863
+  to: hb_fired
+- is: v_refer
+  from: w864
+  to: hb_human_read
+- is: v_refer
+  from: w865
+  to: hb_next
+- is: v_refer
+  from: w866
+  to: hb_worked
+- is: v_refer
+  from: w867
+  to: hb_recorded
+- is: v_refer
+  from: w868
+  to: hb_exit_ok
+- is: v_refer
+  from: w869
+  to: hb_pushed
+- is: v_refer
+  from: w870
+  to: pr_p1
+- is: v_refer
+  from: w871
+  to: pr_p2
+- is: v_refer
+  from: w872
+  to: pr_p3
+- is: v_refer
+  from: w873
+  to: pr_p4
+- is: v_refer
+  from: w874
+  to: pr_p5
+- is: v_refer
+  from: w875
+  to: pr_p6
+- is: v_refer
+  from: w876
+  to: hb_r1
+- is: v_refer
+  from: w877
+  to: hb_r2
+- is: v_refer
+  from: w878
+  to: hb_r3
+- is: v_refer
+  from: w879
+  to: hb_r4
+- is: v_refer
+  from: w880
+  to: hb_r5
+- is: v_refer
+  from: w881
+  to: hb_r6
+- is: v_refer
+  from: w882
+  to: hb_s0
+- is: v_refer
+  from: w883
+  to: hb_s1
+- is: v_refer
+  from: w884
+  to: hb_s2
+- is: v_refer
+  from: w885
+  to: hb_s3
+- is: v_refer
+  from: w886
+  to: hb_s4
+- is: v_refer
+  from: w887
+  to: hb_s5
+- is: v_refer
+  from: w888
+  to: hb_s6
+- is: v_refer
+  from: w889
+  to: hb_t1
+- is: v_refer
+  from: w890
+  to: hb_t2
+- is: v_refer
+  from: w891
+  to: hb_t3
+- is: v_refer
+  from: w892
+  to: hb_t4
+- is: v_refer
+  from: w893
+  to: hb_t5
+- is: v_refer
+  from: w894
+  to: hb_t6

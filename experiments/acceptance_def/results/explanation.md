@@ -1,6 +1,6 @@
 # 目的・規範・記憶・受け入れ条件の定義（表示語を使わない書き出し）
 
-生成: `experiments/acceptance_def/explain_all.py`。各層の法則を、前提 ⇒ 導く文（D）または求める文（Q）の形で、機械的に書き出した。
+生成: `cscl explain-all`。各層の法則を、前提 ⇒ 導く文（D）または求める文（Q）の形で、機械的に書き出した。
 記号: ρ は参照、ρ* はその推移閉包、κ(x) は x の式を最後まで展開した類、≈ は観測、ν は命名、I は解釈、N は名づけられた、
 Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩みの前の状態・後の状態・規則・前提・加える・取り除く・初期・求める・成り立つ・次がある・止まった）。
 ρ*ᶠ は、領域の事実（verb が refer の文）の上の推移閉包（ρ* は、体系の書き方の文 refer の上）。変数は a, b, c, …。ノードと個体は識別子で指す（名前は、合意のあとに辞書で付ける）。
@@ -18,7 +18,11 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - D[int_named]: I(a, b) ⇒ N(b)
 - Q[int_no_polysemy]: I(a, b) ∧ I(a, c) ⇒ ≈(b, c)
 - Q[int_no_synonym]: I(a, b) ∧ I(c, d) ∧ ≈(b, d) ⇒ a = c
-- Q[int_total]: κ(a) = b ⇒ N(a)
+- Q[int_total]: exists(a) ⇒ N(a)
+- D[int_obs_refl]: exists(a) ⇒ ≈(a, a)
+- D[int_obs_refl_ind]: a ∈ b ⇒ ≈(a, a)
+- Q[int_total_ind]: a ∈ b ∧ ¬int_r_exempt(b) ⇒ N(a)
+- Q[int_word_text]: word_text(a, c) ∧ word_text(b, c) ⇒ a = b
 
 ## 3 実行（目的の第 3 動詞）
 
@@ -62,6 +66,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_obj)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_norm)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_k_index)
+- D[mem_exempt_record_self]: exists(a) ∧ a = memory.m_record ⇒ int_r_exempt(a)
+- D[mem_exempt_record_below]: r_ancestor(a, memory.m_record) ⇒ int_r_exempt(a)
 
 ## 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
 

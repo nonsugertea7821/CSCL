@@ -8,7 +8,7 @@ pub fn pillar(name: &str) -> Option<&'static str> {
     Some(match name {
         "syntax" | "ontology" | "std" | "ja_basic" | "en_basic" | "ja_dict" | "signature" | "structure" | "interp" | "runtime" | "exec" | "exec_world" => "目的",
         "norm" | "obsk" => "規範",
-        "memory" => "記憶",
+        "memory" | "heartbeat" => "記憶",
         _ => return None,
     })
 }
