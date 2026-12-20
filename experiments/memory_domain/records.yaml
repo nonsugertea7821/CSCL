@@ -1,0 +1,288 @@
+# 記憶ドメインの記録（種類 is、識別子 id、参照先 refs）。記録は、自然言語（表示語・本文）を持たない。
+# 記録は、解釈の結果として、概念（領域の個体・ノード）と他の記録を、識別子で参照する。
+# 領域の個体: syntax=記述、interp=解釈、runtime=実行、norm=規範、memory=記憶、obsk=窓（観測の展開の段数 K）。
+# vals は、記録の値（軸の値）。軸は memory.yaml の axes と、ontology の軸。
+# `cscl build-memory` が、これを cscl/library/memory/memory.yaml に反映する。
+records:
+- is: m_interp
+  id: mem_q_root
+  refs: [mem_r_root, syntax, interp]
+- is: m_interp
+  id: mem_r_root
+  refs: [mem_q_root, obsk, interp]
+- is: m_index
+  id: mem_k_index
+  refs: [memory]
+- is: m_canon
+  id: mem_q_obj
+  refs: [syntax, interp, runtime]
+- is: m_canon
+  id: mem_q_norm
+  refs: [norm]
+- is: m_interp
+  id: mem_q_adr
+  refs: [norm]
+- is: m_interp
+  id: mem_q_auto
+  refs: [mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_interp
+  id: mem_q_free
+  refs: [mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_interp
+  id: mem_q_hold
+  refs: [mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_interp
+  id: mem_r_obj
+  refs: [mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_open
+  id: mem_o_ref_scope
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_ref_detect
+  refs: [memory, runtime]
+- is: m_open
+  id: mem_o_trichotomy
+  refs: [memory, norm, interp]
+- is: m_open
+  id: mem_o_amend
+  refs: [memory, norm, interp]
+- is: m_open
+  id: mem_o_exitcheck
+  refs: [memory, runtime]
+- is: m_measure
+  id: mem_t_count
+  refs: [memory, norm]
+- is: m_decision
+  id: mem_d_mem
+  refs: [mem_q_norm, mem_q_adr, mem_t_count, mem_r_obj, mem_k_index]
+- is: m_open
+  id: mem_o_unit
+  refs: [mem_q_norm]
+- is: m_open
+  id: mem_o_claim
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_concepts
+  refs: [memory, interp, m_adr, m_exit_check, m_autorun, m_shared, v_externalize, v_fold, m_finite_window]
+- is: m_decision
+  id: mem_d_pillars
+  refs: [pil_purpose, pil_norm, pil_record, mem_q_adr, mem_r_root]
+- is: m_interp
+  id: mem_r_unease
+  refs: [mem_d_pillars, mem_o_trichotomy, mem_o_concepts, mem_r_root]
+- is: m_decision
+  id: mem_d_keep_scope
+  refs: [mem_r_unease, mem_t_count, mem_q_norm, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_lean_192
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_194
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_196
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_197
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_198
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_199
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_200
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_244
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_246
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_ref_roles
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_ref_mutations
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_ref_ancestor
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_ref_main
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_ref_index
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_lean_262
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_265
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_267
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_adr14
+  refs: [memory, syntax]
+- is: m_open
+  id: mem_o_lean_4
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_284
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_285
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_286
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_287
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_288
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_289
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_290
+  refs: [memory, interp]
+- is: m_open
+  id: mem_o_lean_291
+  refs: [memory, interp]
+- is: m_measure
+  id: mem_t_afc
+  refs: [mem_o_lean_267, memory]
+- is: m_decision
+  id: mem_d_place
+  refs: [mem_t_afc, mem_q_norm, mem_q_obj, mem_r_root, mem_o_lean_267]
+- is: m_open
+  id: mem_o_afc_weight
+  refs: [memory, interp, mem_t_afc]
+- is: m_measure
+  id: mem_t_idx
+  refs: [memory, mem_k_index]
+- is: m_open
+  id: mem_o_idx_product
+  refs: [memory, mem_t_idx]
+- is: m_open
+  id: mem_o_idx_fold
+  refs: [memory, mem_t_idx]
+- is: m_open
+  id: mem_o_idx_dist
+  refs: [memory, mem_t_idx]
+- is: m_decision
+  id: mem_d_idx
+  refs: [mem_t_idx, mem_k_index, mem_q_norm, mem_q_obj, mem_r_root, mem_o_idx_product, mem_o_idx_fold]
+- is: m_decision
+  id: mem_d_origin
+  refs: [org_human, org_me, org_system, org_tool, mem_turn_1, mem_q_norm, mem_r_root]
+- is: m_measure
+  id: mem_t_origin
+  refs: [org_human, org_me, org_system, org_tool, memory]
+- is: m_open
+  id: mem_o_turn_write
+  refs: [memory, mem_d_origin, mem_t_origin]
+- is: m_interp
+  id: mem_r_harm
+  refs: [org_human, mem_q_obj, mem_q_norm, mem_o_lean_287, mem_r_root]
+- is: m_decision
+  id: mem_d_rust_first
+  refs: [mem_r_harm, mem_o_lean_287, mem_o_idx_product, mem_r_root]
+- is: m_measure
+  id: mem_t_rust
+  refs: [mem_o_lean_287, mem_r_harm]
+- is: m_interp
+  id: mem_r_trust_lean
+  refs: [org_human, mem_o_lean_287, mem_q_obj, mem_r_root]
+- is: m_decision
+  id: mem_d_py_oracle
+  refs: [mem_r_trust_lean, mem_t_rust, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_eval_lean
+  refs: [memory, interp, mem_d_py_oracle]
+- is: m_open
+  id: mem_o_quantity
+  refs: [memory, mem_t_rust, mem_t_afc, mem_t_idx, mem_o_concepts]
+- is: m_interp
+  id: mem_r_axis
+  refs: [org_human, mem_o_quantity, mem_q_obj, mem_r_root]
+- is: m_decision
+  id: mem_d_axis
+  refs: [mem_r_axis, mem_o_quantity, mem_t_rust, mem_q_obj, mem_r_root]
+- is: m_interp
+  id: mem_r_recall
+  refs: [org_human, mem_d_axis, mem_k_index, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_recall
+  refs: [memory, interp, mem_r_recall, mem_d_idx]
+- is: m_interp
+  id: mem_r_rust_search
+  refs: [org_human, mem_o_lean_287, mem_r_harm, mem_o_recall, mem_q_obj, mem_r_root]
+- is: m_decision
+  id: mem_d_rust_search
+  refs: [mem_r_rust_search, mem_t_find, mem_q_norm, mem_r_root]
+- is: m_measure
+  id: mem_t_find
+  refs: [mem_o_recall, mem_d_rust_search, memory]
+- is: m_open
+  id: mem_o_py_to_rust
+  refs: [memory, mem_d_rust_search, mem_t_rust]
+- is: m_open
+  id: mem_o_find_embed
+  refs: [memory, mem_o_recall, mem_t_find]
+- is: m_interp
+  id: mem_r_all_rust
+  refs: [org_human, mem_r_rust_search, mem_q_norm, mem_q_obj, mem_r_root]
+- is: m_decision
+  id: mem_d_all_rust
+  refs: [mem_r_all_rust, mem_t_pylines, mem_d_py_oracle, mem_o_py_to_rust, mem_q_norm, mem_r_root]
+- is: m_measure
+  id: mem_t_pylines
+  refs: [mem_o_py_to_rust, memory]
+- is: m_interp
+  id: mem_r_open_scope
+  refs: [org_human, mem_q_norm, mem_q_obj, mem_o_py_to_rust, mem_k_index, mem_r_root]
+- is: m_measure
+  id: mem_t_open
+  refs: [mem_r_open_scope, memory]
+- is: m_interp
+  id: mem_r_display_dict
+  refs: [org_human, ja_dict, mem_q_obj, mem_r_root]
+- is: m_decision
+  id: mem_d_display_dict
+  refs: [mem_r_display_dict, ja_dict, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_display_dict
+  refs: [ja_dict, mem_d_display_dict, mem_d_all_rust]
+- is: m_measure
+  id: mem_t_display
+  refs: [mem_o_display_dict, ja_dict]
+- is: m_decision
+  id: mem_d_display_first
+  refs: [mem_t_display, mem_o_display_dict, mem_o_py_to_rust, mem_d_py_oracle, mem_q_norm, mem_r_root]
+- is: m_measure
+  id: mem_t_dict_words
+  refs: [mem_o_display_dict, mem_d_display_first, ja_dict, interp]
+- is: m_interp
+  id: mem_q_mem
+  refs: [memory, interp, norm]
+- is: m_turn
+  id: mem_turn_1
+  refs: [mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_turn
+  id: mem_turn_2
+  refs: [mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_turn
+  id: mem_turn_3
+  refs: [mem_q_obj, mem_q_norm, mem_k_index]
+vals:
+  mem_t_display: {count: 1247}
+  mem_t_dict_words: {count: 862}
+  mem_t_open: {count: 45}
+  mem_t_pylines: {count: 3646}
+  mem_t_rust: {duration: 8.4}

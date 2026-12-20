@@ -352,18 +352,20 @@ fn is_block(v: &Val) -> bool {
     }
 }
 
-fn emit(v: &Val, indent: usize, out: &mut String) {
+fn emit(v: &Val, indent: usize, out: &mut String, sort: bool) {
     let pad = " ".repeat(indent);
     match v {
         Val::Map(m) => {
             let mut ks: Vec<&String> = m.keys().collect();
-            ks.sort();
+            if sort {
+                ks.sort();
+            }
             for k in ks {
                 let x = &m[k];
                 out.push_str(&format!("{pad}{}:", scalar_str(k)));
                 if is_block(x) {
                     out.push('\n');
-                    emit(x, if x.is_list() { indent } else { indent + 2 }, out);
+                    emit(x, if x.is_list() { indent } else { indent + 2 }, out, sort);
                 } else {
                     out.push_str(&format!(" {}\n", scalar(x)));
                 }
@@ -373,7 +375,7 @@ fn emit(v: &Val, indent: usize, out: &mut String) {
             for x in l {
                 if is_block(x) {
                     let mut sub = String::new();
-                    emit(x, indent + 2, &mut sub);
+                    emit(x, indent + 2, &mut sub, sort);
                     let rest = &sub[indent + 2..];
                     out.push_str(&format!("{pad}- {rest}"));
                 } else {
@@ -387,9 +389,14 @@ fn emit(v: &Val, indent: usize, out: &mut String) {
 
 /// yaml.safe_dump(x, sort_keys=True, allow_unicode=True)。
 pub fn safe_dump(v: &Val) -> String {
+    safe_dump_with(v, true)
+}
+
+/// yaml.safe_dump(x, sort_keys=sort, allow_unicode=True, width=200)。
+pub fn safe_dump_with(v: &Val, sort: bool) -> String {
     let mut out = String::new();
     match v {
-        Val::Map(_) | Val::List(_) if is_block(v) => emit(v, 0, &mut out),
+        Val::Map(_) | Val::List(_) if is_block(v) => emit(v, 0, &mut out, sort),
         Val::Map(_) | Val::List(_) => out = format!("{}\n", scalar(v)),
         _ => {
             let t = scalar(v);
@@ -425,4 +432,39 @@ impl Val {
             Val::Map(m) => serde_json::Value::Object(m.iter().map(|(k, v)| (k.clone(), v.to_json())).collect()),
         }
     }
+}
+
+/// json.dumps(x, ensure_ascii=…, indent=n)（区切りは ",\n" と ": "）。
+pub fn json_pretty(v: &Val, ensure_ascii: bool, indent: usize) -> String {
+    fn go(v: &Val, ea: bool, ind: usize, depth: usize, out: &mut String) {
+        let pad = " ".repeat(ind * (depth + 1));
+        let end = " ".repeat(ind * depth);
+        match v {
+            Val::List(l) if !l.is_empty() => {
+                out.push_str("[\n");
+                for (i, x) in l.iter().enumerate() {
+                    out.push_str(&pad);
+                    go(x, ea, ind, depth + 1, out);
+                    out.push_str(if i + 1 < l.len() { ",\n" } else { "\n" });
+                }
+                out.push_str(&end);
+                out.push(']');
+            }
+            Val::Map(m) if !m.is_empty() => {
+                out.push_str("{\n");
+                let n = m.len();
+                for (i, (k, x)) in m.iter().enumerate() {
+                    out.push_str(&format!("{pad}{}: ", json_str(k, ea)));
+                    go(x, ea, ind, depth + 1, out);
+                    out.push_str(if i + 1 < n { ",\n" } else { "\n" });
+                }
+                out.push_str(&end);
+                out.push('}');
+            }
+            _ => out.push_str(&json_dumps(v, ea)),
+        }
+    }
+    let mut s = String::new();
+    go(v, ensure_ascii, indent, 0, &mut s);
+    s
 }

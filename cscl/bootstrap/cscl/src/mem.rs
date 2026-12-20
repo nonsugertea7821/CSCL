@@ -1,0 +1,291 @@
+//! 記憶ドメイン（cscl/library/memory/memory.yaml）の読み出し（recall）・生成（build-memory）・索引性の検査（index-check）。
+//! experiments/memory_domain の recall.py・build_memory.py・test_index.py の移植。
+use crate::tc;
+use crate::val::*;
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+
+/// 畳み込みの幅（experiments/memory_index の案 A）。
+pub const B: usize = 8;
+
+pub fn memory_path() -> PathBuf {
+    tc::root().join("cscl/library/memory/memory.yaml")
+}
+
+pub struct Mem {
+    /// 記録（個体のうち、種類が m_ で始まるもの）。(識別子, 種類) を、書かれた順に。
+    pub i: Vec<(String, String)>,
+    pub kind: HashMap<String, String>,
+    pub refs: HashMap<String, Vec<String>>,
+    pub nodes: HashSet<String>,
+    pub folded: HashSet<String>,
+}
+
+fn s_of(v: &Val) -> String {
+    v.disp()
+}
+
+pub fn load() -> Mem {
+    let d = Val::parse(&std::fs::read_to_string(memory_path()).expect("memory.yaml")).expect("memory.yaml");
+    let mut i = vec![];
+    let mut kind = HashMap::new();
+    if let Some(m) = d.get("individuals").and_then(|x| x.as_map()) {
+        for (k, v) in m {
+            if k == "memory" {
+                continue;
+            }
+            let is = v.get("is").map(s_of).unwrap_or_default();
+            if is.starts_with("m_") {
+                i.push((k.clone(), is.clone()));
+                kind.insert(k.clone(), is);
+            }
+        }
+    }
+    let nodes = d.get("nodes").and_then(|x| x.as_map()).map(|m| m.keys().cloned().collect()).unwrap_or_default();
+    let mut refs: HashMap<String, Vec<String>> = HashMap::new();
+    let mut folded = HashSet::new();
+    for f in d.get("facts").and_then(|x| x.as_list()).cloned().unwrap_or_default() {
+        let is = f.get("is").map(s_of).unwrap_or_default();
+        if is == "v_refer" || is == "v_fold" {
+            let to = f.get("to").map(s_of).unwrap_or_default();
+            refs.entry(f.get("from").map(s_of).unwrap_or_default()).or_default().push(to.clone());
+            if is == "v_fold" {
+                folded.insert(to);
+            }
+        }
+    }
+    Mem { i, kind, refs, nodes, folded }
+}
+
+impl Mem {
+    pub fn closure(&self, k: &str) -> Vec<String> {
+        let mut seen: Vec<String> = vec![];
+        let mut st = vec![k.to_string()];
+        while let Some(x) = st.pop() {
+            if seen.contains(&x) {
+                continue;
+            }
+            seen.push(x.clone());
+            if let Some(r) = self.refs.get(&x) {
+                st.extend(r.iter().cloned());
+            }
+        }
+        seen
+    }
+
+    pub fn line(&self, k: &str) -> String {
+        match self.kind.get(k) {
+            None => format!("({}) {k}", if self.nodes.contains(k) { "ノード" } else { "領域の個体" }),
+            Some(is) => format!("[{is}] {k} → {}", self.refs.get(k).map(|r| r.join(", ")).unwrap_or_default()),
+        }
+    }
+
+    /// 入口: どの畳み込みにも畳まれていない記録と、記録が参照する概念。
+    pub fn top(&self) -> (Vec<String>, Vec<String>) {
+        let ents = self.i.iter().filter(|(k, _)| !self.folded.contains(k)).map(|(k, _)| k.clone()).collect();
+        let mut cs: Vec<String> = self.i.iter().flat_map(|(k, _)| self.refs.get(k).cloned().unwrap_or_default()).filter(|t| !self.kind.contains_key(t)).collect::<HashSet<_>>().into_iter().collect();
+        cs.sort();
+        (ents, cs)
+    }
+
+    /// 概念（複数なら積）を参照する記録。(答え, 読んだ記録の数)。
+    pub fn about(&self, cs: &[String]) -> (Vec<String>, usize) {
+        let inv: Vec<HashSet<&String>> = cs.iter().map(|c| self.i.iter().map(|(k, _)| k).filter(|k| self.refs.get(*k).map_or(false, |r| r.contains(c))).collect()).collect();
+        let small = inv.iter().min_by_key(|s| s.len()).expect("概念を 1 つ以上");
+        let mut ans: Vec<String> = small.iter().filter(|k| inv.iter().all(|v| v.contains(**k))).map(|k| (*k).clone()).collect();
+        ans.sort();
+        (ans, small.len())
+    }
+
+    pub fn keys(&self) -> Vec<String> {
+        let mut kinds: Vec<&String> = self.i.iter().map(|(_, is)| is).collect::<HashSet<_>>().into_iter().collect();
+        kinds.sort();
+        let mut out = vec![];
+        for kd in kinds {
+            for (k, is) in &self.i {
+                if is == kd {
+                    out.push(format!("{kd}\t{k}"));
+                }
+            }
+        }
+        out
+    }
+}
+
+pub fn run_recall(args: Vec<String>) -> i32 {
+    let m = load();
+    let a = match args.first() {
+        Some(a) => a.as_str(),
+        None => {
+            eprintln!("使い方: cscl recall keys | top | about C [C2] | measure | KEY");
+            return 2;
+        }
+    };
+    match a {
+        "keys" => println!("{}", m.keys().join("\n")),
+        "top" => {
+            let (e, c) = m.top();
+            println!("入口 {} 件:\n{}\n概念 {} 件: {}", e.len(), e.iter().map(|k| format!("  {}\t{k}", m.kind[k])).collect::<Vec<_>>().join("\n"), c.len(), c.join(", "));
+        }
+        "about" => {
+            if args.len() < 2 {
+                eprintln!("使い方: cscl recall about C [C2]");
+                return 2;
+            }
+            let (ans, read) = m.about(&args[1..]);
+            println!("{}", ans.iter().map(|k| m.line(k)).collect::<Vec<_>>().join("\n"));
+            println!("読んだ記録 {read} 件、答え {} 件", ans.len());
+        }
+        "measure" => {
+            println!("記録 {} 件、キーの一覧 {} 行", m.i.len(), m.keys().len());
+            println!("各記録を引いたときの読込量（参照の連鎖の記録の数）:");
+            let mut sizes: Vec<(&String, usize)> = m.i.iter().map(|(k, _)| (k, m.closure(k).len())).collect();
+            sizes.sort_by(|a, b| b.1.cmp(&a.1));
+            for (k, v) in &sizes {
+                println!("  {k}: {v}");
+            }
+            let mx = sizes.iter().map(|t| t.1).max().unwrap_or(0);
+            let avg = sizes.iter().map(|t| t.1).sum::<usize>() as f64 / sizes.len() as f64;
+            println!("最大 {mx} 件 / 平均 {avg:.1} 件");
+        }
+        k => {
+            for x in m.closure(k) {
+                println!("{}", m.line(&x));
+            }
+        }
+    }
+    0
+}
+
+/// 記憶の索引性の検査（I1〜I3）。(出力, 合格か)。
+pub fn index_check() -> (String, bool) {
+    let m = load();
+    let (ents, cons) = m.top();
+    let mut reach: HashSet<String> = HashSet::new();
+    for e in &ents {
+        reach.extend(m.closure(e));
+    }
+    let miss: Vec<&String> = m.i.iter().map(|(k, _)| k).filter(|k| !reach.contains(*k)).collect();
+    let kinds = m.i.iter().map(|(_, is)| is).collect::<HashSet<_>>().len();
+    let mut bad: Vec<String> = vec![];
+    if !miss.is_empty() {
+        bad.push(format!("I3: 入口から届かない記録 {} 件: {:?}", miss.len(), miss.iter().take(5).collect::<Vec<_>>()));
+    }
+    if ents.len() > kinds * B {
+        bad.push(format!("I2: 入口 {} 件が上限 {} を超える", ents.len(), kinds * B));
+    }
+    let (ans, read) = m.about(&["memory".to_string()]);
+    let n = m.i.iter().filter(|(k, _)| m.refs.get(k).map_or(false, |r| r.iter().any(|x| x == "memory"))).count();
+    if read != n || ans.len() > read {
+        bad.push("I1: about の読んだ記録の数が、概念を参照する記録の数と合わない".to_string());
+    }
+    let mut out = format!("記録 {}、入口 {}（上限 {}）、概念 {}、届かない {}\n", m.i.len(), ents.len(), kinds * B, cons.len(), miss.len());
+    out.push_str(&if bad.is_empty() { "合格".to_string() } else { format!("不合格: {}", bad.join("; ")) });
+    (out, bad.is_empty())
+}
+
+pub fn run_index_check(_args: Vec<String>) -> i32 {
+    let (o, ok) = index_check();
+    println!("{o}");
+    if ok { 0 } else { 1 }
+}
+
+// ---------------------------------------------------------------- build-memory
+
+fn folds(records: &[(String, String)]) -> Vec<(String, Vec<String>)> {
+    let mut out = vec![];
+    let mut kinds: Vec<&String> = vec![];
+    for (k, _) in records {
+        if !kinds.contains(&k) {
+            kinds.push(k);
+        }
+    }
+    for kd in kinds {
+        let mut level: Vec<String> = records.iter().filter(|(k, _)| k == kd).map(|(_, r)| r.clone()).collect();
+        let mut n = 0;
+        while level.len() > B {
+            let mut nxt = vec![];
+            for ch in level.chunks(B) {
+                let key = format!("mem_f_{}_{}", &kd[2..], n);
+                n += 1;
+                out.push((key.clone(), ch.to_vec()));
+                nxt.push(key);
+            }
+            level = nxt;
+        }
+    }
+    out
+}
+
+fn mp(pairs: Vec<(&str, Val)>) -> Val {
+    let mut m = Val::map();
+    for (k, v) in pairs {
+        m.set(k, v);
+    }
+    m
+}
+
+/// records.yaml を memory.yaml に反映した結果（と、件数の行）。
+pub fn build_memory_text() -> (String, String) {
+    let r = Val::parse(&std::fs::read_to_string(tc::root().join("experiments/memory_domain/records.yaml")).expect("records.yaml")).expect("records.yaml");
+    let mut d = Val::parse(&std::fs::read_to_string(memory_path()).expect("memory.yaml")).expect("memory.yaml");
+    let recs: Vec<(String, String, Vec<String>)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().map(|x| (x.gv("is").disp(), x.gv("id").disp(), x.gv("refs").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default())).collect();
+    let vals = r.gv("vals").clone();
+    let fl = folds(&recs.iter().map(|(k, id, _)| (k.clone(), id.clone())).collect::<Vec<_>>());
+    let fold_ids: HashSet<&String> = fl.iter().map(|(k, _)| k).collect();
+    let mut ids: HashSet<String> = recs.iter().map(|(_, id, _)| id.clone()).collect();
+    ids.extend(fl.iter().map(|(k, _)| k.clone()));
+    let mut inds = Val::map();
+    for (k, v) in d.gv("individuals").as_map().cloned().unwrap_or_default() {
+        if !ids.contains(&k) {
+            inds.set(&k, v);
+        }
+    }
+    for (kind, rid, _) in &recs {
+        let mut e = mp(vec![("is", Val::from(kind.as_str()))]);
+        if let Some(v) = vals.get(rid) {
+            e.set("val", v.clone());
+        }
+        inds.set(rid, e);
+    }
+    for (k, _) in &fl {
+        inds.set(k, mp(vec![("is", Val::from("m_record"))]));
+    }
+    let mut facts: Vec<Val> = d.gv("facts").as_list().cloned().unwrap_or_default().into_iter().filter(|f| {
+        let is = f.get("is").map(s_of).unwrap_or_default();
+        !((is == "v_refer" || is == "v_fold") && f.get("from").map_or(false, |x| ids.contains(&s_of(x))))
+    }).collect();
+    let fact = |is: &str, a: &str, b: &str| mp(vec![("is", Val::from(is)), ("from", Val::from(a)), ("to", Val::from(b))]);
+    for (_, rid, refs) in &recs {
+        for t in refs {
+            facts.push(fact("v_refer", rid, t));
+        }
+    }
+    for (k, ch) in &fl {
+        for c in ch {
+            facts.push(fact("v_fold", k, c));
+        }
+    }
+    d.set("individuals", inds);
+    d.set("facts", Val::List(facts));
+    let nrefs: usize = recs.iter().map(|t| t.2.len()).sum();
+    let summary = format!("{} records, {} folds, {} refs", ids.len() - fold_ids.len(), fl.len(), nrefs);
+    (safe_dump_with(&d, false), summary)
+}
+
+pub fn run_build_memory(args: Vec<String>) -> i32 {
+    let (text, summary) = build_memory_text();
+    if args.first().map(|s| s.as_str()) == Some("--check") {
+        let cur = std::fs::read_to_string(memory_path()).unwrap_or_default();
+        println!("{summary}");
+        if cur == text {
+            println!("memory.yaml は records.yaml から作った内容と一致");
+            return 0;
+        }
+        println!("memory.yaml は records.yaml から作った内容と違う");
+        return 1;
+    }
+    std::fs::write(memory_path(), text).expect("write memory.yaml");
+    println!("{summary}");
+    0
+}

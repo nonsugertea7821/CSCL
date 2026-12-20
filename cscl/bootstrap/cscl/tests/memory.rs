@@ -1,0 +1,21 @@
+//! 記憶ドメインの検査: 索引性（I1〜I3）と、records.yaml から作った memory.yaml が、いまの memory.yaml と一致すること。
+use std::path::Path;
+
+#[test]
+fn memory_domain() {
+    let root = std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
+    cscl::tc::set_root(&root);
+    let (out, ok) = cscl::mem::index_check();
+    assert!(ok, "索引性の検査が不合格: {out}");
+    let (text, _) = cscl::mem::build_memory_text();
+    let cur = std::fs::read_to_string(cscl::mem::memory_path()).unwrap();
+    assert_eq!(text, cur, "memory.yaml が records.yaml から作った内容と違う（cscl build-memory で反映する）");
+    // 探索: 概念を 1 つ指定すると、答えは小さい側の逆引きに含まれる
+    let m = cscl::mem::load();
+    let (ans, read) = m.about(&["memory".to_string(), "interp".to_string()]);
+    assert!(ans.len() <= read);
+    // 各記録の連鎖の先頭は、その記録自身
+    for (k, _) in &m.i {
+        assert_eq!(m.closure(k)[0], *k);
+    }
+}
