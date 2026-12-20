@@ -13,3 +13,4 @@ pub mod tc_build;
 pub mod tc_mem;
 pub mod tc_run;
 pub mod tc_sig;
+pub mod canon2;

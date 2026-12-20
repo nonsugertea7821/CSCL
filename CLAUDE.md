@@ -1,6 +1,6 @@
 # このリポジトリで作業するときの取り決め
 
-<!-- canon:begin（生成: cscl/bootstrap/canon/gen_claude_block.py。直接書き換えない。SSoT は cscl/library/memory/memory.yaml） -->
+<!-- canon:begin（生成: cscl gen-claude-block。直接書き換えない。SSoT は cscl/library/memory/memory.yaml） -->
 ## カノン（目的・規範・記憶の定義。毎ターン従う）
 定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/library/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。
 
@@ -81,7 +81,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - D[ok_ext]: I_K(a, b) ∧ ¬ν(a, b) ⇒ E_K(a, b)
 - D[ok_syn]: I_K(a, c) ∧ I_K(b, d) ∧ ≈_K(c, d) ∧ a ≠ b ⇒ S_K(a, b)
 
-### 記憶の入口（種類・識別子。最上位の畳み込みと、畳まれない記録。他の記録は `python3 experiments/memory_domain/recall.py KEY` で引く）
+### 記憶の入口（種類・識別子。最上位の畳み込みと、畳まれない記録。他の記録は `cscl recall KEY` で引く）
 - m_index  mem_k_index
 - m_canon  mem_q_obj
 - m_canon  mem_q_norm
@@ -102,7 +102,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_decision_0
 - m_record  mem_f_decision_1
 
-概念（記録が参照する。`recall.py about 概念` で、その概念を参照する記録を引く）: interp, ja_dict, m_adr, m_autorun, m_exit_check, m_finite_window, m_shared, memory, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, runtime, syntax, v_externalize, v_fold
+概念（記録が参照する。`recall about 概念` で、その概念を参照する記録を引く）: interp, ja_dict, m_adr, m_autorun, m_exit_check, m_finite_window, m_shared, memory, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, runtime, syntax, v_externalize, v_fold
 <!-- canon:end -->
 
 言語としての CSCL の完成が目的（ロードマップは docs/roadmap.md）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。

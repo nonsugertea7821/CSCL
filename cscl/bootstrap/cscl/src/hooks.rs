@@ -119,3 +119,135 @@ pub fn adr_warn() -> i32 {
     }
     0
 }
+
+// ---------------------------------------------------------------- カノンに従うフック
+use crate::canon::{tree_hash, turns};
+use crate::canon2::{mem_dir, turn_ref};
+use crate::val::{json_dumps, Val};
+use sha2::{Digest, Sha256};
+
+fn mem_hash(root: &Path) -> String {
+    match std::fs::read(root.join("cscl/library/memory/memory.yaml")) {
+        Ok(b) => Sha256::digest(&b).iter().map(|x| format!("{x:02x}")).collect::<String>().chars().take(12).collect(),
+        Err(_) => "-".into(),
+    }
+}
+
+fn now_f() -> f64 {
+    SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
+}
+
+fn jout(v: serde_json::Value) {
+    // json.dumps(..., ensure_ascii=False)
+    println!("{}", json_dumps(&Val::from_json(&v), false));
+}
+
+fn run_ref(root: &Path, a: &[&str]) -> (i32, String) {
+    crate::tc::set_root(root);
+    let v: Vec<String> = a.iter().map(|s| s.to_string()).collect();
+    turn_ref(&v)
+}
+
+/// 検査（Exit Check）を実行する。環境変数 CSCL_EXIT_CHECK があれば、その実行ファイルを `--base origin/main --head ROOT` で呼ぶ。なければ、この実行ファイルの exit-check。
+fn run_exit_check(root: &Path, secs: u64) -> Option<(i32, String)> {
+    let exe = std::env::var("CSCL_EXIT_CHECK").ok().map(PathBuf::from).or_else(|| std::env::current_exe().ok())?;
+    let mut cmd = std::process::Command::new(&exe);
+    if std::env::var("CSCL_EXIT_CHECK").is_err() {
+        cmd.arg("exit-check");
+    }
+    cmd.args(["--base", "origin/main", "--head"]).arg(root).current_dir(root).env("CSCL_ROOT", root).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
+    let mut child = cmd.spawn().ok()?;
+    let mut out = child.stdout.take()?;
+    let h = std::thread::spawn(move || {
+        let mut s = String::new();
+        let _ = out.read_to_string(&mut s);
+        s
+    });
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(st)) => return Some((st.code().unwrap_or(1), h.join().unwrap_or_default())),
+            Ok(None) => {
+                if start.elapsed().as_secs() >= secs {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            Err(_) => return None,
+        }
+    }
+}
+
+pub fn canon_hook() -> i32 {
+    let Some(data) = stdin_json() else { return 0 };
+    let root = project_root();
+    let mem = mem_dir();
+    let (state, exitlog) = (mem.join("turn_start.json"), mem.join("exit_checks.log"));
+    let ev = data.get("hook_event_name").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let sid = data.get("session_id").and_then(|x| x.as_str()).filter(|s| !s.is_empty()).unwrap_or("-").to_string();
+    let read_state = || -> serde_json::Map<String, Value> { std::fs::read_to_string(&state).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default() };
+    if ev == "SessionStart" {
+        let (_, o) = run_ref(&root, &["--session", &sid]);
+        let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}")}}));
+    } else if ev == "UserPromptSubmit" {
+        std::fs::create_dir_all(&mem).ok();
+        let mut st = read_state();
+        st.insert(sid.clone(), json!(now_f()));
+        st.insert(format!("{sid}#tree"), json!(tree_hash(&root)));
+        st.insert(format!("{sid}#mem"), json!(mem_hash(&root)));
+        let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
+        let (_, o) = run_ref(&root, &["--brief", "--session", &sid]);
+        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("【カノンの参照（このターン）】\n{o}")}}));
+    } else if ev == "Stop" {
+        if data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0)) {
+            return 0;
+        }
+        let since = read_state().get(&sid).and_then(|x| x.as_f64());
+        let chk = || -> (i32, String) {
+            let s = since.map(|s| format!("{}", s - 1.0));
+            let mut a: Vec<&str> = vec!["--check", "--session", &sid];
+            if let Some(s) = &s {
+                a.push("--since");
+                a.push(s);
+            }
+            run_ref(&root, &a)
+        };
+        let mut r = chk();
+        if r.0 != 0 {
+            run_ref(&root, &["--brief", "--session", &sid]);
+            r = chk();
+        }
+        if r.0 != 0 {
+            jout(json!({"decision": "block", "reason": format!("受け入れ条件を満たしていない:\n{}目的・規範のカノンに、人へ報告していない変更がある。人へ報告して合意を得てから続ける。", r.1)}));
+            return 0;
+        }
+        let st = read_state();
+        let mem0 = st.get(&format!("{sid}#mem")).and_then(|x| x.as_str()).map(String::from);
+        let human = data.get("transcript_path").and_then(|x| x.as_str()).map_or(false, |tp| !tp.is_empty() && turns(tp).last().map_or(false, |l| l.contains(&"org_human")));
+        if human && mem0.is_some() && mem0.as_deref() == Some(mem_hash(&root).as_str()) {
+            jout(json!({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/library/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.py → build_memory.py）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。"}));
+            return 0;
+        }
+        let before = st.get(&format!("{sid}#tree")).and_then(|x| x.as_str()).map(String::from);
+        let now = tree_hash(&root);
+        let passed: Vec<String> = std::fs::read_to_string(&exitlog).map(|t| t.split_whitespace().map(String::from).collect()).unwrap_or_default();
+        if let Some(b) = before.filter(|b| !b.is_empty()) {
+            if now != "-" && now != b && !passed.contains(&format!("tree={now}")) {
+                let x = run_exit_check(&root, 840);
+                let fail = match &x {
+                    None => true,
+                    Some((c, _)) => *c != 0,
+                };
+                if fail {
+                    let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.trim().chars().take(200).collect()).collect()).unwrap_or_default();
+                    let body = if x.is_none() { "時間切れ（840 秒）。".to_string() } else { format!("FAIL がある:\n{}\nFAIL を直して続ける（Exit Check は、次の終わりにまた実行される）。", fails.join("\n")) };
+                    jout(json!({"decision": "block", "reason": format!("このターンで作業ツリーが変わった（{b} → {now}）。Exit Check を実行した結果、{body}")}));
+                }
+            }
+        }
+    }
+    0
+}

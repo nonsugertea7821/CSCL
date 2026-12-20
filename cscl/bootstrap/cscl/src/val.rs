@@ -398,3 +398,17 @@ pub fn safe_dump(v: &Val) -> String {
     }
     out
 }
+
+impl Val {
+    /// serde_json の値から（キーの順を保つ）。
+    pub fn from_json(v: &serde_json::Value) -> Val {
+        match v {
+            serde_json::Value::Null => Val::Null,
+            serde_json::Value::Bool(b) => Val::Bool(*b),
+            serde_json::Value::Number(n) => n.as_i64().map(Val::Int).unwrap_or_else(|| Val::Float(n.as_f64().unwrap_or(0.0))),
+            serde_json::Value::String(s) => Val::Str(s.clone()),
+            serde_json::Value::Array(a) => Val::List(a.iter().map(Val::from_json).collect()),
+            serde_json::Value::Object(m) => Val::Map(m.iter().map(|(k, x)| (k.clone(), Val::from_json(x))).collect()),
+        }
+    }
+}

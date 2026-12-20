@@ -1,5 +1,5 @@
 //! cscl: bootstrap の道具を 1 つの実行ファイルにまとめたもの。サブコマンドで切り替える。
-use cscl::{canon, eval, find, hooks, limits, refs, tc_build, tc_run, tc_sig};
+use cscl::{canon, eval, find, hooks, limits, refs, tc_build, tc_run, tc_sig, canon2};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -8,6 +8,10 @@ fn main() {
         Some("eval") => eval::run(),
         Some("run-check") => std::process::exit(tc_run::run(rest)),
         Some("gen-sig-class") => std::process::exit(tc_sig::run(rest)),
+        Some("explain-all") => std::process::exit(canon2::run_explain(rest)),
+        Some("turn-ref") => std::process::exit(canon2::run_turn_ref(rest)),
+        Some("gen-claude-block") => std::process::exit(canon2::run_gen_claude(rest)),
+        Some("canon-hook") => std::process::exit(hooks::canon_hook()),
         Some("tc") => std::process::exit(tc_build::run(rest)),
         Some("find") => find::run(rest),
         Some("limits") => std::process::exit(limits::run(rest)),
