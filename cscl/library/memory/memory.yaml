@@ -1,4 +1,10 @@
 domain: memory
+axes:
+  duration:
+    display: 時間
+    extends: amount
+    source: any
+    value: number
 nodes:
   m_record:
     display: 記録
@@ -296,6 +302,8 @@ individuals:
     is: m_decision
   mem_t_rust:
     is: m_measure
+    val:
+      duration: 8.4
   mem_r_trust_lean:
     is: m_interp
   mem_d_py_oracle:
@@ -303,6 +311,14 @@ individuals:
   mem_o_eval_lean:
     is: m_open
   mem_o_quantity:
+    is: m_open
+  mem_r_axis:
+    is: m_interp
+  mem_d_axis:
+    is: m_decision
+  mem_r_recall:
+    is: m_interp
+  mem_o_recall:
     is: m_open
   mem_q_mem:
     is: m_interp
@@ -327,6 +343,10 @@ individuals:
   mem_f_open_4:
     is: m_record
   mem_f_open_5:
+    is: m_record
+  mem_f_decision_0:
+    is: m_record
+  mem_f_decision_1:
     is: m_record
 facts:
 - is: v_use
@@ -1017,6 +1037,60 @@ facts:
   from: mem_o_quantity
   to: mem_o_concepts
 - is: v_refer
+  from: mem_r_axis
+  to: org_human
+- is: v_refer
+  from: mem_r_axis
+  to: mem_o_quantity
+- is: v_refer
+  from: mem_r_axis
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_axis
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_axis
+  to: mem_r_axis
+- is: v_refer
+  from: mem_d_axis
+  to: mem_o_quantity
+- is: v_refer
+  from: mem_d_axis
+  to: mem_t_rust
+- is: v_refer
+  from: mem_d_axis
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_axis
+  to: mem_r_root
+- is: v_refer
+  from: mem_r_recall
+  to: org_human
+- is: v_refer
+  from: mem_r_recall
+  to: mem_d_axis
+- is: v_refer
+  from: mem_r_recall
+  to: mem_k_index
+- is: v_refer
+  from: mem_r_recall
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_recall
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_recall
+  to: memory
+- is: v_refer
+  from: mem_o_recall
+  to: interp
+- is: v_refer
+  from: mem_o_recall
+  to: mem_r_recall
+- is: v_refer
+  from: mem_o_recall
+  to: mem_d_idx
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1082,6 +1156,12 @@ facts:
 - is: v_fold
   from: mem_f_interp_1
   to: mem_r_trust_lean
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_r_axis
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_r_recall
 - is: v_fold
   from: mem_f_interp_1
   to: mem_q_mem
@@ -1211,3 +1291,33 @@ facts:
 - is: v_fold
   from: mem_f_open_5
   to: mem_o_quantity
+- is: v_fold
+  from: mem_f_open_5
+  to: mem_o_recall
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_mem
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_pillars
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_keep_scope
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_place
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_idx
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_origin
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_rust_first
+- is: v_fold
+  from: mem_f_decision_0
+  to: mem_d_py_oracle
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_axis

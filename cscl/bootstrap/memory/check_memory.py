@@ -26,6 +26,12 @@ def check(T, O, Dm):
             e = f.get(end)
             if isinstance(e, str) and e not in T.I and e not in T.N and not T.resolve(e, "memory"):
                 TC.err(f"{name} facts[{j}]: {end} の {e} が、個体にもノードにも解決できない（事実が法則の世界から落ちる）")
+    # 5. 記録の val は、軸（axes）の値。軸が未定義、値が軸の型（数・文字列・列挙）に合わなければ誤り（m_report の sig は、カノンの版の要約で、軸でない）。
+    for iid, x in inds.items():
+        if str(x.get("is", "")).split(".")[-1].startswith("m_") and isinstance(x.get("val"), dict):
+            for axis, v in x["val"].items():
+                if axis != "sig":
+                    T.check_value(axis, v, f"{name} {iid}.val")
     # 4. 報告（m_report）が写したカノンの版（val.sig）は、今のカノンの版と等しい。等しくなければ、報告のあとカノンが変わっている（人へ報告し直す）。
     #    カノンの版 = 参照先の識別子（整列したもの）の短い要約。報告のないカノンは、未報告として数える（最初の報告は、人を呼ぶ時に作る）。
     kind = lambda x: str(x.get("is", "")).split(".")[-1]

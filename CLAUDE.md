@@ -80,18 +80,10 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_canon  mem_q_obj
 - m_canon  mem_q_norm
 - m_measure  mem_t_count
-- m_decision  mem_d_mem
-- m_decision  mem_d_pillars
-- m_decision  mem_d_keep_scope
 - m_measure  mem_t_afc
-- m_decision  mem_d_place
 - m_measure  mem_t_idx
-- m_decision  mem_d_idx
-- m_decision  mem_d_origin
 - m_measure  mem_t_origin
-- m_decision  mem_d_rust_first
 - m_measure  mem_t_rust
-- m_decision  mem_d_py_oracle
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3
@@ -103,6 +95,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_open_3
 - m_record  mem_f_open_4
 - m_record  mem_f_open_5
+- m_record  mem_f_decision_0
+- m_record  mem_f_decision_1
 
 概念（記録が参照する。`recall.py about 概念` で、その概念を参照する記録を引く）: interp, m_adr, m_autorun, m_exit_check, m_finite_window, m_shared, memory, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, runtime, syntax, v_externalize, v_fold
 <!-- canon:end -->

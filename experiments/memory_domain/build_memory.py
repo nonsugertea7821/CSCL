@@ -4,7 +4,7 @@ nodes と、記録でない個体（法則・関係）と、その事実は、�
 import sys, yaml
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from records import RECORDS
+from records import RECORDS, VALS
 root = Path(__file__).resolve().parents[2]
 p = root / "cscl/library/memory/memory.yaml"
 d = yaml.safe_load(open(p, encoding="utf-8"))
@@ -33,7 +33,7 @@ fold_ids = {k for k, _ in FOLDS}
 ids = {rid for _, rid, _ in RECORDS} | fold_ids
 inds = {k: v for k, v in d["individuals"].items() if k not in ids}
 for kind, rid, refs in RECORDS:
-    inds[rid] = {"is": kind}
+    inds[rid] = {"is": kind, **({"val": VALS[rid]} if rid in VALS else {})}
 for k, _ in FOLDS:
     inds[k] = {"is": "m_record"}
 facts = [f for f in d["facts"] if not (str(f.get("is")) in ("v_refer", "v_fold") and f.get("from") in ids)]
