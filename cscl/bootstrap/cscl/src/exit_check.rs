@@ -357,7 +357,7 @@ pub fn run(args: Vec<String>) -> i32 {
         let hb = std::fs::read_to_string(head.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
         let mut bad: Vec<String> = vec![];
         for (id, t, g, todo) in &ps {
-            if t.is_empty() || !hb.contains(t.as_str()) {
+            if t.is_empty() || !hb.contains(&crate::canon::premise_node(id)) {
                 bad.push(format!("{id}: 本文に無い"));
             }
             if g.is_empty() && todo.is_empty() {

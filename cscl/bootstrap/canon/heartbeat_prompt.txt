@@ -1,18 +1,15 @@
-ハートビート。
-前提（自然言語の橋渡し。CSCL の法則に直すのが次の作業 mem_o_premise_law。cscl/bootstrap/canon/premises.yaml）:
-P1 目的・規範・記憶の 3 つは、どれが欠けても人間を代替できない。3 つとも、私の注意ではなく、検査で保証する。（保証: C4.1・C4.8・C6.1）
-P2 記憶は長期記憶領域。記録の内容は、CSCL の概念と事実で全部書く。自然言語の文、文書の行を指すだけの参照は、内容にならない（曖昧さを残す）。（保証: C4.7・C4.8）
-P3 概念を足す前に、(1) 既存の概念を探す、(2) 既存の概念の式で書けないことを確かめる、(3) 足した理由と探した範囲を記憶の決定に残す。書けるなら、足さずに式で書く。（保証: 未（課題: 決定の記録に、探した範囲（概念の識別子）が参照されていることの検査））
-P4 検査の指標は、目的を測る。指標だけを良くする記録（例: 自然言語の文書の行を足して合格に近づける）は、目的に反する。（保証: C4.8）
-P5 案の選択・判定・閾値は私が、目的と規範に照らして行い、理由と測定を記憶の決定に残す。人に確認を返さない。人が決めるのは、共有状態への書き込みの解除（main へのマージ、ready-for-review）だけ。（保証: C4.2・C4.3）
-P6 人の発言の原文は、リポジトリに入れない（公開）。解釈の結果（概念の識別子）だけを記憶に残す。（保証: C4.6）
-P7 自然言語は、辞書 ja_dict だけが持つ。コード・設定に日本語を直書きして、概念・規則・検査の意味を表さない（直書きは、型検査の外で意味を変えられる抜け道）。（保証: C4.9）
-手順（cscl/library/heartbeat/heartbeat.yaml。型検査が、各歩みで前提の文が成り立つこと、最終状態で目標の文が成り立つことを保証する）:
-1. ハートビートが発火した ⇒ 人の新しい発言を読んだ（取り除く: ハートビートが発火した）
-2. 人の新しい発言を読んだ ⇒ 次の作業を選んだ（取り除く: 人の新しい発言を読んだ）
-3. 次の作業を選んだ ⇒ 作業した（取り除く: 次の作業を選んだ）
-4. 作業した ⇒ 判断と測定を記憶に記録した（取り除く: 作業した）
-5. 判断と測定を記憶に記録した ⇒ Exit Check が全て合格した（取り除く: 判断と測定を記憶に記録した）
-6. Exit Check が全て合格した ⇒ ブランチを push した（取り除く: Exit Check が全て合格した）
-目標（最終状態で成り立つ）: ブランチを push した・前提 P1（目的・規範・記憶が揃う）・前提 P2（記録の内容は概念）・前提 P3（概念を足す前の手順）・前提 P4（指標は目的を測る）・前提 P5（判定は私）・前提 P6（発言の原文を入れない）・前提 P7（自然言語は辞書だけ）
-作業ツリーは、git worktree list から探す（impl/claude-tidy）。次の作業は `cscl recall next`。[SYSTEM NOTIFICATION] は人の入力ではない。圧縮のあとは、トランスクリプトの最近の人の発言を読む。
+world heartbeat init=hb_s0
+hb_r1 Pre hb_fired[ハートビートが発火した] => Pos hb_human_read[人の新しい発言を読んだ] Neg hb_fired[ハートビートが発火した]
+hb_r2 Pre hb_human_read[人の新しい発言を読んだ] => Pos hb_next[次の作業を選んだ] Neg hb_human_read[人の新しい発言を読んだ]
+hb_r3 Pre hb_next[次の作業を選んだ] => Pos hb_worked[作業した] Neg hb_next[次の作業を選んだ]
+hb_r4 Pre hb_worked[作業した] => Pos hb_recorded[判断と測定を記憶に記録した] Neg hb_worked[作業した]
+hb_r5 Pre hb_recorded[判断と測定を記憶に記録した] => Pos hb_exit_ok[Exit Check が全て合格した] Neg hb_recorded[判断と測定を記憶に記録した]
+hb_r6 Pre hb_exit_ok[Exit Check が全て合格した] => Pos hb_pushed[ブランチを push した] Neg hb_exit_ok[Exit Check が全て合格した]
+want hb_s6: hb_pushed[ブランチを push した] pr_p1[前提 P1（目的・規範・記憶が揃う）] pr_p2[前提 P2（記録の内容は概念）] pr_p3[前提 P3（概念を足す前の手順）] pr_p4[前提 P4（指標は目的を測る）] pr_p5[前提 P5（判定は私）] pr_p6[前提 P6（発言の原文を入れない）] pr_p7[前提 P7（自然言語は辞書だけ）]
+premise pr_p1 [前提 P1（目的・規範・記憶が揃う）] guard=C4.1,C4.8,C6.1 formalized=no
+premise pr_p2 [前提 P2（記録の内容は概念）] guard=C4.7,C4.8 formalized=no
+premise pr_p3 [前提 P3（概念を足す前の手順）] guard=- formalized=no
+premise pr_p4 [前提 P4（指標は目的を測る）] guard=C4.8 formalized=no
+premise pr_p5 [前提 P5（判定は私）] guard=C4.2,C4.3 formalized=no
+premise pr_p6 [前提 P6（発言の原文を入れない）] guard=C4.6 formalized=no
+premise pr_p7 [前提 P7（自然言語は辞書だけ）] guard=C4.9 formalized=no
