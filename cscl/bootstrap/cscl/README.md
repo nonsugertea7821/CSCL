@@ -33,3 +33,8 @@ bootstrap の道具は、1 つの実行ファイル `cscl`（`cscl/bootstrap/csc
 | `mutate-memory`・`mutate-acceptance`・`mutate-exec`・`mutate-interp`・`mutate-exit` | 変異検査（作業ツリーを書き換えるので、単独で走らせる） |
 
 Python 版は、Rust 版との一致を確かめた基準として残す。信頼の基点を Lean に移したあとで、残す理由を見直す（`mem_o_eval_lean`）。
+
+### Python のまま残すもの
+
+- 基準（Rust 版との一致を確かめた Python 版）: `cscl/bootstrap/` 以下と `.claude/hooks/` の Python、`experiments/` の `recall.py`・`build_memory.py`・`mutate_*.py`・`classify.py`・`explain_all.py` など。CI は `test_rs_eval.py` と、`type_checker.py` の出力が `cscl tc` と一致することを走らせる。
+- 実験の記録（そのときの手順を残す。結果は各 `results/` にある）: `experiments/*/run*.py`、`cscl/trial/*.py`、`experiments/display_dict/*.py`（辞書への 1 回限りの移行道具）、`build_exec.py`・`build_norm*.py`・`build_obsk.py`（表示語を書く旧い生成器。ADR 0018 のあとは、そのままでは検査に通る YAML を作らない）、`explain_stripped.py`・`measure_obsk.py`。
