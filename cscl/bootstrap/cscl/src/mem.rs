@@ -157,6 +157,27 @@ impl Mem {
     }
 }
 
+/// 記録を `node:<識別子>` で参照する文書の行。(ファイル, 行番号, 行)。全走査（git の管理下の md・txt。記憶自身の yaml は除く）。
+pub fn citing(ids: &[String]) -> std::collections::HashMap<String, Vec<(String, usize, String)>> {
+    let root = tc::root();
+    let files = std::process::Command::new("git").args(["-c", "core.quotepath=false", "ls-files"]).current_dir(&root).output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+    let re = regex::Regex::new(r"node:(mem_[A-Za-z0-9_]+)").unwrap();
+    let want: HashSet<&String> = ids.iter().collect();
+    let mut out: std::collections::HashMap<String, Vec<(String, usize, String)>> = std::collections::HashMap::new();
+    for f in files.lines().filter(|f| f.ends_with(".md") || f.ends_with(".txt")) {
+        let Ok(t) = std::fs::read_to_string(root.join(f)) else { continue };
+        for (i, l) in t.lines().enumerate() {
+            for c in re.captures_iter(l) {
+                let id = c[1].to_string();
+                if want.contains(&id) {
+                    out.entry(id).or_default().push((f.to_string(), i + 1, l.trim().chars().take(160).collect()));
+                }
+            }
+        }
+    }
+    out
+}
+
 pub fn run_recall(args: Vec<String>) -> i32 {
     let m = load();
     let a = match args.first() {
@@ -180,6 +201,54 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             let (ans, read) = m.about(&args[1..]);
             println!("{}", ans.iter().map(|k| m.line(k)).collect::<Vec<_>>().join("\n"));
             println!("読んだ記録 {read} 件、答え {} 件", ans.len());
+        }
+        "context" => {
+            // 記録の文脈: その記録を node: で参照する文書の行（ADR 0016）。--coverage で、開いた問いの何件に文脈があるかを数える
+            let closed = m.closed();
+            let open: Vec<String> = m.i.iter().filter(|(k, is)| is == "m_open" && !closed.contains(k)).map(|(k, _)| k.clone()).collect();
+            if args.get(1).map(|s| s.as_str()) == Some("--coverage") {
+                let c = citing(&open);
+                let with = open.iter().filter(|k| c.contains_key(*k)).count();
+                println!("閉じていない開いた問い {} 件のうち、node: で参照する文書の行がある {} 件、ない {} 件", open.len(), with, open.len() - with);
+                for k in open.iter().filter(|k| !c.contains_key(*k)) {
+                    println!("  文脈なし: {k}");
+                }
+            } else if let Some(k) = args.get(1) {
+                let c = citing(&[k.clone()]);
+                for (f, i, l) in c.get(k).into_iter().flatten() {
+                    println!("{f}:{i}: {l}");
+                }
+            }
+        }
+        "classes" => {
+            // 種類と参照先の集合が同じ記録の類（他の記録と区別できない記録）
+            let mut g: indexmap::IndexMap<(String, Vec<String>), Vec<String>> = indexmap::IndexMap::new();
+            for (k, is) in &m.i {
+                let mut r = m.refs.get(k).cloned().unwrap_or_default();
+                r.sort();
+                r.dedup();
+                g.entry((is.clone(), r)).or_default().push(k.clone());
+            }
+            let mut kinds: Vec<String> = m.i.iter().map(|(_, is)| is.clone()).collect::<HashSet<_>>().into_iter().collect();
+            kinds.sort();
+            println!("| 種類 | 記録 | 類 | 大きさ 2 以上の類 | その類に入る記録 | 割合 |");
+            println!("|---|---|---|---|---|---|");
+            let (mut ta, mut tb) = (0, 0);
+            for kd in &kinds {
+                let cl: Vec<&Vec<String>> = g.iter().filter(|((k, _), _)| k == kd).map(|(_, v)| v).collect();
+                let n: usize = cl.iter().map(|v| v.len()).sum();
+                let big: Vec<&&Vec<String>> = cl.iter().filter(|v| v.len() > 1).collect();
+                let inb: usize = big.iter().map(|v| v.len()).sum();
+                ta += n;
+                tb += inb;
+                println!("| {kd} | {n} | {} | {} | {inb} | {}% |", cl.len(), big.len(), if n > 0 { inb * 100 / n } else { 0 });
+            }
+            println!("| 全体 | {ta} | {} | {} | {tb} | {}% |", g.len(), g.values().filter(|v| v.len() > 1).count(), if ta > 0 { tb * 100 / ta } else { 0 });
+            if args.iter().any(|a| a == "--list") {
+                for ((kd, r), v) in g.iter().filter(|(_, v)| v.len() > 1) {
+                    println!("{} {} 件 [{}] → {}", kd, v.len(), r.join(", "), v.join(" "));
+                }
+            }
         }
         "next" => {
             let n = m.next();

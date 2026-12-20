@@ -5,7 +5,7 @@
 //!   目的 C1.1 型検査器が成功 / C1.2 辞書の字面の一意性に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（世界の対称性）が成功
 //!   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい / C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下 / C2.5 毎回読む文
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
-//!   カノン C4.1〜C4.6、参照 C5.1〜C5.3、分類 C6.1
+//!   カノン C4.1〜C4.7、参照 C5.1〜C5.3、分類 C6.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
 use crate::canon::tree_hash;
 use crate::canon2::{mem_dir, turn_ref};
@@ -371,6 +371,12 @@ pub fn run(args: Vec<String>) -> i32 {
         row("C5.2", "旧形式 #N の数が、天井（legacy_ceiling.txt）以下", geti(&rr, "legacy") <= ceil, format!("head {}、天井 {ceil}", geti(&rr, "legacy")));
         let t = cargo_test(&head, "refs");
         row("C5.3", "参照の検査の変異検査（refs のテスト）が合格", t.0 == 0, t.1.lines().filter(|l| l.starts_with("test result")).last().unwrap_or("").chars().take(80).collect());
+    }
+    if head.join("cscl/library/memory/memory.yaml").exists() {
+        let x = selfcmd(&["recall", "context", "--coverage"], &head);
+        let no: i64 = x.1.lines().next().and_then(|l| l.split("ない ").nth(1)).and_then(|t| t.split(' ').next()).and_then(|n| n.parse().ok()).unwrap_or(-1);
+        let ceil: i64 = std::fs::read_to_string(head.join("cscl/library/memory/context_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        row("C4.7", "閉じていない開いた問いのうち、node: で参照する文書の行（内容を書いた文）が無いものの数が、天井（context_ceiling.txt）以下（目標は 0）", no >= 0 && no <= ceil, format!("head {no}、天井 {ceil}"));
     }
     if head.join("cscl/library").exists() {
         let x = selfcmd(&["classify", "--json"], &head);

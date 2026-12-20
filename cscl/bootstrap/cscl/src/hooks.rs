@@ -191,7 +191,12 @@ fn next_work(root: &std::path::Path) -> String {
     if n.is_empty() {
         return "【次の作業】順序を持つ開いた問いは無い（記憶の開いた問いのうち、目的の順序で先頭を選ぶ）".to_string();
     }
-    format!("【次の作業（記憶の開いた問いのうち、閉じていない order 最小）】\n{}", n.iter().map(|k| format!("  {}", m.line(k))).collect::<Vec<_>>().join("\n"))
+    let ctx = crate::mem::citing(&n);
+    let rows: Vec<String> = n.iter().map(|k| {
+        let c: Vec<String> = ctx.get(k).into_iter().flatten().take(2).map(|(f, i, l)| format!("    内容（{f}:{i}）{l}")).collect();
+        format!("  {}\n{}", m.line(k), if c.is_empty() { "    内容を書いた文書の行が無い（node:<識別子> で参照する文を書く）".to_string() } else { c.join("\n") })
+    }).collect();
+    format!("【次の作業（記憶の開いた問いのうち、閉じていない order 最小）】\n{}", rows.join("\n"))
 }
 
 /// 作業ツリー（git worktree）の一覧と、未コミットのファイルの数。短期の作業の置き場所は、記憶に書かず、git が持つ（mem_d_short_term）。
