@@ -343,6 +343,12 @@ records:
 - is: m_open
   id: mem_o_premise_law
   refs: [memory, interp, pil_purpose, pil_norm, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_measure
+  id: mem_t_hb
+  refs: [heartbeat, exec, memory]
+- is: m_decision
+  id: mem_d_heartbeat_world
+  refs: [mem_t_hb, heartbeat, exec, pil_record, mem_q_obj, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -357,6 +363,7 @@ vals:
   mem_o_st_7: {order: 5}
   mem_o_worktrees: {order: 6}
   mem_t_vocab: {count: 6}
+  mem_t_hb: {count: 34}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
