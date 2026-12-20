@@ -75,9 +75,10 @@ def main():
         print(f"- {I[k]['is']}\t{k}\t参照先: {', '.join(map(str, refs.get(k, [])))}")
     print("  定義（表示語なしの書き出し）: CLAUDE.md の生成区画。生成元は experiments/acceptance_def/explain_all.py --stdout")
     if "--brief" not in sys.argv:
-        print("\n【記憶のキー】")
+        print("\n【記憶のキー（入口: 畳まれていない記録。他は recall.py KEY・about で引く）】")
+        folded = {f["to"] for f in D["facts"] if isinstance(f, dict) and str(f.get("is", "")).split(".")[-1] == "v_fold"}
         for k, v in I.items():
-            if str(v.get("is", "")).split(".")[-1].startswith("m_"):
+            if str(v.get("is", "")).split(".")[-1].startswith("m_") and k not in folded:
                 print(f"  {v['is']}\t{k}")
     with LOG.open("a") as f:
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} canon={h} acked={ack.get('hash')}" + (f" session={sid}" if sid else "") + f" at={time.time():.0f}\n")

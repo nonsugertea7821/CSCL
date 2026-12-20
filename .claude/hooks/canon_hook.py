@@ -10,9 +10,16 @@ from pathlib import Path
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 sys.path.insert(0, str(ROOT / "cscl/bootstrap/canon"))
 from tree_hash import tree_hash
+import hashlib
+from turn_origin import turns as origin_turns
 TURN_REF = ROOT / "cscl/bootstrap/canon/turn_ref.py"
 MEM = Path(os.environ.get("CSCL_MEMORY_DIR") or Path.home() / ".claude/projects/-home-user-CSCL/memory")
 STATE, EXITLOG = MEM / "turn_start.json", MEM / "exit_checks.log"
+
+
+def mem_hash():
+    f = ROOT / "cscl/library/memory/memory.yaml"
+    return hashlib.sha256(f.read_bytes()).hexdigest()[:12] if f.exists() else "-"
 
 
 def run(*a):
@@ -36,6 +43,7 @@ def main():
             st = {}
         st[sid] = time.time()
         st[sid + "#tree"] = tree_hash(ROOT)   # このターンの始まりの作業ツリー
+        st[sid + "#mem"] = mem_hash()         # このターンの始まりの記憶（人の発言のターンで、記憶に書かれたかを Stop で確かめる）
         STATE.write_text(json.dumps(st))
         r = run("--brief", "--session", sid)
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "【カノンの参照（このターン）】\n" + r.stdout}}, ensure_ascii=False))
@@ -53,6 +61,16 @@ def main():
             r = chk()
         if r.returncode != 0:
             print(json.dumps({"decision": "block", "reason": "受け入れ条件を満たしていない:\n" + r.stdout + "目的・規範のカノンに、人へ報告していない変更がある。人へ報告して合意を得てから続ける。"}, ensure_ascii=False))
+            return 0
+        # 人の発言のターンで、記憶（memory.yaml）が変わっていなければ、解釈を書くよう止める（原文は書かない）。止めるのは 1 回だけ（上の stop_hook_active）
+        try:
+            mem0 = json.loads(STATE.read_text()).get(sid + "#mem") if STATE.exists() else None
+            tp = data.get("transcript_path")
+            human = bool(tp) and "org_human" in (origin_turns(tp)[-1] if origin_turns(tp) else set())
+        except Exception:
+            mem0, human = None, False
+        if human and mem0 and mem0 == mem_hash():
+            print(json.dumps({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/library/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.py → build_memory.py）。出どころの事実は `python3 cscl/bootstrap/canon/turn_origin.py <transcript> --facts KEY` で出せる。原文は書かない。"}, ensure_ascii=False))
             return 0
         # このターンで作業ツリーが変わったなら、今の版の Exit Check の合格の記録が要る
         try:

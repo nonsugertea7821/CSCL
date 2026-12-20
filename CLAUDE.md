@@ -87,6 +87,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_decision  mem_d_place
 - m_measure  mem_t_idx
 - m_decision  mem_d_idx
+- m_decision  mem_d_origin
+- m_measure  mem_t_origin
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3
@@ -98,7 +100,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_open_3
 - m_record  mem_f_open_4
 
-概念（記録が参照する。`recall.py about 概念` で、その概念を参照する記録を引く）: interp, m_adr, m_autorun, m_exit_check, m_finite_window, m_shared, memory, norm, obsk, pil_norm, pil_purpose, pil_record, runtime, syntax, v_externalize, v_fold
+概念（記録が参照する。`recall.py about 概念` で、その概念を参照する記録を引く）: interp, m_adr, m_autorun, m_exit_check, m_finite_window, m_shared, memory, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, runtime, syntax, v_externalize, v_fold
 <!-- canon:end -->
 
 言語としての CSCL の完成が目的（ロードマップは docs/roadmap.md）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。

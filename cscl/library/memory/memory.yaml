@@ -147,6 +147,18 @@ individuals:
   mem_decision_reaches_root:
     is: law_rule
     display: 決定は、根に着く
+  org_human:
+    is: referrer
+    display: 人
+  org_me:
+    is: referrer
+    display: 私
+  org_system:
+    is: referrer
+    display: システム
+  org_tool:
+    is: referrer
+    display: ツール
   pil_purpose:
     is: pillar
     display: 目的の柱
@@ -272,6 +284,12 @@ individuals:
     is: m_open
   mem_d_idx:
     is: m_decision
+  mem_d_origin:
+    is: m_decision
+  mem_t_origin:
+    is: m_measure
+  mem_o_turn_write:
+    is: m_open
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -857,6 +875,51 @@ facts:
   from: mem_d_idx
   to: mem_o_idx_fold
 - is: v_refer
+  from: mem_d_origin
+  to: org_human
+- is: v_refer
+  from: mem_d_origin
+  to: org_me
+- is: v_refer
+  from: mem_d_origin
+  to: org_system
+- is: v_refer
+  from: mem_d_origin
+  to: org_tool
+- is: v_refer
+  from: mem_d_origin
+  to: mem_turn_1
+- is: v_refer
+  from: mem_d_origin
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_origin
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_origin
+  to: org_human
+- is: v_refer
+  from: mem_t_origin
+  to: org_me
+- is: v_refer
+  from: mem_t_origin
+  to: org_system
+- is: v_refer
+  from: mem_t_origin
+  to: org_tool
+- is: v_refer
+  from: mem_t_origin
+  to: memory
+- is: v_refer
+  from: mem_o_turn_write
+  to: memory
+- is: v_refer
+  from: mem_o_turn_write
+  to: mem_d_origin
+- is: v_refer
+  from: mem_o_turn_write
+  to: mem_t_origin
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1036,3 +1099,6 @@ facts:
 - is: v_fold
   from: mem_f_open_4
   to: mem_o_idx_dist
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_turn_write

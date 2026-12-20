@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 T = Path(tempfile.mkdtemp())
 (T / "proj/cscl/bootstrap/exit_check").mkdir(parents=True, exist_ok=True)
 LIB = [f"cscl/library/{x}/{x}.yaml" for x in ("syntax", "interp", "exec", "norm", "memory", "obsk")]
-for rel in ["cscl/bootstrap/canon/turn_ref.py", "cscl/bootstrap/canon/tree_hash.py", "experiments/acceptance_def/explain_all.py", ".claude/hooks/canon_hook.py", ".claude/hooks/shared_write_guard.py"] + LIB:
+for rel in ["cscl/bootstrap/canon/turn_ref.py", "cscl/bootstrap/canon/tree_hash.py", "cscl/bootstrap/canon/turn_origin.py", "experiments/acceptance_def/explain_all.py", ".claude/hooks/canon_hook.py", ".claude/hooks/shared_write_guard.py"] + LIB:
     (T / "proj" / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / rel, T / "proj" / rel)
 subprocess.run(["git", "init", "-q"], cwd=T / "proj", capture_output=True)
@@ -67,6 +67,20 @@ case("記憶の追記ファイル（archive/）だけが変わったターンは
 fire("UserPromptSubmit", "e", prompt="これは人の発言です。残してはならない。")
 mf = T / "proj/cscl/library/memory/archive/MEMORY.md"
 case("人の発言を、原文のまま、リポジトリの中に書かない", not mf.exists() or "これは人の発言です" not in mf.read_text(encoding="utf-8"))
+# 人の発言のターンで、記憶（memory.yaml）が変わっていなければ、Stop が止める（1 回だけ）。人以外の出どころのターンは止めない
+def transcript(origin):
+    f = T / f"t_{origin}.jsonl"
+    f.write_text("\n".join(json.dumps(r) for r in [{"type": "user", "turnOrigin": origin, "message": {"content": "x"}}, {"type": "assistant", "message": {"content": []}}]), encoding="utf-8")
+    return str(f)
+fire("UserPromptSubmit", "f")
+o = fire("Stop", "f", transcript_path=transcript("human"))
+case("人の発言のターンで、記憶が変わっていなければ、Stop が止める", bool(o) and o["decision"] == "block" and "解釈の記録" in o["reason"])
+case("stop_hook_active のときは、人の発言のターンでも止めない", fire("Stop", "f", transcript_path=transcript("human"), stop_hook_active=True) is None)
+fire("UserPromptSubmit", "g")
+MEM.write_text(MEM.read_text(encoding="utf-8") + "\n# 記録を足した\n", encoding="utf-8")
+case("人の発言のターンで、記憶が変わっていれば、Stop が通る", fire("Stop", "g", transcript_path=transcript("human")) is None)
+fire("UserPromptSubmit", "h")
+case("システムの通知のターンは、記憶が変わっていなくても、Stop が通る", fire("Stop", "h", transcript_path=transcript("task_notification")) is None)
 # 共有状態への書き込みは、PreToolUse が止める
 def guard(cmd):
     r = subprocess.run([sys.executable, str(T / "proj/.claude/hooks/shared_write_guard.py")], input=json.dumps({"tool_input": {"command": cmd}}), capture_output=True, text=True, env=ENV)
