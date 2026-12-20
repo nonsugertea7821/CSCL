@@ -19,6 +19,10 @@ pub struct Mem {
     pub refs: HashMap<String, Vec<String>>,
     pub nodes: HashSet<String>,
     pub folded: HashSet<String>,
+    /// v_come_after の事実: (後の記録, 先の記録)
+    pub after: Vec<(String, String)>,
+    /// 軸 order の値（記録 → 値）
+    pub order: HashMap<String, f64>,
 }
 
 fn s_of(v: &Val) -> String {
@@ -44,8 +48,20 @@ pub fn load() -> Mem {
     let nodes = d.get("nodes").and_then(|x| x.as_map()).map(|m| m.keys().cloned().collect()).unwrap_or_default();
     let mut refs: HashMap<String, Vec<String>> = HashMap::new();
     let mut folded = HashSet::new();
+    let mut after = vec![];
+    let mut order = HashMap::new();
+    if let Some(m) = d.get("individuals").and_then(|x| x.as_map()) {
+        for (k, v) in m {
+            if let Some(o) = v.get("val").and_then(|x| x.get("order")).and_then(|x| x.as_f64()) {
+                order.insert(k.clone(), o);
+            }
+        }
+    }
     for f in d.get("facts").and_then(|x| x.as_list()).cloned().unwrap_or_default() {
         let is = f.get("is").map(s_of).unwrap_or_default();
+        if is == "v_come_after" {
+            after.push((f.get("from").map(s_of).unwrap_or_default(), f.get("to").map(s_of).unwrap_or_default()));
+        }
         if is == "v_refer" || is == "v_fold" {
             let to = f.get("to").map(s_of).unwrap_or_default();
             refs.entry(f.get("from").map(s_of).unwrap_or_default()).or_default().push(to.clone());
@@ -54,7 +70,7 @@ pub fn load() -> Mem {
             }
         }
     }
-    Mem { i, kind, refs, nodes, folded }
+    Mem { i, kind, refs, nodes, folded, after, order }
 }
 
 impl Mem {
@@ -97,6 +113,25 @@ impl Mem {
         (ans, small.len())
     }
 
+    /// 次の作業: 順序（v_come_after または軸 order）を持つ開いた問い（m_open）のうち、先頭の 1 件。
+    /// 形 i: 順序の事実に現れる開いた問いのうち、後の側（from）に 1 度も立たないもの。形 ii: order が最小のもの。
+    pub fn next(&self) -> Vec<String> {
+        let open = |k: &String| self.kind.get(k).map_or(false, |x| x == "m_open");
+        let mut out: Vec<String> = vec![];
+        let ordered: HashSet<&String> = self.after.iter().flat_map(|(a, b)| [a, b]).filter(|k| open(k)).collect();
+        let later: HashSet<&String> = self.after.iter().map(|(a, _)| a).collect();
+        for (k, _) in &self.i {
+            if ordered.contains(k) && !later.contains(k) {
+                out.push(k.clone());
+            }
+        }
+        let ord: Vec<(&String, f64)> = self.i.iter().filter(|(k, _)| open(k)).filter_map(|(k, _)| self.order.get(k).map(|o| (k, *o))).collect();
+        if let Some(min) = ord.iter().map(|t| t.1).fold(None, |a: Option<f64>, x| Some(a.map_or(x, |y| y.min(x)))) {
+            out.extend(ord.iter().filter(|t| t.1 == min).map(|t| t.0.clone()));
+        }
+        out
+    }
+
     pub fn keys(&self) -> Vec<String> {
         let mut kinds: Vec<&String> = self.i.iter().map(|(_, is)| is).collect::<HashSet<_>>().into_iter().collect();
         kinds.sort();
@@ -135,6 +170,13 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             let (ans, read) = m.about(&args[1..]);
             println!("{}", ans.iter().map(|k| m.line(k)).collect::<Vec<_>>().join("\n"));
             println!("読んだ記録 {read} 件、答え {} 件", ans.len());
+        }
+        "next" => {
+            let n = m.next();
+            for k in &n {
+                println!("{}", m.line(k));
+            }
+            println!("次の作業 {} 件", n.len());
         }
         "measure" => {
             println!("記録 {} 件、キーの一覧 {} 行", m.i.len(), m.keys().len());
@@ -229,11 +271,11 @@ fn mp(pairs: Vec<(&str, Val)>) -> Val {
 pub fn build_memory_text() -> (String, String) {
     let r = Val::parse(&std::fs::read_to_string(tc::root().join("experiments/memory_domain/records.yaml")).expect("records.yaml")).expect("records.yaml");
     let mut d = Val::parse(&std::fs::read_to_string(memory_path()).expect("memory.yaml")).expect("memory.yaml");
-    let recs: Vec<(String, String, Vec<String>)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().map(|x| (x.gv("is").disp(), x.gv("id").disp(), x.gv("refs").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default())).collect();
+    let recs: Vec<(String, String, Vec<String>, Vec<String>)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().map(|x| (x.gv("is").disp(), x.gv("id").disp(), x.gv("refs").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default(), x.gv("after").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default())).collect();
     let vals = r.gv("vals").clone();
-    let fl = folds(&recs.iter().map(|(k, id, _)| (k.clone(), id.clone())).collect::<Vec<_>>());
+    let fl = folds(&recs.iter().map(|(k, id, _, _)| (k.clone(), id.clone())).collect::<Vec<_>>());
     let fold_ids: HashSet<&String> = fl.iter().map(|(k, _)| k).collect();
-    let mut ids: HashSet<String> = recs.iter().map(|(_, id, _)| id.clone()).collect();
+    let mut ids: HashSet<String> = recs.iter().map(|(_, id, _, _)| id.clone()).collect();
     ids.extend(fl.iter().map(|(k, _)| k.clone()));
     let mut inds = Val::map();
     for (k, v) in d.gv("individuals").as_map().cloned().unwrap_or_default() {
@@ -241,7 +283,7 @@ pub fn build_memory_text() -> (String, String) {
             inds.set(&k, v);
         }
     }
-    for (kind, rid, _) in &recs {
+    for (kind, rid, _, _) in &recs {
         let mut e = mp(vec![("is", Val::from(kind.as_str()))]);
         if let Some(v) = vals.get(rid) {
             e.set("val", v.clone());
@@ -253,10 +295,10 @@ pub fn build_memory_text() -> (String, String) {
     }
     let mut facts: Vec<Val> = d.gv("facts").as_list().cloned().unwrap_or_default().into_iter().filter(|f| {
         let is = f.get("is").map(s_of).unwrap_or_default();
-        !((is == "v_refer" || is == "v_fold") && f.get("from").map_or(false, |x| ids.contains(&s_of(x))))
+        !((is == "v_refer" || is == "v_fold" || is == "v_come_after") && f.get("from").map_or(false, |x| ids.contains(&s_of(x))))
     }).collect();
     let fact = |is: &str, a: &str, b: &str| mp(vec![("is", Val::from(is)), ("from", Val::from(a)), ("to", Val::from(b))]);
-    for (_, rid, refs) in &recs {
+    for (_, rid, refs, _) in &recs {
         for t in refs {
             facts.push(fact("v_refer", rid, t));
         }
@@ -266,10 +308,16 @@ pub fn build_memory_text() -> (String, String) {
             facts.push(fact("v_fold", k, c));
         }
     }
+    for (_, rid, _, aft) in &recs {
+        for t in aft {
+            facts.push(fact("v_come_after", rid, t));
+        }
+    }
     d.set("individuals", inds);
     d.set("facts", Val::List(facts));
     let nrefs: usize = recs.iter().map(|t| t.2.len()).sum();
-    let summary = format!("{} records, {} folds, {} refs", ids.len() - fold_ids.len(), fl.len(), nrefs);
+    let nafter: usize = recs.iter().map(|t| t.3.len()).sum();
+    let summary = format!("{} records, {} folds, {} refs{}", ids.len() - fold_ids.len(), fl.len(), nrefs, if nafter > 0 { format!(", {nafter} after") } else { String::new() });
     (safe_dump_with(&d, false), summary)
 }
 

@@ -344,6 +344,16 @@ individuals:
     is: m_measure
     val:
       count: 7709
+  mem_o_st_3d:
+    is: m_open
+  mem_o_st_4:
+    is: m_open
+  mem_o_st_5:
+    is: m_open
+  mem_o_st_6:
+    is: m_open
+  mem_o_st_7:
+    is: m_open
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -361,6 +371,8 @@ individuals:
   mem_f_open_4:
     is: m_record
   mem_f_open_5:
+    is: m_record
+  mem_f_open_6:
     is: m_record
   mem_f_measure_0:
     is: m_record
@@ -1379,6 +1391,36 @@ facts:
 - is: v_refer
   from: mem_t_rustlines
   to: memory
+- is: v_refer
+  from: mem_o_st_3d
+  to: memory
+- is: v_refer
+  from: mem_o_st_3d
+  to: interp
+- is: v_refer
+  from: mem_o_st_4
+  to: memory
+- is: v_refer
+  from: mem_o_st_4
+  to: interp
+- is: v_refer
+  from: mem_o_st_5
+  to: memory
+- is: v_refer
+  from: mem_o_st_5
+  to: interp
+- is: v_refer
+  from: mem_o_st_6
+  to: memory
+- is: v_refer
+  from: mem_o_st_6
+  to: interp
+- is: v_refer
+  from: mem_o_st_7
+  to: memory
+- is: v_refer
+  from: mem_o_st_7
+  to: interp
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1568,6 +1610,21 @@ facts:
 - is: v_fold
   from: mem_f_open_5
   to: mem_o_display_dict
+- is: v_fold
+  from: mem_f_open_5
+  to: mem_o_st_3d
+- is: v_fold
+  from: mem_f_open_5
+  to: mem_o_st_4
+- is: v_fold
+  from: mem_f_open_6
+  to: mem_o_st_5
+- is: v_fold
+  from: mem_f_open_6
+  to: mem_o_st_6
+- is: v_fold
+  from: mem_f_open_6
+  to: mem_o_st_7
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
