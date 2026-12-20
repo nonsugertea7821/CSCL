@@ -1,6 +1,6 @@
 domain: structure
 
-# 生成物: python cscl/bootstrap/sig_class/gen_sig_class.py（手で編集しない）
+# 生成物: cscl gen-sig-class（手で編集しない）
 # K=4, H=5
 
 individuals:

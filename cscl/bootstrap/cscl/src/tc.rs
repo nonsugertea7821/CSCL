@@ -24,6 +24,7 @@ pub struct Glob {
     pub layers: Vec<String>,
     pub ycache: HashMap<String, Val>,
     pub root: Option<PathBuf>,
+    pub config_name: Option<String>,
 }
 
 thread_local! {
@@ -47,8 +48,10 @@ pub fn errors() -> Vec<String> {
 pub fn reset() {
     with(|g| {
         let root = g.root.clone();
+        let cn = g.config_name.clone();
         *g = Glob::default();
         g.root = root;
+        g.config_name = cn;
     });
 }
 
@@ -68,8 +71,14 @@ pub fn set_root(p: &Path) {
     with(|g| g.root = Some(r));
 }
 
+/// 体系の範囲のファイル名を選ぶ（環境変数 CSCL_CONFIG より先）。
+pub fn set_config(name: &str) {
+    with(|g| g.config_name = Some(name.to_string()));
+}
+
 pub fn config_path() -> PathBuf {
-    root().join(std::env::var("CSCL_CONFIG").unwrap_or_else(|_| "cscl.yaml".into()))
+    let n = with(|g| g.config_name.clone()).or_else(|| std::env::var("CSCL_CONFIG").ok()).unwrap_or_else(|| "cscl.yaml".into());
+    root().join(n)
 }
 
 pub fn read(rel: &str) -> String {
