@@ -11,6 +11,7 @@ import yaml
 P = Path(__file__).resolve().parents[2] / "cscl/library/memory/memory.yaml"
 D = yaml.safe_load(open(P, encoding="utf-8"))
 I = {k: v for k, v in D["individuals"].items() if k != "memory" and str(v.get("is","")).startswith("m_")}
+NODES = set(D.get("nodes", {}))
 REFS = {}
 for f in D["facts"]:
     if f["is"] == "v_refer":
@@ -29,6 +30,9 @@ def closure(k):
 
 
 def line(k):
+    if k not in I:  # 参照先が、記録でなく概念（ノード・領域の個体）のとき
+        kind = "ノード" if k in NODES else "領域の個体"
+        return f"({kind}) {k}"
     r = I[k]
     return f"[{r['is']}] {k} → {', '.join(map(str, REFS.get(k, [])))}"
 
