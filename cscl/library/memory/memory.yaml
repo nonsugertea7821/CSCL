@@ -142,6 +142,10 @@ individuals:
     is: pillar
   pil_record:
     is: pillar
+  mem_exempt_record_self:
+    is: law_rule
+  mem_exempt_record_below:
+    is: law_rule
   mem_q_root:
     is: m_interp
   mem_r_root:
@@ -324,6 +328,10 @@ individuals:
       count: 1247
   mem_d_display_first:
     is: m_decision
+  mem_t_dict_words:
+    is: m_measure
+    val:
+      count: 862
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -358,10 +366,6 @@ individuals:
     is: m_record
   mem_f_decision_1:
     is: m_record
-  mem_exempt_record_self:
-    is: law_rule
-  mem_exempt_record_below:
-    is: law_rule
 facts:
 - is: v_use
   from: memory
@@ -480,6 +484,36 @@ facts:
 - is: v_amend
   from: pil_record
   to: pil_norm
+- is: v_use
+  from: memory
+  to: interp
+- is: v_assume
+  from: mem_exempt_record_self
+  to:
+    is: exists
+    from: var1
+- is: v_assume
+  from: mem_exempt_record_self
+  to:
+    is: same
+    from: var1
+    to: memory.m_record
+- is: v_derive
+  from: mem_exempt_record_self
+  to:
+    is: int_r_exempt
+    from: var1
+- is: v_assume
+  from: mem_exempt_record_below
+  to:
+    is: r_ancestor
+    from: var1
+    to: memory.m_record
+- is: v_derive
+  from: mem_exempt_record_below
+  to:
+    is: int_r_exempt
+    from: var1
 - is: v_refer
   from: mem_q_root
   to: mem_r_root
@@ -1282,6 +1316,18 @@ facts:
   from: mem_d_display_first
   to: mem_r_root
 - is: v_refer
+  from: mem_t_dict_words
+  to: mem_o_display_dict
+- is: v_refer
+  from: mem_t_dict_words
+  to: mem_d_display_first
+- is: v_refer
+  from: mem_t_dict_words
+  to: ja_dict
+- is: v_refer
+  from: mem_t_dict_words
+  to: interp
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1534,6 +1580,9 @@ facts:
   from: mem_f_measure_1
   to: mem_t_display
 - is: v_fold
+  from: mem_f_measure_1
+  to: mem_t_dict_words
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -1572,33 +1621,3 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_display_first
-- is: v_use
-  from: memory
-  to: interp
-- is: v_assume
-  from: mem_exempt_record_self
-  to:
-    is: exists
-    from: var1
-- is: v_assume
-  from: mem_exempt_record_self
-  to:
-    is: same
-    from: var1
-    to: memory.m_record
-- is: v_derive
-  from: mem_exempt_record_self
-  to:
-    is: int_r_exempt
-    from: var1
-- is: v_assume
-  from: mem_exempt_record_below
-  to:
-    is: r_ancestor
-    from: var1
-    to: memory.m_record
-- is: v_derive
-  from: mem_exempt_record_below
-  to:
-    is: int_r_exempt
-    from: var1
