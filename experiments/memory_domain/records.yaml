@@ -298,6 +298,15 @@ records:
 - is: m_open
   id: mem_o_st_7
   refs: [memory, interp]
+- is: m_open
+  id: mem_o_open_order
+  refs: [memory, interp, mem_o_recall]
+- is: m_open
+  id: mem_o_oo_limit
+  refs: [memory, interp, mem_o_open_order]
+- is: m_measure
+  id: mem_t_oo
+  refs: [mem_o_open_order, memory]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -309,4 +318,5 @@ vals:
   mem_o_st_5: {order: 3}
   mem_o_st_6: {order: 4}
   mem_o_st_7: {order: 5}
+  mem_t_oo: {count: 5}
   mem_t_rustlines: {count: 7709}
