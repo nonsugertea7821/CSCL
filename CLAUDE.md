@@ -79,14 +79,6 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_index  mem_k_index
 - m_canon  mem_q_obj
 - m_canon  mem_q_norm
-- m_measure  mem_t_count
-- m_measure  mem_t_afc
-- m_measure  mem_t_idx
-- m_measure  mem_t_origin
-- m_measure  mem_t_rust
-- m_measure  mem_t_find
-- m_measure  mem_t_pylines
-- m_measure  mem_t_open
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3
@@ -99,6 +91,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_open_3
 - m_record  mem_f_open_4
 - m_record  mem_f_open_5
+- m_record  mem_f_measure_0
+- m_record  mem_f_measure_1
 - m_record  mem_f_decision_0
 - m_record  mem_f_decision_1
 

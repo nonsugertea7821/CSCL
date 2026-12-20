@@ -350,6 +350,12 @@ individuals:
     is: m_decision
   mem_o_display_dict:
     is: m_open
+  mem_t_display:
+    is: m_measure
+    val:
+      count: 1247
+  mem_d_display_first:
+    is: m_decision
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -375,6 +381,10 @@ individuals:
   mem_f_open_4:
     is: m_record
   mem_f_open_5:
+    is: m_record
+  mem_f_measure_0:
+    is: m_record
+  mem_f_measure_1:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -1276,6 +1286,30 @@ facts:
   from: mem_o_display_dict
   to: mem_d_all_rust
 - is: v_refer
+  from: mem_t_display
+  to: mem_o_display_dict
+- is: v_refer
+  from: mem_t_display
+  to: ja_dict
+- is: v_refer
+  from: mem_d_display_first
+  to: mem_t_display
+- is: v_refer
+  from: mem_d_display_first
+  to: mem_o_display_dict
+- is: v_refer
+  from: mem_d_display_first
+  to: mem_o_py_to_rust
+- is: v_refer
+  from: mem_d_display_first
+  to: mem_d_py_oracle
+- is: v_refer
+  from: mem_d_display_first
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_display_first
+  to: mem_r_root
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1501,6 +1535,33 @@ facts:
   from: mem_f_open_5
   to: mem_o_display_dict
 - is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_count
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_afc
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_idx
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_origin
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_rust
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_find
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_pylines
+- is: v_fold
+  from: mem_f_measure_0
+  to: mem_t_open
+- is: v_fold
+  from: mem_f_measure_1
+  to: mem_t_display
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -1536,3 +1597,6 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_display_dict
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_display_first
