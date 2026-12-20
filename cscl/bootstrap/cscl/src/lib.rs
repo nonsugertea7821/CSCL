@@ -10,3 +10,4 @@ pub mod tc;
 pub mod tc_ont;
 pub mod tc_o;
 pub mod tc_build;
+pub mod tc_mem;

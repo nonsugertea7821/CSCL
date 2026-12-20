@@ -539,6 +539,23 @@ pub fn build() -> Built {
     Built { t, dm, core }
 }
 
+/// cscl.yaml の checkers に書いた、領域に固有の検査。{領域: 結果}。
+pub fn checkers(b: &Built) -> IndexMap<String, Val> {
+    let mut out = IndexMap::new();
+    for dom in config().gv("checkers").keys() {
+        if !(b.dm.contains_key(&dom) || b.t.o.domains.contains_key(&dom)) {
+            continue;
+        }
+        match dom.as_str() {
+            "memory" => {
+                out.insert(dom.clone(), crate::tc_mem::check(b));
+            }
+            _ => eprintln!("警告: 領域 {dom} の検査に、Rust の実装がない"),
+        }
+    }
+    out
+}
+
 /// 検査を実行し、結果を標準出力に書く。終了コードを返す。
 pub fn run(args: Vec<String>) -> i32 {
     let b = build();
@@ -564,6 +581,7 @@ pub fn run(args: Vec<String>) -> i32 {
         }
         i += 1;
     }
+    let out = checkers(&b);
     let errs = errors();
     if !errs.is_empty() {
         println!("検査に失敗: {} 件", errs.len());
@@ -575,6 +593,11 @@ pub fn run(args: Vec<String>) -> i32 {
     let n = &t.o.nodes;
     let verbs = n.values().filter(|x| x.has("holds") || x.has("pre")).count();
     println!("検査に成功: ノード {}（うち動詞の語根 {verbs}、役割 {}）、基礎の関係 {}、分類の軸 {}、領域 {}", n.len(), t.roles.len(), t.o.base.len(), t.o.axes.len(), b.dm.len());
+    for (dom, r) in &out {
+        if r.truthy() {
+            println!("  {dom}: {}", r.repr());
+        }
+    }
     0
 }
 
