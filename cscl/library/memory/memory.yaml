@@ -351,7 +351,7 @@ individuals:
   mem_o_st_4:
     is: m_open
     val:
-      order: 1
+      order: 0
   mem_o_st_5:
     is: m_open
     val:
@@ -403,7 +403,7 @@ individuals:
   mem_o_premise_law:
     is: m_open
     val:
-      order: 0
+      order: 0.5
   mem_t_hb:
     is: m_measure
     val:
@@ -413,7 +413,7 @@ individuals:
   mem_o_code_nl:
     is: m_open
     val:
-      order: 0.5
+      order: 0.6
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:

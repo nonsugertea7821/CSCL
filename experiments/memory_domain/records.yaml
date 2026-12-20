@@ -359,9 +359,9 @@ vals:
   mem_t_pylines: {count: 3646}
   mem_t_rust: {duration: 8.4}
   mem_o_st_3d: {order: 2}
-  mem_o_st_4: {order: 1}
-  mem_o_premise_law: {order: 0}
-  mem_o_code_nl: {order: 0.5}
+  mem_o_st_4: {order: 0}
+  mem_o_premise_law: {order: 0.5}
+  mem_o_code_nl: {order: 0.6}
   mem_o_st_5: {order: 3}
   mem_o_st_6: {order: 4}
   mem_o_st_7: {order: 5}
