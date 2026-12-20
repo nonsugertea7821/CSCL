@@ -373,10 +373,10 @@ pub fn run(args: Vec<String>) -> i32 {
         row("C5.3", "参照の検査の変異検査（refs のテスト）が合格", t.0 == 0, t.1.lines().filter(|l| l.starts_with("test result")).last().unwrap_or("").chars().take(80).collect());
     }
     if head.join("cscl/library/memory/memory.yaml").exists() {
-        let x = selfcmd(&["recall", "context", "--coverage"], &head);
-        let no: i64 = x.1.lines().next().and_then(|l| l.split("ない ").nth(1)).and_then(|t| t.split(' ').next()).and_then(|n| n.parse().ok()).unwrap_or(-1);
-        let ceil: i64 = std::fs::read_to_string(head.join("cscl/library/memory/context_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-        row("C4.7", "閉じていない開いた問いのうち、node: で参照する文書の行（内容を書いた文）が無いものの数が、天井（context_ceiling.txt）以下（目標は 0）", no >= 0 && no <= ceil, format!("head {no}、天井 {ceil}"));
+        let x = selfcmd(&["recall", "indistinct"], &head);
+        let no: i64 = x.1.lines().next().and_then(|l| l.split("区別できない記録 ").nth(1)).and_then(|t| t.split(' ').next()).and_then(|n| n.parse().ok()).unwrap_or(-1);
+        let ceil: i64 = std::fs::read_to_string(head.join("cscl/library/memory/indistinct_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        row("C4.7", "記録の内容が CSCL の概念で書かれている（目的・規範・記憶の保証）: 閉じていない開いた問いのうち、概念（種類と参照先の集合）で区別できない記録の数が、天井（indistinct_ceiling.txt）以下（目標は 0）", no >= 0 && no <= ceil, format!("head {no}、天井 {ceil}"));
     }
     if head.join("cscl/library").exists() {
         let x = selfcmd(&["classify", "--json"], &head);

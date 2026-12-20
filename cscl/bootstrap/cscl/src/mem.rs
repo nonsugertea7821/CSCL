@@ -220,6 +220,22 @@ pub fn run_recall(args: Vec<String>) -> i32 {
                 }
             }
         }
+        "indistinct" => {
+            // 閉じていない開いた問いのうち、種類と参照先の集合が同じ記録（内容が概念で区別されていない記録）の数
+            let closed = m.closed();
+            let mut g: HashMap<Vec<String>, usize> = HashMap::new();
+            for (k, is) in &m.i {
+                if is == "m_open" && !closed.contains(k) {
+                    let mut r = m.refs.get(k).cloned().unwrap_or_default();
+                    r.sort();
+                    r.dedup();
+                    *g.entry(r).or_default() += 1;
+                }
+            }
+            let open: usize = g.values().sum();
+            let n: usize = g.values().filter(|&&c| c > 1).sum();
+            println!("閉じていない開いた問い {open} 件のうち、概念（参照先の集合）で区別できない記録 {n} 件");
+        }
         "classes" => {
             // 種類と参照先の集合が同じ記録の類（他の記録と区別できない記録）
             let mut g: indexmap::IndexMap<(String, Vec<String>), Vec<String>> = indexmap::IndexMap::new();
