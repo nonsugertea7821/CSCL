@@ -1,0 +1,488 @@
+//! 実行の記録（exp/tests/*.yaml）を、体系の書き換え規則に照らして検査する（cscl/bootstrap/runtime/runtime.py の移植）。
+//! 状態は「述べた文」の記録で、文ごとに、真と述べたか偽と述べたかを持つ。文の読み方は 3 つ: 真である・偽である・述べられていない（neg）。
+use crate::tc::*;
+use crate::tc_build::{merge_domain, register_domains};
+use crate::tc_o::*;
+use crate::tc_ont::*;
+use crate::val::*;
+use indexmap::IndexMap;
+use std::collections::BTreeSet;
+
+/// 文の読み方。N は形が合わない読み方。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rd {
+    T,
+    F,
+    U,
+    N,
+}
+
+pub fn reading(f: &Val) -> Rd {
+    if f.gv("neg").truthy() {
+        return if f.has("val") { Rd::N } else { Rd::U };
+    }
+    match truth_of(f) {
+        Some(true) => Rd::T,
+        Some(false) => Rd::F,
+        None => Rd::N,
+    }
+}
+
+pub type Fct = (Rd, String, Vec<String>);
+
+/// 事実（基礎の関係の個体）を、(読み方, 関係, 端の並び) に直す。
+pub fn fact(d: &Val, t: &Ontology) -> Result<Fct, String> {
+    let gf = t.o.grammar.get("facts").map(words).unwrap_or_default();
+    if !d.is_map() || d.keys().iter().any(|k| !gf.contains(k)) || !d.gs("is").map_or(false, |i| t.o.base.contains_key(i)) || reading(d) == Rd::N {
+        return Err(format!("事実 {} は {{is: 基礎の関係, from: 始点, to: 終点}} に、neg: true か val: {{truth: 真偽}} を付けて書く", d.repr()));
+    }
+    let args: Vec<String> = ["from", "to"].iter().filter_map(|p| d.get(p)).map(|v| v.disp()).collect();
+    Ok((reading(d), d.gs("is").unwrap().to_string(), args))
+}
+
+pub fn tup(args: &[String]) -> String {
+    let v: Vec<String> = args.iter().map(|a| str_repr(a)).collect();
+    format!("({}{})", v.join(", "), if v.len() == 1 { "," } else { "" })
+}
+
+pub fn show(d: &Val) -> String {
+    let pre = if d.gv("neg").truthy() {
+        "not "
+    } else if truth_of(d) == Some(false) {
+        "false "
+    } else {
+        ""
+    };
+    let args: Vec<String> = ["from", "to"].iter().filter_map(|p| d.get(p)).map(|v| v.disp()).collect();
+    format!("{pre}{}({})", d.gv("is").disp(), args.join(", "))
+}
+
+pub fn show_atom(r: Rd, rel: &str, args: &[String]) -> String {
+    format!("{}{rel}{}", if r == Rd::U { "not " } else if r == Rd::F { "false " } else { "" }, tup(args))
+}
+
+/// 世界 → 述べていない文に与える真偽（None は与えない）。
+pub fn worlds() -> Vec<(&'static str, Option<bool>)> {
+    vec![("closed_world", Some(false)), ("world", None)]
+}
+
+fn implemented() -> Vec<(&'static str, Vec<&'static str>)> {
+    vec![
+        ("pre_rule", vec!["all", "some"]),
+        ("post_rule", vec!["replace"]),
+        ("law_check", vec!["every_step"]),
+        ("binding", vec!["distinct"]),
+        ("choice", vec!["recorded"]),
+        ("progress", vec!["changes_state"]),
+    ]
+}
+
+type Pos = IndexMap<String, String>;
+type Bound = (Vec<Fct>, Vec<Fct>);
+
+pub struct Machine<'a> {
+    pub t: &'a Ontology,
+    pub name: String,
+    pub errors: Vec<String>,
+    pub world: String,
+    all: bool,
+    pub ind: IndexMap<String, String>,
+    pub facts: IndexMap<(String, Vec<String>), Rd>,
+}
+
+impl<'a> Machine<'a> {
+    pub fn new(t: &'a Ontology, run: &Val, name: &str, world: &str) -> Result<Machine<'a>, String> {
+        let all = t.o.runtime.get("pre_rule").and_then(|v| v.as_str()) == Some("all");
+        let mut m = Machine { t, name: name.to_string(), errors: vec![], world: world.to_string(), all, ind: IndexMap::new(), facts: IndexMap::new() };
+        if let Some(im) = run.gv("individuals").as_map() {
+            for (i, v) in im {
+                let is = v.gv("is").disp();
+                m.ind.insert(i.clone(), t.resolve(&is, "exp").unwrap_or(is));
+            }
+        }
+        let inds: Vec<(String, String)> = m.ind.iter().map(|(a, b)| (a.clone(), b.clone())).collect();
+        for (i, k) in inds {
+            if !t.has_n(&k) {
+                m.err(format!("個体 {i} の種類 {k} が未定義"));
+            }
+        }
+        for f in run.gv("facts").as_list().cloned().unwrap_or_default() {
+            let (r, rel, args) = fact(&f, t)?;
+            let s = show(&f);
+            if r == Rd::U {
+                m.err(format!("最初の状態に {s} は書かない（neg は「述べられていない」。最初の状態には述べる文だけを書く）"));
+            }
+            m.fact_ok(&rel, &args, &s);
+            m.facts.insert((rel, args), r);
+        }
+        Ok(m)
+    }
+
+    pub fn err(&mut self, msg: String) {
+        let n = self.name.clone();
+        self.errors.push(format!("{n}: {msg}"));
+    }
+
+    fn fact_ok(&mut self, rel: &str, args: &[String], f: &str) {
+        let ok = self.t.o.base.get(rel).map_or(false, |b| b.gv("arity").as_f64() == Some(args.len() as f64)) && args.iter().all(|a| self.ind.contains_key(a));
+        if !ok {
+            self.err(format!("式 {f} が、基礎の関係か個体に合わない"));
+        }
+    }
+
+    fn default_of(&self) -> Option<bool> {
+        worlds().into_iter().find(|(w, _)| *w == self.world).and_then(|(_, d)| d)
+    }
+
+    /// 文が成り立つか。決められなければ None。
+    pub fn holds(&self, r: Rd, rel: &str, args: &[String]) -> Option<bool> {
+        let key = (rel.to_string(), args.to_vec());
+        if r == Rd::U {
+            return Some(!self.facts.contains_key(&key));
+        }
+        let value: Option<bool> = match self.facts.get(&key) {
+            Some(Rd::T) => Some(true),
+            Some(Rd::F) => Some(false),
+            Some(_) => return Some(false),
+            None => self.default_of(),
+        };
+        value.map(|v| match r {
+            Rd::T => v,
+            Rd::F => !v,
+            _ => false,
+        })
+    }
+
+    fn holds_f(&self, f: &Fct) -> Option<bool> {
+        self.holds(f.0, &f.1, &f.2)
+    }
+
+    fn quant<I: Iterator<Item = bool>>(&self, it: I) -> bool {
+        let mut it = it;
+        if self.all {
+            it.all(|x| x)
+        } else {
+            it.any(|x| x)
+        }
+    }
+
+    /// 真と述べた文の集まり（法則を当てはめる相手）。
+    pub fn stated_true(&self) -> Vec<Fact> {
+        self.facts.iter().filter(|(_, v)| **v == Rd::T).map(|((rel, args), _)| (rel.clone(), args.iter().map(|a| Tm::S(a.clone())).collect())).collect()
+    }
+
+    pub fn check_laws(&mut self, wh: &str) {
+        let t = self.t;
+        let rules: Vec<(String, Law)> = law_rules(&t.o)
+            .into_iter()
+            .filter(|(_, l)| {
+                [&l.assume, &l.derive, &l.require].iter().all(|p| p.iter().all(|f| atom(f).1.map_or(false, |r| t.o.base.contains_key(&r))))
+                    && (self.world == "closed_world" || !l.assume.iter().any(|f| atom(f).0))
+            })
+            .collect();
+        let mut f = Facts::new(self.stated_true());
+        for v in evaluate(&rules, &mut f, &variables(&t.o), true) {
+            let b: Map = v.bind.iter().map(|(k, x)| (k.clone(), Val::from(x.to_string()))).collect();
+            let d = t.o.laws.get(&v.law).and_then(|l| l.display.clone()).unwrap_or_default();
+            self.err(format!("{wh}: {} が法則 {}（{d}）に反する", Val::Map(b).repr(), v.law));
+        }
+    }
+
+    /// 束縛が、動詞の端の種類に合うか。合えば、pre と post の式を個体で書いたものを返す。
+    pub fn bind(&self, verb: &str, b: &Pos) -> (Option<Bound>, Option<String>) {
+        let t = self.t;
+        let mut x = Some(verb.to_string());
+        while let Some(v) = x.clone() {
+            if t.has_n(&v) && !(t.o.nodes[&v].has("pre") || t.o.nodes[&v].has("holds")) {
+                x = t.up(&v);
+            } else {
+                break;
+            }
+        }
+        let n = x.as_ref().and_then(|v| t.n(v)).cloned();
+        let Some(n) = n.filter(|n| n.has("pre")) else { return (None, Some(format!("{verb} は動的な動詞でない"))) };
+        for pos in ["from", "to"] {
+            let Some(ind) = b.get(pos).filter(|i| self.ind.contains_key(*i)) else { return (None, Some(format!("{pos} の個体がない"))) };
+            let want = t.end(verb, pos);
+            if !t.is_a_o(Some(&self.ind[ind]), want.as_deref()) {
+                return (None, Some(format!("{pos} の {ind}（{}）は {} でない", self.ind[ind], want.unwrap_or_else(|| "None".into()))));
+            }
+        }
+        if let Some(nw) = b.get("new") {
+            let kind = n.get("new_kind").map_or("any".to_string(), |v| v.disp());
+            if !self.ind.contains_key(nw) || !t.is_a_o(Some(&self.ind[nw]), Some(&kind)) {
+                return (None, Some(format!("new の {nw} は {kind} でない")));
+            }
+        }
+        let mut out: Vec<Vec<Fct>> = vec![];
+        for key in ["pre", "post"] {
+            let mut v = vec![];
+            for f in n.gv(key).as_list().cloned().unwrap_or_default() {
+                let (_, rel, args) = atom(&f);
+                let mut bound = vec![];
+                for a in &args {
+                    match b.get(&a.disp()) {
+                        Some(i) => bound.push(i.clone()),
+                        None => return (None, Some(format!("式 {} の位置に個体が束縛されていない", f.repr()))),
+                    }
+                }
+                v.push((reading(&f), rel.unwrap_or_default(), bound));
+            }
+            out.push(v);
+        }
+        let post = out.pop().unwrap();
+        let pre = out.pop().unwrap();
+        (Some((pre, post)), None)
+    }
+
+    pub fn step(&mut self, verb: &str, b: &Pos, wh: &str) {
+        let (r, why) = self.bind(verb, b);
+        let Some((pre, post)) = r else {
+            self.err(format!("{wh}: {}", why.unwrap_or_default()));
+            return;
+        };
+        let vals: BTreeSet<&String> = b.values().collect();
+        if vals.len() != b.len() {
+            self.err(format!("{wh}: 別々の位置に同じ個体が割り当てられている"));
+            return;
+        }
+        let unknown: Vec<String> = pre.iter().filter(|f| self.holds_f(f).is_none()).map(|f| show_atom(f.0, &f.1, &f.2)).collect();
+        if !unknown.is_empty() {
+            self.err(format!("{wh}: pre の {} は、述べられていない文の真偽で、この世界では決められない", pyl(&unknown)));
+            return;
+        }
+        if !self.quant(pre.iter().map(|f| self.holds_f(f) == Some(true))) {
+            let bad: Vec<String> = pre.iter().filter(|f| self.holds_f(f) != Some(true)).map(|f| show_atom(f.0, &f.1, &f.2)).collect();
+            let c = self.confusion(verb, b, &pre);
+            self.err(format!("{wh}: pre の {} が成り立っていない{c}", pyl(&bad)));
+            return;
+        }
+        for (v, rel, args) in post {
+            if v == Rd::U {
+                self.facts.shift_remove(&(rel, args));
+            } else {
+                self.facts.insert((rel, args), v);
+            }
+        }
+        self.check_laws(wh);
+    }
+
+    /// 法則 no_confusion。
+    fn confusion(&mut self, verb: &str, b: &Pos, pre: &[Fct]) -> String {
+        let t = self.t;
+        let mut out: Vec<String> = vec![];
+        for (pos, name) in b {
+            if !pre.iter().any(|(v, rel, args)| args.contains(name) && self.holds(*v, rel, args) != Some(true)) {
+                continue;
+            }
+            let kind = t.spot_type(verb, pos).unwrap_or_else(|| "any".into());
+            let fresh = "_confusion_fresh".to_string();
+            self.ind.insert(fresh.clone(), kind.clone());
+            let mut nb = b.clone();
+            nb.insert(pos.clone(), fresh.clone());
+            let (r2, _) = self.bind(verb, &nb);
+            let ok = match &r2 {
+                Some((pre2, _)) => self.quant(pre2.iter().map(|f| self.holds_f(f) == Some(true))),
+                None => false,
+            };
+            self.ind.shift_remove(&fresh);
+            if !ok {
+                continue;
+            }
+            let mut ups: Vec<String> = vec![];
+            let mut x = self.ind.get(name).cloned();
+            while let Some(xx) = x.clone() {
+                if t.has_n(&xx) && !ups.contains(&xx) {
+                    ups.push(xx.clone());
+                    x = t.up(&xx);
+                } else {
+                    break;
+                }
+            }
+            let mut found: Vec<(usize, String, String)> = vec![];
+            for (k, n) in &t.o.nodes {
+                if n.has("of") || !t.is_a(k, &kind) {
+                    continue;
+                }
+                for m in n.gv("mod").as_list().cloned().unwrap_or_default() {
+                    if !m.is_map() || m.gv("neg").truthy() {
+                        continue;
+                    }
+                    let of = m.gv("of").as_list().cloned().unwrap_or_else(|| vec![Val::Null, Val::Null]);
+                    if of.get(1).and_then(|x| x.as_str()) != Some("from") {
+                        continue;
+                    }
+                    let Some(w) = m.gs("with") else { continue };
+                    let Some(di) = ups.iter().position(|u| u == w) else { continue };
+                    let verb0 = of[0].disp();
+                    for rel in t.n(&verb0).map(|n| n.gv("holds").as_list().cloned().unwrap_or_default()).unwrap_or_default() {
+                        if rel.gs("from") == Some("from") && rel.gs("to") == Some("to") {
+                            found.push((di, rel.gv("is").disp(), k.clone()));
+                        }
+                    }
+                }
+            }
+            let near = found.iter().map(|(d, _, _)| *d).min();
+            let shifts: BTreeSet<(String, String)> = found.iter().filter(|(d, _, _)| Some(*d) == near).map(|(_, r, k)| (r.clone(), k.clone())).collect();
+            let list = if shifts.is_empty() { "語彙にない".to_string() } else { shifts.iter().map(|(r, k)| format!("{r}（c は {k}）")).collect::<Vec<_>>().join(", ") };
+            out.push(format!("{pos} の {name} を新しい個体 c に替えると pre が成り立つ。R(c, {name}) の候補: {list}"));
+        }
+        if out.is_empty() {
+            String::new()
+        } else {
+            format!("。混同の候補（法則 no_confusion）: {}", out.join("; "))
+        }
+    }
+
+    /// 当てはまって、状態を変える動詞と束縛を列挙する。
+    pub fn applicable(&self) -> Vec<(String, Pos)> {
+        let t = self.t;
+        let mut found = vec![];
+        let inds: Vec<String> = self.ind.keys().cloned().collect();
+        for (vid, n) in &t.o.nodes {
+            if !n.has("pre") {
+                continue;
+            }
+            let uses_new = n.gv("pre").as_list().into_iter().chain(n.gv("post").as_list()).flatten().any(|f| atom(f).2.iter().any(|a| a.as_str() == Some("new")));
+            let mut poss = vec!["from".to_string(), "to".to_string()];
+            if uses_new {
+                poss.push("new".to_string());
+            }
+            for combo in permutations(&inds, poss.len()) {
+                let b: Pos = poss.iter().cloned().zip(combo.into_iter()).collect();
+                let (r, _) = self.bind(vid, &b);
+                if let Some((pre, post)) = r {
+                    if self.quant(pre.iter().map(|x| self.holds_f(x) == Some(true))) && !post.iter().all(|x| self.holds_f(x) == Some(true)) {
+                        found.push((vid.clone(), b));
+                    }
+                }
+            }
+        }
+        found
+    }
+}
+
+/// itertools.permutations(xs, r) と同じ順。
+pub fn permutations(xs: &[String], r: usize) -> Vec<Vec<String>> {
+    fn rec(xs: &[String], r: usize, used: &mut Vec<bool>, cur: &mut Vec<String>, out: &mut Vec<Vec<String>>) {
+        if cur.len() == r {
+            out.push(cur.clone());
+            return;
+        }
+        for i in 0..xs.len() {
+            if !used[i] {
+                used[i] = true;
+                cur.push(xs[i].clone());
+                rec(xs, r, used, cur, out);
+                cur.pop();
+                used[i] = false;
+            }
+        }
+    }
+    let mut out = vec![];
+    if r <= xs.len() {
+        rec(xs, r, &mut vec![false; xs.len()], &mut vec![], &mut out);
+    }
+    out
+}
+
+/// 体系を読み、実行の記録を使えるようにする（領域の種類と動詞を「領域.名前」で使える）。
+pub fn load_world() -> Ontology {
+    let mut o = load_root(&root_name());
+    for (_, name) in register_domains(&mut o) {
+        merge_domain(&name, &mut o);
+    }
+    Ontology::new(o)
+}
+
+pub fn run(_args: Vec<String>) -> i32 {
+    let t = load_world();
+    let g: Vec<String> = t.o.grammar.get("run").map(words).unwrap_or_default();
+    let logic: BTreeSet<String> = t.o.grammar.get("logic").map(words).unwrap_or_default().into_iter().collect();
+    let strategy: BTreeSet<String> = implemented().iter().flat_map(|(_, v)| v.iter().map(|s| s.to_string())).filter(|s| !logic.contains(s)).collect();
+    let wset: BTreeSet<String> = worlds().iter().map(|(w, _)| w.to_string()).collect();
+    for (sect, ws) in [("strategy", strategy), ("world", wset)] {
+        let have: BTreeSet<String> = t.o.grammar.get(sect).map(words).unwrap_or_default().into_iter().collect();
+        if have != ws {
+            println!("実行の検査に失敗: 実行器が名前で読む語 {} と、grammar.{sect} の語 {} が違う", pyl(&ws.into_iter().collect::<Vec<_>>()), pyl(&have.into_iter().collect::<Vec<_>>()));
+            return 1;
+        }
+    }
+    for (k, v) in &t.o.runtime {
+        let ok = implemented().iter().find(|(kk, _)| kk == k).map_or(false, |(_, vs)| vs.iter().any(|s| Some(*s) == v.as_str()));
+        if !ok {
+            println!("実行の検査に失敗: runtime.{k} の選択 {} は、この検査に実装がない", v.disp());
+            return 1;
+        }
+    }
+    let world = presumed_worlds().get("runtime").cloned().unwrap_or_default();
+    if world.len() != 1 || !world.iter().all(|w| worlds().iter().any(|(x, _)| x == w)) {
+        println!("実行の検査に失敗: 領域 runtime が置く、書かれていない文の扱い {} は、1つでないか、この検査に実装がない", pyl(&world.iter().cloned().collect::<Vec<_>>()));
+        return 1;
+    }
+    let world = world.into_iter().next().unwrap();
+    let mut errors: Vec<String> = vec![];
+    let mut n_steps = 0;
+    let files = in_scope("runs");
+    let gf = t.o.grammar.get("facts").map(words).unwrap_or_default();
+    for path in &files {
+        let pname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        let run = yload(&std::fs::read_to_string(path).unwrap_or_default());
+        for k in run.keys() {
+            if !g.contains(&k) {
+                errors.push(format!("{pname}: 語 {k} が、grammar.run に書かれていない"));
+            }
+        }
+        let mut m = match Machine::new(&t, &run, &pname, &world) {
+            Ok(m) => m,
+            Err(e) => {
+                eprintln!("{e}");
+                return 1;
+            }
+        };
+        m.check_laws("最初の状態");
+        for (i, st) in run.gv("steps").as_list().cloned().unwrap_or_default().iter().enumerate() {
+            if !st.is_map() || st.keys().iter().any(|k| !gf.contains(k)) || !st.has("is") {
+                m.err(format!("steps[{i}]: 歩みは {{is: 動的な動詞, from, to, new}} で書く"));
+                continue;
+            }
+            let verb = st.gv("is").disp();
+            let b: Pos = st.as_map().unwrap().iter().filter(|(k, _)| k.as_str() != "is").map(|(k, v)| (k.clone(), v.disp())).collect();
+            m.step(&verb, &b, &format!("steps[{i}] {verb}"));
+            n_steps += 1;
+        }
+        for f in run.gv("expect").as_list().cloned().unwrap_or_default() {
+            let fc = match fact(&f, &t) {
+                Ok(x) => x,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return 1;
+                }
+            };
+            match m.holds_f(&fc) {
+                None => m.err(format!("expect の {} は、述べられていない文の真偽で、この世界では決められない", show(&f))),
+                Some(false) => m.err(format!("expect の {} が、最後の状態で成り立っていない", show(&f))),
+                Some(true) => {}
+            }
+        }
+        if run.has("halted") {
+            let rest = m.applicable();
+            if m.default_of().is_none() {
+                m.err("halted は、世界が述べていない文に真偽を与えないので決められない（当てはまらないとは言えない）".to_string());
+            } else if run.gv("halted").truthy() != rest.is_empty() {
+                let ex = rest.first().map(|(v, b)| format!("[({}, {})]", str_repr(v), Val::Map(b.iter().map(|(k, x)| (k.clone(), Val::from(x.as_str()))).collect()).repr())).unwrap_or_else(|| "[]".into());
+                m.err(format!("halted: {} と書かれているが、当てはまる動詞は {} 個（例: {ex}）", run.gv("halted").repr(), rest.len()));
+            }
+        }
+        errors.extend(m.errors.clone());
+    }
+    if !errors.is_empty() {
+        println!("実行の検査に失敗: {} 件", errors.len());
+        for e in errors.iter().take(40) {
+            println!(" - {e}");
+        }
+        return 1;
+    }
+    println!("実行の検査に成功: 実行の記録 {}、歩数 {n_steps}", files.len());
+    0
+}
