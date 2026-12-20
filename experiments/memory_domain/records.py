@@ -69,6 +69,7 @@ RECORDS = [
  ("m_interp", "mem_r_trust_lean", ["org_human", "mem_o_lean_287", "mem_q_obj", "mem_r_root"]),
  ("m_decision", "mem_d_py_oracle", ["mem_r_trust_lean", "mem_t_rust", "mem_q_obj", "mem_r_root"]),
  ("m_open", "mem_o_eval_lean", ["memory", "interp", "mem_d_py_oracle"]),
+ ("m_open", "mem_o_quantity", ["memory", "mem_t_rust", "mem_t_afc", "mem_t_idx", "mem_o_concepts"]),
  ("m_interp", "mem_q_mem", ["memory", "interp", "norm"]),
  ("m_turn", "mem_turn_1", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
  ("m_turn", "mem_turn_2", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),

@@ -302,6 +302,8 @@ individuals:
     is: m_decision
   mem_o_eval_lean:
     is: m_open
+  mem_o_quantity:
+    is: m_open
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -1000,6 +1002,21 @@ facts:
   from: mem_o_eval_lean
   to: mem_d_py_oracle
 - is: v_refer
+  from: mem_o_quantity
+  to: memory
+- is: v_refer
+  from: mem_o_quantity
+  to: mem_t_rust
+- is: v_refer
+  from: mem_o_quantity
+  to: mem_t_afc
+- is: v_refer
+  from: mem_o_quantity
+  to: mem_t_idx
+- is: v_refer
+  from: mem_o_quantity
+  to: mem_o_concepts
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1191,3 +1208,6 @@ facts:
 - is: v_fold
   from: mem_f_open_5
   to: mem_o_eval_lean
+- is: v_fold
+  from: mem_f_open_5
+  to: mem_o_quantity
