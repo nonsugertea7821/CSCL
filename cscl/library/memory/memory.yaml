@@ -424,6 +424,12 @@ individuals:
     is: m_open
     val:
       order: 0.7
+  mem_t_er:
+    is: m_measure
+    val:
+      count: 1
+  mem_d_namespace_form:
+    is: m_decision
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -449,6 +455,8 @@ individuals:
   mem_f_measure_0:
     is: m_record
   mem_f_measure_1:
+    is: m_record
+  mem_f_measure_2:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -1858,6 +1866,39 @@ facts:
 - is: v_refer
   from: mem_o_namespace
   to: v_express
+- is: v_refer
+  from: mem_t_er
+  to: executor
+- is: v_refer
+  from: mem_t_er
+  to: role
+- is: v_refer
+  from: mem_t_er
+  to: v_execute
+- is: v_refer
+  from: mem_t_er
+  to: runtime
+- is: v_refer
+  from: mem_d_namespace_form
+  to: mem_t_er
+- is: v_refer
+  from: mem_d_namespace_form
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_d_namespace_form
+  to: executor
+- is: v_refer
+  from: mem_d_namespace_form
+  to: v_execute
+- is: v_refer
+  from: mem_d_namespace_form
+  to: role
+- is: v_refer
+  from: mem_d_namespace_form
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_namespace_form
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2141,6 +2182,9 @@ facts:
   from: mem_f_measure_1
   to: mem_t_indist
 - is: v_fold
+  from: mem_f_measure_2
+  to: mem_t_er
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -2197,3 +2241,6 @@ facts:
 - is: v_fold
   from: mem_f_decision_2
   to: mem_d_heartbeat_world
+- is: v_fold
+  from: mem_f_decision_2
+  to: mem_d_namespace_form

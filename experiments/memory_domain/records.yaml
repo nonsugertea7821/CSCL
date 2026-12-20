@@ -361,6 +361,12 @@ records:
 - is: m_open
   id: mem_o_namespace
   refs: [mem_q_namespace, cscl, syntax, interp, runtime, executor, law_rule, law_given, v_design, v_express]
+- is: m_measure
+  id: mem_t_er
+  refs: [executor, role, v_execute, runtime]
+- is: m_decision
+  id: mem_d_namespace_form
+  refs: [mem_t_er, mem_q_namespace, executor, v_execute, role, mem_q_obj, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -378,6 +384,7 @@ vals:
   mem_o_worktrees: {order: 6}
   mem_t_vocab: {count: 6}
   mem_t_hb: {count: 34}
+  mem_t_er: {count: 1}
   mem_t_indist: {count: 31}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
