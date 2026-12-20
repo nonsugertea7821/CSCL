@@ -355,6 +355,12 @@ records:
 - is: m_measure
   id: mem_t_indist
   refs: [memory, interp, v_measure, v_express, m_open]
+- is: m_interp
+  id: mem_q_namespace
+  refs: [cscl, syntax, interp, runtime, executor, law_rule, law_given, org_human]
+- is: m_open
+  id: mem_o_namespace
+  refs: [mem_q_namespace, cscl, syntax, interp, runtime, executor, law_rule, law_given, v_design, v_express]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -365,6 +371,7 @@ vals:
   mem_o_st_4: {order: 0}
   mem_o_premise_law: {order: 0.5}
   mem_o_code_nl: {order: 0.6}
+  mem_o_namespace: {order: 0.7}
   mem_o_st_5: {order: 3}
   mem_o_st_6: {order: 4}
   mem_o_st_7: {order: 5}

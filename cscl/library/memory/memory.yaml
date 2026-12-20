@@ -418,6 +418,12 @@ individuals:
     is: m_measure
     val:
       count: 31
+  mem_q_namespace:
+    is: m_interp
+  mem_o_namespace:
+    is: m_open
+    val:
+      order: 0.7
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1798,6 +1804,60 @@ facts:
 - is: v_refer
   from: mem_t_indist
   to: m_open
+- is: v_refer
+  from: mem_q_namespace
+  to: cscl
+- is: v_refer
+  from: mem_q_namespace
+  to: syntax
+- is: v_refer
+  from: mem_q_namespace
+  to: interp
+- is: v_refer
+  from: mem_q_namespace
+  to: runtime
+- is: v_refer
+  from: mem_q_namespace
+  to: executor
+- is: v_refer
+  from: mem_q_namespace
+  to: law_rule
+- is: v_refer
+  from: mem_q_namespace
+  to: law_given
+- is: v_refer
+  from: mem_q_namespace
+  to: org_human
+- is: v_refer
+  from: mem_o_namespace
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_o_namespace
+  to: cscl
+- is: v_refer
+  from: mem_o_namespace
+  to: syntax
+- is: v_refer
+  from: mem_o_namespace
+  to: interp
+- is: v_refer
+  from: mem_o_namespace
+  to: runtime
+- is: v_refer
+  from: mem_o_namespace
+  to: executor
+- is: v_refer
+  from: mem_o_namespace
+  to: law_rule
+- is: v_refer
+  from: mem_o_namespace
+  to: law_given
+- is: v_refer
+  from: mem_o_namespace
+  to: v_design
+- is: v_refer
+  from: mem_o_namespace
+  to: v_express
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1849,6 +1909,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_2
   to: mem_q_mem
+- is: v_fold
+  from: mem_f_interp_2
+  to: mem_q_namespace
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -2026,6 +2089,9 @@ facts:
 - is: v_fold
   from: mem_f_open_7
   to: mem_o_code_nl
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_namespace
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
