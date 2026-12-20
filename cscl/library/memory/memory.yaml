@@ -344,6 +344,12 @@ individuals:
     is: m_measure
     val:
       count: 45
+  mem_r_display_dict:
+    is: m_interp
+  mem_d_display_dict:
+    is: m_decision
+  mem_o_display_dict:
+    is: m_open
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -355,6 +361,8 @@ individuals:
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
+    is: m_record
+  mem_f_interp_2:
     is: m_record
   mem_f_open_0:
     is: m_record
@@ -1235,6 +1243,39 @@ facts:
   from: mem_t_open
   to: memory
 - is: v_refer
+  from: mem_r_display_dict
+  to: org_human
+- is: v_refer
+  from: mem_r_display_dict
+  to: ja_dict
+- is: v_refer
+  from: mem_r_display_dict
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_display_dict
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_display_dict
+  to: mem_r_display_dict
+- is: v_refer
+  from: mem_d_display_dict
+  to: ja_dict
+- is: v_refer
+  from: mem_d_display_dict
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_display_dict
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_display_dict
+  to: ja_dict
+- is: v_refer
+  from: mem_o_display_dict
+  to: mem_d_display_dict
+- is: v_refer
+  from: mem_o_display_dict
+  to: mem_d_all_rust
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1317,6 +1358,9 @@ facts:
   to: mem_r_open_scope
 - is: v_fold
   from: mem_f_interp_1
+  to: mem_r_display_dict
+- is: v_fold
+  from: mem_f_interp_2
   to: mem_q_mem
 - is: v_fold
   from: mem_f_open_0
@@ -1454,6 +1498,9 @@ facts:
   from: mem_f_open_5
   to: mem_o_find_embed
 - is: v_fold
+  from: mem_f_open_5
+  to: mem_o_display_dict
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -1486,3 +1533,6 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_all_rust
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_display_dict
