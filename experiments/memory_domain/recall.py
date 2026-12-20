@@ -2,6 +2,8 @@
 """記憶ドメインの読み出し。
   recall.py keys           キーの一覧（種類ごと。識別子）
   recall.py KEY            記録と、参照の連鎖（推移的閉包）の各記録の、種類と参照先
+  recall.py about C [C2]   概念 C（と C2）を参照する記録（逆引き。2 概念は積）。読んだ記録の数と答えの数も出す
+  recall.py top            カノンに載る入口（最上位の畳み込み・畳まれない記録）と概念
   recall.py measure        キーの一覧の記録数と、各記録を引いたときの読込量（記録の数）
 """
 import sys
@@ -14,7 +16,7 @@ I = {k: v for k, v in D["individuals"].items() if k != "memory" and str(v.get("i
 NODES = set(D.get("nodes", {}))
 REFS = {}
 for f in D["facts"]:
-    if f["is"] == "v_refer":
+    if f["is"] in ("v_refer", "v_fold"):
         REFS.setdefault(f["from"], []).append(f["to"])
 
 
@@ -37,6 +39,23 @@ def line(k):
     return f"[{r['is']}] {k} → {', '.join(map(str, REFS.get(k, [])))}"
 
 
+FOLDED = {c for f in D["facts"] if f["is"] == "v_fold" for c in [f["to"]]}
+
+
+def top():
+    """入口: どの畳み込みにも畳まれていない記録（最上位の畳み込みと、畳まれない記録）と、記録が参照する概念。"""
+    ents = [k for k in I if k not in FOLDED]
+    cs = sorted({t for k in I for t in REFS.get(k, []) if t not in I})
+    return ents, cs
+
+
+def about(*cs):
+    inv = {c: {k for k in I if c in REFS.get(k, [])} for c in cs}
+    small = min(inv.values(), key=len)
+    ans = sorted(k for k in small if all(k in v for v in inv.values()))
+    return ans, len(small)
+
+
 def keys():
     out = []
     for kind in sorted({r["is"] for r in I.values()}):
@@ -50,6 +69,13 @@ if __name__ == "__main__":
     a = sys.argv[1]
     if a == "keys":
         print("\n".join(keys()))
+    elif a == "top":
+        e, c = top()
+        print(f"入口 {len(e)} 件:\n" + "\n".join(f"  {I[k]['is']}\t{k}" for k in e) + f"\n概念 {len(c)} 件: " + ", ".join(c))
+    elif a == "about":
+        ans, read = about(*sys.argv[2:])
+        print("\n".join(line(k) for k in ans))
+        print(f"読んだ記録 {read} 件、答え {len(ans)} 件")
     elif a == "measure":
         print(f"記録 {len(I)} 件、キーの一覧 {len(keys())} 行")
         sizes = {k: len(closure(k)) for k in I}

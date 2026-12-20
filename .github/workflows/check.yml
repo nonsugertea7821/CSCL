@@ -33,3 +33,4 @@ jobs:
       - run: python3 cscl/bootstrap/refs/test_check_refs.py
       - run: python3 cscl/bootstrap/refs/check_refs.py
       - run: python3 experiments/trichotomy/test_classify.py
+      - run: python3 experiments/memory_domain/test_index.py

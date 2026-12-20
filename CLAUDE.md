@@ -75,64 +75,30 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - D[ok_ext]: I_K(a, b) ∧ ¬ν(a, b) ⇒ E_K(a, b)
 - D[ok_syn]: I_K(a, c) ∧ I_K(b, d) ∧ ≈_K(c, d) ∧ a ≠ b ⇒ S_K(a, b)
 
-### 記憶のキー（種類・識別子。表示語は付けない。名前は辞書で付ける）
-- m_interp  mem_q_root
-- m_interp  mem_r_root
+### 記憶の入口（種類・識別子。最上位の畳み込みと、畳まれない記録。他の記録は `python3 experiments/memory_domain/recall.py KEY` で引く）
 - m_index  mem_k_index
 - m_canon  mem_q_obj
 - m_canon  mem_q_norm
-- m_interp  mem_q_adr
-- m_interp  mem_q_auto
-- m_interp  mem_q_free
-- m_interp  mem_q_hold
-- m_interp  mem_r_obj
-- m_open  mem_o_ref_scope
-- m_open  mem_o_ref_detect
-- m_open  mem_o_trichotomy
-- m_open  mem_o_amend
-- m_open  mem_o_exitcheck
 - m_measure  mem_t_count
 - m_decision  mem_d_mem
-- m_open  mem_o_unit
-- m_open  mem_o_claim
-- m_open  mem_o_concepts
 - m_decision  mem_d_pillars
-- m_interp  mem_r_unease
 - m_decision  mem_d_keep_scope
-- m_open  mem_o_lean_192
-- m_open  mem_o_lean_194
-- m_open  mem_o_lean_196
-- m_open  mem_o_lean_197
-- m_open  mem_o_lean_198
-- m_open  mem_o_lean_199
-- m_open  mem_o_lean_200
-- m_open  mem_o_lean_244
-- m_open  mem_o_lean_246
-- m_open  mem_o_ref_roles
-- m_open  mem_o_ref_mutations
-- m_open  mem_o_ref_ancestor
-- m_open  mem_o_ref_main
-- m_open  mem_o_ref_index
-- m_open  mem_o_lean_262
-- m_open  mem_o_lean_265
-- m_open  mem_o_lean_267
-- m_open  mem_o_adr14
-- m_open  mem_o_lean_4
-- m_open  mem_o_lean_284
-- m_open  mem_o_lean_285
-- m_open  mem_o_lean_286
-- m_open  mem_o_lean_287
-- m_open  mem_o_lean_288
-- m_open  mem_o_lean_289
-- m_open  mem_o_lean_290
-- m_open  mem_o_lean_291
 - m_measure  mem_t_afc
 - m_decision  mem_d_place
-- m_open  mem_o_afc_weight
-- m_interp  mem_q_mem
+- m_measure  mem_t_idx
+- m_decision  mem_d_idx
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3
+- m_record  mem_f_interp_0
+- m_record  mem_f_interp_1
+- m_record  mem_f_open_0
+- m_record  mem_f_open_1
+- m_record  mem_f_open_2
+- m_record  mem_f_open_3
+- m_record  mem_f_open_4
+
+概念（記録が参照する。`recall.py about 概念` で、その概念を参照する記録を引く）: interp, m_adr, m_autorun, m_exit_check, m_finite_window, m_shared, memory, norm, obsk, pil_norm, pil_purpose, pil_record, runtime, syntax, v_externalize, v_fold
 <!-- canon:end -->
 
 言語としての CSCL の完成が目的（ロードマップは docs/roadmap.md）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。

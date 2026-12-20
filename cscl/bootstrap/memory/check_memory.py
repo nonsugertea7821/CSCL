@@ -1,7 +1,7 @@
 """記憶ドメインの検査（cscl.yaml の checkers から呼ばれる）。
   1. 事実の端点（from・to）が、個体かノードとして解決できる（型検査器は、解決できない端点の事実を、法則の世界から黙って落とす）。
   2. 記録（種類が m_ で始まる個体）は、自然言語（表示語 display、本文 val.text）を持たない。記録は、解釈の結果として、概念と他の記録を識別子で参照する。
-  3. 記録は、参照先（v_refer の終点）を 1 つ以上持つ。
+  3. 記録は、参照先（v_refer の終点。畳み込み v_fold も参照）を 1 つ以上持つ。
 """
 import collections
 import hashlib
@@ -31,7 +31,7 @@ def check(T, O, Dm):
     kind = lambda x: str(x.get("is", "")).split(".")[-1]
     refs = collections.defaultdict(list)
     for f in facts:
-        if isinstance(f, dict) and str(f.get("is", "")).split(".")[-1] == "v_refer":
+        if isinstance(f, dict) and str(f.get("is", "")).split(".")[-1] in ("v_refer", "v_fold"):   # v_fold は v_refer の一種（畳み込み）
             refs[f.get("from")].append(f.get("to"))
     sig = lambda c: hashlib.sha256("|".join(sorted(str(t) for t in refs[c])).encode()).hexdigest()[:12]
     reported = {}

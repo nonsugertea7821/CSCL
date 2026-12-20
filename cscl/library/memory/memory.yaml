@@ -119,7 +119,7 @@ nodes:
     display: 畳み込む
     extends: v_refer
     from: m_record
-    to: m_record
+    to: any
   m_finite_window:
     display: 窓の有限性
     extends: m_measure
@@ -262,6 +262,16 @@ individuals:
     is: m_decision
   mem_o_afc_weight:
     is: m_open
+  mem_t_idx:
+    is: m_measure
+  mem_o_idx_product:
+    is: m_open
+  mem_o_idx_fold:
+    is: m_open
+  mem_o_idx_dist:
+    is: m_open
+  mem_d_idx:
+    is: m_decision
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -270,6 +280,20 @@ individuals:
     is: m_turn
   mem_turn_3:
     is: m_turn
+  mem_f_interp_0:
+    is: m_record
+  mem_f_interp_1:
+    is: m_record
+  mem_f_open_0:
+    is: m_record
+  mem_f_open_1:
+    is: m_record
+  mem_f_open_2:
+    is: m_record
+  mem_f_open_3:
+    is: m_record
+  mem_f_open_4:
+    is: m_record
 facts:
 - is: v_use
   from: memory
@@ -788,6 +812,51 @@ facts:
   from: mem_o_afc_weight
   to: mem_t_afc
 - is: v_refer
+  from: mem_t_idx
+  to: memory
+- is: v_refer
+  from: mem_t_idx
+  to: mem_k_index
+- is: v_refer
+  from: mem_o_idx_product
+  to: memory
+- is: v_refer
+  from: mem_o_idx_product
+  to: mem_t_idx
+- is: v_refer
+  from: mem_o_idx_fold
+  to: memory
+- is: v_refer
+  from: mem_o_idx_fold
+  to: mem_t_idx
+- is: v_refer
+  from: mem_o_idx_dist
+  to: memory
+- is: v_refer
+  from: mem_o_idx_dist
+  to: mem_t_idx
+- is: v_refer
+  from: mem_d_idx
+  to: mem_t_idx
+- is: v_refer
+  from: mem_d_idx
+  to: mem_k_index
+- is: v_refer
+  from: mem_d_idx
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_idx
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_idx
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_idx
+  to: mem_o_idx_product
+- is: v_refer
+  from: mem_d_idx
+  to: mem_o_idx_fold
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -823,3 +892,147 @@ facts:
 - is: v_refer
   from: mem_turn_3
   to: mem_k_index
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_q_root
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_r_root
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_q_adr
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_q_auto
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_q_free
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_q_hold
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_r_obj
+- is: v_fold
+  from: mem_f_interp_0
+  to: mem_r_unease
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_q_mem
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_ref_scope
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_ref_detect
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_trichotomy
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_amend
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_exitcheck
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_unit
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_claim
+- is: v_fold
+  from: mem_f_open_0
+  to: mem_o_concepts
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_192
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_194
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_196
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_197
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_198
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_199
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_200
+- is: v_fold
+  from: mem_f_open_1
+  to: mem_o_lean_244
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_lean_246
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_ref_roles
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_ref_mutations
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_ref_ancestor
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_ref_main
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_ref_index
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_lean_262
+- is: v_fold
+  from: mem_f_open_2
+  to: mem_o_lean_265
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_267
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_adr14
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_4
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_284
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_285
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_286
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_287
+- is: v_fold
+  from: mem_f_open_3
+  to: mem_o_lean_288
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_lean_289
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_lean_290
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_lean_291
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_afc_weight
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_idx_product
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_idx_fold
+- is: v_fold
+  from: mem_f_open_4
+  to: mem_o_idx_dist

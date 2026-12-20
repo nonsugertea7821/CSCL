@@ -18,15 +18,22 @@ def definitions():
     return re.sub(r"^## ", "### ", body, flags=re.M)
 
 
-def keys(I):
-    return [f"- {v['is']}  {k}" for k, v in I.items() if str(v.get("is", "")).split(".")[-1].startswith("m_")]
+def keys(I, facts):
+    """カノンに載せる入口: どの畳み込み（v_fold）にも畳まれていない記録（最上位の畳み込みと、畳まれない記録）と、記録が参照する概念。
+    全記録は、入口から v_fold・v_refer の連鎖で届く（experiments/memory_index、案 A+B）。引くのは recall.py（KEY・about）。"""
+    rec = {k: v for k, v in I.items() if str(v.get("is", "")).split(".")[-1].startswith("m_")}
+    folded = {f["to"] for f in facts if f.get("is") == "v_fold"}
+    refs = {f["to"] for f in facts if f.get("is") in ("v_refer", "v_fold") and f["from"] in rec}
+    ents = [f"- {v['is']}  {k}" for k, v in rec.items() if k not in folded]
+    cons = sorted(t for t in refs if t not in rec)
+    return ents + ["", "概念（記録が参照する。`recall.py about 概念` で、その概念を参照する記録を引く）: " + ", ".join(cons)]
 
 
 def block():
     D = yaml.safe_load(open(ROOT / "cscl/library/memory/memory.yaml", encoding="utf-8"))
     return "\n".join([B, "## カノン（目的・規範・記憶の定義。毎ターン従う）",
                       "定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/library/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。",
-                      "", definitions(), "", "### 記憶のキー（種類・識別子。表示語は付けない。名前は辞書で付ける）", *keys(D["individuals"]), E])
+                      "", definitions(), "", "### 記憶の入口（種類・識別子。最上位の畳み込みと、畳まれない記録。他の記録は `python3 experiments/memory_domain/recall.py KEY` で引く）", *keys(D["individuals"], D["facts"]), E])
 
 
 def main():
