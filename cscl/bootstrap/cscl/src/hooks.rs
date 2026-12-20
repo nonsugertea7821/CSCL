@@ -194,6 +194,37 @@ fn next_work(root: &std::path::Path) -> String {
     format!("【次の作業（記憶の開いた問いのうち、閉じていない order 最小）】\n{}", n.iter().map(|k| format!("  {}", m.line(k))).collect::<Vec<_>>().join("\n"))
 }
 
+/// 作業ツリー（git worktree）の一覧と、未コミットのファイルの数。短期の作業の置き場所は、記憶に書かず、git が持つ（mem_d_short_term）。
+fn worktrees(root: &std::path::Path) -> String {
+    let git = |dir: &std::path::Path, a: &[&str]| -> String {
+        std::process::Command::new("git").args(a).current_dir(dir).output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default()
+    };
+    let list = git(root, &["worktree", "list", "--porcelain"]);
+    let mut rows: Vec<String> = vec![];
+    let mut clean = 0;
+    let (mut path, mut branch) = (String::new(), String::from("(detached)"));
+    for l in list.lines().chain(std::iter::once("")) {
+        if let Some(p) = l.strip_prefix("worktree ") {
+            path = p.to_string();
+        } else if let Some(b) = l.strip_prefix("branch ") {
+            branch = b.trim_start_matches("refs/heads/").to_string();
+        } else if l.is_empty() && !path.is_empty() {
+            let dirty = git(std::path::Path::new(&path), &["status", "--porcelain"]).lines().count();
+            if dirty > 0 || path == root.to_string_lossy() {
+                rows.push(format!("  {path}  {branch}  未コミット {dirty}"));
+            } else {
+                clean += 1;
+            }
+            path.clear();
+            branch = "(detached)".into();
+        }
+    }
+    if rows.is_empty() && clean == 0 {
+        return String::new();
+    }
+    format!("【作業ツリー（git worktree。短期の作業の置き場所。記憶には書かない）】\n{}\n  未コミットのない作業ツリー {clean} 件（git worktree list で見る）", rows.join("\n"))
+}
+
 pub fn canon_hook() -> i32 {
     let Some(data) = stdin_json() else { return 0 };
     let root = project_root();
@@ -205,7 +236,7 @@ pub fn canon_hook() -> i32 {
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
         let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}", next_work(&root))}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}", next_work(&root), worktrees(&root))}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();

@@ -322,6 +322,12 @@ records:
 - is: m_decision
   id: mem_d_compaction
   refs: [mem_o_compaction, mem_t_cc, mem_d_open_order, mem_q_norm, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_worktrees
+  refs: [memory, interp, mem_d_compaction]
+- is: m_decision
+  id: mem_d_short_term
+  refs: [mem_t_cc, mem_d_compaction, mem_o_worktrees, mem_q_norm, mem_q_obj, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -333,6 +339,7 @@ vals:
   mem_o_st_5: {order: 3}
   mem_o_st_6: {order: 4}
   mem_o_st_7: {order: 5}
+  mem_o_worktrees: {order: 6}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

@@ -384,6 +384,12 @@ individuals:
     is: m_decision
   mem_d_compaction:
     is: m_decision
+  mem_o_worktrees:
+    is: m_open
+    val:
+      order: 6
+  mem_d_short_term:
+    is: m_decision
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1538,6 +1544,33 @@ facts:
 - is: v_refer
   from: mem_d_compaction
   to: mem_r_root
+- is: v_refer
+  from: mem_o_worktrees
+  to: memory
+- is: v_refer
+  from: mem_o_worktrees
+  to: interp
+- is: v_refer
+  from: mem_o_worktrees
+  to: mem_d_compaction
+- is: v_refer
+  from: mem_d_short_term
+  to: mem_t_cc
+- is: v_refer
+  from: mem_d_short_term
+  to: mem_d_compaction
+- is: v_refer
+  from: mem_d_short_term
+  to: mem_o_worktrees
+- is: v_refer
+  from: mem_d_short_term
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_short_term
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_short_term
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1755,6 +1788,9 @@ facts:
   from: mem_f_open_6
   to: mem_o_cc_limit
 - is: v_fold
+  from: mem_f_open_6
+  to: mem_o_worktrees
+- is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
 - is: v_fold
@@ -1838,3 +1874,6 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_compaction
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_short_term
