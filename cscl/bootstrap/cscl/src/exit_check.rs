@@ -370,12 +370,12 @@ pub fn run(args: Vec<String>) -> i32 {
             }
         }
         let plan = std::fs::read_to_string(head.join("docs/plan.md")).unwrap_or_default();
-        let br = plan.lines().filter(|l| l.contains("node:mem_")).count();
+        let br = plan.lines().filter(|l| l.contains("node:mem_")).count() + ps.len();
         let bc: usize = std::fs::read_to_string(head.join("cscl/library/memory/bridge_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         if br > bc {
             bad.push(format!("橋渡しの行 {br} > 天井 {bc}"));
         }
-        row("C4.8", "自走の前提（premises.yaml）: 全前提がハートビートの本文に在り、保証する Exit Check の行が実在し、内容を文書で持つ橋渡しの行（docs/plan.md の node: 行）が天井（bridge_ceiling.txt、目標 0）以下", bad.is_empty(), format!("前提 {} 件、橋渡しの行 {br}（天井 {bc}）、不合格 {}", ps.len(), pyl(&bad[..bad.len().min(3)])));
+        row("C4.8", "自走の前提（premises.yaml）: 全前提がハートビートの本文に在り、保証する Exit Check の行が実在し、内容を文書で持つ橋渡しの行（docs/plan.md の node: 行と、自然言語で書いた前提 premises.yaml の件数）が天井（bridge_ceiling.txt、目標 0）以下", bad.is_empty(), format!("前提 {} 件、橋渡しの行 {br}（天井 {bc}）、不合格 {}", ps.len(), pyl(&bad[..bad.len().min(3)])));
     }
     let ar = sh(Command::new("git").args(["ls-files", "cscl/library/memory/archive"]).current_dir(&head));
     let arl: Vec<String> = ar.1.split_whitespace().map(String::from).collect();

@@ -146,7 +146,7 @@ pub fn premises_text(root: &Path) -> String {
     if ps.is_empty() {
         return String::new();
     }
-    let mut o = String::from("前提（検査で保証する。cscl/bootstrap/canon/premises.yaml）:\n");
+    let mut o = String::from("前提（自然言語の橋渡し。CSCL の法則に直すのが次の作業 mem_o_premise_law。cscl/bootstrap/canon/premises.yaml）:\n");
     for (id, t, g, todo) in &ps {
         let tail = if g.is_empty() { format!("保証: 未（課題: {todo}）") } else { format!("保証: {}", g.join("・")) };
         o.push_str(&format!("{id} {t}（{tail}）\n"));

@@ -347,11 +347,11 @@ individuals:
   mem_o_st_3d:
     is: m_open
     val:
-      order: 1
+      order: 2
   mem_o_st_4:
     is: m_open
     val:
-      order: 0
+      order: 1
   mem_o_st_5:
     is: m_open
     val:
@@ -400,6 +400,10 @@ individuals:
       count: 6
   mem_d_content_concept:
     is: m_decision
+  mem_o_premise_law:
+    is: m_open
+    val:
+      order: 0
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1633,6 +1637,30 @@ facts:
 - is: v_refer
   from: mem_d_content_concept
   to: mem_r_root
+- is: v_refer
+  from: mem_o_premise_law
+  to: memory
+- is: v_refer
+  from: mem_o_premise_law
+  to: interp
+- is: v_refer
+  from: mem_o_premise_law
+  to: pil_purpose
+- is: v_refer
+  from: mem_o_premise_law
+  to: pil_norm
+- is: v_refer
+  from: mem_o_premise_law
+  to: pil_record
+- is: v_refer
+  from: mem_o_premise_law
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_premise_law
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_premise_law
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1855,6 +1883,9 @@ facts:
 - is: v_fold
   from: mem_f_open_7
   to: mem_o_identity
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_premise_law
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
