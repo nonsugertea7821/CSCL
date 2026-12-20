@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
+      - run: cargo build --release --manifest-path cscl/bootstrap/type_checker/rs_eval/Cargo.toml
+      - run: python cscl/bootstrap/type_checker/test_rs_eval.py
       - run: python cscl/bootstrap/type_checker/type_checker.py
       - run: python cscl/bootstrap/runtime/test_worlds.py
       - run: python cscl/bootstrap/type_checker/test_strata.py

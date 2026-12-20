@@ -89,6 +89,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_decision  mem_d_idx
 - m_decision  mem_d_origin
 - m_measure  mem_t_origin
+- m_decision  mem_d_rust_first
+- m_measure  mem_t_rust
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3

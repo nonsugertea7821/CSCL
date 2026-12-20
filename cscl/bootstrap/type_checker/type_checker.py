@@ -27,6 +27,7 @@ import copy
 import itertools
 import json
 import re
+import subprocess
 import os
 import sys
 from pathlib import Path
@@ -741,8 +742,80 @@ def strata(rules):
     return st, sorted(changed_in)
 
 
-def evaluate(rules, F, V):
-    """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す。"""
+RS_EVAL = Path(__file__).resolve().parent / "rs_eval/target/release/cscl_eval"
+
+
+def evaluate(rules, F, V, mutate=True):
+    """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す。
+    Rust 版（rs_eval。cargo build --release で作る）があれば、それで評価する（意味は evaluate_py と同じ。tests: test_rs_eval.py）。
+    環境変数 CSCL_EVAL=py なら Python 版。mutate=False なら、導いた文を F に足さない（F をあとで使わない呼び出し）。"""
+    if RS_EVAL.exists() and os.environ.get("CSCL_EVAL") != "py":
+        return evaluate_rs(rules, F, V, mutate)
+    return evaluate_py(rules, F, V)
+
+
+def evaluate_rs(rules, F, V, mutate=True):
+    st, bad = strata(rules)
+    if bad:
+        return [("strata", {}, f"否定を通して循環している関係 {bad}")]
+    ids = {}
+    def tid(x):
+        return ids.setdefault(x, len(ids))
+    def enc(a):
+        neg = a[0]
+        if isinstance(neg, Count):
+            w = neg.want
+            if isinstance(w, dict):
+                (op, arg), = w.items()
+                kind, cnt = {"gt": 3, "ge": 4, "lt": 5, "le": 6}.get(op, 7), (arg if op in ("gt", "ge", "lt", "le") else 0)
+            else:
+                kind, cnt = 2, w
+        else:
+            kind, cnt = (1 if neg else 0), 0
+        return [kind, cnt, tid(a[1]), len(a[2]), *[tid(x) for x in a[2]]]
+    out = [tid("same"), len(V), *[tid(v) for v in V]]
+    nf = 0
+    fl = []
+    for rel, xss in F.by.items():
+        for xs in xss:
+            fl += [tid(rel), len(xs), *[tid(x) for x in xs]]
+            nf += 1
+    out += [nf, *fl, len(rules)]
+    for lid, l in rules:
+        out.append(len(l["assume"]))
+        for a in compile_atoms(l["assume"]):
+            out += enc(a)
+        ds = [atom(f) for f in l["derive"]]
+        out.append(len(ds))
+        for _, rel, args in ds:
+            out += [st[rel], tid(rel), len(args), *[tid(x) for x in args]]
+        out.append(len(l["require"]))
+        for f in l["require"]:
+            out += enc(compile_atoms([f])[0])
+    levels = sorted(set(st.values()))
+    out += [len(levels), *levels, 1 if mutate else 0]
+    r = subprocess.run([str(RS_EVAL)], input=" ".join(map(str, out)), capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("Rust 版の評価が失敗: " + r.stderr[-400:])
+    names = {i: x for x, i in ids.items()}
+    lines = r.stdout.split("\n")
+    nv = int(lines[0])
+    viol = []
+    for ln in lines[1:1 + nv]:
+        t = list(map(int, ln.split()))
+        ri, qi, n = t[:3]
+        b = {names[t[3 + 2 * k]]: names[t[4 + 2 * k]] for k in range(n)}
+        viol.append((rules[ri][0], b, rules[ri][1]["require"][qi]))
+    if mutate:
+        nd = int(lines[1 + nv])
+        for ln in lines[2 + nv:2 + nv + nd]:
+            t = list(map(int, ln.split()))
+            F.add(names[t[0]], tuple(names[x] for x in t[2:2 + t[1]]))
+    return viol
+
+
+def evaluate_py(rules, F, V):
+    """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す（Python 版）。"""
     st, bad = strata(rules)
     if bad:
         return [("strata", {}, f"否定を通して循環している関係 {bad}")]
@@ -1157,7 +1230,7 @@ class Ontology:
     def check_laws(self):
         """規則で書いた法則を、体系の書き方の文に当てはめる。"""
         V = variables(self.O)
-        for lid, b, f in evaluate(law_rules(self.O), Facts(self.syntax_facts()), V):
+        for lid, b, f in evaluate(law_rules(self.O), Facts(self.syntax_facts()), V, mutate=False):
             where = ", ".join(f"{k}={v}" for k, v in sorted(b.items()))
             err(f"法則 {lid}（{self.O['laws'].get(lid, {}).get('display', '')}）に反する: {where}")
 

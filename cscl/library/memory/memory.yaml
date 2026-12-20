@@ -290,6 +290,12 @@ individuals:
     is: m_measure
   mem_o_turn_write:
     is: m_open
+  mem_r_harm:
+    is: m_interp
+  mem_d_rust_first:
+    is: m_decision
+  mem_t_rust:
+    is: m_measure
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -920,6 +926,39 @@ facts:
   from: mem_o_turn_write
   to: mem_t_origin
 - is: v_refer
+  from: mem_r_harm
+  to: org_human
+- is: v_refer
+  from: mem_r_harm
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_harm
+  to: mem_q_norm
+- is: v_refer
+  from: mem_r_harm
+  to: mem_o_lean_287
+- is: v_refer
+  from: mem_r_harm
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_rust_first
+  to: mem_r_harm
+- is: v_refer
+  from: mem_d_rust_first
+  to: mem_o_lean_287
+- is: v_refer
+  from: mem_d_rust_first
+  to: mem_o_idx_product
+- is: v_refer
+  from: mem_d_rust_first
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_rust
+  to: mem_o_lean_287
+- is: v_refer
+  from: mem_t_rust
+  to: mem_r_harm
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -979,6 +1018,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_0
   to: mem_r_unease
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_r_harm
 - is: v_fold
   from: mem_f_interp_1
   to: mem_q_mem
