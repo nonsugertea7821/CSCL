@@ -2,7 +2,7 @@
 作業の結果（head = カレントのリポジトリ）が合っているかを、基準（base = 既定は origin/main）と比べて、合否で返す。
 使い方: python3 exit_check.py [--base REF] [--json 出力]   （リポジトリの根で実行）
 検査:
-  目的 C1.1 型検査器が成功 / C1.2 表示語の一意性（ノードと個体。同じ領域の中）に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（test_worlds.py）が成功
+  目的 C1.1 型検査器が成功 / C1.2 辞書の字面の一意性（同じ字面を持つ 2 つ以上の概念）に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（test_worlds.py）が成功
   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい（N が変わらなければ T が base 以下）/ C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下
   文書 C3.1 変えた結果の文書（experiments/**/results*.md と docs/adr/*.md）が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ / C4.1 目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い（turn_ref.py --check。head にその script があるとき）
   カノン C4.1 目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い / C4.2 カノンに従うフック（SessionStart の compact を含む、UserPromptSubmit、Stop）が登録されている / C4.3 フックの検査が合格
@@ -48,8 +48,16 @@ def measure(root):
         return tot, cyc
     us = [U(n, frozenset())[0] for n in N]
     by = collections.defaultdict(list)   # 辞書で、同じ字面を持つ概念（辞書の法則 int_no_polysemy と int_word_text が見つける形）
-    for c, t in TT.names().items():
-        by[t].append(c)
+    if hasattr(TT, "names"):
+        for c, t in TT.names().items():
+            by[t].append(c)
+    else:   # 比べる側が、display を持つ旧い版（ADR 0018 より前）のとき。領域内で同じ display を持つ概念
+        for p in sorted(glob.glob(root + "/cscl/library/*/*.yaml")):
+            d = yaml.safe_load(open(p, encoding="utf-8")) or {}
+            for sec in ("nodes", "individuals"):
+                for k, v in (d.get(sec) or {}).items():
+                    if isinstance(v, dict) and v.get("display"): by[(d.get("domain"), v["display"])].append(k)
+        by = {f"{dom}:{w}": ids for (dom, w), ids in by.items()}
     dups = sorted(f"{t}:{'/'.join(sorted(cs))}" for t, cs in by.items() if len(cs) > 1)
     cls = T.sig_classes(N)
     txt = {os.path.basename(p)[:4]: open(p, encoding="utf-8").read() for p in sorted(glob.glob(root + "/docs/adr/0*.md"))}
@@ -76,7 +84,7 @@ def main():
     mh = json.loads(sh([sys.executable, me, "--measure", head], head).stdout); mb = json.loads(sh([sys.executable, me, "--measure", base], base).stdout)
     r = sh([sys.executable, "cscl/bootstrap/type_checker/type_checker.py"], head); row("C1.1", "型検査器が成功", r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1][:100])
     new = sorted(set(mh["表示語の重複"]) - set(mb["表示語の重複"])); known = sorted(set(mh["表示語の重複"]) & set(mb["表示語の重複"]))
-    row("C1.2", "表示語の一意性（ノードと個体、同じ領域の中）に、base から増えた違反が 0 件", not new, f"新規 {len(new)} 件 {new[:3]}。base にもある違反 {len(known)} 件 {known[:2]}")
+    row("C1.2", "辞書の字面の一意性（同じ字面を持つ 2 つ以上の概念）に、base から増えた違反が 0 件", not new, f"新規 {len(new)} 件 {new[:3]}。base にもある違反 {len(known)} 件 {known[:2]}")
     row("C1.3", "ノードの式の類の数 = ノードの数", mh["類の数"] == mh["N"], f"類 {mh['類の数']}、ノード {mh['N']}")
     r = sh([sys.executable, "cscl/bootstrap/runtime/test_worlds.py"], head); row("C1.4", "実行の検査（test_worlds.py）が成功", r.returncode == 0, ((r.stdout + r.stderr).strip().splitlines() or [""])[-1][:100])
     row("C2.1", "理解の範囲（参照の閉包）の最大が、base 以下", mh["理解の最大"] <= mb["理解の最大"], f"head {mh['理解の最大']}、base {mb['理解の最大']}")
