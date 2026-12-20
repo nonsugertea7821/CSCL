@@ -330,6 +330,14 @@ individuals:
     is: m_open
   mem_o_find_embed:
     is: m_open
+  mem_r_all_rust:
+    is: m_interp
+  mem_d_all_rust:
+    is: m_decision
+  mem_t_pylines:
+    is: m_measure
+    val:
+      count: 3646
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -1158,6 +1166,45 @@ facts:
   from: mem_o_find_embed
   to: mem_t_find
 - is: v_refer
+  from: mem_r_all_rust
+  to: org_human
+- is: v_refer
+  from: mem_r_all_rust
+  to: mem_r_rust_search
+- is: v_refer
+  from: mem_r_all_rust
+  to: mem_q_norm
+- is: v_refer
+  from: mem_r_all_rust
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_all_rust
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_all_rust
+  to: mem_r_all_rust
+- is: v_refer
+  from: mem_d_all_rust
+  to: mem_t_pylines
+- is: v_refer
+  from: mem_d_all_rust
+  to: mem_d_py_oracle
+- is: v_refer
+  from: mem_d_all_rust
+  to: mem_o_py_to_rust
+- is: v_refer
+  from: mem_d_all_rust
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_all_rust
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_pylines
+  to: mem_o_py_to_rust
+- is: v_refer
+  from: mem_t_pylines
+  to: memory
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1232,6 +1279,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_1
   to: mem_r_rust_search
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_r_all_rust
 - is: v_fold
   from: mem_f_interp_1
   to: mem_q_mem
@@ -1400,3 +1450,6 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_rust_search
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_all_rust
