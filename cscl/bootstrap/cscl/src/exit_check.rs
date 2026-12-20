@@ -1,0 +1,426 @@
+//! 作業の終了時の適合検査（Exit Check）。目的（記述・解釈・実行の一意性）と規範（理解に必要な範囲を、規模に 2 乗して増やさない）に、
+//! 作業の結果（head = カレントのリポジトリ）が合っているかを、基準（base = 既定は origin/main）と比べて、合否で返す（cscl/bootstrap/exit_check/exit_check.py の移植）。
+//! 使い方: cscl exit-check [--base REF] [--head DIR] [--json 出力]
+//! 検査:
+//!   目的 C1.1 型検査器が成功 / C1.2 辞書の字面の一意性に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（世界の対称性）が成功
+//!   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい / C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下 / C2.5 毎回読む文
+//!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
+//!   カノン C4.1〜C4.6、参照 C5.1〜C5.3、分類 C6.1
+//! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
+use crate::canon::tree_hash;
+use crate::canon2::{mem_dir, turn_ref};
+use crate::tc::*;
+use crate::tc_build::build;
+use crate::tc_ont::sig_classes;
+use crate::val::*;
+use indexmap::IndexMap;
+use regex::Regex;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn me() -> PathBuf {
+    std::env::current_exe().expect("exe")
+}
+
+/// 外部コマンド（git・cargo）または自分自身の実行。(終了コード, stdout, stderr)
+fn sh(cmd: &mut Command) -> (i32, String, String) {
+    match cmd.output() {
+        Ok(o) => (o.status.code().unwrap_or(1), String::from_utf8_lossy(&o.stdout).to_string(), String::from_utf8_lossy(&o.stderr).to_string()),
+        Err(e) => (127, String::new(), e.to_string()),
+    }
+}
+
+fn selfcmd(args: &[&str], root: &Path) -> (i32, String, String) {
+    sh(Command::new(me()).args(args).env("CSCL_ROOT", root).current_dir(root))
+}
+
+fn cargo_test(head: &Path, test: &str) -> (i32, String, String) {
+    sh(Command::new("cargo").args(["test", "--release", "--manifest-path"]).arg(head.join("cscl/bootstrap/cscl/Cargo.toml")).args(["--test", test, "--", "--nocapture"]).current_dir(head))
+}
+
+fn last_line(s: &str, n: usize) -> String {
+    s.trim().lines().last().unwrap_or("").chars().take(n).collect()
+}
+
+fn pyl(v: &[String]) -> String {
+    Val::List(v.iter().map(|x| Val::from(x.as_str())).collect()).repr()
+}
+
+// ---------------------------------------------------------------- 木の量の測定
+fn occ(x: &Val, n: &IndexMap<String, Val>, out: &mut Vec<String>) {
+    match x {
+        Val::Str(s) => {
+            if n.contains_key(s) {
+                out.push(s.clone());
+            }
+        }
+        Val::Map(m) => m.values().for_each(|v| occ(v, n, out)),
+        Val::List(l) => l.iter().for_each(|v| occ(v, n, out)),
+        _ => {}
+    }
+}
+
+fn toks(x: &Val) -> usize {
+    match x {
+        Val::Map(m) => m.values().map(|v| toks(v) + 1).sum(),
+        Val::List(l) => {
+            let s: usize = l.iter().map(toks).sum();
+            if s == 0 {
+                1
+            } else {
+                s
+            }
+        }
+        _ => 1,
+    }
+}
+
+fn u_of(n: &str, path: &mut Vec<String>, occs: &HashMap<String, Vec<String>>, local: &HashMap<String, usize>, memo: &mut HashMap<String, i64>) -> (i64, bool) {
+    if let Some(v) = memo.get(n) {
+        return (*v, false);
+    }
+    let mut tot = local[n] as i64;
+    let mut cyc = false;
+    for m in &occs[n] {
+        if path.contains(m) || m == n && false {
+            cyc = true;
+            continue;
+        }
+        path.push(n.to_string());
+        let (u, c) = u_of(m, path, occs, local, memo);
+        path.pop();
+        tot += u - 1;
+        cyc = cyc || c;
+    }
+    if !cyc {
+        memo.insert(n.to_string(), tot);
+    }
+    (tot, cyc)
+}
+
+fn legacy_dups(root: &Path) -> Option<Vec<String>> {
+    // 比べる側が、display を持つ旧い版（ADR 0018 より前）のとき。領域内で同じ display を持つ概念
+    let mut by: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+    let mut any = false;
+    let mut files: Vec<PathBuf> = vec![];
+    if let Ok(rd) = std::fs::read_dir(root.join("cscl/library")) {
+        for d in rd.flatten() {
+            if let Ok(rd2) = std::fs::read_dir(d.path()) {
+                files.extend(rd2.flatten().map(|f| f.path()).filter(|p| p.extension().map_or(false, |e| e == "yaml")));
+            }
+        }
+    }
+    files.sort();
+    for p in files {
+        let d = yload(&std::fs::read_to_string(&p).unwrap_or_default());
+        for sec in ["nodes", "individuals"] {
+            if let Some(m) = d.gv(sec).as_map() {
+                for (k, v) in m {
+                    if v.is_map() && v.gv("display").truthy() {
+                        any = true;
+                        by.entry((d.gv("domain").disp(), v.gv("display").disp())).or_default().push(k.clone());
+                    }
+                }
+            }
+        }
+    }
+    if !any {
+        return None;
+    }
+    let mut out: Vec<String> = by.iter().filter(|(_, cs)| cs.len() > 1).map(|((d, w), cs)| {
+        let mut c = cs.clone();
+        c.sort();
+        format!("{d}:{w}:{}", c.join("/"))
+    }).collect();
+    out.sort();
+    Some(out)
+}
+
+pub fn measure(root: &Path) -> Val {
+    set_root(root);
+    reset();
+    let b = build();
+    let t = &b.t;
+    let n = &t.o.nodes;
+    let mut occs: HashMap<String, Vec<String>> = HashMap::new();
+    let mut local: HashMap<String, usize> = HashMap::new();
+    for (k, v) in n {
+        let body: Map = v.as_map().map(|m| m.iter().filter(|(kk, _)| kk.as_str() != "gloss").map(|(kk, x)| (kk.clone(), x.clone())).collect()).unwrap_or_default();
+        let bv = Val::Map(body);
+        let mut o = vec![];
+        occ(&bv, n, &mut o);
+        occs.insert(k.clone(), o.into_iter().filter(|m| m != k).collect());
+        local.insert(k.clone(), toks(&bv));
+    }
+    let gr: HashMap<&String, HashSet<&String>> = occs.iter().map(|(k, v)| (k, v.iter().collect())).collect();
+    let clos = |s: &String| -> usize {
+        let mut seen: HashSet<&String> = HashSet::new();
+        let mut st: Vec<&String> = vec![s];
+        while let Some(x) = st.pop() {
+            if let Some(ys) = gr.get(x) {
+                for y in ys {
+                    if !seen.contains(y) && *y != s {
+                        seen.insert(y);
+                        st.push(y);
+                    }
+                }
+            }
+        }
+        seen.len()
+    };
+    let cl: Vec<usize> = n.keys().map(clos).collect();
+    let mut memo: HashMap<String, i64> = HashMap::new();
+    let us: Vec<i64> = n.keys().map(|k| u_of(k, &mut vec![], &occs, &local, &mut memo).0).collect();
+    let dups: Vec<String> = match legacy_dups(root) {
+        Some(d) => d,
+        None => {
+            let mut by: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            for (c, tx) in t.names() {
+                by.entry(tx).or_default().push(c);
+            }
+            let mut v: Vec<String> = by.iter().filter(|(_, cs)| cs.len() > 1).map(|(tx, cs)| {
+                let mut c = cs.clone();
+                c.sort();
+                format!("{tx}:{}", c.join("/"))
+            }).collect();
+            v.sort();
+            v
+        }
+    };
+    let cls = sig_classes(n, None);
+    let n_cls: BTreeSet<usize> = cls.values().cloned().collect();
+    // ADR の参照の推移的な閉包
+    let mut txt: BTreeMap<String, String> = BTreeMap::new();
+    if let Ok(rd) = std::fs::read_dir(root.join("docs/adr")) {
+        for f in rd.flatten() {
+            let name = f.file_name().to_string_lossy().to_string();
+            if name.starts_with('0') && name.ends_with(".md") {
+                txt.insert(name.chars().take(4).collect(), std::fs::read_to_string(f.path()).unwrap_or_default());
+            }
+        }
+    }
+    let re = Regex::new(r"ADR\s*0*(\d{1,4})").unwrap();
+    let adr: HashMap<String, HashSet<String>> = txt
+        .iter()
+        .map(|(k, t)| {
+            let s: HashSet<String> = re.captures_iter(t).map(|c| format!("{:0>4}", &c[1])).filter(|m| m != k && txt.contains_key(m)).collect();
+            (k.clone(), s)
+        })
+        .collect();
+    let aclos = |s: &String| -> usize {
+        let mut seen: HashSet<&String> = HashSet::new();
+        let mut st: Vec<&String> = vec![s];
+        while let Some(x) = st.pop() {
+            if let Some(ys) = adr.get(x) {
+                for y in ys {
+                    if !seen.contains(y) && y != s {
+                        seen.insert(y);
+                        st.push(y);
+                    }
+                }
+            }
+        }
+        seen.len()
+    };
+    let mut m = Map::new();
+    m.insert("N".into(), Val::Int(n.len() as i64));
+    m.insert("T".into(), Val::Int(cl.iter().sum::<usize>() as i64));
+    m.insert("理解の最大".into(), Val::Int(cl.iter().copied().max().unwrap_or(0) as i64));
+    m.insert("Uの最大".into(), Val::Int(us.iter().copied().max().unwrap_or(0)));
+    m.insert("表示語の重複".into(), Val::List(dups.iter().map(|x| Val::from(x.as_str())).collect()));
+    m.insert("類の数".into(), Val::Int(n_cls.len() as i64));
+    m.insert("ADR 推移の最大".into(), Val::Int(txt.keys().map(aclos).max().unwrap_or(0) as i64));
+    m.insert("ADR の数".into(), Val::Int(txt.len() as i64));
+    Val::Map(m)
+}
+
+// ---------------------------------------------------------------- 検査の表
+struct Row {
+    id: String,
+    what: String,
+    ok: bool,
+    detail: String,
+}
+
+fn geti(v: &Val, k: &str) -> i64 {
+    v.gv(k).as_f64().unwrap_or(0.0) as i64
+}
+
+fn gl(v: &Val, k: &str) -> Vec<String> {
+    v.gv(k).strs()
+}
+
+pub fn run(args: Vec<String>) -> i32 {
+    let arg = |name: &str, default: &str| -> String { args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| default.to_string()) };
+    if let Some(i) = args.iter().position(|a| a == "--measure") {
+        let r = std::fs::canonicalize(args.get(i + 1).cloned().unwrap_or_else(|| ".".into())).unwrap_or_default();
+        println!("{}", json_dumps(&measure(&r), false));
+        return 0;
+    }
+    let (base_ref, head) = (arg("--base", "origin/main"), std::fs::canonicalize(arg("--head", ".")).unwrap_or_else(|_| PathBuf::from(".")));
+    let jout = args.iter().position(|a| a == "--json").and_then(|i| args.get(i + 1)).cloned();
+    let mut rows: Vec<Row> = vec![];
+    let mut row = |id: &str, what: &str, ok: bool, detail: String| rows.push(Row { id: id.into(), what: what.into(), ok, detail });
+    let tmp = std::env::temp_dir().join(format!("exit_check_{}", std::process::id()));
+    let base = tmp.join("base");
+    std::fs::create_dir_all(&base).ok();
+    let ar = sh(Command::new("sh").arg("-c").arg(format!("git archive {base_ref} | tar -x -C {}", base.display())).current_dir(&head));
+    if ar.0 != 0 {
+        println!("base を取り出せませんでした: {}", ar.2);
+        return 2;
+    }
+    let meas = |root: &Path| -> Val {
+        let r = selfcmd(&["exit-check", "--measure", &root.to_string_lossy()], root);
+        Val::parse(r.1.trim()).unwrap_or_else(|_| {
+            eprintln!("測定に失敗: {}", last_line(&r.2, 300));
+            std::process::exit(2)
+        })
+    };
+    let (mh, mb) = (meas(&head), meas(&base));
+    let r = selfcmd(&["tc"], &head);
+    row("C1.1", "型検査器が成功", r.0 == 0, last_line(&format!("{}{}", r.1, r.2), 100));
+    let dh: BTreeSet<String> = gl(&mh, "表示語の重複").into_iter().collect();
+    let db: BTreeSet<String> = gl(&mb, "表示語の重複").into_iter().collect();
+    let new: Vec<String> = dh.difference(&db).cloned().collect();
+    let known: Vec<String> = dh.intersection(&db).cloned().collect();
+    row("C1.2", "辞書の字面の一意性（同じ字面を持つ 2 つ以上の概念）に、base から増えた違反が 0 件", new.is_empty(), format!("新規 {} 件 {}。base にもある違反 {} 件 {}", new.len(), pyl(&new[..new.len().min(3)]), known.len(), pyl(&known[..known.len().min(2)])));
+    row("C1.3", "ノードの式の類の数 = ノードの数", geti(&mh, "類の数") == geti(&mh, "N"), format!("類 {}、ノード {}", geti(&mh, "類の数"), geti(&mh, "N")));
+    let r = selfcmd(&["worlds-check"], &head);
+    row("C1.4", "実行の検査（世界の対称性）が成功", r.0 == 0, last_line(&format!("{}{}", r.1, r.2), 100));
+    row("C2.1", "理解の範囲（参照の閉包）の最大が、base 以下", geti(&mh, "理解の最大") <= geti(&mb, "理解の最大"), format!("head {}、base {}", geti(&mh, "理解の最大"), geti(&mb, "理解の最大")));
+    if geti(&mh, "N") != geti(&mb, "N") && geti(&mb, "T") > 0 && geti(&mh, "T") > 0 {
+        let sl = (geti(&mh, "T") as f64 / geti(&mb, "T") as f64).ln() / (geti(&mh, "N") as f64 / geti(&mb, "N") as f64).ln();
+        row("C2.2", "閉包の総和 T の傾き（log T / log N）が 2 より小さい", sl < 2.0, format!("N {}→{}、T {}→{}、傾き {sl:.2}", geti(&mb, "N"), geti(&mh, "N"), geti(&mb, "T"), geti(&mh, "T")));
+    } else {
+        row("C2.2", "N が変わらないとき、T が base 以下", geti(&mh, "T") <= geti(&mb, "T"), format!("N {}、T {}→{}", geti(&mh, "N"), geti(&mb, "T"), geti(&mh, "T")));
+    }
+    row("C2.3", "展開した式の最大が、base 以下", geti(&mh, "Uの最大") <= geti(&mb, "Uの最大"), format!("head {}、base {}", geti(&mh, "Uの最大"), geti(&mb, "Uの最大")));
+    row("C2.4", "ADR の参照の推移的な閉包の最大が、base 以下", geti(&mh, "ADR 推移の最大") <= geti(&mb, "ADR 推移の最大"), format!("head {}（ADR {} 本）、base {}（{} 本）", geti(&mh, "ADR 推移の最大"), geti(&mh, "ADR の数"), geti(&mb, "ADR 推移の最大"), geti(&mb, "ADR の数")));
+    let mut ch: Vec<String> = sh(Command::new("git").args(["diff", "--name-only", &base_ref]).current_dir(&head)).1.split_whitespace().map(String::from).collect();
+    ch.extend(sh(Command::new("git").args(["ls-files", "--others", "--exclude-standard"]).current_dir(&head)).1.split_whitespace().map(String::from));
+    let mut seen = HashSet::new();
+    ch.retain(|l| seen.insert(l.clone()) && head.join(l).exists());
+    let (re1, re2) = (Regex::new(r"experiments/.+/results.*\.md$").unwrap(), Regex::new(r"^docs/adr/0\d+").unwrap());
+    let docs: Vec<&String> = ch.iter().filter(|f| f.ends_with(".md") && (re1.is_match(f) || re2.is_match(f))).collect();
+    let mut bad = vec![];
+    for f in &docs {
+        for (s, name) in [("limits", "check_limits"), ("adr-negation", "check_adr_negation")] {
+            if selfcmd(&[s, f], &head).0 != 0 {
+                bad.push(format!("{f}:{name}"));
+            }
+        }
+    }
+    row("C3.1", "変えた結果の文書が、限界の検査と否定形の検査に通る", bad.is_empty(), format!("対象 {} 件、不合格 {}", docs.len(), pyl(&bad[..bad.len().min(3)])));
+    let lean: Vec<&String> = ch.iter().filter(|f| f.ends_with(".lean")).collect();
+    let nol: Vec<String> = lean.iter().filter(|f| !std::fs::read_to_string(head.join(f)).unwrap_or_default().contains("autoImplicit false")).map(|f| f.to_string()).collect();
+    row("C3.2", "変えた Lean ファイルが `set_option autoImplicit false` を持つ", nol.is_empty(), format!("対象 {} 件、不足 {}", lean.len(), pyl(&nol[..nol.len().min(3)])));
+    // C4.1 人を呼ぶ受け入れ条件: 参照の記録があり、目的・規範のカノンに、報告していない変更が無い
+    if head.join("cscl/library/memory/memory.yaml").exists() {
+        set_root(&head);
+        let (c, o) = turn_ref(&["--check".to_string()]);
+        row("C4.1", "目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い", c == 0, o.trim().lines().last().unwrap_or("出力なし").to_string());
+    }
+    // C4.2・C4.3 カノンに従うフック
+    let sj = head.join(".claude/settings.json");
+    if sj.exists() {
+        let st: Val = Val::parse(&std::fs::read_to_string(&sj).unwrap_or_default()).unwrap_or(Val::map());
+        let hooks = st.gv("hooks").clone();
+        let reg = |ev: &str| hooks.gv(ev).as_list().map_or(false, |gs| gs.iter().any(|g| g.gv("hooks").as_list().map_or(false, |hs| hs.iter().any(|h| { let c = h.gv("command").disp(); c.contains("canon_hook.py") || c.contains("canon-hook") }))));
+        let comp = hooks.gv("SessionStart").as_list().map_or(false, |gs| gs.iter().any(|g| g.gv("matcher").disp().contains("compact")));
+        let mut miss: Vec<String> = ["SessionStart", "UserPromptSubmit", "Stop"].iter().filter(|e| !reg(e)).map(|s| s.to_string()).collect();
+        if !comp {
+            miss.push("SessionStart の compact".into());
+        }
+        row("C4.2", "カノンに従うフック（SessionStart の compact を含む、UserPromptSubmit、Stop）が登録されている", miss.is_empty(), format!("不足 {}", pyl(&miss)));
+        let x = cargo_test(&head, "canon_hook");
+        let fails: Vec<String> = x.1.lines().filter(|l| l.starts_with("不合格")).take(2).map(String::from).collect();
+        row("C4.3", "フックの検査（参照なしで止まる、書き換えで止まる、報告後は通る）が合格", x.0 == 0, format!("不合格 {}", pyl(&fails)));
+    }
+    if head.join("CLAUDE.md").exists() {
+        let r = selfcmd(&["gen-claude-block", "--check"], &head);
+        row("C4.4", "CLAUDE.md の生成区画（定義と記憶のキー）が、memory.yaml と explain-all の今の出力と一致", r.0 == 0, r.1.trim().lines().last().unwrap_or("出力なし").to_string());
+    }
+    if head.join("cscl/bootstrap/canon/heartbeat_prompt.txt").exists() {
+        let r = selfcmd(&["heartbeat-prompt", "--check"], &head);
+        let l = r.1.trim().lines().last().unwrap_or("出力なし").to_string();
+        let n = l.chars().count();
+        row("C4.5", "ハートビートの本文（heartbeat_prompt.txt）が、生成した本文と一致", r.0 == 0, l.chars().skip(n.saturating_sub(60)).collect());
+        let r = selfcmd(&["reread", &head.to_string_lossy()], &head);
+        let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("保証の重複") || l.starts_with("規則")).collect();
+        row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", r.0 == 0, d.join(" / ").chars().take(150).collect());
+    }
+    let ar = sh(Command::new("git").args(["ls-files", "cscl/library/memory/archive"]).current_dir(&head));
+    let arl: Vec<String> = ar.1.split_whitespace().map(String::from).collect();
+    row("C4.6", "記憶の追記ファイル（archive/）が git の管理に入っていない（人の発言の原文を公開しない）", arl.is_empty(), format!("管理に入っているファイル {}", pyl(&arl)));
+    if head.join("cscl/bootstrap/refs").exists() {
+        let x = selfcmd(&["refs", "--root", &head.to_string_lossy(), "--json"], &head);
+        let rr = Val::parse(x.1.trim()).unwrap_or_else(|_| {
+            let mut m = Map::new();
+            m.insert("pin".into(), Val::Int(0));
+            m.insert("node".into(), Val::Int(0));
+            m.insert("legacy".into(), Val::Int(0));
+            m.insert("unresolved".into(), Val::List(vec![Val::from("出力を読めない")]));
+            m.insert("changed".into(), Val::List(vec![]));
+            Val::Map(m)
+        });
+        let un = rr.gv("unresolved").as_list().cloned().unwrap_or_default();
+        let chg = rr.gv("changed").as_list().map_or(0, |l| l.len());
+        row("C5.1", "参照（pin:・node:）がすべて解決する（ADR 0016 の P1・P2）", un.is_empty(), format!("pin {}、node {}、解決しない {} 件 {}、参照先が変わった {chg} 件", geti(&rr, "pin"), geti(&rr, "node"), un.len(), Val::List(un.iter().take(2).cloned().collect()).repr()));
+        let ceil: i64 = std::fs::read_to_string(head.join("cscl/bootstrap/refs/legacy_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        row("C5.2", "旧形式 #N の数が、天井（legacy_ceiling.txt）以下", geti(&rr, "legacy") <= ceil, format!("head {}、天井 {ceil}", geti(&rr, "legacy")));
+        let t = cargo_test(&head, "refs");
+        row("C5.3", "参照の検査の変異検査（refs のテスト）が合格", t.0 == 0, t.1.lines().filter(|l| l.starts_with("test result")).last().unwrap_or("").chars().take(80).collect());
+    }
+    if head.join("cscl/library").exists() {
+        let x = selfcmd(&["classify", "--json"], &head);
+        let cc = Val::parse(x.1.trim()).unwrap_or(Val::map());
+        let un = cc.gv("unmapped").as_list().cloned().unwrap_or_else(|| vec![Val::from("出力を読めない")]);
+        let t = cc.gv("total");
+        let tc = cargo_test(&head, "classify");
+        let nodes = |p: &str| t.gv(p).as_list().and_then(|l| l.get(1)).map_or(0, |x| x.as_f64().unwrap_or(0.0) as i64);
+        row("C6.1", "ライブラリのすべての領域が、目的・規範・記憶のどれか 1 つの柱に割り当てられている（ADR 0017 の全域性。未割り当ての領域を足すと検出する変異検査つき）", un.is_empty() && tc.0 == 0, format!("未割り当て {}、ノード 目的 {}・規範 {}・記憶 {}", Val::List(un).repr(), nodes("目的"), nodes("規範"), nodes("記憶")));
+    }
+    // 表の並びは、検査の番号でなく、書いた順
+    println!("| 検査 | 内容 | 結果 | 詳細 |\n|---|---|---|---|");
+    for x in &rows {
+        println!("| {} | {} | {} | {} |", x.id, x.what, if x.ok { "合格" } else { "FAIL" }, x.detail);
+    }
+    if let Some(p) = jout {
+        let rv: Vec<Val> = rows.iter().map(|x| {
+            let mut m = Map::new();
+            m.insert("検査".into(), Val::from(x.id.as_str()));
+            m.insert("内容".into(), Val::from(x.what.as_str()));
+            m.insert("結果".into(), Val::from(if x.ok { "合格" } else { "FAIL" }));
+            m.insert("詳細".into(), Val::from(x.detail.as_str()));
+            Val::Map(m)
+        }).collect();
+        let mut m = Map::new();
+        m.insert("head".into(), mh.clone());
+        m.insert("base".into(), mb.clone());
+        m.insert("rows".into(), Val::List(rv));
+        let s = Val::Map(m).to_json();
+        let mut buf = vec![];
+        let f = serde_json::ser::PrettyFormatter::with_indent(b" ");
+        let mut ser = serde_json::Serializer::with_formatter(&mut buf, f);
+        serde::Serialize::serialize(&s, &mut ser).ok();
+        std::fs::write(p, buf).ok();
+    }
+    let _ = std::fs::remove_dir_all(&tmp);
+    let fail = rows.iter().any(|x| !x.ok);
+    if !fail {
+        // 全部合格した版を記録する（Stop フックが、作業ツリーが変わったターンの終わりに調べる）
+        let log = mem_dir().join("exit_checks.log");
+        std::fs::create_dir_all(mem_dir()).ok();
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&log) {
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let _ = writeln!(f, "time={now} tree={}", tree_hash(&head));
+        }
+    }
+    if fail {
+        1
+    } else {
+        0
+    }
+}

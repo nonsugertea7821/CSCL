@@ -486,3 +486,80 @@ pub fn run(_args: Vec<String>) -> i32 {
     println!("実行の検査に成功: 実行の記録 {}、歩数 {n_steps}", files.len());
     0
 }
+
+// ---------------------------------------------------------------- 世界の対称性の確認（test_worlds.py の移植）
+fn jm(pairs: &[(&str, Val)]) -> Val {
+    Val::Map(pairs.iter().map(|(k, v)| (k.to_string(), v.clone())).collect())
+}
+
+fn machine<'a>(t: &'a Ontology, world: &str, facts: Vec<Val>) -> Machine<'a> {
+    let s = |x: &str| Val::from(x);
+    let inds = jm(&[
+        ("a", jm(&[("is", s("continuant"))])),
+        ("b", jm(&[("is", s("continuant"))])),
+        ("k", jm(&[("is", s("realizable_entity"))])),
+        ("t", jm(&[("is", s("continuant"))])),
+        ("f", jm(&[("is", s("continuant"))])),
+        ("u", jm(&[("is", s("continuant"))])),
+    ]);
+    let run = jm(&[("individuals", inds), ("facts", Val::List(facts))]);
+    Machine::new(t, &run, "test_worlds", world).unwrap()
+}
+
+fn want(mc: &Machine, x: &str, r: Rd, expected: Option<bool>, what: &str, fails: &mut Vec<String>) {
+    let got = mc.holds(r, "exists", &[x.to_string()]);
+    if got != expected {
+        fails.push(format!("{}: {what}: {} は {expected:?} のはずが {got:?}", mc.world, show_atom(r, "exists", &[x.to_string()])));
+    }
+}
+
+/// 実行器の、文の読み方と世界の対称性を確かめる。真と述べた文と偽と述べた文は鏡の関係にあり、述べていない文の真偽だけを世界が与える。
+/// 作る動詞はどちらの世界でも動き、壊す動詞が述べたことを取り消すと、その文の真偽は、閉世界では偽、world だけなら決められない。違反の一覧を返す。
+pub fn selftest_worlds() -> Vec<String> {
+    let t = load_world();
+    let s = |x: &str| Val::from(x);
+    let start = vec![
+        jm(&[("is", s("exists")), ("from", s("a"))]),
+        jm(&[("is", s("exists")), ("from", s("b"))]),
+        jm(&[("is", s("exists")), ("from", s("t"))]),
+        jm(&[("is", s("exists")), ("from", s("f")), ("val", jm(&[("truth", Val::Bool(false))]))]),
+    ];
+    let mut fails = vec![];
+    for (world, default) in worlds() {
+        let mut mc = machine(&t, world, start.clone());
+        let flip = default.map(|d| !d);
+        want(&mc, "t", Rd::T, Some(true), "真と述べた文", &mut fails);
+        want(&mc, "t", Rd::F, Some(false), "真と述べた文", &mut fails);
+        want(&mc, "f", Rd::F, Some(true), "偽と述べた文", &mut fails);
+        want(&mc, "f", Rd::T, Some(false), "偽と述べた文", &mut fails);
+        want(&mc, "u", Rd::T, default, "述べていない文", &mut fails);
+        want(&mc, "u", Rd::F, flip, "述べていない文", &mut fails);
+        for (x, e) in [("t", false), ("f", false), ("u", true)] {
+            want(&mc, x, Rd::U, Some(e), "述べられていないか", &mut fails);
+        }
+        let b = |from: &str, to: &str| -> Pos { [("from", from), ("to", to), ("new", "k")].iter().map(|(k, v)| (k.to_string(), v.to_string())).collect() };
+        mc.step("std.v_learn", &b("a", "b"), "learn");
+        want(&mc, "k", Rd::T, Some(true), "作ったあと", &mut fails);
+        mc.step("std.v_freeze", &b("b", "a"), "freeze");
+        want(&mc, "k", Rd::U, Some(true), "壊したあと", &mut fails);
+        want(&mc, "k", Rd::T, default, "壊したあと", &mut fails);
+        mc.step("std.v_learn", &b("a", "b"), "learn again");
+        want(&mc, "k", Rd::T, Some(true), "作り直したあと", &mut fails);
+        fails.extend(mc.errors.clone());
+    }
+    fails
+}
+
+pub fn run_worlds_check(_args: Vec<String>) -> i32 {
+    let fails = selftest_worlds();
+    if !fails.is_empty() {
+        println!("世界の対称性の確認に失敗: {} 件", fails.len());
+        for f in &fails {
+            println!(" - {f}");
+        }
+        return 1;
+    }
+    let ws: Vec<String> = worlds().iter().map(|(w, _)| w.to_string()).collect();
+    println!("世界の対称性の確認に成功: 世界 {}（{}）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる", ws.len(), ws.join(", "));
+    0
+}

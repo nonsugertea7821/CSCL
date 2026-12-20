@@ -86,58 +86,9 @@ fn strata_cycles_and_levels() {
     assert!(left.is_empty(), "頭の層が違う規則の頭が導かれていない");
 }
 
-fn machine<'a>(t: &'a Ontology, world: &str, facts: Vec<Val>) -> Machine<'a> {
-    let inds = m(&[
-        ("a", m(&[("is", s("continuant"))])),
-        ("b", m(&[("is", s("continuant"))])),
-        ("k", m(&[("is", s("realizable_entity"))])),
-        ("t", m(&[("is", s("continuant"))])),
-        ("f", m(&[("is", s("continuant"))])),
-        ("u", m(&[("is", s("continuant"))])),
-    ]);
-    let run = m(&[("individuals", inds), ("facts", Val::List(facts))]);
-    Machine::new(t, &run, "test_worlds", world).unwrap()
-}
-
-fn want(mc: &Machine, x: &str, r: Rd, expected: Option<bool>, what: &str, fails: &mut Vec<String>) {
-    let got = mc.holds(r, "exists", &[x.to_string()]);
-    if got != expected {
-        fails.push(format!("{}: {what}: {} は {expected:?} のはずが {got:?}", mc.world, show_atom(r, "exists", &[x.to_string()])));
-    }
-}
-
 #[test]
 fn worlds_symmetry() {
     setup();
-    let t = load_world();
-    let start = vec![
-        m(&[("is", s("exists")), ("from", s("a"))]),
-        m(&[("is", s("exists")), ("from", s("b"))]),
-        m(&[("is", s("exists")), ("from", s("t"))]),
-        m(&[("is", s("exists")), ("from", s("f")), ("val", m(&[("truth", Val::Bool(false))]))]),
-    ];
-    let mut fails = vec![];
-    for (world, default) in worlds() {
-        let mut mc = machine(&t, world, start.clone());
-        let flip = default.map(|d| !d);
-        want(&mc, "t", Rd::T, Some(true), "真と述べた文", &mut fails);
-        want(&mc, "t", Rd::F, Some(false), "真と述べた文", &mut fails);
-        want(&mc, "f", Rd::F, Some(true), "偽と述べた文", &mut fails);
-        want(&mc, "f", Rd::T, Some(false), "偽と述べた文", &mut fails);
-        want(&mc, "u", Rd::T, default, "述べていない文", &mut fails);
-        want(&mc, "u", Rd::F, flip, "述べていない文", &mut fails);
-        for (x, e) in [("t", false), ("f", false), ("u", true)] {
-            want(&mc, x, Rd::U, Some(e), "述べられていないか", &mut fails);
-        }
-        let b = |from: &str, to: &str| -> indexmap::IndexMap<String, String> { [("from", from), ("to", to), ("new", "k")].iter().map(|(k, v)| (k.to_string(), v.to_string())).collect() };
-        mc.step("std.v_learn", &b("a", "b"), "learn");
-        want(&mc, "k", Rd::T, Some(true), "作ったあと", &mut fails);
-        mc.step("std.v_freeze", &b("b", "a"), "freeze");
-        want(&mc, "k", Rd::U, Some(true), "壊したあと", &mut fails);
-        want(&mc, "k", Rd::T, default, "壊したあと", &mut fails);
-        mc.step("std.v_learn", &b("a", "b"), "learn again");
-        want(&mc, "k", Rd::T, Some(true), "作り直したあと", &mut fails);
-        fails.extend(mc.errors.clone());
-    }
+    let fails = selftest_worlds();
     assert!(fails.is_empty(), "世界の対称性の確認に失敗: {fails:?}");
 }

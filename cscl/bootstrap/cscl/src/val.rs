@@ -412,3 +412,17 @@ impl Val {
         }
     }
 }
+
+impl Val {
+    pub fn to_json(&self) -> serde_json::Value {
+        match self {
+            Val::Null => serde_json::Value::Null,
+            Val::Bool(b) => serde_json::Value::Bool(*b),
+            Val::Int(i) => serde_json::Value::from(*i),
+            Val::Float(f) => serde_json::Number::from_f64(*f).map_or(serde_json::Value::Null, serde_json::Value::Number),
+            Val::Str(s) => serde_json::Value::String(s.clone()),
+            Val::List(l) => serde_json::Value::Array(l.iter().map(|x| x.to_json()).collect()),
+            Val::Map(m) => serde_json::Value::Object(m.iter().map(|(k, v)| (k.clone(), v.to_json())).collect()),
+        }
+    }
+}

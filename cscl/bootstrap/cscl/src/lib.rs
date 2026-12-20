@@ -14,3 +14,5 @@ pub mod tc_mem;
 pub mod tc_run;
 pub mod tc_sig;
 pub mod canon2;
+pub mod classify;
+pub mod exit_check;
