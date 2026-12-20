@@ -39,6 +39,24 @@ individuals:
   int_total:
     is: law_rule
     display: 式を持つ概念は、名づけられている
+  int_r_exempt:
+    is: law_relation
+    display: 辞書の対象外の種類である
+  word_text:
+    is: law_relation
+    display: 語の字面である
+  int_obs_refl:
+    is: law_rule
+    display: 在るものは、観測で自分と同じ
+  int_obs_refl_ind:
+    is: law_rule
+    display: 個体は、観測で自分と同じ
+  int_total_ind:
+    is: law_rule
+    display: 辞書の対象の種類の個体は、名づけられている
+  int_word_text:
+    is: law_rule
+    display: 字面が同じ二つの語は、同じ語
 facts:
 - is: v_use
   from: interp
@@ -177,11 +195,71 @@ facts:
 - is: v_assume
   from: int_total
   to:
-    is: sig_class
+    is: exists
     from: var1
-    to: var2
 - is: v_require
   from: int_total
   to:
     is: int_r_named
     from: var1
+- is: v_assume
+  from: int_obs_refl
+  to:
+    is: exists
+    from: var1
+- is: v_derive
+  from: int_obs_refl
+  to:
+    is: int_r_obs
+    from: var1
+    to: var1
+- is: v_assume
+  from: int_obs_refl_ind
+  to:
+    is: is
+    from: var1
+    to: var2
+- is: v_derive
+  from: int_obs_refl_ind
+  to:
+    is: int_r_obs
+    from: var1
+    to: var1
+- is: v_assume
+  from: int_total_ind
+  to:
+    is: is
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_total_ind
+  to:
+    is: int_r_exempt
+    from: var2
+    neg: true
+- is: v_require
+  from: int_total_ind
+  to:
+    is: int_r_named
+    from: var1
+- is: v_assume
+  from: int_word_text
+  to:
+    is: word_text
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_word_text
+  to:
+    is: word_text
+    from: var2
+    to: var3
+- is: v_require
+  from: int_word_text
+  to:
+    is: same
+    from: var1
+    to: var2
+- is: v_presume
+  from: interp
+  to: closed_world

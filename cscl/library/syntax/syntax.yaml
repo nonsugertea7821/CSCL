@@ -334,7 +334,7 @@ individuals:
   r_t_part: {is: law_relation, display: 限定される種類を部分とする限定である}
   r_t_whole: {is: law_relation, display: 限定される種類を全体とする限定である}
   r_t_role: {is: law_relation, display: 部分と全体の限定である}
-  r_isverb: {is: law_relation, display: 動詞である}
+  r_isverb: {is: law_relation, display: 両端を持つので動詞である}
   r_mod_part: {is: law_relation, display: の部分と限定される}
   r_mod_whole: {is: law_relation, display: を部分に持つと限定される}
   r_mod_part_up: {is: law_relation, display: 自分か祖先が、の部分と限定される}
@@ -369,7 +369,7 @@ individuals:
   mod_part_up_step: {is: law_rule, display: 上位の、部分の限定を引き継ぐ}
   mod_whole_up_own: {is: law_rule, display: 自分の、全体の限定}
   mod_whole_up_step: {is: law_rule, display: 上位の、全体の限定を引き継ぐ}
-  kind_is: {is: law_rule, display: 個体の種類}
+  kind_is: {is: law_rule, display: 個体の種類を、種類の関係として導く}
   kind_self: {is: law_rule, display: 種類は自分の種類}
   part_fact: {is: law_rule, display: 部分の動詞の事実は、始点が終点の部分}
   kmp: {is: law_rule, display: 種類の、部分の限定}
@@ -404,7 +404,7 @@ individuals:
   collection_level: {is: law_rule, display: 種類の集まりの成員は、1階の種類。種類の集まりそのものを成員にしない}
   in_by_collect: {is: law_rule, display: 集まりが集めた種類は、その集まりに属する}
   in_inherit: {is: law_rule, display: 集まりに属する種類の下位も、その集まりに属する}
-  ind_kind_self: {is: law_rule, display: 個体の種類}
+  ind_kind_self: {is: law_rule, display: 個体の種類を、個体の種類か上位である関係の起点とする}
   ind_kind_step: {is: law_rule, display: 個体の種類の上位}
   ternary_verb: {is: law_rule, display: 第三のものの種類を持つ動詞}
   op_of_self: {is: law_rule, display: 事実の動詞}

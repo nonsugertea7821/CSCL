@@ -1,10 +1,10 @@
 domain: ontology
 
 base:
-  above: {display: 上位である, arity: 2}
+  above: {display: 上位である（基礎の関係）, arity: 2}
   exists: {display: 在る, arity: 1}
   refer: {display: について述べる, arity: 2, system_act: true}
-  depend: {display: 依存する, arity: 2}
+  depend: {display: 依存する（基礎の関係）, arity: 2}
   part: {display: 部分である, arity: 2}
   after: {display: 後ろにある, arity: 2}
   involve: {display: 関わる, arity: 2}

@@ -390,6 +390,12 @@ individuals:
     is: m_record
   mem_f_decision_1:
     is: m_record
+  mem_exempt_record_self:
+    is: law_rule
+    display: 記録は辞書の対象外（その種類）
+  mem_exempt_record_below:
+    is: law_rule
+    display: 記録は辞書の対象外（下位の種類）
 facts:
 - is: v_use
   from: memory
@@ -1600,3 +1606,33 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_display_first
+- is: v_use
+  from: memory
+  to: interp
+- is: v_assume
+  from: mem_exempt_record_self
+  to:
+    is: exists
+    from: var1
+- is: v_assume
+  from: mem_exempt_record_self
+  to:
+    is: same
+    from: var1
+    to: memory.m_record
+- is: v_derive
+  from: mem_exempt_record_self
+  to:
+    is: int_r_exempt
+    from: var1
+- is: v_assume
+  from: mem_exempt_record_below
+  to:
+    is: r_ancestor
+    from: var1
+    to: memory.m_record
+- is: v_derive
+  from: mem_exempt_record_below
+  to:
+    is: int_r_exempt
+    from: var1

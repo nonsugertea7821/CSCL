@@ -1188,6 +1188,10 @@ class Ontology:
                 add(f"sig_class_r{r_}", nid, f"class {c}")
         if "sc_cc_0" in (self.O.get("individuals") or {}):   # 構造の類を規則で導く層（cscl/library/structure/）が読み込まれているとき
             out += structure_facts(self.N)
+        for i, x in (self.O.get("individuals") or {}).items():   # 個体の文字列（辞書の語の字面）。法則が、同じ字面の語が 1 つであることを読む（ADR 0018）
+            t = (x.get("val") or {}).get("text") if isinstance(x, dict) and isinstance(x.get("val"), dict) else None
+            if isinstance(t, str):
+                add("word_text", i, t)
         for i in self.I:
             if isinstance(self.I[i], str):
                 add("is", i, self.I[i])
@@ -1212,7 +1216,7 @@ class Ontology:
                 if not isinstance(f, dict) or not isinstance(f.get("is"), str):
                     continue
                 v = self.resolve(f["is"], dom)
-                r = lambda x: (x if x in self.I else (self.resolve(x, dom) or x)) if isinstance(x, str) else None
+                r = lambda x: (x if x in self.I or x in self.B else (self.resolve(x, dom) or x)) if isinstance(x, str) else None   # 基礎の関係の名は、ノードの名より先（辞書が基礎の関係を指す）
                 a, b = r(f.get("from")), r(f.get("to"))
                 if v and a and b:
                     t = f"ifact {name} {j}"
