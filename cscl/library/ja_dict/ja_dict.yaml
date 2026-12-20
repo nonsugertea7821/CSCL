@@ -3578,6 +3578,10 @@ individuals:
     is: word
     val:
       text: ハートビートの歩み 6
+  w895:
+    is: word
+    val:
+      text: 前提 P7（自然言語は辞書だけ）
 facts:
 - is: v_use
   from: ja_dict
@@ -6306,3 +6310,6 @@ facts:
 - is: v_refer
   from: w894
   to: hb_t6
+- is: v_refer
+  from: w895
+  to: pr_p7

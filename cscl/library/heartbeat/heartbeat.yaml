@@ -28,6 +28,8 @@ individuals:
     is: sentence
   pr_p6:
     is: sentence
+  pr_p7:
+    is: sentence
   hb_r1:
     is: rewrite_rule
   hb_r2:
@@ -121,6 +123,9 @@ facts:
 - is: exec.v_x_in
   from: hb_s0
   to: pr_p6
+- is: exec.v_x_in
+  from: hb_s0
+  to: pr_p7
 - is: exec.v_x_pre
   from: hb_r1
   to: hb_fired
@@ -250,3 +255,6 @@ facts:
 - is: exec.v_x_want
   from: hb_s6
   to: pr_p6
+- is: exec.v_x_want
+  from: hb_s6
+  to: pr_p7

@@ -5,7 +5,7 @@
 //!   目的 C1.1 型検査器が成功 / C1.2 辞書の字面の一意性に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（世界の対称性）が成功
 //!   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい / C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下 / C2.5 毎回読む文
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
-//!   カノン C4.1〜C4.8、参照 C5.1〜C5.3、分類 C6.1
+//!   カノン C4.1〜C4.9、参照 C5.1〜C5.3、分類 C6.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
 use crate::canon::tree_hash;
 use crate::canon2::{mem_dir, turn_ref};
@@ -376,6 +376,12 @@ pub fn run(args: Vec<String>) -> i32 {
             bad.push(format!("橋渡しの行 {br} > 天井 {bc}"));
         }
         row("C4.8", "自走の前提（premises.yaml）: 全前提がハートビートの本文に在り、保証する Exit Check の行が実在し、内容を文書で持つ橋渡しの行（docs/plan.md の node: 行と、自然言語で書いた前提 premises.yaml の件数）が天井（bridge_ceiling.txt、目標 0）以下", bad.is_empty(), format!("前提 {} 件、橋渡しの行 {br}（天井 {bc}）、不合格 {}", ps.len(), pyl(&bad[..bad.len().min(3)])));
+    }
+    // C4.9 自然言語の直書き（コード・設定の中の日本語）が、天井以下（辞書 ja_dict だけが自然言語を持つ。目標 0）
+    {
+        let (nr, ny, _) = crate::nlscan::scan(&head);
+        let ceil: usize = std::fs::read_to_string(head.join("cscl/library/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
+        row("C4.9", "自然言語の直書き（cscl/bootstrap・.claude・.github の、Rust の文字列リテラル、YAML の値、Python・シェルの行の中の日本語）の数が、天井（nl_ceiling.txt）以下（辞書 ja_dict だけが自然言語を持つ。目標は 0）", nr + ny <= ceil, format!("Rust {nr}、YAML・Python・シェル {ny}、計 {}、天井 {ceil}", nr + ny));
     }
     let ar = sh(Command::new("git").args(["ls-files", "cscl/library/memory/archive"]).current_dir(&head));
     let arl: Vec<String> = ar.1.split_whitespace().map(String::from).collect();

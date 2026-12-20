@@ -349,6 +349,9 @@ records:
 - is: m_decision
   id: mem_d_heartbeat_world
   refs: [mem_t_hb, heartbeat, exec, pil_record, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_code_nl
+  refs: [memory, interp, ja_dict, exec, pil_purpose, pil_norm, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -358,6 +361,7 @@ vals:
   mem_o_st_3d: {order: 2}
   mem_o_st_4: {order: 1}
   mem_o_premise_law: {order: 0}
+  mem_o_code_nl: {order: 0.5}
   mem_o_st_5: {order: 3}
   mem_o_st_6: {order: 4}
   mem_o_st_7: {order: 5}

@@ -410,6 +410,10 @@ individuals:
       count: 34
   mem_d_heartbeat_world:
     is: m_decision
+  mem_o_code_nl:
+    is: m_open
+    val:
+      order: 0.5
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1694,6 +1698,36 @@ facts:
 - is: v_refer
   from: mem_d_heartbeat_world
   to: mem_r_root
+- is: v_refer
+  from: mem_o_code_nl
+  to: memory
+- is: v_refer
+  from: mem_o_code_nl
+  to: interp
+- is: v_refer
+  from: mem_o_code_nl
+  to: ja_dict
+- is: v_refer
+  from: mem_o_code_nl
+  to: exec
+- is: v_refer
+  from: mem_o_code_nl
+  to: pil_purpose
+- is: v_refer
+  from: mem_o_code_nl
+  to: pil_norm
+- is: v_refer
+  from: mem_o_code_nl
+  to: pil_record
+- is: v_refer
+  from: mem_o_code_nl
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_code_nl
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_code_nl
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1919,6 +1953,9 @@ facts:
 - is: v_fold
   from: mem_f_open_7
   to: mem_o_premise_law
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_code_nl
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count

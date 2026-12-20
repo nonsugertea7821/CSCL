@@ -30,6 +30,7 @@ bootstrap の道具は、1 つの実行ファイル `cscl`（`cscl/bootstrap/csc
 | `limits`・`adr-negation`・`refs` | 限界・ADR の否定形・参照の検査 |
 | `find` | 検索・索引 |
 | `recall`・`build-memory`・`index-check` | 記憶ドメインの読み出し・生成・索引性の検査 |
+| `nl-scan` | コード・設定の中の自然言語の直書きを数える（C4.9。辞書 ja_dict だけが自然言語を持つ） |
 | `mutate-memory`・`mutate-acceptance`・`mutate-exec`・`mutate-interp`・`mutate-exit` | 変異検査（作業ツリーを書き換えるので、単独で走らせる） |
 
 Python 版は、Rust 版との一致を確かめた基準として残す。信頼の基点を Lean に移したあとで、残す理由を見直す（`mem_o_eval_lean`）。

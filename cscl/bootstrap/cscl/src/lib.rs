@@ -17,6 +17,7 @@ pub mod canon2;
 pub mod classify;
 pub mod exit_check;
 pub mod mem;
+pub mod nlscan;
 pub mod mutate;
 pub mod display;
 pub mod compaction;
