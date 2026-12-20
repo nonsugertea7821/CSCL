@@ -380,6 +380,10 @@ individuals:
     is: m_measure
     val:
       count: 41
+  mem_d_open_order:
+    is: m_decision
+  mem_d_compaction:
+    is: m_decision
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1501,6 +1505,39 @@ facts:
 - is: v_refer
   from: mem_t_cc
   to: memory
+- is: v_refer
+  from: mem_d_open_order
+  to: mem_o_open_order
+- is: v_refer
+  from: mem_d_open_order
+  to: mem_t_oo
+- is: v_refer
+  from: mem_d_open_order
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_open_order
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_open_order
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_compaction
+  to: mem_o_compaction
+- is: v_refer
+  from: mem_d_compaction
+  to: mem_t_cc
+- is: v_refer
+  from: mem_d_compaction
+  to: mem_d_open_order
+- is: v_refer
+  from: mem_d_compaction
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_compaction
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_compaction
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1795,3 +1832,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_display_first
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_open_order
+- is: v_fold
+  from: mem_f_decision_1
+  to: mem_d_compaction

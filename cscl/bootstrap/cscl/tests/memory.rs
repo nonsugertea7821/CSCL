@@ -19,3 +19,16 @@ fn memory_domain() {
         assert_eq!(m.closure(k)[0], *k);
     }
 }
+
+#[test]
+fn next_work() {
+    let root = std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
+    cscl::tc::set_root(&root);
+    let m = cscl::mem::load();
+    let closed = m.closed();
+    // 決定が参照する開いた問いは閉じている（次の作業に出ない）
+    assert!(closed.contains("mem_o_open_order"));
+    let n = m.next();
+    assert!(!n.is_empty(), "順序を持つ開いた問いがある");
+    assert!(n.iter().all(|k| !closed.contains(k)));
+}

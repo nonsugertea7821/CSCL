@@ -113,23 +113,33 @@ impl Mem {
         (ans, small.len())
     }
 
-    /// 次の作業: 順序（v_come_after または軸 order）を持つ開いた問い（m_open）のうち、先頭の 1 件。
-    /// 形 i: 順序の事実に現れる開いた問いのうち、後の側（from）に 1 度も立たないもの。形 ii: order が最小のもの。
-    pub fn next(&self) -> Vec<String> {
-        let open = |k: &String| self.kind.get(k).map_or(false, |x| x == "m_open");
-        let mut out: Vec<String> = vec![];
-        let ordered: HashSet<&String> = self.after.iter().flat_map(|(a, b)| [a, b]).filter(|k| open(k)).collect();
-        let later: HashSet<&String> = self.after.iter().map(|(a, _)| a).collect();
-        for (k, _) in &self.i {
-            if ordered.contains(k) && !later.contains(k) {
-                out.push(k.clone());
+    /// 閉じた開いた問い: 決定（m_decision）か測定（m_measure）の記録が参照する、開いた問い（m_open）。
+    pub fn closed(&self) -> HashSet<String> {
+        let mut c = HashSet::new();
+        for (k, is) in &self.i {
+            if is == "m_decision" || is == "m_measure" {
+                for t in self.refs.get(k).into_iter().flatten() {
+                    if self.kind.get(t).map_or(false, |x| x == "m_open") {
+                        c.insert(t.clone());
+                    }
+                }
             }
         }
-        let ord: Vec<(&String, f64)> = self.i.iter().filter(|(k, _)| open(k)).filter_map(|(k, _)| self.order.get(k).map(|o| (k, *o))).collect();
+        c
+    }
+
+    /// 次の作業（ADR の決定 mem_d_open_order）: 軸 order の値を持つ開いた問いのうち、閉じていないもので、order が最小のもの（同じ値は全部）。
+    /// 形 i（順序の事実 v_come_after）は、今は使わない。参考として、順序の事実に現れ、後の側（from）に立たない開いた問いも、order が無ければ出す。
+    pub fn next(&self) -> Vec<String> {
+        let open = |k: &String| self.kind.get(k).map_or(false, |x| x == "m_open");
+        let closed = self.closed();
+        let ord: Vec<(&String, f64)> = self.i.iter().filter(|(k, _)| open(k) && !closed.contains(k)).filter_map(|(k, _)| self.order.get(k).map(|o| (k, *o))).collect();
         if let Some(min) = ord.iter().map(|t| t.1).fold(None, |a: Option<f64>, x| Some(a.map_or(x, |y| y.min(x)))) {
-            out.extend(ord.iter().filter(|t| t.1 == min).map(|t| t.0.clone()));
+            return ord.iter().filter(|t| t.1 == min).map(|t| t.0.clone()).collect();
         }
-        out
+        let ordered: HashSet<&String> = self.after.iter().flat_map(|(a, b)| [a, b]).filter(|k| open(k) && !closed.contains(*k)).collect();
+        let later: HashSet<&String> = self.after.iter().map(|(a, _)| a).collect();
+        self.i.iter().filter(|(k, _)| ordered.contains(k) && !later.contains(k)).map(|(k, _)| k.clone()).collect()
     }
 
     pub fn keys(&self) -> Vec<String> {

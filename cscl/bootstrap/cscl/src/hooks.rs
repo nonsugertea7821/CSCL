@@ -180,6 +180,20 @@ fn run_exit_check(root: &Path, secs: u64) -> Option<(i32, String)> {
     }
 }
 
+/// 次の作業（記憶の開いた問いのうち、閉じていない先頭。ADR の決定 mem_d_open_order）。
+fn next_work(root: &std::path::Path) -> String {
+    crate::tc::set_root(root);
+    if !crate::mem::memory_path().exists() {
+        return String::new();
+    }
+    let m = crate::mem::load();
+    let n = m.next();
+    if n.is_empty() {
+        return "【次の作業】順序を持つ開いた問いは無い（記憶の開いた問いのうち、目的の順序で先頭を選ぶ）".to_string();
+    }
+    format!("【次の作業（記憶の開いた問いのうち、閉じていない order 最小）】\n{}", n.iter().map(|k| format!("  {}", m.line(k))).collect::<Vec<_>>().join("\n"))
+}
+
 pub fn canon_hook() -> i32 {
     let Some(data) = stdin_json() else { return 0 };
     let root = project_root();
@@ -191,7 +205,7 @@ pub fn canon_hook() -> i32 {
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
         let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}")}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}", next_work(&root))}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();
