@@ -344,6 +344,14 @@ individuals:
     is: m_measure
     val:
       count: 7709
+  mem_o_compaction:
+    is: m_open
+  mem_o_cc_limit:
+    is: m_open
+  mem_t_cc:
+    is: m_measure
+    val:
+      count: 41
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1379,6 +1387,36 @@ facts:
 - is: v_refer
   from: mem_t_rustlines
   to: memory
+- is: v_refer
+  from: mem_o_compaction
+  to: memory
+- is: v_refer
+  from: mem_o_compaction
+  to: interp
+- is: v_refer
+  from: mem_o_compaction
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_compaction
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_compaction
+  to: mem_k_index
+- is: v_refer
+  from: mem_o_cc_limit
+  to: memory
+- is: v_refer
+  from: mem_o_cc_limit
+  to: interp
+- is: v_refer
+  from: mem_o_cc_limit
+  to: mem_o_compaction
+- is: v_refer
+  from: mem_t_cc
+  to: mem_o_compaction
+- is: v_refer
+  from: mem_t_cc
+  to: memory
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1569,6 +1607,12 @@ facts:
   from: mem_f_open_5
   to: mem_o_display_dict
 - is: v_fold
+  from: mem_f_open_5
+  to: mem_o_compaction
+- is: v_fold
+  from: mem_f_open_5
+  to: mem_o_cc_limit
+- is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
 - is: v_fold
@@ -1601,6 +1645,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_1
   to: mem_t_rustlines
+- is: v_fold
+  from: mem_f_measure_1
+  to: mem_t_cc
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
