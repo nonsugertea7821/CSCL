@@ -198,6 +198,10 @@ individuals:
     is: m_open
   mem_d_pillars:
     is: m_decision
+  mem_r_unease:
+    is: m_interp
+  mem_d_keep_scope:
+    is: m_decision
   mem_o_lean_192:
     is: m_open
   mem_o_lean_194:
@@ -549,6 +553,33 @@ facts:
   to: mem_q_adr
 - is: v_refer
   from: mem_d_pillars
+  to: mem_r_root
+- is: v_refer
+  from: mem_r_unease
+  to: mem_d_pillars
+- is: v_refer
+  from: mem_r_unease
+  to: mem_o_trichotomy
+- is: v_refer
+  from: mem_r_unease
+  to: mem_o_concepts
+- is: v_refer
+  from: mem_r_unease
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_keep_scope
+  to: mem_r_unease
+- is: v_refer
+  from: mem_d_keep_scope
+  to: mem_t_count
+- is: v_refer
+  from: mem_d_keep_scope
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_keep_scope
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_keep_scope
   to: mem_r_root
 - is: v_refer
   from: mem_o_lean_192

@@ -23,6 +23,8 @@ RECORDS = [
  ("m_open", "mem_o_claim", ["memory", "interp"]),
  ("m_open", "mem_o_concepts", ["memory", "interp", "m_adr", "m_exit_check", "m_autorun", "m_shared", "v_externalize", "v_fold", "m_finite_window"]),
  ("m_decision", "mem_d_pillars", ["pil_purpose", "pil_norm", "pil_record", "mem_q_adr", "mem_r_root"]),
+ ("m_interp", "mem_r_unease", ["mem_d_pillars", "mem_o_trichotomy", "mem_o_concepts", "mem_r_root"]),
+ ("m_decision", "mem_d_keep_scope", ["mem_r_unease", "mem_t_count", "mem_q_norm", "mem_q_obj", "mem_r_root"]),
  ("m_open", "mem_o_lean_192", ["memory", "interp"]),
  ("m_open", "mem_o_lean_194", ["memory", "interp"]),
  ("m_open", "mem_o_lean_196", ["memory", "interp"]),
