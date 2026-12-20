@@ -53,7 +53,7 @@ fn canon(x: &Val, cls: &HashMap<String, usize>, n: &IndexMap<String, Val>) -> St
             if n.contains_key(s) {
                 format!("<{}>", cls[s])
             } else {
-                json_dumps(x, true).replacen(&json_dumps(x, true), &json_str(s, false), 1)
+                json_str(s, false)
             }
         }
         Val::Map(m) => {
@@ -186,7 +186,7 @@ pub fn structure_facts(n: &IndexMap<String, Val>) -> Vec<Fact> {
     uniq
 }
 
-fn fact_repr(f: &Fact) -> String {
+pub fn fact_repr(f: &Fact) -> String {
     let args: Vec<String> = f.1.iter().map(|t| match t {
         Tm::N => "None".to_string(),
         Tm::I(i) => i.to_string(),
