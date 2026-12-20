@@ -225,7 +225,7 @@ fn read_atom(rd: &mut Rd, vars: &HashSet<T>, local: &mut HashMap<T, usize>, var_
     Atom { kind, cnt, rel, args }
 }
 
-fn main() {
+pub fn run() {
     let mut s = String::new();
     std::io::stdin().read_to_string(&mut s).unwrap();
     let toks: Vec<i64> = s.split_ascii_whitespace().map(|x| x.parse().unwrap()).collect();

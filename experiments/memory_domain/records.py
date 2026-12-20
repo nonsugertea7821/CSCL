@@ -82,6 +82,8 @@ RECORDS = [
  ("m_interp", "mem_r_all_rust", ["org_human", "mem_r_rust_search", "mem_q_norm", "mem_q_obj", "mem_r_root"]),
  ("m_decision", "mem_d_all_rust", ["mem_r_all_rust", "mem_t_pylines", "mem_d_py_oracle", "mem_o_py_to_rust", "mem_q_norm", "mem_r_root"]),
  ("m_measure", "mem_t_pylines", ["mem_o_py_to_rust", "memory"]),
+ ("m_interp", "mem_r_open_scope", ["org_human", "mem_q_norm", "mem_q_obj", "mem_o_py_to_rust", "mem_k_index", "mem_r_root"]),
+ ("m_measure", "mem_t_open", ["mem_r_open_scope", "memory"]),
  ("m_interp", "mem_q_mem", ["memory", "interp", "norm"]),
  ("m_turn", "mem_turn_1", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
  ("m_turn", "mem_turn_2", ["mem_q_obj", "mem_q_norm", "mem_k_index"]),
@@ -90,6 +92,7 @@ RECORDS = [
 
 # 記録の値（軸の値）。{記録: {軸: 値}}。軸は memory.yaml の axes（時間 duration）と、ontology の軸（個数 count、量 amount、割合 ratio …）。check_memory.py が、軸が定義されていて値が軸の型に合うかを検査する。
 VALS = {
+    "mem_t_open": {"count": 45},
     "mem_t_pylines": {"count": 3646},
     "mem_t_rust": {"duration": 8.4},
 }

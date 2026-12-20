@@ -742,12 +742,12 @@ def strata(rules):
     return st, sorted(changed_in)
 
 
-RS_EVAL = Path(__file__).resolve().parent / "rs_eval/target/release/cscl_eval"
+RS_EVAL = Path(__file__).resolve().parents[1] / "cscl/target/release/cscl"
 
 
 def evaluate(rules, F, V, mutate=True):
     """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す。
-    Rust 版（rs_eval。cargo build --release で作る）があれば、それで評価する（意味は evaluate_py と同じ。tests: test_rs_eval.py）。
+    Rust 版（cscl eval。cscl/bootstrap/cscl で cargo build --release して作る）があれば、それで評価する（意味は evaluate_py と同じ。tests: test_rs_eval.py）。
     環境変数 CSCL_EVAL=py なら Python 版。mutate=False なら、導いた文を F に足さない（F をあとで使わない呼び出し）。"""
     if os.environ.get("CSCL_EVAL") != "py" and rs_eval_ready():
         return evaluate_rs(rules, F, V, mutate)
@@ -763,7 +763,7 @@ def rs_eval_ready():
     except (OSError, subprocess.SubprocessError):
         pass
     if not RS_EVAL.exists():
-        print("警告: Rust 版の評価（rs_eval）を作れない（cargo が無い）。Python 版（基準の実装。約 20 倍遅い）で評価する", file=sys.stderr)
+        print("警告: Rust 版の評価（cscl eval）を作れない（cargo が無い）。Python 版（基準の実装。約 20 倍遅い）で評価する", file=sys.stderr)
     return RS_EVAL.exists()
 
 
@@ -807,7 +807,7 @@ def evaluate_rs(rules, F, V, mutate=True):
             out += enc(compile_atoms([f])[0])
     levels = sorted(set(st.values()))
     out += [len(levels), *levels, 1 if mutate else 0]
-    r = subprocess.run([str(RS_EVAL)], input=" ".join(map(str, out)), capture_output=True, text=True)
+    r = subprocess.run([str(RS_EVAL), "eval"], input=" ".join(map(str, out)), capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError("Rust 版の評価が失敗: " + r.stderr[-400:])
     names = {i: x for x, i in ids.items()}

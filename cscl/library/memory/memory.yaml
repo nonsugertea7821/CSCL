@@ -338,6 +338,12 @@ individuals:
     is: m_measure
     val:
       count: 3646
+  mem_r_open_scope:
+    is: m_interp
+  mem_t_open:
+    is: m_measure
+    val:
+      count: 45
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -1205,6 +1211,30 @@ facts:
   from: mem_t_pylines
   to: memory
 - is: v_refer
+  from: mem_r_open_scope
+  to: org_human
+- is: v_refer
+  from: mem_r_open_scope
+  to: mem_q_norm
+- is: v_refer
+  from: mem_r_open_scope
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_open_scope
+  to: mem_o_py_to_rust
+- is: v_refer
+  from: mem_r_open_scope
+  to: mem_k_index
+- is: v_refer
+  from: mem_r_open_scope
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_open
+  to: mem_r_open_scope
+- is: v_refer
+  from: mem_t_open
+  to: memory
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1282,6 +1312,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_1
   to: mem_r_all_rust
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_r_open_scope
 - is: v_fold
   from: mem_f_interp_1
   to: mem_q_mem

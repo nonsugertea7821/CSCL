@@ -86,6 +86,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_measure  mem_t_rust
 - m_measure  mem_t_find
 - m_measure  mem_t_pylines
+- m_measure  mem_t_open
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
 - m_turn  mem_turn_3

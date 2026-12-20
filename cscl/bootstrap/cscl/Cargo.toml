@@ -1,10 +1,12 @@
 [package]
-name = "cscl_find"
+name = "cscl"
 version = "0.1.0"
 edition = "2021"
 
 [dependencies]
 serde_yaml = "0.9"
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
 
 [profile.release]
 opt-level = 3
