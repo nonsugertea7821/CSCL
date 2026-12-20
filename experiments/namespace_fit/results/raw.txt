@@ -1,0 +1,56 @@
+領域  ノード 個体 事実 うち法則(個体) 割り当て
+en_basic        0     1     3     0  writer
+exec            8    29    64    28  executor
+exec_world      0    12    19     0  executor
+heartbeat       0    37    73     3  executor
+interp          0    19    36    18  interpreter
+ja_basic       24     1     3     0  writer
+ja_dict         0   900   909     2  interpreter
+memory         18   153   574     7  -
+norm            0   149   285   148  -
+obsk            0    10    19     9  -
+ontology       64    14    22     8  writer
+runtime        20     6     7     5  executor
+signature       1     2     0     0  writer
+std            28    39   147    38  writer
+structure       0   395  1531   388  -
+syntax        129   253   644   252  writer
+
+名前空間ごとの要素（ノード+個体+事実）
+writer         領域 6 要素 1375 (20.7%) ['en_basic', 'ja_basic', 'ontology', 'signature', 'std', 'syntax']
+executor       領域 4 要素 275 (4.1%) ['exec', 'exec_world', 'heartbeat', 'runtime']
+interpreter    領域 2 要素 1864 (28.0%) ['interp', 'ja_dict']
+(割り当て先なし)      領域 4 要素 3134 (47.1%) ['memory', 'norm', 'obsk', 'structure']
+全体 6648
+
+法則の個体: 全体 906  領域別 {'exec': 28, 'heartbeat': 3, 'interp': 18, 'ja_dict': 2, 'memory': 7, 'norm': 148, 'obsk': 9, 'ontology': 8, 'runtime': 5, 'std': 38, 'structure': 388, 'syntax': 252}
+
+名前空間の間の v_use の辺（from → to: 数）
+  (なし) → interpreter: 2
+  (なし) → writer: 6
+  executor → (なし): 1
+  executor → executor: 5
+  executor → writer: 4
+  interpreter → executor: 1
+  interpreter → interpreter: 1
+  interpreter → writer: 6
+  writer → writer: 7
+循環: ['executor', '(なし)', 'interpreter', 'executor']
+
+領域間の v_use（領域 → 使う領域）
+  en_basic → ['std', 'syntax']
+  exec → ['runtime', 'syntax']
+  exec_world → ['exec', 'runtime', 'syntax']
+  heartbeat → ['exec', 'memory', 'runtime', 'syntax']
+  interp → ['syntax']
+  ja_basic → ['std', 'syntax']
+  ja_dict → ['en_basic', 'interp', 'ja_basic', 'ontology', 'runtime', 'std', 'syntax']
+  memory → ['interp', 'ja_basic', 'std', 'syntax']
+  norm → ['syntax']
+  obsk → ['interp', 'syntax']
+  ontology → ['signature']
+  runtime → ['syntax']
+  signature → []
+  std → ['syntax']
+  structure → ['syntax']
+  syntax → ['ontology']

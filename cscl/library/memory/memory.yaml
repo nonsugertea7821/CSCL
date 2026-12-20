@@ -430,6 +430,24 @@ individuals:
       count: 1
   mem_d_namespace_form:
     is: m_decision
+  mem_o_ns_assign:
+    is: m_open
+    val:
+      order: 0.8
+  mem_o_ns_axiom:
+    is: m_open
+    val:
+      order: 0.9
+  mem_q_authoring:
+    is: m_interp
+  mem_o_ebnf:
+    is: m_open
+    val:
+      order: 1.1
+  mem_o_authoring:
+    is: m_open
+    val:
+      order: 1.2
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1899,6 +1917,102 @@ facts:
 - is: v_refer
   from: mem_d_namespace_form
   to: mem_r_root
+- is: v_refer
+  from: mem_o_ns_assign
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_o_ns_assign
+  to: cscl
+- is: v_refer
+  from: mem_o_ns_assign
+  to: syntax
+- is: v_refer
+  from: mem_o_ns_assign
+  to: interp
+- is: v_refer
+  from: mem_o_ns_assign
+  to: runtime
+- is: v_refer
+  from: mem_o_ns_assign
+  to: norm
+- is: v_refer
+  from: mem_o_ns_assign
+  to: memory
+- is: v_refer
+  from: mem_o_ns_assign
+  to: obsk
+- is: v_refer
+  from: mem_o_ns_axiom
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_o_ns_axiom
+  to: cscl
+- is: v_refer
+  from: mem_o_ns_axiom
+  to: law_rule
+- is: v_refer
+  from: mem_o_ns_axiom
+  to: law_given
+- is: v_refer
+  from: mem_o_ns_axiom
+  to: v_design
+- is: v_refer
+  from: mem_q_authoring
+  to: cscl
+- is: v_refer
+  from: mem_q_authoring
+  to: syntax
+- is: v_refer
+  from: mem_q_authoring
+  to: concept_expression
+- is: v_refer
+  from: mem_q_authoring
+  to: definition
+- is: v_refer
+  from: mem_q_authoring
+  to: org_human
+- is: v_refer
+  from: mem_q_authoring
+  to: v_express
+- is: v_refer
+  from: mem_o_ebnf
+  to: mem_q_authoring
+- is: v_refer
+  from: mem_o_ebnf
+  to: cscl
+- is: v_refer
+  from: mem_o_ebnf
+  to: syntax
+- is: v_refer
+  from: mem_o_ebnf
+  to: concept_expression
+- is: v_refer
+  from: mem_o_ebnf
+  to: org_human
+- is: v_refer
+  from: mem_o_ebnf
+  to: v_design
+- is: v_refer
+  from: mem_o_authoring
+  to: mem_q_authoring
+- is: v_refer
+  from: mem_o_authoring
+  to: cscl
+- is: v_refer
+  from: mem_o_authoring
+  to: concept_expression
+- is: v_refer
+  from: mem_o_authoring
+  to: definition
+- is: v_refer
+  from: mem_o_authoring
+  to: org_human
+- is: v_refer
+  from: mem_o_authoring
+  to: v_express
+- is: v_refer
+  from: mem_o_authoring
+  to: v_measure
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1953,6 +2067,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_2
   to: mem_q_namespace
+- is: v_fold
+  from: mem_f_interp_2
+  to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -2133,6 +2250,18 @@ facts:
 - is: v_fold
   from: mem_f_open_7
   to: mem_o_namespace
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_ns_assign
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_ns_axiom
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_ebnf
+- is: v_fold
+  from: mem_f_open_7
+  to: mem_o_authoring
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
