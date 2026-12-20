@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import type_checker as tc
 
-if not tc.RS_EVAL.exists():
+if not tc.rs_eval_ready():
     print("Rust 版がないので、検査しない（cd cscl/bootstrap/type_checker/rs_eval && cargo build --release）")
     sys.exit(0)
 

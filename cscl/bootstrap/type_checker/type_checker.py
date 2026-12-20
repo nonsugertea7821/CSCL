@@ -749,9 +749,22 @@ def evaluate(rules, F, V, mutate=True):
     """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す。
     Rust 版（rs_eval。cargo build --release で作る）があれば、それで評価する（意味は evaluate_py と同じ。tests: test_rs_eval.py）。
     環境変数 CSCL_EVAL=py なら Python 版。mutate=False なら、導いた文を F に足さない（F をあとで使わない呼び出し）。"""
-    if RS_EVAL.exists() and os.environ.get("CSCL_EVAL") != "py":
+    if os.environ.get("CSCL_EVAL") != "py" and rs_eval_ready():
         return evaluate_rs(rules, F, V, mutate)
     return evaluate_py(rules, F, V)
+
+
+def rs_eval_ready():
+    """Rust 版の実行ファイルがあるか。無ければ cargo build --release を 1 回だけ試す（依存の crate は無く、1〜2 秒）。cargo も無いときは、Python 版（約 20 倍遅い）に戻ることを標準エラーに出す。"""
+    if RS_EVAL.exists():
+        return True
+    try:
+        subprocess.run(["cargo", "build", "--release", "--manifest-path", str(RS_EVAL.parents[2] / "Cargo.toml")], capture_output=True, check=True, timeout=300)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    if not RS_EVAL.exists():
+        print("警告: Rust 版の評価（rs_eval）を作れない（cargo が無い）。Python 版（基準の実装。約 20 倍遅い）で評価する", file=sys.stderr)
+    return RS_EVAL.exists()
 
 
 def evaluate_rs(rules, F, V, mutate=True):
@@ -815,7 +828,9 @@ def evaluate_rs(rules, F, V, mutate=True):
 
 
 def evaluate_py(rules, F, V):
-    """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す（Python 版）。"""
+    """導く文を層ごとに足して閉じ、求める文が成り立たない束縛を、(法則, 束縛, 求める文) で返す（Python 版）。
+    基準の実装（本番の経路ではない）。Rust 版（evaluate_rs）は、これと同じ意味であることを test_rs_eval.py で確かめる。
+    信頼の基点は、評価の意味を Lean で書いたもの（開いた問い mem_o_eval_lean）に移す。移るまで、これを残す。"""
     st, bad = strata(rules)
     if bad:
         return [("strata", {}, f"否定を通して循環している関係 {bad}")]

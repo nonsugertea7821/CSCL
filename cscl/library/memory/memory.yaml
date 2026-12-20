@@ -296,6 +296,12 @@ individuals:
     is: m_decision
   mem_t_rust:
     is: m_measure
+  mem_r_trust_lean:
+    is: m_interp
+  mem_d_py_oracle:
+    is: m_decision
+  mem_o_eval_lean:
+    is: m_open
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -317,6 +323,8 @@ individuals:
   mem_f_open_3:
     is: m_record
   mem_f_open_4:
+    is: m_record
+  mem_f_open_5:
     is: m_record
 facts:
 - is: v_use
@@ -959,6 +967,39 @@ facts:
   from: mem_t_rust
   to: mem_r_harm
 - is: v_refer
+  from: mem_r_trust_lean
+  to: org_human
+- is: v_refer
+  from: mem_r_trust_lean
+  to: mem_o_lean_287
+- is: v_refer
+  from: mem_r_trust_lean
+  to: mem_q_obj
+- is: v_refer
+  from: mem_r_trust_lean
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_py_oracle
+  to: mem_r_trust_lean
+- is: v_refer
+  from: mem_d_py_oracle
+  to: mem_t_rust
+- is: v_refer
+  from: mem_d_py_oracle
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_py_oracle
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_eval_lean
+  to: memory
+- is: v_refer
+  from: mem_o_eval_lean
+  to: interp
+- is: v_refer
+  from: mem_o_eval_lean
+  to: mem_d_py_oracle
+- is: v_refer
   from: mem_q_mem
   to: memory
 - is: v_refer
@@ -1021,6 +1062,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_1
   to: mem_r_harm
+- is: v_fold
+  from: mem_f_interp_1
+  to: mem_r_trust_lean
 - is: v_fold
   from: mem_f_interp_1
   to: mem_q_mem
@@ -1144,3 +1188,6 @@ facts:
 - is: v_fold
   from: mem_f_open_4
   to: mem_o_turn_write
+- is: v_fold
+  from: mem_f_open_5
+  to: mem_o_eval_lean
