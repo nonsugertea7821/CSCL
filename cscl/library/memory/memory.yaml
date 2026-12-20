@@ -1697,3 +1697,15 @@ facts:
 - is: v_fold
   from: mem_f_decision_1
   to: mem_d_display_first
+- is: v_come_after
+  from: mem_o_st_4
+  to: mem_o_st_3d
+- is: v_come_after
+  from: mem_o_st_5
+  to: mem_o_st_4
+- is: v_come_after
+  from: mem_o_st_6
+  to: mem_o_st_5
+- is: v_come_after
+  from: mem_o_st_7
+  to: mem_o_st_6
