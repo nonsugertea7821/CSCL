@@ -20,8 +20,8 @@ F = lambda v, a, b: {"is": f"exec.v_x_{v}", "from": f"xw_{a}", "to": f"xw_{b}"}
 
 
 def add_step(d, t, s_from, s_to, o, new_state=True):
-    d["individuals"][f"xw_{t}"] = {"is": "run", "display": f"歩み {t}"}
-    if new_state: d["individuals"][f"xw_{s_to}"] = {"is": "state", "display": f"状態 {s_to}"}
+    d["individuals"][f"xw_{t}"] = {"is": "run"}
+    if new_state: d["individuals"][f"xw_{s_to}"] = {"is": "state"}
     d["facts"] += [F("before", t, s_from), F("after", t, s_to), F("by", t, o)]
 
 
