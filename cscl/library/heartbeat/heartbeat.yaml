@@ -2,6 +2,12 @@ domain: heartbeat
 individuals:
   heartbeat:
     is: domain
+  hb_r_has_verified_pre:
+    is: law_relation
+  hb_verified_pre:
+    is: law_rule
+  hb_shared_guard:
+    is: law_rule
   hb_fired:
     is: sentence
   hb_human_read:
@@ -258,3 +264,61 @@ facts:
 - is: exec.v_x_want
   from: hb_s6
   to: pr_p7
+- is: v_assume
+  from: hb_verified_pre
+  to:
+    is: x_r_pre
+    from: var1
+    to: var2
+- is: v_assume
+  from: hb_verified_pre
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_refer
+- is: v_assume
+  from: hb_verified_pre
+  to:
+    is: fact_from
+    from: var3
+    to: var2
+- is: v_assume
+  from: hb_verified_pre
+  to:
+    is: fact_to
+    from: var3
+    to: memory.m_exit_check
+- is: v_derive
+  from: hb_verified_pre
+  to:
+    is: hb_r_has_verified_pre
+    from: var1
+- is: v_assume
+  from: hb_shared_guard
+  to:
+    is: x_r_pos
+    from: var1
+    to: var2
+- is: v_assume
+  from: hb_shared_guard
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_refer
+- is: v_assume
+  from: hb_shared_guard
+  to:
+    is: fact_from
+    from: var3
+    to: var2
+- is: v_assume
+  from: hb_shared_guard
+  to:
+    is: fact_to
+    from: var3
+    to: memory.m_shared
+- is: v_require
+  from: hb_shared_guard
+  to:
+    is: hb_r_has_verified_pre
+    from: var1

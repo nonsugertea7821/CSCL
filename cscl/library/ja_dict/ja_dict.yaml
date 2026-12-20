@@ -3582,6 +3582,18 @@ individuals:
     is: word
     val:
       text: 前提 P7（自然言語は辞書だけ）
+  w896:
+    is: word
+    val:
+      text: 検査に合格した文を前提に持つ規則
+  w897:
+    is: word
+    val:
+      text: 検査に合格した文を前提に持つ規則の導出
+  w898:
+    is: word
+    val:
+      text: 共有状態に書く規則は、検査に合格した文を前提に持つ
 facts:
 - is: v_use
   from: ja_dict
@@ -6313,3 +6325,12 @@ facts:
 - is: v_refer
   from: w895
   to: pr_p7
+- is: v_refer
+  from: w896
+  to: hb_r_has_verified_pre
+- is: v_refer
+  from: w897
+  to: hb_verified_pre
+- is: v_refer
+  from: w898
+  to: hb_shared_guard
