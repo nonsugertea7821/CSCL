@@ -4,3 +4,4 @@ pub mod find;
 pub mod limits;
 pub mod refs;
 pub mod canon;
+pub mod hooks;

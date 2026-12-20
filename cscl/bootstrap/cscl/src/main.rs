@@ -1,5 +1,5 @@
 //! cscl: bootstrap の道具を 1 つの実行ファイルにまとめたもの。サブコマンドで切り替える。
-use cscl::{canon, eval, find, limits, refs};
+use cscl::{canon, eval, find, hooks, limits, refs};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -14,6 +14,9 @@ fn main() {
         Some("turn-origin") => std::process::exit(canon::run_turn_origin(rest)),
         Some("heartbeat-prompt") => std::process::exit(canon::run_heartbeat(rest)),
         Some("reread") => std::process::exit(canon::run_reread(rest)),
+        Some("shared-write-guard") => std::process::exit(hooks::shared_write_guard()),
+        Some("lean-warn") => std::process::exit(hooks::lean_warn()),
+        Some("adr-warn") => std::process::exit(hooks::adr_warn()),
         _ => {
             eprintln!("使い方: cscl eval | find | limits | adr-negation | refs ...");
             std::process::exit(2);
