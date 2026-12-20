@@ -256,6 +256,12 @@ individuals:
     is: m_open
   mem_o_lean_291:
     is: m_open
+  mem_t_afc:
+    is: m_measure
+  mem_d_place:
+    is: m_decision
+  mem_o_afc_weight:
+    is: m_open
   mem_q_mem:
     is: m_interp
   mem_turn_1:
@@ -751,6 +757,36 @@ facts:
 - is: v_refer
   from: mem_o_lean_291
   to: interp
+- is: v_refer
+  from: mem_t_afc
+  to: mem_o_lean_267
+- is: v_refer
+  from: mem_t_afc
+  to: memory
+- is: v_refer
+  from: mem_d_place
+  to: mem_t_afc
+- is: v_refer
+  from: mem_d_place
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_place
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_place
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_place
+  to: mem_o_lean_267
+- is: v_refer
+  from: mem_o_afc_weight
+  to: memory
+- is: v_refer
+  from: mem_o_afc_weight
+  to: interp
+- is: v_refer
+  from: mem_o_afc_weight
+  to: mem_t_afc
 - is: v_refer
   from: mem_q_mem
   to: memory

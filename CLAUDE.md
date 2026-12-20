@@ -126,6 +126,9 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_open  mem_o_lean_289
 - m_open  mem_o_lean_290
 - m_open  mem_o_lean_291
+- m_measure  mem_t_afc
+- m_decision  mem_d_place
+- m_open  mem_o_afc_weight
 - m_interp  mem_q_mem
 - m_turn  mem_turn_1
 - m_turn  mem_turn_2
