@@ -334,6 +334,12 @@ records:
 - is: m_decision
   id: mem_d_context
   refs: [mem_o_identity, mem_d_short_term, mem_d_compaction, mem_q_norm, mem_q_obj, mem_r_root]
+- is: m_measure
+  id: mem_t_vocab
+  refs: [mem_o_identity, memory]
+- is: m_decision
+  id: mem_d_content_concept
+  refs: [mem_o_identity, mem_t_vocab, mem_d_context, mem_q_obj, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -341,11 +347,12 @@ vals:
   mem_t_pylines: {count: 3646}
   mem_t_rust: {duration: 8.4}
   mem_o_st_3d: {order: 1}
-  mem_o_st_4: {order: 2}
+  mem_o_st_4: {order: 0}
   mem_o_st_5: {order: 3}
   mem_o_st_6: {order: 4}
   mem_o_st_7: {order: 5}
   mem_o_worktrees: {order: 6}
+  mem_t_vocab: {count: 6}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

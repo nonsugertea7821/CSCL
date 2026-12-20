@@ -351,7 +351,7 @@ individuals:
   mem_o_st_4:
     is: m_open
     val:
-      order: 2
+      order: 0
   mem_o_st_5:
     is: m_open
     val:
@@ -393,6 +393,12 @@ individuals:
   mem_o_identity:
     is: m_open
   mem_d_context:
+    is: m_decision
+  mem_t_vocab:
+    is: m_measure
+    val:
+      count: 6
+  mem_d_content_concept:
     is: m_decision
   mem_f_interp_0:
     is: m_record
@@ -1606,6 +1612,27 @@ facts:
 - is: v_refer
   from: mem_d_context
   to: mem_r_root
+- is: v_refer
+  from: mem_t_vocab
+  to: mem_o_identity
+- is: v_refer
+  from: mem_t_vocab
+  to: memory
+- is: v_refer
+  from: mem_d_content_concept
+  to: mem_o_identity
+- is: v_refer
+  from: mem_d_content_concept
+  to: mem_t_vocab
+- is: v_refer
+  from: mem_d_content_concept
+  to: mem_d_context
+- is: v_refer
+  from: mem_d_content_concept
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_content_concept
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -1868,6 +1895,9 @@ facts:
   from: mem_f_measure_1
   to: mem_t_cc
 - is: v_fold
+  from: mem_f_measure_1
+  to: mem_t_vocab
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -1918,3 +1948,6 @@ facts:
 - is: v_fold
   from: mem_f_decision_2
   to: mem_d_context
+- is: v_fold
+  from: mem_f_decision_2
+  to: mem_d_content_concept
