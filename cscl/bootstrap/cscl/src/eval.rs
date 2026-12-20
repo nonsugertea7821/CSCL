@@ -228,6 +228,11 @@ fn read_atom(rd: &mut Rd, vars: &HashSet<T>, local: &mut HashMap<T, usize>, var_
 pub fn run() {
     let mut s = String::new();
     std::io::stdin().read_to_string(&mut s).unwrap();
+    std::io::stdout().write_all(eval_text(&s).as_bytes()).unwrap();
+}
+
+/// 整数の列の入力（evaluate_rs が作る形）を評価して、出力の文字列を返す。
+pub fn eval_text(s: &str) -> String {
     let toks: Vec<i64> = s.split_ascii_whitespace().map(|x| x.parse().unwrap()).collect();
     let mut rd = Rd { it: toks.iter() };
     let same = rd.n();
@@ -364,5 +369,5 @@ pub fn run() {
         }
         out.push('\n');
     }
-    std::io::stdout().write_all(out.as_bytes()).unwrap();
+    out
 }
