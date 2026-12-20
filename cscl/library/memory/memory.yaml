@@ -230,6 +230,14 @@ individuals:
     is: m_open
   mem_o_ref_index:
     is: m_open
+  mem_o_lean_262:
+    is: m_open
+  mem_o_lean_265:
+    is: m_open
+  mem_o_lean_267:
+    is: m_open
+  mem_o_adr14:
+    is: m_open
   mem_o_lean_4:
     is: m_open
   mem_o_lean_284:
@@ -664,6 +672,30 @@ facts:
   to: memory
 - is: v_refer
   from: mem_o_ref_index
+  to: syntax
+- is: v_refer
+  from: mem_o_lean_262
+  to: memory
+- is: v_refer
+  from: mem_o_lean_262
+  to: interp
+- is: v_refer
+  from: mem_o_lean_265
+  to: memory
+- is: v_refer
+  from: mem_o_lean_265
+  to: interp
+- is: v_refer
+  from: mem_o_lean_267
+  to: memory
+- is: v_refer
+  from: mem_o_lean_267
+  to: interp
+- is: v_refer
+  from: mem_o_adr14
+  to: memory
+- is: v_refer
+  from: mem_o_adr14
   to: syntax
 - is: v_refer
   from: mem_o_lean_4
