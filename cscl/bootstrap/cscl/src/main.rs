@@ -23,6 +23,7 @@ fn main() {
         Some("mutate-exec") => std::process::exit(cscl::mutate::run_exec(rest)),
         Some("mutate-interp") => std::process::exit(cscl::mutate::run_interp(rest)),
         Some("mutate-exit") => std::process::exit(cscl::mutate::run_exit(rest)),
+        Some("compaction-carry") => std::process::exit(cscl::compaction::run(rest)),
         Some("tc") => std::process::exit(tc_build::run(rest)),
         Some("find") => find::run(rest),
         Some("limits") => std::process::exit(limits::run(rest)),
