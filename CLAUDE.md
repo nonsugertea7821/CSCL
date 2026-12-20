@@ -22,7 +22,11 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - D[int_named]: I(a, b) ⇒ N(b)
 - Q[int_no_polysemy]: I(a, b) ∧ I(a, c) ⇒ ≈(b, c)
 - Q[int_no_synonym]: I(a, b) ∧ I(c, d) ∧ ≈(b, d) ⇒ a = c
-- Q[int_total]: κ(a) = b ⇒ N(a)
+- Q[int_total]: exists(a) ⇒ N(a)
+- D[int_obs_refl]: exists(a) ⇒ ≈(a, a)
+- D[int_obs_refl_ind]: a ∈ b ⇒ ≈(a, a)
+- Q[int_total_ind]: a ∈ b ∧ ¬int_r_exempt(b) ⇒ N(a)
+- Q[int_word_text]: word_text(a, c) ∧ word_text(b, c) ⇒ a = b
 
 ### 3 実行（目的の第 3 動詞）
 
@@ -66,6 +70,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_obj)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_norm)
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_k_index)
+- D[mem_exempt_record_self]: exists(a) ∧ a = memory.m_record ⇒ int_r_exempt(a)
+- D[mem_exempt_record_below]: r_ancestor(a, memory.m_record) ⇒ int_r_exempt(a)
 
 ### 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
 

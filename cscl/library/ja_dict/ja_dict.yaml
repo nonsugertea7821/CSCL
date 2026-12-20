@@ -2,7 +2,6 @@ domain: ja_dict
 individuals:
   ja_dict:
     is: domain
-    display: 日本語の辞書
   w0:
     is: word
     val:
@@ -475,10 +474,6 @@ individuals:
     is: word
     val:
       text: 概念式の部分
-  w118:
-    is: word
-    val:
-      text: 表示語
   w119:
     is: word
     val:
@@ -1177,10 +1172,8 @@ individuals:
       text: 窓の有限性
   dict_exempt_word_self:
     is: law_rule
-    display: 語は辞書の対象外（その種類）
   dict_exempt_word_below:
     is: law_rule
-    display: 語は辞書の対象外（下位の種類）
   w293:
     is: word
     val:
@@ -1873,10 +1866,6 @@ individuals:
     is: word
     val:
       text: より具体的な概念があればその下に置く
-  w466:
-    is: word
-    val:
-      text: 表示語は同じ領域の中で重複しない
   w467:
     is: word
     val:
@@ -3831,9 +3820,6 @@ facts:
   from: w117
   to: syntax.expression_part
 - is: v_refer
-  from: w118
-  to: syntax.display
-- is: v_refer
   from: w119
   to: syntax.gloss
 - is: v_refer
@@ -4904,9 +4890,6 @@ facts:
 - is: v_refer
   from: w465
   to: specific
-- is: v_refer
-  from: w466
-  to: unique_in_domain
 - is: v_refer
   from: w467
   to: visible_self

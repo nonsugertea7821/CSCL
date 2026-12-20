@@ -33,10 +33,10 @@ def with_aliases(stage):
     alias = []
     if stage == "d1":
         for v in used:
-            N[v + SUF] = copy.deepcopy(N0[v]); N[v + SUF]["display"] = str(N0[v].get("display")) + "（別名）"
+            N[v + SUF] = copy.deepcopy(N0[v])
             alias.append((v, v + SUF))
     for x in xs:
-        a = copy.deepcopy(N0[x]); a["display"] = str(N0[x].get("display")) + "（別名）"
+        a = copy.deepcopy(N0[x])
         if stage == "d1":
             for m in a["mod"]:
                 if isinstance(m, dict) and isinstance(m.get("of"), list) and m["of"][0] in used:

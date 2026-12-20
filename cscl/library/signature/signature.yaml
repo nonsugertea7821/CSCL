@@ -1,11 +1,11 @@
 domain: signature
 
 base:
-  same: {display: 同じである（基礎の関係）, arity: 2}
+  same: {arity: 2}
 
 nodes:
-  any: {display: 何でも, many: true, ranges: self}
+  any: {many: true, ranges: self}
 
 individuals:
-  signature: {is: domain, display: シグネチャ}
-  self: {is: variable, display: 自分}
+  signature: {is: domain}
+  self: {is: variable}

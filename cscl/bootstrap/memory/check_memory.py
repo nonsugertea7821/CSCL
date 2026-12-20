@@ -1,6 +1,6 @@
 """記憶ドメインの検査（cscl.yaml の checkers から呼ばれる）。
   1. 事実の端点（from・to）が、個体かノードとして解決できる（型検査器は、解決できない端点の事実を、法則の世界から黙って落とす）。
-  2. 記録（種類が m_ で始まる個体）は、自然言語（表示語 display、本文 val.text）を持たない。記録は、解釈の結果として、概念と他の記録を識別子で参照する。
+  2. 記録（種類が m_ で始まる個体）は、自然言語（本文 val.text）を持たない。記録は、解釈の結果として、概念と他の記録を識別子で参照する。
   3. 記録は、参照先（v_refer の終点。畳み込み v_fold も参照）を 1 つ以上持つ。
 """
 import collections
@@ -53,8 +53,8 @@ def check(T, O, Dm):
     for iid, x in inds.items():
         if kind(x).startswith("m_"):
             n_rec += 1
-            if "display" in x or "text" in (x.get("val") or {}):
-                TC.err(f"{name} {iid}: 記録は自然言語（display・val.text）を持たない。概念の識別子で参照する")
+            if "text" in (x.get("val") or {}):
+                TC.err(f"{name} {iid}: 記録は自然言語（val.text）を持たない。概念の識別子で参照する")
             if kind(x) != "m_report" and not refs[iid]:
                 TC.err(f"{name} {iid}: 記録は、参照先（v_refer の終点）を 1 つ以上持つ")
     return {"記録": n_rec, "カノン": len(canon), "未報告のカノン": len([c for c in canon if c not in reported])}

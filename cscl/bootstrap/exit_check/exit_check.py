@@ -14,7 +14,7 @@ def measure(root):
     """root の木の量を測る。別の process で呼ぶ（型検査器が、root のものを読み込まれる）。"""
     sys.path.insert(0, root + "/cscl/bootstrap/type_checker"); sys.setrecursionlimit(100000)
     T = importlib.import_module("type_checker"); import yaml
-    TT, O, Dm = T.build(); N = O["nodes"]; drop = ("display", "gloss")
+    TT, O, Dm = T.build(); N = O["nodes"]; drop = ("gloss",)
     def occ(x, out):
         if isinstance(x, str):
             if x in N: out.append(x)
@@ -47,14 +47,10 @@ def measure(root):
         if not cyc: memo[n] = (tot, False)
         return tot, cyc
     us = [U(n, frozenset())[0] for n in N]
-    disp = collections.defaultdict(list)
-    for p in sorted(glob.glob(root + "/cscl/library/*/*.yaml")):
-        d = yaml.safe_load(open(p, encoding="utf-8")) or {}; dom = d.get("domain")
-        for k, v in (d.get("nodes") or {}).items():
-            if isinstance(v, dict) and v.get("display"): disp[(dom, v["display"])].append(("ノード", k))
-        for k, v in (d.get("individuals") or {}).items():
-            if isinstance(v, dict) and v.get("display"): disp[(dom, v["display"])].append(("個体", k))
-    dups = sorted(f"{dom}:{w}:{'/'.join(sorted(k for _, k in ids))}" for (dom, w), ids in disp.items() if len(ids) > 1)
+    by = collections.defaultdict(list)   # 辞書で、同じ字面を持つ概念（辞書の法則 int_no_polysemy と int_word_text が見つける形）
+    for c, t in TT.names().items():
+        by[t].append(c)
+    dups = sorted(f"{t}:{'/'.join(sorted(cs))}" for t, cs in by.items() if len(cs) > 1)
     cls = T.sig_classes(N)
     txt = {os.path.basename(p)[:4]: open(p, encoding="utf-8").read() for p in sorted(glob.glob(root + "/docs/adr/0*.md"))}
     adr = {n: {m.zfill(4) for m in re.findall(r"ADR\s*0*(\d{1,4})", t)} - {n} for n, t in txt.items()}; adr = {n: {m for m in s if m in txt} for n, s in adr.items()}

@@ -85,15 +85,15 @@ facts.append({"is": "v_assume", "from": "scl_one_structure_by_rules", "to": A(f"
 facts.append({"is": "v_require", "from": "scl_one_structure_by_rules", "to": {"is": "same", "from": VAR["A"], "to": VAR["B"]}})
 out = ["domain: structure", "",
        "# 生成物: python cscl/bootstrap/sig_class/gen_sig_class.py（手で編集しない）", f"# K={K}, H={H}", "",
-       "individuals:", "  structure: {is: domain, display: 構造の類の計算}"]
+       "individuals:", "  structure: {is: domain}"]
 for i in range(6, 12):
-    out.append(f"  var{i}: {{is: variable, display: 変数{i}}}")
+    out.append(f"  var{i}: {{is: variable}}")
 for n, d in EDB.items():
-    out.append(f"  sc_{n}: {{is: law_relation, display: '構造の類の計算の入力: {d}'}}")
+    out.append(f"  sc_{n}: {{is: law_relation}}")
 for n, d in sorted(rels.items()):
-    out.append(f"  {n}: {{is: law_relation, display: '{d}'}}")
+    out.append(f"  {n}: {{is: law_relation}}")
 for n in laws:
-    out.append(f"  {n}: {{is: law_rule, display: '構造の類の計算の規則: {n[4:]}'}}")
+    out.append(f"  {n}: {{is: law_rule}}")
 out += ["", "facts:", "  - {is: v_use, from: structure, to: syntax}", "  - {is: v_presume, from: structure, to: closed_world}"]
 import json
 for f in facts:

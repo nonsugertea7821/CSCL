@@ -2,61 +2,42 @@ domain: interp
 individuals:
   interp:
     is: domain
-    display: 解釈
   int_r_obs:
     is: law_relation
-    display: 観測で同じ概念である
   int_r_named_by:
     is: law_relation
-    display: 語が概念を命名している
   int_r_interp:
     is: law_relation
-    display: 語が解釈で概念を指す
   int_r_named:
     is: law_relation
-    display: 解釈で名づけられた概念である
   int_obs:
     is: law_rule
-    display: 式を最後まで展開した類が同じ二つは、観測で同じ
   int_named_by:
     is: law_rule
-    display: 辞書の文は、語が概念を命名していること
   int_interp_direct:
     is: law_rule
-    display: 命名された概念を、語は解釈で指す
   int_interp_close:
     is: law_rule
-    display: 命名された概念と観測で同じ概念も、語は解釈で指す
   int_named:
     is: law_rule
-    display: 語が解釈で指す概念は、名づけられている
   int_no_polysemy:
     is: law_rule
-    display: 語が解釈で指す二つの概念は、観測で同じ
   int_no_synonym:
     is: law_rule
-    display: 観測で同じ概念を解釈で指す二つの語は、同じ語
   int_total:
     is: law_rule
-    display: 式を持つ概念は、名づけられている
   int_r_exempt:
     is: law_relation
-    display: 辞書の対象外の種類である
   word_text:
     is: law_relation
-    display: 語の字面である
   int_obs_refl:
     is: law_rule
-    display: 在るものは、観測で自分と同じ
   int_obs_refl_ind:
     is: law_rule
-    display: 個体は、観測で自分と同じ
   int_total_ind:
     is: law_rule
-    display: 辞書の対象の種類の個体は、名づけられている
   int_word_text:
     is: law_rule
-    display: 字面が同じ二つの語は、同じ語
 facts:
 - is: v_use
   from: interp

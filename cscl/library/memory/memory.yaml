@@ -1,17 +1,14 @@
 domain: memory
 axes:
   duration:
-    display: 時間
     extends: amount
     source: any
     value: number
 nodes:
   m_record:
-    display: 記録
     extends: information_entity_express_from_cscl
     mod: refer_from_concept
   m_interp:
-    display: 私の解釈
     extends: m_record
     mod:
       of:
@@ -19,14 +16,12 @@ nodes:
       - from
       with: m_record
   m_measure:
-    display: 測定
     extends: m_record
     mod:
       of:
       - v_measure
       - to
   m_decision:
-    display: 決定
     extends: m_record
     mod:
       of:
@@ -34,7 +29,6 @@ nodes:
       - from
       with: m_measure
   m_open:
-    display: 開いた問い
     extends: m_record
     mod:
       of:
@@ -42,14 +36,12 @@ nodes:
       - from
       with: m_decision
   m_canon:
-    display: カノン
     extends: m_record
     mod:
       of:
       - v_refer
       - to
   m_index:
-    display: キーの一覧
     extends: m_record
     mod:
       of:
@@ -57,7 +49,6 @@ nodes:
       - to
       with: m_record
   m_turn:
-    display: ターン
     extends: m_record
     mod:
       of:
@@ -65,14 +56,12 @@ nodes:
       - from
       with: m_canon
   m_report:
-    display: 人への報告
     extends: m_interp
     mod:
       of:
       - j_say
       - to
   pillar:
-    display: 柱
     extends: continuant
     mod:
       of:
@@ -80,12 +69,10 @@ nodes:
       - from
     many: true
   v_amend:
-    display: 修正する
     extends: v_refer
     from: pillar
     to: pillar
   m_adr:
-    display: ADR
     extends: m_decision
     mod:
       of:
@@ -93,7 +80,6 @@ nodes:
       - to
       with: m_canon
   m_exit_check:
-    display: Exit Check
     extends: m_measure
     mod:
       of:
@@ -101,7 +87,6 @@ nodes:
       - to
       with: m_report
   m_autorun:
-    display: 自走
     extends: m_turn
     mod:
       of:
@@ -109,7 +94,6 @@ nodes:
       - to
       with: m_open
   m_shared:
-    display: 共有状態
     extends: m_index
     mod:
       of:
@@ -117,17 +101,14 @@ nodes:
       - from
       with: m_turn
   v_externalize:
-    display: 外部化する
     extends: v_refer
     from: continuant
     to: m_record
   v_fold:
-    display: 畳み込む
     extends: v_refer
     from: m_record
     to: any
   m_finite_window:
-    display: 窓の有限性
     extends: m_measure
     mod:
       of:
@@ -137,43 +118,30 @@ nodes:
 individuals:
   memory:
     is: domain
-    display: 記憶
   mem_r_reach:
     is: law_relation
-    display: 参照の連鎖で着く
   mem_reach_direct:
     is: law_rule
-    display: 述べる先に着く
   mem_reach_step:
     is: law_rule
-    display: 述べる先から着く先にも着く
   mem_turn_refs_canon:
     is: law_rule
-    display: すべてのターンは、目的・規範・記憶のカノンに参照で届く
   mem_decision_reaches_root:
     is: law_rule
-    display: 決定は、根に着く
   org_human:
     is: referrer
-    display: 人
   org_me:
     is: referrer
-    display: 私
   org_system:
     is: referrer
-    display: システム
   org_tool:
     is: referrer
-    display: ツール
   pil_purpose:
     is: pillar
-    display: 目的の柱
   pil_norm:
     is: pillar
-    display: 規範の柱
   pil_record:
     is: pillar
-    display: 記憶の柱
   mem_q_root:
     is: m_interp
   mem_r_root:
@@ -392,10 +360,8 @@ individuals:
     is: m_record
   mem_exempt_record_self:
     is: law_rule
-    display: 記録は辞書の対象外（その種類）
   mem_exempt_record_below:
     is: law_rule
-    display: 記録は辞書の対象外（下位の種類）
 facts:
 - is: v_use
   from: memory

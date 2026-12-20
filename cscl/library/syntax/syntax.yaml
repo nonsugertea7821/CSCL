@@ -3,11 +3,11 @@ domain: syntax
 grammar:
   grammar: [system, nodes, mod, cmp, base, axes, run, position, rel, function, value, logic, runtime, strategy, world, laws, rule_word, use_word, domain, individuals, facts, grammar]
   system: [base, axes, nodes, individuals, facts, runtime, grammar]
-  nodes: [display, gloss, extends, from, to, new_kind, holds, pre, post, always, sometime, ranges, form, of, with, at, neg, mod, val, cmp, axis, many, opposite, derive, via, verbatim]
+  nodes: [gloss, extends, from, to, new_kind, holds, pre, post, always, sometime, ranges, form, of, with, at, neg, mod, val, cmp, axis, many, opposite, derive, via, verbatim]
   mod: [of, with, neg, quant, at]
   cmp: [axis, a, b, rel]
-  base: [display, arity, system_act]
-  axes: [display, source, value, extends]
+  base: [arity, system_act]
+  axes: [source, value, extends]
   run: [individuals, facts, steps, expect, halted]
   position: [from, to, new]
   rel: [same, differ]
@@ -21,401 +21,399 @@ grammar:
   rule_word: [v_assume, v_derive, v_require, v_govern, variable, law_relation]
   use_word: [v_use, v_presume]
   domain: [domain, axes, nodes, individuals, facts]
-  individuals: [is, display, val]
+  individuals: [is, val]
   facts: [is, from, to, new, at, neg, val]
 
 nodes:
-  state: {display: 状態, extends: passage, mod: {of: [v_compose, to], with: facts}}
-  role_depend_from_rewrite_rule: {display: 書き換えの規則へ依存する役割, extends: role, mod: {of: [v_depend, from], with: rewrite_rule}}
-  rewrite_rule: {display: 書き換えの規則, extends: definition, mod: refer_from_post}
-  refer_from_post: {display: 後の状態の指定へ述べる（始点）, extends: quality, of: [v_refer, from], with: post}
-  refer_from_laws: {display: 法則へ述べる（始点）, extends: quality, of: [v_refer, from], with: laws}
-  word: {display: 語, extends: information_entity_express_from_natural_language, mod: {of: [v_compose, from], with: sentence}}
-  v_refer: {display: 述べる, extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}]}
-  v_agree: {display: 一致する, extends: occurrent, from: continuant, to: continuant, holds: [{is: refer, from: from, to: new}, {is: refer, from: to, to: new}]}
-  sentence: {display: 文, extends: information_entity_compose_to_word, mod: {of: [v_express, from], with: language}}
-  role: {display: 役割, extends: realizable_entity, mod: {of: [v_depend, from], with: definition}}
-  referrer: {display: 述べるもの, form: [v_refer, from]}
-  refer_from_concept: {display: 概念へ述べる（始点）, extends: quality, of: [v_refer, from], with: concept}
-  refer_to_sentence: {display: 文から述べられる（終点）, extends: quality, of: [v_refer, to], with: sentence}
-  natural_language: {display: 自然言語, extends: language, mod: {of: [v_design, to], neg: true}}
-  language: {display: 言語, extends: information_entity, mod: {of: [v_express, to]}}
-  information_entity_express_from_natural_language: {display: 自然言語へで書かれる情報, extends: information_entity, mod: express_from_natural_language}
-  information_entity_compose_to_word: {display: 語を部分に持つ情報, extends: information_entity, mod: {of: [v_compose, to], with: word}}
-  information_entity: {display: 情報, extends: generically_dependent_continuant, mod: {of: [v_refer, from]}, many: true}
-  express_from_natural_language: {display: 自然言語へで書かれる（始点）, extends: quality, of: [v_express, from], with: natural_language}
-  definition: {display: 定義, extends: sentence, mod: refer_from_concept}
-  concept: {display: 概念, extends: inference, mod: {of: [v_trigger, to], with: word}}
-  agreeing: {display: 一致するもの, form: [v_agree, from]}
-  agreed: {display: 一致する相手, form: [v_agree, to]}
-  refer_from_facts: {display: 事実へ述べる（始点）, extends: quality, of: [v_refer, from], with: facts}
-  refer_from_occurrent: {display: 生起体へ述べる（始点）, extends: quality, of: [v_refer, from], with: occurrent}
-  compose_from_system: {display: 体系へ部分になる（始点）, extends: quality, of: [v_compose, from], with: system}
-  express_from_cscl: {display: 概念体系制御言語へで書かれる（始点）, extends: quality, of: [v_express, from], with: cscl}
-  refer_from_p: {display: 関係づけるへ述べる（始点）, extends: quality, of: [v_refer, from], with: p}
-  not_compose_from_mod: {display: 修飾の指定へ部分になる（否定）（始点）, extends: quality, of: [v_compose, from], with: mod, neg: true}
-  refer_from_value: {display: 値へ述べる（始点）, extends: quality, of: [v_refer, from], with: value}
-  refer_from_third_participant: {display: 第三のものへ述べる（始点）, extends: quality, of: [v_refer, from], with: third_participant}
-  refer_from_state_relation: {display: 状態の関係へ述べる（始点）, extends: quality, of: [v_refer, from], with: state_relation}
-  come_before_from_post: {display: 後の状態の指定へ前に置かれる（始点）, extends: quality, of: [v_come_before, from], with: post}
-  refer_from_magnitude: {display: 大きさへ述べる（始点）, extends: quality, of: [v_refer, from], with: magnitude}
-  refer_from_sentence: {display: 文へ述べる（始点）, extends: quality, of: [v_refer, from], with: sentence}
-  refer_from_individuals: {display: 個体へ述べる（始点）, extends: quality, of: [v_refer, from], with: individuals}
-  refer_from_variable: {display: 変数へ述べる（始点）, extends: quality, of: [v_refer, from], with: variable}
+  state: {extends: passage, mod: {of: [v_compose, to], with: facts}}
+  role_depend_from_rewrite_rule: {extends: role, mod: {of: [v_depend, from], with: rewrite_rule}}
+  rewrite_rule: {extends: definition, mod: refer_from_post}
+  refer_from_post: {extends: quality, of: [v_refer, from], with: post}
+  refer_from_laws: {extends: quality, of: [v_refer, from], with: laws}
+  word: {extends: information_entity_express_from_natural_language, mod: {of: [v_compose, from], with: sentence}}
+  v_refer: {extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}]}
+  v_agree: {extends: occurrent, from: continuant, to: continuant, holds: [{is: refer, from: from, to: new}, {is: refer, from: to, to: new}]}
+  sentence: {extends: information_entity_compose_to_word, mod: {of: [v_express, from], with: language}}
+  role: {extends: realizable_entity, mod: {of: [v_depend, from], with: definition}}
+  referrer: {form: [v_refer, from]}
+  refer_from_concept: {extends: quality, of: [v_refer, from], with: concept}
+  refer_to_sentence: {extends: quality, of: [v_refer, to], with: sentence}
+  natural_language: {extends: language, mod: {of: [v_design, to], neg: true}}
+  language: {extends: information_entity, mod: {of: [v_express, to]}}
+  information_entity_express_from_natural_language: {extends: information_entity, mod: express_from_natural_language}
+  information_entity_compose_to_word: {extends: information_entity, mod: {of: [v_compose, to], with: word}}
+  information_entity: {extends: generically_dependent_continuant, mod: {of: [v_refer, from]}, many: true}
+  express_from_natural_language: {extends: quality, of: [v_express, from], with: natural_language}
+  definition: {extends: sentence, mod: refer_from_concept}
+  concept: {extends: inference, mod: {of: [v_trigger, to], with: word}}
+  agreeing: {form: [v_agree, from]}
+  agreed: {form: [v_agree, to]}
+  refer_from_facts: {extends: quality, of: [v_refer, from], with: facts}
+  refer_from_occurrent: {extends: quality, of: [v_refer, from], with: occurrent}
+  compose_from_system: {extends: quality, of: [v_compose, from], with: system}
+  express_from_cscl: {extends: quality, of: [v_express, from], with: cscl}
+  refer_from_p: {extends: quality, of: [v_refer, from], with: p}
+  not_compose_from_mod: {extends: quality, of: [v_compose, from], with: mod, neg: true}
+  refer_from_value: {extends: quality, of: [v_refer, from], with: value}
+  refer_from_third_participant: {extends: quality, of: [v_refer, from], with: third_participant}
+  refer_from_state_relation: {extends: quality, of: [v_refer, from], with: state_relation}
+  come_before_from_post: {extends: quality, of: [v_come_before, from], with: post}
+  refer_from_magnitude: {extends: quality, of: [v_refer, from], with: magnitude}
+  refer_from_sentence: {extends: quality, of: [v_refer, from], with: sentence}
+  refer_from_individuals: {extends: quality, of: [v_refer, from], with: individuals}
+  refer_from_variable: {extends: quality, of: [v_refer, from], with: variable}
 
-  v_collect: {display: 成員の種類にする, extends: v_refer, from: kind_collection, to: continuant}
-  v_measure: {display: 測る, extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}, {is: depend, from: from, to: to}]}
+  v_collect: {extends: v_refer, from: kind_collection, to: continuant}
+  v_measure: {extends: occurrent, from: continuant, to: any, holds: [{is: refer, from: from, to: to}, {is: depend, from: from, to: to}]}
 
-  kind_collection: {display: 種類の集まり, extends: information_entity, mod: {of: [v_collect, from]}}
-  system: {display: 体系, extends: information_entity, mod: {of: [v_compose, to], with: concept_expression, at: {count: {gt: 1}}}}
-  cscl: {display: 概念体系制御言語, extends: language, mod: {of: [v_depend, from], with: system}}
-  definition_compose_from_system: {display: 体系の部分である定義, extends: definition, mod: compose_from_system}
-  concept_expression: {display: 概念式, extends: definition_compose_from_system, mod: express_from_cscl}
-  passage: {display: 文章, extends: information_entity, mod: {of: [v_compose, to], with: sentence}, verbatim: true}
-  passage_express_from_natural_language: {display: 自然言語へで書かれる文章, extends: passage, mod: express_from_natural_language}
-  information_entity_express_from_cscl: {display: 概念体系制御言語へで書かれる情報, extends: information_entity, mod: express_from_cscl}
-  identifier: {display: 識別子, extends: information_entity_express_from_cscl, mod: {of: [v_refer, from], with: concept_expression, at: {count: 1}}}
-  pattern: {display: 識別子の雛形, extends: information_entity, mod: {of: [v_refer, from], with: identifier, at: {count: {gt: 1}}}, verbatim: true}
-  information_entity_refer_from_p: {display: 関係づけるへ述べる情報, extends: information_entity, mod: refer_from_p}
-  axis: {display: 軸, extends: information_entity_refer_from_p, mod: {of: [v_compose, to], with: value}}
-  value: {display: 値, extends: information_entity, mod: {of: [v_compose, from], with: axis}}
-  expression_part: {display: 概念式の部分, extends: information_entity, mod: {of: [v_compose, from], with: concept_expression}}
-  display: {display: 表示語, extends: word, mod: {of: [v_agree, from], with: identifier}, verbatim: true}
-  gloss: {display: 説明文, extends: passage_express_from_natural_language, mod: refer_from_concept}
-  extends: {display: 上位の指定, extends: expression_part, mod: {of: [v_refer, from], with: kind}}
-  position: {display: 位置, extends: expression_part, mod: refer_from_p}
-  form: {display: 形の指定, extends: position, mod: not_compose_from_mod}
-  mod: {display: 修飾の指定, extends: expression_part, mod: {of: [v_compose, to], with: position}}
-  with: {display: もう一方の端の指定, extends: expression_part, mod: {of: [v_refer, from], with: participant}}
-  neg: {display: 示されていないことの指定, extends: expression_part, mod: refer_from_facts}
-  many: {display: 複数を許す指定, extends: expression_part, mod: {of: [v_refer, from], with: kind, at: {count: {gt: 1}}}}
-  opposite: {display: 反対の動詞の指定, extends: expression_part, mod: refer_from_occurrent}
-  derive: {display: 中身から導く比較の結果の指定, extends: expression_part, mod: {of: [v_refer, from], with: rel}}
-  via: {display: 比べる中身を述べる動詞の指定, extends: expression_part, mod: {of: [v_refer, from], with: occurrent, at: {count: 1}}}
-  verbatim: {display: 値をそのまま持つ指定, extends: value_part, mod: {of: [v_refer, from], with: literal}}
-  quant: {display: 数量化の指定, extends: expression_part, mod: {of: [v_refer, from], with: participant, at: {count: {gt: 1}}}}
-  value_part: {display: 値の指定, extends: expression_part, mod: refer_from_value}
-  at: {display: 修飾の中の値の指定, extends: value_part, mod: {of: [v_compose, from], with: mod}}
-  val: {display: 概念が取る値の指定, extends: value_part, mod: not_compose_from_mod, verbatim: true}
-  cmp: {display: 比較の指定, extends: expression_part, mod: {of: [v_refer, from], with: value, at: {count: 2}}}
-  rel: {display: 比べた結果, extends: quality, mod: {of: [v_depend, from], with: cmp}}
-  from: {display: 始点の位置, extends: position, mod: {of: [v_refer, from], with: s}}
-  to: {display: 終点の位置, extends: position, mod: {of: [v_refer, from], with: o}}
-  new_kind: {display: 第三のものの種類の指定, extends: with, mod: refer_from_third_participant}
-  holds: {display: 成り立つ状態の指定, extends: expression_part, mod: refer_from_state_relation, verbatim: true}
-  pre: {display: 前の状態の指定, extends: holds, mod: come_before_from_post, verbatim: true}
-  post: {display: 後の状態の指定, extends: holds, mod: {of: [v_come_after, from], with: pre}, verbatim: true}
-  always: {display: どのステップでも成り立つ状態の指定, extends: holds, mod: {of: [v_refer, from], with: state_relation, quant: all}, verbatim: true}
-  sometime: {display: あるステップで起こる変化の指定, extends: expression_part, mod: {of: [v_compose, to], with: pre}, verbatim: true}
-  ranges: {display: 変数が動く範囲の指定, extends: expression_part, mod: refer_from_variable}
-  arity: {display: 端の数, extends: magnitude, mod: {of: [v_measure, from], with: state_relation}}
-  sentence_refer_from_state_relation: {display: 状態の関係へ述べる文, extends: sentence, mod: refer_from_state_relation}
-  laws: {display: 法則, extends: sentence_refer_from_state_relation, val: {truth: true}}
-  law_rule: {display: 規則で書いた法則, extends: laws, mod: {of: [v_assume, from], with: premise}}
-  law_given: {display: 意味を検査が与える法則, extends: laws, mod: {of: [v_assume, from], with: premise, neg: true}}
-  premise: {display: 法則の前提, extends: sentence_refer_from_state_relation, mod: {of: [v_assume, to], with: law_rule}, many: true}
-  derived: {display: 法則が導く文, extends: sentence_refer_from_state_relation, mod: {of: [v_derive, to], with: law_rule}, many: true}
-  required: {display: 法則が求める文, extends: sentence_refer_from_state_relation, mod: {of: [v_require, to], with: law_rule}, many: true}
-  v_assume: {display: 前提に置く, extends: v_refer, from: law_rule, to: premise, pre: [{is: v_refer, from: from, to: to}]}
-  v_derive: {display: 導く, extends: v_refer, from: law_rule, to: derived, post: [{is: v_refer, from: from, to: to}]}
-  v_require: {display: 成り立つことを求める, extends: v_refer, from: law_rule, to: required, holds: [{is: v_refer, from: from, to: to}]}
-  variable: {display: 変数, extends: expression_part, mod: {of: [v_refer, from], with: law_rule}}
-  law_relation: {display: 導いた関係, extends: expression_part, mod: {of: [v_refer, to], with: derived}}
-  v_govern: {display: 掛かる, extends: v_refer, from: law_given, to: information_entity}
-  system_act: {display: 体系そのものの行為, extends: v_refer, from: system}
-  grammar_rule: {display: 文法の規則, extends: sentence, mod: {of: [v_refer, from], with: expression_part}}
-  grammar: {display: 文法の記述, extends: section, mod: {of: [v_compose, to], with: grammar_rule, at: {count: {gt: 1}}}}
-  new: {display: 第三の位置, extends: position, mod: refer_from_third_participant}
-  of: {display: 位置の指定, extends: expression_part, mod: {of: [v_refer, from], with: position}}
-  section: {display: 体系の節, extends: information_entity, mod: compose_from_system}
-  base: {display: 基礎の節, extends: section, mod: refer_from_state_relation}
-  state_relation: {display: 状態の関係, extends: continuant, mod: {of: [v_compose, from], with: base}}
-  axes: {display: 軸の節, extends: section, mod: {of: [v_refer, from], with: axis}}
-  nodes: {display: ノードの節, extends: section, mod: {of: [v_refer, from], with: concept_expression}}
-  source: {display: もとになる関係の指定, extends: holds, mod: {of: [v_compose, from], with: axes}}
+  kind_collection: {extends: information_entity, mod: {of: [v_collect, from]}}
+  system: {extends: information_entity, mod: {of: [v_compose, to], with: concept_expression, at: {count: {gt: 1}}}}
+  cscl: {extends: language, mod: {of: [v_depend, from], with: system}}
+  definition_compose_from_system: {extends: definition, mod: compose_from_system}
+  concept_expression: {extends: definition_compose_from_system, mod: express_from_cscl}
+  passage: {extends: information_entity, mod: {of: [v_compose, to], with: sentence}, verbatim: true}
+  passage_express_from_natural_language: {extends: passage, mod: express_from_natural_language}
+  information_entity_express_from_cscl: {extends: information_entity, mod: express_from_cscl}
+  identifier: {extends: information_entity_express_from_cscl, mod: {of: [v_refer, from], with: concept_expression, at: {count: 1}}}
+  pattern: {extends: information_entity, mod: {of: [v_refer, from], with: identifier, at: {count: {gt: 1}}}, verbatim: true}
+  information_entity_refer_from_p: {extends: information_entity, mod: refer_from_p}
+  axis: {extends: information_entity_refer_from_p, mod: {of: [v_compose, to], with: value}}
+  value: {extends: information_entity, mod: {of: [v_compose, from], with: axis}}
+  expression_part: {extends: information_entity, mod: {of: [v_compose, from], with: concept_expression}}
+  gloss: {extends: passage_express_from_natural_language, mod: refer_from_concept}
+  extends: {extends: expression_part, mod: {of: [v_refer, from], with: kind}}
+  position: {extends: expression_part, mod: refer_from_p}
+  form: {extends: position, mod: not_compose_from_mod}
+  mod: {extends: expression_part, mod: {of: [v_compose, to], with: position}}
+  with: {extends: expression_part, mod: {of: [v_refer, from], with: participant}}
+  neg: {extends: expression_part, mod: refer_from_facts}
+  many: {extends: expression_part, mod: {of: [v_refer, from], with: kind, at: {count: {gt: 1}}}}
+  opposite: {extends: expression_part, mod: refer_from_occurrent}
+  derive: {extends: expression_part, mod: {of: [v_refer, from], with: rel}}
+  via: {extends: expression_part, mod: {of: [v_refer, from], with: occurrent, at: {count: 1}}}
+  verbatim: {extends: value_part, mod: {of: [v_refer, from], with: literal}}
+  quant: {extends: expression_part, mod: {of: [v_refer, from], with: participant, at: {count: {gt: 1}}}}
+  value_part: {extends: expression_part, mod: refer_from_value}
+  at: {extends: value_part, mod: {of: [v_compose, from], with: mod}}
+  val: {extends: value_part, mod: not_compose_from_mod, verbatim: true}
+  cmp: {extends: expression_part, mod: {of: [v_refer, from], with: value, at: {count: 2}}}
+  rel: {extends: quality, mod: {of: [v_depend, from], with: cmp}}
+  from: {extends: position, mod: {of: [v_refer, from], with: s}}
+  to: {extends: position, mod: {of: [v_refer, from], with: o}}
+  new_kind: {extends: with, mod: refer_from_third_participant}
+  holds: {extends: expression_part, mod: refer_from_state_relation, verbatim: true}
+  pre: {extends: holds, mod: come_before_from_post, verbatim: true}
+  post: {extends: holds, mod: {of: [v_come_after, from], with: pre}, verbatim: true}
+  always: {extends: holds, mod: {of: [v_refer, from], with: state_relation, quant: all}, verbatim: true}
+  sometime: {extends: expression_part, mod: {of: [v_compose, to], with: pre}, verbatim: true}
+  ranges: {extends: expression_part, mod: refer_from_variable}
+  arity: {extends: magnitude, mod: {of: [v_measure, from], with: state_relation}}
+  sentence_refer_from_state_relation: {extends: sentence, mod: refer_from_state_relation}
+  laws: {extends: sentence_refer_from_state_relation, val: {truth: true}}
+  law_rule: {extends: laws, mod: {of: [v_assume, from], with: premise}}
+  law_given: {extends: laws, mod: {of: [v_assume, from], with: premise, neg: true}}
+  premise: {extends: sentence_refer_from_state_relation, mod: {of: [v_assume, to], with: law_rule}, many: true}
+  derived: {extends: sentence_refer_from_state_relation, mod: {of: [v_derive, to], with: law_rule}, many: true}
+  required: {extends: sentence_refer_from_state_relation, mod: {of: [v_require, to], with: law_rule}, many: true}
+  v_assume: {extends: v_refer, from: law_rule, to: premise, pre: [{is: v_refer, from: from, to: to}]}
+  v_derive: {extends: v_refer, from: law_rule, to: derived, post: [{is: v_refer, from: from, to: to}]}
+  v_require: {extends: v_refer, from: law_rule, to: required, holds: [{is: v_refer, from: from, to: to}]}
+  variable: {extends: expression_part, mod: {of: [v_refer, from], with: law_rule}}
+  law_relation: {extends: expression_part, mod: {of: [v_refer, to], with: derived}}
+  v_govern: {extends: v_refer, from: law_given, to: information_entity}
+  system_act: {extends: v_refer, from: system}
+  grammar_rule: {extends: sentence, mod: {of: [v_refer, from], with: expression_part}}
+  grammar: {extends: section, mod: {of: [v_compose, to], with: grammar_rule, at: {count: {gt: 1}}}}
+  new: {extends: position, mod: refer_from_third_participant}
+  of: {extends: expression_part, mod: {of: [v_refer, from], with: position}}
+  section: {extends: information_entity, mod: compose_from_system}
+  base: {extends: section, mod: refer_from_state_relation}
+  state_relation: {extends: continuant, mod: {of: [v_compose, from], with: base}}
+  axes: {extends: section, mod: {of: [v_refer, from], with: axis}}
+  nodes: {extends: section, mod: {of: [v_refer, from], with: concept_expression}}
+  source: {extends: holds, mod: {of: [v_compose, from], with: axes}}
 
-  function: {display: 関数, extends: value, mod: refer_from_value}
-  gt: {display: より大きいという判定, extends: function, mod: {of: [v_come_after, from]}}
-  ge: {display: 以上という判定, extends: function, mod: not_before_from}
-  lt: {display: より小さいという判定, extends: function, mod: {of: [v_come_before, from]}}
-  le: {display: 以下という判定, extends: function, mod: not_after_from}
-  number: {display: 数の値, extends: value, mod: refer_from_magnitude}
-  literal: {display: 文字の値, extends: value, mod: {of: [v_refer, from], with: word}}
-  value_not_before_from: {display: 前には置かれない値, extends: value, mod: not_before_from}
-  between: {display: 範囲の判定, extends: value_not_before_from, mod: not_after_from}
+  function: {extends: value, mod: refer_from_value}
+  gt: {extends: function, mod: {of: [v_come_after, from]}}
+  ge: {extends: function, mod: not_before_from}
+  lt: {extends: function, mod: {of: [v_come_before, from]}}
+  le: {extends: function, mod: not_after_from}
+  number: {extends: value, mod: refer_from_magnitude}
+  literal: {extends: value, mod: {of: [v_refer, from], with: word}}
+  value_not_before_from: {extends: value, mod: not_before_from}
+  between: {extends: value_not_before_from, mod: not_after_from}
 
-  logic: {display: 述語論理の語, extends: word, mod: refer_from_sentence}
-  rule_word: {display: 法則を組み立てる語, extends: word, mod: {of: [v_compose, to], with: laws}}
-  use_word: {display: 領域の宣言を組み立てる語, extends: word, mod: {of: [v_compose, to], with: domain}}
-  sentence_refer_from_sentence: {display: 文へ述べる文, extends: sentence, mod: refer_from_sentence}
-  not: {display: 否定（示されていない文を述べる文）, extends: sentence_refer_from_sentence, mod: refer_from_facts}
-  world: {display: 書かれていない文の扱い, extends: definition, mod: refer_from_facts}
-  closed_world: {display: 閉世界（書かれていない文は偽）, extends: world, val: {truth: false}}
-  v_presume: {display: 前提として置くと述べる, extends: v_refer, from: domain, to: world}
-  some: {display: 存在の数量化, extends: sentence, mod: {of: [v_refer, from], with: participant, at: {count: {ge: 1}}}, many: true}
-  all: {display: 全称の数量化, extends: not, mod: {of: [v_refer, from], with: some}}
-  individuals: {display: 個体, form: [is, from]}
-  facts: {display: 個体か種類についての文（種類についての文は、その種類のすべてについて）, extends: sentence, mod: refer_from_individuals}
-  expect: {display: 期待する文, extends: facts, val: {truth: true}}
+  logic: {extends: word, mod: refer_from_sentence}
+  rule_word: {extends: word, mod: {of: [v_compose, to], with: laws}}
+  use_word: {extends: word, mod: {of: [v_compose, to], with: domain}}
+  sentence_refer_from_sentence: {extends: sentence, mod: refer_from_sentence}
+  not: {extends: sentence_refer_from_sentence, mod: refer_from_facts}
+  world: {extends: definition, mod: refer_from_facts}
+  closed_world: {extends: world, val: {truth: false}}
+  v_presume: {extends: v_refer, from: domain, to: world}
+  some: {extends: sentence, mod: {of: [v_refer, from], with: participant, at: {count: {ge: 1}}}, many: true}
+  all: {extends: not, mod: {of: [v_refer, from], with: some}}
+  individuals: {form: [is, from]}
+  facts: {extends: sentence, mod: refer_from_individuals}
+  expect: {extends: facts, val: {truth: true}}
 
-  domain: {display: 領域, extends: passage, mod: {of: [v_compose, to], with: concept_expression}, many: true}
-  v_use: {display: 使う, extends: v_depend, from: domain, to: domain}
+  domain: {extends: passage, mod: {of: [v_compose, to], with: concept_expression}, many: true}
+  v_use: {extends: v_depend, from: domain, to: domain}
 
 individuals:
-  syntax: {is: domain, display: 構文}
-  r_parent: {is: law_relation, display: 上位である}
-  r_ancestor: {is: law_relation, display: 祖先である}
-  r_deep_end: {is: law_relation, display: 深い端を持つ}
-  r_shallow: {is: law_relation, display: 浅い端だけで定義される}
-  r_end_from: {is: law_relation, display: 始点の種類である}
-  r_end_to: {is: law_relation, display: 終点の種類である}
-  r_end_new_kind: {is: law_relation, display: 第三のものの種類である}
-  r_kind_up: {is: law_relation, display: 種類として上である}
-  r_below: {is: law_relation, display: 種類として下である}
-  r_limit: {is: law_relation, display: 限定である}
-  r_own: {is: law_relation, display: 自分で足した式である}
-  r_acc: {is: law_relation, display: 積み上がった式である}
-  r_adds: {is: law_relation, display: 上位にない式を足している}
-  r_concept: {is: law_relation, display: 概念である}
-  r_written: {is: law_relation, display: 領域に書かれた語が指す}
-  r_root: {is: law_relation, display: 根である}
-  r_verb: {is: law_relation, display: 動詞である}
-  r_placed: {is: law_relation, display: 定義から根の下に置かれる}
-  r_mod_lacks: {is: law_relation, display: 同じ動詞の同じ位置の限定で、相手の語のどれかを持たない}
-  r_mod_differ: {is: law_relation, display: 同じ動詞の同じ位置の限定で、どちらかが相手の語のどれかを持たない}
-  r_near: {is: law_relation, display: 上位の下にある別の概念である（見えるかを問わない）}
-  r_pair: {is: law_relation, display: 比べる組である（兄弟か、上位の下にある別の概念）}
-  r_lacks: {is: law_relation, display: 相手の式のどれかを（含意によっても）持たない}
-  r_differ: {is: law_relation, display: どちらかが相手の式のどれかを持たない}
-  r_candidate: {is: law_relation, display: 具体的な候補である}
-  r_missing: {is: law_relation, display: 候補の式が欠けている}
-  r_same_slot: {is: law_relation, display: 同じ動詞の同じ位置の限定である}
-  r_qualified: {is: law_relation, display: 否定・数量・範囲の付いた限定である}
-  r_entail: {is: law_relation, display: 限定として含意する}
-  r_has: {is: law_relation, display: 式を（含意によっても）持つ}
-  r_visible: {is: law_relation, display: 参照できる}
-  parent_by_extends: {is: law_rule, display: extends に書いたものは上位}
-  parent_by_is: {is: law_rule, display: 「属する」の始点として限定した種類は上位}
-  ancestor_by_parent: {is: law_rule, display: 上位は祖先}
-  ancestor_by_step: {is: law_rule, display: 上位の祖先は祖先}
-  acyclic: {is: law_rule, display: 定義は自分自身を参照しない（自分の祖先にならない）}
-  inherit_from_own: {is: law_rule, display: 端 from は自分に書いたもの}
-  inherit_from: {is: law_rule, display: 端 from を書かなければ上位から引き継ぐ}
-  inherit_to_own: {is: law_rule, display: 端 to は自分に書いたもの}
-  inherit_to: {is: law_rule, display: 端 to を書かなければ上位から引き継ぐ}
-  inherit_new_kind_own: {is: law_rule, display: 端 new_kind は自分に書いたもの}
-  inherit_new_kind: {is: law_rule, display: 端 new_kind を書かなければ上位から引き継ぐ}
-  kind_up_by_parent: {is: law_rule, display: 上位は種類として上}
-  kind_up_by_form_from: {is: law_rule, display: 形（from）は、その位置の端の種類の下}
-  kind_up_by_form_to: {is: law_rule, display: 形（to）は、その位置の端の種類の下}
-  kind_up_by_form_new: {is: law_rule, display: 形（new）は、その位置の端の種類の下}
-  kind_up_by_form_new_any: {is: law_rule, display: 第三の位置の種類が書かれていない形は any の下}
-  below_self: {is: law_rule, display: 自分は自分の下}
-  below_any: {is: law_rule, display: すべては any の下}
-  mod_new_no_with: {is: law_rule, display: 位置 new で限定するものは、相手を持たない}
-  is_from_with_concept: {is: law_rule, display: 属するの始点で限定する相手は、概念}
-  r_two_ends: {is: law_relation, display: 始点と終点の種類を持つ}
-  two_ends_by_ends: {is: law_rule, display: 始点の種類と終点の種類があるものは、始点と終点の種類を持つ}
-  verb_ref_with_verb_from: {is: law_rule, display: 始点で限定する相手の位置が動詞を受け取るなら、相手は始点と終点の種類を持つ}
-  verb_ref_with_verb_to: {is: law_rule, display: 終点で限定する相手の位置が動詞を受け取るなら、相手は始点と終点の種類を持つ}
-  r_overlap: {is: law_relation, display: 種類として重なる}
-  overlap_down: {is: law_rule, display: 下なら重なる}
-  overlap_up: {is: law_rule, display: 上なら重なる}
-  below_by_is: {is: law_rule, display: 個体はその種類の下}
-  mod_fits_from: {is: law_rule, display: 始点で限定したものの上位は、その動詞の始点の種類と重なる}
-  mod_fits_to: {is: law_rule, display: 終点で限定したものの上位は、その動詞の終点の種類と重なる}
-  mod_with_fits_from: {is: law_rule, display: 始点で限定する相手は、その動詞の終点の種類と重なる}
-  mod_with_fits_to: {is: law_rule, display: 終点で限定する相手は、その動詞の始点の種類と重なる}
-  r_named: {is: law_relation, display: 名のある}
-  named_by_domain: {is: law_rule, display: 領域を持つものは名のあるもの}
-  named_any: {is: law_rule, display: any は名のあるもの}
-  mod_with_named: {is: law_rule, display: 限定する相手は、名のあるもの}
-  one_spelling: {is: law_rule, display: 同じ領域で同じ綴りの語は、どこに書かれても同じものを指す}
-  below_by_step: {is: law_rule, display: 種類として上のものの下は下}
-  narrow_from: {is: law_rule, display: 下位の動詞の端 from は、上位の動詞の端を狭める}
-  narrow_to: {is: law_rule, display: 下位の動詞の端 to は、上位の動詞の端を狭める}
-  limit_by_mod: {is: law_rule, display: mod は限定}
-  limit_by_val: {is: law_rule, display: val は限定}
-  limit_by_cmp: {is: law_rule, display: cmp は限定}
-  single: {is: law_rule, display: 1つのノードが足せる限定は1つだけ}
-  own_by_limit: {is: law_rule, display: r_limit は自分で足した式}
-  own_by_from: {is: law_rule, display: from は自分で足した式}
-  own_by_to: {is: law_rule, display: to は自分で足した式}
-  own_by_new_kind: {is: law_rule, display: new_kind は自分で足した式}
-  own_by_axis: {is: law_rule, display: axis は自分で足した式}
-  acc_own: {is: law_rule, display: 自分で足した式は積み上がった式}
-  acc_ancestor: {is: law_rule, display: 祖先が足した式は積み上がった式}
-  adds: {is: law_rule, display: 上位に積み上がっていない式を自分で足している}
-  concept_kind: {is: law_rule, display: 上位を持ち、修飾語・形・動詞でないものは概念}
-  root_kind: {is: law_rule, display: 上位も形も位置の指定も状態も持たないものは根}
-  verb_by_holds: {is: law_rule, display: 成り立つ状態を持つものは動詞}
-  verb_by_pre: {is: law_rule, display: 前の状態を持つものは動詞}
-  verb_inherit: {is: law_rule, display: 動詞の下位は動詞}
-  placed_root: {is: law_rule, display: 根は根の下に置かれる}
-  placed_by_mod_from: {is: law_rule, display: 限定（始点）の端の種類が置かれていれば、限定したものも置かれる}
-  placed_by_mod_to: {is: law_rule, display: 限定（終点）の端の種類が置かれていれば、限定したものも置かれる}
-  placed_by_mod_new: {is: law_rule, display: 限定（第三の位置）の端の種類が置かれていれば、限定したものも置かれる}
-  placed_by_mod_up_from: {is: law_rule, display: 限定の動詞の上位の動詞の端（始点）の種類が置かれていれば、限定したものも置かれる}
-  placed_by_mod_up_to: {is: law_rule, display: 限定の動詞の上位の動詞の端（終点）の種類が置かれていれば、限定したものも置かれる}
-  placed_by_mod_up_new: {is: law_rule, display: 限定の動詞の上位の動詞の端（第三の位置）の種類が置かれていれば、限定したものも置かれる}
-  placed_by_form: {is: law_rule, display: 形は、その位置の端の種類が置かれていれば置かれる}
-  placed_by_parent: {is: law_rule, display: 根でない上位が置かれていれば、下位も置かれる}
-  placed_deduced: {is: law_rule, display: 動詞でない概念は、定義から根の下に置かれる（根への宣言だけでは置かれない）}
-  monotone: {is: law_rule, display: 階層を降りるたびに限定が増える}
-  parents_unordered: {is: law_rule, display: 上位に並べた2つは、上下の関係にない}
-  sees: {is: law_rule, display: 別の概念のうち、自分の領域から見えるものが候補}
-  sibling: {is: law_rule, display: 同じ上位を持つ別の概念は、比べる組}
-  lacks: {is: law_rule, display: 組の相手の式のうち、自分が持たないものがある}
-  pair_near: {is: law_rule, display: 上位の下にある別の概念は、比べる組}
-  pair_back: {is: law_rule, display: 比べる組は向きを問わない}
-  mod_lacks_with: {is: law_rule, display: 同じ位置の限定の相手が持つ with を持たない}
-  mod_lacks_neg: {is: law_rule, display: 同じ位置の限定の相手が持つ neg を持たない}
-  mod_lacks_quant: {is: law_rule, display: 同じ位置の限定の相手が持つ quant を持たない}
-  mod_lacks_at: {is: law_rule, display: 同じ位置の限定の相手が持つ at を持たない}
-  mod_lacks_extends: {is: law_rule, display: 同じ位置の限定の相手が持つ extends を持たない}
-  mod_lacks_mod: {is: law_rule, display: 同じ位置の限定の相手が持つ mod を持たない}
-  mod_differ_left: {is: law_rule, display: 自分が相手の語を欠く限定は、相手と違う}
-  mod_differ_right: {is: law_rule, display: 相手が自分の語を欠く限定は、相手と違う}
-  one_mod: {is: law_rule, display: 同じ動詞の同じ位置を、同じ語で限定する名前は1つだけ}
-  one_form: {is: law_rule, display: 同じ動詞の同じ位置に来るものの名前は1つだけ}
-  differ_left: {is: law_rule, display: 自分が相手の式を欠くなら、2つは違う}
-  differ_right: {is: law_rule, display: 相手が自分の式を欠くなら、2つは違う}
-  one_name: {is: law_rule, display: 互いに相手の式を（含意によっても）持つ組は、同じものの別の名前なので置かない}
-  one_structure: {is: law_rule, display: 式を最後まで展開して同じになる二つは、同じ名前で書く}
-  specific_candidate: {is: law_rule, display: 上位の下にあり、互いに上下でない別の概念}
-  qualified_by_neg: {is: law_rule, display: 否定の付いた限定}
-  qualified_by_quant: {is: law_rule, display: 数量の付いた限定}
-  qualified_by_at: {is: law_rule, display: 範囲の付いた限定}
-  same_slot: {is: law_rule, display: 同じ動詞の同じ位置を限定する2つ}
-  entail_by_axis: {is: law_rule, display: 下位の軸は、上位の軸を含意する（円の量は量でもある）}
-  entail_by_axis_step: {is: law_rule, display: 軸の含意は、上位の軸の上位にも及ぶ}
-  at_axis: {is: law_rule, display: 限定が値を指定する軸は、比べる概念の値の軸かその上位（円の量で年齢を比べない）}
-  deep_end: {is: law_rule, display: 自前の式の端に、祖先が3つ以上ある種類があれば、深い端を持つ}
-  shallow_ends: {is: law_rule, display: 自前の式に端があり、深い端を持たなければ、浅い端だけで定義される}
-  deep_end_ind: {is: law_rule, display: 自前の式の端に、属する種類が3つ以上ある個体があれば、深い端を持つ}
-  shallow_ends_ind: {is: law_rule, display: 自前の式の端に個体があり、深い端を持たなければ、浅い端だけで定義される}
-  above_by_ancestor: {is: law_rule, display: 祖先は上位である}
-  above_by_fact: {is: law_rule, display: 種類どうしの事実で上位に持つと書いたものは、上位である}
-  above_is_ancestor: {is: law_rule, display: 上位は祖先である}
-  above_asymmetric: {is: law_rule, display: 上位の逆は上位でない}
-  above_transitive: {is: law_rule, display: 上位の上位は上位である}
-  has_by_depth: {is: law_rule, display: 上位を3つ以上持つものは、上位を3つ以上持つという限定を持つ}
-  entail_by_with: {is: law_rule, display: 同じ動詞の同じ位置で、端が下位の限定は、端が上位の限定を含意する（どちらも否定・数量・範囲なし）}
-  has_by_acc: {is: law_rule, display: 積み上がった式は持つ}
-  has_by_entail: {is: law_rule, display: 積み上がった式が含意する式も持つ}
-  specific_missing: {is: law_rule, display: 候補の式に、自分にない式がある}
-  specific: {is: law_rule, display: より具体的な概念があればその下に置く}
-  unique_in_domain: {is: law_rule, display: 表示語は同じ領域の中で重複しない}
-  visible_self: {is: law_rule, display: 領域は自分を参照できる}
-  visible_use: {is: law_rule, display: 領域は使う領域を参照できる}
-  visible_trans: {is: law_rule, display: 使う領域が参照できる領域も参照できる}
-  layered: {is: law_rule, display: 参照できるのは自分の領域と使う領域だけ}
-  truth_two: {is: law_rule, display: 真偽の軸は true と false を持つ}
-  truth_only: {is: law_rule, display: 真偽の軸の値は true か false}
-  mod_by_name: {is: law_relation, display: 修飾を名前で書いた}
-  mod_content: {is: law_relation, display: 名前を付けた修飾語の中身である}
-  sig_class: {is: law_relation, display: 式を最後まで展開した類である}
-  sig_class_r1: {is: law_relation, display: 式を 1 段だけ展開した類である}
-  sig_class_r2: {is: law_relation, display: 式を 2 段だけ展開した類である}
-  sig_class_r3: {is: law_relation, display: 式を 3 段だけ展開した類である}
-  sig_class_r4: {is: law_relation, display: 式を 4 段だけ展開した類である}
-  sig_class_r5: {is: law_relation, display: 式を 5 段だけ展開した類である}
-  sig_class_r6: {is: law_relation, display: 式を 6 段だけ展開した類である}
-  r_named_content: {is: law_relation, display: 名前のある中身である}
-  named_content: {is: law_rule, display: 名前を付けた修飾語の中身には名前がある}
-  named_mod_use: {is: law_rule, display: 名前のある中身は名前で書く}
-  named_mod_share: {is: law_rule, display: 二つのノードが同じ中身を足すなら、その中身には名前がある}
-  part_of_verb: {is: law_relation, display: 部分の文を持つ動詞である}
-  part_from: {is: law_relation, display: 部分の文の部分の側の端である}
-  part_to: {is: law_relation, display: 部分の文の全体の側の端である}
-  fact_verb: {is: law_relation, display: 事実の動詞である}
-  fact_from: {is: law_relation, display: 事実の始点である}
-  fact_to: {is: law_relation, display: 事実の終点である}
-  r_t_part: {is: law_relation, display: 限定される種類を部分とする限定である}
-  r_t_whole: {is: law_relation, display: 限定される種類を全体とする限定である}
-  r_t_role: {is: law_relation, display: 部分と全体の限定である}
-  r_isverb: {is: law_relation, display: 両端を持つので動詞である}
-  r_mod_part: {is: law_relation, display: の部分と限定される}
-  r_mod_whole: {is: law_relation, display: を部分に持つと限定される}
-  r_mod_part_up: {is: law_relation, display: 自分か祖先が、の部分と限定される}
-  r_mod_whole_up: {is: law_relation, display: 自分か祖先が、を部分に持つと限定される}
-  r_kind: {is: law_relation, display: の種類である}
-  r_part_fact: {is: law_relation, display: 事実で、の部分である}
-  r_kmp: {is: law_relation, display: 種類が、の部分と限定される}
-  r_kmw: {is: law_relation, display: 種類が、を部分に持つと限定される}
-  r_vpart_ft: {is: law_relation, display: 始点を部分、終点を全体とする動詞である}
-  r_vpart_tf: {is: law_relation, display: 終点を部分、始点を全体とする動詞である}
-  r_vpart_fn: {is: law_relation, display: 始点を部分、作るものを全体とする動詞である}
-  r_vpart_tn: {is: law_relation, display: 終点を部分、作るものを全体とする動詞である}
-  r_vpart_nf: {is: law_relation, display: 作るものを部分、始点を全体とする動詞である}
-  r_vpart_nt: {is: law_relation, display: 作るものを部分、終点を全体とする動詞である}
-  vpart_ft: {is: law_rule, display: 部分の文の端の位置から、始点を部分、終点を全体とする動詞を導く}
-  vpart_tf: {is: law_rule, display: 部分の文の端の位置から、終点を部分、始点を全体とする動詞を導く}
-  vpart_fn: {is: law_rule, display: 部分の文の端の位置から、始点を部分、作るものを全体とする動詞を導く}
-  vpart_tn: {is: law_rule, display: 部分の文の端の位置から、終点を部分、作るものを全体とする動詞を導く}
-  vpart_nf: {is: law_rule, display: 部分の文の端の位置から、作るものを部分、始点を全体とする動詞を導く}
-  vpart_nt: {is: law_rule, display: 部分の文の端の位置から、作るものを部分、終点を全体とする動詞を導く}
-  role_part_from: {is: law_rule, display: 始点を部分、終点を全体とする動詞で、始点の位置の限定は作るものを持たないとき、限定される種類を部分とする}
-  role_part_to: {is: law_rule, display: 終点を部分、始点を全体とする動詞で、終点の位置の限定は作るものを持たないとき、限定される種類を部分とする}
-  role_part_from_new: {is: law_rule, display: 始点を部分、作るものを全体とする動詞で、始点の位置の限定は作るものを持つとき、限定される種類を部分とする}
-  role_part_to_new: {is: law_rule, display: 終点を部分、作るものを全体とする動詞で、終点の位置の限定は作るものを持つとき、限定される種類を部分とする}
-  role_whole_from: {is: law_rule, display: 終点を部分、始点を全体とする動詞で、始点の位置の限定は作るものを持たないとき、限定される種類を全体とする}
-  role_whole_to: {is: law_rule, display: 始点を部分、終点を全体とする動詞で、終点の位置の限定は作るものを持たないとき、限定される種類を全体とする}
-  role_whole_from_new: {is: law_rule, display: 作るものを部分、始点を全体とする動詞で、始点の位置の限定は作るものを持つとき、限定される種類を全体とする}
-  role_whole_to_new: {is: law_rule, display: 作るものを部分、終点を全体とする動詞で、終点の位置の限定は作るものを持つとき、限定される種類を全体とする}
-  mod_part: {is: law_rule, display: 肯定の限定で、限定される種類を部分とするものは、相手の部分と限定する}
-  mod_whole: {is: law_rule, display: 肯定の限定で、限定される種類を全体とするものは、相手を部分に持つと限定する}
-  mod_part_up_own: {is: law_rule, display: 自分の、部分の限定}
-  mod_part_up_step: {is: law_rule, display: 上位の、部分の限定を引き継ぐ}
-  mod_whole_up_own: {is: law_rule, display: 自分の、全体の限定}
-  mod_whole_up_step: {is: law_rule, display: 上位の、全体の限定を引き継ぐ}
-  kind_is: {is: law_rule, display: 個体の種類を、種類の関係として導く}
-  kind_self: {is: law_rule, display: 種類は自分の種類}
-  part_fact: {is: law_rule, display: 部分の動詞の事実は、始点が終点の部分}
-  kmp: {is: law_rule, display: 種類の、部分の限定}
-  kmw: {is: law_rule, display: 種類の、全体の限定}
-  part_dir_part: {is: law_rule, display: 事実で部分であるものの種類は、全体の種類が部分と限定された相手の下にない}
-  part_dir_whole: {is: law_rule, display: 事実で全体であるものの種類は、部分の種類が全体と限定された相手の下にない}
-  role_any_part: {is: law_rule, display: 部分とする限定は、部分と全体の限定}
-  role_any_whole: {is: law_rule, display: 全体とする限定は、部分と全体の限定}
-  isverb: {is: law_rule, display: 両端を持つものは動詞}
-  presume: {is: law_relation, display: 領域が前提に置く扱いである}
-  law_domain: {is: law_relation, display: 法則の領域である}
-  assume_neg: {is: law_relation, display: 否定を前提に使う}
-  world_unique: {is: law_rule, display: 一つの領域が置く扱いは一つ}
-  world_rule: {is: law_rule, display: 否定を前提に使う法則の領域は閉世界を置く}
-  r_def_edge: {is: law_relation, display: 定義の辺である}
-  r_def_neg: {is: law_relation, display: 否定の定義の辺である}
-  r_def_back: {is: law_relation, display: 否定の辺の始点へ戻る道にある}
-  def_by_extends: {is: law_rule, display: 上位は定義の辺}
-  def_by_with: {is: law_rule, display: 修飾語の限定は定義の辺}
-  def_by_mod: {is: law_rule, display: 限定は定義の辺}
-  def_neg_with: {is: law_rule, display: 修飾語の否定の限定は否定の定義の辺}
-  def_neg_mod: {is: law_rule, display: 否定の限定は否定の定義の辺}
-  def_back_start: {is: law_rule, display: 否定の辺の終点から始点へ戻る道を始める}
-  def_back_step: {is: law_rule, display: 定義の辺をたどって戻る道を延ばす}
-  stratified_rule: {is: law_rule, display: 否定の辺の終点から始点へ戻れない}
-  r_in: {is: law_relation, display: 集まりに属する}
-  r_ind_kind: {is: law_relation, display: 個体の種類か、その上位である}
-  r_ternary: {is: law_relation, display: 二つから第三のものを作る動詞である}
-  r_op_of: {is: law_relation, display: 事実の動詞である（上位の動詞を含む）}
-  r_collected: {is: law_relation, display: 集まりが直接集めた種類である}
-  r_defined: {is: law_relation, display: その動詞が定義されている}
-  collection_level: {is: law_rule, display: 種類の集まりの成員は、1階の種類。種類の集まりそのものを成員にしない}
-  in_by_collect: {is: law_rule, display: 集まりが集めた種類は、その集まりに属する}
-  in_inherit: {is: law_rule, display: 集まりに属する種類の下位も、その集まりに属する}
-  ind_kind_self: {is: law_rule, display: 個体の種類を、個体の種類か上位である関係の起点とする}
-  ind_kind_step: {is: law_rule, display: 個体の種類の上位}
-  ternary_verb: {is: law_rule, display: 第三のものの種類を持つ動詞}
-  op_of_self: {is: law_rule, display: 事実の動詞}
-  op_of_up: {is: law_rule, display: 事実の動詞の上位の動詞}
-  collected_kind: {is: law_rule, display: 集まりが直接集めた種類}
-  defined_by_fact_from: {is: law_rule, display: 事実の始点の種類には、その動詞が定義されている}
-  defined_by_fact_to: {is: law_rule, display: 事実の終点の種類には、その動詞が定義されている}
-  defined_by_fact_new: {is: law_rule, display: 事実でできた種類には、その動詞が定義されている}
-  defined_by_mod: {is: law_rule, display: 動詞による限定を持つ種類には、その動詞が定義されている}
-  defined_by_mod_with: {is: law_rule, display: 動詞による限定の相手の種類には、その動詞が定義されている}
-  defined_inherit: {is: law_rule, display: 上位に定義された動詞は、下位にも定義されている}
+  syntax: {is: domain}
+  r_parent: {is: law_relation}
+  r_ancestor: {is: law_relation}
+  r_deep_end: {is: law_relation}
+  r_shallow: {is: law_relation}
+  r_end_from: {is: law_relation}
+  r_end_to: {is: law_relation}
+  r_end_new_kind: {is: law_relation}
+  r_kind_up: {is: law_relation}
+  r_below: {is: law_relation}
+  r_limit: {is: law_relation}
+  r_own: {is: law_relation}
+  r_acc: {is: law_relation}
+  r_adds: {is: law_relation}
+  r_concept: {is: law_relation}
+  r_written: {is: law_relation}
+  r_root: {is: law_relation}
+  r_verb: {is: law_relation}
+  r_placed: {is: law_relation}
+  r_mod_lacks: {is: law_relation}
+  r_mod_differ: {is: law_relation}
+  r_near: {is: law_relation}
+  r_pair: {is: law_relation}
+  r_lacks: {is: law_relation}
+  r_differ: {is: law_relation}
+  r_candidate: {is: law_relation}
+  r_missing: {is: law_relation}
+  r_same_slot: {is: law_relation}
+  r_qualified: {is: law_relation}
+  r_entail: {is: law_relation}
+  r_has: {is: law_relation}
+  r_visible: {is: law_relation}
+  parent_by_extends: {is: law_rule}
+  parent_by_is: {is: law_rule}
+  ancestor_by_parent: {is: law_rule}
+  ancestor_by_step: {is: law_rule}
+  acyclic: {is: law_rule}
+  inherit_from_own: {is: law_rule}
+  inherit_from: {is: law_rule}
+  inherit_to_own: {is: law_rule}
+  inherit_to: {is: law_rule}
+  inherit_new_kind_own: {is: law_rule}
+  inherit_new_kind: {is: law_rule}
+  kind_up_by_parent: {is: law_rule}
+  kind_up_by_form_from: {is: law_rule}
+  kind_up_by_form_to: {is: law_rule}
+  kind_up_by_form_new: {is: law_rule}
+  kind_up_by_form_new_any: {is: law_rule}
+  below_self: {is: law_rule}
+  below_any: {is: law_rule}
+  mod_new_no_with: {is: law_rule}
+  is_from_with_concept: {is: law_rule}
+  r_two_ends: {is: law_relation}
+  two_ends_by_ends: {is: law_rule}
+  verb_ref_with_verb_from: {is: law_rule}
+  verb_ref_with_verb_to: {is: law_rule}
+  r_overlap: {is: law_relation}
+  overlap_down: {is: law_rule}
+  overlap_up: {is: law_rule}
+  below_by_is: {is: law_rule}
+  mod_fits_from: {is: law_rule}
+  mod_fits_to: {is: law_rule}
+  mod_with_fits_from: {is: law_rule}
+  mod_with_fits_to: {is: law_rule}
+  r_named: {is: law_relation}
+  named_by_domain: {is: law_rule}
+  named_any: {is: law_rule}
+  mod_with_named: {is: law_rule}
+  one_spelling: {is: law_rule}
+  below_by_step: {is: law_rule}
+  narrow_from: {is: law_rule}
+  narrow_to: {is: law_rule}
+  limit_by_mod: {is: law_rule}
+  limit_by_val: {is: law_rule}
+  limit_by_cmp: {is: law_rule}
+  single: {is: law_rule}
+  own_by_limit: {is: law_rule}
+  own_by_from: {is: law_rule}
+  own_by_to: {is: law_rule}
+  own_by_new_kind: {is: law_rule}
+  own_by_axis: {is: law_rule}
+  acc_own: {is: law_rule}
+  acc_ancestor: {is: law_rule}
+  adds: {is: law_rule}
+  concept_kind: {is: law_rule}
+  root_kind: {is: law_rule}
+  verb_by_holds: {is: law_rule}
+  verb_by_pre: {is: law_rule}
+  verb_inherit: {is: law_rule}
+  placed_root: {is: law_rule}
+  placed_by_mod_from: {is: law_rule}
+  placed_by_mod_to: {is: law_rule}
+  placed_by_mod_new: {is: law_rule}
+  placed_by_mod_up_from: {is: law_rule}
+  placed_by_mod_up_to: {is: law_rule}
+  placed_by_mod_up_new: {is: law_rule}
+  placed_by_form: {is: law_rule}
+  placed_by_parent: {is: law_rule}
+  placed_deduced: {is: law_rule}
+  monotone: {is: law_rule}
+  parents_unordered: {is: law_rule}
+  sees: {is: law_rule}
+  sibling: {is: law_rule}
+  lacks: {is: law_rule}
+  pair_near: {is: law_rule}
+  pair_back: {is: law_rule}
+  mod_lacks_with: {is: law_rule}
+  mod_lacks_neg: {is: law_rule}
+  mod_lacks_quant: {is: law_rule}
+  mod_lacks_at: {is: law_rule}
+  mod_lacks_extends: {is: law_rule}
+  mod_lacks_mod: {is: law_rule}
+  mod_differ_left: {is: law_rule}
+  mod_differ_right: {is: law_rule}
+  one_mod: {is: law_rule}
+  one_form: {is: law_rule}
+  differ_left: {is: law_rule}
+  differ_right: {is: law_rule}
+  one_name: {is: law_rule}
+  one_structure: {is: law_rule}
+  specific_candidate: {is: law_rule}
+  qualified_by_neg: {is: law_rule}
+  qualified_by_quant: {is: law_rule}
+  qualified_by_at: {is: law_rule}
+  same_slot: {is: law_rule}
+  entail_by_axis: {is: law_rule}
+  entail_by_axis_step: {is: law_rule}
+  at_axis: {is: law_rule}
+  deep_end: {is: law_rule}
+  shallow_ends: {is: law_rule}
+  deep_end_ind: {is: law_rule}
+  shallow_ends_ind: {is: law_rule}
+  above_by_ancestor: {is: law_rule}
+  above_by_fact: {is: law_rule}
+  above_is_ancestor: {is: law_rule}
+  above_asymmetric: {is: law_rule}
+  above_transitive: {is: law_rule}
+  has_by_depth: {is: law_rule}
+  entail_by_with: {is: law_rule}
+  has_by_acc: {is: law_rule}
+  has_by_entail: {is: law_rule}
+  specific_missing: {is: law_rule}
+  specific: {is: law_rule}
+  visible_self: {is: law_rule}
+  visible_use: {is: law_rule}
+  visible_trans: {is: law_rule}
+  layered: {is: law_rule}
+  truth_two: {is: law_rule}
+  truth_only: {is: law_rule}
+  mod_by_name: {is: law_relation}
+  mod_content: {is: law_relation}
+  sig_class: {is: law_relation}
+  sig_class_r1: {is: law_relation}
+  sig_class_r2: {is: law_relation}
+  sig_class_r3: {is: law_relation}
+  sig_class_r4: {is: law_relation}
+  sig_class_r5: {is: law_relation}
+  sig_class_r6: {is: law_relation}
+  r_named_content: {is: law_relation}
+  named_content: {is: law_rule}
+  named_mod_use: {is: law_rule}
+  named_mod_share: {is: law_rule}
+  part_of_verb: {is: law_relation}
+  part_from: {is: law_relation}
+  part_to: {is: law_relation}
+  fact_verb: {is: law_relation}
+  fact_from: {is: law_relation}
+  fact_to: {is: law_relation}
+  r_t_part: {is: law_relation}
+  r_t_whole: {is: law_relation}
+  r_t_role: {is: law_relation}
+  r_isverb: {is: law_relation}
+  r_mod_part: {is: law_relation}
+  r_mod_whole: {is: law_relation}
+  r_mod_part_up: {is: law_relation}
+  r_mod_whole_up: {is: law_relation}
+  r_kind: {is: law_relation}
+  r_part_fact: {is: law_relation}
+  r_kmp: {is: law_relation}
+  r_kmw: {is: law_relation}
+  r_vpart_ft: {is: law_relation}
+  r_vpart_tf: {is: law_relation}
+  r_vpart_fn: {is: law_relation}
+  r_vpart_tn: {is: law_relation}
+  r_vpart_nf: {is: law_relation}
+  r_vpart_nt: {is: law_relation}
+  vpart_ft: {is: law_rule}
+  vpart_tf: {is: law_rule}
+  vpart_fn: {is: law_rule}
+  vpart_tn: {is: law_rule}
+  vpart_nf: {is: law_rule}
+  vpart_nt: {is: law_rule}
+  role_part_from: {is: law_rule}
+  role_part_to: {is: law_rule}
+  role_part_from_new: {is: law_rule}
+  role_part_to_new: {is: law_rule}
+  role_whole_from: {is: law_rule}
+  role_whole_to: {is: law_rule}
+  role_whole_from_new: {is: law_rule}
+  role_whole_to_new: {is: law_rule}
+  mod_part: {is: law_rule}
+  mod_whole: {is: law_rule}
+  mod_part_up_own: {is: law_rule}
+  mod_part_up_step: {is: law_rule}
+  mod_whole_up_own: {is: law_rule}
+  mod_whole_up_step: {is: law_rule}
+  kind_is: {is: law_rule}
+  kind_self: {is: law_rule}
+  part_fact: {is: law_rule}
+  kmp: {is: law_rule}
+  kmw: {is: law_rule}
+  part_dir_part: {is: law_rule}
+  part_dir_whole: {is: law_rule}
+  role_any_part: {is: law_rule}
+  role_any_whole: {is: law_rule}
+  isverb: {is: law_rule}
+  presume: {is: law_relation}
+  law_domain: {is: law_relation}
+  assume_neg: {is: law_relation}
+  world_unique: {is: law_rule}
+  world_rule: {is: law_rule}
+  r_def_edge: {is: law_relation}
+  r_def_neg: {is: law_relation}
+  r_def_back: {is: law_relation}
+  def_by_extends: {is: law_rule}
+  def_by_with: {is: law_rule}
+  def_by_mod: {is: law_rule}
+  def_neg_with: {is: law_rule}
+  def_neg_mod: {is: law_rule}
+  def_back_start: {is: law_rule}
+  def_back_step: {is: law_rule}
+  stratified_rule: {is: law_rule}
+  r_in: {is: law_relation}
+  r_ind_kind: {is: law_relation}
+  r_ternary: {is: law_relation}
+  r_op_of: {is: law_relation}
+  r_collected: {is: law_relation}
+  r_defined: {is: law_relation}
+  collection_level: {is: law_rule}
+  in_by_collect: {is: law_rule}
+  in_inherit: {is: law_rule}
+  ind_kind_self: {is: law_rule}
+  ind_kind_step: {is: law_rule}
+  ternary_verb: {is: law_rule}
+  op_of_self: {is: law_rule}
+  op_of_up: {is: law_rule}
+  collected_kind: {is: law_rule}
+  defined_by_fact_from: {is: law_rule}
+  defined_by_fact_to: {is: law_rule}
+  defined_by_fact_new: {is: law_rule}
+  defined_by_mod: {is: law_rule}
+  defined_by_mod_with: {is: law_rule}
+  defined_inherit: {is: law_rule}
 
 facts:
   - {is: v_use, from: syntax, to: ontology}
@@ -827,11 +825,6 @@ facts:
   - {is: v_derive, from: specific_missing, to: {is: r_missing, from: var1, to: var2}}
   - {is: v_assume, from: specific, to: {is: r_candidate, from: var1, to: var2}}
   - {is: v_require, from: specific, to: {is: r_missing, from: var1, to: var2}}
-  - {is: v_assume, from: unique_in_domain, to: {is: display, from: var1, to: var3}}
-  - {is: v_assume, from: unique_in_domain, to: {is: display, from: var2, to: var3}}
-  - {is: v_assume, from: unique_in_domain, to: {is: domain, from: var1, to: var4}}
-  - {is: v_assume, from: unique_in_domain, to: {is: domain, from: var2, to: var4}}
-  - {is: v_require, from: unique_in_domain, to: {is: same, from: var1, to: var2}}
   - {is: v_assume, from: visible_self, to: {is: domain, from: var1, to: var3}}
   - {is: v_derive, from: visible_self, to: {is: r_visible, from: var3, to: var3}}
   - {is: v_assume, from: visible_use, to: {is: v_use, from: var1, to: var2}}
