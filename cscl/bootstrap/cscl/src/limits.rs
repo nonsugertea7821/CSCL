@@ -30,7 +30,7 @@ pub struct Res {
 }
 
 /// 否定形の検出。Python 版の NEG_RE と同じ並び順で、各位置で最初に合う選択肢を取る（なく は、直後が なる でないとき）。
-fn neg_found(s: &str) -> BTreeSet<String> {
+pub fn neg_found(s: &str) -> BTreeSet<String> {
     let alts: Vec<Regex> = ["ない", "なかっ", "ません", "せず", "できず", "ず[、。]", "ずに", "未[測検確試登決定判]", "不[足明可能確]", "でな[いく]", "無い", "ありえ"]
         .iter()
         .map(|p| Regex::new(&format!("^(?:{p})")).unwrap())
@@ -203,17 +203,15 @@ pub fn run(args: Vec<String>) -> i32 {
     if bad > 0 { 1 } else { 0 }
 }
 
-/// ADR の否定形で終わる文の検査。
-pub fn adr_negation(files: Vec<String>) -> i32 {
+/// ADR の本文から、否定形で終わる文の（行, 末尾 60 文字）を返す。
+pub fn adr_hits(text: &str) -> Vec<(usize, String)> {
     let neg_end = Regex::new(r"(ない|なかっ?た?|ません|ませんでした|せず|できず|ず|ぬ|なく|無い|ありえ(?:ない)?|ずに)$").unwrap();
     let neg_prefix = Regex::new(r"(?:^|[^ぁ-んァ-ン一-龥])(?:未|不)[ぁ-んァ-ン一-龥A-Za-z0-9_]{0,4}$").unwrap();
     let table_sep = Regex::new(r"^\|[-| :]+\|$").unwrap();
     let closers = "）)」』`*】 　";
     let sentences = |text: &str| -> Vec<String> { text.split('。').map(|p| p.trim().trim_end_matches(|c| closers.contains(c)).to_string()).filter(|t| !t.is_empty()).collect() };
-    let mut bad = 0;
-    for p in &files {
-        let text = std::fs::read_to_string(p).expect("file");
-        let mut hits = vec![];
+    let mut hits = vec![];
+    {
         let mut in_code = false;
         for (i, line) in text.split('\n').enumerate() {
             let i = i + 1;
@@ -234,6 +232,16 @@ pub fn adr_negation(files: Vec<String>) -> i32 {
                 }
             }
         }
+    }
+    hits
+}
+
+/// ADR の否定形で終わる文の検査（cscl adr-negation FILE...）。
+pub fn adr_negation(files: Vec<String>) -> i32 {
+    let mut bad = 0;
+    for p in &files {
+        let text = std::fs::read_to_string(p).expect("file");
+        let hits = adr_hits(&text);
         println!("{p}: 否定形で終わる文 {} 件", hits.len());
         for (i, t) in &hits {
             println!("  {i}: …{t}");

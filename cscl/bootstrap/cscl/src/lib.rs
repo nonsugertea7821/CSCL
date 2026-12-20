@@ -3,3 +3,4 @@ pub mod eval;
 pub mod find;
 pub mod limits;
 pub mod refs;
+pub mod canon;
