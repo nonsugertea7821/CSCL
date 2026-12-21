@@ -461,10 +461,10 @@ records:
   does: [[v_measure, theorem_law]]
 - is: m_interp
   id: mem_q_ns_unassigned
-  refs: [mem_q_namespace, mem_q_criterion, structure, norm, obsk, memory, axiom_law, theorem_law, org_human]
+  refs: [mem_q_namespace, mem_q_criterion, norm, obsk, memory, axiom_law, theorem_law, org_human]
 - is: m_measure
   id: mem_t_leaf
-  refs: [mem_q_ns_unassigned, structure, norm, obsk, memory, heartbeat, v_measure]
+  refs: [mem_q_ns_unassigned, norm, obsk, memory, heartbeat, v_measure]
 - is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]

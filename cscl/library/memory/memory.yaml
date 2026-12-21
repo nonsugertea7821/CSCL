@@ -2574,9 +2574,6 @@ facts:
   to: mem_q_criterion
 - is: v_refer
   from: mem_q_ns_unassigned
-  to: structure
-- is: v_refer
-  from: mem_q_ns_unassigned
   to: norm
 - is: v_refer
   from: mem_q_ns_unassigned
@@ -2596,9 +2593,6 @@ facts:
 - is: v_refer
   from: mem_t_leaf
   to: mem_q_ns_unassigned
-- is: v_refer
-  from: mem_t_leaf
-  to: structure
 - is: v_refer
   from: mem_t_leaf
   to: norm
