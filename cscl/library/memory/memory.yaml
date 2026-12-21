@@ -504,6 +504,10 @@ individuals:
     is: m_open
   mem_d_indist0:
     is: m_decision
+  mem_o_law_closure:
+    is: m_open
+    val:
+      order: 0.56
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -2367,6 +2371,33 @@ facts:
   from: mem_d_indist0
   to: mem_r_root
 - is: v_refer
+  from: mem_o_law_closure
+  to: memory
+- is: v_refer
+  from: mem_o_law_closure
+  to: interp
+- is: v_refer
+  from: mem_o_law_closure
+  to: laws
+- is: v_refer
+  from: mem_o_law_closure
+  to: law_rule
+- is: v_refer
+  from: mem_o_law_closure
+  to: law_relation
+- is: v_refer
+  from: mem_o_law_closure
+  to: v_measure
+- is: v_refer
+  from: mem_o_law_closure
+  to: v_assume
+- is: v_refer
+  from: mem_o_law_closure
+  to: v_derive
+- is: v_refer
+  from: mem_o_law_closure
+  to: mem_q_norm
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -2647,6 +2678,9 @@ facts:
   to: mem_o_does_fit
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_law_closure
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_8
@@ -2894,3 +2928,6 @@ facts:
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
+- is: v_measure
+  from: mem_o_law_closure
+  to: law_rule

@@ -449,6 +449,10 @@ records:
   id: mem_d_indist0
   refs: [mem_t_indist0, mem_o_st_4, memory, v_express, mem_q_obj, mem_r_root]
 - is: m_open
+  id: mem_o_law_closure
+  refs: [memory, interp, laws, law_rule, law_relation, v_measure, v_assume, v_derive, mem_q_norm]
+  does: [[v_measure, law_rule]]
+- is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
 - is: m_open
@@ -466,6 +470,7 @@ vals:
   mem_o_code_nl: {order: 0.6}
   mem_o_namespace: {order: 0.7}
   mem_o_readload: {order: 0.55}
+  mem_o_law_closure: {order: 0.56}
   mem_o_ns_assign: {order: 0.8}
   mem_o_ns_axiom: {order: 0.9}
   mem_o_ebnf: {order: 1.1}
