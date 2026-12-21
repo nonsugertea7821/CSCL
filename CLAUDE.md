@@ -72,6 +72,27 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_k_index)
 - D[mem_exempt_record_self]: exists(a) ∧ a = memory.m_record ⇒ int_r_exempt(a)
 - D[mem_exempt_record_below]: r_ancestor(a, memory.m_record) ⇒ int_r_exempt(a)
+- D[mem_rel_ref]: verb(c) = refer ∧ from(c) = a ∧ to(c) = b ⇒ mem_r_ref(a, b)
+- D[mem_diff_a_ref]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_ref(a, c) ∧ ¬mem_r_ref(b, c) ⇒ mem_r_diff(a, b)
+- D[mem_diff_b_ref]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_ref(b, c) ∧ ¬mem_r_ref(a, c) ⇒ mem_r_diff(a, b)
+- D[mem_rel_do_measure]: verb(c) = syntax.v_measure ∧ from(c) = a ∧ to(c) = b ⇒ mem_r_do_measure(a, b)
+- D[mem_diff_a_do_measure]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_measure(a, c) ∧ ¬mem_r_do_measure(b, c) ⇒ mem_r_diff(a, b)
+- D[mem_diff_b_do_measure]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_measure(b, c) ∧ ¬mem_r_do_measure(a, c) ⇒ mem_r_diff(a, b)
+- D[mem_rel_do_express]: verb(c) = ontology.v_express ∧ from(c) = a ∧ to(c) = b ⇒ mem_r_do_express(a, b)
+- D[mem_diff_a_do_express]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_express(a, c) ∧ ¬mem_r_do_express(b, c) ⇒ mem_r_diff(a, b)
+- D[mem_diff_b_do_express]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_express(b, c) ∧ ¬mem_r_do_express(a, c) ⇒ mem_r_diff(a, b)
+- D[mem_rel_do_externalize]: verb(c) = memory.v_externalize ∧ from(c) = a ∧ to(c) = b ⇒ mem_r_do_externalize(a, b)
+- D[mem_diff_a_do_externalize]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_externalize(a, c) ∧ ¬mem_r_do_externalize(b, c) ⇒ mem_r_diff(a, b)
+- D[mem_diff_b_do_externalize]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_externalize(b, c) ∧ ¬mem_r_do_externalize(a, c) ⇒ mem_r_diff(a, b)
+- D[mem_rel_do_design]: verb(c) = ontology.v_design ∧ from(c) = a ∧ to(c) = b ⇒ mem_r_do_design(a, b)
+- D[mem_diff_a_do_design]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_design(a, c) ∧ ¬mem_r_do_design(b, c) ⇒ mem_r_diff(a, b)
+- D[mem_diff_b_do_design]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_design(b, c) ∧ ¬mem_r_do_design(a, c) ⇒ mem_r_diff(a, b)
+- D[mem_rel_do_after]: verb(c) = ontology.v_come_after ∧ from(c) = a ∧ to(c) = b ⇒ mem_r_do_after(a, b)
+- D[mem_diff_a_do_after]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_after(a, c) ∧ ¬mem_r_do_after(b, c) ⇒ mem_r_diff(a, b)
+- D[mem_diff_b_do_after]: kind(a) = m_open ∧ kind(b) = m_open ∧ mem_r_do_after(b, c) ∧ ¬mem_r_do_after(a, c) ⇒ mem_r_diff(a, b)
+- D[mem_closed_by_decision]: kind(a) = m_decision ∧ mem_r_ref(a, b) ⇒ mem_r_closed(b)
+- D[mem_closed_by_measure]: kind(a) = m_measure ∧ mem_r_ref(a, b) ⇒ mem_r_closed(b)
+- Q[mem_open_distinct]: kind(a) = m_open ∧ kind(b) = m_open ∧ a ≠ b ∧ ¬mem_r_closed(a) ∧ ¬mem_r_closed(b) ⇒ mem_r_diff(a, b)
 
 ### 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
 
@@ -105,8 +126,9 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_decision_0
 - m_record  mem_f_decision_1
 - m_record  mem_f_decision_2
+- m_record  mem_f_decision_3
 
-概念（記録が参照する。`recall about 概念` で、その概念を参照する記録を引く）: acyclic, axiom_law, concept_expression, cscl, definition, exec, executor, exp_abstraction_split, exp_acceptance_def, exp_change_footprint, exp_execution_def, exp_exit_check, exp_interpretation, exp_lean_defs, exp_memory_domain, exp_norm_def, exp_obs_k, heartbeat, identifier, interp, ja_dict, law_given, law_relation, law_rule, laws, m_adr, m_autorun, m_canon, m_exit_check, m_finite_window, m_open, m_report, m_shared, m_turn, memory, monotone, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, pillar, r_limit, role, runtime, single, specific, syntax, theorem_law, v_assume, v_derive, v_design, v_execute, v_express, v_externalize, v_fold, v_follow, v_measure, v_require
+概念（記録が参照する。`recall about 概念` で、その概念を参照する記録を引く）: acyclic, axiom_law, concept_expression, cscl, definition, exec, executor, exp_abstraction_split, exp_acceptance_def, exp_change_footprint, exp_execution_def, exp_exit_check, exp_interpretation, exp_lean_defs, exp_memory_domain, exp_norm_def, exp_obs_k, heartbeat, identifier, interp, ja_dict, law_given, law_relation, law_rule, laws, m_adr, m_autorun, m_canon, m_exit_check, m_finite_window, m_open, m_report, m_shared, m_turn, mem_open_distinct, mem_r_closed, mem_r_diff, memory, monotone, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, pillar, r_limit, role, runtime, single, specific, syntax, theorem_law, v_assume, v_derive, v_design, v_execute, v_express, v_externalize, v_fold, v_follow, v_measure, v_require
 <!-- canon:end -->
 
 言語としての CSCL の完成が目的（ロードマップは docs/roadmap.md）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。

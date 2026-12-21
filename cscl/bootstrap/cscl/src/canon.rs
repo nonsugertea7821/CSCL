@@ -155,6 +155,20 @@ pub fn labels(root: &Path) -> std::collections::HashMap<String, String> {
     text
 }
 
+/// 前提を（一部でも）式にした法則の識別子（premises.yaml の laws）。前提の識別子 → 法則
+pub fn premise_laws(root: &Path) -> std::collections::BTreeMap<String, Vec<String>> {
+    let y: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(root.join("cscl/bootstrap/canon/premises.yaml")).unwrap_or_default()).unwrap_or(serde_yaml::Value::Null);
+    let mut m = std::collections::BTreeMap::new();
+    for p in y.get("premises").and_then(|p| p.as_sequence()).cloned().unwrap_or_default() {
+        let id = p.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+        let ls: Vec<String> = p.get("laws").and_then(|g| g.as_sequence()).map(|g| g.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+        if !ls.is_empty() {
+            m.insert(id, ls);
+        }
+    }
+    m
+}
+
 /// 前提の個体の識別子（P2 → pr_p2）
 pub fn premise_node(id: &str) -> String {
     format!("pr_{}", id.to_lowercase())
@@ -164,10 +178,11 @@ pub fn premise_node(id: &str) -> String {
 pub fn premises_text(root: &Path) -> String {
     let ps = premises(root);
     let lb = labels(root);
+    let pl = premise_laws(root);
     let mut o = String::new();
     for (id, _, g, _) in &ps {
         let n = premise_node(id);
-        o.push_str(&format!("premise {n} [{}] guard={} formalized=no\n", lb.get(&n).cloned().unwrap_or_default(), if g.is_empty() { "-".to_string() } else { g.join(",") }));
+        o.push_str(&format!("premise {n} [{}] guard={} laws={} formalized=no\n", lb.get(&n).cloned().unwrap_or_default(), if g.is_empty() { "-".to_string() } else { g.join(",") }, pl.get(id).map(|l| l.join(",")).unwrap_or_else(|| "-".to_string())));
     }
     o
 }

@@ -357,6 +357,17 @@ pub fn run(args: Vec<String>) -> i32 {
         let ps = crate::canon::premises(&head);
         let src = std::fs::read_to_string(head.join("cscl/bootstrap/cscl/src/exit_check.rs")).unwrap_or_default();
         let hb = std::fs::read_to_string(head.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
+        let pl = crate::canon::premise_laws(&head);
+        let mut lawtext = String::new();
+        for sub in ["cscl/library", "cscl/toolchain", "cscl/generated"] {
+            for d in std::fs::read_dir(head.join(sub)).into_iter().flatten().flatten() {
+                for f in std::fs::read_dir(d.path()).into_iter().flatten().flatten() {
+                    if f.path().extension().map_or(false, |e| e == "yaml") {
+                        lawtext.push_str(&std::fs::read_to_string(f.path()).unwrap_or_default());
+                    }
+                }
+            }
+        }
         let mut bad: Vec<String> = vec![];
         for (id, t, g, todo) in &ps {
             if t.is_empty() || !hb.contains(&crate::canon::premise_node(id)) {
@@ -365,9 +376,15 @@ pub fn run(args: Vec<String>) -> i32 {
             if g.is_empty() && todo.is_empty() {
                 bad.push(format!("{id}: 保証も課題も無い"));
             }
+            let miss = |x: &str| format!("{id}: 行 {x} が無い");
             for x in g {
                 if !src.contains(&format!("row(\"{x}\"")) {
-                    bad.push(format!("{id}: 行 {x} が無い"));
+                    bad.push(miss(x));
+                }
+            }
+            for x in pl.get(id).cloned().unwrap_or_default() {
+                if !lawtext.contains(&format!("\n  {x}:\n")) {
+                    bad.push(miss(&x));
                 }
             }
         }

@@ -544,6 +544,12 @@ records:
 - is: m_measure
   id: mem_t_p2_form
   refs: [pil_record, mem_q_obj, v_measure, v_assume, v_require]
+- is: m_measure
+  id: mem_t_p2_law
+  refs: [mem_t_p2_form, mem_open_distinct, mem_r_diff, mem_r_closed, v_measure]
+- is: m_decision
+  id: mem_d_p2_law
+  refs: [mem_t_p2_law, mem_open_distinct, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -587,6 +593,7 @@ vals:
   mem_t_leaf: {count: 4}
   mem_t_split: {count: 425}
   mem_t_p2_form: {count: 17}
+  mem_t_p2_law: {count: 2}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

@@ -166,6 +166,64 @@ individuals:
     is: law_rule
   mem_exempt_record_below:
     is: law_rule
+  mem_r_closed:
+    is: law_relation
+  mem_r_diff:
+    is: law_relation
+  mem_r_ref:
+    is: law_relation
+  mem_r_do_measure:
+    is: law_relation
+  mem_r_do_express:
+    is: law_relation
+  mem_r_do_externalize:
+    is: law_relation
+  mem_r_do_design:
+    is: law_relation
+  mem_r_do_after:
+    is: law_relation
+  mem_rel_ref:
+    is: law_rule
+  mem_diff_a_ref:
+    is: law_rule
+  mem_diff_b_ref:
+    is: law_rule
+  mem_rel_do_measure:
+    is: law_rule
+  mem_diff_a_do_measure:
+    is: law_rule
+  mem_diff_b_do_measure:
+    is: law_rule
+  mem_rel_do_express:
+    is: law_rule
+  mem_diff_a_do_express:
+    is: law_rule
+  mem_diff_b_do_express:
+    is: law_rule
+  mem_rel_do_externalize:
+    is: law_rule
+  mem_diff_a_do_externalize:
+    is: law_rule
+  mem_diff_b_do_externalize:
+    is: law_rule
+  mem_rel_do_design:
+    is: law_rule
+  mem_diff_a_do_design:
+    is: law_rule
+  mem_diff_b_do_design:
+    is: law_rule
+  mem_rel_do_after:
+    is: law_rule
+  mem_diff_a_do_after:
+    is: law_rule
+  mem_diff_b_do_after:
+    is: law_rule
+  mem_closed_by_decision:
+    is: law_rule
+  mem_closed_by_measure:
+    is: law_rule
+  mem_open_distinct:
+    is: law_rule
   mem_q_root:
     is: m_interp
   mem_r_root:
@@ -576,6 +634,12 @@ individuals:
     is: m_measure
     val:
       count: 17
+  mem_t_p2_law:
+    is: m_measure
+    val:
+      count: 2
+  mem_d_p2_law:
+    is: m_decision
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -627,6 +691,8 @@ individuals:
   mem_f_decision_1:
     is: m_record
   mem_f_decision_2:
+    is: m_record
+  mem_f_decision_3:
     is: m_record
 facts:
 - is: v_use
@@ -776,6 +842,596 @@ facts:
   to:
     is: int_r_exempt
     from: var1
+- is: v_assume
+  from: mem_rel_ref
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_refer
+- is: v_assume
+  from: mem_rel_ref
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_rel_ref
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_rel_ref
+  to:
+    is: mem_r_ref
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_a_ref
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_ref
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_ref
+  to:
+    is: mem_r_ref
+    from: var1
+    to: var3
+- is: v_assume
+  from: mem_diff_a_ref
+  to:
+    is: mem_r_ref
+    from: var2
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_a_ref
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_b_ref
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_ref
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_ref
+  to:
+    is: mem_r_ref
+    from: var2
+    to: var3
+- is: v_assume
+  from: mem_diff_b_ref
+  to:
+    is: mem_r_ref
+    from: var1
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_b_ref
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_rel_do_measure
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_measure
+- is: v_assume
+  from: mem_rel_do_measure
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_rel_do_measure
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_rel_do_measure
+  to:
+    is: mem_r_do_measure
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_a_do_measure
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_measure
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_measure
+  to:
+    is: mem_r_do_measure
+    from: var1
+    to: var3
+- is: v_assume
+  from: mem_diff_a_do_measure
+  to:
+    is: mem_r_do_measure
+    from: var2
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_a_do_measure
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_b_do_measure
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_measure
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_measure
+  to:
+    is: mem_r_do_measure
+    from: var2
+    to: var3
+- is: v_assume
+  from: mem_diff_b_do_measure
+  to:
+    is: mem_r_do_measure
+    from: var1
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_b_do_measure
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_rel_do_express
+  to:
+    is: fact_verb
+    from: var3
+    to: ontology.v_express
+- is: v_assume
+  from: mem_rel_do_express
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_rel_do_express
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_rel_do_express
+  to:
+    is: mem_r_do_express
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_a_do_express
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_express
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_express
+  to:
+    is: mem_r_do_express
+    from: var1
+    to: var3
+- is: v_assume
+  from: mem_diff_a_do_express
+  to:
+    is: mem_r_do_express
+    from: var2
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_a_do_express
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_b_do_express
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_express
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_express
+  to:
+    is: mem_r_do_express
+    from: var2
+    to: var3
+- is: v_assume
+  from: mem_diff_b_do_express
+  to:
+    is: mem_r_do_express
+    from: var1
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_b_do_express
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_rel_do_externalize
+  to:
+    is: fact_verb
+    from: var3
+    to: memory.v_externalize
+- is: v_assume
+  from: mem_rel_do_externalize
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_rel_do_externalize
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_rel_do_externalize
+  to:
+    is: mem_r_do_externalize
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_a_do_externalize
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_externalize
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_externalize
+  to:
+    is: mem_r_do_externalize
+    from: var1
+    to: var3
+- is: v_assume
+  from: mem_diff_a_do_externalize
+  to:
+    is: mem_r_do_externalize
+    from: var2
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_a_do_externalize
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_b_do_externalize
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_externalize
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_externalize
+  to:
+    is: mem_r_do_externalize
+    from: var2
+    to: var3
+- is: v_assume
+  from: mem_diff_b_do_externalize
+  to:
+    is: mem_r_do_externalize
+    from: var1
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_b_do_externalize
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_rel_do_design
+  to:
+    is: fact_verb
+    from: var3
+    to: ontology.v_design
+- is: v_assume
+  from: mem_rel_do_design
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_rel_do_design
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_rel_do_design
+  to:
+    is: mem_r_do_design
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_a_do_design
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_design
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_design
+  to:
+    is: mem_r_do_design
+    from: var1
+    to: var3
+- is: v_assume
+  from: mem_diff_a_do_design
+  to:
+    is: mem_r_do_design
+    from: var2
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_a_do_design
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_b_do_design
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_design
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_design
+  to:
+    is: mem_r_do_design
+    from: var2
+    to: var3
+- is: v_assume
+  from: mem_diff_b_do_design
+  to:
+    is: mem_r_do_design
+    from: var1
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_b_do_design
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_rel_do_after
+  to:
+    is: fact_verb
+    from: var3
+    to: ontology.v_come_after
+- is: v_assume
+  from: mem_rel_do_after
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: mem_rel_do_after
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_derive
+  from: mem_rel_do_after
+  to:
+    is: mem_r_do_after
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_a_do_after
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_after
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_a_do_after
+  to:
+    is: mem_r_do_after
+    from: var1
+    to: var3
+- is: v_assume
+  from: mem_diff_a_do_after
+  to:
+    is: mem_r_do_after
+    from: var2
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_a_do_after
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_diff_b_do_after
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_after
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_diff_b_do_after
+  to:
+    is: mem_r_do_after
+    from: var2
+    to: var3
+- is: v_assume
+  from: mem_diff_b_do_after
+  to:
+    is: mem_r_do_after
+    from: var1
+    to: var3
+    neg: true
+- is: v_derive
+  from: mem_diff_b_do_after
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_assume
+  from: mem_closed_by_decision
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_decision
+- is: v_assume
+  from: mem_closed_by_decision
+  to:
+    is: mem_r_ref
+    from: var1
+    to: var2
+- is: v_derive
+  from: mem_closed_by_decision
+  to:
+    is: mem_r_closed
+    from: var2
+- is: v_assume
+  from: mem_closed_by_measure
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_measure
+- is: v_assume
+  from: mem_closed_by_measure
+  to:
+    is: mem_r_ref
+    from: var1
+    to: var2
+- is: v_derive
+  from: mem_closed_by_measure
+  to:
+    is: mem_r_closed
+    from: var2
+- is: v_assume
+  from: mem_open_distinct
+  to:
+    is: r_ind_kind
+    from: var1
+    to: m_open
+- is: v_assume
+  from: mem_open_distinct
+  to:
+    is: r_ind_kind
+    from: var2
+    to: m_open
+- is: v_assume
+  from: mem_open_distinct
+  to:
+    is: same
+    from: var1
+    to: var2
+    neg: true
+- is: v_assume
+  from: mem_open_distinct
+  to:
+    is: mem_r_closed
+    from: var1
+    neg: true
+- is: v_assume
+  from: mem_open_distinct
+  to:
+    is: mem_r_closed
+    from: var2
+    neg: true
+- is: v_require
+  from: mem_open_distinct
+  to:
+    is: mem_r_diff
+    from: var1
+    to: var2
+- is: v_presume
+  from: memory
+  to: closed_world
 - is: v_refer
   from: mem_q_root
   to: mem_r_root
@@ -3072,6 +3728,39 @@ facts:
   from: mem_t_p2_form
   to: v_require
 - is: v_refer
+  from: mem_t_p2_law
+  to: mem_t_p2_form
+- is: v_refer
+  from: mem_t_p2_law
+  to: mem_open_distinct
+- is: v_refer
+  from: mem_t_p2_law
+  to: mem_r_diff
+- is: v_refer
+  from: mem_t_p2_law
+  to: mem_r_closed
+- is: v_refer
+  from: mem_t_p2_law
+  to: v_measure
+- is: v_refer
+  from: mem_d_p2_law
+  to: mem_t_p2_law
+- is: v_refer
+  from: mem_d_p2_law
+  to: mem_open_distinct
+- is: v_refer
+  from: mem_d_p2_law
+  to: pil_record
+- is: v_refer
+  from: mem_d_p2_law
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_p2_law
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_p2_law
+  to: mem_r_root
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -3534,6 +4223,9 @@ facts:
   from: mem_f_measure_3
   to: mem_t_p2_form
 - is: v_fold
+  from: mem_f_measure_3
+  to: mem_t_p2_law
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -3605,6 +4297,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_2
   to: mem_d_toolchain
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_p2_law
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier

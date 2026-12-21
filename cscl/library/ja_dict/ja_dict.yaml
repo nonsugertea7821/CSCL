@@ -3646,6 +3646,122 @@ individuals:
     is: word
     val:
       text: 実験 観察 k
+  w912:
+    is: word
+    val:
+      text: 記録は、決定か測定に閉じられている
+  w913:
+    is: word
+    val:
+      text: 内容が異なる 2 つの開いた問い
+  w914:
+    is: word
+    val:
+      text: 参照する関係
+  w915:
+    is: word
+    val:
+      text: 記録の参照を事実から導く
+  w916:
+    is: word
+    val:
+      text: 参照の違いで内容が異なる（前の側）
+  w917:
+    is: word
+    val:
+      text: 参照の違いで内容が異なる（後の側）
+  w918:
+    is: word
+    val:
+      text: 内容が測定の関係
+  w919:
+    is: word
+    val:
+      text: 記録の内容が測定を事実から導く
+  w920:
+    is: word
+    val:
+      text: 内容が測定の違いで内容が異なる（前の側）
+  w921:
+    is: word
+    val:
+      text: 内容が測定の違いで内容が異なる（後の側）
+  w922:
+    is: word
+    val:
+      text: 内容が記述の関係
+  w923:
+    is: word
+    val:
+      text: 記録の内容が記述を事実から導く
+  w924:
+    is: word
+    val:
+      text: 内容が記述の違いで内容が異なる（前の側）
+  w925:
+    is: word
+    val:
+      text: 内容が記述の違いで内容が異なる（後の側）
+  w926:
+    is: word
+    val:
+      text: 内容が外部化の関係
+  w927:
+    is: word
+    val:
+      text: 記録の内容が外部化を事実から導く
+  w928:
+    is: word
+    val:
+      text: 内容が外部化の違いで内容が異なる（前の側）
+  w929:
+    is: word
+    val:
+      text: 内容が外部化の違いで内容が異なる（後の側）
+  w930:
+    is: word
+    val:
+      text: 内容が設計の関係
+  w931:
+    is: word
+    val:
+      text: 記録の内容が設計を事実から導く
+  w932:
+    is: word
+    val:
+      text: 内容が設計の違いで内容が異なる（前の側）
+  w933:
+    is: word
+    val:
+      text: 内容が設計の違いで内容が異なる（後の側）
+  w934:
+    is: word
+    val:
+      text: 内容が後続の関係
+  w935:
+    is: word
+    val:
+      text: 記録の内容が後続を事実から導く
+  w936:
+    is: word
+    val:
+      text: 内容が後続の違いで内容が異なる（前の側）
+  w937:
+    is: word
+    val:
+      text: 内容が後続の違いで内容が異なる（後の側）
+  w938:
+    is: word
+    val:
+      text: 決定に参照された開いた問いは閉じる
+  w939:
+    is: word
+    val:
+      text: 測定に参照された開いた問いは閉じる
+  w940:
+    is: word
+    val:
+      text: 閉じていない開いた問いは、内容で区別できる
 facts:
 - is: v_use
   from: ja_dict
@@ -6425,3 +6541,90 @@ facts:
 - is: v_refer
   from: w911
   to: exp_obs_k
+- is: v_refer
+  from: w912
+  to: mem_r_closed
+- is: v_refer
+  from: w913
+  to: mem_r_diff
+- is: v_refer
+  from: w914
+  to: mem_r_ref
+- is: v_refer
+  from: w915
+  to: mem_rel_ref
+- is: v_refer
+  from: w916
+  to: mem_diff_a_ref
+- is: v_refer
+  from: w917
+  to: mem_diff_b_ref
+- is: v_refer
+  from: w918
+  to: mem_r_do_measure
+- is: v_refer
+  from: w919
+  to: mem_rel_do_measure
+- is: v_refer
+  from: w920
+  to: mem_diff_a_do_measure
+- is: v_refer
+  from: w921
+  to: mem_diff_b_do_measure
+- is: v_refer
+  from: w922
+  to: mem_r_do_express
+- is: v_refer
+  from: w923
+  to: mem_rel_do_express
+- is: v_refer
+  from: w924
+  to: mem_diff_a_do_express
+- is: v_refer
+  from: w925
+  to: mem_diff_b_do_express
+- is: v_refer
+  from: w926
+  to: mem_r_do_externalize
+- is: v_refer
+  from: w927
+  to: mem_rel_do_externalize
+- is: v_refer
+  from: w928
+  to: mem_diff_a_do_externalize
+- is: v_refer
+  from: w929
+  to: mem_diff_b_do_externalize
+- is: v_refer
+  from: w930
+  to: mem_r_do_design
+- is: v_refer
+  from: w931
+  to: mem_rel_do_design
+- is: v_refer
+  from: w932
+  to: mem_diff_a_do_design
+- is: v_refer
+  from: w933
+  to: mem_diff_b_do_design
+- is: v_refer
+  from: w934
+  to: mem_r_do_after
+- is: v_refer
+  from: w935
+  to: mem_rel_do_after
+- is: v_refer
+  from: w936
+  to: mem_diff_a_do_after
+- is: v_refer
+  from: w937
+  to: mem_diff_b_do_after
+- is: v_refer
+  from: w938
+  to: mem_closed_by_decision
+- is: v_refer
+  from: w939
+  to: mem_closed_by_measure
+- is: v_refer
+  from: w940
+  to: mem_open_distinct
