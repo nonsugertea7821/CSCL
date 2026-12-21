@@ -75,31 +75,34 @@ records:
   refs: [mem_r_unease, mem_t_count, mem_q_norm, mem_q_obj, mem_r_root]
 - is: m_open
   id: mem_o_lean_192
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
+  does: [[v_measure, expression_part]]
 - is: m_open
   id: mem_o_lean_194
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
 - is: m_open
   id: mem_o_lean_196
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
+  does: [[v_express, concept_expression]]
 - is: m_open
   id: mem_o_lean_197
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
+  does: [[v_measure, obsk]]
 - is: m_open
   id: mem_o_lean_198
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
 - is: m_open
   id: mem_o_lean_199
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
 - is: m_open
   id: mem_o_lean_200
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0012]
 - is: m_open
   id: mem_o_lean_244
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0013]
 - is: m_open
   id: mem_o_lean_246
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0013]
 - is: m_open
   id: mem_o_ref_roles
   refs: [memory, syntax]
@@ -117,48 +120,48 @@ records:
   refs: [memory, syntax]
 - is: m_open
   id: mem_o_lean_262
-  refs: [memory, interp]
+  refs: [memory, interp, exp_change_footprint]
   does: [[v_measure, law_rule]]
 - is: m_open
   id: mem_o_lean_265
-  refs: [memory, interp]
+  refs: [memory, interp, exp_abstraction_split]
   does: [[v_measure, ontology]]
 - is: m_open
   id: mem_o_lean_267
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0015]
 - is: m_open
   id: mem_o_adr14
   refs: [memory, syntax]
 - is: m_open
   id: mem_o_lean_4
-  refs: [memory, interp]
+  refs: [memory, interp, mem_a_0009]
 - is: m_open
   id: mem_o_lean_284
-  refs: [memory, interp]
+  refs: [memory, interp, exp_exit_check]
   does: [[v_measure, m_exit_check]]
 - is: m_open
   id: mem_o_lean_285
-  refs: [memory, interp]
+  refs: [memory, interp, exp_memory_domain]
 - is: m_open
   id: mem_o_lean_286
-  refs: [memory, interp]
+  refs: [memory, interp, exp_acceptance_def, exp_execution_def, exp_interpretation, exp_lean_defs, exp_norm_def]
 - is: m_open
   id: mem_o_lean_287
-  refs: [memory, interp]
+  refs: [memory, interp, exp_norm_def, exp_obs_k]
 - is: m_open
   id: mem_o_lean_288
-  refs: [memory, interp]
+  refs: [memory, interp, exp_acceptance_def]
   does: [[v_measure, m_turn]]
 - is: m_open
   id: mem_o_lean_289
-  refs: [memory, interp]
+  refs: [memory, interp, exp_acceptance_def]
   does: [[v_measure, m_report]]
 - is: m_open
   id: mem_o_lean_290
-  refs: [memory, interp]
+  refs: [memory, interp, exp_obs_k]
 - is: m_open
   id: mem_o_lean_291
-  refs: [memory, interp]
+  refs: [memory, interp, exp_lean_defs]
 - is: m_measure
   id: mem_t_afc
   refs: [mem_o_lean_267, memory]
@@ -404,6 +407,18 @@ records:
 - is: m_decision
   id: mem_d_law_status
   refs: [mem_t_lawstatus, mem_q_namespace, syntax, laws, axiom_law, theorem_law, v_follow, mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_adr
+  id: mem_a_0009
+  refs: [mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_adr
+  id: mem_a_0012
+  refs: [mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_adr
+  id: mem_a_0013
+  refs: [mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_adr
+  id: mem_a_0015
+  refs: [mem_q_obj, mem_q_norm, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}

@@ -128,6 +128,26 @@ individuals:
     is: law_rule
   mem_decision_reaches_root:
     is: law_rule
+  exp_abstraction_split:
+    is: experiment
+  exp_acceptance_def:
+    is: experiment
+  exp_change_footprint:
+    is: experiment
+  exp_exit_check:
+    is: experiment
+  exp_execution_def:
+    is: experiment
+  exp_interpretation:
+    is: experiment
+  exp_lean_defs:
+    is: experiment
+  exp_memory_domain:
+    is: experiment
+  exp_norm_def:
+    is: experiment
+  exp_obs_k:
+    is: experiment
   org_human:
     is: referrer
   org_me:
@@ -460,6 +480,14 @@ individuals:
       count: 3
   mem_d_law_status:
     is: m_decision
+  mem_a_0009:
+    is: m_adr
+  mem_a_0012:
+    is: m_adr
+  mem_a_0013:
+    is: m_adr
+  mem_a_0015:
+    is: m_adr
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -856,11 +884,17 @@ facts:
   from: mem_o_lean_192
   to: interp
 - is: v_refer
+  from: mem_o_lean_192
+  to: mem_a_0012
+- is: v_refer
   from: mem_o_lean_194
   to: memory
 - is: v_refer
   from: mem_o_lean_194
   to: interp
+- is: v_refer
+  from: mem_o_lean_194
+  to: mem_a_0012
 - is: v_refer
   from: mem_o_lean_196
   to: memory
@@ -868,11 +902,17 @@ facts:
   from: mem_o_lean_196
   to: interp
 - is: v_refer
+  from: mem_o_lean_196
+  to: mem_a_0012
+- is: v_refer
   from: mem_o_lean_197
   to: memory
 - is: v_refer
   from: mem_o_lean_197
   to: interp
+- is: v_refer
+  from: mem_o_lean_197
+  to: mem_a_0012
 - is: v_refer
   from: mem_o_lean_198
   to: memory
@@ -880,11 +920,17 @@ facts:
   from: mem_o_lean_198
   to: interp
 - is: v_refer
+  from: mem_o_lean_198
+  to: mem_a_0012
+- is: v_refer
   from: mem_o_lean_199
   to: memory
 - is: v_refer
   from: mem_o_lean_199
   to: interp
+- is: v_refer
+  from: mem_o_lean_199
+  to: mem_a_0012
 - is: v_refer
   from: mem_o_lean_200
   to: memory
@@ -892,17 +938,26 @@ facts:
   from: mem_o_lean_200
   to: interp
 - is: v_refer
+  from: mem_o_lean_200
+  to: mem_a_0012
+- is: v_refer
   from: mem_o_lean_244
   to: memory
 - is: v_refer
   from: mem_o_lean_244
   to: interp
 - is: v_refer
+  from: mem_o_lean_244
+  to: mem_a_0013
+- is: v_refer
   from: mem_o_lean_246
   to: memory
 - is: v_refer
   from: mem_o_lean_246
   to: interp
+- is: v_refer
+  from: mem_o_lean_246
+  to: mem_a_0013
 - is: v_refer
   from: mem_o_ref_roles
   to: memory
@@ -940,17 +995,26 @@ facts:
   from: mem_o_lean_262
   to: interp
 - is: v_refer
+  from: mem_o_lean_262
+  to: exp_change_footprint
+- is: v_refer
   from: mem_o_lean_265
   to: memory
 - is: v_refer
   from: mem_o_lean_265
   to: interp
 - is: v_refer
+  from: mem_o_lean_265
+  to: exp_abstraction_split
+- is: v_refer
   from: mem_o_lean_267
   to: memory
 - is: v_refer
   from: mem_o_lean_267
   to: interp
+- is: v_refer
+  from: mem_o_lean_267
+  to: mem_a_0015
 - is: v_refer
   from: mem_o_adr14
   to: memory
@@ -964,11 +1028,17 @@ facts:
   from: mem_o_lean_4
   to: interp
 - is: v_refer
+  from: mem_o_lean_4
+  to: mem_a_0009
+- is: v_refer
   from: mem_o_lean_284
   to: memory
 - is: v_refer
   from: mem_o_lean_284
   to: interp
+- is: v_refer
+  from: mem_o_lean_284
+  to: exp_exit_check
 - is: v_refer
   from: mem_o_lean_285
   to: memory
@@ -976,11 +1046,29 @@ facts:
   from: mem_o_lean_285
   to: interp
 - is: v_refer
+  from: mem_o_lean_285
+  to: exp_memory_domain
+- is: v_refer
   from: mem_o_lean_286
   to: memory
 - is: v_refer
   from: mem_o_lean_286
   to: interp
+- is: v_refer
+  from: mem_o_lean_286
+  to: exp_acceptance_def
+- is: v_refer
+  from: mem_o_lean_286
+  to: exp_execution_def
+- is: v_refer
+  from: mem_o_lean_286
+  to: exp_interpretation
+- is: v_refer
+  from: mem_o_lean_286
+  to: exp_lean_defs
+- is: v_refer
+  from: mem_o_lean_286
+  to: exp_norm_def
 - is: v_refer
   from: mem_o_lean_287
   to: memory
@@ -988,11 +1076,20 @@ facts:
   from: mem_o_lean_287
   to: interp
 - is: v_refer
+  from: mem_o_lean_287
+  to: exp_norm_def
+- is: v_refer
+  from: mem_o_lean_287
+  to: exp_obs_k
+- is: v_refer
   from: mem_o_lean_288
   to: memory
 - is: v_refer
   from: mem_o_lean_288
   to: interp
+- is: v_refer
+  from: mem_o_lean_288
+  to: exp_acceptance_def
 - is: v_refer
   from: mem_o_lean_289
   to: memory
@@ -1000,17 +1097,26 @@ facts:
   from: mem_o_lean_289
   to: interp
 - is: v_refer
+  from: mem_o_lean_289
+  to: exp_acceptance_def
+- is: v_refer
   from: mem_o_lean_290
   to: memory
 - is: v_refer
   from: mem_o_lean_290
   to: interp
 - is: v_refer
+  from: mem_o_lean_290
+  to: exp_obs_k
+- is: v_refer
   from: mem_o_lean_291
   to: memory
 - is: v_refer
   from: mem_o_lean_291
   to: interp
+- is: v_refer
+  from: mem_o_lean_291
+  to: exp_lean_defs
 - is: v_refer
   from: mem_t_afc
   to: mem_o_lean_267
@@ -2112,6 +2218,42 @@ facts:
 - is: v_refer
   from: mem_d_law_status
   to: mem_r_root
+- is: v_refer
+  from: mem_a_0009
+  to: mem_q_obj
+- is: v_refer
+  from: mem_a_0009
+  to: mem_q_norm
+- is: v_refer
+  from: mem_a_0009
+  to: mem_r_root
+- is: v_refer
+  from: mem_a_0012
+  to: mem_q_obj
+- is: v_refer
+  from: mem_a_0012
+  to: mem_q_norm
+- is: v_refer
+  from: mem_a_0012
+  to: mem_r_root
+- is: v_refer
+  from: mem_a_0013
+  to: mem_q_obj
+- is: v_refer
+  from: mem_a_0013
+  to: mem_q_norm
+- is: v_refer
+  from: mem_a_0013
+  to: mem_r_root
+- is: v_refer
+  from: mem_a_0015
+  to: mem_q_obj
+- is: v_refer
+  from: mem_a_0015
+  to: mem_q_norm
+- is: v_refer
+  from: mem_a_0015
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2484,6 +2626,15 @@ facts:
 - is: v_fold
   from: mem_f_decision_2
   to: mem_d_law_status
+- is: v_measure
+  from: mem_o_lean_192
+  to: expression_part
+- is: v_express
+  from: mem_o_lean_196
+  to: concept_expression
+- is: v_measure
+  from: mem_o_lean_197
+  to: obsk
 - is: v_measure
   from: mem_o_lean_262
   to: law_rule

@@ -3606,6 +3606,46 @@ individuals:
     is: word
     val:
       text: 定理の法則
+  w902:
+    is: word
+    val:
+      text: 実験 抽象の分割
+  w903:
+    is: word
+    val:
+      text: 実験 受け入れ条件の定義
+  w904:
+    is: word
+    val:
+      text: 実験 変更の影響範囲
+  w905:
+    is: word
+    val:
+      text: 実験 Exit Check
+  w906:
+    is: word
+    val:
+      text: 実験 実行の定義
+  w907:
+    is: word
+    val:
+      text: 実験 解釈の定義
+  w908:
+    is: word
+    val:
+      text: 実験 Lean での定義
+  w909:
+    is: word
+    val:
+      text: 実験 記憶ドメイン
+  w910:
+    is: word
+    val:
+      text: 実験 規範の定義
+  w911:
+    is: word
+    val:
+      text: 実験 観察 k
 facts:
 - is: v_use
   from: ja_dict
@@ -6355,3 +6395,33 @@ facts:
 - is: v_refer
   from: w901
   to: theorem_law
+- is: v_refer
+  from: w902
+  to: exp_abstraction_split
+- is: v_refer
+  from: w903
+  to: exp_acceptance_def
+- is: v_refer
+  from: w904
+  to: exp_change_footprint
+- is: v_refer
+  from: w905
+  to: exp_exit_check
+- is: v_refer
+  from: w906
+  to: exp_execution_def
+- is: v_refer
+  from: w907
+  to: exp_interpretation
+- is: v_refer
+  from: w908
+  to: exp_lean_defs
+- is: v_refer
+  from: w909
+  to: exp_memory_domain
+- is: v_refer
+  from: w910
+  to: exp_norm_def
+- is: v_refer
+  from: w911
+  to: exp_obs_k
