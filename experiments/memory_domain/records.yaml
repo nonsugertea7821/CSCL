@@ -446,6 +446,13 @@ records:
   refs: [mem_q_onediff, mem_t_onediff, single, r_limit, law_rule, concept_expression, definition, v_assume, v_require, v_design]
   does: [[v_express, law_rule]]
 - is: m_interp
+  id: mem_q_mono_same
+  refs: [mem_q_monotone, mem_t_mono_origin, mem_t_mono, law_rule, monotone, specific, concept_expression, definition, org_human]
+- is: m_open
+  id: mem_o_mono_same
+  refs: [mem_q_mono_same, mem_t_mono, law_rule, monotone, concept_expression, definition, v_measure, v_assume, v_require]
+  does: [[v_measure, definition]]
+- is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
 - is: m_open

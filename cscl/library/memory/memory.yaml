@@ -486,6 +486,10 @@ individuals:
       count: 63
   mem_o_onediff:
     is: m_open
+  mem_q_mono_same:
+    is: m_interp
+  mem_o_mono_same:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -555,6 +559,8 @@ individuals:
   mem_f_interp_1:
     is: m_record
   mem_f_interp_2:
+    is: m_record
+  mem_f_interp_3:
     is: m_record
   mem_f_open_0:
     is: m_record
@@ -2435,6 +2441,60 @@ facts:
   from: mem_o_onediff
   to: v_design
 - is: v_refer
+  from: mem_q_mono_same
+  to: mem_q_monotone
+- is: v_refer
+  from: mem_q_mono_same
+  to: mem_t_mono_origin
+- is: v_refer
+  from: mem_q_mono_same
+  to: mem_t_mono
+- is: v_refer
+  from: mem_q_mono_same
+  to: law_rule
+- is: v_refer
+  from: mem_q_mono_same
+  to: monotone
+- is: v_refer
+  from: mem_q_mono_same
+  to: specific
+- is: v_refer
+  from: mem_q_mono_same
+  to: concept_expression
+- is: v_refer
+  from: mem_q_mono_same
+  to: definition
+- is: v_refer
+  from: mem_q_mono_same
+  to: org_human
+- is: v_refer
+  from: mem_o_mono_same
+  to: mem_q_mono_same
+- is: v_refer
+  from: mem_o_mono_same
+  to: mem_t_mono
+- is: v_refer
+  from: mem_o_mono_same
+  to: law_rule
+- is: v_refer
+  from: mem_o_mono_same
+  to: monotone
+- is: v_refer
+  from: mem_o_mono_same
+  to: concept_expression
+- is: v_refer
+  from: mem_o_mono_same
+  to: definition
+- is: v_refer
+  from: mem_o_mono_same
+  to: v_measure
+- is: v_refer
+  from: mem_o_mono_same
+  to: v_assume
+- is: v_refer
+  from: mem_o_mono_same
+  to: v_require
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2856,6 +2916,9 @@ facts:
   to: mem_q_onediff
 - is: v_fold
   from: mem_f_interp_2
+  to: mem_q_mono_same
+- is: v_fold
+  from: mem_f_interp_3
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -3066,12 +3129,15 @@ facts:
   to: mem_o_onediff
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_mono_same
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_ebnf
 - is: v_fold
   from: mem_f_open_8
   to: mem_o_authoring
 - is: v_fold
-  from: mem_f_open_8
+  from: mem_f_open_9
   to: mem_o_does_fit
 - is: v_fold
   from: mem_f_open_9
@@ -3355,6 +3421,9 @@ facts:
 - is: v_express
   from: mem_o_onediff
   to: law_rule
+- is: v_measure
+  from: mem_o_mono_same
+  to: definition
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
