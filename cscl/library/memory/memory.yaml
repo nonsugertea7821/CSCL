@@ -474,6 +474,10 @@ individuals:
     is: m_open
   mem_o_mono_intent:
     is: m_open
+  mem_q_mono_purpose:
+    is: m_interp
+  mem_o_mono_ground:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2280,6 +2284,9 @@ facts:
   to: mem_q_monotone
 - is: v_refer
   from: mem_o_mono_intent
+  to: mem_q_mono_purpose
+- is: v_refer
+  from: mem_o_mono_intent
   to: mem_o_mono_step
 - is: v_refer
   from: mem_o_mono_intent
@@ -2302,6 +2309,48 @@ facts:
 - is: v_refer
   from: mem_o_mono_intent
   to: v_require
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: mem_q_monotone
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: law_rule
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: concept_expression
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: definition
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: org_human
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: v_assume
+- is: v_refer
+  from: mem_q_mono_purpose
+  to: v_require
+- is: v_refer
+  from: mem_o_mono_ground
+  to: mem_q_mono_purpose
+- is: v_refer
+  from: mem_o_mono_ground
+  to: mem_o_mono_intent
+- is: v_refer
+  from: mem_o_mono_ground
+  to: law_rule
+- is: v_refer
+  from: mem_o_mono_ground
+  to: concept_expression
+- is: v_refer
+  from: mem_o_mono_ground
+  to: definition
+- is: v_refer
+  from: mem_o_mono_ground
+  to: v_measure
+- is: v_refer
+  from: mem_o_mono_ground
+  to: v_express
 - is: v_refer
   from: mem_q_authoring
   to: cscl
@@ -2697,6 +2746,9 @@ facts:
   to: mem_q_monotone
 - is: v_fold
   from: mem_f_interp_2
+  to: mem_q_mono_purpose
+- is: v_fold
+  from: mem_f_interp_2
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -2901,6 +2953,9 @@ facts:
   to: mem_o_mono_intent
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_mono_ground
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_ebnf
 - is: v_fold
   from: mem_f_open_8
@@ -2912,7 +2967,7 @@ facts:
   from: mem_f_open_8
   to: mem_o_law_closure
 - is: v_fold
-  from: mem_f_open_8
+  from: mem_f_open_9
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_9
@@ -3178,6 +3233,9 @@ facts:
 - is: v_express
   from: mem_o_mono_intent
   to: definition
+- is: v_measure
+  from: mem_o_mono_ground
+  to: concept_expression
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
