@@ -453,6 +453,13 @@ records:
   refs: [mem_q_mono_same, mem_t_mono, law_rule, monotone, concept_expression, definition, v_measure, v_assume, v_require]
   does: [[v_measure, definition]]
 - is: m_interp
+  id: mem_q_criterion
+  refs: [mem_q_axiom, mem_q_species, mem_q_mono_same, mem_t_mono, mem_t_onediff, axiom_law, theorem_law, law_rule, v_follow, org_human]
+- is: m_open
+  id: mem_o_axiom_census
+  refs: [mem_q_criterion, mem_o_ns_axiom, mem_o_uniq_species, mem_o_mono_same, axiom_law, theorem_law, law_rule, law_relation, v_measure, v_follow]
+  does: [[v_measure, theorem_law]]
+- is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
 - is: m_open
@@ -530,6 +537,7 @@ vals:
   mem_o_namespace: {order: 0.7}
   mem_o_readload: {order: 0.55}
   mem_o_law_closure: {order: 0.56}
+  mem_o_axiom_census: {order: 0.75}
   mem_o_ns_assign: {order: 0.8}
   mem_o_ns_axiom: {order: 0.9}
   mem_o_ebnf: {order: 1.1}

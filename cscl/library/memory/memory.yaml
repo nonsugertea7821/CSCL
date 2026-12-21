@@ -490,6 +490,12 @@ individuals:
     is: m_interp
   mem_o_mono_same:
     is: m_open
+  mem_q_criterion:
+    is: m_interp
+  mem_o_axiom_census:
+    is: m_open
+    val:
+      order: 0.75
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2495,6 +2501,66 @@ facts:
   from: mem_o_mono_same
   to: v_require
 - is: v_refer
+  from: mem_q_criterion
+  to: mem_q_axiom
+- is: v_refer
+  from: mem_q_criterion
+  to: mem_q_species
+- is: v_refer
+  from: mem_q_criterion
+  to: mem_q_mono_same
+- is: v_refer
+  from: mem_q_criterion
+  to: mem_t_mono
+- is: v_refer
+  from: mem_q_criterion
+  to: mem_t_onediff
+- is: v_refer
+  from: mem_q_criterion
+  to: axiom_law
+- is: v_refer
+  from: mem_q_criterion
+  to: theorem_law
+- is: v_refer
+  from: mem_q_criterion
+  to: law_rule
+- is: v_refer
+  from: mem_q_criterion
+  to: v_follow
+- is: v_refer
+  from: mem_q_criterion
+  to: org_human
+- is: v_refer
+  from: mem_o_axiom_census
+  to: mem_q_criterion
+- is: v_refer
+  from: mem_o_axiom_census
+  to: mem_o_ns_axiom
+- is: v_refer
+  from: mem_o_axiom_census
+  to: mem_o_uniq_species
+- is: v_refer
+  from: mem_o_axiom_census
+  to: mem_o_mono_same
+- is: v_refer
+  from: mem_o_axiom_census
+  to: axiom_law
+- is: v_refer
+  from: mem_o_axiom_census
+  to: theorem_law
+- is: v_refer
+  from: mem_o_axiom_census
+  to: law_rule
+- is: v_refer
+  from: mem_o_axiom_census
+  to: law_relation
+- is: v_refer
+  from: mem_o_axiom_census
+  to: v_measure
+- is: v_refer
+  from: mem_o_axiom_census
+  to: v_follow
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2919,6 +2985,9 @@ facts:
   to: mem_q_mono_same
 - is: v_fold
   from: mem_f_interp_3
+  to: mem_q_criterion
+- is: v_fold
+  from: mem_f_interp_3
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -3132,9 +3201,12 @@ facts:
   to: mem_o_mono_same
 - is: v_fold
   from: mem_f_open_8
-  to: mem_o_ebnf
+  to: mem_o_axiom_census
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_ebnf
+- is: v_fold
+  from: mem_f_open_9
   to: mem_o_authoring
 - is: v_fold
   from: mem_f_open_9
@@ -3424,6 +3496,9 @@ facts:
 - is: v_measure
   from: mem_o_mono_same
   to: definition
+- is: v_measure
+  from: mem_o_axiom_census
+  to: theorem_law
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
