@@ -470,6 +470,9 @@ records:
   id: mem_o_law_closure
   refs: [memory, interp, laws, law_rule, law_relation, v_measure, v_assume, v_derive, mem_q_norm]
   does: [[v_measure, law_rule]]
+- is: m_measure
+  id: mem_t_mono
+  refs: [mem_q_species, law_rule, laws, v_measure]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -506,6 +509,7 @@ vals:
   mem_t_lean196_200: {count: 5}
   mem_t_indist: {count: 31}
   mem_t_indist0: {count: 0}
+  mem_t_mono: {count: 2}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
