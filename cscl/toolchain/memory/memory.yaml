@@ -664,6 +664,10 @@ individuals:
       count: 4
   mem_d_premise_split:
     is: m_decision
+  mem_t_readload2:
+    is: m_measure
+    val:
+      count: 155
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -709,6 +713,8 @@ individuals:
   mem_f_measure_2:
     is: m_record
   mem_f_measure_3:
+    is: m_record
+  mem_f_measure_4:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -3995,6 +4001,21 @@ facts:
   from: mem_d_premise_split
   to: mem_r_root
 - is: v_refer
+  from: mem_t_readload2
+  to: memory
+- is: v_refer
+  from: mem_t_readload2
+  to: m_finite_window
+- is: v_refer
+  from: mem_t_readload2
+  to: v_fold
+- is: v_refer
+  from: mem_t_readload2
+  to: v_measure
+- is: v_refer
+  from: mem_t_readload2
+  to: mem_t_readload
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4471,6 +4492,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_3
   to: mem_t_premise_forms
+- is: v_fold
+  from: mem_f_measure_4
+  to: mem_t_readload2
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
