@@ -502,6 +502,14 @@ individuals:
     is: m_measure
     val:
       count: 4
+  mem_q_toolchain:
+    is: m_interp
+  mem_t_split:
+    is: m_measure
+    val:
+      count: 425
+  mem_o_toolchain_split:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2609,6 +2617,72 @@ facts:
   from: mem_t_leaf
   to: v_measure
 - is: v_refer
+  from: mem_q_toolchain
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_q_toolchain
+  to: mem_q_ns_unassigned
+- is: v_refer
+  from: mem_q_toolchain
+  to: norm
+- is: v_refer
+  from: mem_q_toolchain
+  to: obsk
+- is: v_refer
+  from: mem_q_toolchain
+  to: memory
+- is: v_refer
+  from: mem_q_toolchain
+  to: heartbeat
+- is: v_refer
+  from: mem_q_toolchain
+  to: org_human
+- is: v_refer
+  from: mem_t_split
+  to: mem_q_toolchain
+- is: v_refer
+  from: mem_t_split
+  to: norm
+- is: v_refer
+  from: mem_t_split
+  to: obsk
+- is: v_refer
+  from: mem_t_split
+  to: memory
+- is: v_refer
+  from: mem_t_split
+  to: heartbeat
+- is: v_refer
+  from: mem_t_split
+  to: v_measure
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: mem_q_toolchain
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: mem_t_split
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: mem_o_namespace
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: mem_o_ns_assign
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: norm
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: obsk
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: memory
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: heartbeat
+- is: v_refer
+  from: mem_o_toolchain_split
+  to: v_design
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -3039,6 +3113,9 @@ facts:
   to: mem_q_ns_unassigned
 - is: v_fold
   from: mem_f_interp_3
+  to: mem_q_toolchain
+- is: v_fold
+  from: mem_f_interp_3
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -3255,6 +3332,9 @@ facts:
   to: mem_o_axiom_census
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_toolchain_split
+- is: v_fold
+  from: mem_f_open_9
   to: mem_o_ebnf
 - is: v_fold
   from: mem_f_open_9
@@ -3360,6 +3440,9 @@ facts:
   to: mem_t_leaf
 - is: v_fold
   from: mem_f_measure_2
+  to: mem_t_split
+- is: v_fold
+  from: mem_f_measure_2
   to: mem_t_content
 - is: v_fold
   from: mem_f_measure_2
@@ -3371,7 +3454,7 @@ facts:
   from: mem_f_measure_2
   to: mem_t_lean196_200
 - is: v_fold
-  from: mem_f_measure_2
+  from: mem_f_measure_3
   to: mem_t_indist0
 - is: v_fold
   from: mem_f_measure_3
@@ -3553,6 +3636,9 @@ facts:
 - is: v_measure
   from: mem_o_axiom_census
   to: theorem_law
+- is: v_design
+  from: mem_o_toolchain_split
+  to: memory
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
