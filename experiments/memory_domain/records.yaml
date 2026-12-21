@@ -398,6 +398,12 @@ records:
 - is: m_decision
   id: mem_d_content_facts
   refs: [mem_t_content, memory, v_express, v_measure, mem_q_obj, mem_r_root]
+- is: m_measure
+  id: mem_t_lawstatus
+  refs: [syntax, laws, law_rule, law_given, axiom_law, theorem_law, v_follow]
+- is: m_decision
+  id: mem_d_law_status
+  refs: [mem_t_lawstatus, mem_q_namespace, syntax, laws, axiom_law, theorem_law, v_follow, mem_q_obj, mem_q_norm, mem_r_root]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -421,6 +427,7 @@ vals:
   mem_t_hb: {count: 34}
   mem_t_er: {count: 1}
   mem_t_content: {count: 5}
+  mem_t_lawstatus: {count: 3}
   mem_t_indist: {count: 31}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}

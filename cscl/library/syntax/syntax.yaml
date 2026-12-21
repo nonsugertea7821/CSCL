@@ -112,6 +112,9 @@ nodes:
   laws: {extends: sentence_refer_from_state_relation, val: {truth: true}}
   law_rule: {extends: laws, mod: {of: [v_assume, from], with: premise}}
   law_given: {extends: laws, mod: {of: [v_assume, from], with: premise, neg: true}}
+  v_follow: {extends: occurrent, from: law_rule, to: law_rule, holds: [{is: refer, from: from, to: to}, {is: depend, from: from, to: to}]}
+  axiom_law: {extends: laws, mod: {of: [v_follow, from], neg: true}}
+  theorem_law: {extends: laws, mod: {of: [v_follow, from]}}
   premise: {extends: sentence_refer_from_state_relation, mod: {of: [v_assume, to], with: law_rule}, many: true}
   derived: {extends: sentence_refer_from_state_relation, mod: {of: [v_derive, to], with: law_rule}, many: true}
   required: {extends: sentence_refer_from_state_relation, mod: {of: [v_require, to], with: law_rule}, many: true}

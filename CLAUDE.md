@@ -106,7 +106,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_decision_1
 - m_record  mem_f_decision_2
 
-概念（記録が参照する。`recall about 概念` で、その概念を参照する記録を引く）: concept_expression, cscl, definition, exec, executor, heartbeat, interp, ja_dict, law_given, law_rule, m_adr, m_autorun, m_canon, m_exit_check, m_finite_window, m_open, m_shared, m_turn, memory, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, role, runtime, syntax, v_design, v_execute, v_express, v_externalize, v_fold, v_measure
+概念（記録が参照する。`recall about 概念` で、その概念を参照する記録を引く）: axiom_law, concept_expression, cscl, definition, exec, executor, heartbeat, interp, ja_dict, law_given, law_rule, laws, m_adr, m_autorun, m_canon, m_exit_check, m_finite_window, m_open, m_shared, m_turn, memory, norm, obsk, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, role, runtime, syntax, theorem_law, v_design, v_execute, v_express, v_externalize, v_fold, v_follow, v_measure
 <!-- canon:end -->
 
 言語としての CSCL の完成が目的（ロードマップは docs/roadmap.md）。選択と判定は、データに基づき、上のカノンに照らして行い、理由と測定を記憶に残す（以下の各項目は、この規則を繰り返さない）。

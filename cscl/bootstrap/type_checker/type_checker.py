@@ -961,7 +961,11 @@ class Ontology:
         for sect, ws in KEYWORDS.items():
             if set(G.get(sect) or []) != ws:
                 err(f"grammar.{sect}: 型検査が名前で読む語 {sorted(ws)} と、文法に書かれた語 {sorted(G.get(sect) or [])} が違う")
-        below = {short(n) for n in self.N if n != "syntax.laws" and self.is_a(n, "syntax.laws")}
+        def _by_premise(n):   # 文法の種類は、前提（v_assume）で限定した法則。地位（導かれるか）のような、別の軸の限定は、文法の種類でない
+            ms = self.N[n].get("mod")
+            ms = ms if isinstance(ms, list) else ([ms] if ms else [])
+            return any(isinstance(m, dict) and isinstance(m.get("of"), list) and m["of"] and short(str(m["of"][0])) == "v_assume" for m in ms)
+        below = {short(n) for n in self.N if n != "syntax.laws" and self.is_a(n, "syntax.laws") and _by_premise(n)}
         if set(G.get("laws") or []) != below:   # 法則の種類は、体系の分類（laws の下位）と同じ
             err(f"grammar.laws: 文法に書かれた法則の種類 {sorted(G.get('laws') or [])} が、laws の下位 {sorted(below)} と違う")
         L = self.O["laws"]

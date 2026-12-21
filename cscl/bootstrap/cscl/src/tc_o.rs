@@ -296,7 +296,15 @@ impl Ontology {
                 err(format!("grammar.{sect}: 型検査が名前で読む語 {} と、文法に書かれた語 {} が違う", pyl(&ws.iter().cloned().collect::<Vec<_>>()), pyl(&have.iter().cloned().collect::<Vec<_>>())));
             }
         }
-        let below: BTreeSet<String> = self.o.nodes.keys().filter(|n| n.as_str() != "syntax.laws" && self.is_a(n, "syntax.laws")).map(|n| short(n).to_string()).collect();
+        let below: BTreeSet<String> = self.o.nodes.iter().filter(|(n, nd)| n.as_str() != "syntax.laws" && self.is_a(n, "syntax.laws") && {
+            // 文法の種類は、前提（v_assume）で限定した法則。地位（導かれるか）のような、別の軸の限定は、文法の種類でない
+            let ms: Vec<Val> = match nd.get("mod") {
+                Some(Val::List(l)) => l.clone(),
+                Some(o) => vec![o.clone()],
+                None => vec![],
+            };
+            ms.iter().any(|m| m.gv("of").as_list().map_or(false, |l| l.first().map_or(false, |v| short(&v.disp()) == "v_assume")))
+        }).map(|(n, _)| n).map(|n| short(n).to_string()).collect();
         let gl_laws: BTreeSet<String> = gl("laws").into_iter().collect();
         if gl_laws != below {
             err(format!("grammar.laws: 文法に書かれた法則の種類 {} が、laws の下位 {} と違う", pyl(&gl_laws.iter().cloned().collect::<Vec<_>>()), pyl(&below.iter().cloned().collect::<Vec<_>>())));

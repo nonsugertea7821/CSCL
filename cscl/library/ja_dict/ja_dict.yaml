@@ -3594,6 +3594,18 @@ individuals:
     is: word
     val:
       text: 共有状態に書く規則は、検査に合格した文を前提に持つ
+  w899:
+    is: word
+    val:
+      text: 他の法則から導かれる
+  w900:
+    is: word
+    val:
+      text: 公理の法則
+  w901:
+    is: word
+    val:
+      text: 定理の法則
 facts:
 - is: v_use
   from: ja_dict
@@ -6334,3 +6346,12 @@ facts:
 - is: v_refer
   from: w898
   to: hb_shared_guard
+- is: v_refer
+  from: w899
+  to: v_follow
+- is: v_refer
+  from: w900
+  to: axiom_law
+- is: v_refer
+  from: w901
+  to: theorem_law

@@ -454,6 +454,12 @@ individuals:
       count: 5
   mem_d_content_facts:
     is: m_decision
+  mem_t_lawstatus:
+    is: m_measure
+    val:
+      count: 3
+  mem_d_law_status:
+    is: m_decision
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -2055,6 +2061,57 @@ facts:
 - is: v_refer
   from: mem_d_content_facts
   to: mem_r_root
+- is: v_refer
+  from: mem_t_lawstatus
+  to: syntax
+- is: v_refer
+  from: mem_t_lawstatus
+  to: laws
+- is: v_refer
+  from: mem_t_lawstatus
+  to: law_rule
+- is: v_refer
+  from: mem_t_lawstatus
+  to: law_given
+- is: v_refer
+  from: mem_t_lawstatus
+  to: axiom_law
+- is: v_refer
+  from: mem_t_lawstatus
+  to: theorem_law
+- is: v_refer
+  from: mem_t_lawstatus
+  to: v_follow
+- is: v_refer
+  from: mem_d_law_status
+  to: mem_t_lawstatus
+- is: v_refer
+  from: mem_d_law_status
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_d_law_status
+  to: syntax
+- is: v_refer
+  from: mem_d_law_status
+  to: laws
+- is: v_refer
+  from: mem_d_law_status
+  to: axiom_law
+- is: v_refer
+  from: mem_d_law_status
+  to: theorem_law
+- is: v_refer
+  from: mem_d_law_status
+  to: v_follow
+- is: v_refer
+  from: mem_d_law_status
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_law_status
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_law_status
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2359,6 +2416,9 @@ facts:
   from: mem_f_measure_2
   to: mem_t_content
 - is: v_fold
+  from: mem_f_measure_2
+  to: mem_t_lawstatus
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -2421,6 +2481,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_2
   to: mem_d_content_facts
+- is: v_fold
+  from: mem_f_decision_2
+  to: mem_d_law_status
 - is: v_measure
   from: mem_o_lean_262
   to: law_rule
