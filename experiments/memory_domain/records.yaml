@@ -436,6 +436,16 @@ records:
   refs: [mem_q_mono_purpose, mem_o_mono_intent, law_rule, concept_expression, definition, v_measure, v_express]
   does: [[v_measure, concept_expression]]
 - is: m_interp
+  id: mem_q_onediff
+  refs: [mem_q_mono_purpose, mem_q_monotone, law_rule, concept_expression, definition, org_human, v_assume, v_require]
+- is: m_measure
+  id: mem_t_onediff
+  refs: [mem_q_onediff, law_rule, concept_expression, definition, v_measure]
+- is: m_open
+  id: mem_o_onediff
+  refs: [mem_q_onediff, mem_t_onediff, mem_o_mono_intent, law_rule, concept_expression, definition, v_assume, v_require, v_design]
+  does: [[v_express, law_rule]]
+- is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
 - is: m_open
@@ -528,6 +538,7 @@ vals:
   mem_t_indist: {count: 31}
   mem_t_indist0: {count: 0}
   mem_t_mono: {count: 2}
+  mem_t_onediff: {count: 63}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

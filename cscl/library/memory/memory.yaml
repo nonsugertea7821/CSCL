@@ -478,6 +478,14 @@ individuals:
     is: m_interp
   mem_o_mono_ground:
     is: m_open
+  mem_q_onediff:
+    is: m_interp
+  mem_t_onediff:
+    is: m_measure
+    val:
+      count: 63
+  mem_o_onediff:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2352,6 +2360,72 @@ facts:
   from: mem_o_mono_ground
   to: v_express
 - is: v_refer
+  from: mem_q_onediff
+  to: mem_q_mono_purpose
+- is: v_refer
+  from: mem_q_onediff
+  to: mem_q_monotone
+- is: v_refer
+  from: mem_q_onediff
+  to: law_rule
+- is: v_refer
+  from: mem_q_onediff
+  to: concept_expression
+- is: v_refer
+  from: mem_q_onediff
+  to: definition
+- is: v_refer
+  from: mem_q_onediff
+  to: org_human
+- is: v_refer
+  from: mem_q_onediff
+  to: v_assume
+- is: v_refer
+  from: mem_q_onediff
+  to: v_require
+- is: v_refer
+  from: mem_t_onediff
+  to: mem_q_onediff
+- is: v_refer
+  from: mem_t_onediff
+  to: law_rule
+- is: v_refer
+  from: mem_t_onediff
+  to: concept_expression
+- is: v_refer
+  from: mem_t_onediff
+  to: definition
+- is: v_refer
+  from: mem_t_onediff
+  to: v_measure
+- is: v_refer
+  from: mem_o_onediff
+  to: mem_q_onediff
+- is: v_refer
+  from: mem_o_onediff
+  to: mem_t_onediff
+- is: v_refer
+  from: mem_o_onediff
+  to: mem_o_mono_intent
+- is: v_refer
+  from: mem_o_onediff
+  to: law_rule
+- is: v_refer
+  from: mem_o_onediff
+  to: concept_expression
+- is: v_refer
+  from: mem_o_onediff
+  to: definition
+- is: v_refer
+  from: mem_o_onediff
+  to: v_assume
+- is: v_refer
+  from: mem_o_onediff
+  to: v_require
+- is: v_refer
+  from: mem_o_onediff
+  to: v_design
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2749,6 +2823,9 @@ facts:
   to: mem_q_mono_purpose
 - is: v_fold
   from: mem_f_interp_2
+  to: mem_q_onediff
+- is: v_fold
+  from: mem_f_interp_2
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -2956,6 +3033,9 @@ facts:
   to: mem_o_mono_ground
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_onediff
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_ebnf
 - is: v_fold
   from: mem_f_open_8
@@ -2964,7 +3044,7 @@ facts:
   from: mem_f_open_8
   to: mem_o_does_fit
 - is: v_fold
-  from: mem_f_open_8
+  from: mem_f_open_9
   to: mem_o_law_closure
 - is: v_fold
   from: mem_f_open_9
@@ -3053,6 +3133,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_2
   to: mem_t_er
+- is: v_fold
+  from: mem_f_measure_2
+  to: mem_t_onediff
 - is: v_fold
   from: mem_f_measure_2
   to: mem_t_content
@@ -3236,6 +3319,9 @@ facts:
 - is: v_measure
   from: mem_o_mono_ground
   to: concept_expression
+- is: v_express
+  from: mem_o_onediff
+  to: law_rule
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
