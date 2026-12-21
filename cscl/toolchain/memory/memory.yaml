@@ -654,6 +654,16 @@ individuals:
     is: m_measure
     val:
       count: 3
+  mem_o_premise_files:
+    is: m_open
+    val:
+      order: 0.6
+  mem_t_premise_forms:
+    is: m_measure
+    val:
+      count: 4
+  mem_d_premise_split:
+    is: m_decision
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -3925,6 +3935,66 @@ facts:
   from: mem_t_p_laws
   to: pil_record
 - is: v_refer
+  from: mem_o_premise_files
+  to: memory
+- is: v_refer
+  from: mem_o_premise_files
+  to: interp
+- is: v_refer
+  from: mem_o_premise_files
+  to: pil_purpose
+- is: v_refer
+  from: mem_o_premise_files
+  to: pil_norm
+- is: v_refer
+  from: mem_o_premise_files
+  to: pil_record
+- is: v_refer
+  from: mem_o_premise_files
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_premise_files
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_premise_files
+  to: mem_t_p_laws
+- is: v_refer
+  from: mem_o_premise_files
+  to: mem_d_p3_guard
+- is: v_refer
+  from: mem_t_premise_forms
+  to: mem_o_premise_law
+- is: v_refer
+  from: mem_t_premise_forms
+  to: mem_t_p_laws
+- is: v_refer
+  from: mem_t_premise_forms
+  to: mem_d_p3_guard
+- is: v_refer
+  from: mem_t_premise_forms
+  to: mem_open_distinct
+- is: v_refer
+  from: mem_t_premise_forms
+  to: v_measure
+- is: v_refer
+  from: mem_d_premise_split
+  to: mem_t_premise_forms
+- is: v_refer
+  from: mem_d_premise_split
+  to: mem_o_premise_files
+- is: v_refer
+  from: mem_d_premise_split
+  to: mem_d_p3_guard
+- is: v_refer
+  from: mem_d_premise_split
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_premise_split
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_premise_split
+  to: mem_r_root
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4268,6 +4338,9 @@ facts:
   to: mem_o_toolchain_limit
 - is: v_fold
   from: mem_f_open_9
+  to: mem_o_premise_files
+- is: v_fold
+  from: mem_f_open_9
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_9
@@ -4396,6 +4469,9 @@ facts:
   from: mem_f_measure_3
   to: mem_t_p_laws
 - is: v_fold
+  from: mem_f_measure_3
+  to: mem_t_premise_forms
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -4479,6 +4555,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_3
   to: mem_d_p3_guard
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_premise_split
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
@@ -4596,3 +4675,6 @@ facts:
 - is: v_measure
   from: mem_o_toolchain_limit
   to: heartbeat
+- is: v_express
+  from: mem_o_premise_files
+  to: definition
