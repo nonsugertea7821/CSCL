@@ -550,6 +550,18 @@ records:
 - is: m_decision
   id: mem_d_p2_law
   refs: [mem_t_p2_law, mem_open_distinct, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
+- is: m_decision
+  id: mem_d_exec_verbs
+  refs: [v_x_before, v_x_after, v_x_by, v_x_pre, v_x_pos, v_x_neg, v_x_in, v_x_want, v_refer, mem_q_obj, mem_r_root]
+- is: m_decision
+  id: mem_d_memory_nodes
+  refs: [m_record, m_interp, m_measure, m_decision, m_open, m_canon, m_index, m_turn, m_report, pillar, v_amend, m_adr, m_exit_check, m_autorun, m_shared, v_externalize, v_fold, m_finite_window, information_entity_express_from_cscl, continuant, v_refer, mem_q_obj, mem_r_root]
+- is: m_measure
+  id: mem_t_p3
+  refs: [m_decision, v_measure, mem_d_exec_verbs, mem_d_memory_nodes]
+- is: m_decision
+  id: mem_d_p3_guard
+  refs: [mem_t_p3, m_decision, mem_d_exec_verbs, mem_d_memory_nodes, mem_q_obj, mem_q_norm, mem_r_root]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -594,6 +606,7 @@ vals:
   mem_t_split: {count: 425}
   mem_t_p2_form: {count: 17}
   mem_t_p2_law: {count: 2}
+  mem_t_p3: {count: 26}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

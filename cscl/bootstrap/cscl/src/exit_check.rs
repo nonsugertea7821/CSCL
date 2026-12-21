@@ -232,6 +232,7 @@ pub fn measure(root: &Path) -> Val {
     m.insert("Uの最大".into(), Val::Int(us.iter().copied().max().unwrap_or(0)));
     m.insert("表示語の重複".into(), Val::List(dups.iter().map(|x| Val::from(x.as_str())).collect()));
     m.insert("類の数".into(), Val::Int(n_cls.len() as i64));
+    m.insert("nodes".into(), Val::List(n.keys().map(|k| Val::from(k.rsplit('.').next().unwrap_or(k))).collect()));
     m.insert("ADR 推移の最大".into(), Val::Int(txt.keys().map(aclos).max().unwrap_or(0) as i64));
     m.insert("ADR の数".into(), Val::Int(txt.len() as i64));
     Val::Map(m)
@@ -401,6 +402,22 @@ pub fn run(args: Vec<String>) -> i32 {
         let (nr, ny, _) = crate::nlscan::scan(&head);
         let ceil: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         row("C4.9", "自然言語の直書き（cscl/bootstrap・.claude・.github の、Rust の文字列リテラル、YAML の値、Python・シェルの行の中の日本語）の数が、天井（nl_ceiling.txt）以下（辞書 ja_dict だけが自然言語を持つ。目標は 0）", nr + ny <= ceil, format!("Rust {nr}、YAML・Python・シェル {ny}、計 {}、天井 {ceil}", nr + ny));
+    }
+    // C4.10 概念を足す前の手順（前提 P3）: base から足したすべての節点を、head の決定（m_decision・m_adr）が参照する
+    {
+        let added: Vec<String> = gl(&mh, "nodes").into_iter().filter(|x| !gl(&mb, "nodes").contains(x)).collect();
+        let rec = yload(&std::fs::read_to_string(head.join("experiments/memory_domain/records.yaml")).unwrap_or_default());
+        let mut refd: BTreeSet<String> = BTreeSet::new();
+        for r in rec.as_list().cloned().unwrap_or_else(|| rec.gv("records").as_list().cloned().unwrap_or_default()) {
+            let k = r.gv("is").disp();
+            if k == "m_decision" || k == "m_adr" {
+                for t in r.gv("refs").as_list().cloned().unwrap_or_default() {
+                    refd.insert(t.disp());
+                }
+            }
+        }
+        let miss: Vec<String> = added.iter().filter(|x| !refd.contains(*x)).cloned().collect();
+        row("C4.10", "概念を足す前の手順（P3）: base から足した節点のすべてを、決定の記録が参照する", miss.is_empty(), format!("{} {miss:?}", added.len()));
     }
     // C2.6 依存の向き: 核（cscl/library）の領域が、ツールチェーン（cscl/toolchain）の領域を v_use・v_presume しない
     {

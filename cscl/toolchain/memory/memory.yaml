@@ -640,6 +640,16 @@ individuals:
       count: 2
   mem_d_p2_law:
     is: m_decision
+  mem_d_exec_verbs:
+    is: m_decision
+  mem_d_memory_nodes:
+    is: m_decision
+  mem_t_p3:
+    is: m_measure
+    val:
+      count: 26
+  mem_d_p3_guard:
+    is: m_decision
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -3761,6 +3771,141 @@ facts:
   from: mem_d_p2_law
   to: mem_r_root
 - is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_before
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_after
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_by
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_pre
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_pos
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_neg
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_in
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_x_want
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: v_refer
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_exec_verbs
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_record
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_interp
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_measure
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_decision
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_open
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_canon
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_index
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_turn
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_report
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: pillar
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: v_amend
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_adr
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_exit_check
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_autorun
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_shared
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: v_externalize
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: v_fold
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: m_finite_window
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: information_entity_express_from_cscl
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: continuant
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: v_refer
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_memory_nodes
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_p3
+  to: m_decision
+- is: v_refer
+  from: mem_t_p3
+  to: v_measure
+- is: v_refer
+  from: mem_t_p3
+  to: mem_d_exec_verbs
+- is: v_refer
+  from: mem_t_p3
+  to: mem_d_memory_nodes
+- is: v_refer
+  from: mem_d_p3_guard
+  to: mem_t_p3
+- is: v_refer
+  from: mem_d_p3_guard
+  to: m_decision
+- is: v_refer
+  from: mem_d_p3_guard
+  to: mem_d_exec_verbs
+- is: v_refer
+  from: mem_d_p3_guard
+  to: mem_d_memory_nodes
+- is: v_refer
+  from: mem_d_p3_guard
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_p3_guard
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_p3_guard
+  to: mem_r_root
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4226,6 +4371,9 @@ facts:
   from: mem_f_measure_3
   to: mem_t_p2_law
 - is: v_fold
+  from: mem_f_measure_3
+  to: mem_t_p3
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -4300,6 +4448,15 @@ facts:
 - is: v_fold
   from: mem_f_decision_3
   to: mem_d_p2_law
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_exec_verbs
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_memory_nodes
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_p3_guard
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
