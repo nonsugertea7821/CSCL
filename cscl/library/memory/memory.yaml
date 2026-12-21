@@ -488,6 +488,10 @@ individuals:
     is: m_adr
   mem_a_0015:
     is: m_adr
+  mem_t_readload:
+    is: m_measure
+    val:
+      count: 75
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -2254,6 +2258,15 @@ facts:
 - is: v_refer
   from: mem_a_0015
   to: mem_r_root
+- is: v_refer
+  from: mem_t_readload
+  to: memory
+- is: v_refer
+  from: mem_t_readload
+  to: v_measure
+- is: v_refer
+  from: mem_t_readload
+  to: m_finite_window
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2561,6 +2574,9 @@ facts:
   from: mem_f_measure_2
   to: mem_t_lawstatus
 - is: v_fold
+  from: mem_f_measure_2
+  to: mem_t_readload
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -2635,6 +2651,12 @@ facts:
 - is: v_measure
   from: mem_o_lean_197
   to: obsk
+- is: v_measure
+  from: mem_o_lean_244
+  to: law_relation
+- is: v_measure
+  from: mem_o_lean_246
+  to: laws
 - is: v_measure
   from: mem_o_lean_262
   to: law_rule
