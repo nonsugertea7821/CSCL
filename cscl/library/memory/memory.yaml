@@ -468,6 +468,10 @@ individuals:
     is: m_interp
   mem_o_uniq_species:
     is: m_open
+  mem_q_monotone:
+    is: m_interp
+  mem_o_mono_step:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2226,6 +2230,48 @@ facts:
   from: mem_o_uniq_species
   to: v_measure
 - is: v_refer
+  from: mem_q_monotone
+  to: law_rule
+- is: v_refer
+  from: mem_q_monotone
+  to: laws
+- is: v_refer
+  from: mem_q_monotone
+  to: mem_q_species
+- is: v_refer
+  from: mem_q_monotone
+  to: mem_t_mono
+- is: v_refer
+  from: mem_q_monotone
+  to: concept_expression
+- is: v_refer
+  from: mem_q_monotone
+  to: definition
+- is: v_refer
+  from: mem_q_monotone
+  to: org_human
+- is: v_refer
+  from: mem_o_mono_step
+  to: mem_q_monotone
+- is: v_refer
+  from: mem_o_mono_step
+  to: mem_o_uniq_species
+- is: v_refer
+  from: mem_o_mono_step
+  to: law_rule
+- is: v_refer
+  from: mem_o_mono_step
+  to: concept_expression
+- is: v_refer
+  from: mem_o_mono_step
+  to: definition
+- is: v_refer
+  from: mem_o_mono_step
+  to: v_measure
+- is: v_refer
+  from: mem_o_mono_step
+  to: v_assume
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2617,6 +2663,9 @@ facts:
   to: mem_q_species
 - is: v_fold
   from: mem_f_interp_2
+  to: mem_q_monotone
+- is: v_fold
+  from: mem_f_interp_2
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -2813,6 +2862,9 @@ facts:
 - is: v_fold
   from: mem_f_open_8
   to: mem_o_uniq_species
+- is: v_fold
+  from: mem_f_open_8
+  to: mem_o_mono_step
 - is: v_fold
   from: mem_f_open_8
   to: mem_o_ebnf
@@ -3083,6 +3135,9 @@ facts:
 - is: v_measure
   from: mem_o_uniq_species
   to: law_rule
+- is: v_measure
+  from: mem_o_mono_step
+  to: definition
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
