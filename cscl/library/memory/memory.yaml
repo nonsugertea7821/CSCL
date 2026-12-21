@@ -2361,10 +2361,10 @@ facts:
   to: v_express
 - is: v_refer
   from: mem_q_onediff
-  to: mem_q_mono_purpose
+  to: single
 - is: v_refer
   from: mem_q_onediff
-  to: mem_q_monotone
+  to: r_limit
 - is: v_refer
   from: mem_q_onediff
   to: law_rule
@@ -2406,7 +2406,10 @@ facts:
   to: mem_t_onediff
 - is: v_refer
   from: mem_o_onediff
-  to: mem_o_mono_intent
+  to: single
+- is: v_refer
+  from: mem_o_onediff
+  to: r_limit
 - is: v_refer
   from: mem_o_onediff
   to: law_rule

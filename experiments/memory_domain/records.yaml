@@ -437,13 +437,13 @@ records:
   does: [[v_measure, concept_expression]]
 - is: m_interp
   id: mem_q_onediff
-  refs: [mem_q_mono_purpose, mem_q_monotone, law_rule, concept_expression, definition, org_human, v_assume, v_require]
+  refs: [single, r_limit, law_rule, concept_expression, definition, org_human, v_assume, v_require]
 - is: m_measure
   id: mem_t_onediff
   refs: [mem_q_onediff, law_rule, concept_expression, definition, v_measure]
 - is: m_open
   id: mem_o_onediff
-  refs: [mem_q_onediff, mem_t_onediff, mem_o_mono_intent, law_rule, concept_expression, definition, v_assume, v_require, v_design]
+  refs: [mem_q_onediff, mem_t_onediff, single, r_limit, law_rule, concept_expression, definition, v_assume, v_require, v_design]
   does: [[v_express, law_rule]]
 - is: m_interp
   id: mem_q_authoring
