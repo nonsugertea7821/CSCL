@@ -464,6 +464,10 @@ individuals:
     is: m_open
   mem_o_uniq_test:
     is: m_open
+  mem_q_species:
+    is: m_interp
+  mem_o_uniq_species:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2176,6 +2180,48 @@ facts:
   from: mem_o_uniq_test
   to: law_rule
 - is: v_refer
+  from: mem_q_species
+  to: mem_q_axiom
+- is: v_refer
+  from: mem_q_species
+  to: axiom_law
+- is: v_refer
+  from: mem_q_species
+  to: theorem_law
+- is: v_refer
+  from: mem_q_species
+  to: law_rule
+- is: v_refer
+  from: mem_q_species
+  to: concept_expression
+- is: v_refer
+  from: mem_q_species
+  to: definition
+- is: v_refer
+  from: mem_q_species
+  to: org_human
+- is: v_refer
+  from: mem_o_uniq_species
+  to: mem_q_species
+- is: v_refer
+  from: mem_o_uniq_species
+  to: mem_o_uniq_node
+- is: v_refer
+  from: mem_o_uniq_species
+  to: mem_o_uniq_test
+- is: v_refer
+  from: mem_o_uniq_species
+  to: axiom_law
+- is: v_refer
+  from: mem_o_uniq_species
+  to: theorem_law
+- is: v_refer
+  from: mem_o_uniq_species
+  to: law_rule
+- is: v_refer
+  from: mem_o_uniq_species
+  to: v_measure
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2552,6 +2598,9 @@ facts:
   to: mem_q_axiom
 - is: v_fold
   from: mem_f_interp_2
+  to: mem_q_species
+- is: v_fold
+  from: mem_f_interp_2
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -2745,6 +2794,9 @@ facts:
 - is: v_fold
   from: mem_f_open_7
   to: mem_o_uniq_test
+- is: v_fold
+  from: mem_f_open_8
+  to: mem_o_uniq_species
 - is: v_fold
   from: mem_f_open_8
   to: mem_o_ebnf
@@ -3009,6 +3061,9 @@ facts:
 - is: v_measure
   from: mem_o_uniq_test
   to: theorem_law
+- is: v_measure
+  from: mem_o_uniq_species
+  to: law_rule
 - is: v_measure
   from: mem_o_does_fit
   to: identifier

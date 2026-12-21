@@ -411,6 +411,13 @@ records:
   refs: [mem_o_uniq_node, mem_q_axiom, axiom_law, theorem_law, v_follow, v_measure, law_rule]
   does: [[v_measure, theorem_law]]
 - is: m_interp
+  id: mem_q_species
+  refs: [mem_q_axiom, axiom_law, theorem_law, law_rule, concept_expression, definition, org_human]
+- is: m_open
+  id: mem_o_uniq_species
+  refs: [mem_q_species, mem_o_uniq_node, mem_o_uniq_test, axiom_law, theorem_law, law_rule, v_measure]
+  does: [[v_measure, law_rule]]
+- is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
 - is: m_open
