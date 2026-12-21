@@ -650,6 +650,10 @@ individuals:
       count: 26
   mem_d_p3_guard:
     is: m_decision
+  mem_t_p_laws:
+    is: m_measure
+    val:
+      count: 3
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -3906,6 +3910,21 @@ facts:
   from: mem_d_p3_guard
   to: mem_r_root
 - is: v_refer
+  from: mem_t_p_laws
+  to: mem_open_distinct
+- is: v_refer
+  from: mem_t_p_laws
+  to: mem_turn_refs_canon
+- is: v_refer
+  from: mem_t_p_laws
+  to: hb_shared_guard
+- is: v_refer
+  from: mem_t_p_laws
+  to: v_measure
+- is: v_refer
+  from: mem_t_p_laws
+  to: pil_record
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4373,6 +4392,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_3
   to: mem_t_p3
+- is: v_fold
+  from: mem_f_measure_3
+  to: mem_t_p_laws
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem

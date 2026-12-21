@@ -6,10 +6,10 @@ hb_r4 Pre hb_worked[作業した] => Pos hb_recorded[判断と測定を記憶に
 hb_r5 Pre hb_recorded[判断と測定を記憶に記録した] => Pos hb_exit_ok[Exit Check が全て合格した] Neg hb_recorded[判断と測定を記憶に記録した]
 hb_r6 Pre hb_exit_ok[Exit Check が全て合格した] => Pos hb_pushed[ブランチを push した] Neg hb_exit_ok[Exit Check が全て合格した]
 want hb_s6: hb_pushed[ブランチを push した] pr_p1[前提 P1（目的・規範・記憶が揃う）] pr_p2[前提 P2（記録の内容は概念）] pr_p3[前提 P3（概念を足す前の手順）] pr_p4[前提 P4（指標は目的を測る）] pr_p5[前提 P5（判定は私）] pr_p6[前提 P6（発言の原文を入れない）] pr_p7[前提 P7（自然言語は辞書だけ）]
-premise pr_p1 [前提 P1（目的・規範・記憶が揃う）] guard=C4.1,C4.8,C6.1 laws=- formalized=no
+premise pr_p1 [前提 P1（目的・規範・記憶が揃う）] guard=C4.1,C4.8,C6.1 laws=mem_turn_refs_canon formalized=no
 premise pr_p2 [前提 P2（記録の内容は概念）] guard=C4.7,C4.8 laws=mem_open_distinct formalized=no
 premise pr_p3 [前提 P3（概念を足す前の手順）] guard=C4.10 laws=- formalized=no
 premise pr_p4 [前提 P4（指標は目的を測る）] guard=C4.8 laws=- formalized=no
-premise pr_p5 [前提 P5（判定は私）] guard=C4.2,C4.3 laws=- formalized=no
+premise pr_p5 [前提 P5（判定は私）] guard=C4.2,C4.3 laws=hb_shared_guard formalized=no
 premise pr_p6 [前提 P6（発言の原文を入れない）] guard=C4.6 laws=- formalized=no
 premise pr_p7 [前提 P7（自然言語は辞書だけ）] guard=C4.9 laws=- formalized=no
