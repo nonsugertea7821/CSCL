@@ -496,6 +496,12 @@ individuals:
     is: m_open
     val:
       order: 0.75
+  mem_q_ns_unassigned:
+    is: m_interp
+  mem_t_leaf:
+    is: m_measure
+    val:
+      count: 4
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2561,6 +2567,54 @@ facts:
   from: mem_o_axiom_census
   to: v_follow
 - is: v_refer
+  from: mem_q_ns_unassigned
+  to: mem_q_namespace
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: mem_q_criterion
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: structure
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: norm
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: obsk
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: memory
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: axiom_law
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: theorem_law
+- is: v_refer
+  from: mem_q_ns_unassigned
+  to: org_human
+- is: v_refer
+  from: mem_t_leaf
+  to: mem_q_ns_unassigned
+- is: v_refer
+  from: mem_t_leaf
+  to: structure
+- is: v_refer
+  from: mem_t_leaf
+  to: norm
+- is: v_refer
+  from: mem_t_leaf
+  to: obsk
+- is: v_refer
+  from: mem_t_leaf
+  to: memory
+- is: v_refer
+  from: mem_t_leaf
+  to: heartbeat
+- is: v_refer
+  from: mem_t_leaf
+  to: v_measure
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2988,6 +3042,9 @@ facts:
   to: mem_q_criterion
 - is: v_fold
   from: mem_f_interp_3
+  to: mem_q_ns_unassigned
+- is: v_fold
+  from: mem_f_interp_3
   to: mem_q_authoring
 - is: v_fold
   from: mem_f_open_0
@@ -3306,6 +3363,9 @@ facts:
   to: mem_t_onediff
 - is: v_fold
   from: mem_f_measure_2
+  to: mem_t_leaf
+- is: v_fold
+  from: mem_f_measure_2
   to: mem_t_content
 - is: v_fold
   from: mem_f_measure_2
@@ -3320,7 +3380,7 @@ facts:
   from: mem_f_measure_2
   to: mem_t_indist0
 - is: v_fold
-  from: mem_f_measure_2
+  from: mem_f_measure_3
   to: mem_t_mono
 - is: v_fold
   from: mem_f_measure_3

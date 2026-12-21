@@ -460,6 +460,12 @@ records:
   refs: [mem_q_criterion, mem_o_ns_axiom, mem_o_uniq_species, mem_o_mono_same, axiom_law, theorem_law, law_rule, law_relation, v_measure, v_follow]
   does: [[v_measure, theorem_law]]
 - is: m_interp
+  id: mem_q_ns_unassigned
+  refs: [mem_q_namespace, mem_q_criterion, structure, norm, obsk, memory, axiom_law, theorem_law, org_human]
+- is: m_measure
+  id: mem_t_leaf
+  refs: [mem_q_ns_unassigned, structure, norm, obsk, memory, heartbeat, v_measure]
+- is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
 - is: m_open
@@ -558,6 +564,7 @@ vals:
   mem_t_mono: {count: 2}
   mem_t_onediff: {count: 63}
   mem_t_mono_origin: {count: 1}
+  mem_t_leaf: {count: 4}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
