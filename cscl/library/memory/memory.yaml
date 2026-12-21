@@ -540,6 +540,10 @@ individuals:
     is: m_measure
     val:
       count: 2
+  mem_t_mono_origin:
+    is: m_measure
+    val:
+      count: 1
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -581,6 +585,8 @@ individuals:
   mem_f_measure_1:
     is: m_record
   mem_f_measure_2:
+    is: m_record
+  mem_f_measure_3:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -2732,6 +2738,27 @@ facts:
   from: mem_t_mono
   to: v_measure
 - is: v_refer
+  from: mem_t_mono_origin
+  to: mem_q_monotone
+- is: v_refer
+  from: mem_t_mono_origin
+  to: mem_q_mono_purpose
+- is: v_refer
+  from: mem_t_mono_origin
+  to: law_rule
+- is: v_refer
+  from: mem_t_mono_origin
+  to: monotone
+- is: v_refer
+  from: mem_t_mono_origin
+  to: specific
+- is: v_refer
+  from: mem_t_mono_origin
+  to: acyclic
+- is: v_refer
+  from: mem_t_mono_origin
+  to: v_measure
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -3157,6 +3184,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_2
   to: mem_t_mono
+- is: v_fold
+  from: mem_f_measure_3
+  to: mem_t_mono_origin
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
