@@ -498,6 +498,10 @@ individuals:
       count: 5
   mem_o_lean_42:
     is: m_open
+  mem_o_readload:
+    is: m_open
+    val:
+      order: 0.55
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -2312,6 +2316,21 @@ facts:
 - is: v_refer
   from: mem_o_lean_42
   to: law_rule
+- is: v_refer
+  from: mem_o_readload
+  to: memory
+- is: v_refer
+  from: mem_o_readload
+  to: m_finite_window
+- is: v_refer
+  from: mem_o_readload
+  to: v_fold
+- is: v_refer
+  from: mem_o_readload
+  to: v_measure
+- is: v_refer
+  from: mem_o_readload
+  to: mem_t_readload
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2564,6 +2583,9 @@ facts:
 - is: v_fold
   from: mem_f_open_8
   to: mem_o_lean_42
+- is: v_fold
+  from: mem_f_open_8
+  to: mem_o_readload
 - is: v_fold
   from: mem_f_open_9
   to: mem_f_open_0
