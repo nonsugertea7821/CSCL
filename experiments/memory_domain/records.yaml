@@ -534,6 +534,13 @@ records:
 - is: m_measure
   id: mem_t_mono_origin
   refs: [mem_q_monotone, mem_q_mono_purpose, law_rule, monotone, specific, acyclic, v_measure]
+- is: m_decision
+  id: mem_d_toolchain
+  refs: [mem_t_split, mem_t_leaf, mem_o_toolchain_split, mem_q_toolchain, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_toolchain_limit
+  refs: [mem_d_toolchain, mem_q_toolchain, norm, obsk, memory, heartbeat, v_design, v_measure]
+  does: [[v_measure, heartbeat]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]

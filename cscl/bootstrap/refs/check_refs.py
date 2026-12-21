@@ -2,7 +2,7 @@
 """参照の検査（ADR 0016）。文書・コード・記憶の中の参照 R が、リポジトリの内容だけから一意に解決できるかを調べる。
 参照の形（種類:識別子）:
   pin:<commit の先頭 12 文字>:<パス>[#<定理名>]   commit が HEAD の祖先で、その木にパスのファイルがあり、定理名があればファイルの中に 1 つだけある。
-  node:<記憶の記録の識別子>                      cscl/library/memory/memory.yaml の個体にある。
+  node:<記憶の記録の識別子>                      cscl/toolchain/memory/memory.yaml の個体にある。
   #N（旧形式。旧リポジトリの issue）               解決できない。数えて、天井（legacy_ceiling.txt）を超えないことを検査する。移行が進むたびに天井を下げる。
 使い方: python3 check_refs.py [--root DIR] [--json]    DIR の木（既定は、このファイルのあるリポジトリ）を調べる。終了コード 0 = pin・node がすべて解決
         python3 check_refs.py --legacy-count             旧形式 #N の数だけを標準出力へ"""
@@ -32,7 +32,7 @@ def git(root, *a):
 
 def memory_ids(root):
     import yaml
-    p = Path(root) / "cscl/library/memory/memory.yaml"
+    p = Path(root) / "cscl/toolchain/memory/memory.yaml"
     if not p.exists():
         return set()
     return set((yaml.safe_load(open(p, encoding="utf-8")) or {}).get("individuals") or {})

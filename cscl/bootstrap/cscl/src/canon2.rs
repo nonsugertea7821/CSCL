@@ -103,11 +103,11 @@ pub fn explain_all() -> String {
         ("3 実行（目的の第 3 動詞）", "cscl/library/exec/exec.yaml", None),
         (
             "4 規範（規模に 2 乗して理解に必要な範囲を増やさない。鎖 n_c_f2〜n_c_f8 は c2 と同じ形、n_c_r2〜n_c_r60 は r2 と同じ形で、ファイルに並ぶ。扇出の上限 7、範囲の上限 59）",
-            "cscl/library/norm/norm.yaml",
+            "cscl/toolchain/norm/norm.yaml",
             Some(vec!["n_reach_direct", "n_reach_step", "n_lt_direct", "n_lt_step", "n_f_c1", "n_f_c2", "n_f_limit", "n_r_c1", "n_r_c2", "n_r_limit", "n_nothing_never"]),
         ),
-        ("5 記憶と受け入れ条件", "cscl/library/memory/memory.yaml", None),
-        ("6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）", "cscl/library/obsk/obsk.yaml", None),
+        ("5 記憶と受け入れ条件", "cscl/toolchain/memory/memory.yaml", None),
+        ("6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）", "cscl/toolchain/obsk/obsk.yaml", None),
     ];
     let mut out: Vec<String> = vec![
         "# 目的・規範・記憶・受け入れ条件の定義（表示語を使わない書き出し）".into(),
@@ -213,7 +213,7 @@ fn parse_line(line: &str) -> HashMap<String, String> {
 }
 
 fn memory_yaml() -> Val {
-    yload(&std::fs::read_to_string(root().join("cscl/library/memory/memory.yaml")).unwrap_or_default())
+    yload(&std::fs::read_to_string(root().join("cscl/toolchain/memory/memory.yaml")).unwrap_or_default())
 }
 
 fn kind_short(v: &Val) -> String {
@@ -305,7 +305,7 @@ pub fn run_turn_ref(args: Vec<String>) -> i32 {
 }
 
 // ---------------------------------------------------------------- CLAUDE.md の生成区画
-const B: &str = "<!-- canon:begin（生成: cscl gen-claude-block。直接書き換えない。SSoT は cscl/library/memory/memory.yaml） -->";
+const B: &str = "<!-- canon:begin（生成: cscl gen-claude-block。直接書き換えない。SSoT は cscl/toolchain/memory/memory.yaml） -->";
 const E: &str = "<!-- canon:end -->";
 
 fn definitions() -> String {
@@ -333,7 +333,7 @@ fn block() -> String {
     let mut v: Vec<String> = vec![
         B.into(),
         "## カノン（目的・規範・記憶の定義。毎ターン従う）".into(),
-        "定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/library/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。".into(),
+        "定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/toolchain/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。".into(),
         "".into(),
         definitions(),
         "".into(),

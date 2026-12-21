@@ -1,4 +1,4 @@
-//! 構造の類（sig_class）を導く規則を、ライブラリのファイル cscl/library/structure/structure.yaml に書き出す（cscl/bootstrap/sig_class/gen_sig_class.py の移植。ADR 0009）。
+//! 構造の類（sig_class）を導く規則を、ライブラリのファイル cscl/generated/structure/structure.yaml に書き出す（cscl/bootstrap/sig_class/gen_sig_class.py の移植。ADR 0009）。
 //! 使い方: cscl gen-sig-class [K=4] [H=5]
 use crate::tc::root;
 use crate::val::*;
@@ -217,7 +217,7 @@ pub fn run(args: Vec<String>) -> i32 {
     let k: usize = args.first().and_then(|x| x.parse().ok()).unwrap_or(4);
     let h: usize = args.get(1).and_then(|x| x.parse().ok()).unwrap_or(5);
     let (text, nl, nr, nf) = generate(k, h);
-    let dir = root().join("cscl/library/structure");
+    let dir = root().join("cscl/generated/structure");
     std::fs::create_dir_all(&dir).ok();
     std::fs::write(dir.join("structure.yaml"), text).expect("write");
     println!("規則 {nl}、関係 {nr}、文 {nf}");

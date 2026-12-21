@@ -11,9 +11,9 @@ fn g(d: &Path, a: &[&str]) -> String {
 
 fn make() -> (PathBuf, String) {
     let d = std::env::temp_dir().join(format!("refs_{}_{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-    fs::create_dir_all(d.join("cscl/library/memory")).unwrap();
+    fs::create_dir_all(d.join("cscl/toolchain/memory")).unwrap();
     g(&d, &["init", "-q", "--object-format=sha256"]);
-    fs::write(d.join("cscl/library/memory/memory.yaml"), "domain: memory\nindividuals:\n  mem_o_x:\n    is: m_open\n").unwrap();
+    fs::write(d.join("cscl/toolchain/memory/memory.yaml"), "domain: memory\nindividuals:\n  mem_o_x:\n    is: m_open\n").unwrap();
     fs::write(d.join("a.lean"), "theorem foo : True := trivial\n").unwrap();
     fs::write(d.join("a.md"), "本文\n").unwrap();
     g(&d, &["add", "-A"]);

@@ -53,7 +53,7 @@ pub fn scan(root: &Path) -> Scan {
     let pin_re = Regex::new(r"pin:([0-9a-f]{12}):([^\s`#)）、。」\]】,;]+)(?:#([A-Za-z0-9_.']+))?").unwrap();
     let node_re = Regex::new(r"node:([A-Za-z0-9_]+)").unwrap();
     let legacy_re = Regex::new(r"#(\d{1,4})\b").unwrap();
-    let ids: HashSet<String> = fs::read_to_string(root.join("cscl/library/memory/memory.yaml"))
+    let ids: HashSet<String> = fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml"))
         .ok()
         .and_then(|t| serde_yaml::from_str::<Value>(&t).ok())
         .and_then(|d| d.get("individuals").and_then(|x| x.as_mapping()).map(|m| m.keys().filter_map(|k| k.as_str().map(|s| s.to_string())).collect()))

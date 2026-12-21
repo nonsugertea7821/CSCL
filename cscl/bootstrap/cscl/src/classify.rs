@@ -17,7 +17,10 @@ pub type Row = (String, Option<&'static str>, usize, usize);
 
 pub fn count(lib: &Path) -> (Vec<Row>, Vec<String>) {
     let mut files: Vec<std::path::PathBuf> = vec![];
-    if let Ok(rd) = std::fs::read_dir(lib) {
+    let up = lib.parent().unwrap_or(lib);
+    let roots = [lib.to_path_buf(), up.join("toolchain"), up.join("generated")];
+    for r in roots.iter() {
+        if let Ok(rd) = std::fs::read_dir(r) {
         for d in rd.flatten() {
             if d.path().is_dir() {
                 if let Ok(rd2) = std::fs::read_dir(d.path()) {
@@ -28,6 +31,7 @@ pub fn count(lib: &Path) -> (Vec<Row>, Vec<String>) {
                     }
                 }
             }
+        }
         }
     }
     files.sort();

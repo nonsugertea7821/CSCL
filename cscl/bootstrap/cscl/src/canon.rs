@@ -5,7 +5,7 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const PATHS: [&str; 6] = ["cscl", "experiments", ".claude", ".github", "CLAUDE.md", ":(exclude)cscl/library/memory/archive"];
+const PATHS: [&str; 6] = ["cscl", "experiments", ".claude", ".github", "CLAUDE.md", ":(exclude)cscl/toolchain/memory/archive"];
 
 /// 作業ツリーのうち、言語・検査・フックに関わる部分（記憶の追記ファイル archive/ を除く）の内容のハッシュ（12 文字）。git が使えなければ "-"。
 pub fn tree_hash(root: &Path) -> String {
@@ -172,10 +172,10 @@ pub fn premises_text(root: &Path) -> String {
     o
 }
 
-/// ハートビートの手順（cscl/library/heartbeat/heartbeat.yaml の世界の歩みを、式と辞書の語で書き出す）。
+/// ハートビートの手順（cscl/toolchain/heartbeat/heartbeat.yaml の世界の歩みを、式と辞書の語で書き出す）。
 /// 型検査が、各歩みで Pre の文が成り立つこと、最終状態で want の文が成り立つことを保証する。
 pub fn heartbeat_steps(root: &Path) -> String {
-    let hb: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(root.join("cscl/library/heartbeat/heartbeat.yaml")).unwrap_or_default()).unwrap_or(serde_yaml::Value::Null);
+    let hb: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(root.join("cscl/toolchain/heartbeat/heartbeat.yaml")).unwrap_or_default()).unwrap_or(serde_yaml::Value::Null);
     let text = labels(root);
     let t = |k: &str| format!("{k}[{}]", text.get(k).cloned().unwrap_or_default());
     let facts = hb.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default();

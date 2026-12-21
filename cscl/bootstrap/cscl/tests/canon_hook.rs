@@ -65,7 +65,8 @@ fn canon_hook_cases() {
     let _ = std::fs::remove_dir_all(&t);
     let proj = t.join("proj");
     for x in ["syntax", "interp", "exec", "norm", "memory", "obsk"] {
-        let rel = format!("cscl/library/{x}/{x}.yaml");
+        let layer = if ["norm", "memory", "obsk"].contains(&x) { "toolchain" } else { "library" };
+        let rel = format!("cscl/{layer}/{x}/{x}.yaml");
         copy(&root.join(&rel), &proj.join(&rel));
     }
     Command::new("git").args(["init", "-q"]).current_dir(&proj).output().unwrap();
@@ -117,19 +118,19 @@ fn canon_hook_cases() {
     let _ = log;
     let ok = e.fire("Stop", "c", json!({})).is_none() && std::fs::read_to_string(t.join("mem/exit_checks.log")).unwrap_or_default().contains("tree=");
     case("Exit Check が合格なら、Stop が通り、その版が記録される", ok);
-    std::fs::create_dir_all(proj.join("cscl/library/memory/archive")).unwrap();
+    std::fs::create_dir_all(proj.join("cscl/toolchain/memory/archive")).unwrap();
     e.fire("UserPromptSubmit", "d", json!({}));
-    std::fs::write(proj.join("cscl/library/memory/archive/MEMORY.md"), "追記").unwrap();
+    std::fs::write(proj.join("cscl/toolchain/memory/archive/MEMORY.md"), "追記").unwrap();
     case("記憶の追記ファイル（archive/）だけが変わったターンは、Exit Check を実行しない", e.fire("Stop", "d", json!({})).is_none());
     e.fire("UserPromptSubmit", "e", json!({"prompt": "これは人の発言です。残してはならない。"}));
-    let mf = proj.join("cscl/library/memory/archive/MEMORY.md");
+    let mf = proj.join("cscl/toolchain/memory/archive/MEMORY.md");
     case("人の発言を、原文のまま、リポジトリの中に書かない", !mf.exists() || !std::fs::read_to_string(&mf).unwrap().contains("これは人の発言です"));
     e.fire("UserPromptSubmit", "f", json!({}));
     let o = e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human")}));
     case("人の発言のターンで、記憶が変わっていなければ、Stop が止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("解釈の記録")));
     case("stop_hook_active のときは、人の発言のターンでも止めない", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_none());
     e.fire("UserPromptSubmit", "g", json!({}));
-    let mem = proj.join("cscl/library/memory/memory.yaml");
+    let mem = proj.join("cscl/toolchain/memory/memory.yaml");
     std::fs::write(&mem, std::fs::read_to_string(&mem).unwrap() + "\n# 記録を足した\n").unwrap();
     case("人の発言のターンで、記憶が変わっていれば、Stop が通る", e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")})).is_none());
     e.fire("UserPromptSubmit", "h", json!({}));

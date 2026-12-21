@@ -103,7 +103,7 @@ pub fn sig_classes(n: &IndexMap<String, Val>, rounds: Option<i64>) -> IndexMap<S
     n.keys().map(|q| (q.clone(), cls[q])).collect()
 }
 
-/// ノードの式（表示語と注釈を除く）を、引数が 2 つ以下の関係の文にする（構造の類の規則 cscl/library/structure/ が読む。ADR 0009）。
+/// ノードの式（表示語と注釈を除く）を、引数が 2 つ以下の関係の文にする（構造の類の規則 cscl/generated/structure/ が読む。ADR 0009）。
 pub fn structure_facts(n: &IndexMap<String, Val>) -> Vec<Fact> {
     let mut out: Vec<Fact> = vec![];
     let mut height: HashMap<String, i64> = HashMap::new();

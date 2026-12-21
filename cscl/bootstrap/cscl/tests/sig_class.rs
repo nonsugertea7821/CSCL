@@ -1,4 +1,4 @@
-//! 構造の類を導く規則（cscl/library/structure/）が、型検査器の sig_classes と同じ分割を与えるかを確かめる（ADR 0009。test_sig_class.py の移植）。
+//! 構造の類を導く規則（cscl/generated/structure/）が、型検査器の sig_classes と同じ分割を与えるかを確かめる（ADR 0009。test_sig_class.py の移植）。
 //! ライブラリの式に、別名（表示語だけが違う写し）を足した世界（d0: 名詞の別名、d1: 動詞の別名と、それを使う名詞の別名）で、
 //! 規則が導いた同値（sc_cc_K）と、sig_classes の類を、全組で比べる。
 use cscl::tc::*;

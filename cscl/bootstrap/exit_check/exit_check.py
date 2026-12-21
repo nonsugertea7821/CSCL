@@ -52,7 +52,7 @@ def measure(root):
         for c, t in TT.names().items():
             by[t].append(c)
     else:   # 比べる側が、display を持つ旧い版（ADR 0018 より前）のとき。領域内で同じ display を持つ概念
-        for p in sorted(glob.glob(root + "/cscl/library/*/*.yaml")):
+        for p in sorted(glob.glob(root + "/cscl/library/*/*.yaml") + glob.glob(root + "/cscl/toolchain/*/*.yaml") + glob.glob(root + "/cscl/generated/*/*.yaml")):
             d = yaml.safe_load(open(p, encoding="utf-8")) or {}
             for sec in ("nodes", "individuals"):
                 for k, v in (d.get(sec) or {}).items():
@@ -129,7 +129,7 @@ def main():
     if os.path.exists(rr):
         x = subprocess.run([sys.executable, rr, head], capture_output=True, text=True)
         row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", x.returncode == 0, " / ".join(l for l in x.stdout.splitlines() if l.startswith(("保証の重複", "規則")))[:150])
-    ar = subprocess.run(["git", "ls-files", "cscl/library/memory/archive"], capture_output=True, text=True, cwd=head).stdout.split()   # C4.6 人の発言の原文を残すファイルが、git の管理に入っていない（公開リポジトリのため）
+    ar = subprocess.run(["git", "ls-files", "cscl/toolchain/memory/archive"], capture_output=True, text=True, cwd=head).stdout.split()   # C4.6 人の発言の原文を残すファイルが、git の管理に入っていない（公開リポジトリのため）
     row("C4.6", "記憶の追記ファイル（archive/）が git の管理に入っていない（人の発言の原文を公開しない）", not ar, f"管理に入っているファイル {ar}")
     cr = os.path.join(head, "cscl/bootstrap/refs/check_refs.py")   # C5.1 参照（pin:・node:）がすべて解決する / C5.2 旧形式 #N の数が天井以下（移行のたびに天井を下げる）/ C5.3 参照の検査の変異検査が合格
     if os.path.exists(cr):

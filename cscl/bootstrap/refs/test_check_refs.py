@@ -11,8 +11,8 @@ def g(d, *a): return subprocess.run(["git", "-c", "user.name=x", "-c", "user.ema
 def make():
     d = Path(tempfile.mkdtemp(prefix="refs_"))
     g(d, "init", "-q", "--object-format=sha256")
-    (d / "cscl/library/memory").mkdir(parents=True)
-    (d / "cscl/library/memory/memory.yaml").write_text("domain: memory\nindividuals:\n  mem_o_x:\n    is: m_open\n", encoding="utf-8")
+    (d / "cscl/toolchain/memory").mkdir(parents=True)
+    (d / "cscl/toolchain/memory/memory.yaml").write_text("domain: memory\nindividuals:\n  mem_o_x:\n    is: m_open\n", encoding="utf-8")
     (d / "a.lean").write_text("theorem foo : True := trivial\n", encoding="utf-8")
     (d / "a.md").write_text("本文\n", encoding="utf-8")
     g(d, "add", "-A"); g(d, "commit", "-q", "-m", "c0")

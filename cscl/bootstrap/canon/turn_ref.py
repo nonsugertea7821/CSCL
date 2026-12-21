@@ -6,7 +6,7 @@
   turn_ref.py --ack "理由"        カノンの今の版を、人に報告した版にする（人へ報告したあとに実行する）
   --session ID                    参照の記録に、セッションの識別子を付ける。--check と併せると、そのセッションの参照を調べる
   --since 秒                      --check と併せると、この時刻（UNIX 秒）以降の参照を調べる
-カノン = 記憶の層（cscl/library/memory/memory.yaml）の、種類が m_canon の記録（目的・規範・記憶についての人の原文）と、根。
+カノン = 記憶の層（cscl/toolchain/memory/memory.yaml）の、種類が m_canon の記録（目的・規範・記憶についての人の原文）と、根。
 ハッシュの対象 = 目的と規範の定義。experiments/acceptance_def/explain_all.py が、各層の法則を表示語なしで書き出した文のうち、1（記述）〜4（規範）の節（5 の記憶と、6 の粗い観測は含めない）。人の原文は対象にしない。
 受け入れ条件（人の原文）: 「今後全てのターンで目的・規範・記憶を何らかの方法で参照しており、目的と規範に私の知らない変更が無いこと」
 状態の置き場: 環境変数 CSCL_MEMORY_DIR、なければ ~/.claude/projects/-home-user-CSCL/memory（人に報告した版 turn_ack.json と、参照のログ turn_refs.log）。
@@ -25,7 +25,7 @@ def arg(name, default=None):
 
 
 def load():
-    return yaml.safe_load(open(ROOT / "cscl/library/memory/memory.yaml", encoding="utf-8"))
+    return yaml.safe_load(open(ROOT / "cscl/toolchain/memory/memory.yaml", encoding="utf-8"))
 
 
 def canon_hash(D=None):

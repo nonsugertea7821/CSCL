@@ -16,7 +16,7 @@ def check(T, O, Dm):
     if "memory" in Dm:
         name, X = Dm["memory"]
     else:   # library の層として読まれているとき（法則が働く置き方）は、ファイルを直接読む
-        name = "cscl/library/memory/memory.yaml"
+        name = "cscl/toolchain/memory/memory.yaml"
         X = yaml.safe_load(open(TC.SPEC / name, encoding="utf-8"))
     inds, facts = X.get("individuals") or {}, X.get("facts") or []
     for j, f in enumerate(facts):

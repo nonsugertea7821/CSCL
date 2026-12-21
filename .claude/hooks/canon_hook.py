@@ -18,7 +18,7 @@ STATE, EXITLOG = MEM / "turn_start.json", MEM / "exit_checks.log"
 
 
 def mem_hash():
-    f = ROOT / "cscl/library/memory/memory.yaml"
+    f = ROOT / "cscl/toolchain/memory/memory.yaml"
     return hashlib.sha256(f.read_bytes()).hexdigest()[:12] if f.exists() else "-"
 
 
@@ -70,7 +70,7 @@ def main():
         except Exception:
             mem0, human = None, False
         if human and mem0 and mem0 == mem_hash():
-            print(json.dumps({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/library/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.py → build_memory.py）。出どころの事実は `python3 cscl/bootstrap/canon/turn_origin.py <transcript> --facts KEY` で出せる。原文は書かない。"}, ensure_ascii=False))
+            print(json.dumps({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/toolchain/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.py → build_memory.py）。出どころの事実は `python3 cscl/bootstrap/canon/turn_origin.py <transcript> --facts KEY` で出せる。原文は書かない。"}, ensure_ascii=False))
             return 0
         # このターンで作業ツリーが変わったなら、今の版の Exit Check の合格の記録が要る
         try:

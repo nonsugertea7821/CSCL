@@ -1,8 +1,8 @@
 # このリポジトリで作業するときの取り決め
 
-<!-- canon:begin（生成: cscl gen-claude-block。直接書き換えない。SSoT は cscl/library/memory/memory.yaml） -->
+<!-- canon:begin（生成: cscl gen-claude-block。直接書き換えない。SSoT は cscl/toolchain/memory/memory.yaml） -->
 ## カノン（目的・規範・記憶の定義。毎ターン従う）
-定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/library/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。
+定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/toolchain/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。
 
 生成: `cscl explain-all`。各層の法則を、前提 ⇒ 導く文（D）または求める文（Q）の形で、機械的に書き出した。
 記号: ρ は参照、ρ* はその推移閉包、κ(x) は x の式を最後まで展開した類、≈ は観測、ν は命名、I は解釈、N は名づけられた、

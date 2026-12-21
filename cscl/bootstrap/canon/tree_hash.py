@@ -5,7 +5,7 @@ Exit Check が合格した版の記録（exit_checks.log）と、Stop フック�
 import os, subprocess, sys, tempfile
 from pathlib import Path
 
-PATHS = ["cscl", "experiments", ".claude", ".github", "CLAUDE.md", ":(exclude)cscl/library/memory/archive"]
+PATHS = ["cscl", "experiments", ".claude", ".github", "CLAUDE.md", ":(exclude)cscl/toolchain/memory/archive"]
 
 
 def tree_hash(root):

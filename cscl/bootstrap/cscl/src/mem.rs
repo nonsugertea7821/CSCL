@@ -1,4 +1,4 @@
-//! 記憶ドメイン（cscl/library/memory/memory.yaml）の読み出し（recall）・生成（build-memory）・索引性の検査（index-check）。
+//! 記憶ドメイン（cscl/toolchain/memory/memory.yaml）の読み出し（recall）・生成（build-memory）・索引性の検査（index-check）。
 //! experiments/memory_domain の recall.py・build_memory.py・test_index.py の移植。
 use crate::tc;
 use crate::val::*;
@@ -9,7 +9,7 @@ use std::path::PathBuf;
 pub const B: usize = 8;
 
 pub fn memory_path() -> PathBuf {
-    tc::root().join("cscl/library/memory/memory.yaml")
+    tc::root().join("cscl/toolchain/memory/memory.yaml")
 }
 
 pub struct Mem {

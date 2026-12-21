@@ -104,10 +104,12 @@ fn legacy_dups(root: &Path) -> Option<Vec<String>> {
     let mut by: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
     let mut any = false;
     let mut files: Vec<PathBuf> = vec![];
-    if let Ok(rd) = std::fs::read_dir(root.join("cscl/library")) {
-        for d in rd.flatten() {
-            if let Ok(rd2) = std::fs::read_dir(d.path()) {
-                files.extend(rd2.flatten().map(|f| f.path()).filter(|p| p.extension().map_or(false, |e| e == "yaml")));
+    for sub in ["cscl/library", "cscl/toolchain", "cscl/generated"] {
+        if let Ok(rd) = std::fs::read_dir(root.join(sub)) {
+            for d in rd.flatten() {
+                if let Ok(rd2) = std::fs::read_dir(d.path()) {
+                    files.extend(rd2.flatten().map(|f| f.path()).filter(|p| p.extension().map_or(false, |e| e == "yaml")));
+                }
             }
         }
     }
@@ -316,7 +318,7 @@ pub fn run(args: Vec<String>) -> i32 {
     let nol: Vec<String> = lean.iter().filter(|f| !std::fs::read_to_string(head.join(f)).unwrap_or_default().contains("autoImplicit false")).map(|f| f.to_string()).collect();
     row("C3.2", "変えた Lean ファイルが `set_option autoImplicit false` を持つ", nol.is_empty(), format!("対象 {} 件、不足 {}", lean.len(), pyl(&nol[..nol.len().min(3)])));
     // C4.1 人を呼ぶ受け入れ条件: 参照の記録があり、目的・規範のカノンに、報告していない変更が無い
-    if head.join("cscl/library/memory/memory.yaml").exists() {
+    if head.join("cscl/toolchain/memory/memory.yaml").exists() {
         set_root(&head);
         let (c, o) = turn_ref(&["--check".to_string()]);
         row("C4.1", "目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い", c == 0, o.trim().lines().last().unwrap_or("出力なし").to_string());
@@ -371,7 +373,7 @@ pub fn run(args: Vec<String>) -> i32 {
         }
         let plan = std::fs::read_to_string(head.join("docs/plan.md")).unwrap_or_default();
         let br = plan.lines().filter(|l| l.contains("node:mem_")).count() + ps.len();
-        let bc: usize = std::fs::read_to_string(head.join("cscl/library/memory/bridge_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
+        let bc: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/bridge_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         if br > bc {
             bad.push(format!("橋渡しの行 {br} > 天井 {bc}"));
         }
@@ -380,10 +382,39 @@ pub fn run(args: Vec<String>) -> i32 {
     // C4.9 自然言語の直書き（コード・設定の中の日本語）が、天井以下（辞書 ja_dict だけが自然言語を持つ。目標 0）
     {
         let (nr, ny, _) = crate::nlscan::scan(&head);
-        let ceil: usize = std::fs::read_to_string(head.join("cscl/library/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
+        let ceil: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         row("C4.9", "自然言語の直書き（cscl/bootstrap・.claude・.github の、Rust の文字列リテラル、YAML の値、Python・シェルの行の中の日本語）の数が、天井（nl_ceiling.txt）以下（辞書 ja_dict だけが自然言語を持つ。目標は 0）", nr + ny <= ceil, format!("Rust {nr}、YAML・Python・シェル {ny}、計 {}、天井 {ceil}", nr + ny));
     }
-    let ar = sh(Command::new("git").args(["ls-files", "cscl/library/memory/archive"]).current_dir(&head));
+    // C2.6 依存の向き: 核（cscl/library）の領域が、ツールチェーン（cscl/toolchain）の領域を v_use・v_presume しない
+    {
+        let dom = |sub: &str| -> Vec<(String, Vec<PathBuf>)> {
+            let mut v = vec![];
+            if let Ok(rd) = std::fs::read_dir(head.join(sub)) {
+                for d in rd.flatten() {
+                    if d.path().is_dir() {
+                        let fs: Vec<PathBuf> = std::fs::read_dir(d.path()).map(|r| r.flatten().map(|f| f.path()).filter(|p| p.extension().map_or(false, |e| e == "yaml")).collect()).unwrap_or_default();
+                        v.push((d.file_name().to_string_lossy().to_string(), fs));
+                    }
+                }
+            }
+            v
+        };
+        let tool: BTreeSet<String> = dom("cscl/toolchain").into_iter().map(|(n, _)| n).collect();
+        let mut bad: Vec<String> = vec![];
+        for (n, fs) in dom("cscl/library") {
+            for f in fs {
+                let d = yload(&std::fs::read_to_string(&f).unwrap_or_default());
+                for x in d.gv("facts").as_list().cloned().unwrap_or_default() {
+                    let (a, to) = (x.gv("is").disp(), x.gv("to").disp());
+                    if (a == "v_use" || a == "v_presume") && tool.contains(&to) {
+                        bad.push(format!("{n}->{to}"));
+                    }
+                }
+            }
+        }
+        row("C2.6", "依存の向き: 核（cscl/library）の領域が、ツールチェーン（cscl/toolchain）の領域を v_use・v_presume しない", bad.is_empty(), format!("{bad:?}"));
+    }
+    let ar = sh(Command::new("git").args(["ls-files", "cscl/toolchain/memory/archive"]).current_dir(&head));
     let arl: Vec<String> = ar.1.split_whitespace().map(String::from).collect();
     row("C4.6", "記憶の追記ファイル（archive/）が git の管理に入っていない（人の発言の原文を公開しない）", arl.is_empty(), format!("管理に入っているファイル {}", pyl(&arl)));
     if head.join("cscl/bootstrap/refs").exists() {
@@ -405,10 +436,10 @@ pub fn run(args: Vec<String>) -> i32 {
         let t = cargo_test(&head, "refs");
         row("C5.3", "参照の検査の変異検査（refs のテスト）が合格", t.0 == 0, t.1.lines().filter(|l| l.starts_with("test result")).last().unwrap_or("").chars().take(80).collect());
     }
-    if head.join("cscl/library/memory/memory.yaml").exists() {
+    if head.join("cscl/toolchain/memory/memory.yaml").exists() {
         let x = selfcmd(&["recall", "indistinct"], &head);
         let no: i64 = x.1.lines().next().and_then(|l| l.split("区別できない記録 ").nth(1)).and_then(|t| t.split(' ').next()).and_then(|n| n.parse().ok()).unwrap_or(-1);
-        let ceil: i64 = std::fs::read_to_string(head.join("cscl/library/memory/indistinct_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        let ceil: i64 = std::fs::read_to_string(head.join("cscl/toolchain/memory/indistinct_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
         row("C4.7", "記録の内容が CSCL の概念で書かれている（目的・規範・記憶の保証）: 閉じていない開いた問いのうち、概念（種類と参照先の集合）で区別できない記録の数が、天井（indistinct_ceiling.txt）以下（目標は 0）", no >= 0 && no <= ceil, format!("head {no}、天井 {ceil}"));
     }
     if head.join("cscl/library").exists() {

@@ -44,7 +44,7 @@ pub fn run(args: Vec<String>) -> i32 {
     let head_tree: Vec<String> = git(&root, &["ls-files"]).lines().map(String::from).collect();
     let head_set: HashSet<&str> = head_tree.iter().map(|s| s.as_str()).collect();
     let head_base: HashSet<&str> = head_tree.iter().map(|s| base(s)).collect();
-    let mem_ids: HashSet<String> = std::fs::read_to_string(root.join("cscl/library/memory/memory.yaml")).map(|t| mem_re.find_iter(&t).map(|m| m.as_str().to_string()).collect()).unwrap_or_default();
+    let mem_ids: HashSet<String> = std::fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml")).map(|t| mem_re.find_iter(&t).map(|m| m.as_str().to_string()).collect()).unwrap_or_default();
     let f = std::fs::File::open(path).expect("transcript");
     println!("| # | 時刻 | 文字数 | 異なるファイル名 N_f | 外部の路 | 要約の時点で無い N_missing | 先端に無い N_gone | mem_ 識別子 N_mem | うち実在 |");
     println!("|---|---|---|---|---|---|---|---|---|");

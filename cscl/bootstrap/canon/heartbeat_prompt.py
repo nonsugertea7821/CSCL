@@ -13,7 +13,7 @@ TXT = Path(__file__).with_name("heartbeat_prompt.txt")
 PROMPT = """ハートビート。保証する仕組み（毎ターンの参照、作業後の Exit Check、共有状態への書き込みの禁止）は、フックが行う。ここには書かない。
 1. 人の新しい発言を先に読む（チャットと GitHub のコメント。[SYSTEM NOTIFICATION] は人の入力ではない）。圧縮のあとは、トランスクリプトの最近の人の発言を読む。
 2. 作業ツリー（ブランチ impl/canon）は、リポジトリ（/home/user/CSCL）の git の worktree の一覧から探す。
-3. 記憶（リポジトリの cscl/library/memory/memory.yaml。キーの一覧は CLAUDE.md の生成区画。移行前の記録は archive/MEMORY.md の末尾）の開いた問い（m_open）のうち、目的の順序で先頭のものを進める。無ければ、本文の末尾に段取りがあれば、その未完了の先頭。
+3. 記憶（リポジトリの cscl/toolchain/memory/memory.yaml。キーの一覧は CLAUDE.md の生成区画。移行前の記録は archive/MEMORY.md の末尾）の開いた問い（m_open）のうち、目的の順序で先頭のものを進める。無ければ、本文の末尾に段取りがあれば、その未完了の先頭。
 4. 終わりに、記憶へ追記して commit し、数・事実・限界をチャットに短く出す。
 """
 

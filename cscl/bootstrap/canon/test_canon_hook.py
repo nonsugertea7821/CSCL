@@ -8,13 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 T = Path(tempfile.mkdtemp())
 (T / "proj/cscl/bootstrap/exit_check").mkdir(parents=True, exist_ok=True)
-LIB = [f"cscl/library/{x}/{x}.yaml" for x in ("syntax", "interp", "exec", "norm", "memory", "obsk")]
+LIB = [f"cscl/{'toolchain' if x in ('norm', 'memory', 'obsk') else 'library'}/{x}/{x}.yaml" for x in ("syntax", "interp", "exec", "norm", "memory", "obsk")]
 for rel in ["cscl/bootstrap/canon/turn_ref.py", "cscl/bootstrap/canon/tree_hash.py", "cscl/bootstrap/canon/turn_origin.py", "experiments/acceptance_def/explain_all.py", ".claude/hooks/canon_hook.py", ".claude/hooks/shared_write_guard.py"] + LIB:
     (T / "proj" / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / rel, T / "proj" / rel)
 subprocess.run(["git", "init", "-q"], cwd=T / "proj", capture_output=True)
 ENV = {**os.environ, "CSCL_MEMORY_DIR": str(T / "mem"), "CLAUDE_PROJECT_DIR": str(T / "proj")}
-HOOK, TURN_REF, MEM = T / "proj/.claude/hooks/canon_hook.py", T / "proj/cscl/bootstrap/canon/turn_ref.py", T / "proj/cscl/library/memory/memory.yaml"
+HOOK, TURN_REF, MEM = T / "proj/.claude/hooks/canon_hook.py", T / "proj/cscl/bootstrap/canon/turn_ref.py", T / "proj/cscl/toolchain/memory/memory.yaml"
 
 
 def fire(ev, sid, **kw):
@@ -60,12 +60,12 @@ o = fire("Stop", "c")
 case("作業ツリーが変わり、Exit Check が FAIL なら、Stop が FAIL の行だけを返して止める", bool(o) and o["decision"] == "block" and "C9.9" in o["reason"] and "C0.0" not in o["reason"])
 del ENV["EC_FAIL"]
 case("Exit Check が合格なら、Stop が通り、その版が記録される", fire("Stop", "c") is None and "tree=" in (T / "mem/exit_checks.log").read_text())
-(T / "proj/cscl/library/memory/archive").mkdir(parents=True, exist_ok=True)
-fire("UserPromptSubmit", "d"); (T / "proj/cscl/library/memory/archive/MEMORY.md").write_text("追記")
+(T / "proj/cscl/toolchain/memory/archive").mkdir(parents=True, exist_ok=True)
+fire("UserPromptSubmit", "d"); (T / "proj/cscl/toolchain/memory/archive/MEMORY.md").write_text("追記")
 case("記憶の追記ファイル（archive/）だけが変わったターンは、Exit Check を実行しない", fire("Stop", "d") is None)
 # 人の発言は、原文のまま記録しない（公開リポジトリに入るため）
 fire("UserPromptSubmit", "e", prompt="これは人の発言です。残してはならない。")
-mf = T / "proj/cscl/library/memory/archive/MEMORY.md"
+mf = T / "proj/cscl/toolchain/memory/archive/MEMORY.md"
 case("人の発言を、原文のまま、リポジトリの中に書かない", not mf.exists() or "これは人の発言です" not in mf.read_text(encoding="utf-8"))
 # 人の発言のターンで、記憶（memory.yaml）が変わっていなければ、Stop が止める（1 回だけ）。人以外の出どころのターンは止めない
 def transcript(origin):

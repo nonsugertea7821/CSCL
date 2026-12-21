@@ -1,4 +1,4 @@
-"""構造の類（sig_class）を導く規則を、ライブラリのファイル cscl/library/structure/structure.yaml に書き出す（ADR 0009）。
+"""構造の類（sig_class）を導く規則を、ライブラリのファイル cscl/generated/structure/structure.yaml に書き出す（ADR 0009）。
 使い方: python cscl/bootstrap/sig_class/gen_sig_class.py [K=4] [H=5]
 K は細分の回数、H は式の高さの最大。データが深くなれば、この値を上げて、再生成する。
 規則の形は、実験 O（exp/o-sig-class-light）の rules_light.py と同じ。関係の名前は sc_ を前置きする。
@@ -98,6 +98,6 @@ out += ["", "facts:", "  - {is: v_use, from: structure, to: syntax}", "  - {is: 
 import json
 for f in facts:
     out.append("  - " + json.dumps(f, ensure_ascii=False))
-(ROOT / "cscl/library/structure").mkdir(parents=True, exist_ok=True)
-(ROOT / "cscl/library/structure/structure.yaml").write_text("\n".join(out) + "\n", encoding="utf-8")
+(ROOT / "cscl/generated/structure").mkdir(parents=True, exist_ok=True)
+(ROOT / "cscl/generated/structure/structure.yaml").write_text("\n".join(out) + "\n", encoding="utf-8")
 print(f"規則 {len(laws)}、関係 {len(rels) + len(EDB)}、文 {len(facts)}")

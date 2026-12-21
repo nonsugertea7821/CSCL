@@ -19,7 +19,7 @@ pub fn check(b: &Built) -> Val {
     let (name, inds, facts): (String, IndexMap<String, Val>, Vec<Val>) = match b.dm.get("memory") {
         Some((n, x)) => (n.clone(), x.individuals.clone(), x.facts.clone()),
         None => {
-            let name = "cscl/library/memory/memory.yaml".to_string();
+            let name = "cscl/toolchain/memory/memory.yaml".to_string();
             let y = yload(&read(&name));
             (name, y.gv("individuals").as_map().cloned().unwrap_or_default(), y.gv("facts").as_list().cloned().unwrap_or_default())
         }

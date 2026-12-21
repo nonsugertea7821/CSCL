@@ -599,7 +599,7 @@ def compile_atoms(atoms):
 
 
 def structure_facts(N):
-    """ノードの式（表示語と注釈を除く）を、引数が2つ以下の関係の文にする（構造の類の規則 cscl/library/structure/ が読む。ADR 0009）。
+    """ノードの式（表示語と注釈を除く）を、引数が2つ以下の関係の文にする（構造の類の規則 cscl/generated/structure/ が読む。ADR 0009）。
     sc_obj(ノード, 式の本体) sc_dict/sc_lst/sc_lit(項) sc_refto(項, ノード) sc_key(辞書, 鍵) sc_slot/sc_skey/sc_sval（鍵と値の入れ物）
     sc_kv/sc_pk/sc_plit（鍵とリテラルの値の組） sc_el(リスト, 要素) sc_len(リスト, 長さ) sc_hx_h(項)（式の高さがちょうど h）。"""
     drop = ("gloss",)
@@ -1208,7 +1208,7 @@ class Ontology:
         for r_ in range(1, 7):   # 段数 r_ だけ展開した類（観測を粗くした世界で使う）
             for nid, c in sig_classes(self.N, r_).items():
                 add(f"sig_class_r{r_}", nid, f"class {c}")
-        if "sc_cc_0" in (self.O.get("individuals") or {}):   # 構造の類を規則で導く層（cscl/library/structure/）が読み込まれているとき
+        if "sc_cc_0" in (self.O.get("individuals") or {}):   # 構造の類を規則で導く層（cscl/generated/structure/）が読み込まれているとき
             out += structure_facts(self.N)
         for i, x in (self.O.get("individuals") or {}).items():   # 個体の文字列（辞書の語の字面）。法則が、同じ字面の語が 1 つであることを読む（ADR 0018）
             t = (x.get("val") or {}).get("text") if isinstance(x, dict) and isinstance(x.get("val"), dict) else None

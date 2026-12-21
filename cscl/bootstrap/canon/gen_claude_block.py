@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""カノン（目的・規範・記憶の定義と、記憶のキーの一覧）を、CLAUDE.md の生成区画に書く。SSoT は cscl/library/memory/memory.yaml。
+"""カノン（目的・規範・記憶の定義と、記憶のキーの一覧）を、CLAUDE.md の生成区画に書く。SSoT は cscl/toolchain/memory/memory.yaml。
 CLAUDE.md は、圧縮のあとも、コンテキストウインドウの先頭に原文のまま読み込まれる。
 使い方: python3 cscl/bootstrap/canon/gen_claude_block.py           区画を書き直す
         python3 cscl/bootstrap/canon/gen_claude_block.py --check   区画が memory.yaml のカノンと一致するか（終了コード 0 = 一致）"""
@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-B, E = "<!-- canon:begin（生成: cscl/bootstrap/canon/gen_claude_block.py。直接書き換えない。SSoT は cscl/library/memory/memory.yaml） -->", "<!-- canon:end -->"
+B, E = "<!-- canon:begin（生成: cscl/bootstrap/canon/gen_claude_block.py。直接書き換えない。SSoT は cscl/toolchain/memory/memory.yaml） -->", "<!-- canon:end -->"
 
 
 def definitions():
@@ -30,9 +30,9 @@ def keys(I, facts):
 
 
 def block():
-    D = yaml.safe_load(open(ROOT / "cscl/library/memory/memory.yaml", encoding="utf-8"))
+    D = yaml.safe_load(open(ROOT / "cscl/toolchain/memory/memory.yaml", encoding="utf-8"))
     return "\n".join([B, "## カノン（目的・規範・記憶の定義。毎ターン従う）",
-                      "定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/library/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。",
+                      "定義は CSCL の法則で、表示語を使わずに書く。出典の人の原文は、`cscl/toolchain/memory/memory.yaml` の mem_q_obj（目的）、mem_q_norm（規範）、mem_r_root（根）。",
                       "", definitions(), "", "### 記憶の入口（種類・識別子。最上位の畳み込みと、畳まれない記録。他の記録は `python3 experiments/memory_domain/recall.py KEY` で引く）", *keys(D["individuals"], D["facts"]), E])
 
 

@@ -83,7 +83,7 @@ fn same(g: &Val) -> Val {
 // ---------------------------------------------------------------- memory
 pub fn run_memory(_a: Vec<String>) -> i32 {
     let root = tc::root();
-    let p = root.join("cscl/library/memory/memory.yaml");
+    let p = root.join("cscl/toolchain/memory/memory.yaml");
     let orig = std::fs::read_to_string(&p).expect("memory.yaml");
     let good = Val::parse(&orig).expect("yaml");
     let cases: Vec<Case> = vec![
@@ -164,7 +164,7 @@ fn with_report(g: &Val) -> Val {
 
 pub fn run_acceptance(_a: Vec<String>) -> i32 {
     let root = tc::root();
-    let p = root.join("cscl/library/memory/memory.yaml");
+    let p = root.join("cscl/toolchain/memory/memory.yaml");
     let orig = std::fs::read_to_string(&p).expect("memory.yaml");
     let good = Val::parse(&orig).expect("yaml");
     let cases: Vec<(Case, &str)> = vec![
