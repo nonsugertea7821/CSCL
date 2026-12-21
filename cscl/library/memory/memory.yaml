@@ -492,6 +492,12 @@ individuals:
     is: m_measure
     val:
       count: 75
+  mem_t_lean196_200:
+    is: m_measure
+    val:
+      count: 5
+  mem_o_lean_42:
+    is: m_open
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -513,6 +519,12 @@ individuals:
   mem_f_open_6:
     is: m_record
   mem_f_open_7:
+    is: m_record
+  mem_f_open_8:
+    is: m_record
+  mem_f_open_9:
+    is: m_record
+  mem_f_open_10:
     is: m_record
   mem_f_measure_0:
     is: m_record
@@ -2267,6 +2279,39 @@ facts:
 - is: v_refer
   from: mem_t_readload
   to: m_finite_window
+- is: v_refer
+  from: mem_t_lean196_200
+  to: mem_o_lean_196
+- is: v_refer
+  from: mem_t_lean196_200
+  to: mem_o_lean_197
+- is: v_refer
+  from: mem_t_lean196_200
+  to: mem_o_lean_198
+- is: v_refer
+  from: mem_t_lean196_200
+  to: mem_o_lean_199
+- is: v_refer
+  from: mem_t_lean196_200
+  to: mem_o_lean_200
+- is: v_refer
+  from: mem_t_lean196_200
+  to: mem_a_0012
+- is: v_refer
+  from: mem_t_lean196_200
+  to: v_measure
+- is: v_refer
+  from: mem_o_lean_42
+  to: memory
+- is: v_refer
+  from: mem_o_lean_42
+  to: interp
+- is: v_refer
+  from: mem_o_lean_42
+  to: exp_lean_defs
+- is: v_refer
+  from: mem_o_lean_42
+  to: law_rule
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -2517,6 +2562,36 @@ facts:
   from: mem_f_open_7
   to: mem_o_authoring
 - is: v_fold
+  from: mem_f_open_8
+  to: mem_o_lean_42
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_0
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_1
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_2
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_3
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_4
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_5
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_6
+- is: v_fold
+  from: mem_f_open_9
+  to: mem_f_open_7
+- is: v_fold
+  from: mem_f_open_10
+  to: mem_f_open_8
+- is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
 - is: v_fold
@@ -2576,6 +2651,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_2
   to: mem_t_readload
+- is: v_fold
+  from: mem_f_measure_2
+  to: mem_t_lean196_200
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem

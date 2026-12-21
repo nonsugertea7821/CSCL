@@ -95,14 +95,8 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_interp_0
 - m_record  mem_f_interp_1
 - m_record  mem_f_interp_2
-- m_record  mem_f_open_0
-- m_record  mem_f_open_1
-- m_record  mem_f_open_2
-- m_record  mem_f_open_3
-- m_record  mem_f_open_4
-- m_record  mem_f_open_5
-- m_record  mem_f_open_6
-- m_record  mem_f_open_7
+- m_record  mem_f_open_9
+- m_record  mem_f_open_10
 - m_record  mem_f_measure_0
 - m_record  mem_f_measure_1
 - m_record  mem_f_measure_2

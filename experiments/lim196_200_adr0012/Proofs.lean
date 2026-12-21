@@ -1,8 +1,10 @@
-/- 限界の確認 #196〜#200（ADR 0012 の限界）の証明（命題は事前登録のまま）。抽象と実装の対応は #42。 -/
+/- 限界の確認 mem_o_lean_196〜200（ADR 0012 の限界）の証明（命題は事前登録のまま）。抽象と実装の対応は mem_o_lean_42。 -/
+
+set_option autoImplicit false
 
 def sameSet {α : Type} [DecidableEq α] (xs ys : List α) : Bool := xs.all (· ∈ ys) && ys.all (· ∈ xs)
 
-/-! ## #196: 構造 S の符号化が、式・事実・法則の関係の構造（構文の一致）であること -/
+/-! ## mem_o_lean_196: 構造 S の符号化が、式・事実・法則の関係の構造（構文の一致）であること -/
 namespace L196
 /-- 関係の番号: 0 = P、1 = Q、2 = T（T は P ∧ Q と定義される導いた関係）。 -/
 abbrev Law := List Nat
@@ -18,7 +20,7 @@ theorem same_meaning : ∀ v ∈ vals, holds v lawA = holds v lawB := by decide
 theorem different_encoding : sameSet (encode lawA) (encode lawB) = false := by decide
 end L196
 
-/-! ## #197: 段階 ≈_k と ≈_Aut の一致の確かめが、色の細分化 1 段階の測定であること -/
+/-! ## mem_o_lean_197: 段階 ≈_k と ≈_Aut の一致の確かめが、色の細分化 1 段階の測定であること -/
 namespace L197
 /-- 7 頂点: 三角形 0-1-2 と、4 頂点の輪 3-4-5-6 の非交和。 -/
 def adj : Fin 7 → Fin 7 → Bool
@@ -43,7 +45,7 @@ theorem no_automorphism : ¬ ∃ π : Fin 7 → Fin 7, (∀ a b, adj a b = true 
   decide
 end L197
 
-/-! ## #198: U(≈, A) と KeyS・KeyP の同値の、Lean での具体化の数が 0 であること -/
+/-! ## mem_o_lean_198: U(≈, A) と KeyS・KeyP の同値の、Lean での具体化の数が 0 であること -/
 namespace L198
 /-- 具体化の数（ADR 0012 の時点）。 -/
 def instantiations : List String := []
@@ -54,7 +56,7 @@ def KeyS' (E : Fin 2 → Fin 2 → Bool) : Bool := (List.finRange 2).all fun u =
 theorem candidate_agrees (eq : Fin 2 → Fin 2 → Bool) : U eq = KeyS' eq := rfl
 end L198
 
-/-! ## #199: 型検査器（Python）と Lean の形式化の一致の証明の数が 0 であること -/
+/-! ## mem_o_lean_199: 型検査器（Python）と Lean の形式化の一致の証明の数が 0 であること -/
 namespace L199
 def equivalenceProofs : List String := []
 theorem count_zero : equivalenceProofs.length = 0 := by decide
@@ -66,7 +68,7 @@ theorem agree_on_tested : ∀ n ∈ tested, py n = lean n := by decide
 theorem differ_elsewhere : py 3 ≠ lean 3 := by decide
 end L199
 
-/-! ## #200: 名前の付け替えに対する A(e) の不変性の、Lean での証明の数が 0 であること -/
+/-! ## mem_o_lean_200: 名前の付け替えに対する A(e) の不変性の、Lean での証明の数が 0 であること -/
 namespace L200
 def invarianceProofs : List String := []
 theorem count_zero : invarianceProofs.length = 0 := by decide
