@@ -406,6 +406,10 @@ records:
   id: mem_o_uniq_node
   refs: [mem_q_axiom, mem_o_ns_axiom, syntax, axiom_law, theorem_law, mem_q_obj, v_design]
   does: [[v_express, law_rule]]
+- is: m_open
+  id: mem_o_uniq_test
+  refs: [mem_o_uniq_node, mem_q_axiom, axiom_law, theorem_law, v_follow, v_measure, law_rule]
+  does: [[v_measure, theorem_law]]
 - is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]

@@ -462,6 +462,8 @@ individuals:
     is: m_interp
   mem_o_uniq_node:
     is: m_open
+  mem_o_uniq_test:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -2153,6 +2155,27 @@ facts:
   from: mem_o_uniq_node
   to: v_design
 - is: v_refer
+  from: mem_o_uniq_test
+  to: mem_o_uniq_node
+- is: v_refer
+  from: mem_o_uniq_test
+  to: mem_q_axiom
+- is: v_refer
+  from: mem_o_uniq_test
+  to: axiom_law
+- is: v_refer
+  from: mem_o_uniq_test
+  to: theorem_law
+- is: v_refer
+  from: mem_o_uniq_test
+  to: v_follow
+- is: v_refer
+  from: mem_o_uniq_test
+  to: v_measure
+- is: v_refer
+  from: mem_o_uniq_test
+  to: law_rule
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2721,6 +2744,9 @@ facts:
   to: mem_o_uniq_node
 - is: v_fold
   from: mem_f_open_7
+  to: mem_o_uniq_test
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_ebnf
 - is: v_fold
   from: mem_f_open_8
@@ -2980,6 +3006,9 @@ facts:
 - is: v_express
   from: mem_o_uniq_node
   to: law_rule
+- is: v_measure
+  from: mem_o_uniq_test
+  to: theorem_law
 - is: v_measure
   from: mem_o_does_fit
   to: identifier
