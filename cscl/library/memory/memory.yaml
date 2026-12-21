@@ -472,6 +472,8 @@ individuals:
     is: m_interp
   mem_o_mono_step:
     is: m_open
+  mem_o_mono_intent:
+    is: m_open
   mem_q_authoring:
     is: m_interp
   mem_o_ebnf:
@@ -559,6 +561,8 @@ individuals:
   mem_f_open_9:
     is: m_record
   mem_f_open_10:
+    is: m_record
+  mem_f_open_11:
     is: m_record
   mem_f_measure_0:
     is: m_record
@@ -2272,6 +2276,33 @@ facts:
   from: mem_o_mono_step
   to: v_assume
 - is: v_refer
+  from: mem_o_mono_intent
+  to: mem_q_monotone
+- is: v_refer
+  from: mem_o_mono_intent
+  to: mem_o_mono_step
+- is: v_refer
+  from: mem_o_mono_intent
+  to: law_rule
+- is: v_refer
+  from: mem_o_mono_intent
+  to: laws
+- is: v_refer
+  from: mem_o_mono_intent
+  to: concept_expression
+- is: v_refer
+  from: mem_o_mono_intent
+  to: definition
+- is: v_refer
+  from: mem_o_mono_intent
+  to: org_human
+- is: v_refer
+  from: mem_o_mono_intent
+  to: v_assume
+- is: v_refer
+  from: mem_o_mono_intent
+  to: v_require
+- is: v_refer
   from: mem_q_authoring
   to: cscl
 - is: v_refer
@@ -2867,6 +2898,9 @@ facts:
   to: mem_o_mono_step
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_mono_intent
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_ebnf
 - is: v_fold
   from: mem_f_open_8
@@ -2881,35 +2915,38 @@ facts:
   from: mem_f_open_8
   to: mem_o_lean_42
 - is: v_fold
-  from: mem_f_open_8
+  from: mem_f_open_9
   to: mem_o_readload
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_0
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_1
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_2
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_3
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_4
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_5
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_6
 - is: v_fold
-  from: mem_f_open_9
+  from: mem_f_open_10
   to: mem_f_open_7
 - is: v_fold
-  from: mem_f_open_10
+  from: mem_f_open_11
   to: mem_f_open_8
+- is: v_fold
+  from: mem_f_open_11
+  to: mem_f_open_9
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
@@ -3137,6 +3174,9 @@ facts:
   to: law_rule
 - is: v_measure
   from: mem_o_mono_step
+  to: definition
+- is: v_express
+  from: mem_o_mono_intent
   to: definition
 - is: v_measure
   from: mem_o_does_fit

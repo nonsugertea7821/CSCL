@@ -424,6 +424,10 @@ records:
   id: mem_o_mono_step
   refs: [mem_q_monotone, mem_o_uniq_species, law_rule, concept_expression, definition, v_measure, v_assume]
   does: [[v_measure, definition]]
+- is: m_open
+  id: mem_o_mono_intent
+  refs: [mem_q_monotone, mem_o_mono_step, law_rule, laws, concept_expression, definition, org_human, v_assume, v_require]
+  does: [[v_express, definition]]
 - is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
