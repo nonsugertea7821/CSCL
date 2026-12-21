@@ -496,6 +496,14 @@ individuals:
     is: m_measure
     val:
       count: 5
+  mem_t_indist0:
+    is: m_measure
+    val:
+      count: 0
+  mem_o_does_fit:
+    is: m_open
+  mem_d_indist0:
+    is: m_decision
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -2305,6 +2313,60 @@ facts:
   from: mem_t_lean196_200
   to: v_measure
 - is: v_refer
+  from: mem_t_indist0
+  to: mem_o_st_4
+- is: v_refer
+  from: mem_t_indist0
+  to: memory
+- is: v_refer
+  from: mem_t_indist0
+  to: v_measure
+- is: v_refer
+  from: mem_t_indist0
+  to: v_express
+- is: v_refer
+  from: mem_t_indist0
+  to: m_open
+- is: v_refer
+  from: mem_t_indist0
+  to: mem_t_indist
+- is: v_refer
+  from: mem_o_does_fit
+  to: memory
+- is: v_refer
+  from: mem_o_does_fit
+  to: interp
+- is: v_refer
+  from: mem_o_does_fit
+  to: mem_t_indist0
+- is: v_refer
+  from: mem_o_does_fit
+  to: identifier
+- is: v_refer
+  from: mem_o_does_fit
+  to: m_report
+- is: v_refer
+  from: mem_o_does_fit
+  to: v_measure
+- is: v_refer
+  from: mem_d_indist0
+  to: mem_t_indist0
+- is: v_refer
+  from: mem_d_indist0
+  to: mem_o_st_4
+- is: v_refer
+  from: mem_d_indist0
+  to: memory
+- is: v_refer
+  from: mem_d_indist0
+  to: v_express
+- is: v_refer
+  from: mem_d_indist0
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_indist0
+  to: mem_r_root
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -2582,6 +2644,9 @@ facts:
   to: mem_o_authoring
 - is: v_fold
   from: mem_f_open_8
+  to: mem_o_does_fit
+- is: v_fold
+  from: mem_f_open_8
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_8
@@ -2677,6 +2742,9 @@ facts:
   from: mem_f_measure_2
   to: mem_t_lean196_200
 - is: v_fold
+  from: mem_f_measure_2
+  to: mem_t_indist0
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -2742,6 +2810,24 @@ facts:
 - is: v_fold
   from: mem_f_decision_2
   to: mem_d_law_status
+- is: v_fold
+  from: mem_f_decision_2
+  to: mem_d_indist0
+- is: v_measure
+  from: mem_o_ref_scope
+  to: identifier
+- is: v_measure
+  from: mem_o_ref_detect
+  to: m_exit_check
+- is: v_measure
+  from: mem_o_trichotomy
+  to: pillar
+- is: v_express
+  from: mem_o_amend
+  to: pillar
+- is: v_refer
+  from: mem_o_exitcheck
+  to: pillar
 - is: v_measure
   from: mem_o_lean_192
   to: expression_part
@@ -2758,11 +2844,29 @@ facts:
   from: mem_o_lean_246
   to: laws
 - is: v_measure
+  from: mem_o_ref_roles
+  to: m_report
+- is: v_measure
+  from: mem_o_ref_mutations
+  to: m_exit_check
+- is: v_come_after
+  from: mem_o_ref_ancestor
+  to: identifier
+- is: v_externalize
+  from: mem_o_ref_main
+  to: m_shared
+- is: v_measure
+  from: mem_o_ref_index
+  to: m_index
+- is: v_measure
   from: mem_o_lean_262
   to: law_rule
 - is: v_measure
   from: mem_o_lean_265
   to: ontology
+- is: v_express
+  from: mem_o_adr14
+  to: laws
 - is: v_measure
   from: mem_o_lean_284
   to: m_exit_check
@@ -2787,3 +2891,6 @@ facts:
 - is: v_measure
   from: mem_o_st_7
   to: interp
+- is: v_measure
+  from: mem_o_does_fit
+  to: identifier

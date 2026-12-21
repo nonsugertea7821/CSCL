@@ -37,18 +37,23 @@ records:
 - is: m_open
   id: mem_o_ref_scope
   refs: [memory, syntax]
+  does: [[v_measure, identifier]]
 - is: m_open
   id: mem_o_ref_detect
   refs: [memory, runtime]
+  does: [[v_measure, m_exit_check]]
 - is: m_open
   id: mem_o_trichotomy
   refs: [memory, norm, interp]
+  does: [[v_measure, pillar]]
 - is: m_open
   id: mem_o_amend
   refs: [memory, norm, interp]
+  does: [[v_express, pillar]]
 - is: m_open
   id: mem_o_exitcheck
   refs: [memory, runtime]
+  does: [[v_refer, pillar]]
 - is: m_measure
   id: mem_t_count
   refs: [memory, norm]
@@ -108,18 +113,23 @@ records:
 - is: m_open
   id: mem_o_ref_roles
   refs: [memory, syntax]
+  does: [[v_measure, m_report]]
 - is: m_open
   id: mem_o_ref_mutations
   refs: [memory, syntax]
+  does: [[v_measure, m_exit_check]]
 - is: m_open
   id: mem_o_ref_ancestor
   refs: [memory, syntax]
+  does: [[v_come_after, identifier]]
 - is: m_open
   id: mem_o_ref_main
   refs: [memory, syntax]
+  does: [[v_externalize, m_shared]]
 - is: m_open
   id: mem_o_ref_index
   refs: [memory, syntax]
+  does: [[v_measure, m_index]]
 - is: m_open
   id: mem_o_lean_262
   refs: [memory, interp, exp_change_footprint]
@@ -134,6 +144,7 @@ records:
 - is: m_open
   id: mem_o_adr14
   refs: [memory, syntax]
+  does: [[v_express, laws]]
 - is: m_open
   id: mem_o_lean_4
   refs: [memory, interp, mem_a_0009]
@@ -427,6 +438,16 @@ records:
 - is: m_measure
   id: mem_t_lean196_200
   refs: [mem_o_lean_196, mem_o_lean_197, mem_o_lean_198, mem_o_lean_199, mem_o_lean_200, mem_a_0012, v_measure]
+- is: m_measure
+  id: mem_t_indist0
+  refs: [mem_o_st_4, memory, v_measure, v_express, m_open, mem_t_indist]
+- is: m_open
+  id: mem_o_does_fit
+  refs: [memory, interp, mem_t_indist0, identifier, m_report, v_measure]
+  does: [[v_measure, identifier]]
+- is: m_decision
+  id: mem_d_indist0
+  refs: [mem_t_indist0, mem_o_st_4, memory, v_express, mem_q_obj, mem_r_root]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -461,6 +482,7 @@ vals:
   mem_t_readload: {count: 75}
   mem_t_lean196_200: {count: 5}
   mem_t_indist: {count: 31}
+  mem_t_indist0: {count: 0}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
