@@ -916,6 +916,16 @@ individuals:
     is: m_measure
     val:
       count: 1
+  mem_t_msg_cover:
+    is: m_measure
+    val:
+      count: 96
+  mem_q_msg_cover:
+    is: m_interp
+  mem_o_msg_words:
+    is: m_open
+    val:
+      order: 0.205
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -923,6 +933,8 @@ individuals:
   mem_f_interp_2:
     is: m_record
   mem_f_interp_3:
+    is: m_record
+  mem_f_interp_4:
     is: m_record
   mem_f_open_0:
     is: m_record
@@ -5848,6 +5860,60 @@ facts:
 - is: v_refer
   from: mem_t_assign_family
   to: mem_q_norm
+- is: v_refer
+  from: mem_t_msg_cover
+  to: mem_t_msg_axes
+- is: v_refer
+  from: mem_t_msg_cover
+  to: mem_t_msg_nodiff
+- is: v_refer
+  from: mem_t_msg_cover
+  to: ja_dict
+- is: v_refer
+  from: mem_t_msg_cover
+  to: law_relation
+- is: v_refer
+  from: mem_t_msg_cover
+  to: v_measure
+- is: v_refer
+  from: mem_t_msg_cover
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_msg_cover
+  to: mem_t_msg_cover
+- is: v_refer
+  from: mem_q_msg_cover
+  to: mem_o_msg_assign
+- is: v_refer
+  from: mem_q_msg_cover
+  to: mem_q_closed_boundary
+- is: v_refer
+  from: mem_q_msg_cover
+  to: ja_dict
+- is: v_refer
+  from: mem_q_msg_cover
+  to: v_express
+- is: v_refer
+  from: mem_o_msg_words
+  to: mem_t_msg_cover
+- is: v_refer
+  from: mem_o_msg_words
+  to: mem_q_msg_cover
+- is: v_refer
+  from: mem_o_msg_words
+  to: ja_dict
+- is: v_refer
+  from: mem_o_msg_words
+  to: v_express
+- is: v_refer
+  from: mem_o_msg_words
+  to: v_measure
+- is: v_refer
+  from: mem_o_msg_words
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_msg_words
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -5944,6 +6010,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_3
   to: mem_q_closed_boundary
+- is: v_fold
+  from: mem_f_interp_4
+  to: mem_q_msg_cover
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -6263,6 +6332,9 @@ facts:
   from: mem_f_open_13
   to: mem_o_assign_scope
 - is: v_fold
+  from: mem_f_open_13
+  to: mem_o_msg_words
+- is: v_fold
   from: mem_f_open_14
   to: mem_f_open_0
 - is: v_fold
@@ -6481,6 +6553,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_7
   to: mem_t_assign_family
+- is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_msg_cover
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -7126,3 +7201,12 @@ facts:
 - is: v_measure
   from: mem_t_assign_family
   to: interp
+- is: v_measure
+  from: mem_t_msg_cover
+  to: ja_dict
+- is: v_express
+  from: mem_q_msg_cover
+  to: ja_dict
+- is: v_express
+  from: mem_o_msg_words
+  to: ja_dict
