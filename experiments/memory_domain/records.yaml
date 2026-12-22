@@ -855,6 +855,14 @@ records:
   id: mem_o_claude_verify
   refs: [mem_d_claude_hook, mem_o_stale_guard, m_autorun, m_canon, v_measure, v_express, mem_q_obj, mem_q_norm, org_human]
   does: [[v_measure, m_autorun]]
+- is: m_measure
+  id: mem_t_unsigned_cause
+  refs: [mem_t_stale_source, mem_d_exit_push, m_exit_check, m_autorun, v_measure, mem_q_norm]
+  does: [[v_measure, m_exit_check]]
+- is: m_decision
+  id: mem_d_sign_guard
+  refs: [mem_t_unsigned_cause, mem_d_exit_push, m_exit_check, m_autorun, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_exit_check]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -941,6 +949,7 @@ vals:
   mem_t_exit_procedure: {count: 4}
   mem_t_stale_source: {count: 3}
   mem_t_claude_split: {count: 63}
+  mem_t_unsigned_cause: {count: 5}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

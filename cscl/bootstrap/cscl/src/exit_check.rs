@@ -413,6 +413,37 @@ pub fn run(args: Vec<String>) -> i32 {
         let hook = hs.contains("procedures_text") && hs.contains("canon2::block");
         row("C4.12", "CLAUDE.md is an entrance only (<= 8 lines, no generated block); procedures in docs/procedures.md; SessionStart hook prints procedures and canon", lines <= 8 && !blk && has && hook, format!("lines {lines}, block {blk}, procedures.md {has}, hook {hook}"));
     }
+    // C4.13 署名: base..HEAD の commit は、署名（gpgsig）を持つ。履歴の書き換え（filter-branch など）は署名を落とす。例外は unsigned_known.txt（増やさない）
+    {
+        let ids: Vec<String> = sh(Command::new("git").args(["rev-list", &format!("{base_ref}..HEAD")]).current_dir(&head)).1.split_whitespace().map(String::from).collect();
+        let known: HashSet<String> = std::fs::read_to_string(head.join("cscl/toolchain/memory/unsigned_known.txt")).unwrap_or_default().split_whitespace().map(String::from).collect();
+        let mut unsigned: Vec<String> = vec![];
+        if !ids.is_empty() {
+            use std::io::{Read, Write};
+            if let Ok(mut ch) = Command::new("git").args(["cat-file", "--batch"]).current_dir(&head).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {
+                let mut si = ch.stdin.take().unwrap();
+                let inp = ids.join("\n") + "\n";
+                let w = std::thread::spawn(move || { let _ = si.write_all(inp.as_bytes()); });
+                let mut buf = vec![];
+                ch.stdout.take().unwrap().read_to_end(&mut buf).ok();
+                let _ = w.join();
+                let mut pos = 0usize;
+                while pos < buf.len() {
+                    let nl = match buf[pos..].iter().position(|b| *b == b'\n') { Some(n) => pos + n, None => break };
+                    let hdr = String::from_utf8_lossy(&buf[pos..nl]).to_string();
+                    let parts: Vec<&str> = hdr.split(' ').collect();
+                    if parts.len() < 3 { break; }
+                    let size: usize = parts[2].parse().unwrap_or(0);
+                    let body = &buf[nl + 1..(nl + 1 + size).min(buf.len())];
+                    let head_part = String::from_utf8_lossy(body.split(|b| *b == b'\n').take_while(|l| !l.is_empty()).flat_map(|l| l.iter().copied().chain(std::iter::once(b'\n'))).collect::<Vec<u8>>().as_slice()).to_string();
+                    if !head_part.lines().any(|l| l.starts_with("gpgsig")) { unsigned.push(parts[0].to_string()); }
+                    pos = nl + 1 + size + 1;
+                }
+            }
+        }
+        let new: Vec<String> = unsigned.iter().filter(|u| !known.contains(*u)).map(|u| u.chars().take(9).collect()).collect();
+        row("C4.13", "commits in base..HEAD carry a signature (gpgsig); unsigned ones only from unsigned_known.txt", new.is_empty(), format!("commits {}, unsigned {}, new unsigned {:?}", ids.len(), unsigned.len(), new));
+    }
     // C4.11 記録の内容（前提 P2）: does の無い解釈・測定・決定は、一覧 content_lost.txt のものだけで、一覧は base から増えない
     {
         let rd = |d: &Path| -> Option<BTreeSet<String>> { std::fs::read_to_string(d.join("cscl/toolchain/memory/content_lost.txt")).ok().map(|t| t.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()) };
