@@ -714,6 +714,14 @@ individuals:
     is: m_interp
   mem_o_axiom_home:
     is: m_open
+  mem_q_history_newer:
+    is: m_interp
+  mem_t_uniq_history:
+    is: m_measure
+    val:
+      count: 6
+  mem_o_uniq_circular:
+    is: m_open
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -763,6 +771,8 @@ individuals:
   mem_f_measure_3:
     is: m_record
   mem_f_measure_4:
+    is: m_record
+  mem_f_measure_5:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -4373,6 +4383,66 @@ facts:
   from: mem_o_axiom_home
   to: mem_q_norm
 - is: v_refer
+  from: mem_q_history_newer
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_q_history_newer
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_history_newer
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_history_newer
+  to: org_human
+- is: v_refer
+  from: mem_t_uniq_history
+  to: mem_o_uniq_node
+- is: v_refer
+  from: mem_t_uniq_history
+  to: mem_q_axiom
+- is: v_refer
+  from: mem_t_uniq_history
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_t_uniq_history
+  to: syntax
+- is: v_refer
+  from: mem_t_uniq_history
+  to: law_rule
+- is: v_refer
+  from: mem_t_uniq_history
+  to: one_structure
+- is: v_refer
+  from: mem_t_uniq_history
+  to: v_measure
+- is: v_refer
+  from: mem_t_uniq_history
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: mem_t_uniq_history
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: mem_q_history_newer
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: mem_o_uniq_node
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: syntax
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: law_rule
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: axiom_law
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: v_measure
+- is: v_refer
+  from: mem_o_uniq_circular
+  to: mem_q_norm
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4486,6 +4556,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_3
   to: mem_q_axiom_home
+- is: v_fold
+  from: mem_f_interp_3
+  to: mem_q_history_newer
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -4737,6 +4810,9 @@ facts:
   to: mem_o_axiom_home
 - is: v_fold
   from: mem_f_open_10
+  to: mem_o_uniq_circular
+- is: v_fold
+  from: mem_f_open_10
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_10
@@ -4894,6 +4970,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_4
   to: mem_t_msg_nodiff
+- is: v_fold
+  from: mem_f_measure_5
+  to: mem_t_uniq_history
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -5125,3 +5204,6 @@ facts:
 - is: v_express
   from: mem_o_axiom_home
   to: axiom_law
+- is: v_measure
+  from: mem_o_uniq_circular
+  to: law_rule
