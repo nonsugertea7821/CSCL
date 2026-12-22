@@ -157,3 +157,41 @@ fn canon_hook_cases() {
     let _ = std::fs::remove_dir_all(&t);
     assert!(bad.is_empty(), "不合格: {bad:?}");
 }
+
+/// The hook entrance rebuilds a binary that is older than its sources, and keeps the old one if the build fails.
+#[test]
+fn hook_entrance_rebuilds_stale_binary() {
+    let root = std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
+    let t = std::env::temp_dir().join(format!("hook_entrance_test_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&t);
+    let krate = t.join("proj/cscl/bootstrap/cscl");
+    let bin = krate.join("target/release/cscl");
+    let fake = t.join("fake");
+    for d in [krate.join("src"), krate.join("target/release"), fake.clone()] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let script = |p: &Path, body: &str| {
+        std::fs::write(p, format!("#!/bin/sh\n{body}\n")).unwrap();
+        Command::new("chmod").arg("+x").arg(p).output().unwrap();
+    };
+    script(&bin, "echo old");
+    script(&fake.join("cargo"), &format!("[ -n \"$FAIL\" ] && exit 1\nprintf '#!/bin/sh\\necho new\\n' > {}", bin.display()));
+    let run = |fail: &str| {
+        let path = format!("{}:{}", fake.display(), std::env::var("PATH").unwrap());
+        let o = Command::new("sh").arg(root.join(".claude/hooks/cscl.sh")).env("CLAUDE_PROJECT_DIR", t.join("proj")).env("PATH", path).env("FAIL", fail).output().unwrap();
+        String::from_utf8_lossy(&o.stdout).trim().to_string()
+    };
+    let age = |p: &Path, date: &str| {
+        Command::new("touch").args(["-d", date]).arg(p).output().unwrap();
+    };
+    for p in [krate.join("Cargo.toml"), krate.join("Cargo.lock"), krate.join("src/main.rs")] {
+        std::fs::write(&p, "").unwrap();
+        age(&p, "2000-01-01");
+    }
+    age(&krate.join("src"), "2000-01-01");
+    assert_eq!(run(""), "old", "fresh binary is run as is");
+    age(&bin, "1999-01-01");
+    assert_eq!(run("1"), "old", "failed build falls back to the old binary");
+    assert_eq!(run(""), "new", "stale binary is rebuilt");
+    let _ = std::fs::remove_dir_all(&t);
+}

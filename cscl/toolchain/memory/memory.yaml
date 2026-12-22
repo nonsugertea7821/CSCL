@@ -894,6 +894,16 @@ individuals:
     is: m_turn
   mem_turn_9:
     is: m_turn
+  mem_t_stale_cost:
+    is: m_measure
+    val:
+      count: 111
+  mem_d_stale_guard:
+    is: m_decision
+  mem_o_stale_manual:
+    is: m_open
+    val:
+      order: 0.9
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -932,6 +942,8 @@ individuals:
     is: m_record
   mem_f_open_14:
     is: m_record
+  mem_f_open_15:
+    is: m_record
   mem_f_measure_0:
     is: m_record
   mem_f_measure_1:
@@ -945,6 +957,8 @@ individuals:
   mem_f_measure_5:
     is: m_record
   mem_f_measure_6:
+    is: m_record
+  mem_f_measure_7:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -5702,6 +5716,66 @@ facts:
 - is: v_refer
   from: mem_turn_9
   to: org_human
+- is: v_refer
+  from: mem_t_stale_cost
+  to: mem_t_stale_source
+- is: v_refer
+  from: mem_t_stale_cost
+  to: mem_o_stale_guard
+- is: v_refer
+  from: mem_t_stale_cost
+  to: m_autorun
+- is: v_refer
+  from: mem_t_stale_cost
+  to: v_measure
+- is: v_refer
+  from: mem_t_stale_cost
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_stale_guard
+  to: mem_t_stale_cost
+- is: v_refer
+  from: mem_d_stale_guard
+  to: mem_o_stale_guard
+- is: v_refer
+  from: mem_d_stale_guard
+  to: m_autorun
+- is: v_refer
+  from: mem_d_stale_guard
+  to: m_canon
+- is: v_refer
+  from: mem_d_stale_guard
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_stale_guard
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_stale_guard
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_stale_manual
+  to: mem_d_stale_guard
+- is: v_refer
+  from: mem_o_stale_manual
+  to: m_exit_check
+- is: v_refer
+  from: mem_o_stale_manual
+  to: m_autorun
+- is: v_refer
+  from: mem_o_stale_manual
+  to: v_express
+- is: v_refer
+  from: mem_o_stale_manual
+  to: v_design
+- is: v_refer
+  from: mem_o_stale_manual
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_stale_manual
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_stale_manual
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6112,43 +6186,49 @@ facts:
   to: mem_o_hook_inline
 - is: v_fold
   from: mem_f_open_13
+  to: mem_o_stale_manual
+- is: v_fold
+  from: mem_f_open_14
   to: mem_f_open_0
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_1
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_2
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_3
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_4
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_5
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_6
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_7
 - is: v_fold
-  from: mem_f_open_14
+  from: mem_f_open_15
   to: mem_f_open_8
 - is: v_fold
-  from: mem_f_open_14
+  from: mem_f_open_15
   to: mem_f_open_9
 - is: v_fold
-  from: mem_f_open_14
+  from: mem_f_open_15
   to: mem_f_open_10
 - is: v_fold
-  from: mem_f_open_14
+  from: mem_f_open_15
   to: mem_f_open_11
 - is: v_fold
-  from: mem_f_open_14
+  from: mem_f_open_15
   to: mem_f_open_12
+- is: v_fold
+  from: mem_f_open_15
+  to: mem_f_open_13
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
@@ -6318,6 +6398,9 @@ facts:
   from: mem_f_measure_6
   to: mem_t_hook_split
 - is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_stale_cost
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -6440,6 +6523,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_5
   to: mem_d_hook_split
+- is: v_fold
+  from: mem_f_decision_5
+  to: mem_d_stale_guard
 - is: v_fold
   from: mem_f_turn_0
   to: mem_turn_1
@@ -6941,3 +7027,12 @@ facts:
 - is: v_design
   from: mem_d_hook_split
   to: m_autorun
+- is: v_measure
+  from: mem_t_stale_cost
+  to: m_autorun
+- is: v_design
+  from: mem_d_stale_guard
+  to: m_autorun
+- is: v_design
+  from: mem_o_stale_manual
+  to: m_exit_check
