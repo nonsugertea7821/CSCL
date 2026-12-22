@@ -491,7 +491,7 @@ individuals:
   mem_o_code_nl:
     is: m_open
     val:
-      order: 0.6
+      order: 0.1
   mem_t_indist:
     is: m_measure
     val:
@@ -939,6 +939,18 @@ individuals:
   mem_turn_11:
     is: m_turn
   mem_q_naming_note:
+    is: m_interp
+  mem_turn_12:
+    is: m_turn
+  mem_d_canon_no_nl:
+    is: m_decision
+  mem_turn_13:
+    is: m_turn
+  mem_t_nl_split:
+    is: m_measure
+    val:
+      count: 1194
+  mem_q_nl_priority:
     is: m_interp
   mem_f_interp_0:
     is: m_record
@@ -6021,6 +6033,93 @@ facts:
 - is: v_refer
   from: mem_q_naming_note
   to: v_express
+- is: v_refer
+  from: mem_turn_12
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_12
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_12
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_12
+  to: mem_q_naming_note
+- is: v_refer
+  from: mem_turn_12
+  to: m_canon
+- is: v_refer
+  from: mem_turn_12
+  to: ja_dict
+- is: v_refer
+  from: mem_turn_12
+  to: org_human
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: mem_turn_12
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: mem_q_naming_note
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: m_canon
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: ja_dict
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_canon_no_nl
+  to: mem_r_root
+- is: v_refer
+  from: mem_turn_13
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_13
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_13
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_13
+  to: mem_d_canon_no_nl
+- is: v_refer
+  from: mem_turn_13
+  to: ja_dict
+- is: v_refer
+  from: mem_turn_13
+  to: org_human
+- is: v_refer
+  from: mem_t_nl_split
+  to: mem_d_canon_no_nl
+- is: v_refer
+  from: mem_t_nl_split
+  to: ja_dict
+- is: v_refer
+  from: mem_t_nl_split
+  to: v_measure
+- is: v_refer
+  from: mem_t_nl_split
+  to: mem_q_norm
+- is: v_refer
+  from: mem_q_nl_priority
+  to: mem_t_nl_split
+- is: v_refer
+  from: mem_q_nl_priority
+  to: mem_turn_13
+- is: v_refer
+  from: mem_q_nl_priority
+  to: mem_o_code_nl
+- is: v_refer
+  from: mem_q_nl_priority
+  to: ja_dict
+- is: v_refer
+  from: mem_q_nl_priority
+  to: v_design
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6129,6 +6228,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_4
   to: mem_q_naming_note
+- is: v_fold
+  from: mem_f_interp_4
+  to: mem_q_nl_priority
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -6676,6 +6778,9 @@ facts:
   from: mem_f_measure_7
   to: mem_t_msg_words
 - is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_nl_split
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -6802,6 +6907,9 @@ facts:
   from: mem_f_decision_5
   to: mem_d_stale_guard
 - is: v_fold
+  from: mem_f_decision_5
+  to: mem_d_canon_no_nl
+- is: v_fold
   from: mem_f_turn_0
   to: mem_turn_1
 - is: v_fold
@@ -6834,6 +6942,12 @@ facts:
 - is: v_fold
   from: mem_f_turn_1
   to: mem_turn_11
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_12
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_13
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -7347,3 +7461,12 @@ facts:
 - is: v_express
   from: mem_q_naming_note
   to: m_canon
+- is: v_design
+  from: mem_d_canon_no_nl
+  to: m_canon
+- is: v_measure
+  from: mem_t_nl_split
+  to: ja_dict
+- is: v_design
+  from: mem_q_nl_priority
+  to: ja_dict

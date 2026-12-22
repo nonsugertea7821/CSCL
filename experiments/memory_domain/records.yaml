@@ -965,6 +965,24 @@ records:
   id: mem_q_naming_note
   refs: [mem_turn_11, mem_q_msg_agreement, mem_o_msg_words, m_canon, ja_dict, v_express]
   does: [[v_express, m_canon]]
+- is: m_turn
+  id: mem_turn_12
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_q_naming_note, m_canon, ja_dict, org_human]
+- is: m_decision
+  id: mem_d_canon_no_nl
+  refs: [mem_turn_12, mem_q_naming_note, m_canon, ja_dict, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_canon]]
+- is: m_turn
+  id: mem_turn_13
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_d_canon_no_nl, ja_dict, org_human]
+- is: m_measure
+  id: mem_t_nl_split
+  refs: [mem_d_canon_no_nl, ja_dict, v_measure, mem_q_norm]
+  does: [[v_measure, ja_dict]]
+- is: m_interp
+  id: mem_q_nl_priority
+  refs: [mem_t_nl_split, mem_turn_13, mem_o_code_nl, ja_dict, v_design]
+  does: [[v_design, ja_dict]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -974,7 +992,7 @@ vals:
   mem_o_st_3d: {order: 2}
   mem_o_st_4: {order: 0}
   mem_o_premise_law: {order: 0.5}
-  mem_o_code_nl: {order: 0.6}
+  mem_o_code_nl: {order: 0.1}
   mem_o_namespace: {order: 0.7}
   mem_o_readload: {order: 0.55}
   mem_o_content_guard: {order: 0.1}
@@ -1047,6 +1065,7 @@ vals:
   mem_t_assign_family: {count: 1}
   mem_t_msg_cover: {count: 96}
   mem_t_msg_words: {count: 171}
+  mem_t_nl_split: {count: 1194}
   mem_t_obs_fresh: {count: 1}
   mem_t_nlfit: {count: 198}
   mem_t_limits_miss: {count: 5}

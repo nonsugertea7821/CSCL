@@ -281,7 +281,7 @@ pub fn canon_hook() -> i32 {
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
         let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("canon SessionStart {src}\n{o}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();
@@ -290,7 +290,7 @@ pub fn canon_hook() -> i32 {
         st.insert(format!("{sid}#mem"), json!(mem_hash(&root)));
         let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
         let (_, o) = run_ref(&root, &["--brief", "--session", &sid]);
-        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("【カノンの参照（このターン）】\n{o}")}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("canon UserPromptSubmit\n{o}")}}));
     } else if ev == "Stop" {
         if data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0)) {
             return 0;

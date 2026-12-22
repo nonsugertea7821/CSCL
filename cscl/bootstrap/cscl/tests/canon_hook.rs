@@ -90,7 +90,7 @@ fn canon_hook_cases() {
     };
     let o = e.fire("SessionStart", "a", json!({"source": "compact"}));
     let ctx = o.as_ref().map(|o| o["hookSpecificOutput"]["additionalContext"].as_str().unwrap_or("").to_string()).unwrap_or_default();
-    case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", ctx.contains("mem_q_obj") && ctx.contains("記憶のキー"));
+    case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", ctx.contains("mem_q_obj") && ctx.contains("mem_k_index"));
     let mut ch = e.cmd("canon-hook").arg("block").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     ch.stdin.take().unwrap().write_all(json!({"hook_event_name": "SessionStart", "session_id": "a"}).to_string().as_bytes()).unwrap();
     let out = ch.wait_with_output().unwrap();
