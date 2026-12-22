@@ -812,6 +812,14 @@ individuals:
     is: m_open
     val:
       order: 0.23
+  mem_t_limits_miss:
+    is: m_measure
+    val:
+      count: 5
+  mem_o_limits_guard:
+    is: m_open
+    val:
+      order: 0.12
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -5090,6 +5098,42 @@ facts:
   from: mem_o_nlfit_warn
   to: org_human
 - is: v_refer
+  from: mem_t_limits_miss
+  to: mem_t_nlfit
+- is: v_refer
+  from: mem_t_limits_miss
+  to: mem_o_nlfit_limits
+- is: v_refer
+  from: mem_t_limits_miss
+  to: law_rule
+- is: v_refer
+  from: mem_t_limits_miss
+  to: v_measure
+- is: v_refer
+  from: mem_t_limits_miss
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_limits_guard
+  to: mem_t_limits_miss
+- is: v_refer
+  from: mem_o_limits_guard
+  to: mem_o_content_guard
+- is: v_refer
+  from: mem_o_limits_guard
+  to: law_rule
+- is: v_refer
+  from: mem_o_limits_guard
+  to: v_express
+- is: v_refer
+  from: mem_o_limits_guard
+  to: v_design
+- is: v_refer
+  from: mem_o_limits_guard
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_limits_guard
+  to: mem_q_norm
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5502,6 +5546,9 @@ facts:
   to: mem_o_nlfit_warn
 - is: v_fold
   from: mem_f_open_12
+  to: mem_o_limits_guard
+- is: v_fold
+  from: mem_f_open_12
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_12
@@ -5692,6 +5739,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_6
   to: mem_t_nlfit
+- is: v_fold
+  from: mem_f_measure_6
+  to: mem_t_limits_miss
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -6214,3 +6264,9 @@ facts:
 - is: v_design
   from: mem_o_nlfit_warn
   to: interp
+- is: v_measure
+  from: mem_t_limits_miss
+  to: law_rule
+- is: v_design
+  from: mem_o_limits_guard
+  to: law_rule
