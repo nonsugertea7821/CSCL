@@ -1,0 +1,246 @@
+domain: interp
+individuals:
+  interp:
+    is: domain
+  int_r_obs:
+    is: law_relation
+  int_r_named_by:
+    is: law_relation
+  int_r_interp:
+    is: law_relation
+  int_r_named:
+    is: law_relation
+  int_obs:
+    is: law_rule
+  int_named_by:
+    is: law_rule
+  int_interp_direct:
+    is: law_rule
+  int_interp_close:
+    is: law_rule
+  int_named:
+    is: law_rule
+  int_no_polysemy:
+    is: law_rule
+  int_no_synonym:
+    is: law_rule
+  int_total:
+    is: law_rule
+  int_r_exempt:
+    is: law_relation
+  word_text:
+    is: law_relation
+  int_obs_refl:
+    is: law_rule
+  int_obs_refl_ind:
+    is: law_rule
+  int_total_ind:
+    is: law_rule
+  int_word_text:
+    is: law_rule
+facts:
+- is: v_use
+  from: interp
+  to: syntax
+- is: v_assume
+  from: int_obs
+  to:
+    is: sig_class
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_obs
+  to:
+    is: sig_class
+    from: var2
+    to: var3
+- is: v_derive
+  from: int_obs
+  to:
+    is: int_r_obs
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_named_by
+  to:
+    is: fact_verb
+    from: var3
+    to: syntax.v_refer
+- is: v_assume
+  from: int_named_by
+  to:
+    is: fact_from
+    from: var3
+    to: var1
+- is: v_assume
+  from: int_named_by
+  to:
+    is: fact_to
+    from: var3
+    to: var2
+- is: v_assume
+  from: int_named_by
+  to:
+    is: is
+    from: var1
+    to: word
+- is: v_derive
+  from: int_named_by
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_interp_direct
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_derive
+  from: int_interp_direct
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_interp_close
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_interp_close
+  to:
+    is: int_r_obs
+    from: var2
+    to: var3
+- is: v_derive
+  from: int_interp_close
+  to:
+    is: int_r_interp
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_named
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_derive
+  from: int_named
+  to:
+    is: int_r_named
+    from: var2
+- is: v_assume
+  from: int_no_polysemy
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_no_polysemy
+  to:
+    is: int_r_interp
+    from: var1
+    to: var3
+- is: v_require
+  from: int_no_polysemy
+  to:
+    is: int_r_obs
+    from: var2
+    to: var3
+- is: v_assume
+  from: int_no_synonym
+  to:
+    is: int_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_no_synonym
+  to:
+    is: int_r_interp
+    from: var3
+    to: var4
+- is: v_assume
+  from: int_no_synonym
+  to:
+    is: int_r_obs
+    from: var2
+    to: var4
+- is: v_require
+  from: int_no_synonym
+  to:
+    is: same
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_total
+  to:
+    is: exists
+    from: var1
+- is: v_require
+  from: int_total
+  to:
+    is: int_r_named
+    from: var1
+- is: v_assume
+  from: int_obs_refl
+  to:
+    is: exists
+    from: var1
+- is: v_derive
+  from: int_obs_refl
+  to:
+    is: int_r_obs
+    from: var1
+    to: var1
+- is: v_assume
+  from: int_obs_refl_ind
+  to:
+    is: is
+    from: var1
+    to: var2
+- is: v_derive
+  from: int_obs_refl_ind
+  to:
+    is: int_r_obs
+    from: var1
+    to: var1
+- is: v_assume
+  from: int_total_ind
+  to:
+    is: is
+    from: var1
+    to: var2
+- is: v_assume
+  from: int_total_ind
+  to:
+    is: int_r_exempt
+    from: var2
+    neg: true
+- is: v_require
+  from: int_total_ind
+  to:
+    is: int_r_named
+    from: var1
+- is: v_assume
+  from: int_word_text
+  to:
+    is: word_text
+    from: var1
+    to: var3
+- is: v_assume
+  from: int_word_text
+  to:
+    is: word_text
+    from: var2
+    to: var3
+- is: v_require
+  from: int_word_text
+  to:
+    is: same
+    from: var1
+    to: var2
+- is: v_presume
+  from: interp
+  to: closed_world

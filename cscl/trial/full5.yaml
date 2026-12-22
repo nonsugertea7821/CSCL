@@ -1,4 +1,4 @@
-# 語彙の全体を書き直す試みの第3版。full4 に、役割を「定義に依存する実現可能体」とする書き方を加えたもの。正本ではない。tools/trial_full5.py で検査する。
+# 語彙の全体を書き直す試みの第3版。full4 に、役割を「定義に依存する実現可能体」とする書き方を加えたもの。SSoTではない。tools/trial_full5.py で検査する。
 #
 # 基礎: 持続体どうしの状態の関係 5個（法則を持つ）と、体系そのものの行為 1個（について述べる）。
 # 動詞: 生起体のノードで、両端（from, to）を持つ。
@@ -97,7 +97,7 @@ nodes:
   experiment: {ja: 実験, is: process, mod: [{of: [v_stage, to], with: v_vary}, {of: [v_stage, to], with: v_measure}]}
   experiment_protocol: {ja: 実験の取り決め, is: definition, mod: [{of: [v_refer, from], with: experiment}]}
   depended_information: {ja: 他の記述が依存する記述, is: information_entity, mod: [{of: [v_depend, to], with: information_entity, quant: all}]}
-  rule_source_of_truth: {ja: 正本の取り決め, is: definition, mod: [{of: [v_compose, from], with: this_design}, {of: [v_refer, from], with: depended_information}]}
+  rule_source_of_truth: {ja: SSoTの取り決め, is: definition, mod: [{of: [v_compose, from], with: this_design}, {of: [v_refer, from], with: depended_information}]}
   change_holder: {ja: 与えられた意味が依存するもの, is: continuant, mod: [{of: [v_depend, to], with: assigned_meaning}]}
   rule_consolidation: {ja: 変更の固定先の取り決め, is: definition, mod: [{of: [v_compose, from], with: this_design}, {of: [v_refer, from], with: change_holder}]}
 
@@ -228,7 +228,7 @@ nodes:
   cross_usage_consistency: {ja: 使い方をまたぐ一貫性, is: quality, mod: [{of: [v_measure, to]}, {of: [v_measure, from], with: usage, quant: all}]}
   preceding_definition_effect: {ja: 前に並ぶ定義による追従の低下, is: quality, mod: [{of: [v_measure, to]}, {of: [v_depend, from], with: preceding_definitions_set}]}
   # ----- 役割 -----
-  source_of_truth: {ja: 正本, is: role, mod: [{of: [v_depend, from], with: rule_source_of_truth}, {of: [v_depend, from], with: information_entity}]}
+  source_of_truth: {ja: SSoT, is: role, mod: [{of: [v_depend, from], with: rule_source_of_truth}, {of: [v_depend, from], with: information_entity}]}
   consolidation_target: {ja: 変更の固定先, is: role, mod: [{of: [v_depend, from], with: rule_consolidation}]}
 
   # ===== 生起体 =====

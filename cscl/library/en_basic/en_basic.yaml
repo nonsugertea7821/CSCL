@@ -1,7 +1,7 @@
 domain: en_basic
 
 individuals:
-  en_basic: {is: domain, display: 英語の基礎語彙}
+  en_basic: {is: domain}
 
 facts:
   - {is: v_use, from: en_basic, to: syntax}

@@ -1,0 +1,104 @@
+{
+ "laws": 439,
+ "domains": {
+  "ontology": 8,
+  "std": 32,
+  "structure": 226,
+  "syntax": 173
+ },
+ "relation_names": 268,
+ "excluded_names": [
+  "from",
+  "neg",
+  "new",
+  "to"
+ ],
+ "forms": {
+  "H": {
+   "classes": 218,
+   "max": 13,
+   "median": 2.0,
+   "singletons": 96,
+   "empty_class_laws": 0,
+   "per_domain": {
+    "ontology": {
+     "laws": 8,
+     "classes": 4
+    },
+    "std": {
+     "laws": 32,
+     "classes": 10
+    },
+    "structure": {
+     "laws": 226,
+     "classes": 142
+    },
+    "syntax": {
+     "laws": 173,
+     "classes": 68
+    }
+   },
+   "classes_spanning_domains": 4
+  },
+  "B": {
+   "classes": 330,
+   "max": 11,
+   "median": 1.0,
+   "singletons": 253,
+   "empty_class_laws": 5,
+   "per_domain": {
+    "ontology": {
+     "laws": 8,
+     "classes": 6
+    },
+    "std": {
+     "laws": 32,
+     "classes": 16
+    },
+    "structure": {
+     "laws": 226,
+     "classes": 182
+    },
+    "syntax": {
+     "laws": 173,
+     "classes": 129
+    }
+   },
+   "classes_spanning_domains": 3
+  },
+  "HB": {
+   "classes": 388,
+   "max": 4,
+   "median": 1.0,
+   "singletons": 344,
+   "empty_class_laws": 0,
+   "per_domain": {
+    "ontology": {
+     "laws": 8,
+     "classes": 6
+    },
+    "std": {
+     "laws": 32,
+     "classes": 21
+    },
+    "structure": {
+     "laws": 226,
+     "classes": 205
+    },
+    "syntax": {
+     "laws": 173,
+     "classes": 156
+    }
+   },
+   "classes_spanning_domains": 0
+  }
+ },
+ "refines": {
+  "H->B": false,
+  "H->HB": false,
+  "B->H": false,
+  "B->HB": false,
+  "HB->H": false,
+  "HB->B": false
+ }
+}

@@ -2,6 +2,10 @@ name: check
 on:
   push:
   pull_request:
+# 同じブランチの push と pull_request の二重起動は、あとの 1 本だけ残す
+concurrency:
+  group: check-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -11,14 +15,27 @@ jobs:
         run: |
           git init --object-format=sha256 .
           git remote add origin "https://github.com/${{ github.repository }}"
-          git fetch --depth=1 origin "${{ github.event.pull_request.head.sha || github.sha }}"
+          git fetch origin "${{ github.event.pull_request.head.sha || github.sha }}"
           git checkout --detach FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - run: python cscl/bootstrap/type_checker/type_checker.py
-      - run: python cscl/bootstrap/runtime/test_worlds.py
-      - run: python cscl/bootstrap/type_checker/test_strata.py
-      - run: python cscl/bootstrap/limits/test_limits.py
-      - run: CSCL_CONFIG=cscl.sig_class.yaml python cscl/bootstrap/type_checker/type_checker.py
+      - run: cargo build --release --manifest-path cscl/bootstrap/cscl/Cargo.toml
+      # Rust のテスト一式（型検査器の層・構造の類・カノンのフック・分類・限界の検査・参照の検査・記憶の索引・出どころ・表示）
+      - run: cargo test --release --manifest-path cscl/bootstrap/cscl/Cargo.toml
+      - run: cscl/bootstrap/cscl/target/release/cscl tc
+      - run: cscl/bootstrap/cscl/target/release/cscl worlds-check
+      - run: cscl/bootstrap/cscl/target/release/cscl gen-claude-block --check
+      - run: cscl/bootstrap/cscl/target/release/cscl heartbeat-prompt --check
+      - run: cscl/bootstrap/cscl/target/release/cscl reread
+      - run: CSCL_CONFIG=cscl.sig_class.yaml cscl/bootstrap/cscl/target/release/cscl tc
+      - run: cscl/bootstrap/cscl/target/release/cscl refs
+      - run: cscl/bootstrap/cscl/target/release/cscl index-check
+      # 基準（Python 版）との照合。信頼の基点を Lean に移すまで残す（記憶 mem_d_py_oracle）
+      - run: python cscl/bootstrap/type_checker/test_rs_eval.py
+      - name: Python 版の型検査器の出力が Rust 版と一致
+        run: |
+          python cscl/bootstrap/type_checker/type_checker.py > /tmp/py_tc.txt
+          cscl/bootstrap/cscl/target/release/cscl tc > /tmp/rs_tc.txt
+          diff /tmp/py_tc.txt /tmp/rs_tc.txt

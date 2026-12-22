@@ -1,0 +1,336 @@
+//! フック: 共有状態への書き込みの禁止（PreToolUse）、Lean の定理の形の警告・ADR の否定形の警告（PostToolUse）。標準入力に JSON を受ける。
+use crate::limits::adr_hits;
+use regex::Regex;
+use serde_json::{json, Value};
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+fn stdin_json() -> Option<Value> {
+    let mut s = String::new();
+    std::io::stdin().read_to_string(&mut s).ok()?;
+    serde_json::from_str(&s).ok()
+}
+
+fn project_root() -> PathBuf {
+    std::env::var("CLAUDE_PROJECT_DIR").map(PathBuf::from).unwrap_or_else(|_| crate::canon::default_root())
+}
+
+const RULES: [(&str, &str); 6] = [
+    (r"\bgit\s+push\b[^|;&]*(\s(main|master)\b|:(main|master)\b|\bHEAD:(refs/heads/)?(main|master)\b)", "main/master への push"),
+    (r"\bgit\s+push\b[^|;&]*(\s--force\b|\s--force-with-lease\b|\s-f\b|\s\+[\w/.-]+)", "force-push"),
+    (r"\bgit\s+push\b[^|;&]*\s--delete\b|\bgit\s+push\s+\S+\s+:[\w/.-]+", "リモートのブランチの削除"),
+    (r"\bgh\s+pr\s+(merge|ready)\b", "PR のマージ、または ready-for-review"),
+    (r"\bgh\s+api\b[^|;&]*(ready_for_review|auto_merge|/merge\b)", "PR のマージ、ready-for-review、auto_merge（gh api）"),
+    (r"\bgh\s+api\b[^|;&]*(-X|--method)\s+DELETE\b", "gh api の DELETE"),
+];
+
+/// 共有状態への書き込みを、人が外すまで止める。外すのは人: .claude/shared_write_released を置く。
+pub fn shared_write_guard() -> i32 {
+    let Some(d) = stdin_json() else { return 0 };
+    let cmd = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
+    if project_root().join(".claude/shared_write_released").exists() {
+        return 0;
+    }
+    for (pat, what) in RULES {
+        if Regex::new(pat).unwrap().is_match(cmd) {
+            let reason = format!("共有状態への書き込み（{what}）は、人が制約を外すまで行わない。外すのは人（.claude/shared_write_released を置く）。ブランチ（exp/・impl/）への push、issue、draft PR は行ってよい。");
+            println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
+            return 0;
+        }
+    }
+    push_exit_check(cmd, d.get("cwd").and_then(|x| x.as_str()));
+    0
+}
+
+/// ブランチ（impl/・exp/）への push の前に、Exit Check を走らせる。FAIL があるとき、impl/ への push は止め、exp/ への push は通して警告を出す（外れた結果も記録するため）。
+fn push_exit_check(cmd: &str, cwd: Option<&str>) {
+    let Some(c) = Regex::new(r"\bgit\s+push\b[^|;&]*?\s(impl|exp)/[\w./-]+").unwrap().captures(cmd) else { return };
+    let kind = c[1].to_string();
+    let mut dir = cwd.map(PathBuf::from).unwrap_or_else(project_root);
+    if let Some(m) = Regex::new(r"cd\s+(\S+)").unwrap().captures_iter(cmd).last() {
+        dir = PathBuf::from(&m[1]);
+    }
+    let Ok(exe) = std::env::current_exe() else { return };
+    let out = std::process::Command::new(exe).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &dir).current_dir(&dir).output();
+    let Ok(o) = out else { return };
+    let text = String::from_utf8_lossy(&o.stdout).to_string();
+    let fails: Vec<String> = text.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.chars().take(160).collect()).collect();
+    if fails.is_empty() {
+        return;
+    }
+    let list = fails.join(" / ");
+    if kind == "impl" {
+        let reason = format!("exit-check: {} FAIL rows: {list}. Fix before pushing to impl/.", fails.len());
+        println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
+    } else {
+        println!("{}", json!({"systemMessage": format!("exit-check: {} FAIL rows (exp/ push allowed): {list}", fails.len())}));
+    }
+}
+
+fn fresh(p: &Path, fp: Option<&str>) -> bool {
+    if fp == Some(p.to_string_lossy().as_ref()) {
+        return true;
+    }
+    std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| SystemTime::now().duration_since(t).ok()).map_or(false, |d| d.as_secs_f64() < 300.0)
+}
+
+/// ツール入力から、書いた・直したファイルの候補（file_path と、コマンド中のパス）を集める。
+fn candidates(d: &Value, tok_re: &str, ok: impl Fn(&str) -> bool) -> Vec<PathBuf> {
+    let fp = d.pointer("/tool_input/file_path").and_then(|x| x.as_str());
+    let mut out: Vec<String> = fp.map(|x| vec![x.to_string()]).unwrap_or_default();
+    if let Some(cmd) = d.pointer("/tool_input/command").and_then(|x| x.as_str()).filter(|c| !c.is_empty()) {
+        let mut dirs: Vec<String> = vec![d.get("cwd").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| std::env::current_dir().map(|p| p.to_string_lossy().to_string()).unwrap_or_default())];
+        for c in Regex::new(r"cd\s+(\S+)").unwrap().captures_iter(cmd) {
+            dirs.push(c[1].to_string());
+        }
+        for t in Regex::new(tok_re).unwrap().find_iter(cmd) {
+            for dir in &dirs {
+                out.push(if t.as_str().starts_with('/') { t.as_str().to_string() } else { format!("{dir}/{}", t.as_str()) });
+            }
+        }
+    }
+    out.into_iter().filter(|p| ok(p) && Path::new(p).exists() && fresh(Path::new(p), fp)).map(PathBuf::from).collect()
+}
+
+fn emit_post(msg: &str) {
+    println!("{}", json!({"systemMessage": msg, "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": msg}}));
+}
+
+fn lean_flagged(path: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(path) else { return false };
+    let text = Regex::new(r"(?s)/-.*?-/").unwrap().replace_all(&text, "").to_string();
+    let text = Regex::new(r"--[^\n]*").unwrap().replace_all(&text, "").to_string();
+    let stmt = Regex::new(r"(?ms)^\s*(?:theorem|lemma|example)\b(.*?):=").unwrap();
+    let quant = Regex::new(r"∀|∃|→|↔|\bforall\b|\bexists\b|⊢").unwrap();
+    let count = Regex::new(r"(length|card|count|size|\.all\b|contains)").unwrap();
+    let lit = Regex::new(r"=\s*(\d+|true)\s*$").unwrap();
+    let stmts: Vec<String> = stmt.captures_iter(&text).map(|c| c[1].trim().to_string()).collect();
+    if stmts.is_empty() {
+        return false;
+    }
+    for s in &stmts {
+        let body = if s.contains(':') { s.splitn(2, ':').nth(1).unwrap() } else { s.as_str() };
+        if quant.is_match(body) || !count.is_match(body) || !lit.is_match(body.trim()) {
+            return false;
+        }
+    }
+    true
+}
+
+/// 書いた・直した Lean ファイルの定理がすべて同じ形のとき、警告を 1 行出す（検出のみ）。
+pub fn lean_warn() -> i32 {
+    let Some(d) = stdin_json() else { return 0 };
+    let c = candidates(&d, r"[\w./~-]+\.lean\b", |p| p.ends_with(".lean"));
+    if c.iter().any(|p| lean_flagged(p)) {
+        emit_post("警告: 作業の回避の疑い。実行して解消すること。");
+    }
+    0
+}
+
+/// 書いた・直した ADR（docs/adr/*.md）に、否定形で終わる文があれば、警告を出す。
+pub fn adr_warn() -> i32 {
+    let Some(d) = stdin_json() else { return 0 };
+    let c = candidates(&d, r"[\w./~一-龥ぁ-んァ-ン-]*docs/adr/[\w./一-龥ぁ-んァ-ン-]+\.md", |p| p.contains("/docs/adr/") && p.ends_with(".md") && !p.ends_with("README.md"));
+    let mut msgs = vec![];
+    for p in c {
+        let hits = adr_hits(&std::fs::read_to_string(&p).unwrap_or_default());
+        if !hits.is_empty() {
+            let lines: Vec<String> = hits.iter().take(8).map(|(i, _)| i.to_string()).collect();
+            msgs.push(format!("警告: {} に、否定形で終わる文が {} 件ある（行 {}）。肯定の形に書き直すこと。", p.file_name().unwrap().to_string_lossy(), hits.len(), lines.join(", ")));
+        }
+    }
+    if !msgs.is_empty() {
+        emit_post(&msgs.join(" "));
+    }
+    0
+}
+
+// ---------------------------------------------------------------- カノンに従うフック
+use crate::canon::{tree_hash, turns};
+use crate::canon2::{mem_dir, turn_ref};
+use crate::val::{json_dumps, Val};
+use sha2::{Digest, Sha256};
+
+fn mem_hash(root: &Path) -> String {
+    match std::fs::read(root.join("cscl/toolchain/memory/memory.yaml")) {
+        Ok(b) => Sha256::digest(&b).iter().map(|x| format!("{x:02x}")).collect::<String>().chars().take(12).collect(),
+        Err(_) => "-".into(),
+    }
+}
+
+fn now_f() -> f64 {
+    SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
+}
+
+fn jout(v: serde_json::Value) {
+    // json.dumps(..., ensure_ascii=False)
+    println!("{}", json_dumps(&Val::from_json(&v), false));
+}
+
+fn run_ref(root: &Path, a: &[&str]) -> (i32, String) {
+    crate::tc::set_root(root);
+    let v: Vec<String> = a.iter().map(|s| s.to_string()).collect();
+    turn_ref(&v)
+}
+
+/// 検査（Exit Check）を実行する。環境変数 CSCL_EXIT_CHECK があれば、その実行ファイルを `--base origin/main --head ROOT` で呼ぶ。なければ、この実行ファイルの exit-check。
+fn run_exit_check(root: &Path, secs: u64) -> Option<(i32, String)> {
+    let exe = std::env::var("CSCL_EXIT_CHECK").ok().map(PathBuf::from).or_else(|| std::env::current_exe().ok())?;
+    let mut cmd = std::process::Command::new(&exe);
+    if std::env::var("CSCL_EXIT_CHECK").is_err() {
+        cmd.arg("exit-check");
+    }
+    cmd.args(["--base", "origin/main", "--head"]).arg(root).current_dir(root).env("CSCL_ROOT", root).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
+    let mut child = cmd.spawn().ok()?;
+    let mut out = child.stdout.take()?;
+    let h = std::thread::spawn(move || {
+        let mut s = String::new();
+        let _ = out.read_to_string(&mut s);
+        s
+    });
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(st)) => return Some((st.code().unwrap_or(1), h.join().unwrap_or_default())),
+            Ok(None) => {
+                if start.elapsed().as_secs() >= secs {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            Err(_) => return None,
+        }
+    }
+}
+
+/// 次の作業（記憶の開いた問いのうち、閉じていない先頭。ADR の決定 mem_d_open_order）。
+fn next_work(root: &std::path::Path) -> String {
+    crate::tc::set_root(root);
+    if !crate::mem::memory_path().exists() {
+        return String::new();
+    }
+    let m = crate::mem::load();
+    let n = m.next();
+    if n.is_empty() {
+        return "【次の作業】順序を持つ開いた問いは無い（記憶の開いた問いのうち、目的の順序で先頭を選ぶ）".to_string();
+    }
+    let ctx = crate::mem::citing(&n);
+    let rows: Vec<String> = n.iter().map(|k| {
+        let c: Vec<String> = ctx.get(k).into_iter().flatten().take(2).map(|(f, i, l)| format!("    内容（{f}:{i}）{l}")).collect();
+        format!("  {}\n{}", m.line(k), if c.is_empty() { "    内容を書いた文書の行が無い（node:<識別子> で参照する文を書く）".to_string() } else { c.join("\n") })
+    }).collect();
+    format!("【次の作業（記憶の開いた問いのうち、閉じていない order 最小）】\n{}", rows.join("\n"))
+}
+
+/// 作業ツリー（git worktree）の一覧と、未コミットのファイルの数。短期の作業の置き場所は、記憶に書かず、git が持つ（mem_d_short_term）。
+fn worktrees(root: &std::path::Path) -> String {
+    let git = |dir: &std::path::Path, a: &[&str]| -> String {
+        std::process::Command::new("git").args(a).current_dir(dir).output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default()
+    };
+    let list = git(root, &["worktree", "list", "--porcelain"]);
+    let mut rows: Vec<String> = vec![];
+    let mut clean = 0;
+    let (mut path, mut branch) = (String::new(), String::from("(detached)"));
+    for l in list.lines().chain(std::iter::once("")) {
+        if let Some(p) = l.strip_prefix("worktree ") {
+            path = p.to_string();
+        } else if let Some(b) = l.strip_prefix("branch ") {
+            branch = b.trim_start_matches("refs/heads/").to_string();
+        } else if l.is_empty() && !path.is_empty() {
+            let dirty = git(std::path::Path::new(&path), &["status", "--porcelain"]).lines().count();
+            if dirty > 0 || path == root.to_string_lossy() {
+                rows.push(format!("  {path}  {branch}  未コミット {dirty}"));
+            } else {
+                clean += 1;
+            }
+            path.clear();
+            branch = "(detached)".into();
+        }
+    }
+    if rows.is_empty() && clean == 0 {
+        return String::new();
+    }
+    format!("【作業ツリー（git worktree。短期の作業の置き場所。記憶には書かない）】\n{}\n  未コミットのない作業ツリー {clean} 件（git worktree list で見る）", rows.join("\n"))
+}
+
+/// 手順（docs/procedures.md）を、origin/main の版で出す。読めなければ作業ツリーの版。
+fn procedures_text(root: &std::path::Path) -> String {
+    let o = std::process::Command::new("git").args(["show", "origin/main:docs/procedures.md"]).current_dir(root).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string());
+    let t = o.or_else(|| std::fs::read_to_string(root.join("docs/procedures.md")).ok()).unwrap_or_default();
+    if t.trim().is_empty() { String::new() } else { format!("[procedures docs/procedures.md]\n{t}") }
+}
+
+pub fn canon_hook() -> i32 {
+    let Some(data) = stdin_json() else { return 0 };
+    let root = project_root();
+    let mem = mem_dir();
+    let (state, exitlog) = (mem.join("turn_start.json"), mem.join("exit_checks.log"));
+    let ev = data.get("hook_event_name").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let sid = data.get("session_id").and_then(|x| x.as_str()).filter(|s| !s.is_empty()).unwrap_or("-").to_string();
+    let read_state = || -> serde_json::Map<String, Value> { std::fs::read_to_string(&state).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default() };
+    if ev == "SessionStart" {
+        let (_, o) = run_ref(&root, &["--session", &sid]);
+        let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root), crate::canon2::block())}}));
+    } else if ev == "UserPromptSubmit" {
+        std::fs::create_dir_all(&mem).ok();
+        let mut st = read_state();
+        st.insert(sid.clone(), json!(now_f()));
+        st.insert(format!("{sid}#tree"), json!(tree_hash(&root)));
+        st.insert(format!("{sid}#mem"), json!(mem_hash(&root)));
+        let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
+        let (_, o) = run_ref(&root, &["--brief", "--session", &sid]);
+        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("【カノンの参照（このターン）】\n{o}")}}));
+    } else if ev == "Stop" {
+        if data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0)) {
+            return 0;
+        }
+        let since = read_state().get(&sid).and_then(|x| x.as_f64());
+        let chk = || -> (i32, String) {
+            let s = since.map(|s| format!("{}", s - 1.0));
+            let mut a: Vec<&str> = vec!["--check", "--session", &sid];
+            if let Some(s) = &s {
+                a.push("--since");
+                a.push(s);
+            }
+            run_ref(&root, &a)
+        };
+        let mut r = chk();
+        if r.0 != 0 {
+            run_ref(&root, &["--brief", "--session", &sid]);
+            r = chk();
+        }
+        if r.0 != 0 {
+            jout(json!({"decision": "block", "reason": format!("受け入れ条件を満たしていない:\n{}目的・規範のカノンに、人へ報告していない変更がある。人へ報告して合意を得てから続ける。", r.1)}));
+            return 0;
+        }
+        let st = read_state();
+        let mem0 = st.get(&format!("{sid}#mem")).and_then(|x| x.as_str()).map(String::from);
+        let human = data.get("transcript_path").and_then(|x| x.as_str()).map_or(false, |tp| !tp.is_empty() && turns(tp).last().map_or(false, |l| l.contains(&"org_human")));
+        if human && mem0.is_some() && mem0.as_deref() == Some(mem_hash(&root).as_str()) {
+            jout(json!({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/toolchain/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.yaml → `cscl build-memory`）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。"}));
+            return 0;
+        }
+        let before = st.get(&format!("{sid}#tree")).and_then(|x| x.as_str()).map(String::from);
+        let now = tree_hash(&root);
+        let passed: Vec<String> = std::fs::read_to_string(&exitlog).map(|t| t.split_whitespace().map(String::from).collect()).unwrap_or_default();
+        if let Some(b) = before.filter(|b| !b.is_empty()) {
+            if now != "-" && now != b && !passed.contains(&format!("tree={now}")) {
+                let x = run_exit_check(&root, 840);
+                let fail = match &x {
+                    None => true,
+                    Some((c, _)) => *c != 0,
+                };
+                if fail {
+                    let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.trim().chars().take(200).collect()).collect()).unwrap_or_default();
+                    let body = if x.is_none() { "時間切れ（840 秒）。".to_string() } else { format!("FAIL がある:\n{}\nFAIL を直して続ける（Exit Check は、次の終わりにまた実行される）。", fails.join("\n")) };
+                    jout(json!({"decision": "block", "reason": format!("このターンで作業ツリーが変わった（{b} → {now}）。Exit Check を実行した結果、{body}")}));
+                }
+            }
+        }
+    }
+    0
+}

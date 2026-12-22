@@ -1,19 +1,17 @@
-"""体系の表示（自然言語）。正本は体系で、ここはその表示への変換。どの領域にも使える。
+"""体系の表示（自然言語）。SSoTは体系で、ここはその表示への変換。どの領域にも使える。
 
 1行に1つの種類を書く:  表示名 ＝ 上位 ∧ 限定
 限定は 動詞(始点, 終点) の形で、自分の位置を「これ」と書く。否定は ¬、量の条件は 相手<25 のように書く。
 事実は 動詞(始点, 終点)。
 
-T は型検査器が作る体系（type_checker.build() の最初の値）。individuals は個体の表（{識別子: {is, display}}）。
+T は型検査器が作る体系（type_checker.build() の最初の値）。表示語は、辞書（T.display）から引く。
 """
 OPS = {"lt": "<", "le": "≤", "gt": ">", "ge": "≥"}
 
 
 def ja(T, x, individuals=None):
     """ノードか個体の表示名。なければ識別子のまま。"""
-    if x in T.N:
-        return T.N[x].get("display", x)
-    return ((individuals or {}).get(x) or {}).get("display", x)
+    return T.display(x)   # 表示語は辞書だけが持つ（ADR 0018）
 
 
 def val(v):
@@ -52,7 +50,7 @@ def line(T, nid, individuals=None):
         parts.append(mod(T, m, individuals) if isinstance(m, dict) else ja(T, m, individuals))
     if "axis" in n:
         parts.append("量")
-    return f"{n['display']} ＝ " + " ∧ ".join(parts)
+    return f"{T.display(nid)} ＝ " + " ∧ ".join(parts)
 
 
 def refs(T, nid):

@@ -1,4 +1,4 @@
-"""構造の類（sig_class）を導く規則を、ライブラリのファイル cscl/library/structure/structure.yaml に書き出す（ADR 0009）。
+"""構造の類（sig_class）を導く規則を、ライブラリのファイル cscl/generated/structure/structure.yaml に書き出す（ADR 0009）。
 使い方: python cscl/bootstrap/sig_class/gen_sig_class.py [K=4] [H=5]
 K は細分の回数、H は式の高さの最大。データが深くなれば、この値を上げて、再生成する。
 規則の形は、実験 O（exp/o-sig-class-light）の rules_light.py と同じ。関係の名前は sc_ を前置きする。
@@ -85,19 +85,19 @@ facts.append({"is": "v_assume", "from": "scl_one_structure_by_rules", "to": A(f"
 facts.append({"is": "v_require", "from": "scl_one_structure_by_rules", "to": {"is": "same", "from": VAR["A"], "to": VAR["B"]}})
 out = ["domain: structure", "",
        "# 生成物: python cscl/bootstrap/sig_class/gen_sig_class.py（手で編集しない）", f"# K={K}, H={H}", "",
-       "individuals:", "  structure: {is: domain, display: 構造の類の計算}"]
+       "individuals:", "  structure: {is: domain}"]
 for i in range(6, 12):
-    out.append(f"  var{i}: {{is: variable, display: 変数{i}}}")
+    out.append(f"  var{i}: {{is: variable}}")
 for n, d in EDB.items():
-    out.append(f"  sc_{n}: {{is: law_relation, display: '構造の類の計算の入力: {d}'}}")
+    out.append(f"  sc_{n}: {{is: law_relation}}")
 for n, d in sorted(rels.items()):
-    out.append(f"  {n}: {{is: law_relation, display: '{d}'}}")
+    out.append(f"  {n}: {{is: law_relation}}")
 for n in laws:
-    out.append(f"  {n}: {{is: law_rule, display: '構造の類の計算の規則: {n[4:]}'}}")
+    out.append(f"  {n}: {{is: law_rule}}")
 out += ["", "facts:", "  - {is: v_use, from: structure, to: syntax}", "  - {is: v_presume, from: structure, to: closed_world}"]
 import json
 for f in facts:
     out.append("  - " + json.dumps(f, ensure_ascii=False))
-(ROOT / "cscl/library/structure").mkdir(parents=True, exist_ok=True)
-(ROOT / "cscl/library/structure/structure.yaml").write_text("\n".join(out) + "\n", encoding="utf-8")
+(ROOT / "cscl/generated/structure").mkdir(parents=True, exist_ok=True)
+(ROOT / "cscl/generated/structure/structure.yaml").write_text("\n".join(out) + "\n", encoding="utf-8")
 print(f"規則 {len(laws)}、関係 {len(rels) + len(EDB)}、文 {len(facts)}")

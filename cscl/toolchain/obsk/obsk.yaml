@@ -1,0 +1,130 @@
+domain: obsk
+individuals:
+  obsk:
+    is: domain
+  ok_r_obs:
+    is: law_relation
+  ok_r_interp:
+    is: law_relation
+  ok_r_ext:
+    is: law_relation
+  ok_r_syn:
+    is: law_relation
+  ok_obs:
+    is: law_rule
+  ok_interp_direct:
+    is: law_rule
+  ok_interp_close:
+    is: law_rule
+  ok_ext:
+    is: law_rule
+  ok_syn:
+    is: law_rule
+facts:
+- is: v_use
+  from: obsk
+  to: syntax
+- is: v_use
+  from: obsk
+  to: interp
+- is: v_presume
+  from: obsk
+  to: closed_world
+- is: v_assume
+  from: ok_obs
+  to:
+    is: sig_class_r2
+    from: var1
+    to: var3
+- is: v_assume
+  from: ok_obs
+  to:
+    is: sig_class_r2
+    from: var2
+    to: var3
+- is: v_derive
+  from: ok_obs
+  to:
+    is: ok_r_obs
+    from: var1
+    to: var2
+- is: v_assume
+  from: ok_interp_direct
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_derive
+  from: ok_interp_direct
+  to:
+    is: ok_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: ok_interp_close
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+- is: v_assume
+  from: ok_interp_close
+  to:
+    is: ok_r_obs
+    from: var2
+    to: var3
+- is: v_derive
+  from: ok_interp_close
+  to:
+    is: ok_r_interp
+    from: var1
+    to: var3
+- is: v_assume
+  from: ok_ext
+  to:
+    is: ok_r_interp
+    from: var1
+    to: var2
+- is: v_assume
+  from: ok_ext
+  to:
+    is: int_r_named_by
+    from: var1
+    to: var2
+    neg: true
+- is: v_derive
+  from: ok_ext
+  to:
+    is: ok_r_ext
+    from: var1
+    to: var2
+- is: v_assume
+  from: ok_syn
+  to:
+    is: ok_r_interp
+    from: var1
+    to: var3
+- is: v_assume
+  from: ok_syn
+  to:
+    is: ok_r_interp
+    from: var2
+    to: var4
+- is: v_assume
+  from: ok_syn
+  to:
+    is: ok_r_obs
+    from: var3
+    to: var4
+- is: v_assume
+  from: ok_syn
+  to:
+    is: same
+    from: var1
+    to: var2
+    neg: true
+- is: v_derive
+  from: ok_syn
+  to:
+    is: ok_r_syn
+    from: var1
+    to: var2

@@ -1,4 +1,4 @@
-# 語彙の全体を、試験で固まった形で書き直す試み。正本ではない。tools/trial_full3.py で検査する。
+# 語彙の全体を、試験で固まった形で書き直す試み。SSoTではない。tools/trial_full3.py で検査する。
 #
 # 基礎: 持続体どうしの状態の関係 5個（法則を持つ）と、体系そのものの行為 1個（について述べる）。
 # 動詞: 生起体のノードで、両端（from, to）を持つ。
@@ -189,7 +189,7 @@ nodes:
   cross_usage_consistency: {ja: 使い方をまたぐ一貫性, is: quality, mod: [{of: [v_measure, to]}, {of: [v_measure, from], with: usage, quant: all}]}
   preceding_definition_effect: {ja: 前に並ぶ定義による追従の低下, is: quality, mod: [{of: [v_measure, to]}, {of: [v_depend, from], with: preceding_definitions_set}]}
   # ----- 役割 -----
-  source_of_truth: {ja: 正本, is: role, mod: [{of: [v_depend, to], with: information_entity, quant: all}], issue: 役割の担い手が「他のすべての記述に依存される」ことであり、役割そのものの式になっていない}
+  source_of_truth: {ja: SSoT, is: role, mod: [{of: [v_depend, to], with: information_entity, quant: all}], issue: 役割の担い手が「他のすべての記述に依存される」ことであり、役割そのものの式になっていない}
   consolidation_target: {ja: 変更の固定先, is: role, mod: [{of: [v_depend, to], with: redefinition}], issue: 安定した変更を保持する、という内容を書けていない}
 
   # ===== 生起体 =====
@@ -239,7 +239,7 @@ results:
   issues_by_cause:
     numbers_and_counts: {count: 4, examples: [パラメータ数15億, 段の数, 同時に入れる本数]}
     literal_content_of_choices_and_format: {count: 5, examples: [選択肢「はい・いいえ」, 設問と答えの枠]}
-    content_of_roles: {count: 4, examples: [正本, 変更の固定先, 要因, 指標]}
+    content_of_roles: {count: 4, examples: [SSoT, 変更の固定先, 要因, 指標]}
     adjacency_and_exact_position: {count: 3, examples: [設問の直前, 語の直後, システムプロンプト]}
     products_of_verbs: {count: 3, examples: [教示の産物としての概念ベクトル, 教えた使い方]}
     comparison_of_two_verdicts: {count: 2, examples: [衝突する事例, 衝突しない事例]}
