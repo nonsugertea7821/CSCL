@@ -919,6 +919,14 @@ records:
   id: mem_o_stale_manual
   refs: [mem_d_stale_guard, m_exit_check, m_autorun, v_express, v_design, mem_q_obj, mem_q_norm, org_human]
   does: [[v_design, m_exit_check]]
+- is: m_measure
+  id: mem_t_assign_unique
+  refs: [mem_o_assign_unique, mem_q_closed_boundary, interp, ja_dict, law_rule, v_measure, mem_q_norm]
+  does: [[v_measure, interp]]
+- is: m_open
+  id: mem_o_assign_scope
+  refs: [mem_t_assign_unique, interp, ja_dict, law_relation, v_express, mem_q_obj, org_human]
+  does: [[v_express, interp]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -939,6 +947,7 @@ vals:
   mem_o_obs_lean: {order: 0.22}
   mem_o_legit_distinction: {order: 0.9}
   mem_o_assign_unique: {order: 0.2}
+  mem_o_assign_scope: {order: 0.95}
   mem_o_nlfit_warn: {order: 0.23}
   mem_o_limits_guard: {order: 0.12}
   mem_o_exit_guard: {order: 0.9}
@@ -995,6 +1004,7 @@ vals:
   mem_t_uniq_obs: {count: 526}
   mem_t_msg_axes: {count: 61}
   mem_t_obs_lean: {count: 3}
+  mem_t_assign_unique: {count: 4}
   mem_t_obs_fresh: {count: 1}
   mem_t_nlfit: {count: 198}
   mem_t_limits_miss: {count: 5}

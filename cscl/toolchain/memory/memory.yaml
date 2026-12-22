@@ -904,6 +904,14 @@ individuals:
     is: m_open
     val:
       order: 0.9
+  mem_t_assign_unique:
+    is: m_measure
+    val:
+      count: 4
+  mem_o_assign_scope:
+    is: m_open
+    val:
+      order: 0.95
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -5776,6 +5784,48 @@ facts:
 - is: v_refer
   from: mem_o_stale_manual
   to: org_human
+- is: v_refer
+  from: mem_t_assign_unique
+  to: mem_o_assign_unique
+- is: v_refer
+  from: mem_t_assign_unique
+  to: mem_q_closed_boundary
+- is: v_refer
+  from: mem_t_assign_unique
+  to: interp
+- is: v_refer
+  from: mem_t_assign_unique
+  to: ja_dict
+- is: v_refer
+  from: mem_t_assign_unique
+  to: law_rule
+- is: v_refer
+  from: mem_t_assign_unique
+  to: v_measure
+- is: v_refer
+  from: mem_t_assign_unique
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_assign_scope
+  to: mem_t_assign_unique
+- is: v_refer
+  from: mem_o_assign_scope
+  to: interp
+- is: v_refer
+  from: mem_o_assign_scope
+  to: ja_dict
+- is: v_refer
+  from: mem_o_assign_scope
+  to: law_relation
+- is: v_refer
+  from: mem_o_assign_scope
+  to: v_express
+- is: v_refer
+  from: mem_o_assign_scope
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_assign_scope
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6188,6 +6238,9 @@ facts:
   from: mem_f_open_13
   to: mem_o_stale_manual
 - is: v_fold
+  from: mem_f_open_13
+  to: mem_o_assign_scope
+- is: v_fold
   from: mem_f_open_14
   to: mem_f_open_0
 - is: v_fold
@@ -6400,6 +6453,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_7
   to: mem_t_stale_cost
+- is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_assign_unique
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -7036,3 +7092,9 @@ facts:
 - is: v_design
   from: mem_o_stale_manual
   to: m_exit_check
+- is: v_measure
+  from: mem_t_assign_unique
+  to: interp
+- is: v_express
+  from: mem_o_assign_scope
+  to: interp
