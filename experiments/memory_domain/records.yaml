@@ -588,6 +588,16 @@ records:
   id: mem_o_readload_gate
   refs: [mem_d_readload, m_finite_window, v_fold, v_measure, v_assume, v_require, mem_q_norm]
   does: [[v_measure, m_finite_window]]
+- is: m_measure
+  id: mem_t_lawslope
+  refs: [mem_o_law_closure, laws, law_rule, law_relation, v_derive, v_measure, mem_q_norm]
+- is: m_decision
+  id: mem_d_law_closure
+  refs: [mem_t_lawslope, mem_o_law_closure, mem_o_law_closure_gate, mem_d_toolchain, laws, v_derive, mem_q_norm, mem_q_obj, mem_r_root]
+- is: m_open
+  id: mem_o_law_closure_gate
+  refs: [mem_d_law_closure, laws, law_rule, law_relation, v_derive, v_measure, v_require, mem_q_norm]
+  does: [[v_measure, law_relation]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -638,6 +648,7 @@ vals:
   mem_t_premise_forms: {count: 4}
   mem_t_readload2: {count: 155}
   mem_t_readload3: {count: 31}
+  mem_t_lawslope: {count: 150}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

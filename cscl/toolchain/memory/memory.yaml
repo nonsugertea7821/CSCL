@@ -676,6 +676,14 @@ individuals:
     is: m_decision
   mem_o_readload_gate:
     is: m_open
+  mem_t_lawslope:
+    is: m_measure
+    val:
+      count: 150
+  mem_d_law_closure:
+    is: m_decision
+  mem_o_law_closure_gate:
+    is: m_open
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4086,6 +4094,78 @@ facts:
   from: mem_o_readload_gate
   to: mem_q_norm
 - is: v_refer
+  from: mem_t_lawslope
+  to: mem_o_law_closure
+- is: v_refer
+  from: mem_t_lawslope
+  to: laws
+- is: v_refer
+  from: mem_t_lawslope
+  to: law_rule
+- is: v_refer
+  from: mem_t_lawslope
+  to: law_relation
+- is: v_refer
+  from: mem_t_lawslope
+  to: v_derive
+- is: v_refer
+  from: mem_t_lawslope
+  to: v_measure
+- is: v_refer
+  from: mem_t_lawslope
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_t_lawslope
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_o_law_closure
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_o_law_closure_gate
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_d_toolchain
+- is: v_refer
+  from: mem_d_law_closure
+  to: laws
+- is: v_refer
+  from: mem_d_law_closure
+  to: v_derive
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_law_closure
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: mem_d_law_closure
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: laws
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: law_rule
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: law_relation
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: v_derive
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: v_measure
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: v_require
+- is: v_refer
+  from: mem_o_law_closure_gate
+  to: mem_q_norm
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4435,6 +4515,9 @@ facts:
   to: mem_o_readload_gate
 - is: v_fold
   from: mem_f_open_9
+  to: mem_o_law_closure_gate
+- is: v_fold
+  from: mem_f_open_10
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_10
@@ -4575,6 +4658,9 @@ facts:
   from: mem_f_measure_4
   to: mem_t_readload3
 - is: v_fold
+  from: mem_f_measure_4
+  to: mem_t_lawslope
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -4664,6 +4750,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_3
   to: mem_d_readload
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_law_closure
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
@@ -4787,3 +4876,6 @@ facts:
 - is: v_measure
   from: mem_o_readload_gate
   to: m_finite_window
+- is: v_measure
+  from: mem_o_law_closure_gate
+  to: law_relation
