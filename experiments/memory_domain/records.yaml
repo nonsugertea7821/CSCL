@@ -880,6 +880,13 @@ records:
   id: mem_o_hook_inline
   refs: [mem_t_hook_size, mem_d_claude_hook, m_autorun, m_canon, v_express, v_design, mem_q_obj, mem_q_norm, org_human]
   does: [[v_design, m_autorun]]
+- is: m_turn
+  id: mem_turn_5
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, heartbeat, m_autorun, org_human]
+- is: m_decision
+  id: mem_d_hb_session
+  refs: [heartbeat, m_autorun, mem_turn_5, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_autorun]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
