@@ -334,7 +334,12 @@ pub fn index_check() -> (String, bool) {
 }
 
 pub fn run_index_check(_args: Vec<String>) -> i32 {
-    let (o, ok) = index_check();
+    let (mut o, mut ok) = index_check();
+    let miss = content_missing();
+    if !miss.is_empty() {
+        o.push_str(&format!("\ncontent missing (does): {}", miss.join(" ")));
+        ok = false;
+    }
     println!("{o}");
     if ok { 0 } else { 1 }
 }
@@ -434,7 +439,19 @@ pub fn build_memory_text() -> (String, String) {
     (safe_dump_with(&d, false), summary)
 }
 
+/// 内容（does）を持たない解釈・測定・決定の id（content_lost.txt に載せたものを除く）。足した時点で書かせる（前提 P2）。
+pub fn content_missing() -> Vec<String> {
+    let r = Val::parse(&std::fs::read_to_string(tc::root().join("experiments/memory_domain/records.yaml")).unwrap_or_default()).unwrap_or(Val::map());
+    let lost: HashSet<String> = std::fs::read_to_string(tc::root().join("cscl/toolchain/memory/content_lost.txt")).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    r.gv("records").as_list().cloned().unwrap_or_default().iter().filter(|x| matches!(x.gv("is").disp().as_str(), "m_interp" | "m_measure" | "m_decision") && x.gv("does").as_list().map_or(true, |l| l.is_empty()) && !lost.contains(&x.gv("id").disp())).map(|x| x.gv("id").disp()).collect()
+}
+
 pub fn run_build_memory(args: Vec<String>) -> i32 {
+    let miss = content_missing();
+    if !miss.is_empty() {
+        eprintln!("content missing (does): {}", miss.join(" "));
+        return 1;
+    }
     let (text, summary) = build_memory_text();
     if args.first().map(|s| s.as_str()) == Some("--check") {
         let cur = std::fs::read_to_string(memory_path()).unwrap_or_default();

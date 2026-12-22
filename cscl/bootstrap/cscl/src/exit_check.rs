@@ -403,6 +403,14 @@ pub fn run(args: Vec<String>) -> i32 {
         let ceil: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         row("C4.9", "自然言語の直書き（cscl/bootstrap・.claude・.github の、Rust の文字列リテラル、YAML の値、Python・シェルの行の中の日本語）の数が、天井（nl_ceiling.txt）以下（辞書 ja_dict だけが自然言語を持つ。目標は 0）", nr + ny <= ceil, format!("Rust {nr}、YAML・Python・シェル {ny}、計 {}、天井 {ceil}", nr + ny));
     }
+    // C4.11 記録の内容（前提 P2）: does の無い解釈・測定・決定は、一覧 content_lost.txt のものだけで、一覧は base から増えない
+    {
+        let rd = |d: &Path| -> Option<BTreeSet<String>> { std::fs::read_to_string(d.join("cscl/toolchain/memory/content_lost.txt")).ok().map(|t| t.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()) };
+        let (lh, lb) = (rd(&head).unwrap_or_default(), rd(&base));
+        let grew: Vec<String> = lb.as_ref().map_or(vec![], |b| lh.iter().filter(|x| !b.contains(*x)).cloned().collect());
+        let miss = crate::mem::content_missing();
+        row("C4.11", "content_lost list only shrinks (P2); records lacking does outside the list = 0", grew.is_empty() && miss.is_empty(), format!("head {} base {} grew {grew:?} missing {miss:?}", lh.len(), lb.map_or("none".to_string(), |b| b.len().to_string())));
+    }
     // C4.10 概念を足す前の手順（前提 P3）: base から足したすべての節点を、head の決定（m_decision・m_adr）が参照する
     {
         let added: Vec<String> = gl(&mh, "nodes").into_iter().filter(|x| !gl(&mb, "nodes").contains(x)).collect();
