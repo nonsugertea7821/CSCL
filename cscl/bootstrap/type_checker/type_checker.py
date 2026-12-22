@@ -302,7 +302,7 @@ def load(name):
     for _f, _D in libs:   # 個体の is は、1 つの種類（文字列）。2 つ以上（リスト）や欠落は、誤りとして積み、後の検査が落ちないよう、種類が不明の個体にする
         for _iid, _x in list((_D.get("individuals") or {}).items()):
             if not isinstance(_x, dict) or not isinstance(_x.get("is"), str):
-                err(f"{_f} {_iid}: is は、1 つの種類（文字列）で書く")
+                err_id("tcerr_m010", _f, _iid)
                 _D["individuals"][_iid] = {"is": "?"}
     LOCALS["signature"], USES["signature"] = set(A.get("nodes") or {}), uses_in(A, "signature")
     for _, D in libs:
@@ -385,19 +385,19 @@ def merge_domain(name, O):
     D = load(name)
     dom = D.get("domain")
     if dom not in O["domains"]:
-        err(f"{name}: 領域 {dom} が domains に書かれていない")
+        err_id("tcerr_m050", name, dom)
     local = set(D.get("nodes") or {})
     D.setdefault("individuals", {})
     for k, v in (D.get("axes") or {}).items():   # 領域の軸（単位など）。軸の名は体系の中で1つ
         if k in O["axes"]:
-            err(f"{name}: axes.{k} は、ほかの層か領域にもある")
+            err_id("tcerr_m017", name, k)
         O["axes"][k] = v
     for nid, n in (D.get("nodes") or {}).items():
         O["nodes"][f"{dom}.{nid}"] = q_node(n, dom)
     D["individuals"] = {iid: {k: (qn(v, dom) if k == "is" else v) for k, v in x.items()} for iid, x in D["individuals"].items()}
     for iid, x in D["individuals"].items():
         if set(x) - {"is", "val"}:
-            err(f"{name} {iid}: 個体には is, val だけを書く。関係は facts に書く（表示語は辞書の語に書く。ADR 0018）")
+            err_id("tcerr_m012", name, iid)
     D["_local"] = local
     return D
 
@@ -435,7 +435,7 @@ def collect_kind_facts(T):
                 err(f"{where}: {f['is']} は動詞でない")
                 continue
             if f.get("neg"):
-                err(f"{where}: 種類どうしの事実は否定にしない（否定は「示されていない」で、示す文である事実には書けない。否定は法則の制約で書く）")
+                err_id("tcerr_m045", where)
                 continue
             x = {p: T.resolve(f[p], dom) or f[p] for p in ("from", "to", "new") if p in f}
             for p, k in x.items():
@@ -469,7 +469,7 @@ def gather(D, T, name):
             err(f"{where}: 事実は {{is: 動詞, from: 始点, to: 終点}} で書き、語は grammar.facts のものだけ")
             continue
         if "val" in f:   # 偽と述べる文は、いまは状態（pre・post と実行の記録）でだけ読む
-            err(f"{where}: val（真偽を述べる）は、pre・post と実行の記録の文にだけ書く")
+            err_id("tcerr_m027", where)
             continue
         verb = q(f["is"])
         if is_kind_fact(f, T, dom, I):
@@ -499,7 +499,7 @@ def gather(D, T, name):
                      and T.is_a(T.I.get(f[pos]), T.end(verb, pos))]
             sides = sides[:1]   # 両方の位置に個体があれば、始点についての事実
             if not sides:
-                err(f"{where}: 動詞 {verb} のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）")
+                err_id("tcerr_m036", where, verb)
                 continue
             other = {"from": "to", "to": "from"}[sides[0]]
             subj, rel = f[sides[0]], short(T.end(verb, other))
@@ -517,7 +517,7 @@ def gather(D, T, name):
         for rel, vs in list(x.items()):
             if isinstance(vs, list) and rel not in T.G["individuals"] and rel not in ("o", "_at"):
                 if rel not in T.many and any(len(w) > 1 for (s2, r2, _), w in BV.items() if s2 == subj and r2 == rel):
-                    err(f"{name} {subj}: 関係 {rel} の事実が2つ以上ある")
+                    err_id("tcerr_m015", name, subj, rel)
                 x[rel] = vs if rel in T.many else vs[0]
     for (s2, r2, v2), w in BV.items():
         I[s2][f"{r2}.{v2}"] = w if r2 in T.many else w[0]
@@ -910,11 +910,11 @@ class Ontology:
         self.I, self.Idom, self.Isubj = {}, None, {}   # 個体の識別子 → 種類、名前を解決する既定の領域（領域の検査が設定する）、個体が書かれた領域
         for nid, n in self.N.items():  # mod は単一。中では並びとして扱う（限定の数は法則 single の規則が確かめる）
             if isinstance(n.get("extends"), list):
-                err(f"{nid}: extends は並べない。AND は「属する」（is）で限定して書く")
+                err_id("tcerr_m020", nid)
                 n["extends"] = n["extends"][0]
             if "mod" in n:
                 if isinstance(n["mod"], list):
-                    err(f"{nid}: mod は並べない。限定は1つだけ")
+                    err_id("tcerr_m022", nid)
                 else:
                     n["mod"] = [n["mod"]]
         # 名前を付けた限定（修飾語）は、中身に展開して、その場に書いた限定と同じに扱う。名前は mod_name に残す
@@ -982,10 +982,10 @@ class Ontology:
         G = self.G
         for sect, words in G.items():
             if sect not in G["grammar"]:
-                err(f"grammar: 節 {sect} が、grammar.grammar に書かれていない")
+                err_id("tcerr_m007", sect)
             for w in words:
                 if self.resolve(w, "syntax") is None:
-                    err(f"grammar.{sect}: 語 {w} がノードになっていない")
+                    err_id("tcerr_m006", sect, w)
         for sect, ws in KEYWORDS.items():
             if set(G.get(sect) or []) != ws:
                 err(f"grammar.{sect}: 型検査が名前で読む語 {sorted(ws)} と、文法に書かれた語 {sorted(G.get(sect) or [])} が違う")
@@ -1001,7 +1001,7 @@ class Ontology:
             where = f"法則 {lid}"
             if l["kind"] == "law_rule":
                 if not l["assume"] or not (l["derive"] or l["require"]) or l["govern"]:
-                    err(f"{where}: 規則で書いた法則は、前提と、導く文か求める文を持ち、掛かる節を持たない")
+                    err_id("tcerr_m046", where)
                 V = variables(self.O)
                 rels = set(self.B) | {short(n) for n in self.N} | {i for i, x in (self.O.get("individuals") or {}).items() if short(x.get("is")) == "law_relation"}
                 bound = {a for f in l["assume"] if not atom(f)[0] and not counted(f) for a in atom(f)[2] if a in V}
@@ -1016,33 +1016,33 @@ class Ontology:
                         if part != "assume" and {a for a in args if a in V} - bound:
                             err(f"{where}: {part} の {f} に、肯定の前提に出てこない変数がある")
                         if part == "derive" and neg:
-                            err(f"{where}: 導く文は否定にしない（書かれていない文は成り立たない）")
+                            err_id("tcerr_m038", where)
             else:
                 if l["assume"] or l["derive"] or l["require"] or not l["govern"]:
-                    err(f"{where}: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ")
+                    err_id("tcerr_m042", where)
                 for t in l["govern"]:
                     if t not in self.N:
                         err(f"{where}: 掛かる先 {t} がノードでない")
                 if lid not in LAWS_RUN:
-                    err(f"{where}: 当てはめる検査がない")
+                    err_id("tcerr_m040", where)
         for lid in LAWS_RUN - {k for k, l in L.items() if l["kind"] == "law_given"}:
-            err(f"法則 {lid} を検査が当てはめているが、law_given の個体として書かれていない")
+            err_id("tcerr_m052", lid)
         for k, v in self.O["runtime"].items():
             if k not in G["runtime"]:
-                err(f"runtime: 語 {k} が、grammar.runtime に書かれていない")
+                err_id("tcerr_m009", k)
             elif self.resolve(v, "runtime") is None or not self.is_a(self.resolve(v, "runtime"), self.resolve(k, "runtime")) and not (k == "pre_rule" and v in G["logic"]):
                 err(f"runtime.{k}: 値 {v} が、{k} の下位のノードでない")
         for k in self.O:
             if not k.startswith("_") and k not in G["system"] and k not in ("domains", "laws"):   # 個体と事実から並べた形（core_sections）
-                err(f"体系の節 {k} が、grammar.system に書かれていない")
+                err_id("tcerr_m051", k)
         for bid, b in self.B.items():
             for k in b:
                 if k not in G["base"]:
-                    err(f"base.{bid}: 語 {k} が、grammar.base に書かれていない")
+                    err_id("tcerr_m002", bid, k)
         for aid, a in self.AX.items():
             for k in a:
                 if k not in G["axes"]:
-                    err(f"axes.{aid}: 語 {k} が、grammar.axes に書かれていない")
+                    err_id("tcerr_m001", aid, k)
             if isinstance(a["value"], str) and a["value"] not in G["value"]:
                 err(f"axes.{aid}: 値の種類 {a['values']} が、grammar.values に書かれていない")
             up, seen = a.get("extends"), {aid}
@@ -1089,12 +1089,12 @@ class Ontology:
         for did, d in D.items():
             for u in d.get("uses", []):
                 if u not in D:
-                    err(f"domains.{did}: 使う領域 {u} が未定義")
+                    err_id("tcerr_m005", did, u)
             seen, todo = set(), list(d.get("uses", []))
             while todo:
                 u = todo.pop()
                 if u == did:
-                    err(f"domains.{did}: uses が循環している")
+                    err_id("tcerr_m004", did)
                     break
                 if u in D and u not in seen:
                     seen.add(u)
@@ -1102,7 +1102,7 @@ class Ontology:
         for nid in self.N:
             dom = self.domain(nid)
             if dom not in D:
-                err(f"{nid}: 領域 {dom} が domains に書かれていない")
+                err_id("tcerr_m050", nid, dom)
                 continue
 
     def parents(self, nid):
@@ -1385,7 +1385,7 @@ class Ontology:
 
     def check_value(self, axis, v, where):
         if axis not in self.AX:
-            return err(f"{where}: 軸 {axis} が未定義")
+            return err_id("tcerr_m048", where, axis)
         vals = self.AX[axis]["value"]
         if vals == "number":
             if not (isinstance(v, (int, float)) and not isinstance(v, bool) or self.is_function(v)):
@@ -1398,17 +1398,17 @@ class Ontology:
 
     def check_spot(self, spec, where):
         if not (isinstance(spec, list) and len(spec) == 2):
-            return err(f"{where}: of / form は [動詞, 位置] で書く")
+            return err_id("tcerr_m023", where)
         verb, pos = spec
         if not self.is_verb(verb):
-            return err(f"{where}: {verb} は動詞でない")
+            return err_id("tcerr_m029", where, verb)
         if pos not in self.G["position"]:
-            return err(f"{where}: 位置 {pos} が、grammar.position に書かれていない")
+            return err_id("tcerr_m034", where, pos)
         return verb, pos
 
     def check_state(self, vid, n):
         if ("holds" in n) == ("pre" in n or "post" in n):
-            err(f"{vid}: 静的（holds）か動的（pre / post）のどちらかで書く")
+            err_id("tcerr_m049", vid)
         for key in ("holds", "pre", "post"):
             for f in n.get(key, []):
                 if isinstance(f, dict) and "val" in f and (key == "holds" or truth_of(f) is None or f.get("neg")):
@@ -1423,7 +1423,7 @@ class Ontology:
         """always（どのステップでも）・sometime（あるステップで pre から post へ）・ranges（変数の範囲）。原子の項は self だけ。"""
         def atoms_ok(key, fs):
             if not isinstance(fs, list) or not fs:
-                return err(f"{nid}: {key} は原子の並びで書く")
+                return err_id("tcerr_m030", nid, key)
             for f in fs:
                 ok = isinstance(f, dict) and not set(f) - set(self.G["facts"]) and f.get("is") in self.B and "val" not in f
                 args = atom(f)[2] if ok else ()
@@ -1433,15 +1433,15 @@ class Ontology:
             atoms_ok("always", n["always"])
         if "sometime" in n:
             if not isinstance(n["sometime"], list) or not n["sometime"]:
-                err(f"{nid}: sometime は変化の並びで書く")
+                err_id("tcerr_m024", nid)
             for i, c in enumerate(n["sometime"] if isinstance(n["sometime"], list) else []):
                 if not isinstance(c, dict) or set(c) != {"pre", "post"}:
-                    err(f"{nid}: sometime[{i}] は pre と post の両方で書く")
+                    err_id("tcerr_m026", nid, i)
                     continue
                 atoms_ok(f"sometime[{i}].pre", c["pre"])
                 atoms_ok(f"sometime[{i}].post", c["post"])
                 if sorted(map(atom, c["pre"])) == sorted(map(atom, c["post"])):
-                    err(f"{nid}: sometime[{i}] の pre と post が同じ（変化がない）")
+                    err_id("tcerr_m025", nid, i)
         if "ranges" in n:
             r = n["ranges"]
             if r not in self.I or not self.is_a(self.I[r], "variable"):
@@ -1457,7 +1457,7 @@ class Ontology:
         for bid, b in B.items():
             ruled = any(atom(f)[1] == bid for l in self.O["laws"].values() for p in ("assume", "derive", "require") for f in l[p])
             if not ruled and not b.get("system_act") and b["arity"] != 1:
-                err(f"base: {bid} に法則がない（法則を持たない基礎の関係は、体系の行為 1個だけ）")
+                err_id("tcerr_m003", bid)
         if sum(bool(b.get("system_act")) for b in B.values()) != 1:
             err("base: 体系そのものの行為は、ちょうど1個であること")
         for aid, a in AX.items():
@@ -1466,11 +1466,11 @@ class Ontology:
         for nid, n in N.items():
             if nid in TOPS or nid == "any":   # 最上位と、シグネチャの any
                 if set(n) - {"many", "mod", "always", "sometime", "ranges", "gloss"}:
-                    err(f"{nid}: 最上位は many・mod・always・sometime・ranges・gloss だけを持つ")
+                    err_id("tcerr_m043", nid)
                 self.check_primitives(nid, n)
                 continue
             if "gloss" in n:
-                err(f"{nid}: gloss を持てるのは最上位の2つだけ。式で書くこと")
+                err_id("tcerr_m021", nid)
             self.check_primitives(nid, n)
             extra = set(n) - set(self.G["nodes"])
             if extra:
@@ -1482,14 +1482,14 @@ class Ontology:
                 self.check_spot(n["form"], nid)
                 continue
             if not self.parents(nid) or any(p not in N for p in self.parents(nid)):
-                err(f"{nid}: 上位がない、または未定義")
+                err_id("tcerr_m032", nid)
                 continue
             if self.is_verb(nid):
                 if not self.is_a(nid, self.top_o):
-                    err(f"{nid}: 動詞は生起体の下に置く")
+                    err_id("tcerr_m037", nid)
                 if self.is_verb(self.up(nid)):
                     if not any(k in n for k in ("from", "to", "mod")) and len(self.parents(nid)) < 2:
-                        err(f"{nid}: 上位の動詞と区別する式がない")
+                        err_id("tcerr_m033", nid)
                 else:
                     self.check_state(nid, n)
             elif "of" in n:
@@ -1497,31 +1497,31 @@ class Ontology:
                 if "with" in n and n["with"] not in N and n["with"] != "any":
                     err(f"{nid}: with の {n['with']} が未定義")
                 if not self.is_a(nid, self.sdc):
-                    err(f"{nid}: 修飾語は特定依存持続体の下に置く")
+                    err_id("tcerr_m035", nid)
             elif not (n.get("mod") or n.get("val") or n.get("cmp") or len(self.parents(nid)) > 1):
-                err(f"{nid}: 式がない")
+                err_id("tcerr_m039", nid)
             for axis, v in (n.get("val") or {}).items():
                 self.check_value(axis, v, f"{nid}.val")
             for i, c in enumerate(n.get("cmp") or []):
                 if set(c) - set(self.G["cmp"]):
                     err(f"{nid}.cmp[{i}]: 語 {set(c) - set(self.G['cmp'])} が、grammar.cmp に書かれていない")
                 if c.get("axis") not in AX or c.get("a") not in N or c.get("b") not in N or c.get("rel") not in self.G["rel"]:
-                    err(f"{nid}.cmp[{i}]: 軸・比べる2つ・比べた結果のどれかが正しくない")
+                    err_id("tcerr_m016", nid, i)
             for key in ("opposite", "via"):
                 if key in n and not (self.is_verb(nid) and self.resolve(short(n[key]), nid.split(".")[0]) and self.is_verb(self.resolve(short(n[key]), nid.split(".")[0]))):
-                    err(f"{nid}: {key} を書けるのは動詞だけで、値も動詞")
+                    err_id("tcerr_m031", nid, key)
             if "derive" in n and (n["derive"] not in ("same", "opposite") or "via" not in n):
-                err(f"{nid}: derive は same か opposite で、via と組で書く")
+                err_id("tcerr_m019", nid)
             if "axis" in n:
                 if n["axis"] not in AX or AX[n["axis"]]["value"] != "number":
                     err(f"{nid}: axis {n['axis']} は数の軸でない")
                 if not self.is_a(nid, self.quality):
-                    err(f"{nid}: axis を持てるのは質だけ")
+                    err_id("tcerr_m018", nid)
             for i, m in enumerate(n.get("mod") or []):
                 where = f"{nid}.mod[{i}]"
                 if isinstance(m, str):
                     if m not in N or "of" not in N[m]:
-                        err(f"{where}: {m} は修飾語でない")
+                        err_id("tcerr_m028", where, m)
                     continue
                 spot = self.check_spot(m.get("of"), where)
                 if not spot:
@@ -1539,9 +1539,9 @@ class Ontology:
         for nid in self.roles:
             g = self.grounding(nid)
             if not g:
-                err(f"{nid}: 役割だが、根拠となる定義（依存する定義）がない")
+                err_id("tcerr_m041", nid)
             elif all(x == "syntax.definition" for x in g):
-                err(f"{nid}: 根拠となる定義が特定されていない")
+                err_id("tcerr_m044", nid)
         sig = collections.defaultdict(list)
         for nid, n in N.items():
             if "holds" in n or "pre" in n:
@@ -1675,7 +1675,7 @@ def register_domains(O):
         if d in seen or d not in files:
             return
         if d in stack:
-            return err(f"領域 {d}: uses が循環している")
+            return err_id("tcerr_m053", d)
         for u in O["domains"][d]["uses"]:
             visit(u, stack + (d,))
         seen.add(d)
@@ -1702,10 +1702,10 @@ def check_domain(name, D, T):
     """領域のファイルの形と、個体の種類・値・項目の数を確かめる。どの領域にも同じ検査をする。"""
     for k in D:
         if k not in T.G["domain"] and k != "_local":
-            err(f"{name}: 語 {k} が、grammar.domain に書かれていない")
+            err_id("tcerr_m047", name, k)
     for iid, x in D["individuals"].items():
         if iid in T.N or T.resolve(iid, D["domain"]):
-            err(f"{name} {iid}: 個体の識別子が、ノードの識別子と重なっている")
+            err_id("tcerr_m014", name, iid)
         kind = x.get("is")
         if kind not in T.N:
             err(f"{name} {iid}: 種類 {kind} がノードでない")
@@ -1742,17 +1742,17 @@ def build():
     core = {iid: dict(x) for iid, x in (O.get("individuals") or {}).items()}
     for iid, x in core.items():
         if iid in T.N:
-            err(f"ontology.yaml {iid}: 個体の識別子が、ほかの個体かノードと重なっている")
+            err_id("tcerr_m008", iid)
         if set(x) - set(T.G["individuals"]) or x.get("is") not in T.N:
             err(f"ontology.yaml {iid}: 個体は {{is: 種類}} で書き、種類はノード")
     T.I |= {iid: x.get("is") for iid, x in core.items() if x.get("is") in T.N}
     for dom, (name, X) in Dm.items():
         for iid, x in X["individuals"].items():
             if not isinstance(x.get("is"), str):
-                err(f"{name} {iid}: is は種類を1つだけ書く。並べない")
+                err_id("tcerr_m011", name, iid)
                 x["is"] = None
             if iid in T.I or iid in T.N or iid in core:
-                err(f"{name} {iid}: 個体の識別子が、ほかの個体かノードと重なっている")
+                err_id("tcerr_m013", name, iid)
         T.I |= {iid: x.get("is") for iid, x in X["individuals"].items() if x.get("is") in T.N}
         T.Isubj |= {iid: dom for iid in X["individuals"]}
     gather({"domain": "signature", "_local": set(), "individuals": core, "facts": O.get("facts")}, T, "ontology.yaml")

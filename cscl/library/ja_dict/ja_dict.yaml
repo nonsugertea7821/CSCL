@@ -3778,6 +3778,218 @@ individuals:
     is: word
     val:
       text: "型検査の違反の文"
+  w945:
+    is: word
+    val:
+      text: "axes.{0}: 語 {1} が、grammar.axes に書かれていない"
+  w946:
+    is: word
+    val:
+      text: "base.{0}: 語 {1} が、grammar.base に書かれていない"
+  w947:
+    is: word
+    val:
+      text: "base: {0} に法則がない（法則を持たない基礎の関係は、体系の行為 1個だけ）"
+  w948:
+    is: word
+    val:
+      text: "domains.{0}: uses が循環している"
+  w949:
+    is: word
+    val:
+      text: "domains.{0}: 使う領域 {1} が未定義"
+  w950:
+    is: word
+    val:
+      text: "grammar.{0}: 語 {1} がノードになっていない"
+  w951:
+    is: word
+    val:
+      text: "grammar: 節 {0} が、grammar.grammar に書かれていない"
+  w952:
+    is: word
+    val:
+      text: "ontology.yaml {0}: 個体の識別子が、ほかの個体かノードと重なっている"
+  w953:
+    is: word
+    val:
+      text: "runtime: 語 {0} が、grammar.runtime に書かれていない"
+  w954:
+    is: word
+    val:
+      text: "{0} {1}: is は、1 つの種類（文字列）で書く"
+  w955:
+    is: word
+    val:
+      text: "{0} {1}: is は種類を1つだけ書く。並べない"
+  w956:
+    is: word
+    val:
+      text: "{0} {1}: 個体には is, val だけを書く。関係は facts に書く（表示語は辞書の語に書く。ADR 0018）"
+  w957:
+    is: word
+    val:
+      text: "{0} {1}: 個体の識別子が、ほかの個体かノードと重なっている"
+  w958:
+    is: word
+    val:
+      text: "{0} {1}: 個体の識別子が、ノードの識別子と重なっている"
+  w959:
+    is: word
+    val:
+      text: "{0} {1}: 関係 {2} の事実が2つ以上ある"
+  w960:
+    is: word
+    val:
+      text: "{0}.cmp[{1}]: 軸・比べる2つ・比べた結果のどれかが正しくない"
+  w961:
+    is: word
+    val:
+      text: "{0}: axes.{1} は、ほかの層か領域にもある"
+  w962:
+    is: word
+    val:
+      text: "{0}: axis を持てるのは質だけ"
+  w963:
+    is: word
+    val:
+      text: "{0}: derive は same か opposite で、via と組で書く"
+  w964:
+    is: word
+    val:
+      text: "{0}: extends は並べない。AND は「属する」（is）で限定して書く"
+  w965:
+    is: word
+    val:
+      text: "{0}: gloss を持てるのは最上位の2つだけ。式で書くこと"
+  w966:
+    is: word
+    val:
+      text: "{0}: mod は並べない。限定は1つだけ"
+  w967:
+    is: word
+    val:
+      text: "{0}: of / form は [動詞, 位置] で書く"
+  w968:
+    is: word
+    val:
+      text: "{0}: sometime は変化の並びで書く"
+  w969:
+    is: word
+    val:
+      text: "{0}: sometime[{1}] の pre と post が同じ（変化がない）"
+  w970:
+    is: word
+    val:
+      text: "{0}: sometime[{1}] は pre と post の両方で書く"
+  w971:
+    is: word
+    val:
+      text: "{0}: val（真偽を述べる）は、pre・post と実行の記録の文にだけ書く"
+  w972:
+    is: word
+    val:
+      text: "{0}: {1} は修飾語でない"
+  w973:
+    is: word
+    val:
+      text: "{0}: {1} は動詞でない"
+  w974:
+    is: word
+    val:
+      text: "{0}: {1} は原子の並びで書く"
+  w975:
+    is: word
+    val:
+      text: "{0}: {1} を書けるのは動詞だけで、値も動詞"
+  w976:
+    is: word
+    val:
+      text: "{0}: 上位がない、または未定義"
+  w977:
+    is: word
+    val:
+      text: "{0}: 上位の動詞と区別する式がない"
+  w978:
+    is: word
+    val:
+      text: "{0}: 位置 {1} が、grammar.position に書かれていない"
+  w979:
+    is: word
+    val:
+      text: "{0}: 修飾語は特定依存持続体の下に置く"
+  w980:
+    is: word
+    val:
+      text: "{0}: 動詞 {1} のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）"
+  w981:
+    is: word
+    val:
+      text: "{0}: 動詞は生起体の下に置く"
+  w982:
+    is: word
+    val:
+      text: "{0}: 導く文は否定にしない（書かれていない文は成り立たない）"
+  w983:
+    is: word
+    val:
+      text: "{0}: 式がない"
+  w984:
+    is: word
+    val:
+      text: "{0}: 当てはめる検査がない"
+  w985:
+    is: word
+    val:
+      text: "{0}: 役割だが、根拠となる定義（依存する定義）がない"
+  w986:
+    is: word
+    val:
+      text: "{0}: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ"
+  w987:
+    is: word
+    val:
+      text: "{0}: 最上位は many・mod・always・sometime・ranges・gloss だけを持つ"
+  w988:
+    is: word
+    val:
+      text: "{0}: 根拠となる定義が特定されていない"
+  w989:
+    is: word
+    val:
+      text: "{0}: 種類どうしの事実は否定にしない（否定は「示されていない」で、示す文である事実には書けない。否定は法則の制約で書く）"
+  w990:
+    is: word
+    val:
+      text: "{0}: 規則で書いた法則は、前提と、導く文か求める文を持ち、掛かる節を持たない"
+  w991:
+    is: word
+    val:
+      text: "{0}: 語 {1} が、grammar.domain に書かれていない"
+  w992:
+    is: word
+    val:
+      text: "{0}: 軸 {1} が未定義"
+  w993:
+    is: word
+    val:
+      text: "{0}: 静的（holds）か動的（pre / post）のどちらかで書く"
+  w994:
+    is: word
+    val:
+      text: "{0}: 領域 {1} が domains に書かれていない"
+  w995:
+    is: word
+    val:
+      text: "体系の節 {0} が、grammar.system に書かれていない"
+  w996:
+    is: word
+    val:
+      text: "法則 {0} を検査が当てはめているが、law_given の個体として書かれていない"
+  w997:
+    is: word
+    val:
+      text: "領域 {0}: uses が循環している"
 facts:
 - is: v_use
   from: ja_dict
@@ -6656,3 +6868,162 @@ facts:
 - is: v_refer
   from: w944
   to: tcmsg
+- is: v_refer
+  from: w945
+  to: tcerr_m001
+- is: v_refer
+  from: w946
+  to: tcerr_m002
+- is: v_refer
+  from: w947
+  to: tcerr_m003
+- is: v_refer
+  from: w948
+  to: tcerr_m004
+- is: v_refer
+  from: w949
+  to: tcerr_m005
+- is: v_refer
+  from: w950
+  to: tcerr_m006
+- is: v_refer
+  from: w951
+  to: tcerr_m007
+- is: v_refer
+  from: w952
+  to: tcerr_m008
+- is: v_refer
+  from: w953
+  to: tcerr_m009
+- is: v_refer
+  from: w954
+  to: tcerr_m010
+- is: v_refer
+  from: w955
+  to: tcerr_m011
+- is: v_refer
+  from: w956
+  to: tcerr_m012
+- is: v_refer
+  from: w957
+  to: tcerr_m013
+- is: v_refer
+  from: w958
+  to: tcerr_m014
+- is: v_refer
+  from: w959
+  to: tcerr_m015
+- is: v_refer
+  from: w960
+  to: tcerr_m016
+- is: v_refer
+  from: w961
+  to: tcerr_m017
+- is: v_refer
+  from: w962
+  to: tcerr_m018
+- is: v_refer
+  from: w963
+  to: tcerr_m019
+- is: v_refer
+  from: w964
+  to: tcerr_m020
+- is: v_refer
+  from: w965
+  to: tcerr_m021
+- is: v_refer
+  from: w966
+  to: tcerr_m022
+- is: v_refer
+  from: w967
+  to: tcerr_m023
+- is: v_refer
+  from: w968
+  to: tcerr_m024
+- is: v_refer
+  from: w969
+  to: tcerr_m025
+- is: v_refer
+  from: w970
+  to: tcerr_m026
+- is: v_refer
+  from: w971
+  to: tcerr_m027
+- is: v_refer
+  from: w972
+  to: tcerr_m028
+- is: v_refer
+  from: w973
+  to: tcerr_m029
+- is: v_refer
+  from: w974
+  to: tcerr_m030
+- is: v_refer
+  from: w975
+  to: tcerr_m031
+- is: v_refer
+  from: w976
+  to: tcerr_m032
+- is: v_refer
+  from: w977
+  to: tcerr_m033
+- is: v_refer
+  from: w978
+  to: tcerr_m034
+- is: v_refer
+  from: w979
+  to: tcerr_m035
+- is: v_refer
+  from: w980
+  to: tcerr_m036
+- is: v_refer
+  from: w981
+  to: tcerr_m037
+- is: v_refer
+  from: w982
+  to: tcerr_m038
+- is: v_refer
+  from: w983
+  to: tcerr_m039
+- is: v_refer
+  from: w984
+  to: tcerr_m040
+- is: v_refer
+  from: w985
+  to: tcerr_m041
+- is: v_refer
+  from: w986
+  to: tcerr_m042
+- is: v_refer
+  from: w987
+  to: tcerr_m043
+- is: v_refer
+  from: w988
+  to: tcerr_m044
+- is: v_refer
+  from: w989
+  to: tcerr_m045
+- is: v_refer
+  from: w990
+  to: tcerr_m046
+- is: v_refer
+  from: w991
+  to: tcerr_m047
+- is: v_refer
+  from: w992
+  to: tcerr_m048
+- is: v_refer
+  from: w993
+  to: tcerr_m049
+- is: v_refer
+  from: w994
+  to: tcerr_m050
+- is: v_refer
+  from: w995
+  to: tcerr_m051
+- is: v_refer
+  from: w996
+  to: tcerr_m052
+- is: v_refer
+  from: w997
+  to: tcerr_m053

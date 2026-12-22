@@ -692,6 +692,10 @@ individuals:
     is: m_decision
   mem_o_msg_slice:
     is: m_open
+  mem_t_msg_slice2:
+    is: m_measure
+    val:
+      count: 53
   mem_t_msg_slice:
     is: m_measure
     val:
@@ -4223,6 +4227,21 @@ facts:
   from: mem_o_msg_slice
   to: mem_q_obj
 - is: v_refer
+  from: mem_t_msg_slice2
+  to: mem_o_msg_slice
+- is: v_refer
+  from: mem_t_msg_slice2
+  to: mem_d_msg_ids
+- is: v_refer
+  from: mem_t_msg_slice2
+  to: ja_dict
+- is: v_refer
+  from: mem_t_msg_slice2
+  to: v_measure
+- is: v_refer
+  from: mem_t_msg_slice2
+  to: mem_q_norm
+- is: v_refer
   from: mem_t_msg_slice
   to: mem_o_msg_slice
 - is: v_refer
@@ -4738,6 +4757,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_4
   to: mem_t_nlsplit
+- is: v_fold
+  from: mem_f_measure_4
+  to: mem_t_msg_slice2
 - is: v_fold
   from: mem_f_measure_4
   to: mem_t_msg_slice

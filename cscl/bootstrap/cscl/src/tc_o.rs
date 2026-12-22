@@ -76,13 +76,13 @@ impl Ontology {
         for nid in &ids {
             let n = o.nodes.get_mut(nid).unwrap();
             if let Some(Val::List(l)) = n.get("extends").cloned() {
-                err(format!("{nid}: extends は並べない。AND は「属する」（is）で限定して書く"));
+                err_id("tcerr_m020", &[&nid.to_string()]);
                 let first = l.first().cloned().unwrap_or(Val::Null);
                 n.set("extends", first);
             }
             if let Some(m) = n.get("mod").cloned() {
                 if m.is_list() {
-                    err(format!("{nid}: mod は並べない。限定は1つだけ"));
+                    err_id("tcerr_m022", &[&nid.to_string()]);
                 } else {
                     n.set("mod", Val::List(vec![m]));
                 }
@@ -282,11 +282,11 @@ impl Ontology {
         let g_grammar = gl("grammar");
         for (sect, ws) in g {
             if !g_grammar.contains(sect) {
-                err(format!("grammar: 節 {sect} が、grammar.grammar に書かれていない"));
+                err_id("tcerr_m007", &[&sect.to_string()]);
             }
             for w in words(ws) {
                 if self.resolve(&w, "syntax").is_none() {
-                    err(format!("grammar.{sect}: 語 {w} がノードになっていない"));
+                    err_id("tcerr_m006", &[&sect.to_string(), &w.to_string()]);
                 }
             }
         }
@@ -314,7 +314,7 @@ impl Ontology {
             let wh = format!("法則 {lid}");
             if law.kind == "law_rule" {
                 if law.assume.is_empty() || !(!law.derive.is_empty() || !law.require.is_empty()) || !law.govern.is_empty() {
-                    err(format!("{wh}: 規則で書いた法則は、前提と、導く文か求める文を持ち、掛かる節を持たない"));
+                    err_id("tcerr_m046", &[&wh.to_string()]);
                 }
                 let v = variables(&self.o);
                 let mut rels: HashSet<String> = self.o.base.keys().cloned().collect();
@@ -356,13 +356,13 @@ impl Ontology {
                             err(format!("{wh}: {part} の {} に、肯定の前提に出てこない変数がある", f.repr()));
                         }
                         if part == "derive" && neg {
-                            err(format!("{wh}: 導く文は否定にしない（書かれていない文は成り立たない）"));
+                            err_id("tcerr_m038", &[&wh.to_string()]);
                         }
                     }
                 }
             } else {
                 if !law.assume.is_empty() || !law.derive.is_empty() || !law.require.is_empty() || law.govern.is_empty() {
-                    err(format!("{wh}: 意味を検査が与える法則は、規則を持たず、掛かる節を持つ"));
+                    err_id("tcerr_m042", &[&wh.to_string()]);
                 }
                 for t in &law.govern {
                     if !t.as_str().map_or(false, |s| self.has_n(s)) {
@@ -370,20 +370,20 @@ impl Ontology {
                     }
                 }
                 if !LAWS_RUN.contains(&lid.as_str()) {
-                    err(format!("{wh}: 当てはめる検査がない"));
+                    err_id("tcerr_m040", &[&wh.to_string()]);
                 }
             }
         }
         let mut given: Vec<&str> = LAWS_RUN.iter().copied().filter(|k| !l.get(*k).map_or(false, |x| x.kind == "law_given")).collect();
         given.sort();
         for lid in given {
-            err(format!("法則 {lid} を検査が当てはめているが、law_given の個体として書かれていない"));
+            err_id("tcerr_m052", &[&lid.to_string()]);
         }
         let grt = gl("runtime");
         let glogic = gl("logic");
         for (k, v) in &self.o.runtime {
             if !grt.contains(k) {
-                err(format!("runtime: 語 {k} が、grammar.runtime に書かれていない"));
+                err_id("tcerr_m009", &[&k.to_string()]);
             } else {
                 let rv = v.as_str().and_then(|s| self.resolve(s, "runtime"));
                 let bad = match &rv {
@@ -398,14 +398,14 @@ impl Ontology {
         let gsys = gl("system");
         for k in ["base", "axes", "nodes", "individuals", "facts", "grammar", "runtime", "domains", "laws"] {
             if !k.starts_with('_') && !gsys.iter().any(|s| s == k) && k != "domains" && k != "laws" {
-                err(format!("体系の節 {k} が、grammar.system に書かれていない"));
+                err_id("tcerr_m051", &[&k.to_string()]);
             }
         }
         let gbase = gl("base");
         for (bid, b) in &self.o.base {
             for k in b.keys() {
                 if !gbase.contains(&k) {
-                    err(format!("base.{bid}: 語 {k} が、grammar.base に書かれていない"));
+                    err_id("tcerr_m002", &[&bid.to_string(), &k.to_string()]);
                 }
             }
         }
@@ -414,7 +414,7 @@ impl Ontology {
         for (aid, a) in &self.o.axes {
             for k in a.keys() {
                 if !gaxes.contains(&k) {
-                    err(format!("axes.{aid}: 語 {k} が、grammar.axes に書かれていない"));
+                    err_id("tcerr_m001", &[&aid.to_string(), &k.to_string()]);
                 }
             }
             if let Some(vs) = a.gv("value").as_str() {
@@ -506,14 +506,14 @@ impl Ontology {
         for (did, dd) in d {
             for u in &dd.uses {
                 if !d.contains_key(u) {
-                    err(format!("domains.{did}: 使う領域 {u} が未定義"));
+                    err_id("tcerr_m005", &[&did.to_string(), &u.to_string()]);
                 }
             }
             let mut seen: HashSet<String> = HashSet::new();
             let mut todo: Vec<String> = dd.uses.clone();
             while let Some(u) = todo.pop() {
                 if &u == did {
-                    err(format!("domains.{did}: uses が循環している"));
+                    err_id("tcerr_m004", &[&did.to_string()]);
                     break;
                 }
                 if d.contains_key(&u) && !seen.contains(&u) {
@@ -525,7 +525,7 @@ impl Ontology {
         for nid in self.o.nodes.keys() {
             let dom = self.domain(nid);
             if !d.contains_key(&dom) {
-                err(format!("{nid}: 領域 {dom} が domains に書かれていない"));
+                err_id("tcerr_m050", &[&nid.to_string(), &dom.to_string()]);
             }
         }
     }
@@ -1041,7 +1041,7 @@ impl Ontology {
 
     pub fn check_value(&self, axis: &str, v: &Val, wh: &str) {
         let Some(ax) = self.o.axes.get(axis) else {
-            err(format!("{wh}: 軸 {axis} が未定義"));
+            err_id("tcerr_m048", &[&wh.to_string(), &axis.to_string()]);
             return;
         };
         let vals = ax.gv("value");
@@ -1074,17 +1074,17 @@ impl Ontology {
         let l = match spec {
             Val::List(l) if l.len() == 2 => l,
             _ => {
-                err(format!("{wh}: of / form は [動詞, 位置] で書く"));
+                err_id("tcerr_m023", &[&wh.to_string()]);
                 return None;
             }
         };
         let (verb, pos) = (l[0].disp(), l[1].disp());
         if !self.is_verb(&verb) {
-            err(format!("{wh}: {verb} は動詞でない"));
+            err_id("tcerr_m029", &[&wh.to_string(), &verb.to_string()]);
             return None;
         }
         if !self.o.grammar.get("position").map_or(false, |g| words(g).contains(&pos)) {
-            err(format!("{wh}: 位置 {pos} が、grammar.position に書かれていない"));
+            err_id("tcerr_m034", &[&wh.to_string(), &pos.to_string()]);
             return None;
         }
         Some((verb, pos))
@@ -1099,7 +1099,7 @@ impl Ontology {
 
     pub fn check_state(&self, vid: &str, n: &Val) {
         if n.has("holds") == (n.has("pre") || n.has("post")) {
-            err(format!("{vid}: 静的（holds）か動的（pre / post）のどちらかで書く"));
+            err_id("tcerr_m049", &[&vid.to_string()]);
         }
         let gf = self.gfacts();
         let gp = self.gpos();
@@ -1125,7 +1125,7 @@ impl Ontology {
             let l = match fs {
                 Val::List(l) if !l.is_empty() => l,
                 _ => {
-                    err(format!("{nid}: {key} は原子の並びで書く"));
+                    err_id("tcerr_m030", &[&nid.to_string(), &key.to_string()]);
                     return;
                 }
             };
@@ -1143,12 +1143,12 @@ impl Ontology {
         }
         if let Some(s) = n.get("sometime") {
             if !s.as_list().map_or(false, |l| !l.is_empty()) {
-                err(format!("{nid}: sometime は変化の並びで書く"));
+                err_id("tcerr_m024", &[&nid.to_string()]);
             }
             for (i, c) in s.as_list().cloned().unwrap_or_default().iter().enumerate() {
                 let keys: BTreeSet<String> = c.keys().into_iter().collect();
                 if !c.is_map() || keys != BTreeSet::from(["pre".to_string(), "post".to_string()]) {
-                    err(format!("{nid}: sometime[{i}] は pre と post の両方で書く"));
+                    err_id("tcerr_m026", &[&nid.to_string(), &i.to_string()]);
                     continue;
                 }
                 atoms_ok(&format!("sometime[{i}].pre"), c.gv("pre"));
@@ -1159,7 +1159,7 @@ impl Ontology {
                     k
                 };
                 if key(c.gv("pre")) == key(c.gv("post")) {
-                    err(format!("{nid}: sometime[{i}] の pre と post が同じ（変化がない）"));
+                    err_id("tcerr_m025", &[&nid.to_string(), &i.to_string()]);
                 }
             }
         }
@@ -1191,7 +1191,7 @@ impl Ontology {
         for (bid, bb) in &b {
             let ruled = self.o.laws.values().any(|l| [&l.assume, &l.derive, &l.require].iter().any(|p| p.iter().any(|f| atom(f).1.as_deref() == Some(bid.as_str()))));
             if !ruled && !bb.gv("system_act").truthy() && bb.gv("arity").as_f64() != Some(1.0) {
-                err(format!("base: {bid} に法則がない（法則を持たない基礎の関係は、体系の行為 1個だけ）"));
+                err_id("tcerr_m003", &[&bid.to_string()]);
             }
         }
         if b.values().filter(|x| x.gv("system_act").truthy()).count() != 1 {
@@ -1213,13 +1213,13 @@ impl Ontology {
             if is_top(nid) || nid == "any" {
                 let allowed = ["many", "mod", "always", "sometime", "ranges", "gloss"];
                 if n.keys().iter().any(|k| !allowed.contains(&k.as_str())) {
-                    err(format!("{nid}: 最上位は many・mod・always・sometime・ranges・gloss だけを持つ"));
+                    err_id("tcerr_m043", &[&nid.to_string()]);
                 }
                 self.check_primitives(nid, n);
                 continue;
             }
             if n.has("gloss") {
-                err(format!("{nid}: gloss を持てるのは最上位の2つだけ。式で書くこと"));
+                err_id("tcerr_m021", &[&nid.to_string()]);
             }
             self.check_primitives(nid, n);
             let extra: Vec<String> = n.keys().into_iter().filter(|k| !g_nodes.contains(k)).collect();
@@ -1239,17 +1239,17 @@ impl Ontology {
             }
             let ps = self.parents(nid);
             if ps.is_empty() || ps.iter().any(|p| !self.has_n(p)) {
-                err(format!("{nid}: 上位がない、または未定義"));
+                err_id("tcerr_m032", &[&nid.to_string()]);
                 continue;
             }
             if self.is_verb(nid) {
                 if !self.is_a_o(Some(nid), self.top_o.as_deref()) {
-                    err(format!("{nid}: 動詞は生起体の下に置く"));
+                    err_id("tcerr_m037", &[&nid.to_string()]);
                 }
                 let up = self.up(nid).unwrap_or_default();
                 if self.is_verb(&up) {
                     if !["from", "to", "mod"].iter().any(|k| n.has(k)) && ps.len() < 2 {
-                        err(format!("{nid}: 上位の動詞と区別する式がない"));
+                        err_id("tcerr_m033", &[&nid.to_string()]);
                     }
                 } else {
                     self.check_state(nid, n);
@@ -1260,10 +1260,10 @@ impl Ontology {
                     err(format!("{nid}: with の {} が未定義", n.gv("with").disp()));
                 }
                 if !self.is_a_o(Some(nid), self.sdc.as_deref()) {
-                    err(format!("{nid}: 修飾語は特定依存持続体の下に置く"));
+                    err_id("tcerr_m035", &[&nid.to_string()]);
                 }
             } else if !(n.gv("mod").truthy() || n.gv("val").truthy() || n.gv("cmp").truthy() || ps.len() > 1) {
-                err(format!("{nid}: 式がない"));
+                err_id("tcerr_m039", &[&nid.to_string()]);
             }
             if let Some(vm) = n.gv("val").as_map() {
                 for (axis, v) in vm {
@@ -1277,19 +1277,19 @@ impl Ontology {
                 }
                 let ok = c.gs("axis").map_or(false, |a| self.o.axes.contains_key(a)) && c.gs("a").map_or(false, |a| self.has_n(a)) && c.gs("b").map_or(false, |a| self.has_n(a)) && c.gs("rel").map_or(false, |r| g_rel.iter().any(|x| x == r));
                 if !ok {
-                    err(format!("{nid}.cmp[{i}]: 軸・比べる2つ・比べた結果のどれかが正しくない"));
+                    err_id("tcerr_m016", &[&nid.to_string(), &i.to_string()]);
                 }
             }
             for key in ["opposite", "via"] {
                 if let Some(v) = n.get(key) {
                     let r = if self.is_verb(nid) { self.resolve(short(&v.disp()), nid.split('.').next().unwrap()) } else { None };
                     if !(r.as_ref().map_or(false, |r| self.is_verb(r))) {
-                        err(format!("{nid}: {key} を書けるのは動詞だけで、値も動詞"));
+                        err_id("tcerr_m031", &[&nid.to_string(), &key.to_string()]);
                     }
                 }
             }
             if n.has("derive") && !(matches!(n.gs("derive"), Some("same") | Some("opposite")) && n.has("via")) {
-                err(format!("{nid}: derive は same か opposite で、via と組で書く"));
+                err_id("tcerr_m019", &[&nid.to_string()]);
             }
             if let Some(ax) = n.get("axis") {
                 let a = ax.disp();
@@ -1297,14 +1297,14 @@ impl Ontology {
                     err(format!("{nid}: axis {a} は数の軸でない"));
                 }
                 if !self.is_a_o(Some(nid), self.quality.as_deref()) {
-                    err(format!("{nid}: axis を持てるのは質だけ"));
+                    err_id("tcerr_m018", &[&nid.to_string()]);
                 }
             }
             for (i, m) in n.gv("mod").as_list().cloned().unwrap_or_default().iter().enumerate() {
                 let wh = format!("{nid}.mod[{i}]");
                 if let Some(ms) = m.as_str() {
                     if !self.has_n(ms) || !self.o.nodes[ms].has("of") {
-                        err(format!("{wh}: {ms} は修飾語でない"));
+                        err_id("tcerr_m028", &[&wh.to_string(), &ms.to_string()]);
                     }
                     continue;
                 }
@@ -1333,9 +1333,9 @@ impl Ontology {
         for nid in &roles {
             let g = self.grounding(nid);
             if g.is_empty() {
-                err(format!("{nid}: 役割だが、根拠となる定義（依存する定義）がない"));
+                err_id("tcerr_m041", &[&nid.to_string()]);
             } else if g.iter().all(|x| x == "syntax.definition") {
-                err(format!("{nid}: 根拠となる定義が特定されていない"));
+                err_id("tcerr_m044", &[&nid.to_string()]);
             }
         }
         self.roles = roles;

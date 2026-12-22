@@ -511,7 +511,7 @@ pub fn load_root(name: &str) -> Obj {
         // 個体の is は、1 つの種類（文字列）。2 つ以上（リスト）や欠落は、誤りとして積み、後の検査が落ちないよう、種類が不明の個体にする
         for (iid, x) in val_items(&d.gv("individuals").clone()) {
             if !(x.is_map() && x.gv("is").is_str()) {
-                err(format!("{f} {iid}: is は、1 つの種類（文字列）で書く"));
+                err_id("tcerr_m010", &[&f.to_string(), &iid.to_string()]);
                 if let Some(Val::Map(m)) = d.as_map_mut().and_then(|m| m.get_mut("individuals")) {
                     m.insert(iid, Val::Map([("is".to_string(), Val::from("?"))].into_iter().collect()));
                 }

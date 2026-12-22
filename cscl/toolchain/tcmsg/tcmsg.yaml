@@ -8,6 +8,112 @@ individuals:
     is: law_relation
   tcerr_layer_dup_individual:
     is: law_relation
+  tcerr_m001:
+    is: law_relation
+  tcerr_m002:
+    is: law_relation
+  tcerr_m003:
+    is: law_relation
+  tcerr_m004:
+    is: law_relation
+  tcerr_m005:
+    is: law_relation
+  tcerr_m006:
+    is: law_relation
+  tcerr_m007:
+    is: law_relation
+  tcerr_m008:
+    is: law_relation
+  tcerr_m009:
+    is: law_relation
+  tcerr_m010:
+    is: law_relation
+  tcerr_m011:
+    is: law_relation
+  tcerr_m012:
+    is: law_relation
+  tcerr_m013:
+    is: law_relation
+  tcerr_m014:
+    is: law_relation
+  tcerr_m015:
+    is: law_relation
+  tcerr_m016:
+    is: law_relation
+  tcerr_m017:
+    is: law_relation
+  tcerr_m018:
+    is: law_relation
+  tcerr_m019:
+    is: law_relation
+  tcerr_m020:
+    is: law_relation
+  tcerr_m021:
+    is: law_relation
+  tcerr_m022:
+    is: law_relation
+  tcerr_m023:
+    is: law_relation
+  tcerr_m024:
+    is: law_relation
+  tcerr_m025:
+    is: law_relation
+  tcerr_m026:
+    is: law_relation
+  tcerr_m027:
+    is: law_relation
+  tcerr_m028:
+    is: law_relation
+  tcerr_m029:
+    is: law_relation
+  tcerr_m030:
+    is: law_relation
+  tcerr_m031:
+    is: law_relation
+  tcerr_m032:
+    is: law_relation
+  tcerr_m033:
+    is: law_relation
+  tcerr_m034:
+    is: law_relation
+  tcerr_m035:
+    is: law_relation
+  tcerr_m036:
+    is: law_relation
+  tcerr_m037:
+    is: law_relation
+  tcerr_m038:
+    is: law_relation
+  tcerr_m039:
+    is: law_relation
+  tcerr_m040:
+    is: law_relation
+  tcerr_m041:
+    is: law_relation
+  tcerr_m042:
+    is: law_relation
+  tcerr_m043:
+    is: law_relation
+  tcerr_m044:
+    is: law_relation
+  tcerr_m045:
+    is: law_relation
+  tcerr_m046:
+    is: law_relation
+  tcerr_m047:
+    is: law_relation
+  tcerr_m048:
+    is: law_relation
+  tcerr_m049:
+    is: law_relation
+  tcerr_m050:
+    is: law_relation
+  tcerr_m051:
+    is: law_relation
+  tcerr_m052:
+    is: law_relation
+  tcerr_m053:
+    is: law_relation
 facts:
 - is: v_use
   from: tcmsg

@@ -26,13 +26,13 @@ pub fn merge_domain(name: &str, o: &mut Obj) -> Dom {
     let d = yload(&read(name));
     let dom = d.gs("domain").unwrap_or("None").to_string();
     if !o.domains.contains_key(&dom) {
-        err(format!("{name}: 領域 {dom} が domains に書かれていない"));
+        err_id("tcerr_m050", &[&name.to_string(), &dom.to_string()]);
     }
     let local: HashSet<String> = d.gv("nodes").keys().into_iter().collect();
     if let Some(ax) = d.gv("axes").as_map() {
         for (k, v) in ax {
             if o.axes.contains_key(k) {
-                err(format!("{name}: axes.{k} は、ほかの層か領域にもある"));
+                err_id("tcerr_m017", &[&name.to_string(), &k.to_string()]);
             }
             o.axes.insert(k.clone(), v.clone());
         }
@@ -51,7 +51,7 @@ pub fn merge_domain(name: &str, o: &mut Obj) -> Dom {
     }
     for (iid, x) in &individuals {
         if x.keys().iter().any(|k| k != "is" && k != "val") {
-            err(format!("{name} {iid}: 個体には is, val だけを書く。関係は facts に書く（表示語は辞書の語に書く。ADR 0018）"));
+            err_id("tcerr_m012", &[&name.to_string(), &iid.to_string()]);
         }
     }
     let mut keys = d.keys();
@@ -114,7 +114,7 @@ pub fn collect_kind_facts(t: &mut Ontology) {
                 continue;
             }
             if f.gv("neg").truthy() {
-                err(format!("{wh}: 種類どうしの事実は否定にしない（否定は「示されていない」で、示す文である事実には書けない。否定は法則の制約で書く）"));
+                err_id("tcerr_m045", &[&wh.to_string()]);
                 continue;
             }
             let mut x: IndexMap<String, String> = IndexMap::new();
@@ -168,7 +168,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
             continue;
         }
         if f.has("val") {
-            err(format!("{wh}: val（真偽を述べる）は、pre・post と実行の記録の文にだけ書く"));
+            err_id("tcerr_m027", &[&wh.to_string()]);
             continue;
         }
         let verb_v = q(f.gv("is"));
@@ -233,7 +233,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
                 .take(1)
                 .collect();
             let Some(&side) = sides.first() else {
-                err(format!("{wh}: 動詞 {verb} のどちらの位置にも、その位置の種類に当たる個体がない（または両方にある）"));
+                err_id("tcerr_m036", &[&wh.to_string(), &verb.to_string()]);
                 continue;
             };
             let other = if side == "from" { "to" } else { "from" };
@@ -265,7 +265,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
         for (rel, vs) in items {
             if vs.is_list() && !gind.contains(&rel) && rel != "o" && rel != "_at" {
                 if !many.contains(&rel) && bv.iter().any(|((s2, r2, _), w)| s2 == &sj && r2 == &rel && w.len() > 1) {
-                    err(format!("{name} {sj}: 関係 {rel} の事実が2つ以上ある"));
+                    err_id("tcerr_m015", &[&name.to_string(), &sj.to_string(), &rel.to_string()]);
                 }
                 let nv = if many.contains(&rel) { vs.clone() } else { vs.as_list().unwrap().first().cloned().unwrap_or(Val::Null) };
                 d.individuals.get_mut(&sj).unwrap().set(&rel, nv);
@@ -405,7 +405,7 @@ pub fn register_domains(o: &mut Obj) -> Vec<(String, String)> {
             return;
         }
         if stack.iter().any(|s| s == d) {
-            err(format!("領域 {d}: uses が循環している"));
+            err_id("tcerr_m053", &[&d.to_string()]);
             return;
         }
         stack.push(d.to_string());
@@ -428,12 +428,12 @@ pub fn check_domain(name: &str, d: &Dom, t: &Ontology) {
     let gind = t.o.grammar.get("individuals").map(words).unwrap_or_default();
     for k in &d.keys {
         if !gdom.contains(k) {
-            err(format!("{name}: 語 {k} が、grammar.domain に書かれていない"));
+            err_id("tcerr_m047", &[&name.to_string(), &k.to_string()]);
         }
     }
     for (iid, x) in &d.individuals {
         if t.has_n(iid) || t.resolve(iid, &d.domain).is_some() {
-            err(format!("{name} {iid}: 個体の識別子が、ノードの識別子と重なっている"));
+            err_id("tcerr_m014", &[&name.to_string(), &iid.to_string()]);
         }
         let kind = x.gv("is");
         if !kind.as_str().map_or(false, |k| t.has_n(k)) {
@@ -475,7 +475,7 @@ pub fn build() -> Built {
     let gind = t.o.grammar.get("individuals").map(words).unwrap_or_default();
     for (iid, x) in &core {
         if t.has_n(iid) {
-            err(format!("ontology.yaml {iid}: 個体の識別子が、ほかの個体かノードと重なっている"));
+            err_id("tcerr_m008", &[&iid.to_string()]);
         }
         if x.keys().iter().any(|k| !gind.contains(k)) || !x.gs("is").map_or(false, |s| t.has_n(s)) {
             err(format!("ontology.yaml {iid}: 個体は {{is: 種類}} で書き、種類はノード"));
@@ -494,11 +494,11 @@ pub fn build() -> Built {
         let ids: Vec<String> = x.individuals.keys().cloned().collect();
         for iid in &ids {
             if !x.individuals[iid].gv("is").is_str() {
-                err(format!("{name} {iid}: is は種類を1つだけ書く。並べない"));
+                err_id("tcerr_m011", &[&name.to_string(), &iid.to_string()]);
                 x.individuals[iid].set("is", Val::Null);
             }
             if t.i.contains_key(iid) || t.has_n(iid) || core.contains_key(iid) {
-                err(format!("{name} {iid}: 個体の識別子が、ほかの個体かノードと重なっている"));
+                err_id("tcerr_m013", &[&name.to_string(), &iid.to_string()]);
             }
         }
         for iid in &ids {
