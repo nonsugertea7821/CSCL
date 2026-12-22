@@ -764,6 +764,22 @@ individuals:
     is: m_open
     val:
       order: 0.26
+  mem_t_obs_lean:
+    is: m_measure
+    val:
+      count: 3
+  mem_d_uniq_no_o2:
+    is: m_decision
+  mem_q_universal_theorem:
+    is: m_interp
+  mem_o_msg_schema:
+    is: m_open
+    val:
+      order: 0.27
+  mem_o_obs_lean:
+    is: m_open
+    val:
+      order: 0.22
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4717,6 +4733,114 @@ facts:
   from: mem_o_msg_law
   to: mem_q_obj
 - is: v_refer
+  from: mem_t_obs_lean
+  to: mem_o_uniq_obs
+- is: v_refer
+  from: mem_t_obs_lean
+  to: mem_t_uniq_obs
+- is: v_refer
+  from: mem_t_obs_lean
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_t_obs_lean
+  to: law_rule
+- is: v_refer
+  from: mem_t_obs_lean
+  to: axiom_law
+- is: v_refer
+  from: mem_t_obs_lean
+  to: v_measure
+- is: v_refer
+  from: mem_t_obs_lean
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: mem_t_obs_lean
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: mem_t_uniq_obs
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: axiom_law
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: law_rule
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_uniq_no_o2
+  to: mem_r_root
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: mem_t_msg_axes
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: mem_o_msg_law
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: axiom_law
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: law_rule
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_universal_theorem
+  to: org_human
+- is: v_refer
+  from: mem_o_msg_schema
+  to: mem_q_universal_theorem
+- is: v_refer
+  from: mem_o_msg_schema
+  to: mem_t_msg_axes
+- is: v_refer
+  from: mem_o_msg_schema
+  to: mem_o_msg_diff
+- is: v_refer
+  from: mem_o_msg_schema
+  to: law_relation
+- is: v_refer
+  from: mem_o_msg_schema
+  to: law_rule
+- is: v_refer
+  from: mem_o_msg_schema
+  to: v_express
+- is: v_refer
+  from: mem_o_msg_schema
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_obs_lean
+  to: mem_t_obs_lean
+- is: v_refer
+  from: mem_o_obs_lean
+  to: mem_o_uniq_obs
+- is: v_refer
+  from: mem_o_obs_lean
+  to: mem_q_universal_theorem
+- is: v_refer
+  from: mem_o_obs_lean
+  to: axiom_law
+- is: v_refer
+  from: mem_o_obs_lean
+  to: law_rule
+- is: v_refer
+  from: mem_o_obs_lean
+  to: v_express
+- is: v_refer
+  from: mem_o_obs_lean
+  to: v_measure
+- is: v_refer
+  from: mem_o_obs_lean
+  to: mem_q_obj
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4833,6 +4957,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_3
   to: mem_q_history_newer
+- is: v_fold
+  from: mem_f_interp_3
+  to: mem_q_universal_theorem
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -5102,6 +5229,12 @@ facts:
   to: mem_o_msg_law
 - is: v_fold
   from: mem_f_open_11
+  to: mem_o_msg_schema
+- is: v_fold
+  from: mem_f_open_11
+  to: mem_o_obs_lean
+- is: v_fold
+  from: mem_f_open_11
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_11
@@ -5281,6 +5414,9 @@ facts:
   from: mem_f_measure_5
   to: mem_t_msg_axes
 - is: v_fold
+  from: mem_f_measure_5
+  to: mem_t_obs_lean
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -5379,6 +5515,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_4
   to: mem_d_content_g1
+- is: v_fold
+  from: mem_f_decision_4
+  to: mem_d_uniq_no_o2
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
@@ -5748,3 +5887,18 @@ facts:
 - is: v_express
   from: mem_o_msg_law
   to: law_rule
+- is: v_measure
+  from: mem_t_obs_lean
+  to: axiom_law
+- is: v_design
+  from: mem_d_uniq_no_o2
+  to: axiom_law
+- is: v_express
+  from: mem_q_universal_theorem
+  to: axiom_law
+- is: v_express
+  from: mem_o_msg_schema
+  to: law_relation
+- is: v_express
+  from: mem_o_obs_lean
+  to: axiom_law
