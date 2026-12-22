@@ -684,6 +684,14 @@ individuals:
     is: m_decision
   mem_o_law_closure_gate:
     is: m_open
+  mem_t_nlsplit:
+    is: m_measure
+    val:
+      count: 1065
+  mem_d_msg_ids:
+    is: m_decision
+  mem_o_msg_slice:
+    is: m_open
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4166,6 +4174,51 @@ facts:
   from: mem_o_law_closure_gate
   to: mem_q_norm
 - is: v_refer
+  from: mem_t_nlsplit
+  to: ja_dict
+- is: v_refer
+  from: mem_t_nlsplit
+  to: v_measure
+- is: v_refer
+  from: mem_t_nlsplit
+  to: mem_t_rustlines
+- is: v_refer
+  from: mem_t_nlsplit
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_msg_ids
+  to: mem_t_nlsplit
+- is: v_refer
+  from: mem_d_msg_ids
+  to: ja_dict
+- is: v_refer
+  from: mem_d_msg_ids
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_msg_ids
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_msg_ids
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_msg_slice
+  to: mem_d_msg_ids
+- is: v_refer
+  from: mem_o_msg_slice
+  to: mem_o_code_nl
+- is: v_refer
+  from: mem_o_msg_slice
+  to: ja_dict
+- is: v_refer
+  from: mem_o_msg_slice
+  to: v_express
+- is: v_refer
+  from: mem_o_msg_slice
+  to: v_measure
+- is: v_refer
+  from: mem_o_msg_slice
+  to: mem_q_obj
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4518,6 +4571,9 @@ facts:
   to: mem_o_law_closure_gate
 - is: v_fold
   from: mem_f_open_10
+  to: mem_o_msg_slice
+- is: v_fold
+  from: mem_f_open_10
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_10
@@ -4661,6 +4717,9 @@ facts:
   from: mem_f_measure_4
   to: mem_t_lawslope
 - is: v_fold
+  from: mem_f_measure_4
+  to: mem_t_nlsplit
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -4753,6 +4812,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_3
   to: mem_d_law_closure
+- is: v_fold
+  from: mem_f_decision_3
+  to: mem_d_msg_ids
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
@@ -4879,3 +4941,6 @@ facts:
 - is: v_measure
   from: mem_o_law_closure_gate
   to: law_relation
+- is: v_express
+  from: mem_o_msg_slice
+  to: ja_dict
