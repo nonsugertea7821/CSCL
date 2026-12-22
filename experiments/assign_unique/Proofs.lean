@@ -99,9 +99,16 @@ theorem outside_collapse (hn : 2 ≤ n) (d : Dict n) (hd : Unique d) (ht : Total
   have := hd.1 v _ _ hv hw
   simp [Fin.ext_iff] at this
 
+/-- 追加（事前登録の外）: 言語と型ごとに辞書と構造の数が違う族でも、全体を一度に拡張できる。 -/
+theorem family_extension {ι : Type} (size : ι → Nat) (d : (i : ι) → Dict (size i)) (hd : ∀ i, Unique (d i)) :
+    ∃ e : (i : ι) → Dict (size i), ∀ i, (∀ p ∈ d i, p ∈ e i) ∧ Unique (e i) ∧ Total (e i) :=
+  ⟨fun i => Classical.choose (total_extension (d i) (hd i)),
+   fun i => Classical.choose_spec (total_extension (d i) (hd i))⟩
+
 end Assign
 
 #print axioms Assign.extend_unique
 #print axioms Assign.total_extension
 #print axioms Assign.two_assignments
 #print axioms Assign.outside_collapse
+#print axioms Assign.family_extension

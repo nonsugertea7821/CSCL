@@ -927,6 +927,10 @@ records:
   id: mem_o_assign_scope
   refs: [mem_t_assign_unique, interp, ja_dict, law_relation, v_express, mem_q_obj, org_human]
   does: [[v_express, interp]]
+- is: m_measure
+  id: mem_t_assign_family
+  refs: [mem_o_assign_scope, mem_t_assign_unique, interp, ja_dict, v_measure, mem_q_norm]
+  does: [[v_measure, interp]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -1005,6 +1009,7 @@ vals:
   mem_t_msg_axes: {count: 61}
   mem_t_obs_lean: {count: 3}
   mem_t_assign_unique: {count: 4}
+  mem_t_assign_family: {count: 1}
   mem_t_obs_fresh: {count: 1}
   mem_t_nlfit: {count: 198}
   mem_t_limits_miss: {count: 5}

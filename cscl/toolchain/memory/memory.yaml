@@ -912,6 +912,10 @@ individuals:
     is: m_open
     val:
       order: 0.95
+  mem_t_assign_family:
+    is: m_measure
+    val:
+      count: 1
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -5826,6 +5830,24 @@ facts:
 - is: v_refer
   from: mem_o_assign_scope
   to: org_human
+- is: v_refer
+  from: mem_t_assign_family
+  to: mem_o_assign_scope
+- is: v_refer
+  from: mem_t_assign_family
+  to: mem_t_assign_unique
+- is: v_refer
+  from: mem_t_assign_family
+  to: interp
+- is: v_refer
+  from: mem_t_assign_family
+  to: ja_dict
+- is: v_refer
+  from: mem_t_assign_family
+  to: v_measure
+- is: v_refer
+  from: mem_t_assign_family
+  to: mem_q_norm
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6456,6 +6478,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_7
   to: mem_t_assign_unique
+- is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_assign_family
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -7097,4 +7122,7 @@ facts:
   to: interp
 - is: v_express
   from: mem_o_assign_scope
+  to: interp
+- is: v_measure
+  from: mem_t_assign_family
   to: interp
