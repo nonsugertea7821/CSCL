@@ -403,6 +403,16 @@ pub fn run(args: Vec<String>) -> i32 {
         let ceil: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         row("C4.9", "自然言語の直書き（cscl/bootstrap・.claude・.github の、Rust の文字列リテラル、YAML の値、Python・シェルの行の中の日本語）の数が、天井（nl_ceiling.txt）以下（辞書 ja_dict だけが自然言語を持つ。目標は 0）", nr + ny <= ceil, format!("Rust {nr}、YAML・Python・シェル {ny}、計 {}、天井 {ceil}", nr + ny));
     }
+    // C4.12 CLAUDE.md は入口だけ: 生成区画を持たず 8 行以内。手順は docs/procedures.md にあり、セッション開始のフックが手順とカノンを出す
+    {
+        let ct = std::fs::read_to_string(head.join("CLAUDE.md")).unwrap_or_default();
+        let lines = ct.lines().filter(|l| !l.trim().is_empty()).count();
+        let blk = ct.contains("<!-- canon:begin");
+        let has = head.join("docs/procedures.md").exists();
+        let hs = std::fs::read_to_string(head.join("cscl/bootstrap/cscl/src/hooks.rs")).unwrap_or_default();
+        let hook = hs.contains("procedures_text") && hs.contains("canon2::block");
+        row("C4.12", "CLAUDE.md is an entrance only (<= 8 lines, no generated block); procedures in docs/procedures.md; SessionStart hook prints procedures and canon", lines <= 8 && !blk && has && hook, format!("lines {lines}, block {blk}, procedures.md {has}, hook {hook}"));
+    }
     // C4.11 記録の内容（前提 P2）: does の無い解釈・測定・決定は、一覧 content_lost.txt のものだけで、一覧は base から増えない
     {
         let rd = |d: &Path| -> Option<BTreeSet<String>> { std::fs::read_to_string(d.join("cscl/toolchain/memory/content_lost.txt")).ok().map(|t| t.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()) };

@@ -328,7 +328,7 @@ fn keys(i: &Map, facts: &[Val]) -> Vec<String> {
     out
 }
 
-fn block() -> String {
+pub fn block() -> String {
     let d = memory_yaml();
     let mut v: Vec<String> = vec![
         B.into(),
@@ -351,16 +351,20 @@ pub fn run_gen_claude(args: Vec<String>) -> i32 {
     let pat = Regex::new(&format!("(?s){}.*?{}", regex::escape(&prefix), regex::escape(E))).unwrap();
     let new = block();
     let cur = pat.find(&s);
+    if args.iter().any(|a| a == "--print") {
+        println!("{new}");
+        return 0;
+    }
     if args.iter().any(|a| a == "--check") {
-        let ok = cur.map_or(false, |m| m.as_str() == new);
+        let ok = cur.map_or(true, |m| m.as_str() == new);
         println!("{}", if ok { "CLAUDE.md の区画は memory.yaml のカノンと一致" } else { "CLAUDE.md の区画が、memory.yaml のカノンと違う（gen-claude-block を実行する）" });
         return if ok { 0 } else { 1 };
     }
     let out = match cur {
         Some(m) => format!("{}{}{}", &s[..m.start()], new, &s[m.end()..]),
         None => {
-            let (head, rest) = s.split_once('\n').unwrap_or((&s, ""));
-            format!("{head}\n\n{new}\n{rest}")
+            println!("no block in CLAUDE.md (entrance only); nothing written. Use --print for the block.");
+            return 0;
         }
     };
     std::fs::write(&p, out).expect("write");

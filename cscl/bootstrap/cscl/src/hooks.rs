@@ -256,6 +256,13 @@ fn worktrees(root: &std::path::Path) -> String {
     format!("【作業ツリー（git worktree。短期の作業の置き場所。記憶には書かない）】\n{}\n  未コミットのない作業ツリー {clean} 件（git worktree list で見る）", rows.join("\n"))
 }
 
+/// 手順（docs/procedures.md）を、origin/main の版で出す。読めなければ作業ツリーの版。
+fn procedures_text(root: &std::path::Path) -> String {
+    let o = std::process::Command::new("git").args(["show", "origin/main:docs/procedures.md"]).current_dir(root).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string());
+    let t = o.or_else(|| std::fs::read_to_string(root.join("docs/procedures.md")).ok()).unwrap_or_default();
+    if t.trim().is_empty() { String::new() } else { format!("[procedures docs/procedures.md]\n{t}") }
+}
+
 pub fn canon_hook() -> i32 {
     let Some(data) = stdin_json() else { return 0 };
     let root = project_root();
@@ -267,7 +274,7 @@ pub fn canon_hook() -> i32 {
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
         let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root))}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root), crate::canon2::block())}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();

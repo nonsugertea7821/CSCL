@@ -262,7 +262,8 @@ pub fn run_reread(args: Vec<String>) -> i32 {
     let list = args.iter().any(|a| a == "--list");
     let full = std::fs::read_to_string(root.join("CLAUDE.md")).unwrap_or_default();
     let hb = std::fs::read_to_string(root.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
-    let files: Vec<(&str, String)> = vec![("CLAUDE.md", hand_written(&full)), ("heartbeat_prompt.txt", hb.clone())];
+    let proc_t = std::fs::read_to_string(root.join("docs/procedures.md")).unwrap_or_default();
+    let files: Vec<(&str, String)> = vec![("CLAUDE.md+docs/procedures.md", hand_written(&full) + "\n" + &proc_t), ("heartbeat_prompt.txt", hb.clone())];
     let guaranteed = [(r"\bturn[_-]ref(\.py)?\b", "Stop フック（毎ターンの参照）"), (r"Exit Check（`?(python3|cscl)", "Stop フック（作業後の Exit Check）"), (r"main への push|force-push|PR のマージ", "PreToolUse フック（共有状態への書き込みの禁止）")];
     let mut dup = vec![];
     for (f, t) in &files {

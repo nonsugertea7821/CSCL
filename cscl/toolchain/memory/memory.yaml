@@ -847,7 +847,13 @@ individuals:
   mem_o_claude_thin:
     is: m_open
     val:
-      order: 0.13
+      order: 0.9
+  mem_d_claude_hook:
+    is: m_decision
+  mem_o_claude_verify:
+    is: m_open
+    val:
+      order: 0.09
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -5336,6 +5342,57 @@ facts:
   from: mem_o_claude_thin
   to: org_human
 - is: v_refer
+  from: mem_d_claude_hook
+  to: mem_t_claude_split
+- is: v_refer
+  from: mem_d_claude_hook
+  to: mem_t_stale_source
+- is: v_refer
+  from: mem_d_claude_hook
+  to: mem_o_claude_thin
+- is: v_refer
+  from: mem_d_claude_hook
+  to: m_autorun
+- is: v_refer
+  from: mem_d_claude_hook
+  to: m_canon
+- is: v_refer
+  from: mem_d_claude_hook
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_claude_hook
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_claude_hook
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_claude_verify
+  to: mem_d_claude_hook
+- is: v_refer
+  from: mem_o_claude_verify
+  to: mem_o_stale_guard
+- is: v_refer
+  from: mem_o_claude_verify
+  to: m_autorun
+- is: v_refer
+  from: mem_o_claude_verify
+  to: m_canon
+- is: v_refer
+  from: mem_o_claude_verify
+  to: v_measure
+- is: v_refer
+  from: mem_o_claude_verify
+  to: v_express
+- is: v_refer
+  from: mem_o_claude_verify
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_claude_verify
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_claude_verify
+  to: org_human
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5760,6 +5817,9 @@ facts:
   to: mem_o_claude_thin
 - is: v_fold
   from: mem_f_open_12
+  to: mem_o_claude_verify
+- is: v_fold
+  from: mem_f_open_12
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_12
@@ -6073,6 +6133,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_4
   to: mem_d_exit_push
+- is: v_fold
+  from: mem_f_decision_4
+  to: mem_d_claude_hook
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -6520,3 +6583,9 @@ facts:
 - is: v_design
   from: mem_o_claude_thin
   to: m_canon
+- is: v_design
+  from: mem_d_claude_hook
+  to: m_canon
+- is: v_measure
+  from: mem_o_claude_verify
+  to: m_autorun

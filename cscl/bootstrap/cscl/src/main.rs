@@ -17,6 +17,7 @@ fn main() {
         Some("exit-check") => std::process::exit(cscl::exit_check::run(rest)),
         Some("recall") => std::process::exit(cscl::mem::run_recall(rest)),
         Some("nl-scan") => std::process::exit(cscl::nlscan::run(rest)),
+        Some("indistinct-world") => std::process::exit(cscl::indist::run(rest)),
         Some("build-memory") => std::process::exit(cscl::mem::run_build_memory(rest)),
         Some("index-check") => std::process::exit(cscl::mem::run_index_check(rest)),
         Some("mutate-memory") => std::process::exit(cscl::mutate::run_memory(rest)),

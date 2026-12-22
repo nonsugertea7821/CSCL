@@ -847,6 +847,14 @@ records:
   id: mem_o_claude_thin
   refs: [mem_t_claude_split, mem_o_stale_guard, m_autorun, m_canon, v_express, v_design, mem_q_obj, mem_q_norm, org_human]
   does: [[v_design, m_canon]]
+- is: m_decision
+  id: mem_d_claude_hook
+  refs: [mem_t_claude_split, mem_t_stale_source, mem_o_claude_thin, m_autorun, m_canon, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_canon]]
+- is: m_open
+  id: mem_o_claude_verify
+  refs: [mem_d_claude_hook, mem_o_stale_guard, m_autorun, m_canon, v_measure, v_express, mem_q_obj, mem_q_norm, org_human]
+  does: [[v_measure, m_autorun]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -877,7 +885,8 @@ vals:
   mem_o_limits_guard: {order: 0.12}
   mem_o_exit_guard: {order: 0.9}
   mem_o_stale_guard: {order: 0.1}
-  mem_o_claude_thin: {order: 0.13}
+  mem_o_claude_thin: {order: 0.9}
+  mem_o_claude_verify: {order: 0.09}
   mem_o_nlfit_limits: {order: 0.8}
   mem_o_msg_assign: {order: 0.21}
   mem_o_msg_schema: {order: 0.27}
