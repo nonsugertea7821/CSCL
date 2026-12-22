@@ -12,6 +12,7 @@ library:
 - cscl/toolchain/memory/*.yaml
 - cscl/toolchain/heartbeat/*.yaml
 - cscl/toolchain/obsk/*.yaml
+- cscl/toolchain/tcmsg/*.yaml
 - cscl/library/ja_dict/*.yaml
 - cscl/library/interp/*.yaml
 include: []

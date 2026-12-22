@@ -214,6 +214,34 @@ def err(msg):
     errors.append(msg)
 
 
+_SEP = "\x1f"
+
+
+def err_id(ident, *args):
+    """識別子と引数で出す違反（日本語を含まない）。識別子の文は、辞書 ja_dict が持つ。"""
+    errors.append("@" + ident + "".join(_SEP + str(a) for a in args))
+
+
+_TEMPLATES = {}
+
+
+def render(m):
+    if not m.startswith("@"):
+        return m
+    if not _TEMPLATES:
+        d = yaml.load(open(os.path.join(ROOT, "cscl/library/ja_dict/ja_dict.yaml"), encoding="utf-8").read(), Loader=_FAST) or {}
+        text = {w: v.get("val", {}).get("text") for w, v in (d.get("individuals") or {}).items() if isinstance(v, dict)}
+        for f in d.get("facts") or []:
+            if f.get("is") == "v_refer" and f.get("from") in text:
+                _TEMPLATES[f["to"]] = text[f["from"]]
+        _TEMPLATES[""] = ""
+    parts = m[1:].split(_SEP)
+    t = _TEMPLATES.get(parts[0]) or " ".join(parts)
+    for i, a in enumerate(parts[1:]):
+        t = t.replace("{" + str(i) + "}", a)
+    return t
+
+
 _FAST = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
@@ -299,18 +327,18 @@ def load(name):
         for sec in ("base", "axes", "grammar", "runtime"):
             for k, v in (D.get(sec) or {}).items():
                 if k in O[sec]:
-                    err(f"{fname}: {sec}.{k} は、ほかの層にもある")
+                    err_id("tcerr_layer_dup_member", fname, sec, k)
                 O[sec][k] = v
                 if sec == "base":
                     O["_bdom"][k] = dom   # 基礎の語を書いた層（法則 layered が基礎の語にも当たる）
         for k in D:
             if k not in ("domain", "base", "axes", "grammar", "runtime", "nodes", "individuals", "facts"):
-                err(f"{fname}: 節 {k} は、層のファイルに書けない")
+                err_id("tcerr_layer_forbid_section", fname, k)
         for nid, n in (D.get("nodes") or {}).items():
             O["nodes"][nid if dom == "signature" else f"{dom}.{nid}"] = q_node(n, dom)   # シグネチャの語は領域を書かない（domain()）
         for iid, x in (D.get("individuals") or {}).items():
             if iid in O["individuals"]:
-                err(f"{fname}: 個体 {iid} は、ほかの層にもある")
+                err_id("tcerr_layer_dup_individual", fname, iid)
             O["individuals"][iid] = {k: (qw(v, dom) if k == "is" else v) for k, v in x.items()}
             O["_idom"][iid] = dom
         O["facts"] += [q_fact(f, dom, V) for f in D.get("facts") or []]
@@ -1761,7 +1789,7 @@ def main():
         print(T.expr(args.expr if args.expr in T.N else next((r for d in Dm if (r := T.resolve(args.expr, d))), args.expr)))
     if errors:
         print(f"検査に失敗: {len(errors)} 件")
-        for e in errors:
+        for e in map(render, errors):
             print(" -", e)
         sys.exit(1)
     N = T.N

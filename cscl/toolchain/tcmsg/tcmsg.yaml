@@ -1,0 +1,14 @@
+domain: tcmsg
+individuals:
+  tcmsg:
+    is: domain
+  tcerr_layer_dup_member:
+    is: law_relation
+  tcerr_layer_forbid_section:
+    is: law_relation
+  tcerr_layer_dup_individual:
+    is: law_relation
+facts:
+- is: v_use
+  from: tcmsg
+  to: syntax

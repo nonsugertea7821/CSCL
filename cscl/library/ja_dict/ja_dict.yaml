@@ -3762,6 +3762,22 @@ individuals:
     is: word
     val:
       text: 閉じていない開いた問いは、内容で区別できる
+  w941:
+    is: word
+    val:
+      text: "{0}: {1}.{2} は、ほかの層にもある"
+  w942:
+    is: word
+    val:
+      text: "{0}: 節 {1} は、層のファイルに書けない"
+  w943:
+    is: word
+    val:
+      text: "{0}: 個体 {1} は、ほかの層にもある"
+  w944:
+    is: word
+    val:
+      text: "型検査の違反の文"
 facts:
 - is: v_use
   from: ja_dict
@@ -6628,3 +6644,15 @@ facts:
 - is: v_refer
   from: w940
   to: mem_open_distinct
+- is: v_refer
+  from: w941
+  to: tcerr_layer_dup_member
+- is: v_refer
+  from: w942
+  to: tcerr_layer_forbid_section
+- is: v_refer
+  from: w943
+  to: tcerr_layer_dup_individual
+- is: v_refer
+  from: w944
+  to: tcmsg

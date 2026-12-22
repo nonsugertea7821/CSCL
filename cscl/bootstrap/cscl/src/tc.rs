@@ -40,8 +40,46 @@ pub fn err(msg: impl Into<String>) {
     with(|g| g.errors.push(m));
 }
 
+/// 識別子と引数で出す違反（日本語を含まない）。識別子の文は、辞書 ja_dict が持つ（@識別子 の後ろに、引数を U+001F で区切る）。
+pub fn err_id(id: &str, args: &[&str]) {
+    let mut m = format!("@{id}");
+    for a in args {
+        m.push('\u{1f}');
+        m.push_str(a);
+    }
+    err(m);
+}
+
+fn msg_templates() -> std::collections::HashMap<String, String> {
+    let d = yload(&std::fs::read_to_string(root().join("cscl/library/ja_dict/ja_dict.yaml")).unwrap_or_default());
+    let mut text: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for (w, v) in val_items(d.gv("individuals")) {
+        text.insert(w, v.gv("val").gv("text").disp());
+    }
+    let mut out = std::collections::HashMap::new();
+    for f in d.gv("facts").as_list().cloned().unwrap_or_default() {
+        if f.gv("is").disp() == "v_refer" {
+            if let Some(t) = text.get(&f.gv("from").disp()) {
+                out.insert(f.gv("to").disp(), t.clone());
+            }
+        }
+    }
+    out
+}
+
+/// 識別子と引数の違反を、辞書の文に直す（辞書に無い識別子は、識別子と引数のまま出す）。
+pub fn render(m: &str) -> String {
+    let Some(rest) = m.strip_prefix('@') else { return m.to_string() };
+    let parts: Vec<&str> = rest.split('\u{1f}').collect();
+    let mut t = msg_templates().get(parts[0]).cloned().unwrap_or_else(|| parts.join(" "));
+    for (i, a) in parts.iter().enumerate().skip(1) {
+        t = t.replace(&format!("{{{}}}", i - 1), a);
+    }
+    t
+}
+
 pub fn errors() -> Vec<String> {
-    with(|g| g.errors.clone())
+    with(|g| g.errors.clone()).iter().map(|m| render(m)).collect()
 }
 
 /// 検査の状態を初期化する（別の体系を続けて検査するときに使う）。
@@ -541,7 +579,7 @@ pub fn load_root(name: &str) -> Obj {
                     _ => &mut o.runtime,
                 };
                 if tgt.contains_key(&k) {
-                    err(format!("{fname}: {sec}.{k} は、ほかの層にもある"));
+                    err_id("tcerr_layer_dup_member", &[&fname, &sec, &k]);
                 }
                 tgt.insert(k.clone(), v);
                 if sec == "base" {
@@ -551,7 +589,7 @@ pub fn load_root(name: &str) -> Obj {
         }
         for k in d.keys() {
             if !["domain", "base", "axes", "grammar", "runtime", "nodes", "individuals", "facts"].contains(&k.as_str()) {
-                err(format!("{fname}: 節 {k} は、層のファイルに書けない"));
+                err_id("tcerr_layer_forbid_section", &[&fname, &k]);
             }
         }
         for (nid, n) in val_items(d.gv("nodes")) {
@@ -560,7 +598,7 @@ pub fn load_root(name: &str) -> Obj {
         }
         for (iid, x) in val_items(d.gv("individuals")) {
             if o.individuals.contains_key(&iid) {
-                err(format!("{fname}: 個体 {iid} は、ほかの層にもある"));
+                err_id("tcerr_layer_dup_individual", &[&fname, &iid]);
             }
             let m: Map = x.as_map().map(|m| m.iter().map(|(k, v)| (k.clone(), if k == "is" { qw(v, &dd) } else { v.clone() })).collect()).unwrap_or_default();
             o.individuals.insert(iid.clone(), Val::Map(m));
