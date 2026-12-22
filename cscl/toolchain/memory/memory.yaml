@@ -880,6 +880,8 @@ individuals:
     is: m_turn
   mem_d_hb_session:
     is: m_decision
+  mem_turn_6:
+    is: m_turn
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -5574,6 +5576,24 @@ facts:
 - is: v_refer
   from: mem_d_hb_session
   to: mem_r_root
+- is: v_refer
+  from: mem_turn_6
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_6
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_6
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_6
+  to: mem_d_hb_session
+- is: v_refer
+  from: mem_turn_6
+  to: heartbeat
+- is: v_refer
+  from: mem_turn_6
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
