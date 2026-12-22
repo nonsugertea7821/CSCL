@@ -799,7 +799,7 @@ individuals:
   mem_o_msg_assign:
     is: m_open
     val:
-      order: 0.96
+      order: 0.21
   mem_t_nlfit:
     is: m_measure
     val:
@@ -925,12 +925,16 @@ individuals:
   mem_o_msg_words:
     is: m_open
     val:
-      order: 0.95
+      order: 0.205
   mem_t_msg_words:
     is: m_measure
     val:
       count: 171
   mem_q_msg_words:
+    is: m_interp
+  mem_turn_10:
+    is: m_turn
+  mem_q_msg_agreement:
     is: m_interp
   mem_f_interp_0:
     is: m_record
@@ -5947,6 +5951,39 @@ facts:
 - is: v_refer
   from: mem_q_msg_words
   to: v_express
+- is: v_refer
+  from: mem_turn_10
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_10
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_10
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_10
+  to: mem_o_msg_words
+- is: v_refer
+  from: mem_turn_10
+  to: org_human
+- is: v_refer
+  from: mem_q_msg_agreement
+  to: mem_turn_10
+- is: v_refer
+  from: mem_q_msg_agreement
+  to: mem_q_msg_words
+- is: v_refer
+  from: mem_q_msg_agreement
+  to: mem_o_msg_words
+- is: v_refer
+  from: mem_q_msg_agreement
+  to: mem_o_msg_assign
+- is: v_refer
+  from: mem_q_msg_agreement
+  to: ja_dict
+- is: v_refer
+  from: mem_q_msg_agreement
+  to: v_express
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6049,6 +6086,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_4
   to: mem_q_msg_words
+- is: v_fold
+  from: mem_f_interp_4
+  to: mem_q_msg_agreement
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -6748,6 +6788,9 @@ facts:
 - is: v_fold
   from: mem_f_turn_1
   to: mem_turn_9
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_10
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -7254,4 +7297,7 @@ facts:
   to: ja_dict
 - is: v_express
   from: mem_q_msg_words
+  to: ja_dict
+- is: v_express
+  from: mem_q_msg_agreement
   to: ja_dict

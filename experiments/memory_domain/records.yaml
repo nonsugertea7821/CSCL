@@ -951,6 +951,13 @@ records:
   id: mem_q_msg_words
   refs: [mem_t_msg_words, mem_o_msg_words, mem_o_msg_assign, ja_dict, v_express]
   does: [[v_express, ja_dict]]
+- is: m_turn
+  id: mem_turn_10
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_o_msg_words, org_human]
+- is: m_interp
+  id: mem_q_msg_agreement
+  refs: [mem_turn_10, mem_q_msg_words, mem_o_msg_words, mem_o_msg_assign, ja_dict, v_express]
+  does: [[v_express, ja_dict]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -981,8 +988,8 @@ vals:
   mem_o_claude_verify: {order: 0.09}
   mem_o_hook_inline: {order: 0.08}
   mem_o_nlfit_limits: {order: 0.8}
-  mem_o_msg_assign: {order: 0.96}
-  mem_o_msg_words: {order: 0.95}
+  mem_o_msg_assign: {order: 0.21}
+  mem_o_msg_words: {order: 0.205}
   mem_o_msg_schema: {order: 0.27}
   mem_o_law_closure: {order: 0.56}
   mem_o_premise_files: {order: 0.6}
