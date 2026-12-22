@@ -800,6 +800,18 @@ individuals:
     is: m_open
     val:
       order: 0.21
+  mem_t_nlfit:
+    is: m_measure
+    val:
+      count: 198
+  mem_o_nlfit_limits:
+    is: m_open
+    val:
+      order: 0.8
+  mem_o_nlfit_warn:
+    is: m_open
+    val:
+      order: 0.23
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -842,6 +854,8 @@ individuals:
     is: m_record
   mem_f_open_13:
     is: m_record
+  mem_f_open_14:
+    is: m_record
   mem_f_measure_0:
     is: m_record
   mem_f_measure_1:
@@ -853,6 +867,8 @@ individuals:
   mem_f_measure_4:
     is: m_record
   mem_f_measure_5:
+    is: m_record
+  mem_f_measure_6:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -5011,6 +5027,69 @@ facts:
   from: mem_o_msg_assign
   to: mem_q_obj
 - is: v_refer
+  from: mem_t_nlfit
+  to: mem_q_closed_boundary
+- is: v_refer
+  from: mem_t_nlfit
+  to: mem_o_content_lost
+- is: v_refer
+  from: mem_t_nlfit
+  to: mem_t_does_cover
+- is: v_refer
+  from: mem_t_nlfit
+  to: interp
+- is: v_refer
+  from: mem_t_nlfit
+  to: ja_dict
+- is: v_refer
+  from: mem_t_nlfit
+  to: v_measure
+- is: v_refer
+  from: mem_t_nlfit
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_nlfit_limits
+  to: mem_t_nlfit
+- is: v_refer
+  from: mem_o_nlfit_limits
+  to: interp
+- is: v_refer
+  from: mem_o_nlfit_limits
+  to: ja_dict
+- is: v_refer
+  from: mem_o_nlfit_limits
+  to: v_express
+- is: v_refer
+  from: mem_o_nlfit_limits
+  to: v_measure
+- is: v_refer
+  from: mem_o_nlfit_limits
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: mem_t_nlfit
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: mem_q_closed_boundary
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: interp
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: ja_dict
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: v_express
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: v_design
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_nlfit_warn
+  to: org_human
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5417,46 +5496,55 @@ facts:
   to: mem_o_msg_assign
 - is: v_fold
   from: mem_f_open_11
-  to: mem_o_lean_42
+  to: mem_o_nlfit_limits
 - is: v_fold
   from: mem_f_open_11
+  to: mem_o_nlfit_warn
+- is: v_fold
+  from: mem_f_open_12
+  to: mem_o_lean_42
+- is: v_fold
+  from: mem_f_open_12
   to: mem_o_readload
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_0
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_1
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_2
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_3
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_4
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_5
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_6
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_7
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_8
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_9
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_10
 - is: v_fold
-  from: mem_f_open_13
+  from: mem_f_open_14
   to: mem_f_open_11
+- is: v_fold
+  from: mem_f_open_14
+  to: mem_f_open_12
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
@@ -5601,6 +5689,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_5
   to: mem_t_obs_fresh
+- is: v_fold
+  from: mem_f_measure_6
+  to: mem_t_nlfit
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -6114,3 +6205,12 @@ facts:
 - is: v_express
   from: mem_o_msg_assign
   to: ja_dict
+- is: v_measure
+  from: mem_t_nlfit
+  to: interp
+- is: v_express
+  from: mem_o_nlfit_limits
+  to: interp
+- is: v_design
+  from: mem_o_nlfit_warn
+  to: interp
