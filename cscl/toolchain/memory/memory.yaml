@@ -756,6 +756,14 @@ individuals:
     is: m_open
     val:
       order: 0.25
+  mem_t_msg_axes:
+    is: m_measure
+    val:
+      count: 61
+  mem_o_msg_law:
+    is: m_open
+    val:
+      order: 0.26
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4664,6 +4672,51 @@ facts:
   from: mem_o_uniq_obs
   to: mem_q_obj
 - is: v_refer
+  from: mem_t_msg_axes
+  to: mem_o_msg_diff
+- is: v_refer
+  from: mem_t_msg_axes
+  to: mem_t_msg_nodiff
+- is: v_refer
+  from: mem_t_msg_axes
+  to: mem_t_uniq_obs
+- is: v_refer
+  from: mem_t_msg_axes
+  to: law_relation
+- is: v_refer
+  from: mem_t_msg_axes
+  to: law_rule
+- is: v_refer
+  from: mem_t_msg_axes
+  to: v_measure
+- is: v_refer
+  from: mem_t_msg_axes
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_msg_law
+  to: mem_t_msg_axes
+- is: v_refer
+  from: mem_o_msg_law
+  to: mem_o_msg_diff
+- is: v_refer
+  from: mem_o_msg_law
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_o_msg_law
+  to: law_relation
+- is: v_refer
+  from: mem_o_msg_law
+  to: law_rule
+- is: v_refer
+  from: mem_o_msg_law
+  to: v_require
+- is: v_refer
+  from: mem_o_msg_law
+  to: v_express
+- is: v_refer
+  from: mem_o_msg_law
+  to: mem_q_obj
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5046,6 +5099,9 @@ facts:
   to: mem_o_uniq_obs
 - is: v_fold
   from: mem_f_open_11
+  to: mem_o_msg_law
+- is: v_fold
+  from: mem_f_open_11
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_11
@@ -5221,6 +5277,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_5
   to: mem_t_uniq_obs
+- is: v_fold
+  from: mem_f_measure_5
+  to: mem_t_msg_axes
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -5683,3 +5742,9 @@ facts:
 - is: v_express
   from: mem_o_uniq_obs
   to: axiom_law
+- is: v_measure
+  from: mem_t_msg_axes
+  to: law_relation
+- is: v_express
+  from: mem_o_msg_law
+  to: law_rule
