@@ -129,6 +129,7 @@ Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩�
 - m_record  mem_f_decision_1
 - m_record  mem_f_decision_2
 - m_record  mem_f_decision_3
+- m_record  mem_f_decision_4
 
 概念（記録が参照する。`recall about 概念` で、その概念を参照する記録を引く）: acyclic, axiom_law, concept_expression, continuant, cscl, definition, exec, executor, exp_abstraction_split, exp_acceptance_def, exp_change_footprint, exp_execution_def, exp_exit_check, exp_interpretation, exp_lean_defs, exp_memory_domain, exp_norm_def, exp_obs_k, hb_shared_guard, heartbeat, identifier, information_entity_express_from_cscl, interp, ja_dict, law_given, law_relation, law_rule, laws, m_adr, m_autorun, m_canon, m_decision, m_exit_check, m_finite_window, m_index, m_interp, m_measure, m_open, m_record, m_report, m_shared, m_turn, mem_open_distinct, mem_r_closed, mem_r_diff, mem_turn_refs_canon, memory, monotone, norm, obsk, one_structure, org_human, org_me, org_system, org_tool, pil_norm, pil_purpose, pil_record, pillar, r_limit, role, runtime, single, specific, syntax, theorem_law, v_amend, v_assume, v_derive, v_design, v_execute, v_express, v_externalize, v_fold, v_follow, v_measure, v_refer, v_require, v_x_after, v_x_before, v_x_by, v_x_in, v_x_neg, v_x_pos, v_x_pre, v_x_want
 <!-- canon:end -->
