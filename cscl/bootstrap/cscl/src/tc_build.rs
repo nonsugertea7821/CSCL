@@ -91,7 +91,7 @@ pub fn collect_kind_facts(t: &mut Ontology) {
                     Some(k) if t.has_n(&k) && !t.is_verb(&k) => {
                         t.coll.insert(f.gs("from").unwrap().to_string(), k);
                     }
-                    _ => err(format!("{name} の事実 {}: 集まりの成員は種類（ノード）", f.repr())),
+                    _ => err_id("tcerr_m064", &[&(name).to_string(), &(f.repr()).to_string()]),
                 }
             }
         }
@@ -106,11 +106,11 @@ pub fn collect_kind_facts(t: &mut Ontology) {
             }
             let wh = format!("{name} facts[{i}]");
             let Some(verb) = t.resolve(f.gs("is").unwrap(), &dom) else {
-                err(format!("{wh}: {} は動詞でない", f.gv("is").disp()));
+                err_id("tcerr_m029", &[&(wh).to_string(), &(f.gv("is").disp()).to_string()]);
                 continue;
             };
             if !t.is_verb(&verb) {
-                err(format!("{wh}: {} は動詞でない", f.gv("is").disp()));
+                err_id("tcerr_m029", &[&(wh).to_string(), &(f.gv("is").disp()).to_string()]);
                 continue;
             }
             if f.gv("neg").truthy() {
@@ -127,7 +127,7 @@ pub fn collect_kind_facts(t: &mut Ontology) {
             for (p, k) in &x {
                 let want = t.spot_type(&verb, p);
                 if !t.is_a_o(Some(k), want.as_deref()) {
-                    err(format!("{wh}: {p} の種類 {k} が、動詞 {verb} のその位置（{}）に当たらない", want.map_or("None".to_string(), |w| w)));
+                    err_id("tcerr_m078", &[&(wh).to_string(), &(p).to_string(), &(k).to_string(), &(verb).to_string(), &(want.map_or("None".to_string(), |w| w)).to_string()]);
                 }
             }
             t.kf.push((verb, x));
@@ -164,7 +164,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
     for (i, f) in facts.iter().enumerate() {
         let wh = format!("{name} facts[{i}]");
         if !f.is_map() || f.keys().iter().any(|k| !gfacts.contains(k)) || !f.has("is") {
-            err(format!("{wh}: 事実は {{is: 動詞, from: 始点, to: 終点}} で書き、語は grammar.facts のものだけ"));
+            err_id("tcerr_m079", &[&(wh).to_string()]);
             continue;
         }
         if f.has("val") {
@@ -177,7 +177,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
             continue;
         }
         if !t.is_verb(&verb) {
-            err(format!("{wh}: {} は動詞でない", f.gv("is").disp()));
+            err_id("tcerr_m029", &[&(wh).to_string(), &(f.gv("is").disp()).to_string()]);
             continue;
         }
         let subj: Val;
@@ -223,7 +223,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
                         x.set("new", p.gv("new").clone());
                     }
                 }
-                None => err(format!("{wh}: 始点 {} が個体でない", s.disp())),
+                None => err_id("tcerr_m080", &[&(wh).to_string(), &(s.disp()).to_string()]),
             }
             continue;
         } else {
@@ -250,7 +250,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
             val = if verbatim.contains(&rel) { f.gv(other).clone() } else { q(f.gv(other)) };
         }
         let Some(sj) = subj.as_str().filter(|s| d.individuals.contains_key(*s)).map(String::from) else {
-            err(format!("{wh}: 始点 {} が個体でない", subj.disp()));
+            err_id("tcerr_m080", &[&(wh).to_string(), &(subj.disp()).to_string()]);
             continue;
         };
         let x = d.individuals.get_mut(&sj).unwrap();
@@ -336,10 +336,10 @@ pub fn check_derived(d: &Dom, t: &Ontology, name: &str) {
             .map(|c| compare_claims(t, &d.individuals[h.as_str().unwrap()], &d.individuals[c.as_str().unwrap()]))
             .collect();
         if claims.is_empty() {
-            err(format!("{name}: {} → {} は「{}」と書かれているが、{} は {} で何も述べていないので、中身から導けない", a.disp(), h.disp(), t.display(&qi), a.disp(), short(&via.disp())));
+            err_id("tcerr_m069", &[&(name).to_string(), &(a.disp()).to_string(), &(h.disp()).to_string(), &(t.display(&qi)).to_string(), &(a.disp()).to_string(), &(short(&via.disp())).to_string()]);
         } else if !got.iter().any(|g| *g == want.as_str()) {
             let gl: Vec<Val> = got.iter().map(|g| g.map_or(Val::Null, Val::from)).collect();
-            err(format!("{name}: {} → {} は「{}」と書かれているが、{} の述べる文の中身から導くと {}", a.disp(), h.disp(), t.display(&qi), a.disp(), Val::List(gl).repr()));
+            err_id("tcerr_m068", &[&(name).to_string(), &(a.disp()).to_string(), &(h.disp()).to_string(), &(t.display(&qi)).to_string(), &(a.disp()).to_string(), &(Val::List(gl).repr()).to_string()]);
         }
     }
 }
@@ -369,7 +369,7 @@ pub fn natural_language_only_in_ja(name: &str, x: &Val, path: &[String]) {
             let opt = path.first().map(|s| s.as_str()) == Some("individuals") && n >= 2 && path[n - 2] == "val" && path[n - 1] == "text";
             if !top && !opt {
                 let head: String = s.chars().take(20).collect();
-                err(format!("{name} {}: 自然言語は辞書の語（val.text）にだけ書く（{head}）", path.join(".")));
+                err_id("tcerr_m062", &[&(name).to_string(), &(path.join(".")).to_string(), &(head).to_string()]);
             }
         }
         _ => {}
@@ -383,7 +383,7 @@ pub fn register_domains(o: &mut Obj) -> Vec<(String, String)> {
         let y = yload(&read(name));
         let me = y.gv("individuals").gv(dom).clone();
         if me.gs("is") != Some("domain") {
-            err(format!("{name}: 領域 {dom} を、個体 {{is: domain}} として宣言していない"));
+            err_id("tcerr_m089", &[&(name).to_string(), &(dom).to_string()]);
         }
         let uses = uses_in(&y, dom);
         o.domains.insert(dom.clone(), Domain { display: None, uses: uses.clone() });
@@ -394,7 +394,7 @@ pub fn register_domains(o: &mut Obj) -> Vec<(String, String)> {
         });
         for f in y.gv("facts").as_list().cloned().unwrap_or_default() {
             if f.is_map() && matches!(f.gs("is"), Some("v_use") | Some("syntax.v_use")) && f.gs("from") != Some(dom.as_str()) && !f.gv("to").is_null() && (f.gs("is") == Some("syntax.v_use") || !y.gv("nodes").has("v_use")) {
-                err(format!("{name}: 領域の使用は、自分の領域についてだけ書く（{}）", f.repr()));
+                err_id("tcerr_m090", &[&(name).to_string(), &(f.repr()).to_string()]);
             }
         }
     }
@@ -437,7 +437,7 @@ pub fn check_domain(name: &str, d: &Dom, t: &Ontology) {
         }
         let kind = x.gv("is");
         if !kind.as_str().map_or(false, |k| t.has_n(k)) {
-            err(format!("{name} {iid}: 種類 {} がノードでない", kind.disp()));
+            err_id("tcerr_m061", &[&(name).to_string(), &(iid).to_string(), &(kind.disp()).to_string()]);
             continue;
         }
         if let Some(vm) = x.gv("val").as_map() {
@@ -478,7 +478,7 @@ pub fn build() -> Built {
             err_id("tcerr_m008", &[&iid.to_string()]);
         }
         if x.keys().iter().any(|k| !gind.contains(k)) || !x.gs("is").map_or(false, |s| t.has_n(s)) {
-            err(format!("ontology.yaml {iid}: 個体は {{is: 種類}} で書き、種類はノード"));
+            err_id("tcerr_m059", &[&(iid).to_string()]);
         }
     }
     for (iid, x) in &core {

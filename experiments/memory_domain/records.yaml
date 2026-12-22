@@ -609,6 +609,9 @@ records:
   refs: [mem_d_msg_ids, mem_o_code_nl, ja_dict, v_express, v_measure, mem_q_obj]
   does: [[v_express, ja_dict]]
 - is: m_measure
+  id: mem_t_msg_slice3
+  refs: [mem_o_msg_slice, mem_d_msg_ids, ja_dict, v_measure, mem_q_norm]
+- is: m_measure
   id: mem_t_msg_slice2
   refs: [mem_o_msg_slice, mem_d_msg_ids, ja_dict, v_measure, mem_q_norm]
 - is: m_measure
@@ -668,6 +671,7 @@ vals:
   mem_t_nlsplit: {count: 1065}
   mem_t_msg_slice: {count: 3}
   mem_t_msg_slice2: {count: 53}
+  mem_t_msg_slice3: {count: 41}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

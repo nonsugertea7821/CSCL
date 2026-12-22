@@ -72,10 +72,25 @@ pub fn render(m: &str) -> String {
     let Some(rest) = m.strip_prefix('@') else { return m.to_string() };
     let parts: Vec<&str> = rest.split('\u{1f}').collect();
     let mut t = msg_templates().get(parts[0]).cloned().unwrap_or_else(|| parts.join(" "));
-    for (i, a) in parts.iter().enumerate().skip(1) {
-        t = t.replace(&format!("{{{}}}", i - 1), a);
+    let b: Vec<char> = t.chars().collect();
+    let (mut out, mut i) = (String::new(), 0);
+    while i < b.len() {
+        if b[i] == '{' {
+            if let Some(e) = b[i + 1..].iter().position(|c| *c == '}') {
+                let num: String = b[i + 1..i + 1 + e].iter().collect();
+                if !num.is_empty() && num.chars().all(|c| c.is_ascii_digit()) {
+                    if let Some(a) = num.parse::<usize>().ok().and_then(|n| parts.get(n + 1)) {
+                        out.push_str(a);
+                        i += e + 2;
+                        continue;
+                    }
+                }
+            }
+        }
+        out.push(b[i]);
+        i += 1;
     }
-    t
+    out
 }
 
 pub fn errors() -> Vec<String> {
@@ -446,7 +461,7 @@ pub fn tops_of(n: &IndexMap<String, Val>) -> Vec<String> {
     let c: Vec<String> = n.iter().filter(|(_, v)| base(v) && v.has("always")).map(|(k, _)| k.clone()).collect();
     let o: Vec<String> = n.iter().filter(|(_, v)| base(v) && v.has("sometime")).map(|(k, _)| k.clone()).collect();
     if c.len() != 1 || o.len() != 1 {
-        err(format!("最上位が式から1つに決まらない（always: {}、sometime: {}）", Val::List(c.iter().map(|x| Val::from(x.as_str())).collect()).repr(), Val::List(o.iter().map(|x| Val::from(x.as_str())).collect()).repr()));
+        err_id("tcerr_m092", &[&(Val::List(c.iter().map(|x| Val::from(x.as_str())).collect()).repr()).to_string(), &(Val::List(o.iter().map(|x| Val::from(x.as_str())).collect()).repr()).to_string()]);
         return c.into_iter().take(1).chain(o.into_iter().take(1)).collect();
     }
     vec![c[0].clone(), o[0].clone()]
@@ -611,7 +626,7 @@ pub fn load_root(name: &str) -> Obj {
     core_sections(&mut o);
     for (fname, d) in &libs {
         if !o.domains.contains_key(&d.gv("domain").disp()) {
-            err(format!("{fname}: 層 {} は、領域の個体として書かれていない", d.gv("domain").repr()));
+            err_id("tcerr_m081", &[&(fname).to_string(), &(d.gv("domain").repr()).to_string()]);
         }
     }
     let tops = tops_of(&o.nodes);

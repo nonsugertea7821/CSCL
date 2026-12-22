@@ -114,6 +114,86 @@ individuals:
     is: law_relation
   tcerr_m053:
     is: law_relation
+  tcerr_m054:
+    is: law_relation
+  tcerr_m055:
+    is: law_relation
+  tcerr_m056:
+    is: law_relation
+  tcerr_m057:
+    is: law_relation
+  tcerr_m058:
+    is: law_relation
+  tcerr_m059:
+    is: law_relation
+  tcerr_m060:
+    is: law_relation
+  tcerr_m061:
+    is: law_relation
+  tcerr_m062:
+    is: law_relation
+  tcerr_m063:
+    is: law_relation
+  tcerr_m064:
+    is: law_relation
+  tcerr_m065:
+    is: law_relation
+  tcerr_m066:
+    is: law_relation
+  tcerr_m067:
+    is: law_relation
+  tcerr_m068:
+    is: law_relation
+  tcerr_m069:
+    is: law_relation
+  tcerr_m070:
+    is: law_relation
+  tcerr_m071:
+    is: law_relation
+  tcerr_m072:
+    is: law_relation
+  tcerr_m073:
+    is: law_relation
+  tcerr_m074:
+    is: law_relation
+  tcerr_m075:
+    is: law_relation
+  tcerr_m076:
+    is: law_relation
+  tcerr_m077:
+    is: law_relation
+  tcerr_m078:
+    is: law_relation
+  tcerr_m079:
+    is: law_relation
+  tcerr_m080:
+    is: law_relation
+  tcerr_m081:
+    is: law_relation
+  tcerr_m082:
+    is: law_relation
+  tcerr_m083:
+    is: law_relation
+  tcerr_m084:
+    is: law_relation
+  tcerr_m085:
+    is: law_relation
+  tcerr_m086:
+    is: law_relation
+  tcerr_m087:
+    is: law_relation
+  tcerr_m088:
+    is: law_relation
+  tcerr_m089:
+    is: law_relation
+  tcerr_m090:
+    is: law_relation
+  tcerr_m091:
+    is: law_relation
+  tcerr_m092:
+    is: law_relation
+  tcerr_m093:
+    is: law_relation
 facts:
 - is: v_use
   from: tcmsg

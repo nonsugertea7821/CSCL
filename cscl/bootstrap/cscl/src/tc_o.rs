@@ -166,7 +166,7 @@ impl Ontology {
             if xs.len() != 1 {
                 let mut s = xs.clone();
                 s.sort();
-                err(format!("{what} が式から1つに決まらない（{}）", pyl(&s)));
+                err_id("tcerr_m063", &[&(what).to_string(), &(pyl(&s)).to_string()]);
             }
             if xs.is_empty() {
                 None
@@ -293,7 +293,7 @@ impl Ontology {
         for (sect, ws) in keywords() {
             let have: BTreeSet<String> = gl(sect).into_iter().collect();
             if have != ws {
-                err(format!("grammar.{sect}: 型検査が名前で読む語 {} と、文法に書かれた語 {} が違う", pyl(&ws.iter().cloned().collect::<Vec<_>>()), pyl(&have.iter().cloned().collect::<Vec<_>>())));
+                err_id("tcerr_m058", &[&(sect).to_string(), &(pyl(&ws.iter().cloned().collect::<Vec<_>>())).to_string(), &(pyl(&have.iter().cloned().collect::<Vec<_>>())).to_string()]);
             }
         }
         let below: BTreeSet<String> = self.o.nodes.iter().filter(|(n, nd)| n.as_str() != "syntax.laws" && self.is_a(n, "syntax.laws") && {
@@ -307,7 +307,7 @@ impl Ontology {
         }).map(|(n, _)| n).map(|n| short(n).to_string()).collect();
         let gl_laws: BTreeSet<String> = gl("laws").into_iter().collect();
         if gl_laws != below {
-            err(format!("grammar.laws: 文法に書かれた法則の種類 {} が、laws の下位 {} と違う", pyl(&gl_laws.iter().cloned().collect::<Vec<_>>()), pyl(&below.iter().cloned().collect::<Vec<_>>())));
+            err_id("tcerr_m057", &[&(pyl(&gl_laws.iter().cloned().collect::<Vec<_>>())).to_string(), &(pyl(&below.iter().cloned().collect::<Vec<_>>())).to_string()]);
         }
         let l = &self.o.laws;
         for (lid, law) in l {
@@ -343,17 +343,17 @@ impl Ontology {
                         let bad_keys = f.as_map().map_or(false, |m| m.keys().any(|k| !keys.contains(k.as_str())));
                         let rel_ok = rel.as_ref().map_or(false, |r| rels.contains(r));
                         if !f.is_map() || bad_keys || !rel_ok || args.is_empty() {
-                            err(format!("{wh}: {part} の {} が、関係（基礎の関係・文法の語・導いた関係）と項で書かれていない", f.repr()));
+                            err_id("tcerr_m072", &[&(wh).to_string(), &(part).to_string(), &(f.repr()).to_string()]);
                         }
                         if let Some(r) = &rel {
                             if let Some(b) = self.o.base.get(r) {
                                 if b.gv("arity").as_f64() != Some(args.len() as f64) {
-                                    err(format!("{wh}: {part} の {} の端の数が、{r} と合わない", f.repr()));
+                                    err_id("tcerr_m075", &[&(wh).to_string(), &(part).to_string(), &(f.repr()).to_string(), &(r).to_string()]);
                                 }
                             }
                         }
                         if part != "assume" && args.iter().any(|a| a.as_str().map_or(false, |s| v.contains(s) && !bound.contains(s))) {
-                            err(format!("{wh}: {part} の {} に、肯定の前提に出てこない変数がある", f.repr()));
+                            err_id("tcerr_m074", &[&(wh).to_string(), &(part).to_string(), &(f.repr()).to_string()]);
                         }
                         if part == "derive" && neg {
                             err_id("tcerr_m038", &[&wh.to_string()]);
@@ -366,7 +366,7 @@ impl Ontology {
                 }
                 for t in &law.govern {
                     if !t.as_str().map_or(false, |s| self.has_n(s)) {
-                        err(format!("{wh}: 掛かる先 {} がノードでない", t.disp()));
+                        err_id("tcerr_m082", &[&(wh).to_string(), &(t.disp()).to_string()]);
                     }
                 }
                 if !LAWS_RUN.contains(&lid.as_str()) {
@@ -391,7 +391,7 @@ impl Ontology {
                     Some(r) => !self.is_a_o(Some(r), self.resolve(k, "runtime").as_deref()) && !(k == "pre_rule" && glogic.contains(&v.disp())),
                 };
                 if bad {
-                    err(format!("runtime.{k}: 値 {} が、{k} の下位のノードでない", v.disp()));
+                    err_id("tcerr_m060", &[&(k).to_string(), &(v.disp()).to_string(), &(k).to_string()]);
                 }
             }
         }
@@ -419,14 +419,14 @@ impl Ontology {
             }
             if let Some(vs) = a.gv("value").as_str() {
                 if !gvalue.iter().any(|x| x == vs) {
-                    err(format!("axes.{aid}: 値の種類 {} が、grammar.values に書かれていない", a.gv("values").disp()));
+                    err_id("tcerr_m055", &[&(aid).to_string(), &(a.gv("values").disp()).to_string()]);
                 }
             }
             let mut up = a.gv("extends").as_str().map(String::from);
             let mut seen: HashSet<String> = HashSet::from([aid.clone()]);
             while let Some(u) = up.clone() {
                 if !self.o.axes.contains_key(&u) || seen.contains(&u) || self.o.axes[&u].gv("value") != a.gv("value") {
-                    err(format!("axes.{aid}: 上位の軸 {} が、定義された同じ値の種類の軸でないか、輪になる", a.gv("extends").disp()));
+                    err_id("tcerr_m054", &[&(aid).to_string(), &(a.gv("extends").disp()).to_string()]);
                     break;
                 }
                 seen.insert(u.clone());
@@ -862,7 +862,7 @@ impl Ontology {
         if std::env::var("CSCL_TIME").is_ok() { eprintln!("evaluate {:?}", t1.elapsed()); }
         for viol in vs {
             let wh = viol.bind.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", ");
-            err(format!("法則 {}（{}）に反する: {wh}", viol.law, self.display(&viol.law)));
+            err_id("tcerr_m093", &[&(viol.law).to_string(), &(self.display(&viol.law)).to_string(), &(wh).to_string()]);
         }
     }
 
@@ -1048,25 +1048,25 @@ impl Ontology {
         match vals {
             Val::Str(s) if s == "number" => {
                 if !(matches!(v, Val::Int(_) | Val::Float(_)) || self.is_function(v)) {
-                    err(format!("{wh}: 軸 {axis} の値 {} は、数でも範囲の判定式でもない", v.disp()));
+                    err_id("tcerr_m085", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
                 }
             }
             Val::Str(s) if s == "literal" => {
                 if !v.is_str() {
-                    err(format!("{wh}: 軸 {axis} の値 {} は文字列でない", v.disp()));
+                    err_id("tcerr_m086", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
                 }
             }
             Val::List(l) => {
                 if !l.contains(v) {
-                    err(format!("{wh}: 軸 {axis} に値 {} がない", v.disp()));
+                    err_id("tcerr_m084", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
                 }
             }
             Val::Str(s) => {
                 if !s.contains(&v.disp()) {
-                    err(format!("{wh}: 軸 {axis} に値 {} がない", v.disp()));
+                    err_id("tcerr_m084", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
                 }
             }
-            _ => err(format!("{wh}: 軸 {axis} に値 {} がない", v.disp())),
+            _ => err_id("tcerr_m084", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]),
         }
     }
 
@@ -1106,14 +1106,14 @@ impl Ontology {
         for key in ["holds", "pre", "post"] {
             for f in n.gv(key).as_list().cloned().unwrap_or_default() {
                 if f.is_map() && f.has("val") && (key == "holds" || truth_of(&f).is_none() || f.gv("neg").truthy()) {
-                    err(format!("{vid}: {key} の {}: val は pre・post にだけ、{{truth: true か false}} の形で、neg と別に書く", f.repr()));
+                    err_id("tcerr_m076", &[&(vid).to_string(), &(key).to_string(), &(f.repr()).to_string()]);
                     continue;
                 }
                 let ok = f.is_map() && !f.keys().iter().any(|k| !gf.contains(k) && k != "at") && f.gs("is").map_or(false, |i| self.o.base.contains_key(i));
                 let args: Vec<Val> = if ok { atom(&f).2 } else { vec![] };
                 let arity_ok = ok && self.o.base[f.gs("is").unwrap()].gv("arity").as_f64() == Some(args.len() as f64);
                 if !ok || f.has("at") || !arity_ok || args.iter().any(|a| !a.as_str().map_or(false, |s| gp.iter().any(|p| p == s))) {
-                    err(format!("{vid}: {key} の {} が、基礎の関係と位置で書かれていない", f.repr()));
+                    err_id("tcerr_m070", &[&(vid).to_string(), &(key).to_string(), &(f.repr()).to_string()]);
                 }
             }
         }
@@ -1134,7 +1134,7 @@ impl Ontology {
                 let args: Vec<Val> = if ok { atom(f).2 } else { vec![] };
                 let arity_ok = ok && self.o.base[f.gs("is").unwrap()].gv("arity").as_f64() == Some(args.len() as f64);
                 if !ok || !arity_ok || args.iter().any(|a| a.as_str() != Some("self")) {
-                    err(format!("{nid}: {key} の {} が、基礎の関係と項 self で書かれていない", f.repr()));
+                    err_id("tcerr_m071", &[&(nid).to_string(), &(key).to_string(), &(f.repr()).to_string()]);
                 }
             }
         };
@@ -1166,7 +1166,7 @@ impl Ontology {
         if let Some(r) = n.get("ranges") {
             let rs = r.disp();
             if !self.i.contains_key(&rs) || !self.is_a(&self.i[&rs].clone(), "variable") {
-                err(format!("{nid}: ranges の {} は変数でない", r.disp()));
+                err_id("tcerr_m066", &[&(nid).to_string(), &(r.disp()).to_string()]);
             }
         }
     }
@@ -1200,7 +1200,7 @@ impl Ontology {
         for (aid, a) in &self.o.axes {
             let s = a.gv("source");
             if s.as_str() != Some("any") && !s.as_str().map_or(false, |x| b.contains_key(x)) {
-                err(format!("axes: {aid} のもとになる関係 {} が未定義", a.gv("from").disp()));
+                err_id("tcerr_m056", &[&(aid).to_string(), &(a.gv("from").disp()).to_string()]);
             }
         }
         let g_nodes = self.o.grammar.get("nodes").map(words).unwrap_or_default();
@@ -1229,7 +1229,7 @@ impl Ontology {
             for side in ["from", "to", "new_kind"] {
                 if let Some(v) = n.get(side) {
                     if v.as_str() != Some("any") && !v.as_str().map_or(false, |s| self.has_n(s)) {
-                        err(format!("{nid}: {side} の {} が未定義", v.disp()));
+                        err_id("tcerr_m073", &[&(nid).to_string(), &(side).to_string(), &(v.disp()).to_string()]);
                     }
                 }
             }
@@ -1257,7 +1257,7 @@ impl Ontology {
             } else if n.has("of") {
                 self.check_spot(n.gv("of"), nid);
                 if n.has("with") && !n.gs("with").map_or(false, |w| self.has_n(w) || w == "any") {
-                    err(format!("{nid}: with の {} が未定義", n.gv("with").disp()));
+                    err_id("tcerr_m067", &[&(nid).to_string(), &(n.gv("with").disp()).to_string()]);
                 }
                 if !self.is_a_o(Some(nid), self.sdc.as_deref()) {
                     err_id("tcerr_m035", &[&nid.to_string()]);
@@ -1294,7 +1294,7 @@ impl Ontology {
             if let Some(ax) = n.get("axis") {
                 let a = ax.disp();
                 if !self.o.axes.contains_key(&a) || self.o.axes[&a].gv("value").as_str() != Some("number") {
-                    err(format!("{nid}: axis {a} は数の軸でない"));
+                    err_id("tcerr_m065", &[&(nid).to_string(), &(a).to_string()]);
                 }
                 if !self.is_a_o(Some(nid), self.quality.as_deref()) {
                     err_id("tcerr_m018", &[&nid.to_string()]);
@@ -1314,7 +1314,7 @@ impl Ontology {
                     err(format!("{wh}: 語 {{{}}} が、grammar.mod に書かれていない", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
                 }
                 if !m.gv("quant").is_null() && !g_logic.contains(&m.gv("quant").disp()) {
-                    err(format!("{wh}: 数量化 {} が、grammar.logic に書かれていない。数は at で書く", m.gv("quant").disp()));
+                    err_id("tcerr_m083", &[&(wh).to_string(), &(m.gv("quant").disp()).to_string()]);
                 }
                 if let Some(am) = m.gv("at").as_map() {
                     for (axis, v) in am {
@@ -1322,7 +1322,7 @@ impl Ontology {
                         if let Some(ax) = self.o.axes.get(axis) {
                             let src = ax.gv("source").disp();
                             if src != "any" && !self.base_of(&verb).contains(&src) {
-                                err(format!("{wh}: 軸 {axis} は基礎の関係 {src} を抽象にしたものだが、{verb} はそれを使っていない"));
+                                err_id("tcerr_m087", &[&(wh).to_string(), &(axis).to_string(), &(src).to_string(), &(verb).to_string()]);
                             }
                         }
                     }
@@ -1354,7 +1354,7 @@ impl Ontology {
         }
         for ids in sig.values() {
             if ids.len() > 1 {
-                err(format!("動詞の式が同じ: {}", pyl(ids)));
+                err_id("tcerr_m091", &[&(pyl(ids)).to_string()]);
             }
         }
     }
@@ -1416,7 +1416,7 @@ impl Ontology {
                     let want = m.gv("at").get("count").cloned();
                     if let Some(want) = want {
                         if !want.is_null() && m.gs("with").map_or(false, |w| self.has_n(w) && self.is_a(&f, w)) && !self.count_ok(&want, v.as_f64().unwrap()) {
-                            err(format!("{wh}: {f} の個数 {} が、種類 {kind} の限定 {} に入っていない", v.disp(), want.disp()));
+                            err_id("tcerr_m077", &[&(wh).to_string(), &(f).to_string(), &(v.disp()).to_string(), &(kind).to_string(), &(want.disp()).to_string()]);
                         }
                     }
                 }
@@ -1499,7 +1499,7 @@ pub fn presumed_worlds() -> IndexMap<String, BTreeSet<String>> {
         for f in y.gv("facts").as_list().cloned().unwrap_or_default() {
             if f.is_map() && short(f.gs("is").unwrap_or("")) == "v_presume" {
                 if f.gs("from") != Some(dom.as_str()) {
-                    err(format!("{name}: 領域 {dom} が、ほかの領域 {} の前提を置いている", f.gv("from").disp()));
+                    err_id("tcerr_m088", &[&(name).to_string(), &(dom).to_string(), &(f.gv("from").disp()).to_string()]);
                     continue;
                 }
                 out.entry(dom.clone()).or_default().insert(short(f.gs("to").unwrap_or("")).to_string());
