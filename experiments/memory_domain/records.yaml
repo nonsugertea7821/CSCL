@@ -943,6 +943,14 @@ records:
   id: mem_o_msg_words
   refs: [mem_t_msg_cover, mem_q_msg_cover, ja_dict, v_express, v_measure, mem_q_obj, org_human]
   does: [[v_express, ja_dict]]
+- is: m_measure
+  id: mem_t_msg_words
+  refs: [mem_t_msg_cover, ja_dict, v_measure, mem_q_norm]
+  does: [[v_measure, ja_dict]]
+- is: m_interp
+  id: mem_q_msg_words
+  refs: [mem_t_msg_words, mem_o_msg_words, mem_o_msg_assign, ja_dict, v_express]
+  does: [[v_express, ja_dict]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -973,8 +981,8 @@ vals:
   mem_o_claude_verify: {order: 0.09}
   mem_o_hook_inline: {order: 0.08}
   mem_o_nlfit_limits: {order: 0.8}
-  mem_o_msg_assign: {order: 0.21}
-  mem_o_msg_words: {order: 0.205}
+  mem_o_msg_assign: {order: 0.96}
+  mem_o_msg_words: {order: 0.95}
   mem_o_msg_schema: {order: 0.27}
   mem_o_law_closure: {order: 0.56}
   mem_o_premise_files: {order: 0.6}
@@ -1024,6 +1032,7 @@ vals:
   mem_t_assign_unique: {count: 4}
   mem_t_assign_family: {count: 1}
   mem_t_msg_cover: {count: 96}
+  mem_t_msg_words: {count: 171}
   mem_t_obs_fresh: {count: 1}
   mem_t_nlfit: {count: 198}
   mem_t_limits_miss: {count: 5}
