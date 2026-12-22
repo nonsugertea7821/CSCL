@@ -769,6 +769,19 @@ records:
   id: mem_o_obs_lean
   refs: [mem_t_obs_lean, mem_o_uniq_obs, mem_q_universal_theorem, axiom_law, law_rule, v_express, v_measure, mem_q_obj]
   does: [[v_express, axiom_law]]
+- is: m_measure
+  id: mem_t_obs_fresh
+  refs: [mem_t_obs_lean, mem_d_uniq_no_o2, mem_q_axiom_home, axiom_law, law_rule, v_measure, mem_q_norm]
+  does: [[v_measure, axiom_law]]
+- is: m_decision
+  id: mem_d_uniq_gameable
+  refs: [mem_t_obs_fresh, mem_t_obs_lean, mem_q_axiom_home, axiom_law, law_rule, mem_q_obj, mem_r_root]
+  after: [mem_d_uniq_no_o2]
+  does: [[v_design, axiom_law]]
+- is: m_open
+  id: mem_o_legit_distinction
+  refs: [mem_d_uniq_gameable, mem_q_axiom_home, mem_q_universal_theorem, axiom_law, law_rule, law_relation, v_express, mem_q_obj, org_human]
+  does: [[v_express, axiom_law]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -793,6 +806,7 @@ vals:
   mem_o_uniq_obs: {order: 0.25}
   mem_o_msg_law: {order: 0.26}
   mem_o_obs_lean: {order: 0.22}
+  mem_o_legit_distinction: {order: 0.21}
   mem_o_msg_schema: {order: 0.27}
   mem_o_law_closure: {order: 0.56}
   mem_o_premise_files: {order: 0.6}
@@ -839,6 +853,7 @@ vals:
   mem_t_uniq_obs: {count: 526}
   mem_t_msg_axes: {count: 61}
   mem_t_obs_lean: {count: 3}
+  mem_t_obs_fresh: {count: 1}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}

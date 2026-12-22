@@ -780,6 +780,16 @@ individuals:
     is: m_open
     val:
       order: 0.22
+  mem_t_obs_fresh:
+    is: m_measure
+    val:
+      count: 1
+  mem_d_uniq_gameable:
+    is: m_decision
+  mem_o_legit_distinction:
+    is: m_open
+    val:
+      order: 0.21
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4841,6 +4851,75 @@ facts:
   from: mem_o_obs_lean
   to: mem_q_obj
 - is: v_refer
+  from: mem_t_obs_fresh
+  to: mem_t_obs_lean
+- is: v_refer
+  from: mem_t_obs_fresh
+  to: mem_d_uniq_no_o2
+- is: v_refer
+  from: mem_t_obs_fresh
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_t_obs_fresh
+  to: axiom_law
+- is: v_refer
+  from: mem_t_obs_fresh
+  to: law_rule
+- is: v_refer
+  from: mem_t_obs_fresh
+  to: v_measure
+- is: v_refer
+  from: mem_t_obs_fresh
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: mem_t_obs_fresh
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: mem_t_obs_lean
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: axiom_law
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: law_rule
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_uniq_gameable
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: mem_d_uniq_gameable
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: mem_q_universal_theorem
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: axiom_law
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: law_rule
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: law_relation
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: v_express
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_legit_distinction
+  to: org_human
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5235,6 +5314,9 @@ facts:
   to: mem_o_obs_lean
 - is: v_fold
   from: mem_f_open_11
+  to: mem_o_legit_distinction
+- is: v_fold
+  from: mem_f_open_11
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_11
@@ -5417,6 +5499,9 @@ facts:
   from: mem_f_measure_5
   to: mem_t_obs_lean
 - is: v_fold
+  from: mem_f_measure_5
+  to: mem_t_obs_fresh
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -5517,6 +5602,12 @@ facts:
   to: mem_d_content_g1
 - is: v_fold
   from: mem_f_decision_4
+  to: mem_d_uniq_no_o2
+- is: v_fold
+  from: mem_f_decision_4
+  to: mem_d_uniq_gameable
+- is: v_come_after
+  from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
 - is: v_measure
   from: mem_o_ref_scope
@@ -5901,4 +5992,13 @@ facts:
   to: law_relation
 - is: v_express
   from: mem_o_obs_lean
+  to: axiom_law
+- is: v_measure
+  from: mem_t_obs_fresh
+  to: axiom_law
+- is: v_design
+  from: mem_d_uniq_gameable
+  to: axiom_law
+- is: v_express
+  from: mem_o_legit_distinction
   to: axiom_law
