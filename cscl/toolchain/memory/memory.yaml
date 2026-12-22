@@ -936,6 +936,10 @@ individuals:
     is: m_turn
   mem_q_msg_agreement:
     is: m_interp
+  mem_turn_11:
+    is: m_turn
+  mem_q_naming_note:
+    is: m_interp
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -5984,6 +5988,39 @@ facts:
 - is: v_refer
   from: mem_q_msg_agreement
   to: v_express
+- is: v_refer
+  from: mem_turn_11
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_11
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_11
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_11
+  to: mem_q_msg_agreement
+- is: v_refer
+  from: mem_turn_11
+  to: org_human
+- is: v_refer
+  from: mem_q_naming_note
+  to: mem_turn_11
+- is: v_refer
+  from: mem_q_naming_note
+  to: mem_q_msg_agreement
+- is: v_refer
+  from: mem_q_naming_note
+  to: mem_o_msg_words
+- is: v_refer
+  from: mem_q_naming_note
+  to: m_canon
+- is: v_refer
+  from: mem_q_naming_note
+  to: ja_dict
+- is: v_refer
+  from: mem_q_naming_note
+  to: v_express
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6089,6 +6126,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_4
   to: mem_q_msg_agreement
+- is: v_fold
+  from: mem_f_interp_4
+  to: mem_q_naming_note
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -6791,6 +6831,9 @@ facts:
 - is: v_fold
   from: mem_f_turn_1
   to: mem_turn_10
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_11
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -7301,3 +7344,6 @@ facts:
 - is: v_express
   from: mem_q_msg_agreement
   to: ja_dict
+- is: v_express
+  from: mem_q_naming_note
+  to: m_canon

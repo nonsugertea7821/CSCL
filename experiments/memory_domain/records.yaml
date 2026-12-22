@@ -958,6 +958,13 @@ records:
   id: mem_q_msg_agreement
   refs: [mem_turn_10, mem_q_msg_words, mem_o_msg_words, mem_o_msg_assign, ja_dict, v_express]
   does: [[v_express, ja_dict]]
+- is: m_turn
+  id: mem_turn_11
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_q_msg_agreement, org_human]
+- is: m_interp
+  id: mem_q_naming_note
+  refs: [mem_turn_11, mem_q_msg_agreement, mem_o_msg_words, m_canon, ja_dict, v_express]
+  does: [[v_express, m_canon]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
