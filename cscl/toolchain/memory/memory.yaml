@@ -748,6 +748,14 @@ individuals:
       count: 50
   mem_o_content_lost:
     is: m_open
+  mem_t_uniq_obs:
+    is: m_measure
+    val:
+      count: 526
+  mem_o_uniq_obs:
+    is: m_open
+    val:
+      order: 0.25
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4605,6 +4613,57 @@ facts:
   from: mem_o_content_lost
   to: v_express
 - is: v_refer
+  from: mem_t_uniq_obs
+  to: mem_o_uniq_circular
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: mem_t_uniq_history
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: mem_t_msg_nodiff
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: syntax
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: law_rule
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: law_relation
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: v_measure
+- is: v_refer
+  from: mem_t_uniq_obs
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: mem_t_uniq_obs
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: mem_o_uniq_node
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: syntax
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: axiom_law
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: law_rule
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: law_relation
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: v_express
+- is: v_refer
+  from: mem_o_uniq_obs
+  to: mem_q_obj
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4984,6 +5043,9 @@ facts:
   to: mem_o_content_lost
 - is: v_fold
   from: mem_f_open_10
+  to: mem_o_uniq_obs
+- is: v_fold
+  from: mem_f_open_11
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_11
@@ -5156,6 +5218,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_5
   to: mem_t_does_grounded
+- is: v_fold
+  from: mem_f_measure_5
+  to: mem_t_uniq_obs
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -5612,3 +5677,9 @@ facts:
 - is: v_express
   from: mem_o_content_lost
   to: memory
+- is: v_measure
+  from: mem_t_uniq_obs
+  to: law_relation
+- is: v_express
+  from: mem_o_uniq_obs
+  to: axiom_law

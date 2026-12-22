@@ -733,6 +733,14 @@ records:
   id: mem_o_content_lost
   refs: [mem_t_does_grounded, mem_d_content_g1, mem_d_content_concept, mem_d_content_facts, mem_q_obj, mem_q_norm, org_human, v_express]
   does: [[v_express, memory]]
+- is: m_measure
+  id: mem_t_uniq_obs
+  refs: [mem_o_uniq_circular, mem_t_uniq_history, mem_t_msg_nodiff, syntax, law_rule, law_relation, v_measure, mem_q_norm]
+  does: [[v_measure, law_relation]]
+- is: m_open
+  id: mem_o_uniq_obs
+  refs: [mem_t_uniq_obs, mem_q_axiom_home, mem_o_uniq_node, syntax, axiom_law, law_rule, law_relation, v_express, mem_q_obj]
+  does: [[v_express, axiom_law]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -754,6 +762,7 @@ vals:
   mem_o_content_guard: {order: 0.1}
   mem_o_uniq_circular: {order: 0.2}
   mem_o_newer_correct: {order: 0.3}
+  mem_o_uniq_obs: {order: 0.25}
   mem_o_law_closure: {order: 0.56}
   mem_o_premise_files: {order: 0.6}
   mem_o_axiom_census: {order: 0.75}
@@ -796,6 +805,7 @@ vals:
   mem_t_does_cover: {count: 103}
   mem_t_does_inherit: {count: 14}
   mem_t_does_grounded: {count: 50}
+  mem_t_uniq_obs: {count: 526}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
