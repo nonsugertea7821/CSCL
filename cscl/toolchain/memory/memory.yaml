@@ -882,6 +882,14 @@ individuals:
     is: m_decision
   mem_turn_6:
     is: m_turn
+  mem_turn_7:
+    is: m_turn
+  mem_t_hook_split:
+    is: m_measure
+    val:
+      count: 8202
+  mem_d_hook_split:
+    is: m_decision
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -943,6 +951,8 @@ individuals:
   mem_f_decision_3:
     is: m_record
   mem_f_decision_4:
+    is: m_record
+  mem_f_decision_5:
     is: m_record
 facts:
 - is: v_use
@@ -5594,6 +5604,63 @@ facts:
 - is: v_refer
   from: mem_turn_6
   to: org_human
+- is: v_refer
+  from: mem_turn_7
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_7
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_7
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_7
+  to: mem_o_hook_inline
+- is: v_refer
+  from: mem_turn_7
+  to: mem_d_hb_session
+- is: v_refer
+  from: mem_turn_7
+  to: org_human
+- is: v_refer
+  from: mem_t_hook_split
+  to: mem_t_hook_size
+- is: v_refer
+  from: mem_t_hook_split
+  to: mem_o_hook_inline
+- is: v_refer
+  from: mem_t_hook_split
+  to: m_autorun
+- is: v_refer
+  from: mem_t_hook_split
+  to: m_canon
+- is: v_refer
+  from: mem_t_hook_split
+  to: v_measure
+- is: v_refer
+  from: mem_t_hook_split
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_hook_split
+  to: mem_t_hook_split
+- is: v_refer
+  from: mem_d_hook_split
+  to: mem_o_hook_inline
+- is: v_refer
+  from: mem_d_hook_split
+  to: m_autorun
+- is: v_refer
+  from: mem_d_hook_split
+  to: m_canon
+- is: v_refer
+  from: mem_d_hook_split
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_hook_split
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_hook_split
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6207,6 +6274,9 @@ facts:
   from: mem_f_measure_6
   to: mem_t_hook_size
 - is: v_fold
+  from: mem_f_measure_6
+  to: mem_t_hook_split
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -6326,6 +6396,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_4
   to: mem_d_hb_session
+- is: v_fold
+  from: mem_f_decision_5
+  to: mem_d_hook_split
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -6793,4 +6866,10 @@ facts:
   to: m_autorun
 - is: v_design
   from: mem_d_hb_session
+  to: m_autorun
+- is: v_measure
+  from: mem_t_hook_split
+  to: m_autorun
+- is: v_design
+  from: mem_d_hook_split
   to: m_autorun
