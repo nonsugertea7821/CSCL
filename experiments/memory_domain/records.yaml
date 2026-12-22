@@ -634,6 +634,7 @@ records:
 - is: m_interp
   id: mem_q_history_newer
   refs: [mem_q_axiom_home, mem_q_obj, mem_q_norm, org_human]
+  does: [[v_express, monotone]]
 - is: m_measure
   id: mem_t_uniq_history
   refs: [mem_o_uniq_node, mem_q_axiom, mem_q_axiom_home, syntax, law_rule, one_structure, v_measure, mem_q_norm]
@@ -641,6 +642,17 @@ records:
   id: mem_o_uniq_circular
   refs: [mem_t_uniq_history, mem_q_history_newer, mem_o_uniq_node, syntax, law_rule, axiom_law, v_measure, mem_q_norm]
   does: [[v_measure, law_rule]]
+- is: m_measure
+  id: mem_t_does_cover
+  refs: [mem_q_history_newer, mem_q_norm, mem_q_obj, v_measure, v_express]
+- is: m_open
+  id: mem_o_content_guard
+  refs: [mem_t_does_cover, mem_q_obj, mem_q_norm, law_rule, v_require, v_express, v_measure]
+  does: [[v_express, law_rule]]
+- is: m_open
+  id: mem_o_newer_correct
+  refs: [mem_q_history_newer, mem_t_does_cover, mem_q_obj, law_rule, v_express]
+  does: [[v_express, law_rule]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -659,6 +671,9 @@ vals:
   mem_o_code_nl: {order: 0.6}
   mem_o_namespace: {order: 0.7}
   mem_o_readload: {order: 0.55}
+  mem_o_content_guard: {order: 0.1}
+  mem_o_uniq_circular: {order: 0.2}
+  mem_o_newer_correct: {order: 0.3}
   mem_o_law_closure: {order: 0.56}
   mem_o_premise_files: {order: 0.6}
   mem_o_axiom_census: {order: 0.75}
@@ -698,6 +713,7 @@ vals:
   mem_t_msg_slice3: {count: 41}
   mem_t_msg_nodiff: {count: 96}
   mem_t_uniq_history: {count: 6}
+  mem_t_does_cover: {count: 103}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
