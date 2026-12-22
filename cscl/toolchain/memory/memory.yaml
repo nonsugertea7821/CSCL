@@ -704,6 +704,12 @@ individuals:
     is: m_measure
     val:
       count: 3
+  mem_t_msg_nodiff:
+    is: m_measure
+    val:
+      count: 96
+  mem_o_msg_diff:
+    is: m_open
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4276,6 +4282,48 @@ facts:
   from: mem_t_msg_slice
   to: mem_q_norm
 - is: v_refer
+  from: mem_t_msg_nodiff
+  to: mem_o_msg_slice
+- is: v_refer
+  from: mem_t_msg_nodiff
+  to: mem_d_msg_ids
+- is: v_refer
+  from: mem_t_msg_nodiff
+  to: ja_dict
+- is: v_refer
+  from: mem_t_msg_nodiff
+  to: law_relation
+- is: v_refer
+  from: mem_t_msg_nodiff
+  to: v_measure
+- is: v_refer
+  from: mem_t_msg_nodiff
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_msg_diff
+  to: mem_t_msg_nodiff
+- is: v_refer
+  from: mem_o_msg_diff
+  to: mem_o_msg_slice
+- is: v_refer
+  from: mem_o_msg_diff
+  to: ja_dict
+- is: v_refer
+  from: mem_o_msg_diff
+  to: law_relation
+- is: v_refer
+  from: mem_o_msg_diff
+  to: v_derive
+- is: v_refer
+  from: mem_o_msg_diff
+  to: v_measure
+- is: v_refer
+  from: mem_o_msg_diff
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_msg_diff
+  to: mem_q_obj
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4631,6 +4679,9 @@ facts:
   to: mem_o_msg_slice
 - is: v_fold
   from: mem_f_open_10
+  to: mem_o_msg_diff
+- is: v_fold
+  from: mem_f_open_10
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_10
@@ -4785,6 +4836,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_4
   to: mem_t_msg_slice
+- is: v_fold
+  from: mem_f_measure_4
+  to: mem_t_msg_nodiff
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -5010,3 +5064,6 @@ facts:
 - is: v_express
   from: mem_o_msg_slice
   to: ja_dict
+- is: v_measure
+  from: mem_o_msg_diff
+  to: law_relation

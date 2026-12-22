@@ -617,6 +617,13 @@ records:
 - is: m_measure
   id: mem_t_msg_slice
   refs: [mem_o_msg_slice, mem_d_msg_ids, ja_dict, v_measure, mem_q_norm]
+- is: m_measure
+  id: mem_t_msg_nodiff
+  refs: [mem_o_msg_slice, mem_d_msg_ids, ja_dict, law_relation, v_measure, mem_q_norm]
+- is: m_open
+  id: mem_o_msg_diff
+  refs: [mem_t_msg_nodiff, mem_o_msg_slice, ja_dict, law_relation, v_derive, v_measure, mem_q_norm, mem_q_obj]
+  does: [[v_measure, law_relation]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -672,6 +679,7 @@ vals:
   mem_t_msg_slice: {count: 3}
   mem_t_msg_slice2: {count: 53}
   mem_t_msg_slice3: {count: 41}
+  mem_t_msg_nodiff: {count: 96}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
