@@ -866,6 +866,16 @@ individuals:
     is: m_open
     val:
       order: 0.55
+  mem_turn_4:
+    is: m_turn
+  mem_t_hook_size:
+    is: m_measure
+    val:
+      count: 22964
+  mem_o_hook_inline:
+    is: m_open
+    val:
+      order: 0.08
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -5464,6 +5474,66 @@ facts:
 - is: v_refer
   from: mem_o_readload
   to: mem_t_readload
+- is: v_refer
+  from: mem_turn_4
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_4
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_4
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_4
+  to: mem_o_claude_verify
+- is: v_refer
+  from: mem_turn_4
+  to: org_human
+- is: v_refer
+  from: mem_t_hook_size
+  to: mem_o_claude_verify
+- is: v_refer
+  from: mem_t_hook_size
+  to: mem_d_claude_hook
+- is: v_refer
+  from: mem_t_hook_size
+  to: m_autorun
+- is: v_refer
+  from: mem_t_hook_size
+  to: m_canon
+- is: v_refer
+  from: mem_t_hook_size
+  to: v_measure
+- is: v_refer
+  from: mem_t_hook_size
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_hook_inline
+  to: mem_t_hook_size
+- is: v_refer
+  from: mem_o_hook_inline
+  to: mem_d_claude_hook
+- is: v_refer
+  from: mem_o_hook_inline
+  to: m_autorun
+- is: v_refer
+  from: mem_o_hook_inline
+  to: m_canon
+- is: v_refer
+  from: mem_o_hook_inline
+  to: v_express
+- is: v_refer
+  from: mem_o_hook_inline
+  to: v_design
+- is: v_refer
+  from: mem_o_hook_inline
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_hook_inline
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_hook_inline
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -5870,6 +5940,9 @@ facts:
   from: mem_f_open_12
   to: mem_o_readload
 - is: v_fold
+  from: mem_f_open_12
+  to: mem_o_hook_inline
+- is: v_fold
   from: mem_f_open_13
   to: mem_f_open_0
 - is: v_fold
@@ -6070,6 +6143,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_6
   to: mem_t_unsigned_cause
+- is: v_fold
+  from: mem_f_measure_6
+  to: mem_t_hook_size
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -6646,3 +6722,9 @@ facts:
 - is: v_design
   from: mem_d_sign_guard
   to: m_exit_check
+- is: v_measure
+  from: mem_t_hook_size
+  to: m_autorun
+- is: v_design
+  from: mem_o_hook_inline
+  to: m_autorun
