@@ -952,6 +952,32 @@ individuals:
       count: 1194
   mem_q_nl_priority:
     is: m_interp
+  mem_turn_14:
+    is: m_turn
+  mem_turn_15:
+    is: m_turn
+  mem_turn_16:
+    is: m_turn
+  mem_t_py_parity:
+    is: m_measure
+    val:
+      count: 160
+  mem_d_py_removed:
+    is: m_decision
+  mem_d_dict_one_word:
+    is: m_decision
+  mem_t_dict_morph:
+    is: m_measure
+    val:
+      count: 76
+  mem_o_proc_law:
+    is: m_open
+    val:
+      order: 0.12
+  mem_o_dict_one_word:
+    is: m_open
+    val:
+      order: 0.15
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -6120,6 +6146,147 @@ facts:
 - is: v_refer
   from: mem_q_nl_priority
   to: v_design
+- is: v_refer
+  from: mem_turn_14
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_14
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_14
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_14
+  to: mem_o_code_nl
+- is: v_refer
+  from: mem_turn_14
+  to: mem_q_nl_priority
+- is: v_refer
+  from: mem_turn_14
+  to: org_human
+- is: v_refer
+  from: mem_turn_15
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_15
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_15
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_15
+  to: ja_dict
+- is: v_refer
+  from: mem_turn_15
+  to: org_human
+- is: v_refer
+  from: mem_turn_16
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_16
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_16
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_16
+  to: mem_turn_15
+- is: v_refer
+  from: mem_turn_16
+  to: ja_dict
+- is: v_refer
+  from: mem_turn_16
+  to: org_human
+- is: v_refer
+  from: mem_t_py_parity
+  to: mem_turn_14
+- is: v_refer
+  from: mem_t_py_parity
+  to: mem_d_py_oracle
+- is: v_refer
+  from: mem_t_py_parity
+  to: runtime
+- is: v_refer
+  from: mem_t_py_parity
+  to: v_measure
+- is: v_refer
+  from: mem_t_py_parity
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_py_removed
+  to: mem_turn_14
+- is: v_refer
+  from: mem_d_py_removed
+  to: mem_t_py_parity
+- is: v_refer
+  from: mem_d_py_removed
+  to: mem_d_py_oracle
+- is: v_refer
+  from: mem_d_py_removed
+  to: runtime
+- is: v_refer
+  from: mem_d_py_removed
+  to: mem_r_root
+- is: v_refer
+  from: mem_d_dict_one_word
+  to: mem_turn_16
+- is: v_refer
+  from: mem_d_dict_one_word
+  to: ja_dict
+- is: v_refer
+  from: mem_d_dict_one_word
+  to: interp
+- is: v_refer
+  from: mem_d_dict_one_word
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_dict_one_word
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_dict_one_word
+  to: mem_r_root
+- is: v_refer
+  from: mem_t_dict_morph
+  to: mem_d_dict_one_word
+- is: v_refer
+  from: mem_t_dict_morph
+  to: ja_dict
+- is: v_refer
+  from: mem_t_dict_morph
+  to: v_measure
+- is: v_refer
+  from: mem_t_dict_morph
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_proc_law
+  to: mem_turn_14
+- is: v_refer
+  from: mem_o_proc_law
+  to: mem_o_code_nl
+- is: v_refer
+  from: mem_o_proc_law
+  to: heartbeat
+- is: v_refer
+  from: mem_o_proc_law
+  to: law_rule
+- is: v_refer
+  from: mem_o_proc_law
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_dict_one_word
+  to: mem_d_dict_one_word
+- is: v_refer
+  from: mem_o_dict_one_word
+  to: mem_t_dict_morph
+- is: v_refer
+  from: mem_o_dict_one_word
+  to: ja_dict
+- is: v_refer
+  from: mem_o_dict_one_word
+  to: v_express
+- is: v_refer
+  from: mem_o_dict_one_word
+  to: mem_q_norm
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6553,6 +6720,12 @@ facts:
   from: mem_f_open_13
   to: mem_o_msg_words
 - is: v_fold
+  from: mem_f_open_13
+  to: mem_o_proc_law
+- is: v_fold
+  from: mem_f_open_13
+  to: mem_o_dict_one_word
+- is: v_fold
   from: mem_f_open_14
   to: mem_f_open_0
 - is: v_fold
@@ -6781,6 +6954,12 @@ facts:
   from: mem_f_measure_7
   to: mem_t_nl_split
 - is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_py_parity
+- is: v_fold
+  from: mem_f_measure_7
+  to: mem_t_dict_morph
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -6910,6 +7089,12 @@ facts:
   from: mem_f_decision_5
   to: mem_d_canon_no_nl
 - is: v_fold
+  from: mem_f_decision_5
+  to: mem_d_py_removed
+- is: v_fold
+  from: mem_f_decision_5
+  to: mem_d_dict_one_word
+- is: v_fold
   from: mem_f_turn_0
   to: mem_turn_1
 - is: v_fold
@@ -6948,6 +7133,15 @@ facts:
 - is: v_fold
   from: mem_f_turn_1
   to: mem_turn_13
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_14
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_15
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_16
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -7469,4 +7663,22 @@ facts:
   to: ja_dict
 - is: v_design
   from: mem_q_nl_priority
+  to: ja_dict
+- is: v_measure
+  from: mem_t_py_parity
+  to: runtime
+- is: v_design
+  from: mem_d_py_removed
+  to: runtime
+- is: v_design
+  from: mem_d_dict_one_word
+  to: ja_dict
+- is: v_measure
+  from: mem_t_dict_morph
+  to: ja_dict
+- is: v_express
+  from: mem_o_proc_law
+  to: law_rule
+- is: v_express
+  from: mem_o_dict_one_word
   to: ja_dict

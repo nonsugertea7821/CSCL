@@ -329,7 +329,7 @@ pub fn run(args: Vec<String>) -> i32 {
     if sj.exists() {
         let st: Val = Val::parse(&std::fs::read_to_string(&sj).unwrap_or_default()).unwrap_or(Val::map());
         let hooks = st.gv("hooks").clone();
-        let reg = |ev: &str| hooks.gv(ev).as_list().map_or(false, |gs| gs.iter().any(|g| g.gv("hooks").as_list().map_or(false, |hs| hs.iter().any(|h| { let c = h.gv("command").disp(); c.contains("canon_hook.py") || c.contains("canon-hook") }))));
+        let reg = |ev: &str| hooks.gv(ev).as_list().map_or(false, |gs| gs.iter().any(|g| g.gv("hooks").as_list().map_or(false, |hs| hs.iter().any(|h| { let c = h.gv("command").disp(); c.contains("canon-hook") }))));
         let comp = hooks.gv("SessionStart").as_list().map_or(false, |gs| gs.iter().any(|g| g.gv("matcher").disp().contains("compact")));
         let mut miss: Vec<String> = ["SessionStart", "UserPromptSubmit", "Stop"].iter().filter(|e| !reg(e)).map(|s| s.to_string()).collect();
         if !comp {

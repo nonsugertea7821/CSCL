@@ -983,6 +983,39 @@ records:
   id: mem_q_nl_priority
   refs: [mem_t_nl_split, mem_turn_13, mem_o_code_nl, ja_dict, v_design]
   does: [[v_design, ja_dict]]
+- is: m_turn
+  id: mem_turn_14
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_o_code_nl, mem_q_nl_priority, org_human]
+- is: m_turn
+  id: mem_turn_15
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, ja_dict, org_human]
+- is: m_turn
+  id: mem_turn_16
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_turn_15, ja_dict, org_human]
+- is: m_measure
+  id: mem_t_py_parity
+  refs: [mem_turn_14, mem_d_py_oracle, runtime, v_measure, mem_q_obj]
+  does: [[v_measure, runtime]]
+- is: m_decision
+  id: mem_d_py_removed
+  refs: [mem_turn_14, mem_t_py_parity, mem_d_py_oracle, runtime, mem_r_root]
+  does: [[v_design, runtime]]
+- is: m_decision
+  id: mem_d_dict_one_word
+  refs: [mem_turn_16, ja_dict, interp, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, ja_dict]]
+- is: m_measure
+  id: mem_t_dict_morph
+  refs: [mem_d_dict_one_word, ja_dict, v_measure, mem_q_norm]
+  does: [[v_measure, ja_dict]]
+- is: m_open
+  id: mem_o_proc_law
+  refs: [mem_turn_14, mem_o_code_nl, heartbeat, law_rule, mem_q_obj]
+  does: [[v_express, law_rule]]
+- is: m_open
+  id: mem_o_dict_one_word
+  refs: [mem_d_dict_one_word, mem_t_dict_morph, ja_dict, v_express, mem_q_norm]
+  does: [[v_express, ja_dict]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -1066,6 +1099,10 @@ vals:
   mem_t_msg_cover: {count: 96}
   mem_t_msg_words: {count: 171}
   mem_t_nl_split: {count: 1194}
+  mem_t_py_parity: {count: 160}
+  mem_t_dict_morph: {count: 76}
+  mem_o_proc_law: {order: 0.12}
+  mem_o_dict_one_word: {order: 0.15}
   mem_t_obs_fresh: {count: 1}
   mem_t_nlfit: {count: 198}
   mem_t_limits_miss: {count: 5}
