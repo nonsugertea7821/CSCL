@@ -624,6 +624,13 @@ records:
   id: mem_o_msg_diff
   refs: [mem_t_msg_nodiff, mem_o_msg_slice, ja_dict, law_relation, v_derive, v_measure, mem_q_norm, mem_q_obj]
   does: [[v_measure, law_relation]]
+- is: m_interp
+  id: mem_q_axiom_home
+  refs: [mem_q_axiom, mem_t_msg_nodiff, syntax, axiom_law, law_rule, mem_q_obj, org_human]
+- is: m_open
+  id: mem_o_axiom_home
+  refs: [mem_q_axiom_home, mem_o_uniq_node, syntax, axiom_law, law_rule, v_require, mem_q_obj, mem_q_norm]
+  does: [[v_express, axiom_law]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]

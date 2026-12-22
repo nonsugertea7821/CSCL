@@ -710,6 +710,10 @@ individuals:
       count: 96
   mem_o_msg_diff:
     is: m_open
+  mem_q_axiom_home:
+    is: m_interp
+  mem_o_axiom_home:
+    is: m_open
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -4324,6 +4328,51 @@ facts:
   from: mem_o_msg_diff
   to: mem_q_obj
 - is: v_refer
+  from: mem_q_axiom_home
+  to: mem_q_axiom
+- is: v_refer
+  from: mem_q_axiom_home
+  to: mem_t_msg_nodiff
+- is: v_refer
+  from: mem_q_axiom_home
+  to: syntax
+- is: v_refer
+  from: mem_q_axiom_home
+  to: axiom_law
+- is: v_refer
+  from: mem_q_axiom_home
+  to: law_rule
+- is: v_refer
+  from: mem_q_axiom_home
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_axiom_home
+  to: org_human
+- is: v_refer
+  from: mem_o_axiom_home
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_o_axiom_home
+  to: mem_o_uniq_node
+- is: v_refer
+  from: mem_o_axiom_home
+  to: syntax
+- is: v_refer
+  from: mem_o_axiom_home
+  to: axiom_law
+- is: v_refer
+  from: mem_o_axiom_home
+  to: law_rule
+- is: v_refer
+  from: mem_o_axiom_home
+  to: v_require
+- is: v_refer
+  from: mem_o_axiom_home
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_axiom_home
+  to: mem_q_norm
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4434,6 +4483,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_3
   to: mem_q_authoring
+- is: v_fold
+  from: mem_f_interp_3
+  to: mem_q_axiom_home
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -4680,6 +4732,9 @@ facts:
 - is: v_fold
   from: mem_f_open_10
   to: mem_o_msg_diff
+- is: v_fold
+  from: mem_f_open_10
+  to: mem_o_axiom_home
 - is: v_fold
   from: mem_f_open_10
   to: mem_o_lean_42
@@ -5067,3 +5122,6 @@ facts:
 - is: v_measure
   from: mem_o_msg_diff
   to: law_relation
+- is: v_express
+  from: mem_o_axiom_home
+  to: axiom_law
