@@ -890,6 +890,8 @@ individuals:
       count: 8202
   mem_d_hook_split:
     is: m_decision
+  mem_turn_8:
+    is: m_turn
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -5661,6 +5663,21 @@ facts:
 - is: v_refer
   from: mem_d_hook_split
   to: mem_r_root
+- is: v_refer
+  from: mem_turn_8
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_8
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_8
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_8
+  to: mem_d_hook_split
+- is: v_refer
+  from: mem_turn_8
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
