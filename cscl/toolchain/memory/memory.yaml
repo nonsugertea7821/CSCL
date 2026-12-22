@@ -742,6 +742,12 @@ individuals:
       count: 14
   mem_d_content_g1:
     is: m_decision
+  mem_t_does_grounded:
+    is: m_measure
+    val:
+      count: 50
+  mem_o_content_lost:
+    is: m_open
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -781,6 +787,8 @@ individuals:
   mem_f_open_11:
     is: m_record
   mem_f_open_12:
+    is: m_record
+  mem_f_open_13:
     is: m_record
   mem_f_measure_0:
     is: m_record
@@ -4555,6 +4563,48 @@ facts:
   from: mem_d_content_g1
   to: v_express
 - is: v_refer
+  from: mem_t_does_grounded
+  to: mem_t_does_inherit
+- is: v_refer
+  from: mem_t_does_grounded
+  to: mem_t_does_cover
+- is: v_refer
+  from: mem_t_does_grounded
+  to: mem_q_obj
+- is: v_refer
+  from: mem_t_does_grounded
+  to: mem_q_norm
+- is: v_refer
+  from: mem_t_does_grounded
+  to: v_measure
+- is: v_refer
+  from: mem_t_does_grounded
+  to: v_express
+- is: v_refer
+  from: mem_o_content_lost
+  to: mem_t_does_grounded
+- is: v_refer
+  from: mem_o_content_lost
+  to: mem_d_content_g1
+- is: v_refer
+  from: mem_o_content_lost
+  to: mem_d_content_concept
+- is: v_refer
+  from: mem_o_content_lost
+  to: mem_d_content_facts
+- is: v_refer
+  from: mem_o_content_lost
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_content_lost
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_content_lost
+  to: org_human
+- is: v_refer
+  from: mem_o_content_lost
+  to: v_express
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -4931,43 +4981,49 @@ facts:
   to: mem_o_newer_correct
 - is: v_fold
   from: mem_f_open_10
-  to: mem_o_lean_42
+  to: mem_o_content_lost
 - is: v_fold
   from: mem_f_open_10
+  to: mem_o_lean_42
+- is: v_fold
+  from: mem_f_open_11
   to: mem_o_readload
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_0
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_1
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_2
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_3
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_4
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_5
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_6
 - is: v_fold
-  from: mem_f_open_11
+  from: mem_f_open_12
   to: mem_f_open_7
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_8
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_9
 - is: v_fold
-  from: mem_f_open_12
+  from: mem_f_open_13
   to: mem_f_open_10
+- is: v_fold
+  from: mem_f_open_13
+  to: mem_f_open_11
 - is: v_fold
   from: mem_f_measure_0
   to: mem_t_count
@@ -5097,6 +5153,9 @@ facts:
 - is: v_fold
   from: mem_f_measure_5
   to: mem_t_does_inherit
+- is: v_fold
+  from: mem_f_measure_5
+  to: mem_t_does_grounded
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -5263,6 +5322,9 @@ facts:
   from: mem_o_lean_289
   to: m_report
 - is: v_measure
+  from: mem_t_rustlines
+  to: memory
+- is: v_measure
   from: mem_o_st_3d
   to: mem_o_compaction
 - is: v_express
@@ -5277,36 +5339,132 @@ facts:
 - is: v_measure
   from: mem_o_st_7
   to: interp
+- is: v_measure
+  from: mem_t_oo
+  to: memory
+- is: v_measure
+  from: mem_t_cc
+  to: memory
+- is: v_design
+  from: mem_d_open_order
+  to: memory
+- is: v_design
+  from: mem_d_compaction
+  to: memory
+- is: v_design
+  from: mem_d_short_term
+  to: memory
+- is: v_design
+  from: mem_d_context
+  to: memory
+- is: v_measure
+  from: mem_t_vocab
+  to: memory
+- is: v_design
+  from: mem_d_content_concept
+  to: memory
+- is: v_measure
+  from: mem_t_hb
+  to: heartbeat
+- is: v_express
+  from: mem_d_heartbeat_world
+  to: heartbeat
+- is: v_measure
+  from: mem_t_indist
+  to: m_open
+- is: v_design
+  from: mem_q_namespace
+  to: cscl
+- is: v_measure
+  from: mem_t_er
+  to: executor
+- is: v_design
+  from: mem_d_namespace_form
+  to: executor
+- is: v_express
+  from: mem_q_axiom
+  to: axiom_law
 - is: v_express
   from: mem_o_uniq_node
   to: law_rule
 - is: v_measure
   from: mem_o_uniq_test
   to: theorem_law
+- is: v_express
+  from: mem_q_species
+  to: theorem_law
 - is: v_measure
   from: mem_o_uniq_species
   to: law_rule
+- is: v_express
+  from: mem_q_monotone
+  to: monotone
 - is: v_measure
   from: mem_o_mono_step
   to: definition
 - is: v_express
   from: mem_o_mono_intent
   to: definition
+- is: v_express
+  from: mem_q_mono_purpose
+  to: monotone
 - is: v_measure
   from: mem_o_mono_ground
   to: concept_expression
 - is: v_express
+  from: mem_q_onediff
+  to: single
+- is: v_measure
+  from: mem_t_onediff
+  to: single
+- is: v_express
   from: mem_o_onediff
   to: law_rule
+- is: v_express
+  from: mem_q_mono_same
+  to: monotone
 - is: v_measure
   from: mem_o_mono_same
   to: definition
+- is: v_express
+  from: mem_q_criterion
+  to: law_rule
 - is: v_measure
   from: mem_o_axiom_census
   to: theorem_law
 - is: v_design
+  from: mem_q_ns_unassigned
+  to: cscl
+- is: v_measure
+  from: mem_t_leaf
+  to: memory
+- is: v_design
+  from: mem_q_toolchain
+  to: cscl
+- is: v_measure
+  from: mem_t_split
+  to: memory
+- is: v_design
   from: mem_o_toolchain_split
   to: memory
+- is: v_express
+  from: mem_q_authoring
+  to: concept_expression
+- is: v_measure
+  from: mem_t_content
+  to: memory
+- is: v_express
+  from: mem_d_content_facts
+  to: memory
+- is: v_measure
+  from: mem_t_lawstatus
+  to: law_rule
+- is: v_express
+  from: mem_d_law_status
+  to: law_rule
+- is: v_measure
+  from: mem_t_readload
+  to: m_finite_window
 - is: v_express
   from: mem_t_lean196_200
   to: concept_expression
@@ -5325,18 +5483,57 @@ facts:
 - is: v_measure
   from: mem_o_law_closure
   to: law_rule
+- is: v_measure
+  from: mem_t_mono
+  to: monotone
+- is: v_measure
+  from: mem_t_mono_origin
+  to: monotone
 - is: v_design
   from: mem_d_toolchain
   to: memory
 - is: v_measure
   from: mem_o_toolchain_limit
   to: heartbeat
+- is: v_measure
+  from: mem_t_p2_form
+  to: pil_record
+- is: v_measure
+  from: mem_t_p2_law
+  to: mem_open_distinct
+- is: v_express
+  from: mem_d_p2_law
+  to: mem_open_distinct
+- is: v_express
+  from: mem_d_exec_verbs
+  to: exec
+- is: v_express
+  from: mem_d_memory_nodes
+  to: memory
+- is: v_measure
+  from: mem_t_p3
+  to: m_decision
+- is: v_design
+  from: mem_d_p3_guard
+  to: m_decision
+- is: v_measure
+  from: mem_t_p_laws
+  to: pil_record
 - is: v_express
   from: mem_o_premise_files
   to: definition
+- is: v_measure
+  from: mem_t_premise_forms
+  to: mem_open_distinct
 - is: v_express
   from: mem_d_premise_split
   to: definition
+- is: v_measure
+  from: mem_t_readload2
+  to: m_finite_window
+- is: v_measure
+  from: mem_t_readload3
+  to: m_finite_window
 - is: v_measure
   from: mem_d_readload
   to: m_finite_window
@@ -5355,6 +5552,12 @@ facts:
 - is: v_measure
   from: mem_o_law_closure_gate
   to: law_relation
+- is: v_measure
+  from: mem_t_nlsplit
+  to: ja_dict
+- is: v_express
+  from: mem_d_msg_ids
+  to: ja_dict
 - is: v_express
   from: mem_o_msg_slice
   to: ja_dict
@@ -5374,6 +5577,9 @@ facts:
   from: mem_o_msg_diff
   to: law_relation
 - is: v_express
+  from: mem_q_axiom_home
+  to: axiom_law
+- is: v_express
   from: mem_o_axiom_home
   to: axiom_law
 - is: v_express
@@ -5385,6 +5591,9 @@ facts:
 - is: v_measure
   from: mem_o_uniq_circular
   to: law_rule
+- is: v_measure
+  from: mem_t_does_cover
+  to: v_express
 - is: v_express
   from: mem_o_content_guard
   to: law_rule
@@ -5397,3 +5606,9 @@ facts:
 - is: v_express
   from: mem_d_content_g1
   to: law_rule
+- is: v_measure
+  from: mem_t_does_grounded
+  to: v_express
+- is: v_express
+  from: mem_o_content_lost
+  to: memory

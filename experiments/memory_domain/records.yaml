@@ -305,6 +305,7 @@ records:
 - is: m_measure
   id: mem_t_rustlines
   refs: [mem_d_all_rust, mem_t_pylines, mem_o_py_to_rust, memory]
+  does: [[v_measure, memory]]
 - is: m_open
   id: mem_o_st_3d
   refs: [memory, interp, v_measure, m_finite_window, m_turn]
@@ -334,6 +335,7 @@ records:
 - is: m_measure
   id: mem_t_oo
   refs: [mem_o_open_order, memory]
+  does: [[v_measure, memory]]
 - is: m_open
   id: mem_o_compaction
   refs: [memory, interp, mem_q_obj, mem_q_norm, mem_k_index]
@@ -343,57 +345,70 @@ records:
 - is: m_measure
   id: mem_t_cc
   refs: [mem_o_compaction, memory]
+  does: [[v_measure, memory]]
 - is: m_decision
   id: mem_d_open_order
   refs: [mem_o_open_order, mem_t_oo, mem_q_norm, mem_q_obj, mem_r_root]
+  does: [[v_design, memory]]
 - is: m_decision
   id: mem_d_compaction
   refs: [mem_o_compaction, mem_t_cc, mem_d_open_order, mem_q_norm, mem_q_obj, mem_r_root]
+  does: [[v_design, memory]]
 - is: m_open
   id: mem_o_worktrees
   refs: [memory, interp, mem_d_compaction]
 - is: m_decision
   id: mem_d_short_term
   refs: [mem_t_cc, mem_d_compaction, mem_o_worktrees, mem_q_norm, mem_q_obj, mem_r_root]
+  does: [[v_design, memory]]
 - is: m_open
   id: mem_o_identity
   refs: [memory, interp, mem_o_compaction]
 - is: m_decision
   id: mem_d_context
   refs: [mem_o_identity, mem_d_short_term, mem_d_compaction, mem_q_norm, mem_q_obj, mem_r_root]
+  does: [[v_design, memory]]
 - is: m_measure
   id: mem_t_vocab
   refs: [mem_o_identity, memory]
+  does: [[v_measure, memory]]
 - is: m_decision
   id: mem_d_content_concept
   refs: [mem_o_identity, mem_t_vocab, mem_d_context, mem_q_obj, mem_r_root]
+  does: [[v_design, memory]]
 - is: m_open
   id: mem_o_premise_law
   refs: [memory, interp, pil_purpose, pil_norm, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
 - is: m_measure
   id: mem_t_hb
   refs: [heartbeat, exec, memory]
+  does: [[v_measure, heartbeat]]
 - is: m_decision
   id: mem_d_heartbeat_world
   refs: [mem_t_hb, heartbeat, exec, pil_record, mem_q_obj, mem_r_root]
+  does: [[v_express, heartbeat]]
 - is: m_open
   id: mem_o_code_nl
   refs: [memory, interp, ja_dict, exec, pil_purpose, pil_norm, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
 - is: m_measure
   id: mem_t_indist
   refs: [memory, interp, v_measure, v_express, m_open]
+  does: [[v_measure, m_open]]
 - is: m_interp
   id: mem_q_namespace
   refs: [cscl, syntax, interp, runtime, executor, law_rule, law_given, org_human]
+  does: [[v_design, cscl]]
 - is: m_open
   id: mem_o_namespace
   refs: [mem_q_namespace, cscl, syntax, interp, runtime, executor, law_rule, law_given, v_design, v_express]
 - is: m_measure
   id: mem_t_er
   refs: [executor, role, v_execute, runtime]
+  does: [[v_measure, executor]]
 - is: m_decision
   id: mem_d_namespace_form
   refs: [mem_t_er, mem_q_namespace, executor, v_execute, role, mem_q_obj, mem_r_root]
+  does: [[v_design, executor]]
 - is: m_open
   id: mem_o_ns_assign
   refs: [mem_q_namespace, cscl, syntax, interp, runtime, norm, memory, obsk]
@@ -403,6 +418,7 @@ records:
 - is: m_interp
   id: mem_q_axiom
   refs: [syntax, axiom_law, theorem_law, law_rule, v_follow, mem_q_obj, org_human]
+  does: [[v_express, axiom_law]]
 - is: m_open
   id: mem_o_uniq_node
   refs: [mem_q_axiom, mem_o_ns_axiom, syntax, axiom_law, theorem_law, mem_q_obj, v_design]
@@ -414,6 +430,7 @@ records:
 - is: m_interp
   id: mem_q_species
   refs: [mem_q_axiom, axiom_law, theorem_law, law_rule, concept_expression, definition, org_human]
+  does: [[v_express, theorem_law]]
 - is: m_open
   id: mem_o_uniq_species
   refs: [mem_q_species, mem_o_uniq_node, mem_o_uniq_test, axiom_law, theorem_law, law_rule, v_measure]
@@ -421,6 +438,7 @@ records:
 - is: m_interp
   id: mem_q_monotone
   refs: [law_rule, laws, mem_q_species, mem_t_mono, concept_expression, definition, org_human]
+  does: [[v_express, monotone]]
 - is: m_open
   id: mem_o_mono_step
   refs: [mem_q_monotone, mem_o_uniq_species, law_rule, concept_expression, definition, v_measure, v_assume]
@@ -432,6 +450,7 @@ records:
 - is: m_interp
   id: mem_q_mono_purpose
   refs: [mem_q_monotone, law_rule, concept_expression, definition, org_human, v_assume, v_require]
+  does: [[v_express, monotone]]
 - is: m_open
   id: mem_o_mono_ground
   refs: [mem_q_mono_purpose, mem_o_mono_intent, law_rule, concept_expression, definition, v_measure, v_express]
@@ -439,9 +458,11 @@ records:
 - is: m_interp
   id: mem_q_onediff
   refs: [single, r_limit, law_rule, concept_expression, definition, org_human, v_assume, v_require]
+  does: [[v_express, single]]
 - is: m_measure
   id: mem_t_onediff
   refs: [mem_q_onediff, law_rule, concept_expression, definition, v_measure]
+  does: [[v_measure, single]]
 - is: m_open
   id: mem_o_onediff
   refs: [mem_q_onediff, mem_t_onediff, single, r_limit, law_rule, concept_expression, definition, v_assume, v_require, v_design]
@@ -449,6 +470,7 @@ records:
 - is: m_interp
   id: mem_q_mono_same
   refs: [mem_q_monotone, mem_t_mono_origin, mem_t_mono, law_rule, monotone, specific, concept_expression, definition, org_human]
+  does: [[v_express, monotone]]
 - is: m_open
   id: mem_o_mono_same
   refs: [mem_q_mono_same, mem_t_mono, law_rule, monotone, concept_expression, definition, v_measure, v_assume, v_require]
@@ -456,6 +478,7 @@ records:
 - is: m_interp
   id: mem_q_criterion
   refs: [mem_q_axiom, mem_q_species, mem_q_mono_same, mem_t_mono, mem_t_onediff, axiom_law, theorem_law, law_rule, v_follow, org_human]
+  does: [[v_express, law_rule]]
 - is: m_open
   id: mem_o_axiom_census
   refs: [mem_q_criterion, mem_o_ns_axiom, mem_o_uniq_species, mem_o_mono_same, axiom_law, theorem_law, law_rule, law_relation, v_measure, v_follow]
@@ -463,15 +486,19 @@ records:
 - is: m_interp
   id: mem_q_ns_unassigned
   refs: [mem_q_namespace, mem_q_criterion, norm, obsk, memory, axiom_law, theorem_law, org_human]
+  does: [[v_design, cscl]]
 - is: m_measure
   id: mem_t_leaf
   refs: [mem_q_ns_unassigned, norm, obsk, memory, heartbeat, v_measure]
+  does: [[v_measure, memory]]
 - is: m_interp
   id: mem_q_toolchain
   refs: [mem_q_namespace, mem_q_ns_unassigned, norm, obsk, memory, heartbeat, org_human]
+  does: [[v_design, cscl]]
 - is: m_measure
   id: mem_t_split
   refs: [mem_q_toolchain, norm, obsk, memory, heartbeat, v_measure]
+  does: [[v_measure, memory]]
 - is: m_open
   id: mem_o_toolchain_split
   refs: [mem_q_toolchain, mem_t_split, mem_o_namespace, mem_o_ns_assign, norm, obsk, memory, heartbeat, v_design]
@@ -479,6 +506,7 @@ records:
 - is: m_interp
   id: mem_q_authoring
   refs: [cscl, syntax, concept_expression, definition, org_human, v_express]
+  does: [[v_express, concept_expression]]
 - is: m_open
   id: mem_o_ebnf
   refs: [mem_q_authoring, cscl, syntax, concept_expression, org_human, v_design]
@@ -488,15 +516,19 @@ records:
 - is: m_measure
   id: mem_t_content
   refs: [memory, v_measure, v_express, v_externalize, m_open, m_shared]
+  does: [[v_measure, memory]]
 - is: m_decision
   id: mem_d_content_facts
   refs: [mem_t_content, memory, v_express, v_measure, mem_q_obj, mem_r_root]
+  does: [[v_express, memory]]
 - is: m_measure
   id: mem_t_lawstatus
   refs: [syntax, laws, law_rule, law_given, axiom_law, theorem_law, v_follow]
+  does: [[v_measure, law_rule]]
 - is: m_decision
   id: mem_d_law_status
   refs: [mem_t_lawstatus, mem_q_namespace, syntax, laws, axiom_law, theorem_law, v_follow, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_express, law_rule]]
 - is: m_adr
   id: mem_a_0009
   refs: [mem_q_obj, mem_q_norm, mem_r_root]
@@ -512,6 +544,7 @@ records:
 - is: m_measure
   id: mem_t_readload
   refs: [memory, v_measure, m_finite_window]
+  does: [[v_measure, m_finite_window]]
 - is: m_measure
   id: mem_t_lean196_200
   refs: [mem_o_lean_196, mem_o_lean_197, mem_o_lean_198, mem_o_lean_199, mem_o_lean_200, mem_a_0012, v_measure]
@@ -535,9 +568,11 @@ records:
 - is: m_measure
   id: mem_t_mono
   refs: [mem_q_species, law_rule, laws, v_measure]
+  does: [[v_measure, monotone]]
 - is: m_measure
   id: mem_t_mono_origin
   refs: [mem_q_monotone, mem_q_mono_purpose, law_rule, monotone, specific, acyclic, v_measure]
+  does: [[v_measure, monotone]]
 - is: m_decision
   id: mem_d_toolchain
   refs: [mem_t_split, mem_t_leaf, mem_o_toolchain_split, mem_q_toolchain, mem_q_obj, mem_r_root]
@@ -549,27 +584,35 @@ records:
 - is: m_measure
   id: mem_t_p2_form
   refs: [pil_record, mem_q_obj, v_measure, v_assume, v_require]
+  does: [[v_measure, pil_record]]
 - is: m_measure
   id: mem_t_p2_law
   refs: [mem_t_p2_form, mem_open_distinct, mem_r_diff, mem_r_closed, v_measure]
+  does: [[v_measure, mem_open_distinct]]
 - is: m_decision
   id: mem_d_p2_law
   refs: [mem_t_p2_law, mem_open_distinct, pil_record, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_express, mem_open_distinct]]
 - is: m_decision
   id: mem_d_exec_verbs
   refs: [v_x_before, v_x_after, v_x_by, v_x_pre, v_x_pos, v_x_neg, v_x_in, v_x_want, v_refer, mem_q_obj, mem_r_root]
+  does: [[v_express, exec]]
 - is: m_decision
   id: mem_d_memory_nodes
   refs: [m_record, m_interp, m_measure, m_decision, m_open, m_canon, m_index, m_turn, m_report, pillar, v_amend, m_adr, m_exit_check, m_autorun, m_shared, v_externalize, v_fold, m_finite_window, information_entity_express_from_cscl, continuant, v_refer, mem_q_obj, mem_r_root]
+  does: [[v_express, memory]]
 - is: m_measure
   id: mem_t_p3
   refs: [m_decision, v_measure, mem_d_exec_verbs, mem_d_memory_nodes]
+  does: [[v_measure, m_decision]]
 - is: m_decision
   id: mem_d_p3_guard
   refs: [mem_t_p3, m_decision, mem_d_exec_verbs, mem_d_memory_nodes, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_decision]]
 - is: m_measure
   id: mem_t_p_laws
   refs: [mem_open_distinct, mem_turn_refs_canon, hb_shared_guard, v_measure, pil_record]
+  does: [[v_measure, pil_record]]
 - is: m_open
   id: mem_o_premise_files
   refs: [memory, interp, pil_purpose, pil_norm, pil_record, mem_q_obj, mem_q_norm, mem_t_p_laws, mem_d_p3_guard]
@@ -577,6 +620,7 @@ records:
 - is: m_measure
   id: mem_t_premise_forms
   refs: [mem_o_premise_law, mem_t_p_laws, mem_d_p3_guard, mem_open_distinct, v_measure]
+  does: [[v_measure, mem_open_distinct]]
 - is: m_decision
   id: mem_d_premise_split
   refs: [mem_t_premise_forms, mem_o_premise_files, mem_d_p3_guard, mem_q_obj, mem_q_norm, mem_r_root]
@@ -584,9 +628,11 @@ records:
 - is: m_measure
   id: mem_t_readload2
   refs: [memory, m_finite_window, v_fold, v_measure, mem_t_readload]
+  does: [[v_measure, m_finite_window]]
 - is: m_measure
   id: mem_t_readload3
   refs: [mem_o_readload, mem_t_readload, mem_t_readload2, m_finite_window, v_fold, v_measure]
+  does: [[v_measure, m_finite_window]]
 - is: m_decision
   id: mem_d_readload
   refs: [mem_t_readload3, mem_o_readload_gate, m_finite_window, v_fold, mem_q_norm, mem_q_obj, mem_r_root]
@@ -610,9 +656,11 @@ records:
 - is: m_measure
   id: mem_t_nlsplit
   refs: [ja_dict, v_measure, mem_t_rustlines, mem_q_norm]
+  does: [[v_measure, ja_dict]]
 - is: m_decision
   id: mem_d_msg_ids
   refs: [mem_t_nlsplit, ja_dict, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_express, ja_dict]]
 - is: m_open
   id: mem_o_msg_slice
   refs: [mem_d_msg_ids, mem_o_code_nl, ja_dict, v_express, v_measure, mem_q_obj]
@@ -640,6 +688,7 @@ records:
 - is: m_interp
   id: mem_q_axiom_home
   refs: [mem_q_axiom, mem_t_msg_nodiff, syntax, axiom_law, law_rule, mem_q_obj, org_human]
+  does: [[v_express, axiom_law]]
 - is: m_open
   id: mem_o_axiom_home
   refs: [mem_q_axiom_home, mem_o_uniq_node, syntax, axiom_law, law_rule, v_require, mem_q_obj, mem_q_norm]
@@ -659,6 +708,7 @@ records:
 - is: m_measure
   id: mem_t_does_cover
   refs: [mem_q_history_newer, mem_q_norm, mem_q_obj, v_measure, v_express]
+  does: [[v_measure, v_express]]
 - is: m_open
   id: mem_o_content_guard
   refs: [mem_t_does_cover, mem_q_obj, mem_q_norm, law_rule, v_require, v_express, v_measure]
@@ -675,6 +725,14 @@ records:
   id: mem_d_content_g1
   refs: [mem_t_does_inherit, mem_t_does_cover, mem_q_norm, mem_q_obj, mem_r_root, law_rule, v_require, v_express]
   does: [[v_express, law_rule]]
+- is: m_measure
+  id: mem_t_does_grounded
+  refs: [mem_t_does_inherit, mem_t_does_cover, mem_q_obj, mem_q_norm, v_measure, v_express]
+  does: [[v_measure, v_express]]
+- is: m_open
+  id: mem_o_content_lost
+  refs: [mem_t_does_grounded, mem_d_content_g1, mem_d_content_concept, mem_d_content_facts, mem_q_obj, mem_q_norm, org_human, v_express]
+  does: [[v_express, memory]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -737,6 +795,7 @@ vals:
   mem_t_uniq_history: {count: 6}
   mem_t_does_cover: {count: 103}
   mem_t_does_inherit: {count: 14}
+  mem_t_does_grounded: {count: 50}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}
   mem_t_rustlines: {count: 7709}
