@@ -869,6 +869,44 @@ records:
 - is: m_open
   id: mem_o_readload
   refs: [memory, m_finite_window, v_fold, v_measure, mem_t_readload]
+- is: m_turn
+  id: mem_turn_4
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_o_claude_verify, org_human]
+- is: m_measure
+  id: mem_t_hook_size
+  refs: [mem_o_claude_verify, mem_d_claude_hook, m_autorun, m_canon, v_measure, mem_q_norm]
+  does: [[v_measure, m_autorun]]
+- is: m_open
+  id: mem_o_hook_inline
+  refs: [mem_t_hook_size, mem_d_claude_hook, m_autorun, m_canon, v_express, v_design, mem_q_obj, mem_q_norm, org_human]
+  does: [[v_design, m_autorun]]
+- is: m_turn
+  id: mem_turn_5
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, heartbeat, m_autorun, org_human]
+- is: m_decision
+  id: mem_d_hb_session
+  refs: [heartbeat, m_autorun, mem_turn_5, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_autorun]]
+- is: m_turn
+  id: mem_turn_6
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_d_hb_session, heartbeat, org_human]
+- is: m_turn
+  id: mem_turn_7
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_o_hook_inline, mem_d_hb_session, org_human]
+- is: m_measure
+  id: mem_t_hook_split
+  refs: [mem_t_hook_size, mem_o_hook_inline, m_autorun, m_canon, v_measure, mem_q_norm]
+  does: [[v_measure, m_autorun]]
+- is: m_decision
+  id: mem_d_hook_split
+  refs: [mem_t_hook_split, mem_o_hook_inline, m_autorun, m_canon, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, m_autorun]]
+- is: m_turn
+  id: mem_turn_8
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, mem_d_hook_split, org_human]
+- is: m_turn
+  id: mem_turn_9
+  refs: [mem_q_obj, mem_q_norm, mem_k_index, heartbeat, m_autorun, org_human]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -895,6 +933,7 @@ vals:
   mem_o_stale_guard: {order: 0.1}
   mem_o_claude_thin: {order: 0.9}
   mem_o_claude_verify: {order: 0.09}
+  mem_o_hook_inline: {order: 0.08}
   mem_o_nlfit_limits: {order: 0.8}
   mem_o_msg_assign: {order: 0.21}
   mem_o_msg_schema: {order: 0.27}
@@ -949,6 +988,8 @@ vals:
   mem_t_exit_procedure: {count: 4}
   mem_t_stale_source: {count: 3}
   mem_t_claude_split: {count: 63}
+  mem_t_hook_size: {count: 22964}
+  mem_t_hook_split: {count: 8202}
   mem_t_unsigned_cause: {count: 5}
   mem_t_oo: {count: 5}
   mem_t_cc: {count: 41}

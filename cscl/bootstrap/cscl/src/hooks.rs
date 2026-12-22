@@ -271,10 +271,17 @@ pub fn canon_hook() -> i32 {
     let ev = data.get("hook_event_name").and_then(|x| x.as_str()).unwrap_or("").to_string();
     let sid = data.get("session_id").and_then(|x| x.as_str()).filter(|s| !s.is_empty()).unwrap_or("-").to_string();
     let read_state = || -> serde_json::Map<String, Value> { std::fs::read_to_string(&state).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default() };
+    // A hook's context output is inlined only up to 10,000 characters, so the generated canon block has its own hook.
+    if std::env::args().nth(2).as_deref() == Some("block") {
+        if ev == "SessionStart" {
+            jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": crate::canon2::block()}}));
+        }
+        return 0;
+    }
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
         let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root), crate::canon2::block())}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();
