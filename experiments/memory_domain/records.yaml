@@ -782,6 +782,19 @@ records:
   id: mem_o_legit_distinction
   refs: [mem_d_uniq_gameable, mem_q_axiom_home, mem_q_universal_theorem, axiom_law, law_rule, law_relation, v_express, mem_q_obj, org_human]
   does: [[v_express, axiom_law]]
+- is: m_interp
+  id: mem_q_closed_boundary
+  refs: [mem_q_axiom_home, mem_q_universal_theorem, mem_d_uniq_gameable, mem_t_obs_fresh, axiom_law, law_rule, ja_dict, interp, mem_q_obj, org_human]
+  after: [mem_d_uniq_gameable]
+  does: [[v_express, axiom_law]]
+- is: m_open
+  id: mem_o_assign_unique
+  refs: [mem_q_closed_boundary, mem_t_obs_lean, interp, ja_dict, axiom_law, law_rule, v_express, mem_q_obj]
+  does: [[v_express, interp]]
+- is: m_open
+  id: mem_o_msg_assign
+  refs: [mem_q_closed_boundary, mem_t_msg_nodiff, mem_t_msg_axes, mem_o_msg_schema, ja_dict, law_relation, law_rule, v_express, mem_q_obj]
+  does: [[v_express, ja_dict]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]
@@ -806,7 +819,9 @@ vals:
   mem_o_uniq_obs: {order: 0.25}
   mem_o_msg_law: {order: 0.26}
   mem_o_obs_lean: {order: 0.22}
-  mem_o_legit_distinction: {order: 0.21}
+  mem_o_legit_distinction: {order: 0.9}
+  mem_o_assign_unique: {order: 0.2}
+  mem_o_msg_assign: {order: 0.21}
   mem_o_msg_schema: {order: 0.27}
   mem_o_law_closure: {order: 0.56}
   mem_o_premise_files: {order: 0.6}

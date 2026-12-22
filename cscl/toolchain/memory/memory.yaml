@@ -789,6 +789,16 @@ individuals:
   mem_o_legit_distinction:
     is: m_open
     val:
+      order: 0.9
+  mem_q_closed_boundary:
+    is: m_interp
+  mem_o_assign_unique:
+    is: m_open
+    val:
+      order: 0.2
+  mem_o_msg_assign:
+    is: m_open
+    val:
       order: 0.21
   mem_o_lean_42:
     is: m_open
@@ -4920,6 +4930,87 @@ facts:
   from: mem_o_legit_distinction
   to: org_human
 - is: v_refer
+  from: mem_q_closed_boundary
+  to: mem_q_axiom_home
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: mem_q_universal_theorem
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: mem_d_uniq_gameable
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: mem_t_obs_fresh
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: axiom_law
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: law_rule
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: ja_dict
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: interp
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: mem_q_obj
+- is: v_refer
+  from: mem_q_closed_boundary
+  to: org_human
+- is: v_refer
+  from: mem_o_assign_unique
+  to: mem_q_closed_boundary
+- is: v_refer
+  from: mem_o_assign_unique
+  to: mem_t_obs_lean
+- is: v_refer
+  from: mem_o_assign_unique
+  to: interp
+- is: v_refer
+  from: mem_o_assign_unique
+  to: ja_dict
+- is: v_refer
+  from: mem_o_assign_unique
+  to: axiom_law
+- is: v_refer
+  from: mem_o_assign_unique
+  to: law_rule
+- is: v_refer
+  from: mem_o_assign_unique
+  to: v_express
+- is: v_refer
+  from: mem_o_assign_unique
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_msg_assign
+  to: mem_q_closed_boundary
+- is: v_refer
+  from: mem_o_msg_assign
+  to: mem_t_msg_nodiff
+- is: v_refer
+  from: mem_o_msg_assign
+  to: mem_t_msg_axes
+- is: v_refer
+  from: mem_o_msg_assign
+  to: mem_o_msg_schema
+- is: v_refer
+  from: mem_o_msg_assign
+  to: ja_dict
+- is: v_refer
+  from: mem_o_msg_assign
+  to: law_relation
+- is: v_refer
+  from: mem_o_msg_assign
+  to: law_rule
+- is: v_refer
+  from: mem_o_msg_assign
+  to: v_express
+- is: v_refer
+  from: mem_o_msg_assign
+  to: mem_q_obj
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5039,6 +5130,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_3
   to: mem_q_universal_theorem
+- is: v_fold
+  from: mem_f_interp_3
+  to: mem_q_closed_boundary
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -5315,6 +5409,12 @@ facts:
 - is: v_fold
   from: mem_f_open_11
   to: mem_o_legit_distinction
+- is: v_fold
+  from: mem_f_open_11
+  to: mem_o_assign_unique
+- is: v_fold
+  from: mem_f_open_11
+  to: mem_o_msg_assign
 - is: v_fold
   from: mem_f_open_11
   to: mem_o_lean_42
@@ -5609,6 +5709,9 @@ facts:
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
+- is: v_come_after
+  from: mem_q_closed_boundary
+  to: mem_d_uniq_gameable
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
@@ -6002,3 +6105,12 @@ facts:
 - is: v_express
   from: mem_o_legit_distinction
   to: axiom_law
+- is: v_express
+  from: mem_q_closed_boundary
+  to: axiom_law
+- is: v_express
+  from: mem_o_assign_unique
+  to: interp
+- is: v_express
+  from: mem_o_msg_assign
+  to: ja_dict
