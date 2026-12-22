@@ -39,7 +39,33 @@ pub fn shared_write_guard() -> i32 {
             return 0;
         }
     }
+    push_exit_check(cmd, d.get("cwd").and_then(|x| x.as_str()));
     0
+}
+
+/// ブランチ（impl/・exp/）への push の前に、Exit Check を走らせる。FAIL があるとき、impl/ への push は止め、exp/ への push は通して警告を出す（外れた結果も記録するため）。
+fn push_exit_check(cmd: &str, cwd: Option<&str>) {
+    let Some(c) = Regex::new(r"\bgit\s+push\b[^|;&]*?\s(impl|exp)/[\w./-]+").unwrap().captures(cmd) else { return };
+    let kind = c[1].to_string();
+    let mut dir = cwd.map(PathBuf::from).unwrap_or_else(project_root);
+    if let Some(m) = Regex::new(r"cd\s+(\S+)").unwrap().captures_iter(cmd).last() {
+        dir = PathBuf::from(&m[1]);
+    }
+    let Ok(exe) = std::env::current_exe() else { return };
+    let out = std::process::Command::new(exe).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &dir).current_dir(&dir).output();
+    let Ok(o) = out else { return };
+    let text = String::from_utf8_lossy(&o.stdout).to_string();
+    let fails: Vec<String> = text.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.chars().take(160).collect()).collect();
+    if fails.is_empty() {
+        return;
+    }
+    let list = fails.join(" / ");
+    if kind == "impl" {
+        let reason = format!("exit-check: {} FAIL rows: {list}. Fix before pushing to impl/.", fails.len());
+        println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
+    } else {
+        println!("{}", json!({"systemMessage": format!("exit-check: {} FAIL rows (exp/ push allowed): {list}", fails.len())}));
+    }
 }
 
 fn fresh(p: &Path, fp: Option<&str>) -> bool {

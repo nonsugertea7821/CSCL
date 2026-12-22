@@ -53,7 +53,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cscl.sh shared-write-guard"
+            "command": "sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cscl.sh shared-write-guard",
+            "timeout": 180
           }
         ]
       }

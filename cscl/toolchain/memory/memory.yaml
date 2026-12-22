@@ -829,7 +829,17 @@ individuals:
   mem_o_exit_guard:
     is: m_open
     val:
-      order: 0.11
+      order: 0.9
+  mem_t_stale_source:
+    is: m_measure
+    val:
+      count: 3
+  mem_d_exit_push:
+    is: m_decision
+  mem_o_stale_guard:
+    is: m_open
+    val:
+      order: 0.1
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -5210,6 +5220,69 @@ facts:
   from: mem_o_exit_guard
   to: org_human
 - is: v_refer
+  from: mem_t_stale_source
+  to: mem_t_exit_procedure
+- is: v_refer
+  from: mem_t_stale_source
+  to: mem_d_exit_push
+- is: v_refer
+  from: mem_t_stale_source
+  to: m_exit_check
+- is: v_refer
+  from: mem_t_stale_source
+  to: m_autorun
+- is: v_refer
+  from: mem_t_stale_source
+  to: v_measure
+- is: v_refer
+  from: mem_t_stale_source
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_exit_push
+  to: mem_t_exit_procedure
+- is: v_refer
+  from: mem_d_exit_push
+  to: mem_o_exit_guard
+- is: v_refer
+  from: mem_d_exit_push
+  to: m_exit_check
+- is: v_refer
+  from: mem_d_exit_push
+  to: m_autorun
+- is: v_refer
+  from: mem_d_exit_push
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_exit_push
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_exit_push
+  to: mem_r_root
+- is: v_refer
+  from: mem_o_stale_guard
+  to: mem_t_stale_source
+- is: v_refer
+  from: mem_o_stale_guard
+  to: m_autorun
+- is: v_refer
+  from: mem_o_stale_guard
+  to: m_canon
+- is: v_refer
+  from: mem_o_stale_guard
+  to: v_express
+- is: v_refer
+  from: mem_o_stale_guard
+  to: v_design
+- is: v_refer
+  from: mem_o_stale_guard
+  to: mem_q_obj
+- is: v_refer
+  from: mem_o_stale_guard
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_stale_guard
+  to: org_human
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5628,6 +5701,9 @@ facts:
   to: mem_o_exit_guard
 - is: v_fold
   from: mem_f_open_12
+  to: mem_o_stale_guard
+- is: v_fold
+  from: mem_f_open_12
   to: mem_o_lean_42
 - is: v_fold
   from: mem_f_open_12
@@ -5825,6 +5901,9 @@ facts:
   from: mem_f_measure_6
   to: mem_t_exit_procedure
 - is: v_fold
+  from: mem_f_measure_6
+  to: mem_t_stale_source
+- is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
 - is: v_fold
@@ -5932,6 +6011,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_4
   to: mem_d_limits_watch
+- is: v_fold
+  from: mem_f_decision_4
+  to: mem_d_exit_push
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -6364,3 +6446,12 @@ facts:
 - is: v_design
   from: mem_o_exit_guard
   to: m_exit_check
+- is: v_measure
+  from: mem_t_stale_source
+  to: m_autorun
+- is: v_design
+  from: mem_d_exit_push
+  to: m_exit_check
+- is: v_design
+  from: mem_o_stale_guard
+  to: m_autorun
