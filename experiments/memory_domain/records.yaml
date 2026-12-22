@@ -815,6 +815,10 @@ records:
   id: mem_o_limits_guard
   refs: [mem_t_limits_miss, mem_o_content_guard, law_rule, v_express, v_design, mem_q_obj, mem_q_norm]
   does: [[v_design, law_rule]]
+- is: m_decision
+  id: mem_d_limits_watch
+  refs: [mem_t_limits_miss, mem_o_limits_guard, mem_o_content_guard, law_rule, mem_q_obj, mem_q_norm, mem_r_root]
+  does: [[v_design, law_rule]]
 - is: m_open
   id: mem_o_lean_42
   refs: [memory, interp, exp_lean_defs, law_rule]

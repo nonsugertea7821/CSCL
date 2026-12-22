@@ -1,5 +1,6 @@
 /-! 一意性の要請 U と、観察の選び方（≈）。mem_o_uniq_obs の測定（出現位置まで見る定義は、法則を足すだけで区別できてしまう）を、一般の有限の世界の定理にする。
     世界 = n 個の要素、事実（要素の対）、法則（本文に現れる要素の並び）。 -/
+set_option autoImplicit false
 set_option linter.deprecated false
 namespace Obs
 

@@ -1,3 +1,4 @@
+set_option autoImplicit false
 set_option linter.deprecated false
 /-! 事実を足しても O1 は回避できる。関係の名札（Nat）を持つ事実 (r, x, y) の世界で、
     どの世界でも、まだ使われていない関係の名札を要素ごとに 1 つ足すだけで、O1 の U が成り立つ。 -/

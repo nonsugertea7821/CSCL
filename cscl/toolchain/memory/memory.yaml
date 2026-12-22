@@ -820,6 +820,8 @@ individuals:
     is: m_open
     val:
       order: 0.12
+  mem_d_limits_watch:
+    is: m_decision
   mem_o_lean_42:
     is: m_open
   mem_o_readload:
@@ -5134,6 +5136,27 @@ facts:
   from: mem_o_limits_guard
   to: mem_q_norm
 - is: v_refer
+  from: mem_d_limits_watch
+  to: mem_t_limits_miss
+- is: v_refer
+  from: mem_d_limits_watch
+  to: mem_o_limits_guard
+- is: v_refer
+  from: mem_d_limits_watch
+  to: mem_o_content_guard
+- is: v_refer
+  from: mem_d_limits_watch
+  to: law_rule
+- is: v_refer
+  from: mem_d_limits_watch
+  to: mem_q_obj
+- is: v_refer
+  from: mem_d_limits_watch
+  to: mem_q_norm
+- is: v_refer
+  from: mem_d_limits_watch
+  to: mem_r_root
+- is: v_refer
   from: mem_o_lean_42
   to: memory
 - is: v_refer
@@ -5847,6 +5870,9 @@ facts:
 - is: v_fold
   from: mem_f_decision_4
   to: mem_d_uniq_gameable
+- is: v_fold
+  from: mem_f_decision_4
+  to: mem_d_limits_watch
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
@@ -6269,4 +6295,7 @@ facts:
   to: law_rule
 - is: v_design
   from: mem_o_limits_guard
+  to: law_rule
+- is: v_design
+  from: mem_d_limits_watch
   to: law_rule
