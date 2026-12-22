@@ -892,6 +892,8 @@ individuals:
     is: m_decision
   mem_turn_8:
     is: m_turn
+  mem_turn_9:
+    is: m_turn
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -955,6 +957,10 @@ individuals:
   mem_f_decision_4:
     is: m_record
   mem_f_decision_5:
+    is: m_record
+  mem_f_turn_0:
+    is: m_record
+  mem_f_turn_1:
     is: m_record
 facts:
 - is: v_use
@@ -5678,6 +5684,24 @@ facts:
 - is: v_refer
   from: mem_turn_8
   to: org_human
+- is: v_refer
+  from: mem_turn_9
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_9
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_9
+  to: mem_k_index
+- is: v_refer
+  from: mem_turn_9
+  to: heartbeat
+- is: v_refer
+  from: mem_turn_9
+  to: m_autorun
+- is: v_refer
+  from: mem_turn_9
+  to: org_human
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6416,6 +6440,33 @@ facts:
 - is: v_fold
   from: mem_f_decision_5
   to: mem_d_hook_split
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_1
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_2
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_3
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_4
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_5
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_6
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_7
+- is: v_fold
+  from: mem_f_turn_0
+  to: mem_turn_8
+- is: v_fold
+  from: mem_f_turn_1
+  to: mem_turn_9
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
