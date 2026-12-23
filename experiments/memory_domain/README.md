@@ -18,6 +18,7 @@
 
 1. `cscl/toolchain/memory/memory.yaml` の `individuals` に `識別子: {is: 種類}` を、`facts` に `{is: 動詞, from: 識別子, to: 識別子}` を、直接書く。原文と表示語は書かない。
 2. `cscl build-memory` が、束ね（`mem_f_*`）を作り直し、1 行 1 件の形にそろえる。
+   - 開いた問いを閉じるのは、決定か測定の `{is: v_close, from: 記録, to: 問い}` だけ。`v_refer` で触れても閉じない。
 3. 検査: `cscl tc`。
 4. 引き出し: `cscl recall keys`（キーの一覧）、`cscl recall KEY`（参照の連鎖）、`cscl recall about 概念`（逆引き）、`cscl recall measure`（読込量）。索引性の検査は `cscl index-check`。
 5. 変異検査: `mutate_memory.py`（M0〜M7）。

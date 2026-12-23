@@ -4162,6 +4162,10 @@ individuals:
     is: word
     val:
       text: 禁止
+  w1041:
+    is: word
+    val:
+      text: 閉じる
 facts:
 - is: v_use
   from: ja_dict
@@ -7328,3 +7332,6 @@ facts:
 - is: v_refer
   from: w1040
   to: memory.m_ban
+- is: v_refer
+  from: w1041
+  to: memory.v_close

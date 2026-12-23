@@ -35,6 +35,7 @@ nodes:
       - v_refer
       - from
       with: m_decision
+    many: true
   m_canon:
     extends: m_record
     mod:
@@ -129,6 +130,10 @@ nodes:
     extends: v_refer
     from: m_record
     to: any
+  v_close:
+    extends: v_refer
+    from: m_record
+    to: m_open
   m_finite_window:
     extends: m_measure
     mod:
@@ -559,6 +564,8 @@ individuals:
   p_28: {is: m_rule}
   mem_t_stop_ask: {is: m_measure}
   mem_turn_25: {is: m_turn}
+  mem_d_close_verb: {is: m_decision}
+  mem_turn_26: {is: m_turn}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -726,10 +733,14 @@ facts:
   - {is: v_assume, from: mem_diff_b_do_after, to: {is: mem_r_do_after, from: var1, to: var3, neg: True}}
   - {is: v_derive, from: mem_diff_b_do_after, to: {is: mem_r_diff, from: var1, to: var2}}
   - {is: v_assume, from: mem_closed_by_decision, to: {is: r_ind_kind, from: var1, to: m_decision}}
-  - {is: v_assume, from: mem_closed_by_decision, to: {is: mem_r_ref, from: var1, to: var2}}
+  - {is: v_assume, from: mem_closed_by_decision, to: {is: fact_verb, from: var3, to: memory.v_close}}
+  - {is: v_assume, from: mem_closed_by_decision, to: {is: fact_from, from: var3, to: var1}}
+  - {is: v_assume, from: mem_closed_by_decision, to: {is: fact_to, from: var3, to: var2}}
   - {is: v_derive, from: mem_closed_by_decision, to: {is: mem_r_closed, from: var2}}
   - {is: v_assume, from: mem_closed_by_measure, to: {is: r_ind_kind, from: var1, to: m_measure}}
-  - {is: v_assume, from: mem_closed_by_measure, to: {is: mem_r_ref, from: var1, to: var2}}
+  - {is: v_assume, from: mem_closed_by_measure, to: {is: fact_verb, from: var3, to: memory.v_close}}
+  - {is: v_assume, from: mem_closed_by_measure, to: {is: fact_from, from: var3, to: var1}}
+  - {is: v_assume, from: mem_closed_by_measure, to: {is: fact_to, from: var3, to: var2}}
   - {is: v_derive, from: mem_closed_by_measure, to: {is: mem_r_closed, from: var2}}
   - {is: v_assume, from: mem_open_distinct, to: {is: r_ind_kind, from: var1, to: m_open}}
   - {is: v_assume, from: mem_open_distinct, to: {is: r_ind_kind, from: var2, to: m_open}}
@@ -2750,6 +2761,82 @@ facts:
   - {is: v_refer, from: mem_turn_25, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_25, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_25, to: mem_k_index}
+  - {is: v_close, from: mem_t_afc, to: mem_o_lean_267}
+  - {is: v_close, from: mem_d_place, to: mem_o_lean_267}
+  - {is: v_close, from: mem_d_idx, to: mem_o_idx_product}
+  - {is: v_close, from: mem_d_idx, to: mem_o_idx_fold}
+  - {is: v_close, from: mem_d_rust_first, to: mem_o_lean_287}
+  - {is: v_close, from: mem_d_rust_first, to: mem_o_idx_product}
+  - {is: v_close, from: mem_t_rust, to: mem_o_lean_287}
+  - {is: v_close, from: mem_d_axis, to: mem_o_quantity}
+  - {is: v_close, from: mem_t_find, to: mem_o_recall}
+  - {is: v_close, from: mem_d_all_rust, to: mem_o_py_to_rust}
+  - {is: v_close, from: mem_t_pylines, to: mem_o_py_to_rust}
+  - {is: v_close, from: mem_t_display, to: mem_o_display_dict}
+  - {is: v_close, from: mem_d_display_first, to: mem_o_display_dict}
+  - {is: v_close, from: mem_d_display_first, to: mem_o_py_to_rust}
+  - {is: v_close, from: mem_t_dict_words, to: mem_o_display_dict}
+  - {is: v_close, from: mem_t_rustlines, to: mem_o_py_to_rust}
+  - {is: v_close, from: mem_t_oo, to: mem_o_open_order}
+  - {is: v_close, from: mem_t_cc, to: mem_o_compaction}
+  - {is: v_close, from: mem_d_open_order, to: mem_o_open_order}
+  - {is: v_close, from: mem_d_compaction, to: mem_o_compaction}
+  - {is: v_close, from: mem_d_short_term, to: mem_o_worktrees}
+  - {is: v_close, from: mem_d_context, to: mem_o_identity}
+  - {is: v_close, from: mem_t_vocab, to: mem_o_identity}
+  - {is: v_close, from: mem_d_content_concept, to: mem_o_identity}
+  - {is: v_close, from: mem_t_lean196_200, to: mem_o_lean_196}
+  - {is: v_close, from: mem_t_lean196_200, to: mem_o_lean_197}
+  - {is: v_close, from: mem_t_lean196_200, to: mem_o_lean_198}
+  - {is: v_close, from: mem_t_lean196_200, to: mem_o_lean_199}
+  - {is: v_close, from: mem_t_lean196_200, to: mem_o_lean_200}
+  - {is: v_close, from: mem_t_indist0, to: mem_o_st_4}
+  - {is: v_close, from: mem_d_indist0, to: mem_o_st_4}
+  - {is: v_close, from: mem_d_toolchain, to: mem_o_toolchain_split}
+  - {is: v_close, from: mem_t_premise_forms, to: mem_o_premise_law}
+  - {is: v_close, from: mem_d_premise_split, to: mem_o_premise_files}
+  - {is: v_close, from: mem_t_readload3, to: mem_o_readload}
+  - {is: v_close, from: mem_d_readload, to: mem_o_readload_gate}
+  - {is: v_close, from: mem_t_lawslope, to: mem_o_law_closure}
+  - {is: v_close, from: mem_d_law_closure, to: mem_o_law_closure}
+  - {is: v_close, from: mem_d_law_closure, to: mem_o_law_closure_gate}
+  - {is: v_close, from: mem_t_msg_slice3, to: mem_o_msg_slice}
+  - {is: v_close, from: mem_t_msg_slice2, to: mem_o_msg_slice}
+  - {is: v_close, from: mem_t_msg_slice, to: mem_o_msg_slice}
+  - {is: v_close, from: mem_t_msg_nodiff, to: mem_o_msg_slice}
+  - {is: v_close, from: mem_t_uniq_history, to: mem_o_uniq_node}
+  - {is: v_close, from: mem_t_uniq_obs, to: mem_o_uniq_circular}
+  - {is: v_close, from: mem_t_msg_axes, to: mem_o_msg_diff}
+  - {is: v_close, from: mem_t_obs_lean, to: mem_o_uniq_obs}
+  - {is: v_close, from: mem_t_nlfit, to: mem_o_content_lost}
+  - {is: v_close, from: mem_t_limits_miss, to: mem_o_nlfit_limits}
+  - {is: v_close, from: mem_d_limits_watch, to: mem_o_limits_guard}
+  - {is: v_close, from: mem_d_limits_watch, to: mem_o_content_guard}
+  - {is: v_close, from: mem_d_exit_push, to: mem_o_exit_guard}
+  - {is: v_close, from: mem_d_claude_hook, to: mem_o_claude_thin}
+  - {is: v_close, from: mem_t_hook_size, to: mem_o_claude_verify}
+  - {is: v_close, from: mem_t_hook_split, to: mem_o_hook_inline}
+  - {is: v_close, from: mem_d_hook_split, to: mem_o_hook_inline}
+  - {is: v_close, from: mem_t_stale_cost, to: mem_o_stale_guard}
+  - {is: v_close, from: mem_d_stale_guard, to: mem_o_stale_guard}
+  - {is: v_close, from: mem_t_assign_unique, to: mem_o_assign_unique}
+  - {is: v_close, from: mem_t_assign_family, to: mem_o_assign_scope}
+  - {is: v_close, from: mem_t_py_parity_second, to: mem_o_proc_law}
+  - {is: v_close, from: mem_d_proc_records, to: mem_o_proc_law}
+  - {is: v_close, from: mem_t_memory_state, to: mem_o_typed_refs}
+  - {is: v_close, from: mem_t_memory_state, to: mem_o_record_structure}
+  - {is: v_refer, from: mem_d_close_verb, to: mem_r_root}
+  - {is: v_refer, from: mem_d_close_verb, to: v_close}
+  - {is: v_refer, from: mem_d_close_verb, to: memory}
+  - {is: v_refer, from: mem_d_close_verb, to: mem_t_memory_state}
+  - {is: v_refer, from: mem_d_close_verb, to: org_human}
+  - {is: v_refer, from: mem_d_close_verb, to: mem_q_obj}
+  - {is: v_design, from: mem_d_close_verb, to: memory}
+  - {is: v_refer, from: mem_turn_26, to: mem_d_close_verb}
+  - {is: v_refer, from: mem_turn_26, to: mem_o_typed_refs}
+  - {is: v_refer, from: mem_turn_26, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_26, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_26, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3046,6 +3133,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_5, to: mem_d_dict_one_word}
   - {is: v_fold, from: mem_f_decision_5, to: mem_d_proc_records}
   - {is: v_fold, from: mem_f_decision_5, to: mem_d_refs_removed}
+  - {is: v_fold, from: mem_f_decision_5, to: mem_d_close_verb}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_1}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_2}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_3}
@@ -3071,6 +3159,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_23}
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_24}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_25}
+  - {is: v_fold, from: mem_f_turn_3, to: mem_turn_26}
   - {is: v_fold, from: mem_f_term_0, to: p_miss}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}

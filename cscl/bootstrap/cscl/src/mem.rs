@@ -157,14 +157,14 @@ impl Mem {
         (ans, small.len())
     }
 
-    /// 閉じた開いた問い: 決定（m_decision）か測定（m_measure）の記録が参照する、開いた問い（m_open）。
+    /// 閉じた開いた問い: 決定（m_decision）か測定（m_measure）の記録が閉じる（v_close）、開いた問い（m_open）。
     pub fn closed(&self) -> HashSet<String> {
         let mut c = HashSet::new();
         for (k, is) in &self.i {
             if is == "m_decision" || is == "m_measure" {
-                for t in self.refs.get(k).into_iter().flatten() {
+                for t in self.content.get(k).into_iter().flatten().filter_map(|x| x.strip_prefix("v_close>")) {
                     if self.kind.get(t).map_or(false, |x| x == "m_open") {
-                        c.insert(t.clone());
+                        c.insert(t.to_string());
                     }
                 }
             }
@@ -486,7 +486,7 @@ pub fn build_memory_text() -> (String, String) {
 pub fn content_missing() -> Vec<String> {
     let m = load();
     let lost: HashSet<String> = std::fs::read_to_string(tc::root().join("cscl/toolchain/memory/content_lost.txt")).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
-    m.i.iter().filter(|(k, is)| matches!(is.as_str(), "m_interp" | "m_measure" | "m_decision") && m.content.get(k).map_or(true, |c| c.is_empty()) && !lost.contains(k)).map(|(k, _)| k.clone()).collect()
+    m.i.iter().filter(|(k, is)| matches!(is.as_str(), "m_interp" | "m_measure" | "m_decision") && m.content.get(k).map_or(true, |c| c.iter().all(|x| x.starts_with("v_close>"))) && !lost.contains(k)).map(|(k, _)| k.clone()).collect()
 }
 
 pub fn run_build_memory(args: Vec<String>) -> i32 {
