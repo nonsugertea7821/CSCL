@@ -675,6 +675,8 @@ individuals:
   mem_t_compose: {is: m_measure, val: {count: 310}}
   mem_q_library_individual: {is: m_interp}
   mem_turn_38: {is: m_turn}
+  mem_q_compose_meaning: {is: m_interp}
+  mem_turn_39: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3212,6 +3214,17 @@ facts:
   - {is: v_refer, from: mem_turn_38, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_38, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_38, to: mem_k_index}
+  - {is: v_refer, from: mem_q_compose_meaning, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_q_compose_meaning, to: mem_q_compose}
+  - {is: v_refer, from: mem_q_compose_meaning, to: identifier}
+  - {is: v_refer, from: mem_q_compose_meaning, to: org_human}
+  - {is: v_refer, from: mem_q_compose_meaning, to: org_me}
+  - {is: v_express, from: mem_q_compose_meaning, to: identifier}
+  - {is: v_refer, from: mem_turn_39, to: mem_q_compose_meaning}
+  - {is: v_refer, from: mem_turn_39, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_turn_39, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_39, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_39, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3269,6 +3282,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_compose}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_controlled}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_library_individual}
+  - {is: v_fold, from: mem_f_interp_7, to: mem_q_compose_meaning}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3577,6 +3591,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_36}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_37}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_38}
+  - {is: v_fold, from: mem_f_turn_4, to: mem_turn_39}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
