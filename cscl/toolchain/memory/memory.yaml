@@ -238,9 +238,9 @@ nodes:
     extends: p_pr
     mod:
       of:
-      - v_externalize
-      - to
-      neg: true
+      - v_come_after
+      - from
+      with: m_decision
   m_finite_window:
     extends: m_measure
     mod:
@@ -724,6 +724,9 @@ individuals:
   mem_q_abstraction: {is: m_interp}
   mem_turn_45: {is: m_turn}
   mem_m_contradiction: {is: m_measure}
+  mem_m_pr_closed: {is: m_measure}
+  mem_o_contradiction_law: {is: m_open, val: {order: 0.015}}
+  mem_turn_46: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3402,6 +3405,21 @@ facts:
   - {is: v_refer, from: mem_m_contradiction, to: mem_q_abstraction}
   - {is: v_refer, from: mem_m_contradiction, to: org_me}
   - {is: v_measure, from: mem_m_contradiction, to: monotone}
+  - {is: v_refer, from: mem_m_pr_closed, to: mem_o_abstraction}
+  - {is: v_refer, from: mem_m_pr_closed, to: p_pr_closed}
+  - {is: v_refer, from: mem_m_pr_closed, to: p_branch}
+  - {is: v_refer, from: mem_m_pr_closed, to: monotone}
+  - {is: v_refer, from: mem_m_pr_closed, to: org_me}
+  - {is: v_measure, from: mem_m_pr_closed, to: p_pr_closed}
+  - {is: v_refer, from: mem_o_contradiction_law, to: mem_o_abstraction}
+  - {is: v_refer, from: mem_o_contradiction_law, to: mem_m_contradiction}
+  - {is: v_refer, from: mem_o_contradiction_law, to: monotone}
+  - {is: v_refer, from: mem_o_contradiction_law, to: single}
+  - {is: v_design, from: mem_o_contradiction_law, to: law_rule}
+  - {is: v_refer, from: mem_turn_46, to: mem_o_contradiction_law}
+  - {is: v_refer, from: mem_turn_46, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_46, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_46, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3583,6 +3601,7 @@ facts:
   - {is: v_fold, from: mem_f_open_14, to: mem_o_meaning}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_no_individual}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_abstraction}
+  - {is: v_fold, from: mem_f_open_14, to: mem_o_contradiction_law}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_2}
@@ -3675,6 +3694,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_scramble}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_derived}
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_contradiction}
+  - {is: v_fold, from: mem_f_measure_9, to: mem_m_pr_closed}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_10, to: mem_f_measure_0}
@@ -3789,6 +3809,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_43}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_44}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_45}
+  - {is: v_fold, from: mem_f_turn_5, to: mem_turn_46}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
