@@ -3273,6 +3273,26 @@ facts:
   - {is: v_refer, from: mem_turn_41, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_41, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_41, to: mem_k_index}
+  - {is: v_refer, from: mem_d_drop_compose, to: mem_r_root}
+  - {is: v_refer, from: mem_d_drop_compose, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_d_drop_compose, to: mem_q_compose_void}
+  - {is: v_refer, from: mem_d_drop_compose, to: int_total}
+  - {is: v_refer, from: mem_d_drop_compose, to: one_structure}
+  - {is: v_refer, from: mem_d_drop_compose, to: org_human}
+  - {is: v_refer, from: mem_d_drop_compose, to: org_me}
+  - {is: v_close, from: mem_d_drop_compose, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_q_compose_void, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_q_compose_void, to: definition}
+  - {is: v_refer, from: mem_q_compose_void, to: identifier}
+  - {is: v_refer, from: mem_q_compose_void, to: int_total}
+  - {is: v_refer, from: mem_q_compose_void, to: org_human}
+  - {is: v_express, from: mem_q_compose_void, to: definition}
+  - {is: v_refer, from: mem_turn_42, to: mem_q_compose_void}
+  - {is: v_refer, from: mem_turn_42, to: mem_d_drop_compose}
+  - {is: v_refer, from: mem_turn_42, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_42, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_42, to: mem_k_index}
+  - {is: v_design, from: mem_d_drop_compose, to: definition}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3332,6 +3352,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_library_individual}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_compose_meaning}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_name_sense}
+  - {is: v_fold, from: mem_f_interp_7, to: mem_q_compose_void}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3602,6 +3623,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_stop_guarantee}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_canon_compact}
+  - {is: v_fold, from: mem_f_decision_6, to: mem_d_drop_compose}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_canon_style}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_2}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_3}
@@ -3646,6 +3668,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_39}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_40}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_41}
+  - {is: v_fold, from: mem_f_turn_5, to: mem_turn_42}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
@@ -3700,22 +3723,3 @@ facts:
   - {is: v_fold, from: mem_f_rule_3, to: p_34}
   - {is: v_fold, from: mem_f_rule_3, to: p_35}
   - {is: v_fold, from: mem_f_rule_3, to: p_36}
-  - {is: v_refer, from: mem_d_drop_compose, to: mem_r_root}
-  - {is: v_refer, from: mem_d_drop_compose, to: mem_o_compose_names}
-  - {is: v_refer, from: mem_d_drop_compose, to: mem_q_compose_void}
-  - {is: v_refer, from: mem_d_drop_compose, to: int_total}
-  - {is: v_refer, from: mem_d_drop_compose, to: one_structure}
-  - {is: v_refer, from: mem_d_drop_compose, to: org_human}
-  - {is: v_refer, from: mem_d_drop_compose, to: org_me}
-  - {is: v_close, from: mem_d_drop_compose, to: mem_o_compose_names}
-  - {is: v_refer, from: mem_q_compose_void, to: mem_o_compose_names}
-  - {is: v_refer, from: mem_q_compose_void, to: definition}
-  - {is: v_refer, from: mem_q_compose_void, to: identifier}
-  - {is: v_refer, from: mem_q_compose_void, to: int_total}
-  - {is: v_refer, from: mem_q_compose_void, to: org_human}
-  - {is: v_express, from: mem_q_compose_void, to: definition}
-  - {is: v_refer, from: mem_turn_42, to: mem_q_compose_void}
-  - {is: v_refer, from: mem_turn_42, to: mem_d_drop_compose}
-  - {is: v_refer, from: mem_turn_42, to: mem_q_obj}
-  - {is: v_refer, from: mem_turn_42, to: mem_q_norm}
-  - {is: v_refer, from: mem_turn_42, to: mem_k_index}
