@@ -264,7 +264,7 @@ pub fn run_turn_ref(args: Vec<String>) -> i32 {
 const B: &str = "<!-- canon:begin cscl gen-claude-block -->";
 const E: &str = "<!-- canon:end -->";
 
-pub fn definitions() -> String {
+fn definitions() -> String {
     let out = explain_all() + "\n";
     let body = out.split_once('\n').map(|x| x.1).unwrap_or("").trim_matches('\n').to_string();
     Regex::new(r"(?m)^## ").unwrap().replace_all(&body, "### ").to_string()

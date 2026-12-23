@@ -376,18 +376,7 @@ pub fn canon_hook() -> i32 {
             }
         }
         let active = data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0));
-        // The canon goes in last, once a turn, after every other check has let the turn end.
-        let canon_last = || {
-            let st = read_state();
-            let key = format!("{sid}#canon");
-            if st.get(&key).and_then(|x| x.as_str()) != Some(turn.as_str()) {
-                save_state(&mem, &state, st, key, json!(turn));
-                let (_, brief) = run_ref(&root, &["--brief", "--session", &sid]);
-                jout(json!({"decision": "block", "reason": format!("[canon-stop] read the purpose, norm and memory canon, then end the turn.\n{brief}\n{}", crate::canon2::definitions())}));
-            }
-        };
         if active {
-            canon_last();
             return 0;
         }
         let since = read_state().get(&sid).and_then(|x| x.as_f64());
@@ -428,7 +417,6 @@ pub fn canon_hook() -> i32 {
                 }
             }
         }
-        canon_last();
     }
     0
 }

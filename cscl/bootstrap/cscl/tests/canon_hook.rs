@@ -22,15 +22,7 @@ impl Env {
         }
         c
     }
-    /// As fire_raw, but lets the once-a-turn canon block through, so the cases see the other checks.
     fn fire(&self, ev: &str, sid: &str, extra: Value) -> Option<Value> {
-        let o = self.fire_raw(ev, sid, extra.clone());
-        if o.as_ref().and_then(|o| o["reason"].as_str()).map_or(false, |r| r.starts_with("[canon-stop]")) {
-            return self.fire_raw(ev, sid, extra);
-        }
-        o
-    }
-    fn fire_raw(&self, ev: &str, sid: &str, extra: Value) -> Option<Value> {
         let mut input = json!({"hook_event_name": ev, "session_id": sid});
         for (k, v) in extra.as_object().unwrap() {
             input[k] = v.clone();
@@ -165,12 +157,6 @@ fn canon_hook_cases() {
     let o = e.fire("Stop", "q", ask.clone());
     case("a turn ending by asking is sent back once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
     case("the same turn's next question passes", e.fire("Stop", "q", ask).is_none());
-    e.fire("UserPromptSubmit", "k", json!({}));
-    let o = e.fire_raw("Stop", "k", json!({}));
-    let r = o.as_ref().and_then(|o| o["reason"].as_str()).unwrap_or("").to_string();
-    case("the turn ends with the purpose, norm and memory canon", r.starts_with("[canon-stop]") && ["m_canon", "### syntax", "### norm", "### memory"].iter().all(|x| r.contains(x)));
-    case("the canon fits in one hook output", r.chars().count() < 10000);
-    case("the canon goes in once a turn", e.fire_raw("Stop", "k", json!({"stop_hook_active": true})).is_none());
     for c in ["git push origin main", "git push -u origin HEAD:main", "git push --force origin impl/canon", "git push -f", "gh pr merge 292", "gh pr ready 292", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api repos/o/r/pulls/1/ccr/auto_merge -X PUT"] {
         let g = e.guard(c);
         case(&format!("止める: {c}"), g);
