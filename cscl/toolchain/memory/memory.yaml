@@ -1129,6 +1129,10 @@ individuals:
     is: m_interp
     val:
       count: 417
+  mem_q_run_ids:
+    is: m_interp
+    val:
+      count: 374
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -6713,6 +6717,18 @@ facts:
 - is: v_refer
   from: mem_q_mutate_ids
   to: v_measure
+- is: v_refer
+  from: mem_q_run_ids
+  to: mem_o_code_nl
+- is: v_refer
+  from: mem_q_run_ids
+  to: mem_q_mutate_ids
+- is: v_refer
+  from: mem_q_run_ids
+  to: runtime
+- is: v_refer
+  from: mem_q_run_ids
+  to: v_express
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6830,6 +6846,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_4
   to: mem_q_mutate_ids
+- is: v_fold
+  from: mem_f_interp_4
+  to: mem_q_run_ids
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -8420,3 +8439,6 @@ facts:
 - is: v_measure
   from: mem_q_mutate_ids
   to: m_exit_check
+- is: v_express
+  from: mem_q_run_ids
+  to: runtime

@@ -1238,6 +1238,10 @@ records:
   id: mem_q_mutate_ids
   refs: [mem_o_code_nl, mem_q_exit_ids, m_exit_check, v_measure]
   does: [[v_measure, m_exit_check]]
+- is: m_interp
+  id: mem_q_run_ids
+  refs: [mem_o_code_nl, mem_q_mutate_ids, runtime, v_express]
+  does: [[v_express, runtime]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -1323,6 +1327,7 @@ vals:
   mem_t_nl_split: {count: 1194}
   mem_q_exit_ids: {count: 488}
   mem_q_mutate_ids: {count: 417}
+  mem_q_run_ids: {count: 374}
   mem_t_py_parity: {count: 160}
   mem_t_py_parity_second: {count: 160}
   mem_t_dict_morph: {count: 76}
