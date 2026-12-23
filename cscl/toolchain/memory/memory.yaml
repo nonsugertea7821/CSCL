@@ -665,6 +665,8 @@ individuals:
   mem_o_individual: {is: m_open, val: {order: 0.03}}
   mem_q_individual: {is: m_interp}
   mem_turn_34: {is: m_turn}
+  mem_q_instance: {is: m_interp}
+  mem_turn_35: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3123,19 +3125,32 @@ facts:
   - {is: v_refer, from: mem_o_individual, to: m_record}
   - {is: v_refer, from: mem_o_individual, to: mem_o_term_nodes}
   - {is: v_refer, from: mem_o_individual, to: mem_q_norm}
-  - {is: v_design, from: mem_o_individual, to: individuals}
+  - {is: v_design, from: mem_o_individual, to: m_record}
   - {is: v_refer, from: mem_q_individual, to: mem_o_individual}
   - {is: v_refer, from: mem_q_individual, to: individuals}
   - {is: v_refer, from: mem_q_individual, to: one_structure}
   - {is: v_refer, from: mem_q_individual, to: mem_o_proc_modality}
   - {is: v_refer, from: mem_q_individual, to: org_human}
   - {is: v_refer, from: mem_q_individual, to: org_me}
-  - {is: v_express, from: mem_q_individual, to: individuals}
+  - {is: v_express, from: mem_q_individual, to: m_term}
   - {is: v_refer, from: mem_turn_34, to: mem_q_individual}
   - {is: v_refer, from: mem_turn_34, to: mem_o_individual}
   - {is: v_refer, from: mem_turn_34, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_34, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_34, to: mem_k_index}
+  - {is: v_refer, from: mem_q_instance, to: mem_o_individual}
+  - {is: v_refer, from: mem_q_instance, to: mem_q_individual}
+  - {is: v_refer, from: mem_q_instance, to: individuals}
+  - {is: v_refer, from: mem_q_instance, to: monotone}
+  - {is: v_refer, from: mem_q_instance, to: one_structure}
+  - {is: v_refer, from: mem_q_instance, to: org_human}
+  - {is: v_refer, from: mem_q_instance, to: org_me}
+  - {is: v_design, from: mem_q_instance, to: mem_o_individual}
+  - {is: v_refer, from: mem_turn_35, to: mem_q_instance}
+  - {is: v_refer, from: mem_turn_35, to: mem_o_individual}
+  - {is: v_refer, from: mem_turn_35, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_35, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_35, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3189,6 +3204,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_canon_system}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_ref_shape}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_individual}
+  - {is: v_fold, from: mem_f_interp_6, to: mem_q_instance}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3491,6 +3507,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_32}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_33}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_34}
+  - {is: v_fold, from: mem_f_turn_4, to: mem_turn_35}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
