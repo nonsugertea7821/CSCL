@@ -1270,7 +1270,19 @@ records:
 - is: m_turn
   id: mem_turn_17
   refs: [mem_t_anonymous, mem_o_record_structure, one_structure, mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_measure
+  id: mem_t_refs_untyped
+  refs: [mem_t_anonymous, m_record, syntax, v_refer, v_measure, mem_q_norm]
+  does: [[v_measure, m_record]]
+- is: m_open
+  id: mem_o_typed_refs
+  refs: [mem_t_refs_untyped, m_record, memory, v_express, mem_q_obj]
+  does: [[v_express, memory]]
+- is: m_turn
+  id: mem_turn_18
+  refs: [mem_t_refs_untyped, mem_o_typed_refs, syntax, mem_q_obj, mem_q_norm, mem_k_index]
 vals:
+  mem_o_typed_refs: {order: 0.11}
   mem_o_record_structure: {order: 0.12}
   mem_t_anonymous: {count: 44}
   mem_t_display: {count: 1247}

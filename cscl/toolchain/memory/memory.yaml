@@ -1147,6 +1147,14 @@ individuals:
       order: 0.12
   mem_turn_17:
     is: m_turn
+  mem_t_refs_untyped:
+    is: m_measure
+  mem_o_typed_refs:
+    is: m_open
+    val:
+      order: 0.11
+  mem_turn_18:
+    is: m_turn
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -6957,6 +6965,57 @@ facts:
 - is: v_refer
   from: mem_turn_17
   to: mem_k_index
+- is: v_refer
+  from: mem_t_refs_untyped
+  to: mem_t_anonymous
+- is: v_refer
+  from: mem_t_refs_untyped
+  to: m_record
+- is: v_refer
+  from: mem_t_refs_untyped
+  to: syntax
+- is: v_refer
+  from: mem_t_refs_untyped
+  to: v_refer
+- is: v_refer
+  from: mem_t_refs_untyped
+  to: v_measure
+- is: v_refer
+  from: mem_t_refs_untyped
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_typed_refs
+  to: mem_t_refs_untyped
+- is: v_refer
+  from: mem_o_typed_refs
+  to: m_record
+- is: v_refer
+  from: mem_o_typed_refs
+  to: memory
+- is: v_refer
+  from: mem_o_typed_refs
+  to: v_express
+- is: v_refer
+  from: mem_o_typed_refs
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_18
+  to: mem_t_refs_untyped
+- is: v_refer
+  from: mem_turn_18
+  to: mem_o_typed_refs
+- is: v_refer
+  from: mem_turn_18
+  to: syntax
+- is: v_refer
+  from: mem_turn_18
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_18
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_18
+  to: mem_k_index
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -7411,6 +7470,9 @@ facts:
   from: mem_f_open_13
   to: mem_o_record_structure
 - is: v_fold
+  from: mem_f_open_13
+  to: mem_o_typed_refs
+- is: v_fold
   from: mem_f_open_14
   to: mem_f_open_0
 - is: v_fold
@@ -7651,6 +7713,9 @@ facts:
   from: mem_f_measure_8
   to: mem_t_anonymous
 - is: v_fold
+  from: mem_f_measure_8
+  to: mem_t_refs_untyped
+- is: v_fold
   from: mem_f_measure_9
   to: mem_f_measure_0
 - is: v_fold
@@ -7866,6 +7931,9 @@ facts:
 - is: v_fold
   from: mem_f_turn_2
   to: mem_turn_17
+- is: v_fold
+  from: mem_f_turn_2
+  to: mem_turn_18
 - is: v_fold
   from: mem_f_term_0
   to: p_miss
@@ -8729,4 +8797,10 @@ facts:
   to: m_term
 - is: v_design
   from: mem_o_record_structure
+  to: memory
+- is: v_measure
+  from: mem_t_refs_untyped
+  to: m_record
+- is: v_express
+  from: mem_o_typed_refs
   to: memory
