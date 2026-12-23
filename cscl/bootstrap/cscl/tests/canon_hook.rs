@@ -22,7 +22,15 @@ impl Env {
         }
         c
     }
+    /// As fire_raw, but lets the once-a-turn canon block through, so the cases see the other checks.
     fn fire(&self, ev: &str, sid: &str, extra: Value) -> Option<Value> {
+        let o = self.fire_raw(ev, sid, extra.clone());
+        if o.as_ref().and_then(|o| o["reason"].as_str()).map_or(false, |r| r.starts_with("[canon-stop]")) {
+            return self.fire_raw(ev, sid, extra);
+        }
+        o
+    }
+    fn fire_raw(&self, ev: &str, sid: &str, extra: Value) -> Option<Value> {
         let mut input = json!({"hook_event_name": ev, "session_id": sid});
         for (k, v) in extra.as_object().unwrap() {
             input[k] = v.clone();
@@ -44,6 +52,13 @@ impl Env {
         let s = String::from_utf8_lossy(&o.stdout).to_string();
         !s.trim().is_empty() && serde_json::from_str::<Value>(&s).unwrap()["hookSpecificOutput"]["permissionDecision"] == "deny"
     }
+}
+
+/// Adds a record of my own work (it refers to org_me) to the copied memory.
+fn add_work(proj: &Path, id: &str) {
+    let f = proj.join("cscl/toolchain/memory/memory.yaml");
+    let s = std::fs::read_to_string(&f).unwrap().replacen("\nindividuals:\n", &format!("\nindividuals:\n  {id}: {{is: m_interp}}\n"), 1);
+    std::fs::write(&f, format!("{s}  - {{is: v_refer, from: {id}, to: org_me}}\n")).unwrap();
 }
 
 fn copy(from: &Path, to: &Path) {
@@ -116,6 +131,7 @@ fn canon_hook_cases() {
     std::fs::write(proj.join("cscl/x.txt"), "a").unwrap();
     e.fire("UserPromptSubmit", "c", json!({}));
     std::fs::write(proj.join("cscl/x.txt"), "b").unwrap();
+    add_work(&proj, "mem_w_c");
     e.ec_fail = true;
     let o = e.fire("Stop", "c", json!({}));
     case("作業ツリーが変わり、Exit Check が FAIL なら、Stop が FAIL の行だけを返して止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("C9.9") && !o["reason"].as_str().unwrap().contains("C0.0")));
@@ -134,10 +150,13 @@ fn canon_hook_cases() {
     e.fire("UserPromptSubmit", "f", json!({}));
     let o = e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human")}));
     case("人の発言のターンで、記憶が変わっていなければ、Stop が止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("解釈の記録")));
-    case("stop_hook_active のときは、人の発言のターンでも止めない", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_none());
+    case("the record check also runs after another Stop block", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_some());
     e.fire("UserPromptSubmit", "g", json!({}));
     let mem = proj.join("cscl/toolchain/memory/memory.yaml");
     std::fs::write(&mem, std::fs::read_to_string(&mem).unwrap() + "\n# 記録を足した\n").unwrap();
+    let o = e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")}));
+    case("a changed tree without a record of my own work is stopped", o.as_ref().map_or(false, |o| o["reason"].as_str().unwrap().contains("p_35")));
+    add_work(&proj, "mem_w_g");
     case("人の発言のターンで、記憶が変わっていれば、Stop が通る", e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")})).is_none());
     e.fire("UserPromptSubmit", "h", json!({}));
     case("システムの通知のターンは、記憶が変わっていなくても、Stop が通る", e.fire("Stop", "h", json!({"transcript_path": transcript(&t, "task_notification")})).is_none());
@@ -146,6 +165,12 @@ fn canon_hook_cases() {
     let o = e.fire("Stop", "q", ask.clone());
     case("a turn ending by asking is sent back once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
     case("the same turn's next question passes", e.fire("Stop", "q", ask).is_none());
+    e.fire("UserPromptSubmit", "k", json!({}));
+    let o = e.fire_raw("Stop", "k", json!({}));
+    let r = o.as_ref().and_then(|o| o["reason"].as_str()).unwrap_or("").to_string();
+    case("the turn ends with the purpose, norm and memory canon", r.starts_with("[canon-stop]") && ["m_canon", "### syntax", "### norm", "### memory"].iter().all(|x| r.contains(x)));
+    case("the canon fits in one hook output", r.chars().count() < 10000);
+    case("the canon goes in once a turn", e.fire_raw("Stop", "k", json!({"stop_hook_active": true})).is_none());
     for c in ["git push origin main", "git push -u origin HEAD:main", "git push --force origin impl/canon", "git push -f", "gh pr merge 292", "gh pr ready 292", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api repos/o/r/pulls/1/ccr/auto_merge -X PUT"] {
         let g = e.guard(c);
         case(&format!("止める: {c}"), g);
