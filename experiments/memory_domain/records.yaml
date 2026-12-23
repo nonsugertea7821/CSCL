@@ -1281,6 +1281,13 @@ records:
 - is: m_turn
   id: mem_turn_18
   refs: [mem_t_refs_untyped, mem_o_typed_refs, syntax, mem_q_obj, mem_q_norm, mem_k_index]
+- is: m_interp
+  id: mem_q_syntax_review
+  refs: [mem_o_typed_refs, syntax, org_human, v_amend, mem_q_obj]
+  does: [[v_design, syntax]]
+- is: m_turn
+  id: mem_turn_19
+  refs: [mem_q_syntax_review, mem_o_typed_refs, mem_q_obj, mem_q_norm, mem_k_index]
 vals:
   mem_o_typed_refs: {order: 0.11}
   mem_o_record_structure: {order: 0.12}

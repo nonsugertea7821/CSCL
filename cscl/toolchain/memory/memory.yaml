@@ -1155,6 +1155,10 @@ individuals:
       order: 0.11
   mem_turn_18:
     is: m_turn
+  mem_q_syntax_review:
+    is: m_interp
+  mem_turn_19:
+    is: m_turn
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -7016,6 +7020,36 @@ facts:
 - is: v_refer
   from: mem_turn_18
   to: mem_k_index
+- is: v_refer
+  from: mem_q_syntax_review
+  to: mem_o_typed_refs
+- is: v_refer
+  from: mem_q_syntax_review
+  to: syntax
+- is: v_refer
+  from: mem_q_syntax_review
+  to: org_human
+- is: v_refer
+  from: mem_q_syntax_review
+  to: v_amend
+- is: v_refer
+  from: mem_q_syntax_review
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_19
+  to: mem_q_syntax_review
+- is: v_refer
+  from: mem_turn_19
+  to: mem_o_typed_refs
+- is: v_refer
+  from: mem_turn_19
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_19
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_19
+  to: mem_k_index
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -7139,6 +7173,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_5
   to: mem_q_recall_ids
+- is: v_fold
+  from: mem_f_interp_5
+  to: mem_q_syntax_review
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -7934,6 +7971,9 @@ facts:
 - is: v_fold
   from: mem_f_turn_2
   to: mem_turn_18
+- is: v_fold
+  from: mem_f_turn_2
+  to: mem_turn_19
 - is: v_fold
   from: mem_f_term_0
   to: p_miss
@@ -8804,3 +8844,6 @@ facts:
 - is: v_express
   from: mem_o_typed_refs
   to: memory
+- is: v_design
+  from: mem_q_syntax_review
+  to: syntax
