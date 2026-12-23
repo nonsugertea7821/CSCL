@@ -723,6 +723,7 @@ individuals:
   mem_o_abstraction: {is: m_open, val: {order: 0.02}}
   mem_q_abstraction: {is: m_interp}
   mem_turn_45: {is: m_turn}
+  mem_m_contradiction: {is: m_measure}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3395,6 +3396,12 @@ facts:
   - {is: v_refer, from: mem_turn_45, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_45, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_45, to: mem_k_index}
+  - {is: v_refer, from: mem_m_contradiction, to: mem_o_abstraction}
+  - {is: v_refer, from: mem_m_contradiction, to: monotone}
+  - {is: v_refer, from: mem_m_contradiction, to: p_pr}
+  - {is: v_refer, from: mem_m_contradiction, to: mem_q_abstraction}
+  - {is: v_refer, from: mem_m_contradiction, to: org_me}
+  - {is: v_measure, from: mem_m_contradiction, to: monotone}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3667,6 +3674,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_single_mod}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_scramble}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_derived}
+  - {is: v_fold, from: mem_f_measure_9, to: mem_m_contradiction}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_10, to: mem_f_measure_0}
