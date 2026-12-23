@@ -96,6 +96,39 @@ impl Mem {
         seen
     }
 
+    /// Classes of the procedure records (m_term, m_rule, m_ban) when their identifiers are erased:
+    /// two records stay together while their kind and edges (content, order; other records by class) coincide.
+    pub fn anonymous_classes(&self) -> Vec<Vec<String>> {
+        let ids: Vec<&String> = self.i.iter().filter(|(_, is)| matches!(is.as_str(), "m_term" | "m_rule" | "m_ban")).map(|(k, _)| k).collect();
+        let mut color: HashMap<&str, usize> = ids.iter().map(|k| (k.as_str(), 0)).collect();
+        let mut count = 0;
+        loop {
+            let name = |t: &str| color.get(t).map_or_else(|| t.to_string(), |c| format!("#{c}"));
+            let sig: Vec<String> = ids.iter().map(|k| {
+                let mut e: Vec<String> = self.refs.get(*k).into_iter().flatten().map(|t| format!("ref>{}", name(t))).collect();
+                e.extend(self.content.get(*k).into_iter().flatten().filter_map(|c| c.split_once('>')).map(|(v, t)| format!("{v}>{}", name(t))));
+                e.extend(self.after.iter().filter(|(a, _)| a == *k).map(|(_, b)| format!("after>{}", name(b))));
+                e.sort();
+                format!("{} {} {}", self.kind[*k], color[k.as_str()], e.join(" "))
+            }).collect();
+            let mut table: HashMap<&str, usize> = HashMap::new();
+            for s in &sig {
+                let n = table.len();
+                table.entry(s).or_insert(n);
+            }
+            color = ids.iter().zip(&sig).map(|(k, s)| (k.as_str(), table[s.as_str()])).collect();
+            if table.len() == count {
+                break;
+            }
+            count = table.len();
+        }
+        let mut out: indexmap::IndexMap<usize, Vec<String>> = indexmap::IndexMap::new();
+        for k in &ids {
+            out.entry(color[k.as_str()]).or_default().push((*k).clone());
+        }
+        out.into_values().collect()
+    }
+
     pub fn line(&self, k: &str) -> String {
         match self.kind.get(k) {
             // ノード / 領域の個体
@@ -254,6 +287,14 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             let n: usize = g.values().filter(|&&c| c > 1).sum();
             // 閉じていない開いた問い {open} 件のうち、概念（参照先の集合）で区別できない記録 {n} 件
             println!("open={open} indistinct={n}");
+        }
+        "anonymous" => {
+            let cl = m.anonymous_classes();
+            let n: usize = cl.iter().filter(|c| c.len() > 1).map(|c| c.len()).sum();
+            println!("procedure_records={} anonymous_indistinct={n}", cl.iter().map(|c| c.len()).sum::<usize>());
+            for c in cl.iter().filter(|c| c.len() > 1) {
+                println!("  {}", c.join(" "));
+            }
         }
         "classes" => {
             // 種類と参照先の集合が同じ記録の類（他の記録と区別できない記録）

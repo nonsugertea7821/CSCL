@@ -1137,6 +1137,16 @@ individuals:
     is: m_interp
     val:
       count: 349
+  mem_t_anonymous:
+    is: m_measure
+    val:
+      count: 44
+  mem_o_record_structure:
+    is: m_open
+    val:
+      order: 0.12
+  mem_turn_17:
+    is: m_turn
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1218,6 +1228,8 @@ individuals:
   mem_f_turn_0:
     is: m_record
   mem_f_turn_1:
+    is: m_record
+  mem_f_turn_2:
     is: m_record
   mem_f_term_0:
     is: m_record
@@ -6496,98 +6508,245 @@ facts:
   from: p_miss
   to: mem_q_norm
 - is: v_refer
+  from: p_miss
+  to: m_measure
+- is: v_refer
+  from: p_miss
+  to: org_me
+- is: v_refer
   from: p_new_word
   to: mem_q_norm
+- is: v_refer
+  from: p_new_word
+  to: ja_dict
 - is: v_refer
   from: p_calque
   to: mem_q_norm
 - is: v_refer
+  from: p_calque
+  to: p_new_word
+- is: v_refer
+  from: p_calque
+  to: identifier
+- is: v_refer
   from: p_technical_term
   to: mem_q_norm
+- is: v_refer
+  from: p_technical_term
+  to: ja_dict
+- is: v_refer
+  from: p_technical_term
+  to: org_human
 - is: v_refer
   from: p_definition
   to: mem_q_norm
 - is: v_refer
+  from: p_definition
+  to: definition
+- is: v_refer
   from: p_result_record
   to: mem_q_norm
+- is: v_refer
+  from: p_result_record
+  to: m_measure
+- is: v_refer
+  from: p_result_record
+  to: p_experiment
 - is: v_refer
   from: p_work_record
   to: mem_q_norm
 - is: v_refer
+  from: p_work_record
+  to: m_open
+- is: v_refer
+  from: p_work_record
+  to: p_experiment
+- is: v_refer
   from: p_limit_target
   to: mem_q_norm
+- is: v_refer
+  from: p_limit_target
+  to: m_open
+- is: v_refer
+  from: p_limit_target
+  to: p_work_record
 - is: v_refer
   from: p_option
   to: mem_q_norm
 - is: v_refer
+  from: p_option
+  to: p_proposal
+- is: v_refer
   from: p_implementation
   to: mem_q_norm
+- is: v_refer
+  from: p_implementation
+  to: runtime
 - is: v_refer
   from: p_assumption
   to: mem_q_norm
 - is: v_refer
+  from: p_assumption
+  to: m_interp
+- is: v_refer
   from: p_proposal
   to: mem_q_norm
+- is: v_refer
+  from: p_proposal
+  to: m_interp
+- is: v_refer
+  from: p_proposal
+  to: p_assumption
 - is: v_refer
   from: p_principle
   to: mem_q_norm
 - is: v_refer
+  from: p_principle
+  to: law_rule
+- is: v_refer
+  from: p_principle
+  to: p_proposal
+- is: v_refer
   from: p_experiment
   to: mem_q_norm
+- is: v_refer
+  from: p_experiment
+  to: m_measure
 - is: v_refer
   from: p_exp_branch
   to: mem_q_norm
 - is: v_refer
+  from: p_exp_branch
+  to: p_branch
+- is: v_refer
+  from: p_exp_branch
+  to: p_experiment
+- is: v_refer
   from: p_push
   to: mem_q_norm
+- is: v_refer
+  from: p_push
+  to: m_shared
 - is: v_refer
   from: p_pr
   to: mem_q_norm
 - is: v_refer
+  from: p_pr
+  to: p_branch
+- is: v_refer
+  from: p_pr
+  to: m_shared
+- is: v_refer
+  from: p_pr
+  to: org_human
+- is: v_refer
   from: p_pr_closed
   to: mem_q_norm
+- is: v_refer
+  from: p_pr_closed
+  to: p_pr
 - is: v_refer
   from: p_branch
   to: mem_q_norm
 - is: v_refer
+  from: p_branch
+  to: m_shared
+- is: v_refer
   from: p_prereg
   to: mem_q_norm
+- is: v_refer
+  from: p_prereg
+  to: p_experiment
 - is: v_refer
   from: p_proof
   to: mem_q_norm
 - is: v_refer
+  from: p_proof
+  to: theorem_law
+- is: v_refer
   from: p_formalization
   to: mem_q_norm
+- is: v_refer
+  from: p_formalization
+  to: theorem_law
 - is: v_refer
   from: p_counterexample
   to: mem_q_norm
 - is: v_refer
+  from: p_counterexample
+  to: p_formalization
+- is: v_refer
+  from: p_counterexample
+  to: m_measure
+- is: v_refer
   from: p_defect
   to: mem_q_norm
+- is: v_refer
+  from: p_defect
+  to: theorem_law
+- is: v_refer
+  from: p_defect
+  to: m_open
 - is: v_refer
   from: p_undetermined
   to: mem_q_norm
 - is: v_refer
+  from: p_undetermined
+  to: theorem_law
+- is: v_refer
+  from: p_undetermined
+  to: m_interp
+- is: v_refer
   from: p_milestone
   to: mem_q_norm
+- is: v_refer
+  from: p_milestone
+  to: pil_purpose
+- is: v_refer
+  from: p_milestone
+  to: m_open
 - is: v_refer
   from: p_external
   to: mem_q_norm
 - is: v_refer
+  from: p_external
+  to: org_tool
+- is: v_refer
+  from: p_external
+  to: org_system
+- is: v_refer
   from: p_fetch_step
   to: mem_q_norm
+- is: v_refer
+  from: p_fetch_step
+  to: p_external
 - is: v_refer
   from: p_term_change
   to: mem_q_norm
 - is: v_refer
+  from: p_term_change
+  to: ja_dict
+- is: v_refer
   from: p_numbers
   to: mem_q_norm
+- is: v_refer
+  from: p_numbers
+  to: m_measure
+- is: v_refer
+  from: p_numbers
+  to: p_result_record
 - is: v_refer
   from: p_primitive
   to: mem_q_norm
 - is: v_refer
+  from: p_primitive
+  to: law_given
+- is: v_refer
   from: p_reason
   to: mem_q_norm
+- is: v_refer
+  from: p_reason
+  to: m_decision
 - is: v_refer
   from: p_01
   to: p_miss
@@ -6747,6 +6906,57 @@ facts:
 - is: v_refer
   from: mem_q_recall_ids
   to: v_express
+- is: v_refer
+  from: mem_t_anonymous
+  to: mem_d_proc_records
+- is: v_refer
+  from: mem_t_anonymous
+  to: one_structure
+- is: v_refer
+  from: mem_t_anonymous
+  to: m_term
+- is: v_refer
+  from: mem_t_anonymous
+  to: v_measure
+- is: v_refer
+  from: mem_t_anonymous
+  to: mem_q_norm
+- is: v_refer
+  from: mem_o_record_structure
+  to: mem_t_anonymous
+- is: v_refer
+  from: mem_o_record_structure
+  to: one_structure
+- is: v_refer
+  from: mem_o_record_structure
+  to: m_record
+- is: v_refer
+  from: mem_o_record_structure
+  to: memory
+- is: v_refer
+  from: mem_o_record_structure
+  to: v_design
+- is: v_refer
+  from: mem_o_record_structure
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_17
+  to: mem_t_anonymous
+- is: v_refer
+  from: mem_turn_17
+  to: mem_o_record_structure
+- is: v_refer
+  from: mem_turn_17
+  to: one_structure
+- is: v_refer
+  from: mem_turn_17
+  to: mem_q_obj
+- is: v_refer
+  from: mem_turn_17
+  to: mem_q_norm
+- is: v_refer
+  from: mem_turn_17
+  to: mem_k_index
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -7198,6 +7408,9 @@ facts:
   from: mem_f_open_13
   to: mem_o_dict_one_word
 - is: v_fold
+  from: mem_f_open_13
+  to: mem_o_record_structure
+- is: v_fold
   from: mem_f_open_14
   to: mem_f_open_0
 - is: v_fold
@@ -7435,6 +7648,9 @@ facts:
   from: mem_f_measure_8
   to: mem_t_py_parity_second
 - is: v_fold
+  from: mem_f_measure_8
+  to: mem_t_anonymous
+- is: v_fold
   from: mem_f_measure_9
   to: mem_f_measure_0
 - is: v_fold
@@ -7648,6 +7864,9 @@ facts:
   from: mem_f_turn_1
   to: mem_turn_16
 - is: v_fold
+  from: mem_f_turn_2
+  to: mem_turn_17
+- is: v_fold
   from: mem_f_term_0
   to: p_miss
 - is: v_fold
@@ -7812,6 +8031,9 @@ facts:
 - is: v_come_after
   from: mem_q_closed_boundary
   to: mem_d_uniq_gameable
+- is: v_come_after
+  from: p_result_record
+  to: p_prereg
 - is: v_come_after
   from: p_09
   to: p_08
@@ -8367,6 +8589,42 @@ facts:
 - is: v_measure
   from: mem_t_py_parity_second
   to: runtime
+- is: v_express
+  from: p_new_word
+  to: identifier
+- is: v_express
+  from: p_definition
+  to: p_new_word
+- is: v_design
+  from: p_implementation
+  to: cscl
+- is: v_design
+  from: p_principle
+  to: p_implementation
+- is: v_measure
+  from: p_experiment
+  to: p_assumption
+- is: v_externalize
+  from: p_push
+  to: p_branch
+- is: v_express
+  from: p_prereg
+  to: p_assumption
+- is: v_measure
+  from: p_proof
+  to: p_formalization
+- is: v_express
+  from: p_formalization
+  to: theorem_law
+- is: v_express
+  from: p_fetch_step
+  to: p_external
+- is: v_design
+  from: p_term_change
+  to: ja_dict
+- is: v_express
+  from: p_reason
+  to: p_primitive
 - is: v_externalize
   from: p_01
   to: m_measure
@@ -8465,4 +8723,10 @@ facts:
   to: runtime
 - is: v_express
   from: mem_q_recall_ids
+  to: memory
+- is: v_measure
+  from: mem_t_anonymous
+  to: m_term
+- is: v_design
+  from: mem_o_record_structure
   to: memory

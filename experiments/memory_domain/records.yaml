@@ -1022,100 +1022,113 @@ records:
   does: [[v_measure, runtime]]
 - is: m_term
   id: p_miss
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_measure, org_me]
 - is: m_term
   id: p_new_word
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, ja_dict]
+  does: [[v_express, identifier]]
 - is: m_term
   id: p_calque
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_new_word, identifier]
 - is: m_term
   id: p_technical_term
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, ja_dict, org_human]
 - is: m_term
   id: p_definition
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, definition]
+  does: [[v_express, p_new_word]]
 - is: m_term
   id: p_result_record
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_measure, p_experiment]
+  after: [p_prereg]
 - is: m_term
   id: p_work_record
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_open, p_experiment]
 - is: m_term
   id: p_limit_target
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_open, p_work_record]
 - is: m_term
   id: p_option
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_proposal]
 - is: m_term
   id: p_implementation
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, runtime]
+  does: [[v_design, cscl]]
 - is: m_term
   id: p_assumption
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_interp]
 - is: m_term
   id: p_proposal
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_interp, p_assumption]
 - is: m_term
   id: p_principle
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, law_rule, p_proposal]
+  does: [[v_design, p_implementation]]
 - is: m_term
   id: p_experiment
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_measure]
+  does: [[v_measure, p_assumption]]
 - is: m_term
   id: p_exp_branch
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_branch, p_experiment]
 - is: m_term
   id: p_push
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_shared]
+  does: [[v_externalize, p_branch]]
 - is: m_term
   id: p_pr
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_branch, m_shared, org_human]
 - is: m_term
   id: p_pr_closed
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_pr]
 - is: m_term
   id: p_branch
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_shared]
 - is: m_term
   id: p_prereg
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_experiment]
+  does: [[v_express, p_assumption]]
 - is: m_term
   id: p_proof
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, theorem_law]
+  does: [[v_measure, p_formalization]]
 - is: m_term
   id: p_formalization
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, theorem_law]
+  does: [[v_express, theorem_law]]
 - is: m_term
   id: p_counterexample
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_formalization, m_measure]
 - is: m_term
   id: p_defect
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, theorem_law, m_open]
 - is: m_term
   id: p_undetermined
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, theorem_law, m_interp]
 - is: m_term
   id: p_milestone
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, pil_purpose, m_open]
 - is: m_term
   id: p_external
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, org_tool, org_system]
 - is: m_term
   id: p_fetch_step
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, p_external]
+  does: [[v_express, p_external]]
 - is: m_term
   id: p_term_change
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, ja_dict]
+  does: [[v_design, ja_dict]]
 - is: m_term
   id: p_numbers
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_measure, p_result_record]
 - is: m_term
   id: p_primitive
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, law_given]
 - is: m_term
   id: p_reason
-  refs: [mem_q_norm]
+  refs: [mem_q_norm, m_decision]
+  does: [[v_express, p_primitive]]
 - is: m_rule
   id: p_01
   refs: [p_miss]
@@ -1246,7 +1259,20 @@ records:
   id: mem_q_recall_ids
   refs: [mem_o_code_nl, mem_q_run_ids, memory, v_express]
   does: [[v_express, memory]]
+- is: m_measure
+  id: mem_t_anonymous
+  refs: [mem_d_proc_records, one_structure, m_term, v_measure, mem_q_norm]
+  does: [[v_measure, m_term]]
+- is: m_open
+  id: mem_o_record_structure
+  refs: [mem_t_anonymous, one_structure, m_record, memory, v_design, mem_q_norm]
+  does: [[v_design, memory]]
+- is: m_turn
+  id: mem_turn_17
+  refs: [mem_t_anonymous, mem_o_record_structure, one_structure, mem_q_obj, mem_q_norm, mem_k_index]
 vals:
+  mem_o_record_structure: {order: 0.12}
+  mem_t_anonymous: {count: 44}
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
   mem_t_open: {count: 45}

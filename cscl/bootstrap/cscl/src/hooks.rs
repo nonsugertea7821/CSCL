@@ -274,6 +274,21 @@ fn render_procedures(text: &str) -> String {
     let mut out = String::new();
     for (id, v) in y.get("individuals").and_then(|x| x.as_mapping()).cloned().unwrap_or_default() {
         let (Some(id), Some(kind)) = (id.as_str(), v.get("is").and_then(|x| x.as_str())) else { continue };
+        if kind == "m_term" {
+            // term := related terms and concepts, then what it does (its differentia)
+            let mut d: Vec<String> = vec![];
+            for f in facts.iter().filter(|f| get(f, "from") == id) {
+                let (is, to) = (get(f, "is"), get(f, "to"));
+                match is.as_str() {
+                    "v_refer" if to != "mem_q_norm" => d.push(to),
+                    "v_refer" => {}
+                    "v_come_after" => d.push(format!("> {to}")),
+                    verb => d.push(format!("{verb} {to}")),
+                }
+            }
+            out.push_str(&format!("{id} := {}\n", d.join(", ")));
+            continue;
+        }
         if kind != "m_rule" && kind != "m_ban" {
             continue;
         }

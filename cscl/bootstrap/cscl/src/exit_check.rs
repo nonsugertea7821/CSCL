@@ -554,6 +554,13 @@ pub fn run(args: Vec<String>) -> i32 {
         // C4.7: 記録の内容が CSCL の概念で書かれている（目的・規範・記憶の保証）: 閉じていない開いた問いのうち、概念（種類と参照先の集合）で区別できない記録の数が、天井（indistinct_ceiling.txt）以下（目標は 0）
         row("C4.7", no >= 0 && no <= ceil, format!("head={no} ceiling={ceil}"));
     }
+    // C4.14: procedure records (m_term, m_rule, m_ban) told apart without their identifiers; the indistinct count only shrinks
+    if head.join("cscl/toolchain/memory/anonymous_ceiling.txt").exists() {
+        let x = selfcmd(&["recall", "anonymous"], &head);
+        let no: i64 = x.1.lines().next().and_then(|l| l.split("anonymous_indistinct=").nth(1)).and_then(|n| n.trim().parse().ok()).unwrap_or(-1);
+        let ceil: i64 = std::fs::read_to_string(head.join("cscl/toolchain/memory/anonymous_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        row("C4.14", no >= 0 && no <= ceil, format!("head={no} ceiling={ceil}"));
+    }
     if head.join("cscl/library").exists() {
         let x = selfcmd(&["classify", "--json"], &head);
         let cc = Val::parse(x.1.trim()).unwrap_or(Val::map());
