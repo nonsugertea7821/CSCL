@@ -134,6 +134,25 @@ nodes:
     extends: v_refer
     from: m_record
     to: m_open
+  p_assumption:
+    extends: m_interp
+    mod:
+      of:
+      - v_measure
+      - to
+      neg: true
+  p_proposal:
+    extends: m_interp
+    mod:
+      of:
+      - v_design
+      - from
+  p_branch:
+    extends: m_shared
+    mod:
+      of:
+      - v_externalize
+      - to
   m_finite_window:
     extends: m_measure
     mod:
@@ -485,15 +504,12 @@ individuals:
   p_limit_target: {is: m_term}
   p_option: {is: m_term}
   p_implementation: {is: m_term}
-  p_assumption: {is: m_term}
-  p_proposal: {is: m_term}
   p_principle: {is: m_term}
   p_experiment: {is: m_term}
   p_exp_branch: {is: m_term}
   p_push: {is: m_term}
   p_pr: {is: m_term}
   p_pr_closed: {is: m_term}
-  p_branch: {is: m_term}
   p_prereg: {is: m_term}
   p_proof: {is: m_term}
   p_formalization: {is: m_term}
@@ -578,6 +594,7 @@ individuals:
   mem_o_term_nodes: {is: m_open, val: {order: 0.05}}
   mem_q_unregistered: {is: m_interp}
   mem_turn_27: {is: m_turn}
+  mem_d_term_nodes: {is: m_decision}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -618,6 +635,7 @@ individuals:
   mem_f_decision_3: {is: m_record}
   mem_f_decision_4: {is: m_record}
   mem_f_decision_5: {is: m_record}
+  mem_f_decision_6: {is: m_record}
   mem_f_turn_0: {is: m_record}
   mem_f_turn_1: {is: m_record}
   mem_f_turn_2: {is: m_record}
@@ -626,7 +644,6 @@ individuals:
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
   mem_f_term_3: {is: m_record}
-  mem_f_term_4: {is: m_record}
   mem_f_rule_0: {is: m_record}
   mem_f_rule_1: {is: m_record}
   mem_f_rule_2: {is: m_record}
@@ -2296,11 +2313,6 @@ facts:
   - {is: v_refer, from: p_option, to: p_proposal}
   - {is: v_refer, from: p_implementation, to: mem_q_norm}
   - {is: v_refer, from: p_implementation, to: runtime}
-  - {is: v_refer, from: p_assumption, to: mem_q_norm}
-  - {is: v_refer, from: p_assumption, to: m_interp}
-  - {is: v_refer, from: p_proposal, to: mem_q_norm}
-  - {is: v_refer, from: p_proposal, to: m_interp}
-  - {is: v_refer, from: p_proposal, to: p_assumption}
   - {is: v_refer, from: p_principle, to: mem_q_norm}
   - {is: v_refer, from: p_principle, to: law_rule}
   - {is: v_refer, from: p_principle, to: p_proposal}
@@ -2317,8 +2329,6 @@ facts:
   - {is: v_refer, from: p_pr, to: org_human}
   - {is: v_refer, from: p_pr_closed, to: mem_q_norm}
   - {is: v_refer, from: p_pr_closed, to: p_pr}
-  - {is: v_refer, from: p_branch, to: mem_q_norm}
-  - {is: v_refer, from: p_branch, to: m_shared}
   - {is: v_refer, from: p_prereg, to: mem_q_norm}
   - {is: v_refer, from: p_prereg, to: p_experiment}
   - {is: v_refer, from: p_proof, to: mem_q_norm}
@@ -2898,6 +2908,14 @@ facts:
   - {is: v_refer, from: mem_turn_27, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_27, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_27, to: mem_k_index}
+  - {is: v_refer, from: mem_d_term_nodes, to: mem_r_root}
+  - {is: v_refer, from: mem_d_term_nodes, to: mem_o_term_nodes}
+  - {is: v_refer, from: mem_d_term_nodes, to: p_assumption}
+  - {is: v_refer, from: mem_d_term_nodes, to: p_proposal}
+  - {is: v_refer, from: mem_d_term_nodes, to: p_branch}
+  - {is: v_refer, from: mem_d_term_nodes, to: memory}
+  - {is: v_refer, from: mem_d_term_nodes, to: org_human}
+  - {is: v_design, from: mem_d_term_nodes, to: memory}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3200,6 +3218,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_5, to: mem_d_proc_records}
   - {is: v_fold, from: mem_f_decision_5, to: mem_d_refs_removed}
   - {is: v_fold, from: mem_f_decision_5, to: mem_d_close_verb}
+  - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_1}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_2}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_3}
@@ -3237,31 +3256,28 @@ facts:
   - {is: v_fold, from: mem_f_term_0, to: p_limit_target}
   - {is: v_fold, from: mem_f_term_1, to: p_option}
   - {is: v_fold, from: mem_f_term_1, to: p_implementation}
-  - {is: v_fold, from: mem_f_term_1, to: p_assumption}
-  - {is: v_fold, from: mem_f_term_1, to: p_proposal}
   - {is: v_fold, from: mem_f_term_1, to: p_principle}
   - {is: v_fold, from: mem_f_term_1, to: p_experiment}
   - {is: v_fold, from: mem_f_term_1, to: p_exp_branch}
   - {is: v_fold, from: mem_f_term_1, to: p_push}
-  - {is: v_fold, from: mem_f_term_2, to: p_pr}
-  - {is: v_fold, from: mem_f_term_2, to: p_pr_closed}
-  - {is: v_fold, from: mem_f_term_2, to: p_branch}
+  - {is: v_fold, from: mem_f_term_1, to: p_pr}
+  - {is: v_fold, from: mem_f_term_1, to: p_pr_closed}
   - {is: v_fold, from: mem_f_term_2, to: p_prereg}
   - {is: v_fold, from: mem_f_term_2, to: p_proof}
   - {is: v_fold, from: mem_f_term_2, to: p_formalization}
   - {is: v_fold, from: mem_f_term_2, to: p_counterexample}
   - {is: v_fold, from: mem_f_term_2, to: p_defect}
-  - {is: v_fold, from: mem_f_term_3, to: p_undetermined}
-  - {is: v_fold, from: mem_f_term_3, to: p_milestone}
-  - {is: v_fold, from: mem_f_term_3, to: p_external}
+  - {is: v_fold, from: mem_f_term_2, to: p_undetermined}
+  - {is: v_fold, from: mem_f_term_2, to: p_milestone}
+  - {is: v_fold, from: mem_f_term_2, to: p_external}
   - {is: v_fold, from: mem_f_term_3, to: p_fetch_step}
   - {is: v_fold, from: mem_f_term_3, to: p_term_change}
   - {is: v_fold, from: mem_f_term_3, to: p_numbers}
   - {is: v_fold, from: mem_f_term_3, to: p_primitive}
   - {is: v_fold, from: mem_f_term_3, to: p_reason}
-  - {is: v_fold, from: mem_f_term_4, to: p_settled}
-  - {is: v_fold, from: mem_f_term_4, to: p_ask}
-  - {is: v_fold, from: mem_f_term_4, to: p_tooling}
+  - {is: v_fold, from: mem_f_term_3, to: p_settled}
+  - {is: v_fold, from: mem_f_term_3, to: p_ask}
+  - {is: v_fold, from: mem_f_term_3, to: p_tooling}
   - {is: v_fold, from: mem_f_rule_0, to: p_01}
   - {is: v_fold, from: mem_f_rule_0, to: p_03}
   - {is: v_fold, from: mem_f_rule_0, to: p_04}

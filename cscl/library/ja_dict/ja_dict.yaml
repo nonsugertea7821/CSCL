@@ -4166,6 +4166,18 @@ individuals:
     is: word
     val:
       text: 閉じる
+  w1042:
+    is: word
+    val:
+      text: 仮定
+  w1043:
+    is: word
+    val:
+      text: 案
+  w1044:
+    is: word
+    val:
+      text: ブランチ
 facts:
 - is: v_use
   from: ja_dict
@@ -7335,3 +7347,12 @@ facts:
 - is: v_refer
   from: w1041
   to: memory.v_close
+- is: v_refer
+  from: w1042
+  to: memory.p_assumption
+- is: v_refer
+  from: w1043
+  to: memory.p_proposal
+- is: v_refer
+  from: w1044
+  to: memory.p_branch

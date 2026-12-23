@@ -272,6 +272,14 @@ fn render_procedures(text: &str) -> String {
     let facts = y.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default();
     let get = |f: &serde_yaml::Value, k: &str| f.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
     let mut out = String::new();
+    // terms that are concept nodes: id := parent, then the restriction that tells it apart
+    for (id, v) in y.get("nodes").and_then(|x| x.as_mapping()).cloned().unwrap_or_default() {
+        let Some(id) = id.as_str().filter(|k| k.starts_with("p_")) else { continue };
+        let m = v.get("mod");
+        let of = m.and_then(|m| m.get("of")).and_then(|x| x.as_sequence()).map(|l| l.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default();
+        let neg = if m.and_then(|m| m.get("neg")).and_then(|x| x.as_bool()) == Some(true) { "¬ " } else { "" };
+        out.push_str(&format!("{id} := {}, {neg}{of}\n", get(&v, "extends")));
+    }
     for (id, v) in y.get("individuals").and_then(|x| x.as_mapping()).cloned().unwrap_or_default() {
         let (Some(id), Some(kind)) = (id.as_str(), v.get("is").and_then(|x| x.as_str())) else { continue };
         if kind == "m_term" {
