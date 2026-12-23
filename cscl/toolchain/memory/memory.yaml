@@ -657,6 +657,9 @@ individuals:
   mem_o_canon_system: {is: m_open, val: {order: 0.06}}
   mem_q_canon_system: {is: m_interp}
   mem_turn_31: {is: m_turn}
+  mem_o_proc_modality: {is: m_open, val: {order: 0.08}}
+  mem_t_proc_distinct: {is: m_measure, val: {count: 3}}
+  mem_turn_32: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3077,6 +3080,26 @@ facts:
   - {is: v_refer, from: mem_t_term_cost, to: mem_q_norm}
   - {is: v_refer, from: mem_t_term_cost, to: org_me}
   - {is: v_measure, from: mem_t_term_cost, to: theorem_law}
+  - {is: v_refer, from: mem_o_proc_modality, to: m_rule}
+  - {is: v_refer, from: mem_o_proc_modality, to: m_ban}
+  - {is: v_refer, from: mem_o_proc_modality, to: m_term}
+  - {is: v_refer, from: mem_o_proc_modality, to: mem_o_term_nodes}
+  - {is: v_refer, from: mem_o_proc_modality, to: mem_q_norm}
+  - {is: v_design, from: mem_o_proc_modality, to: m_rule}
+  - {is: v_refer, from: mem_t_proc_distinct, to: mem_o_proc_modality}
+  - {is: v_refer, from: mem_t_proc_distinct, to: mem_o_term_nodes}
+  - {is: v_refer, from: mem_t_proc_distinct, to: p_option}
+  - {is: v_refer, from: mem_t_proc_distinct, to: p_pr_closed}
+  - {is: v_refer, from: mem_t_proc_distinct, to: p_primitive}
+  - {is: v_refer, from: mem_t_proc_distinct, to: one_structure}
+  - {is: v_refer, from: mem_t_proc_distinct, to: org_human}
+  - {is: v_refer, from: mem_t_proc_distinct, to: org_me}
+  - {is: v_measure, from: mem_t_proc_distinct, to: m_rule}
+  - {is: v_refer, from: mem_turn_32, to: mem_t_proc_distinct}
+  - {is: v_refer, from: mem_turn_32, to: mem_o_proc_modality}
+  - {is: v_refer, from: mem_turn_32, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_32, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_32, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3241,6 +3264,7 @@ facts:
   - {is: v_fold, from: mem_f_open_13, to: mem_o_typed_refs}
   - {is: v_fold, from: mem_f_open_13, to: mem_o_term_nodes}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_canon_system}
+  - {is: v_fold, from: mem_f_open_14, to: mem_o_proc_modality}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_2}
@@ -3327,7 +3351,8 @@ facts:
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_stop_ask}
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_proc_restore}
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_stop_guarantee}
-  - {is: v_fold, from: mem_f_measure_8, to: mem_t_canon_style}
+  - {is: v_fold, from: mem_f_measure_8, to: mem_t_proc_distinct}
+  - {is: v_fold, from: mem_f_measure_9, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_9, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_10, to: mem_f_measure_0}
   - {is: v_fold, from: mem_f_measure_10, to: mem_f_measure_1}
@@ -3424,6 +3449,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_29}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_30}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_31}
+  - {is: v_fold, from: mem_f_turn_3, to: mem_turn_32}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
