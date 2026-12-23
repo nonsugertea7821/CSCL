@@ -566,6 +566,13 @@ individuals:
   mem_turn_25: {is: m_turn}
   mem_d_close_verb: {is: m_decision}
   mem_turn_26: {is: m_turn}
+  p_29: {is: m_ban}
+  p_30: {is: m_rule}
+  p_31: {is: m_rule}
+  p_32: {is: m_ban}
+  p_33: {is: m_rule}
+  p_34: {is: m_rule}
+  mem_t_proc_restore: {is: m_measure, val: {count: 6}}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -617,6 +624,7 @@ individuals:
   mem_f_rule_0: {is: m_record}
   mem_f_rule_1: {is: m_record}
   mem_f_rule_2: {is: m_record}
+  mem_f_rule_3: {is: m_record}
 facts:
   - {is: v_use, from: memory, to: syntax}
   - {is: v_use, from: memory, to: std}
@@ -2837,6 +2845,25 @@ facts:
   - {is: v_refer, from: mem_turn_26, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_26, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_26, to: mem_k_index}
+  - {is: v_refer, from: p_29, to: p_option}
+  - {is: v_express, from: p_29, to: p_ask}
+  - {is: v_refer, from: p_30, to: p_option}
+  - {is: v_express, from: p_30, to: p_reason}
+  - {is: v_refer, from: p_31, to: p_prereg}
+  - {is: v_express, from: p_31, to: p_reason}
+  - {is: v_refer, from: p_32, to: p_exp_branch}
+  - {is: v_externalize, from: p_32, to: p_pr}
+  - {is: v_refer, from: p_33, to: p_pr_closed}
+  - {is: v_design, from: p_33, to: p_branch}
+  - {is: v_refer, from: p_34, to: p_limit_target}
+  - {is: v_measure, from: p_34, to: p_option}
+  - {is: v_refer, from: mem_t_proc_restore, to: p_29}
+  - {is: v_refer, from: mem_t_proc_restore, to: p_31}
+  - {is: v_refer, from: mem_t_proc_restore, to: p_34}
+  - {is: v_refer, from: mem_t_proc_restore, to: mem_d_proc_records}
+  - {is: v_refer, from: mem_t_proc_restore, to: v_measure}
+  - {is: v_refer, from: mem_t_proc_restore, to: mem_q_norm}
+  - {is: v_measure, from: mem_t_proc_restore, to: m_rule}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3077,6 +3104,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_refs_untyped}
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_memory_state}
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_stop_ask}
+  - {is: v_fold, from: mem_f_measure_8, to: mem_t_proc_restore}
   - {is: v_fold, from: mem_f_measure_9, to: mem_f_measure_0}
   - {is: v_fold, from: mem_f_measure_9, to: mem_f_measure_1}
   - {is: v_fold, from: mem_f_measure_9, to: mem_f_measure_2}
@@ -3217,3 +3245,7 @@ facts:
   - {is: v_fold, from: mem_f_rule_2, to: p_25}
   - {is: v_fold, from: mem_f_rule_2, to: p_26}
   - {is: v_fold, from: mem_f_rule_2, to: p_28}
+  - {is: v_fold, from: mem_f_rule_2, to: p_30}
+  - {is: v_fold, from: mem_f_rule_2, to: p_31}
+  - {is: v_fold, from: mem_f_rule_3, to: p_33}
+  - {is: v_fold, from: mem_f_rule_3, to: p_34}
