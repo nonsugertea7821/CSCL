@@ -492,7 +492,7 @@ individuals:
   mem_d_dict_one_word: {is: m_decision}
   mem_t_dict_morph: {is: m_measure, val: {count: 76}}
   mem_o_proc_law: {is: m_open, val: {order: 0.12}}
-  mem_o_dict_one_word: {is: m_open, val: {order: 0.15}}
+  mem_o_dict_one_word: {is: m_open, val: {order: 0.07}}
   mem_t_py_parity_second: {is: m_measure, val: {count: 160}}
   p_miss: {is: m_term}
   p_new_word: {is: m_term}
@@ -595,6 +595,8 @@ individuals:
   mem_q_unregistered: {is: m_interp}
   mem_turn_27: {is: m_turn}
   mem_d_term_nodes: {is: m_decision}
+  mem_q_dict_status: {is: m_interp}
+  mem_turn_28: {is: m_turn}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -2916,6 +2918,18 @@ facts:
   - {is: v_refer, from: mem_d_term_nodes, to: memory}
   - {is: v_refer, from: mem_d_term_nodes, to: org_human}
   - {is: v_design, from: mem_d_term_nodes, to: memory}
+  - {is: v_refer, from: mem_q_dict_status, to: mem_o_dict_one_word}
+  - {is: v_refer, from: mem_q_dict_status, to: mem_o_term_nodes}
+  - {is: v_refer, from: mem_q_dict_status, to: ja_dict}
+  - {is: v_refer, from: mem_q_dict_status, to: org_human}
+  - {is: v_refer, from: mem_q_dict_status, to: memory}
+  - {is: v_refer, from: mem_q_dict_status, to: mem_q_norm}
+  - {is: v_design, from: mem_q_dict_status, to: ja_dict}
+  - {is: v_refer, from: mem_turn_28, to: mem_q_dict_status}
+  - {is: v_refer, from: mem_turn_28, to: mem_o_dict_one_word}
+  - {is: v_refer, from: mem_turn_28, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_28, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_28, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -2965,6 +2979,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_gen_ids}
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_report_ids}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_unregistered}
+  - {is: v_fold, from: mem_f_interp_6, to: mem_q_dict_status}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3246,6 +3261,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_25}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_26}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_27}
+  - {is: v_fold, from: mem_f_turn_3, to: mem_turn_28}
   - {is: v_fold, from: mem_f_term_0, to: p_miss}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
