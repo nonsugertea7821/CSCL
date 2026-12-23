@@ -209,6 +209,40 @@ nodes:
       - v_design
       - from
       with: org_me
+  p_option:
+    extends: p_proposal
+    mod:
+      of:
+      - v_design
+      - to
+  p_exp_branch:
+    extends: p_branch
+    mod:
+      of:
+      - v_externalize
+      - from
+      with: p_experiment
+  p_push:
+    extends: m_shared
+    mod:
+      of:
+      - v_externalize
+      - from
+      with: p_branch
+  p_pr:
+    extends: p_branch
+    mod:
+      of:
+      - v_measure
+      - from
+      with: org_human
+  p_pr_closed:
+    extends: p_pr
+    mod:
+      of:
+      - v_externalize
+      - to
+      neg: true
   m_finite_window:
     extends: m_measure
     mod:
@@ -554,13 +588,8 @@ individuals:
   p_technical_term: {is: m_term}
   p_definition: {is: m_term}
   p_limit_target: {is: m_term}
-  p_option: {is: m_term}
   p_implementation: {is: m_term}
   p_principle: {is: m_term}
-  p_exp_branch: {is: m_term}
-  p_push: {is: m_term}
-  p_pr: {is: m_term}
-  p_pr_closed: {is: m_term}
   p_proof: {is: m_term}
   p_formalization: {is: m_term}
   p_counterexample: {is: m_term}
@@ -690,6 +719,7 @@ individuals:
   mem_q_goal: {is: m_interp}
   mem_turn_43: {is: m_turn}
   mem_d_tell_apart: {is: m_decision}
+  mem_d_term_nodes_4: {is: m_decision}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -739,6 +769,7 @@ individuals:
   mem_f_decision_4: {is: m_record}
   mem_f_decision_5: {is: m_record}
   mem_f_decision_6: {is: m_record}
+  mem_f_decision_7: {is: m_record}
   mem_f_turn_0: {is: m_record}
   mem_f_turn_1: {is: m_record}
   mem_f_turn_2: {is: m_record}
@@ -748,7 +779,6 @@ individuals:
   mem_f_term_0: {is: m_record}
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
-  mem_f_term_3: {is: m_record}
   mem_f_rule_0: {is: m_record}
   mem_f_rule_1: {is: m_record}
   mem_f_rule_2: {is: m_record}
@@ -2402,24 +2432,11 @@ facts:
   - {is: v_refer, from: p_limit_target, to: mem_q_norm}
   - {is: v_refer, from: p_limit_target, to: m_open}
   - {is: v_refer, from: p_limit_target, to: p_work_record}
-  - {is: v_refer, from: p_option, to: mem_q_norm}
-  - {is: v_refer, from: p_option, to: p_proposal}
   - {is: v_refer, from: p_implementation, to: mem_q_norm}
   - {is: v_refer, from: p_implementation, to: runtime}
   - {is: v_refer, from: p_principle, to: mem_q_norm}
   - {is: v_refer, from: p_principle, to: law_rule}
   - {is: v_refer, from: p_principle, to: p_proposal}
-  - {is: v_refer, from: p_exp_branch, to: mem_q_norm}
-  - {is: v_refer, from: p_exp_branch, to: p_branch}
-  - {is: v_refer, from: p_exp_branch, to: p_experiment}
-  - {is: v_refer, from: p_push, to: mem_q_norm}
-  - {is: v_refer, from: p_push, to: m_shared}
-  - {is: v_refer, from: p_pr, to: mem_q_norm}
-  - {is: v_refer, from: p_pr, to: p_branch}
-  - {is: v_refer, from: p_pr, to: m_shared}
-  - {is: v_refer, from: p_pr, to: org_human}
-  - {is: v_refer, from: p_pr_closed, to: mem_q_norm}
-  - {is: v_refer, from: p_pr_closed, to: p_pr}
   - {is: v_refer, from: p_proof, to: mem_q_norm}
   - {is: v_refer, from: p_proof, to: theorem_law}
   - {is: v_refer, from: p_formalization, to: mem_q_norm}
@@ -2735,7 +2752,6 @@ facts:
   - {is: v_express, from: p_definition, to: p_new_word}
   - {is: v_design, from: p_implementation, to: cscl}
   - {is: v_design, from: p_principle, to: p_implementation}
-  - {is: v_externalize, from: p_push, to: p_branch}
   - {is: v_measure, from: p_proof, to: p_formalization}
   - {is: v_express, from: p_formalization, to: theorem_law}
   - {is: v_express, from: p_fetch_step, to: p_external}
@@ -3333,6 +3349,17 @@ facts:
   - {is: v_refer, from: mem_d_tell_apart, to: mem_q_auto}
   - {is: v_refer, from: mem_d_tell_apart, to: org_me}
   - {is: v_design, from: mem_d_tell_apart, to: m_record}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: mem_r_root}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: mem_o_no_individual}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: mem_o_term_nodes}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: p_option}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: p_exp_branch}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: p_push}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: p_pr}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: p_pr_closed}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: memory}
+  - {is: v_refer, from: mem_d_term_nodes_4, to: org_me}
+  - {is: v_design, from: mem_d_term_nodes_4, to: memory}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3668,9 +3695,10 @@ facts:
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_canon_compact}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_drop_compose}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_tell_apart}
+  - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_4}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_canon_style}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_2}
-  - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_3}
+  - {is: v_fold, from: mem_f_decision_7, to: mem_d_term_nodes_3}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_1}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_2}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_4}
@@ -3718,27 +3746,22 @@ facts:
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
   - {is: v_fold, from: mem_f_term_0, to: p_definition}
   - {is: v_fold, from: mem_f_term_0, to: p_limit_target}
-  - {is: v_fold, from: mem_f_term_0, to: p_option}
   - {is: v_fold, from: mem_f_term_0, to: p_implementation}
   - {is: v_fold, from: mem_f_term_0, to: p_principle}
-  - {is: v_fold, from: mem_f_term_1, to: p_exp_branch}
-  - {is: v_fold, from: mem_f_term_1, to: p_push}
-  - {is: v_fold, from: mem_f_term_1, to: p_pr}
-  - {is: v_fold, from: mem_f_term_1, to: p_pr_closed}
-  - {is: v_fold, from: mem_f_term_1, to: p_proof}
+  - {is: v_fold, from: mem_f_term_0, to: p_proof}
   - {is: v_fold, from: mem_f_term_1, to: p_formalization}
   - {is: v_fold, from: mem_f_term_1, to: p_counterexample}
   - {is: v_fold, from: mem_f_term_1, to: p_defect}
-  - {is: v_fold, from: mem_f_term_2, to: p_undetermined}
-  - {is: v_fold, from: mem_f_term_2, to: p_external}
-  - {is: v_fold, from: mem_f_term_2, to: p_fetch_step}
-  - {is: v_fold, from: mem_f_term_2, to: p_term_change}
-  - {is: v_fold, from: mem_f_term_2, to: p_numbers}
+  - {is: v_fold, from: mem_f_term_1, to: p_undetermined}
+  - {is: v_fold, from: mem_f_term_1, to: p_external}
+  - {is: v_fold, from: mem_f_term_1, to: p_fetch_step}
+  - {is: v_fold, from: mem_f_term_1, to: p_term_change}
+  - {is: v_fold, from: mem_f_term_1, to: p_numbers}
   - {is: v_fold, from: mem_f_term_2, to: p_primitive}
   - {is: v_fold, from: mem_f_term_2, to: p_reason}
   - {is: v_fold, from: mem_f_term_2, to: p_ask}
-  - {is: v_fold, from: mem_f_term_3, to: p_tooling}
-  - {is: v_fold, from: mem_f_term_3, to: p_compaction}
+  - {is: v_fold, from: mem_f_term_2, to: p_tooling}
+  - {is: v_fold, from: mem_f_term_2, to: p_compaction}
   - {is: v_fold, from: mem_f_rule_0, to: p_01}
   - {is: v_fold, from: mem_f_rule_0, to: p_03}
   - {is: v_fold, from: mem_f_rule_0, to: p_04}

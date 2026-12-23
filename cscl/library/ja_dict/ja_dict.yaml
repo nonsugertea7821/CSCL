@@ -4210,6 +4210,26 @@ individuals:
     is: word
     val:
       text: 作業
+  w1053:
+    is: word
+    val:
+      text: 候補
+  w1054:
+    is: word
+    val:
+      text: 枝
+  w1055:
+    is: word
+    val:
+      text: 送出
+  w1056:
+    is: word
+    val:
+      text: 申請
+  w1057:
+    is: word
+    val:
+      text: 閉鎖
 facts:
 - is: v_use
   from: ja_dict
@@ -7412,3 +7432,18 @@ facts:
 - is: v_refer
   from: w1052
   to: memory.p_work
+- is: v_refer
+  from: w1053
+  to: memory.p_option
+- is: v_refer
+  from: w1054
+  to: memory.p_exp_branch
+- is: v_refer
+  from: w1055
+  to: memory.p_push
+- is: v_refer
+  from: w1056
+  to: memory.p_pr
+- is: v_refer
+  from: w1057
+  to: memory.p_pr_closed
