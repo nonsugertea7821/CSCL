@@ -1016,6 +1016,10 @@ records:
   id: mem_o_dict_one_word
   refs: [mem_d_dict_one_word, mem_t_dict_morph, ja_dict, v_express, mem_q_norm]
   does: [[v_express, ja_dict]]
+- is: m_measure
+  id: mem_t_py_parity_second
+  refs: [mem_t_py_parity, mem_d_py_removed, mem_o_proc_law, mem_turn_14, mem_turn_16, runtime, v_measure, mem_q_obj]
+  does: [[v_measure, runtime]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -1100,6 +1104,7 @@ vals:
   mem_t_msg_words: {count: 171}
   mem_t_nl_split: {count: 1194}
   mem_t_py_parity: {count: 160}
+  mem_t_py_parity_second: {count: 160}
   mem_t_dict_morph: {count: 76}
   mem_o_proc_law: {order: 0.12}
   mem_o_dict_one_word: {order: 0.15}

@@ -978,6 +978,10 @@ individuals:
     is: m_open
     val:
       order: 0.15
+  mem_t_py_parity_second:
+    is: m_measure
+    val:
+      count: 160
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1035,6 +1039,12 @@ individuals:
   mem_f_measure_6:
     is: m_record
   mem_f_measure_7:
+    is: m_record
+  mem_f_measure_8:
+    is: m_record
+  mem_f_measure_9:
+    is: m_record
+  mem_f_measure_10:
     is: m_record
   mem_f_decision_0:
     is: m_record
@@ -6287,6 +6297,30 @@ facts:
 - is: v_refer
   from: mem_o_dict_one_word
   to: mem_q_norm
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: mem_t_py_parity
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: mem_d_py_removed
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: mem_o_proc_law
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: mem_turn_14
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: mem_turn_16
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: runtime
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: v_measure
+- is: v_refer
+  from: mem_t_py_parity_second
+  to: mem_q_obj
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6959,6 +6993,36 @@ facts:
 - is: v_fold
   from: mem_f_measure_7
   to: mem_t_dict_morph
+- is: v_fold
+  from: mem_f_measure_8
+  to: mem_t_py_parity_second
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_0
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_1
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_2
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_3
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_4
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_5
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_6
+- is: v_fold
+  from: mem_f_measure_9
+  to: mem_f_measure_7
+- is: v_fold
+  from: mem_f_measure_10
+  to: mem_f_measure_8
 - is: v_fold
   from: mem_f_decision_0
   to: mem_d_mem
@@ -7682,3 +7746,6 @@ facts:
 - is: v_express
   from: mem_o_dict_one_word
   to: ja_dict
+- is: v_measure
+  from: mem_t_py_parity_second
+  to: runtime
