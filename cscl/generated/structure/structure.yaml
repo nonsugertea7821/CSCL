@@ -1,6 +1,6 @@
 domain: structure
 
-# 生成物: cscl gen-sig-class（手で編集しない）
+# generated: cscl gen-sig-class (do not edit)
 # K=4, H=5
 
 individuals:

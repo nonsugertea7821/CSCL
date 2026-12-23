@@ -2,7 +2,7 @@
 //! 使い方: cscl gen-sig-class [K=4] [H=5]
 use crate::tc::root;
 use crate::val::*;
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 const VARS: [(&str, &str); 11] = [("X", "var1"), ("Y", "var2"), ("U", "var3"), ("V", "var4"), ("S1", "var5"), ("S2", "var6"), ("K", "var7"), ("P", "var8"), ("A", "var9"), ("B", "var10"), ("L", "var11")];
 
@@ -33,7 +33,7 @@ fn neq(x: &str, y: &str) -> Val {
 }
 
 struct Gen {
-    rels: BTreeMap<String, String>,
+    rels: BTreeSet<String>,
     laws: Vec<String>,
     facts: Vec<Val>,
 }
@@ -47,7 +47,7 @@ impl Gen {
         }
         let rel = derive.gv("is").disp();
         self.facts.push(fact("v_derive", &id, derive));
-        self.rels.entry(rel.clone()).or_insert_with(|| format!("構造の類の計算: {}", &rel[3..]));
+        self.rels.insert(rel);
     }
 }
 
@@ -71,30 +71,14 @@ fn n2(r: &str, x: &str, y: &str) -> Val {
 
 /// structure.yaml の本文。
 pub fn generate(k: usize, h: usize) -> (String, usize, usize, usize) {
-    let mut edb: Vec<(String, String)> = [
-        ("node", "ノード"),
-        ("obj", "ノードの式の本体"),
-        ("dict", "辞書"),
-        ("lst", "リスト"),
-        ("lit", "リテラル"),
-        ("refto", "他のノードへの参照"),
-        ("key", "辞書の鍵"),
-        ("slot", "辞書の鍵と値の対の入れ物"),
-        ("skey", "入れ物の鍵"),
-        ("sval", "入れ物の値"),
-        ("kv", "辞書が持つ（鍵、リテラルの値）の組"),
-        ("pk", "組の鍵"),
-        ("plit", "値がリテラルの組"),
-        ("el", "リストの要素"),
-        ("len", "リストの長さ"),
-    ]
-    .iter()
-    .map(|(a, b)| (a.to_string(), b.to_string()))
-    .collect();
+    // 基の関係: node=ノード, obj=ノードの式の本体, dict=辞書, lst=リスト, lit=リテラル, refto=他のノードへの参照,
+    // key=辞書の鍵, slot=鍵と値の対の入れ物, skey=入れ物の鍵, sval=入れ物の値, kv=辞書が持つ（鍵、リテラルの値）の組,
+    // pk=組の鍵, plit=値がリテラルの組, el=リストの要素, len=リストの長さ, hx_i=高さがちょうど i
+    let mut edb: Vec<String> = ["node", "obj", "dict", "lst", "lit", "refto", "key", "slot", "skey", "sval", "kv", "pk", "plit", "el", "len"].iter().map(|a| a.to_string()).collect();
     for i in 0..=h {
-        edb.push((format!("hx_{i}"), format!("高さがちょうど{i}")));
+        edb.push(format!("hx_{i}"));
     }
-    let mut g = Gen { rels: BTreeMap::new(), laws: vec![], facts: vec![] };
+    let mut g = Gen { rels: BTreeSet::new(), laws: vec![], facts: vec![] };
     g.law("np_all", vec![b1("node", "A"), b1("node", "B"), neq("A", "B")], b2("np", "A", "B"));
     g.law("np_ref", vec![b2("w", "X", "Y"), b2("refto", "X", "A"), b2("refto", "Y", "B"), neq("A", "B")], b2("np", "A", "B"));
     g.law("topdiff_key", vec![b2("np", "A", "B"), b2("obj", "A", "X"), b2("obj", "B", "Y"), b2("key", "X", "K"), n2("key", "Y", "K")], b2("topdiff", "A", "B"));
@@ -185,7 +169,7 @@ pub fn generate(k: usize, h: usize) -> (String, usize, usize, usize) {
     let mut out: Vec<String> = vec![
         "domain: structure".into(),
         "".into(),
-        "# 生成物: cscl gen-sig-class（手で編集しない）".into(),
+        "# generated: cscl gen-sig-class (do not edit)".into(),
         format!("# K={k}, H={h}"),
         "".into(),
         "individuals:".into(),
@@ -194,10 +178,10 @@ pub fn generate(k: usize, h: usize) -> (String, usize, usize, usize) {
     for i in 6..12 {
         out.push(format!("  var{i}: {{is: variable}}"));
     }
-    for (n, _) in &edb {
+    for n in &edb {
         out.push(format!("  sc_{n}: {{is: law_relation}}"));
     }
-    for n in g.rels.keys() {
+    for n in &g.rels {
         out.push(format!("  {n}: {{is: law_relation}}"));
     }
     for n in &g.laws {
@@ -220,6 +204,6 @@ pub fn run(args: Vec<String>) -> i32 {
     let dir = root().join("cscl/generated/structure");
     std::fs::create_dir_all(&dir).ok();
     std::fs::write(dir.join("structure.yaml"), text).expect("write");
-    println!("規則 {nl}、関係 {nr}、文 {nf}");
+    println!("rules={nl} relations={nr} facts={nf}");
     0
 }

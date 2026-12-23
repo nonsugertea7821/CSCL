@@ -365,7 +365,7 @@ pub fn run(args: Vec<String>) -> i32 {
         // C4.5: ハートビートの本文（heartbeat_prompt.txt）が、生成した本文と一致
         row("C4.5", r.0 == 0, l.chars().skip(n.saturating_sub(60)).collect());
         let r = selfcmd(&["reread", &head.to_string_lossy()], &head);
-        let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("保証の重複")).collect();
+        let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("duplicate_guarantee")).collect();
         // C2.5: 毎回読む文: 保証する仕組みと重複する行が 0 件
         row("C2.5", r.0 == 0, d.join(" / ").chars().take(150).collect());
     }

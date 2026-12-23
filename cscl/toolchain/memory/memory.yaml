@@ -573,6 +573,7 @@ individuals:
   p_33: {is: m_rule}
   p_34: {is: m_rule}
   mem_t_proc_restore: {is: m_measure, val: {count: 6}}
+  mem_q_gen_ids: {is: m_interp, val: {count: 319}}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -2864,6 +2865,11 @@ facts:
   - {is: v_refer, from: mem_t_proc_restore, to: v_measure}
   - {is: v_refer, from: mem_t_proc_restore, to: mem_q_norm}
   - {is: v_measure, from: mem_t_proc_restore, to: m_rule}
+  - {is: v_refer, from: mem_q_gen_ids, to: mem_o_code_nl}
+  - {is: v_refer, from: mem_q_gen_ids, to: mem_q_recall_ids}
+  - {is: v_refer, from: mem_q_gen_ids, to: runtime}
+  - {is: v_refer, from: mem_q_gen_ids, to: v_express}
+  - {is: v_express, from: mem_q_gen_ids, to: runtime}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -2910,6 +2916,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_concept_in_domain}
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_hook_gap}
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_edit_direct}
+  - {is: v_fold, from: mem_f_interp_5, to: mem_q_gen_ids}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
