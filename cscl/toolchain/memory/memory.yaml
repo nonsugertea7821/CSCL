@@ -667,6 +667,9 @@ individuals:
   mem_turn_34: {is: m_turn}
   mem_q_instance: {is: m_interp}
   mem_turn_35: {is: m_turn}
+  mem_o_compose_names: {is: m_open, val: {order: 0.02}}
+  mem_q_compose: {is: m_interp}
+  mem_turn_36: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3151,6 +3154,25 @@ facts:
   - {is: v_refer, from: mem_turn_35, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_35, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_35, to: mem_k_index}
+  - {is: v_refer, from: mem_o_compose_names, to: mem_o_individual}
+  - {is: v_refer, from: mem_o_compose_names, to: mem_o_dict_one_word}
+  - {is: v_refer, from: mem_o_compose_names, to: int_total}
+  - {is: v_refer, from: mem_o_compose_names, to: ja_dict}
+  - {is: v_refer, from: mem_o_compose_names, to: concept_expression}
+  - {is: v_refer, from: mem_o_compose_names, to: runtime}
+  - {is: v_refer, from: mem_o_compose_names, to: mem_q_norm}
+  - {is: v_design, from: mem_o_compose_names, to: ja_dict}
+  - {is: v_refer, from: mem_q_compose, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_q_compose, to: mem_o_individual}
+  - {is: v_refer, from: mem_q_compose, to: int_total}
+  - {is: v_refer, from: mem_q_compose, to: org_human}
+  - {is: v_refer, from: mem_q_compose, to: org_me}
+  - {is: v_express, from: mem_q_compose, to: int_total}
+  - {is: v_refer, from: mem_turn_36, to: mem_q_compose}
+  - {is: v_refer, from: mem_turn_36, to: mem_o_compose_names}
+  - {is: v_refer, from: mem_turn_36, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_36, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_36, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3205,6 +3227,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_ref_shape}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_individual}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_instance}
+  - {is: v_fold, from: mem_f_interp_6, to: mem_q_compose}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3320,6 +3343,7 @@ facts:
   - {is: v_fold, from: mem_f_open_14, to: mem_o_canon_system}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_proc_modality}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_individual}
+  - {is: v_fold, from: mem_f_open_14, to: mem_o_compose_names}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_2}
@@ -3508,6 +3532,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_33}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_34}
   - {is: v_fold, from: mem_f_turn_4, to: mem_turn_35}
+  - {is: v_fold, from: mem_f_turn_4, to: mem_turn_36}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
