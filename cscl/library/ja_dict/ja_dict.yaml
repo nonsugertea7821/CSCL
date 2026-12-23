@@ -4198,6 +4198,26 @@ individuals:
     is: word
     val:
       text: 宿題
+  w1050:
+    is: word
+    val:
+      text: 既決
+  w1051:
+    is: word
+    val:
+      text: 節目
+  w1052:
+    is: word
+    val:
+      text: 欠陥
+  w1053:
+    is: word
+    val:
+      text: 保留
+  w1054:
+    is: word
+    val:
+      text: 作業
 facts:
 - is: v_use
   from: ja_dict
@@ -7391,3 +7411,18 @@ facts:
 - is: v_refer
   from: w1049
   to: memory.p_work_record
+- is: v_refer
+  from: w1050
+  to: memory.p_settled
+- is: v_refer
+  from: w1051
+  to: memory.p_milestone
+- is: v_refer
+  from: w1052
+  to: memory.p_defect
+- is: v_refer
+  from: w1053
+  to: memory.p_undetermined
+- is: v_refer
+  from: w1054
+  to: memory.p_work

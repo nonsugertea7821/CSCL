@@ -188,6 +188,42 @@ nodes:
       - v_refer
       - from
       with: p_experiment
+  p_settled:
+    extends: m_decision
+    mod:
+      of:
+      - v_refer
+      - from
+      with: org_human
+  p_milestone:
+    extends: m_open
+    mod:
+      of:
+      - v_refer
+      - from
+      with: pil_purpose
+  p_defect:
+    extends: m_open
+    mod:
+      of:
+      - v_design
+      - to
+      with: theorem_law
+  p_undetermined:
+    extends: m_interp
+    mod:
+      of:
+      - v_measure
+      - to
+      with: theorem_law
+      neg: true
+  p_work:
+    extends: m_record
+    mod:
+      of:
+      - v_design
+      - from
+      with: org_me
   m_finite_window:
     extends: m_measure
     mod:
@@ -544,9 +580,6 @@ individuals:
   p_proof: {is: m_term}
   p_formalization: {is: m_term}
   p_counterexample: {is: m_term}
-  p_defect: {is: m_term}
-  p_undetermined: {is: m_term}
-  p_milestone: {is: m_term}
   p_external: {is: m_term}
   p_fetch_step: {is: m_term}
   p_term_change: {is: m_term}
@@ -603,7 +636,6 @@ individuals:
   mem_turn_23: {is: m_turn}
   mem_q_edit_direct: {is: m_interp}
   mem_turn_24: {is: m_turn}
-  p_settled: {is: m_term}
   p_ask: {is: m_term}
   p_27: {is: m_ban}
   p_tooling: {is: m_term}
@@ -627,7 +659,6 @@ individuals:
   mem_d_term_nodes: {is: m_decision}
   mem_q_dict_status: {is: m_interp}
   mem_turn_28: {is: m_turn}
-  p_work: {is: m_term}
   p_compaction: {is: m_term}
   p_35: {is: m_rule}
   p_36: {is: m_rule}
@@ -642,6 +673,7 @@ individuals:
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
+  mem_d_term_nodes_3: {is: m_decision}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -691,7 +723,6 @@ individuals:
   mem_f_term_0: {is: m_record}
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
-  mem_f_term_3: {is: m_record}
   mem_f_rule_0: {is: m_record}
   mem_f_rule_1: {is: m_record}
   mem_f_rule_2: {is: m_record}
@@ -2373,15 +2404,6 @@ facts:
   - {is: v_refer, from: p_counterexample, to: mem_q_norm}
   - {is: v_refer, from: p_counterexample, to: p_formalization}
   - {is: v_refer, from: p_counterexample, to: m_measure}
-  - {is: v_refer, from: p_defect, to: mem_q_norm}
-  - {is: v_refer, from: p_defect, to: theorem_law}
-  - {is: v_refer, from: p_defect, to: m_open}
-  - {is: v_refer, from: p_undetermined, to: mem_q_norm}
-  - {is: v_refer, from: p_undetermined, to: theorem_law}
-  - {is: v_refer, from: p_undetermined, to: m_interp}
-  - {is: v_refer, from: p_milestone, to: mem_q_norm}
-  - {is: v_refer, from: p_milestone, to: pil_purpose}
-  - {is: v_refer, from: p_milestone, to: m_open}
   - {is: v_refer, from: p_external, to: mem_q_norm}
   - {is: v_refer, from: p_external, to: org_tool}
   - {is: v_refer, from: p_external, to: org_system}
@@ -2793,9 +2815,6 @@ facts:
   - {is: v_refer, from: mem_turn_24, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_24, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_24, to: mem_k_index}
-  - {is: v_refer, from: p_settled, to: mem_q_norm}
-  - {is: v_refer, from: p_settled, to: m_decision}
-  - {is: v_refer, from: p_settled, to: org_human}
   - {is: v_refer, from: p_ask, to: mem_q_norm}
   - {is: v_refer, from: p_ask, to: org_human}
   - {is: v_refer, from: p_ask, to: org_me}
@@ -2960,9 +2979,6 @@ facts:
   - {is: v_refer, from: mem_turn_28, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_28, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_28, to: mem_k_index}
-  - {is: v_refer, from: p_work, to: mem_q_norm}
-  - {is: v_refer, from: p_work, to: org_me}
-  - {is: v_refer, from: p_work, to: m_measure}
   - {is: v_refer, from: p_compaction, to: mem_q_norm}
   - {is: v_refer, from: p_compaction, to: org_system}
   - {is: v_refer, from: p_compaction, to: m_canon}
@@ -2991,8 +3007,6 @@ facts:
   - {is: v_refer, from: mem_turn_29, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_29, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_29, to: mem_k_index}
-  - {is: v_refer, from: p_work, to: m_interp}
-  - {is: v_refer, from: p_work, to: m_decision}
   - {is: v_refer, from: mem_d_canon_compact, to: mem_r_root}
   - {is: v_refer, from: mem_d_canon_compact, to: mem_d_stop_guarantee}
   - {is: v_refer, from: mem_d_canon_compact, to: p_36}
@@ -3051,6 +3065,16 @@ facts:
   - {is: v_refer, from: mem_d_term_nodes_2, to: memory}
   - {is: v_refer, from: mem_d_term_nodes_2, to: org_me}
   - {is: v_design, from: mem_d_term_nodes_2, to: memory}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: mem_r_root}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: mem_o_term_nodes}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: p_settled}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: p_milestone}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: p_defect}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: p_undetermined}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: p_work}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: memory}
+  - {is: v_refer, from: mem_d_term_nodes_3, to: org_me}
+  - {is: v_design, from: mem_d_term_nodes_3, to: memory}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3364,6 +3388,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_canon_compact}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_canon_style}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_2}
+  - {is: v_fold, from: mem_f_decision_6, to: mem_d_term_nodes_3}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_1}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_2}
   - {is: v_fold, from: mem_f_turn_0, to: mem_turn_3}
@@ -3410,20 +3435,15 @@ facts:
   - {is: v_fold, from: mem_f_term_1, to: p_proof}
   - {is: v_fold, from: mem_f_term_1, to: p_formalization}
   - {is: v_fold, from: mem_f_term_1, to: p_counterexample}
-  - {is: v_fold, from: mem_f_term_1, to: p_defect}
-  - {is: v_fold, from: mem_f_term_2, to: p_undetermined}
-  - {is: v_fold, from: mem_f_term_2, to: p_milestone}
-  - {is: v_fold, from: mem_f_term_2, to: p_external}
+  - {is: v_fold, from: mem_f_term_1, to: p_external}
   - {is: v_fold, from: mem_f_term_2, to: p_fetch_step}
   - {is: v_fold, from: mem_f_term_2, to: p_term_change}
   - {is: v_fold, from: mem_f_term_2, to: p_numbers}
   - {is: v_fold, from: mem_f_term_2, to: p_primitive}
   - {is: v_fold, from: mem_f_term_2, to: p_reason}
-  - {is: v_fold, from: mem_f_term_3, to: p_settled}
-  - {is: v_fold, from: mem_f_term_3, to: p_ask}
-  - {is: v_fold, from: mem_f_term_3, to: p_tooling}
-  - {is: v_fold, from: mem_f_term_3, to: p_work}
-  - {is: v_fold, from: mem_f_term_3, to: p_compaction}
+  - {is: v_fold, from: mem_f_term_2, to: p_ask}
+  - {is: v_fold, from: mem_f_term_2, to: p_tooling}
+  - {is: v_fold, from: mem_f_term_2, to: p_compaction}
   - {is: v_fold, from: mem_f_rule_0, to: p_01}
   - {is: v_fold, from: mem_f_rule_0, to: p_03}
   - {is: v_fold, from: mem_f_rule_0, to: p_04}
