@@ -142,7 +142,7 @@ fn canon_hook_cases() {
     e.fire("UserPromptSubmit", "h", json!({}));
     case("システムの通知のターンは、記憶が変わっていなくても、Stop が通る", e.fire("Stop", "h", json!({"transcript_path": transcript(&t, "task_notification")})).is_none());
     e.fire("UserPromptSubmit", "q", json!({}));
-    let ask = json!({"last_assistant_message": "proceed\u{ff1f}", "stop_hook_active": true});
+    let ask = json!({"last_assistant_message": "proceed?", "stop_hook_active": true});
     let o = e.fire("Stop", "q", ask.clone());
     case("a turn ending by asking is sent back once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
     case("the same turn's next question passes", e.fire("Stop", "q", ask).is_none());
