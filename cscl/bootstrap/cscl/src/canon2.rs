@@ -297,7 +297,24 @@ pub fn block() -> String {
     v.join("\n")
 }
 
+/// The output style that puts the definitions (purpose, norm and memory canon) into the system prompt.
+fn style() -> String {
+    format!("---\nname: cscl-canon\ndescription: CSCL canon\nkeep-coding-instructions: true\n---\n\n# CSCL canon\n\n{}\n", definitions())
+}
+
 pub fn run_gen_claude(args: Vec<String>) -> i32 {
+    if args.iter().any(|a| a == "--style") {
+        let f = root().join(".claude/output-styles/cscl-canon.md");
+        if args.iter().any(|a| a == "--check") {
+            let ok = std::fs::read_to_string(&f).map_or(false, |t| t == style());
+            println!("{}", if ok { "output style matches the canon" } else { "output style differs from the canon (run gen-claude-block --style)" });
+            return if ok { 0 } else { 1 };
+        }
+        std::fs::create_dir_all(f.parent().unwrap()).expect("dir");
+        std::fs::write(&f, style()).expect("write");
+        println!("output style written");
+        return 0;
+    }
     let p: PathBuf = root().join("CLAUDE.md");
     let s = std::fs::read_to_string(&p).unwrap_or_default();
     let prefix = "<!-- canon:begin";
