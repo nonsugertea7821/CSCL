@@ -199,7 +199,7 @@ pub fn turn_ref(args: &[String]) -> (i32, String) {
         m.insert("reason".into(), Val::from(reason.as_str()));
         let v = Val::Map(m);
         std::fs::write(&ackf, json_dumps(&v, false)).ok();
-        p!("報告した版を更新: {}", v.repr());
+        p!("acknowledged: {}", v.repr());
         return (0, o);
     }
     let ack_hash: Option<String> = ack.as_ref().and_then(|a| a.get("hash")).and_then(|x| x.as_str()).map(String::from);
@@ -217,10 +217,10 @@ pub fn turn_ref(args: &[String]) -> (i32, String) {
             mine.retain(|f| f.get("at").and_then(|a| a.parse::<f64>().ok()).unwrap_or(0.0) >= sv);
         }
         let ok = !mine.is_empty() && !unreported;
-        p!("参照の記録 {} 件（全体 {} 件）/ カノン {h} / 報告した版 {ack_s}", mine.len(), lines.len());
-        p!("目的・規範のカノン: {}", if defined { "報告済み（ハッシュを検査）" } else { "人への報告が未了（ハッシュの検査なし）" });
-        let why = format!("{}{}", if mine.is_empty() { "このターンの参照の記録なし " } else { "" }, if unreported { "目的・規範のカノンに、人へ報告していない変更あり。報告してから --ack " } else { "" });
-        p!("受け入れ条件: {}", if ok { "満たす".to_string() } else { format!("満たさない（{why}）") });
+        p!("refs={} total={} canon={h} ack={ack_s}", mine.len(), lines.len());
+        p!("purpose_norm_canon: {}", if defined { "reported (hash checked)" } else { "not yet reported (hash not checked)" });
+        let why = format!("{}{}", if mine.is_empty() { "no reference record in this turn " } else { "" }, if unreported { "unreported change in purpose/norm canon; report it, then --ack " } else { "" });
+        p!("acceptance: {}", if ok { "PASS".to_string() } else { format!("FAIL ({why})") });
         return (if ok { 0 } else { 1 }, o);
     }
     let inds = d.gv("individuals").as_map().cloned().unwrap_or_default();
@@ -310,7 +310,7 @@ pub fn run_gen_claude(args: Vec<String>) -> i32 {
     }
     if args.iter().any(|a| a == "--check") {
         let ok = cur.map_or(true, |m| m.as_str() == new);
-        println!("{}", if ok { "CLAUDE.md の区画は memory.yaml のカノンと一致" } else { "CLAUDE.md の区画が、memory.yaml のカノンと違う（gen-claude-block を実行する）" });
+        println!("{}", if ok { "CLAUDE.md block matches the memory.yaml canon" } else { "CLAUDE.md block differs from the memory.yaml canon (run gen-claude-block)" });
         return if ok { 0 } else { 1 };
     }
     let out = match cur {
@@ -321,7 +321,7 @@ pub fn run_gen_claude(args: Vec<String>) -> i32 {
         }
     };
     std::fs::write(&p, out).expect("write");
-    println!("区画を書いた");
+    println!("block written");
     0
 }
 
