@@ -107,7 +107,7 @@ pub fn run_turn_origin(args: Vec<String>) -> i32 {
         println!("ターン {}: {}", ts.len(), parts.join(", "));
     } else if let (Some(i), false) = (args.iter().position(|a| a == "--facts"), ts.is_empty()) {
         let key = args.get(i + 1).cloned().unwrap_or_default();
-        let lines: Vec<String> = order(ts.last().unwrap()).iter().map(|o| format!("- is: v_refer\n  from: {o}\n  to: {key}")).collect();
+        let lines: Vec<String> = order(ts.last().unwrap()).iter().map(|o| format!("  - {{is: v_refer, from: {o}, to: {key}}}")).collect();
         println!("{}", lines.join("\n"));
     } else if let Some(l) = ts.last() {
         println!("{}", order(l).join(" "));

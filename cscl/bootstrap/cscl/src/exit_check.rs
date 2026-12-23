@@ -477,16 +477,9 @@ pub fn run(args: Vec<String>) -> i32 {
     // C4.10 概念を足す前の手順（前提 P3）: base から足したすべての節点を、head の決定（m_decision・m_adr）が参照する
     {
         let added: Vec<String> = gl(&mh, "nodes").into_iter().filter(|x| !gl(&mb, "nodes").contains(x)).collect();
-        let rec = yload(&std::fs::read_to_string(head.join("experiments/memory_domain/records.yaml")).unwrap_or_default());
-        let mut refd: BTreeSet<String> = BTreeSet::new();
-        for r in rec.as_list().cloned().unwrap_or_else(|| rec.gv("records").as_list().cloned().unwrap_or_default()) {
-            let k = r.gv("is").disp();
-            if k == "m_decision" || k == "m_adr" {
-                for t in r.gv("refs").as_list().cloned().unwrap_or_default() {
-                    refd.insert(t.disp());
-                }
-            }
-        }
+        let rec = yload(&std::fs::read_to_string(head.join("cscl/toolchain/memory/memory.yaml")).unwrap_or_default());
+        let decision = |x: &str| matches!(rec.gv("individuals").gv(x).gv("is").disp().as_str(), "m_decision" | "m_adr");
+        let refd: BTreeSet<String> = rec.gv("facts").as_list().cloned().unwrap_or_default().iter().filter(|f| f.gs("is") == Some("v_refer") && decision(&f.gv("from").disp())).map(|f| f.gv("to").disp()).collect();
         let miss: Vec<String> = added.iter().filter(|x| !refd.contains(*x)).cloned().collect();
         // C4.10: 概念を足す前の手順（P3）: base から足した節点のすべてを、決定の記録が参照する
         row("C4.10", miss.is_empty(), format!("{} {miss:?}", added.len()));

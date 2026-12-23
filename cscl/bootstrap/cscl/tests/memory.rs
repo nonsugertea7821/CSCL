@@ -1,4 +1,4 @@
-//! 記憶ドメインの検査: 索引性（I1〜I3）と、records.yaml から作った memory.yaml が、いまの memory.yaml と一致すること。
+//! 記憶ドメインの検査: 索引性（I1〜I3）と、memory.yaml を束ね直した結果が、いまの memory.yaml と一致すること。
 use std::path::Path;
 
 #[test]
@@ -9,7 +9,7 @@ fn memory_domain() {
     assert!(ok, "索引性の検査が不合格: {out}");
     let (text, _) = cscl::mem::build_memory_text();
     let cur = std::fs::read_to_string(cscl::mem::memory_path()).unwrap();
-    assert_eq!(text, cur, "memory.yaml が records.yaml から作った内容と違う（cscl build-memory で反映する）");
+    assert_eq!(text, cur, "memory.yaml の束ね方が正規の形と違う（cscl build-memory で反映する）");
     // 探索: 概念を 1 つ指定すると、答えは小さい側の逆引きに含まれる
     let m = cscl::mem::load();
     let (ans, read) = m.about(&["memory".to_string(), "interp".to_string()]);
@@ -31,4 +31,13 @@ fn next_work() {
     let n = m.next();
     assert!(!n.is_empty(), "順序を持つ開いた問いがある");
     assert!(n.iter().all(|k| !closed.contains(k)));
+}
+
+/// 記憶の記録は、ライブラリの syntax の外の書き方を持たない（型検査が拒む）。
+#[test]
+fn no_foreign_notation() {
+    cscl::tc::set_root(&std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap());
+    let d = cscl::val::Val::parse(&std::fs::read_to_string(cscl::mem::memory_path()).unwrap()).unwrap();
+    let keys: Vec<String> = d.keys();
+    assert_eq!(keys, ["domain", "axes", "nodes", "individuals", "facts"]);
 }

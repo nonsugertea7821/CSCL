@@ -338,7 +338,7 @@ impl<'a> Machine<'a> {
             let near = found.iter().map(|(d, _, _)| *d).min();
             let shifts: BTreeSet<(String, String)> = found.iter().filter(|(d, _, _)| Some(*d) == near).map(|(_, r, k)| (r.clone(), k.clone())).collect();
             // 語彙にない / {r}（c は {k}）
-            let list = if shifts.is_empty() { "none".to_string() } else { shifts.iter().map(|(r, k)| format!(" (c: {k})")).collect::<Vec<_>>().join(", ") };
+            let list = if shifts.is_empty() { "none".to_string() } else { shifts.iter().map(|(r, k)| format!("{r} (c: {k})")).collect::<Vec<_>>().join(", ") };
             // {pos} の {name} を新しい個体 c に替えると pre が成り立つ。R(c, {name}) の候補: {list}
             out.push(format!("{pos}: replacing {name} with a new c satisfies pre; R(c, {name}): {list}"));
         }

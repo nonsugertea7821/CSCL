@@ -1,5 +1,5 @@
 //! 記憶ドメイン（cscl/toolchain/memory/memory.yaml）の読み出し（recall）・生成（build-memory）・索引性の検査（index-check）。
-//! experiments/memory_domain の recall.py・build_memory.py・test_index.py の移植。
+//! 記録は memory.yaml に、ライブラリの syntax で直接書く。
 use crate::tc;
 use crate::val::*;
 use std::collections::{HashMap, HashSet};
@@ -432,79 +432,61 @@ fn folds(records: &[(String, String)]) -> Vec<(String, Vec<String>)> {
     out
 }
 
-fn mp(pairs: Vec<(&str, Val)>) -> Val {
-    let mut m = Val::map();
-    for (k, v) in pairs {
-        m.set(k, v);
+/// Flow form of a value, as the library files write individuals and facts.
+fn flow(v: &Val) -> String {
+    if let Some(m) = v.as_map() {
+        return format!("{{{}}}", m.iter().map(|(k, x)| format!("{k}: {}", flow(x))).collect::<Vec<_>>().join(", "));
     }
-    m
+    if let Some(l) = v.as_list() {
+        return format!("[{}]", l.iter().map(flow).collect::<Vec<_>>().join(", "));
+    }
+    match v.as_str() {
+        Some(s) if s.chars().all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c)) && s.starts_with(|c: char| c.is_ascii_alphabetic()) && !matches!(s, "true" | "false" | "null") => s.to_string(),
+        Some(s) => serde_json::to_string(s).expect("string"),
+        None => v.disp(),
+    }
 }
 
-/// records.yaml を memory.yaml に反映した結果（と、件数の行）。
+/// memory.yaml with the fold nodes (mem_f_*) regenerated from its records. Records are written in the file itself, in library syntax;
+/// domain, axes and nodes are kept as written, individuals and facts are laid out one per line. (text, summary)
 pub fn build_memory_text() -> (String, String) {
-    let r = Val::parse(&std::fs::read_to_string(tc::root().join("experiments/memory_domain/records.yaml")).expect("records.yaml")).expect("records.yaml");
-    let mut d = Val::parse(&std::fs::read_to_string(memory_path()).expect("memory.yaml")).expect("memory.yaml");
-    let does: Vec<(String, String, String)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().flat_map(|x| x.gv("does").as_list().cloned().unwrap_or_default().iter().map(|p| { let l = p.as_list().cloned().unwrap_or_default(); (x.gv("id").disp(), l.get(0).map(|y| y.disp()).unwrap_or_default(), l.get(1).map(|y| y.disp()).unwrap_or_default()) }).collect::<Vec<_>>()).collect();
-    let does_verbs: HashSet<String> = does.iter().map(|d| d.1.clone()).collect();
-    let recs: Vec<(String, String, Vec<String>, Vec<String>)> = r.gv("records").as_list().cloned().unwrap_or_default().iter().map(|x| (x.gv("is").disp(), x.gv("id").disp(), x.gv("refs").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default(), x.gv("after").as_list().map(|l| l.iter().map(|y| y.disp()).collect()).unwrap_or_default())).collect();
-    let vals = r.gv("vals").clone();
-    let fl = folds(&recs.iter().map(|(k, id, _, _)| (k.clone(), id.clone())).collect::<Vec<_>>());
-    let fold_ids: HashSet<&String> = fl.iter().map(|(k, _)| k).collect();
-    let mut ids: HashSet<String> = recs.iter().map(|(_, id, _, _)| id.clone()).collect();
-    ids.extend(fl.iter().map(|(k, _)| k.clone()));
-    let mut inds = Val::map();
-    for (k, v) in d.gv("individuals").as_map().cloned().unwrap_or_default() {
-        if !ids.contains(&k) {
-            inds.set(&k, v);
-        }
-    }
-    for (kind, rid, _, _) in &recs {
-        let mut e = mp(vec![("is", Val::from(kind.as_str()))]);
-        if let Some(v) = vals.get(rid) {
-            e.set("val", v.clone());
-        }
-        inds.set(rid, e);
-    }
-    for (k, _) in &fl {
-        inds.set(k, mp(vec![("is", Val::from("m_record"))]));
-    }
-    let mut facts: Vec<Val> = d.gv("facts").as_list().cloned().unwrap_or_default().into_iter().filter(|f| {
-        let is = f.get("is").map(s_of).unwrap_or_default();
-        let _ = (&is, &does_verbs);
-        !f.get("from").map_or(false, |x| ids.contains(&s_of(x)))
-    }).collect();
-    let fact = |is: &str, a: &str, b: &str| mp(vec![("is", Val::from(is)), ("from", Val::from(a)), ("to", Val::from(b))]);
-    for (_, rid, refs, _) in &recs {
-        for t in refs {
-            facts.push(fact("v_refer", rid, t));
-        }
-    }
+    let text = std::fs::read_to_string(memory_path()).expect("memory.yaml");
+    let d = Val::parse(&text).expect("memory.yaml");
+    let head = &text[..text.find("\nindividuals:").expect("individuals") + 1];
+    let is_fold = |k: &str| k.starts_with("mem_f_");
+    let mut inds: Vec<(String, Val)> = d.gv("individuals").as_map().cloned().unwrap_or_default().into_iter().filter(|(k, _)| !is_fold(k)).collect();
+    let recs: Vec<(String, String)> = inds.iter().map(|(k, v)| (v.gv("is").disp(), k.clone())).filter(|(is, _)| is.starts_with("m_")).collect();
+    let fl = folds(&recs);
+    let mut facts: Vec<Val> = d.gv("facts").as_list().cloned().unwrap_or_default().into_iter().filter(|f| f.gs("is") != Some("v_fold")).collect();
+    let n = facts.len();
     for (k, ch) in &fl {
+        let mut e = Val::map();
+        e.set("is", Val::from("m_record"));
+        inds.push((k.clone(), e));
         for c in ch {
-            facts.push(fact("v_fold", k, c));
+            let mut f = Val::map();
+            for (key, x) in [("is", "v_fold"), ("from", k.as_str()), ("to", c.as_str())] {
+                f.set(key, Val::from(x));
+            }
+            facts.push(f);
         }
     }
-    for (_, rid, _, aft) in &recs {
-        for t in aft {
-            facts.push(fact("v_come_after", rid, t));
-        }
+    let mut out = format!("{head}individuals:\n");
+    for (k, v) in &inds {
+        out.push_str(&format!("  {k}: {}\n", flow(v)));
     }
-    for (rid, v, t) in &does {
-        facts.push(fact(v, rid, t));
+    out.push_str("facts:\n");
+    for f in &facts {
+        out.push_str(&format!("  - {}\n", flow(f)));
     }
-    d.set("individuals", inds);
-    d.set("facts", Val::List(facts));
-    let nrefs: usize = recs.iter().map(|t| t.2.len()).sum();
-    let nafter: usize = recs.iter().map(|t| t.3.len()).sum();
-    let summary = format!("{} records, {} folds, {} refs{}", ids.len() - fold_ids.len(), fl.len(), nrefs, if nafter > 0 { format!(", {nafter} after") } else { String::new() });
-    (safe_dump_with(&d, false), summary)
+    (out, format!("records={} folds={} facts={n}", recs.len(), fl.len()))
 }
 
-/// 内容（does）を持たない解釈・測定・決定の id（content_lost.txt に載せたものを除く）。足した時点で書かせる（前提 P2）。
+/// 内容（参照・順序のほかの事実）を持たない解釈・測定・決定の id（content_lost.txt に載せたものを除く）。足した時点で書かせる（前提 P2）。
 pub fn content_missing() -> Vec<String> {
-    let r = Val::parse(&std::fs::read_to_string(tc::root().join("experiments/memory_domain/records.yaml")).unwrap_or_default()).unwrap_or(Val::map());
+    let m = load();
     let lost: HashSet<String> = std::fs::read_to_string(tc::root().join("cscl/toolchain/memory/content_lost.txt")).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
-    r.gv("records").as_list().cloned().unwrap_or_default().iter().filter(|x| matches!(x.gv("is").disp().as_str(), "m_interp" | "m_measure" | "m_decision") && x.gv("does").as_list().map_or(true, |l| l.is_empty()) && !lost.contains(&x.gv("id").disp())).map(|x| x.gv("id").disp()).collect()
+    m.i.iter().filter(|(k, is)| matches!(is.as_str(), "m_interp" | "m_measure" | "m_decision") && m.content.get(k).map_or(true, |c| c.is_empty()) && !lost.contains(k)).map(|(k, _)| k.clone()).collect()
 }
 
 pub fn run_build_memory(args: Vec<String>) -> i32 {
@@ -518,12 +500,12 @@ pub fn run_build_memory(args: Vec<String>) -> i32 {
         let cur = std::fs::read_to_string(memory_path()).unwrap_or_default();
         println!("{summary}");
         if cur == text {
-            // memory.yaml は records.yaml から作った内容と一致
-            println!("memory.yaml matches records.yaml");
+            // memory.yaml は、束ね直した内容と一致
+            println!("memory.yaml is in canonical form");
             return 0;
         }
-        // memory.yaml は records.yaml から作った内容と違う
-        println!("memory.yaml differs from records.yaml");
+        // memory.yaml は、束ね直した内容と違う
+        println!("memory.yaml is not in canonical form (run cscl build-memory)");
         return 1;
     }
     std::fs::write(memory_path(), text).expect("write memory.yaml");

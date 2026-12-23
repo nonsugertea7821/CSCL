@@ -16,8 +16,8 @@
 
 ## 手順
 
-1. `experiments/memory_domain/records.yaml` に、記録（種類 `is`・識別子 `id`・参照先 `refs`）を書く。原文と表示語は書かない。
-2. `cscl build-memory` が、`cscl/library/memory/memory.yaml` の個体と事実と法則を書く。
+1. `cscl/toolchain/memory/memory.yaml` の `individuals` に `識別子: {is: 種類}` を、`facts` に `{is: 動詞, from: 識別子, to: 識別子}` を、直接書く。原文と表示語は書かない。
+2. `cscl build-memory` が、束ね（`mem_f_*`）を作り直し、1 行 1 件の形にそろえる。
 3. 検査: `cscl tc`。
 4. 引き出し: `cscl recall keys`（キーの一覧）、`cscl recall KEY`（参照の連鎖）、`cscl recall about 概念`（逆引き）、`cscl recall measure`（読込量）。索引性の検査は `cscl index-check`。
 5. 変異検査: `mutate_memory.py`（M0〜M7）。
@@ -32,7 +32,7 @@
 ## 追記（2026-12-19）: 記録は自然言語を持たない
 記録の個体は、種類だけを持ち、表示語（display）と本文（val.text）を持たない。内容は、概念（領域の個体・ノード）と他の記録への参照（`v_refer`）で表す。
 理由: 自然言語は同義と多義を持つので、目的（一意に記述する）に合わない。本文は、読む範囲も増やす（規範）。
-- `records.yaml`: 記録（種類・識別子・参照先）。`cscl build-memory`: memory.yaml の記録と参照を、records.yaml に合わせる（法則と関係は保つ。`--check` で、一致だけ確かめる）。Python 版（`records.py`・`build_memory.py`・`recall.py`・`test_index.py`・`mutate_memory.py`）は、Rust 版との一致を確かめた基準として残す。
+- 記録の原本は memory.yaml だけである。ライブラリの syntax にない書き方（`refs` など）は、型検査が拒む。
 - `m_record` の親を、文章（passage。字そのもの）から、概念体系制御言語で書かれる情報（`information_entity_express_from_cscl`）に変えた。種類 `m_quote`（人の原文）を外し、`m_recon` を `m_interp`（私の解釈）にした。
 - 検査（`cscl/bootstrap/memory/check_memory.py`）: 記録が display・val.text を持てば違反。記録は参照先を 1 つ以上持つ。報告が写すカノンの版は、カノンの参照先の整列した要約（`val.sig`）。
 - 結果: `results/no_text.md`。
