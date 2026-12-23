@@ -400,7 +400,7 @@ pub fn run(args: Vec<String>) -> i32 {
                 }
             }
             for x in pl.get(id).cloned().unwrap_or_default() {
-                if !lawtext.contains(&format!("\n  {x}:\n")) {
+                if !lawtext.contains(&format!("\n  {x}:\n")) && !lawtext.contains(&format!("\n  {x}: {{")) {
                     bad.push(miss(&x));
                 }
             }
