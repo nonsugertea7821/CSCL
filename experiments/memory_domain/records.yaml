@@ -1230,6 +1230,10 @@ records:
   id: mem_d_proc_records
   refs: [mem_o_proc_law, mem_turn_14, m_rule, m_ban, m_term, heartbeat, law_rule, mem_r_root]
   does: [[v_design, law_rule]]
+- is: m_interp
+  id: mem_q_exit_ids
+  refs: [mem_o_code_nl, mem_t_nl_split, m_exit_check, mem_k_index, v_express]
+  does: [[v_express, m_exit_check]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}
@@ -1313,6 +1317,7 @@ vals:
   mem_t_msg_cover: {count: 96}
   mem_t_msg_words: {count: 171}
   mem_t_nl_split: {count: 1194}
+  mem_q_exit_ids: {count: 488}
   mem_t_py_parity: {count: 160}
   mem_t_py_parity_second: {count: 160}
   mem_t_dict_morph: {count: 76}

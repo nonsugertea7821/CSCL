@@ -1121,6 +1121,10 @@ individuals:
     is: m_rule
   mem_d_proc_records:
     is: m_decision
+  mem_q_exit_ids:
+    is: m_interp
+    val:
+      count: 488
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -6678,6 +6682,21 @@ facts:
 - is: v_refer
   from: mem_d_proc_records
   to: mem_r_root
+- is: v_refer
+  from: mem_q_exit_ids
+  to: mem_o_code_nl
+- is: v_refer
+  from: mem_q_exit_ids
+  to: mem_t_nl_split
+- is: v_refer
+  from: mem_q_exit_ids
+  to: m_exit_check
+- is: v_refer
+  from: mem_q_exit_ids
+  to: mem_k_index
+- is: v_refer
+  from: mem_q_exit_ids
+  to: v_express
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -6789,6 +6808,9 @@ facts:
 - is: v_fold
   from: mem_f_interp_4
   to: mem_q_nl_priority
+- is: v_fold
+  from: mem_f_interp_4
+  to: mem_q_exit_ids
 - is: v_fold
   from: mem_f_open_0
   to: mem_o_ref_scope
@@ -8373,3 +8395,6 @@ facts:
 - is: v_design
   from: mem_d_proc_records
   to: law_rule
+- is: v_express
+  from: mem_q_exit_ids
+  to: m_exit_check
