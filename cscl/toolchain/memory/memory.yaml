@@ -552,6 +552,13 @@ individuals:
   mem_turn_23: {is: m_turn}
   mem_q_edit_direct: {is: m_interp}
   mem_turn_24: {is: m_turn}
+  p_settled: {is: m_term}
+  p_ask: {is: m_term}
+  p_27: {is: m_ban}
+  p_tooling: {is: m_term}
+  p_28: {is: m_rule}
+  mem_t_stop_ask: {is: m_measure}
+  mem_turn_25: {is: m_turn}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -594,10 +601,12 @@ individuals:
   mem_f_turn_0: {is: m_record}
   mem_f_turn_1: {is: m_record}
   mem_f_turn_2: {is: m_record}
+  mem_f_turn_3: {is: m_record}
   mem_f_term_0: {is: m_record}
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
   mem_f_term_3: {is: m_record}
+  mem_f_term_4: {is: m_record}
   mem_f_rule_0: {is: m_record}
   mem_f_rule_1: {is: m_record}
   mem_f_rule_2: {is: m_record}
@@ -2717,6 +2726,30 @@ facts:
   - {is: v_refer, from: mem_turn_24, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_24, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_24, to: mem_k_index}
+  - {is: v_refer, from: p_settled, to: mem_q_norm}
+  - {is: v_refer, from: p_settled, to: m_decision}
+  - {is: v_refer, from: p_settled, to: org_human}
+  - {is: v_refer, from: p_ask, to: mem_q_norm}
+  - {is: v_refer, from: p_ask, to: org_human}
+  - {is: v_refer, from: p_ask, to: org_me}
+  - {is: v_refer, from: p_27, to: p_settled}
+  - {is: v_express, from: p_27, to: p_ask}
+  - {is: v_refer, from: p_tooling, to: mem_q_norm}
+  - {is: v_refer, from: p_tooling, to: runtime}
+  - {is: v_refer, from: p_tooling, to: org_tool}
+  - {is: v_refer, from: p_28, to: p_tooling}
+  - {is: v_design, from: p_28, to: runtime}
+  - {is: v_refer, from: mem_t_stop_ask, to: p_27}
+  - {is: v_refer, from: mem_t_stop_ask, to: mem_d_proc_records}
+  - {is: v_refer, from: mem_t_stop_ask, to: org_system}
+  - {is: v_refer, from: mem_t_stop_ask, to: v_measure}
+  - {is: v_refer, from: mem_t_stop_ask, to: mem_q_norm}
+  - {is: v_measure, from: mem_t_stop_ask, to: org_system}
+  - {is: v_refer, from: mem_turn_25, to: mem_t_stop_ask}
+  - {is: v_refer, from: mem_turn_25, to: p_28}
+  - {is: v_refer, from: mem_turn_25, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_25, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_25, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -2956,6 +2989,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_anonymous}
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_refs_untyped}
   - {is: v_fold, from: mem_f_measure_8, to: mem_t_memory_state}
+  - {is: v_fold, from: mem_f_measure_8, to: mem_t_stop_ask}
   - {is: v_fold, from: mem_f_measure_9, to: mem_f_measure_0}
   - {is: v_fold, from: mem_f_measure_9, to: mem_f_measure_1}
   - {is: v_fold, from: mem_f_measure_9, to: mem_f_measure_2}
@@ -3036,6 +3070,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_22}
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_23}
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_24}
+  - {is: v_fold, from: mem_f_turn_3, to: mem_turn_25}
   - {is: v_fold, from: mem_f_term_0, to: p_miss}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
@@ -3068,6 +3103,9 @@ facts:
   - {is: v_fold, from: mem_f_term_3, to: p_numbers}
   - {is: v_fold, from: mem_f_term_3, to: p_primitive}
   - {is: v_fold, from: mem_f_term_3, to: p_reason}
+  - {is: v_fold, from: mem_f_term_4, to: p_settled}
+  - {is: v_fold, from: mem_f_term_4, to: p_ask}
+  - {is: v_fold, from: mem_f_term_4, to: p_tooling}
   - {is: v_fold, from: mem_f_rule_0, to: p_01}
   - {is: v_fold, from: mem_f_rule_0, to: p_03}
   - {is: v_fold, from: mem_f_rule_0, to: p_04}
@@ -3089,3 +3127,4 @@ facts:
   - {is: v_fold, from: mem_f_rule_2, to: p_24}
   - {is: v_fold, from: mem_f_rule_2, to: p_25}
   - {is: v_fold, from: mem_f_rule_2, to: p_26}
+  - {is: v_fold, from: mem_f_rule_2, to: p_28}

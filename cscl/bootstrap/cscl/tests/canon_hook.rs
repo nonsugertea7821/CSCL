@@ -141,6 +141,11 @@ fn canon_hook_cases() {
     case("人の発言のターンで、記憶が変わっていれば、Stop が通る", e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")})).is_none());
     e.fire("UserPromptSubmit", "h", json!({}));
     case("システムの通知のターンは、記憶が変わっていなくても、Stop が通る", e.fire("Stop", "h", json!({"transcript_path": transcript(&t, "task_notification")})).is_none());
+    e.fire("UserPromptSubmit", "q", json!({}));
+    let ask = json!({"last_assistant_message": "proceed\u{ff1f}", "stop_hook_active": true});
+    let o = e.fire("Stop", "q", ask.clone());
+    case("a turn ending by asking is sent back once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
+    case("the same turn's next question passes", e.fire("Stop", "q", ask).is_none());
     for c in ["git push origin main", "git push -u origin HEAD:main", "git push --force origin impl/canon", "git push -f", "gh pr merge 292", "gh pr ready 292", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api repos/o/r/pulls/1/ccr/auto_merge -X PUT"] {
         let g = e.guard(c);
         case(&format!("止める: {c}"), g);

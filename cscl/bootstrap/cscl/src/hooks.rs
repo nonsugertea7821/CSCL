@@ -307,6 +307,15 @@ fn render_procedures(text: &str) -> String {
     out
 }
 
+/// Whether the last assistant message of the turn ends with a question mark.
+fn ends_by_asking(data: &Value) -> bool {
+    let text = data.get("last_assistant_message").and_then(|x| x.as_str()).map(String::from).or_else(|| {
+        let t = std::fs::read_to_string(data.get("transcript_path")?.as_str()?).ok()?;
+        t.lines().rev().filter_map(|l| serde_json::from_str::<Value>(l).ok()).find(|r| r["type"] == "assistant").and_then(|r| r["message"]["content"].as_array()?.iter().rev().find_map(|c| c["text"].as_str().map(String::from)))
+    });
+    text.map_or(false, |t| t.trim_end().ends_with(['?', '\u{ff1f}']))
+}
+
 pub fn canon_hook() -> i32 {
     let Some(data) = stdin_json() else { return 0 };
     let root = project_root();
@@ -336,6 +345,17 @@ pub fn canon_hook() -> i32 {
         let (_, o) = run_ref(&root, &["--brief", "--session", &sid]);
         jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("canon UserPromptSubmit\n{o}")}}));
     } else if ev == "Stop" {
+        // A turn that ends by asking is sent back once (p_27), also after another Stop block; the same turn's next question passes.
+        let mut st = read_state();
+        let turn = st.get(&sid).and_then(|x| x.as_f64()).map(|t| t.to_string()).unwrap_or_default();
+        let key = format!("{sid}#asked");
+        if ends_by_asking(&data) && st.get(&key).and_then(|x| x.as_str()) != Some(turn.as_str()) {
+            std::fs::create_dir_all(&mem).ok();
+            st.insert(key, json!(turn));
+            let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
+            jout(json!({"decision": "block", "reason": "p_27 [p_settled] ¬ v_express p_ask: if a settled policy or instruction answers the question, do the work now instead of asking. If only the person can decide it, ask it again."}));
+            return 0;
+        }
         if data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0)) {
             return 0;
         }
