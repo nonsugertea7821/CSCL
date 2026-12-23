@@ -264,6 +264,14 @@ individuals:
   placed_by_parent: {is: law_rule}
   placed_deduced: {is: law_rule}
   monotone: {is: law_rule}
+  r_with: {is: law_relation}
+  has_with: {is: law_rule}
+  deny_below_same: {is: law_rule}
+  deny_above_same: {is: law_rule}
+  deny_below_with: {is: law_rule}
+  deny_below_all: {is: law_rule}
+  deny_above_with: {is: law_rule}
+  deny_above_all: {is: law_rule}
   parents_unordered: {is: law_rule}
   sees: {is: law_rule}
   sibling: {is: law_rule}
@@ -1063,3 +1071,75 @@ facts:
   - {is: v_assume, from: collected_kind, to: {is: of, from: var1, to: v_collect}}
   - {is: v_assume, from: collected_kind, to: {is: to, from: var1, to: var2}}
   - {is: v_derive, from: collected_kind, to: {is: r_collected, from: var2}}
+  - {is: v_assume, from: deny_below_with, to: {is: mod, from: var1, to: var2}}
+  - {is: v_assume, from: deny_below_with, to: {is: neg, from: var2, to: true}}
+  - {is: v_assume, from: deny_below_with, to: {is: of, from: var2, to: var3}}
+  - {is: v_assume, from: deny_below_with, to: {is: position, from: var2, to: var4}}
+  - {is: v_assume, from: deny_below_with, to: {is: r_ancestor, from: var1, to: var5}}
+  - {is: v_assume, from: deny_below_with, to: {is: mod, from: var5, to: var6}}
+  - {is: v_assume, from: deny_below_with, to: {is: neg, from: var6, to: true, neg: true}}
+  - {is: v_assume, from: deny_below_with, to: {is: of, from: var6, to: var3}}
+  - {is: v_assume, from: deny_below_with, to: {is: position, from: var6, to: var4}}
+  - {is: v_assume, from: deny_below_with, to: {is: with, from: var2, to: var7}}
+  - {is: v_assume, from: deny_below_with, to: {is: with, from: var6, to: var8}}
+  - {is: v_require, from: deny_below_with, to: {is: r_below, from: var8, to: var7, neg: true}}
+  - {is: v_assume, from: deny_below_all, to: {is: mod, from: var1, to: var2}}
+  - {is: v_assume, from: deny_below_all, to: {is: neg, from: var2, to: true}}
+  - {is: v_assume, from: deny_below_all, to: {is: of, from: var2, to: var3}}
+  - {is: v_assume, from: deny_below_all, to: {is: position, from: var2, to: var4}}
+  - {is: v_assume, from: deny_below_all, to: {is: r_ancestor, from: var1, to: var5}}
+  - {is: v_assume, from: deny_below_all, to: {is: mod, from: var5, to: var6}}
+  - {is: v_assume, from: deny_below_all, to: {is: neg, from: var6, to: true, neg: true}}
+  - {is: v_assume, from: deny_below_all, to: {is: of, from: var6, to: var3}}
+  - {is: v_assume, from: deny_below_all, to: {is: position, from: var6, to: var4}}
+  - {is: v_assume, from: deny_below_all, to: {is: r_with, from: var2, neg: true}}
+  - {is: v_require, from: deny_below_all, to: {is: same, from: var1, to: var1, neg: true}}
+  - {is: v_assume, from: deny_above_with, to: {is: mod, from: var1, to: var2}}
+  - {is: v_assume, from: deny_above_with, to: {is: neg, from: var2, to: true}}
+  - {is: v_assume, from: deny_above_with, to: {is: of, from: var2, to: var3}}
+  - {is: v_assume, from: deny_above_with, to: {is: position, from: var2, to: var4}}
+  - {is: v_assume, from: deny_above_with, to: {is: r_ancestor, from: var5, to: var1}}
+  - {is: v_assume, from: deny_above_with, to: {is: mod, from: var5, to: var6}}
+  - {is: v_assume, from: deny_above_with, to: {is: neg, from: var6, to: true, neg: true}}
+  - {is: v_assume, from: deny_above_with, to: {is: of, from: var6, to: var3}}
+  - {is: v_assume, from: deny_above_with, to: {is: position, from: var6, to: var4}}
+  - {is: v_assume, from: deny_above_with, to: {is: with, from: var2, to: var7}}
+  - {is: v_assume, from: deny_above_with, to: {is: with, from: var6, to: var8}}
+  - {is: v_require, from: deny_above_with, to: {is: r_below, from: var8, to: var7, neg: true}}
+  - {is: v_assume, from: deny_above_all, to: {is: mod, from: var1, to: var2}}
+  - {is: v_assume, from: deny_above_all, to: {is: neg, from: var2, to: true}}
+  - {is: v_assume, from: deny_above_all, to: {is: of, from: var2, to: var3}}
+  - {is: v_assume, from: deny_above_all, to: {is: position, from: var2, to: var4}}
+  - {is: v_assume, from: deny_above_all, to: {is: r_ancestor, from: var5, to: var1}}
+  - {is: v_assume, from: deny_above_all, to: {is: mod, from: var5, to: var6}}
+  - {is: v_assume, from: deny_above_all, to: {is: neg, from: var6, to: true, neg: true}}
+  - {is: v_assume, from: deny_above_all, to: {is: of, from: var6, to: var3}}
+  - {is: v_assume, from: deny_above_all, to: {is: position, from: var6, to: var4}}
+  - {is: v_assume, from: deny_above_all, to: {is: r_with, from: var2, neg: true}}
+  - {is: v_require, from: deny_above_all, to: {is: same, from: var1, to: var1, neg: true}}
+  - {is: v_assume, from: has_with, to: {is: with, from: var1, to: var2}}
+  - {is: v_derive, from: has_with, to: {is: r_with, from: var1}}
+  - {is: v_assume, from: deny_below_same, to: {is: mod, from: var1, to: var2}}
+  - {is: v_assume, from: deny_below_same, to: {is: neg, from: var2, to: true}}
+  - {is: v_assume, from: deny_below_same, to: {is: of, from: var2, to: var3}}
+  - {is: v_assume, from: deny_below_same, to: {is: position, from: var2, to: var4}}
+  - {is: v_assume, from: deny_below_same, to: {is: r_ancestor, from: var1, to: var5}}
+  - {is: v_assume, from: deny_below_same, to: {is: mod, from: var5, to: var6}}
+  - {is: v_assume, from: deny_below_same, to: {is: neg, from: var6, to: true, neg: true}}
+  - {is: v_assume, from: deny_below_same, to: {is: of, from: var6, to: var3}}
+  - {is: v_assume, from: deny_below_same, to: {is: position, from: var6, to: var4}}
+  - {is: v_assume, from: deny_below_same, to: {is: with, from: var2, to: var7}}
+  - {is: v_assume, from: deny_below_same, to: {is: with, from: var6, to: var7}}
+  - {is: v_require, from: deny_below_same, to: {is: same, from: var1, to: var1, neg: true}}
+  - {is: v_assume, from: deny_above_same, to: {is: mod, from: var1, to: var2}}
+  - {is: v_assume, from: deny_above_same, to: {is: neg, from: var2, to: true}}
+  - {is: v_assume, from: deny_above_same, to: {is: of, from: var2, to: var3}}
+  - {is: v_assume, from: deny_above_same, to: {is: position, from: var2, to: var4}}
+  - {is: v_assume, from: deny_above_same, to: {is: r_ancestor, from: var5, to: var1}}
+  - {is: v_assume, from: deny_above_same, to: {is: mod, from: var5, to: var6}}
+  - {is: v_assume, from: deny_above_same, to: {is: neg, from: var6, to: true, neg: true}}
+  - {is: v_assume, from: deny_above_same, to: {is: of, from: var6, to: var3}}
+  - {is: v_assume, from: deny_above_same, to: {is: position, from: var6, to: var4}}
+  - {is: v_assume, from: deny_above_same, to: {is: with, from: var2, to: var7}}
+  - {is: v_assume, from: deny_above_same, to: {is: with, from: var6, to: var7}}
+  - {is: v_require, from: deny_above_same, to: {is: same, from: var1, to: var1, neg: true}}

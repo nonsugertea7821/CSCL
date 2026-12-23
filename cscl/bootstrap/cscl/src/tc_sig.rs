@@ -175,7 +175,8 @@ pub fn generate(k: usize, h: usize) -> (String, usize, usize, usize) {
         "individuals:".into(),
         "  structure: {is: domain}".into(),
     ];
-    for i in 6..12 {
+    // var1..var8 are declared in ontology
+    for i in 9..12 {
         out.push(format!("  var{i}: {{is: variable}}"));
     }
     for n in &edb {

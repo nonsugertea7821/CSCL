@@ -5,9 +5,6 @@ domain: structure
 
 individuals:
   structure: {is: domain}
-  var6: {is: variable}
-  var7: {is: variable}
-  var8: {is: variable}
   var9: {is: variable}
   var10: {is: variable}
   var11: {is: variable}
