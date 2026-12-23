@@ -16,6 +16,7 @@ fn main() {
         Some("worlds-check") => std::process::exit(tc_run::run_worlds_check(rest)),
         Some("exit-check") => std::process::exit(cscl::exit_check::run(rest)),
         Some("recall") => std::process::exit(cscl::mem::run_recall(rest)),
+        Some("compose-names") => std::process::exit(cscl::compose::run_compose(rest)),
         Some("nl-scan") => std::process::exit(cscl::nlscan::run(rest)),
         Some("indistinct-world") => std::process::exit(cscl::indist::run(rest)),
         Some("build-memory") => std::process::exit(cscl::mem::run_build_memory(rest)),
