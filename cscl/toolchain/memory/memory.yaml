@@ -548,6 +548,10 @@ individuals:
   mem_turn_21: {is: m_turn}
   mem_q_concept_in_domain: {is: m_interp}
   mem_turn_22: {is: m_turn}
+  mem_q_hook_gap: {is: m_interp}
+  mem_turn_23: {is: m_turn}
+  mem_q_edit_direct: {is: m_interp}
+  mem_turn_24: {is: m_turn}
   mem_f_interp_0: {is: m_record}
   mem_f_interp_1: {is: m_record}
   mem_f_interp_2: {is: m_record}
@@ -2690,6 +2694,29 @@ facts:
   - {is: v_refer, from: mem_turn_22, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_22, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_22, to: mem_k_index}
+  - {is: v_refer, from: mem_q_hook_gap, to: mem_o_record_structure}
+  - {is: v_refer, from: mem_q_hook_gap, to: mem_t_memory_state}
+  - {is: v_refer, from: mem_q_hook_gap, to: one_structure}
+  - {is: v_refer, from: mem_q_hook_gap, to: memory}
+  - {is: v_refer, from: mem_q_hook_gap, to: org_system}
+  - {is: v_refer, from: mem_q_hook_gap, to: mem_q_norm}
+  - {is: v_measure, from: mem_q_hook_gap, to: memory}
+  - {is: v_refer, from: mem_turn_23, to: mem_q_hook_gap}
+  - {is: v_refer, from: mem_turn_23, to: mem_o_record_structure}
+  - {is: v_refer, from: mem_turn_23, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_23, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_23, to: mem_k_index}
+  - {is: v_refer, from: mem_q_edit_direct, to: mem_d_py_removed}
+  - {is: v_refer, from: mem_q_edit_direct, to: runtime}
+  - {is: v_refer, from: mem_q_edit_direct, to: memory}
+  - {is: v_refer, from: mem_q_edit_direct, to: org_human}
+  - {is: v_refer, from: mem_q_edit_direct, to: mem_q_obj}
+  - {is: v_design, from: mem_q_edit_direct, to: runtime}
+  - {is: v_refer, from: mem_turn_24, to: mem_q_edit_direct}
+  - {is: v_refer, from: mem_turn_24, to: mem_q_hook_gap}
+  - {is: v_refer, from: mem_turn_24, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_24, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_24, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -2734,6 +2761,8 @@ facts:
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_syntax_review}
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_no_merge}
   - {is: v_fold, from: mem_f_interp_5, to: mem_q_concept_in_domain}
+  - {is: v_fold, from: mem_f_interp_5, to: mem_q_hook_gap}
+  - {is: v_fold, from: mem_f_interp_5, to: mem_q_edit_direct}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3005,6 +3034,8 @@ facts:
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_20}
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_21}
   - {is: v_fold, from: mem_f_turn_2, to: mem_turn_22}
+  - {is: v_fold, from: mem_f_turn_2, to: mem_turn_23}
+  - {is: v_fold, from: mem_f_turn_2, to: mem_turn_24}
   - {is: v_fold, from: mem_f_term_0, to: p_miss}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
