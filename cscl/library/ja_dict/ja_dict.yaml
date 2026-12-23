@@ -4178,6 +4178,26 @@ individuals:
     is: word
     val:
       text: ブランチ
+  w1045:
+    is: word
+    val:
+      text: 外れ
+  w1046:
+    is: word
+    val:
+      text: 試行
+  w1047:
+    is: word
+    val:
+      text: 予告
+  w1048:
+    is: word
+    val:
+      text: 成果
+  w1049:
+    is: word
+    val:
+      text: 宿題
 facts:
 - is: v_use
   from: ja_dict
@@ -7356,3 +7376,18 @@ facts:
 - is: v_refer
   from: w1044
   to: memory.p_branch
+- is: v_refer
+  from: w1045
+  to: memory.p_miss
+- is: v_refer
+  from: w1046
+  to: memory.p_experiment
+- is: v_refer
+  from: w1047
+  to: memory.p_prereg
+- is: v_refer
+  from: w1048
+  to: memory.p_result_record
+- is: v_refer
+  from: w1049
+  to: memory.p_work_record
