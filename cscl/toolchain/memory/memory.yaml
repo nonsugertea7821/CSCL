@@ -2969,6 +2969,8 @@ facts:
   - {is: v_refer, from: mem_turn_29, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_29, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_29, to: mem_k_index}
+  - {is: v_refer, from: p_work, to: m_interp}
+  - {is: v_refer, from: p_work, to: m_decision}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
