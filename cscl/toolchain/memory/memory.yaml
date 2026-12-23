@@ -660,6 +660,8 @@ individuals:
   mem_o_proc_modality: {is: m_open, val: {order: 0.08}}
   mem_t_proc_distinct: {is: m_measure, val: {count: 3}}
   mem_turn_32: {is: m_turn}
+  mem_q_ref_shape: {is: m_interp}
+  mem_turn_33: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -712,6 +714,7 @@ individuals:
   mem_f_turn_1: {is: m_record}
   mem_f_turn_2: {is: m_record}
   mem_f_turn_3: {is: m_record}
+  mem_f_turn_4: {is: m_record}
   mem_f_term_0: {is: m_record}
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
@@ -3100,6 +3103,17 @@ facts:
   - {is: v_refer, from: mem_turn_32, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_32, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_32, to: mem_k_index}
+  - {is: v_refer, from: mem_q_ref_shape, to: mem_t_proc_distinct}
+  - {is: v_refer, from: mem_q_ref_shape, to: mem_o_proc_modality}
+  - {is: v_refer, from: mem_q_ref_shape, to: one_structure}
+  - {is: v_refer, from: mem_q_ref_shape, to: m_term}
+  - {is: v_refer, from: mem_q_ref_shape, to: org_human}
+  - {is: v_refer, from: mem_q_ref_shape, to: org_me}
+  - {is: v_express, from: mem_q_ref_shape, to: m_term}
+  - {is: v_refer, from: mem_turn_33, to: mem_q_ref_shape}
+  - {is: v_refer, from: mem_turn_33, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_33, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_33, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3151,6 +3165,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_unregistered}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_dict_status}
   - {is: v_fold, from: mem_f_interp_6, to: mem_q_canon_system}
+  - {is: v_fold, from: mem_f_interp_6, to: mem_q_ref_shape}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3450,6 +3465,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_30}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_31}
   - {is: v_fold, from: mem_f_turn_3, to: mem_turn_32}
+  - {is: v_fold, from: mem_f_turn_4, to: mem_turn_33}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
