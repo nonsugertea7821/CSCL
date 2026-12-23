@@ -98,7 +98,8 @@ impl Mem {
 
     pub fn line(&self, k: &str) -> String {
         match self.kind.get(k) {
-            None => format!("({}) {k}", if self.nodes.contains(k) { "ノード" } else { "領域の個体" }),
+            // ノード / 領域の個体
+            None => format!("({}) {k}", if self.nodes.contains(k) { "node" } else { "individual" }),
             Some(is) => {
                 let c = self.content.get(k).map(|c| format!(" | {}", c.join(", "))).unwrap_or_default();
                 format!("[{is}] {k} → {}{c}", self.refs.get(k).map(|r| r.join(", ")).unwrap_or_default())
@@ -193,7 +194,8 @@ pub fn run_recall(args: Vec<String>) -> i32 {
     let a = match args.first() {
         Some(a) => a.as_str(),
         None => {
-            eprintln!("使い方: cscl recall keys | top | about C [C2] | measure | KEY");
+            // 使い方: cscl recall keys | top | about C [C2] | measure | KEY
+            eprintln!("usage: cscl recall keys | top | about C [C2] | measure | KEY");
             return 2;
         }
     };
@@ -201,16 +203,19 @@ pub fn run_recall(args: Vec<String>) -> i32 {
         "keys" => println!("{}", m.keys().join("\n")),
         "top" => {
             let (e, c) = m.top();
-            println!("入口 {} 件:\n{}\n概念 {} 件: {}", e.len(), e.iter().map(|k| format!("  {}\t{k}", m.kind[k])).collect::<Vec<_>>().join("\n"), c.len(), c.join(", "));
+            // 入口 {} 件:\n{}\n概念 {} 件: {}
+            println!("entries={}\n{}\nconcepts={}: {}", e.len(), e.iter().map(|k| format!("  {}\t{k}", m.kind[k])).collect::<Vec<_>>().join("\n"), c.len(), c.join(", "));
         }
         "about" => {
             if args.len() < 2 {
-                eprintln!("使い方: cscl recall about C [C2]");
+                // 使い方: cscl recall about C [C2]
+                eprintln!("usage: cscl recall about C [C2]");
                 return 2;
             }
             let (ans, read) = m.about(&args[1..]);
             println!("{}", ans.iter().map(|k| m.line(k)).collect::<Vec<_>>().join("\n"));
-            println!("読んだ記録 {read} 件、答え {} 件", ans.len());
+            // 読んだ記録 {read} 件、答え {} 件
+            println!("read={read} answers={}", ans.len());
         }
         "context" => {
             // 記録の文脈: その記録を node: で参照する文書の行（ADR 0016）。--coverage で、開いた問いの何件に文脈があるかを数える
@@ -219,9 +224,11 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             if args.get(1).map(|s| s.as_str()) == Some("--coverage") {
                 let c = citing(&open);
                 let with = open.iter().filter(|k| c.contains_key(*k)).count();
-                println!("閉じていない開いた問い {} 件のうち、node: で参照する文書の行がある {} 件、ない {} 件", open.len(), with, open.len() - with);
+                // 閉じていない開いた問い {} 件のうち、node: で参照する文書の行がある {} 件、ない {} 件
+                println!("open={} cited={} uncited={}", open.len(), with, open.len() - with);
                 for k in open.iter().filter(|k| !c.contains_key(*k)) {
-                    println!("  文脈なし: {k}");
+                    //   文脈なし: {k}
+                    println!("  uncited: {k}");
                 }
             } else if let Some(k) = args.get(1) {
                 let c = citing(&[k.clone()]);
@@ -245,7 +252,8 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             }
             let open: usize = g.values().sum();
             let n: usize = g.values().filter(|&&c| c > 1).sum();
-            println!("閉じていない開いた問い {open} 件のうち、概念（参照先の集合）で区別できない記録 {n} 件");
+            // 閉じていない開いた問い {open} 件のうち、概念（参照先の集合）で区別できない記録 {n} 件
+            println!("open={open} indistinct={n}");
         }
         "classes" => {
             // 種類と参照先の集合が同じ記録の類（他の記録と区別できない記録）
@@ -259,7 +267,8 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             }
             let mut kinds: Vec<String> = m.i.iter().map(|(_, is)| is.clone()).collect::<HashSet<_>>().into_iter().collect();
             kinds.sort();
-            println!("| 種類 | 記録 | 類 | 大きさ 2 以上の類 | その類に入る記録 | 割合 |");
+            // | 種類 | 記録 | 類 | 大きさ 2 以上の類 | その類に入る記録 | 割合 |
+            println!("| kind | records | classes | classes>=2 | records_in_them | ratio |");
             println!("|---|---|---|---|---|---|");
             let (mut ta, mut tb) = (0, 0);
             for kd in &kinds {
@@ -271,10 +280,12 @@ pub fn run_recall(args: Vec<String>) -> i32 {
                 tb += inb;
                 println!("| {kd} | {n} | {} | {} | {inb} | {}% |", cl.len(), big.len(), if n > 0 { inb * 100 / n } else { 0 });
             }
-            println!("| 全体 | {ta} | {} | {} | {tb} | {}% |", g.len(), g.values().filter(|v| v.len() > 1).count(), if ta > 0 { tb * 100 / ta } else { 0 });
+            // | 全体 | {ta} | {} | {} | {tb} | {}% |
+            println!("| all | {ta} | {} | {} | {tb} | {}% |", g.len(), g.values().filter(|v| v.len() > 1).count(), if ta > 0 { tb * 100 / ta } else { 0 });
             if args.iter().any(|a| a == "--list") {
                 for ((kd, r), v) in g.iter().filter(|(_, v)| v.len() > 1) {
-                    println!("{} {} 件 [{}] → {}", kd, v.len(), r.join(", "), v.join(" "));
+                    // {} {} 件 [{}] → {}
+                    println!("{} count={} [{}] → {}", kd, v.len(), r.join(", "), v.join(" "));
                 }
             }
         }
@@ -283,11 +294,14 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             for k in &n {
                 println!("{}", m.line(k));
             }
-            println!("次の作業 {} 件", n.len());
+            // 次の作業 {} 件
+            println!("next={}", n.len());
         }
         "measure" => {
-            println!("記録 {} 件、キーの一覧 {} 行", m.i.len(), m.keys().len());
-            println!("各記録を引いたときの読込量（参照の連鎖の記録の数）:");
+            // 記録 {} 件、キーの一覧 {} 行
+            println!("records={} key_lines={}", m.i.len(), m.keys().len());
+            // 各記録を引いたときの読込量（参照の連鎖の記録の数）:
+            println!("records read per key:");
             let mut sizes: Vec<(&String, usize)> = m.i.iter().map(|(k, _)| (k, m.closure(k).len())).collect();
             sizes.sort_by(|a, b| b.1.cmp(&a.1));
             for (k, v) in &sizes {
@@ -295,7 +309,8 @@ pub fn run_recall(args: Vec<String>) -> i32 {
             }
             let mx = sizes.iter().map(|t| t.1).max().unwrap_or(0);
             let avg = sizes.iter().map(|t| t.1).sum::<usize>() as f64 / sizes.len() as f64;
-            println!("最大 {mx} 件 / 平均 {avg:.1} 件");
+            // 最大 {mx} 件 / 平均 {avg:.1} 件
+            println!("max={mx} avg={avg:.1}");
         }
         k => {
             for x in m.closure(k) {
@@ -318,18 +333,23 @@ pub fn index_check() -> (String, bool) {
     let kinds = m.i.iter().map(|(_, is)| is).collect::<HashSet<_>>().len();
     let mut bad: Vec<String> = vec![];
     if !miss.is_empty() {
-        bad.push(format!("I3: 入口から届かない記録 {} 件: {:?}", miss.len(), miss.iter().take(5).collect::<Vec<_>>()));
+        // I3: 入口から届かない記録 {} 件: {:?}
+        bad.push(format!("I3: unreachable={} {:?}", miss.len(), miss.iter().take(5).collect::<Vec<_>>()));
     }
     if ents.len() > kinds * B {
-        bad.push(format!("I2: 入口 {} 件が上限 {} を超える", ents.len(), kinds * B));
+        // I2: 入口 {} 件が上限 {} を超える
+        bad.push(format!("I2: entries={} limit={}", ents.len(), kinds * B));
     }
     let (ans, read) = m.about(&["memory".to_string()]);
     let n = m.i.iter().filter(|(k, _)| m.refs.get(k).map_or(false, |r| r.iter().any(|x| x == "memory"))).count();
     if read != n || ans.len() > read {
-        bad.push("I1: about の読んだ記録の数が、概念を参照する記録の数と合わない".to_string());
+        // I1: about の読んだ記録の数が、概念を参照する記録の数と合わない
+        bad.push("I1: about read count mismatch".to_string());
     }
-    let mut out = format!("記録 {}、入口 {}（上限 {}）、概念 {}、届かない {}\n", m.i.len(), ents.len(), kinds * B, cons.len(), miss.len());
-    out.push_str(&if bad.is_empty() { "合格".to_string() } else { format!("不合格: {}", bad.join("; ")) });
+    // 記録 {}、入口 {}（上限 {}）、概念 {}、届かない {}\n
+    let mut out = format!("records={} entries={} limit={} concepts={} unreachable={}\n", m.i.len(), ents.len(), kinds * B, cons.len(), miss.len());
+    // 合格 / 不合格: {}
+    out.push_str(&if bad.is_empty() { "PASS".to_string() } else { format!("FAIL: {}", bad.join("; ")) });
     (out, bad.is_empty())
 }
 
@@ -457,10 +477,12 @@ pub fn run_build_memory(args: Vec<String>) -> i32 {
         let cur = std::fs::read_to_string(memory_path()).unwrap_or_default();
         println!("{summary}");
         if cur == text {
-            println!("memory.yaml は records.yaml から作った内容と一致");
+            // memory.yaml は records.yaml から作った内容と一致
+            println!("memory.yaml matches records.yaml");
             return 0;
         }
-        println!("memory.yaml は records.yaml から作った内容と違う");
+        // memory.yaml は records.yaml から作った内容と違う
+        println!("memory.yaml differs from records.yaml");
         return 1;
     }
     std::fs::write(memory_path(), text).expect("write memory.yaml");
