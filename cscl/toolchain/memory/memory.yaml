@@ -219,16 +219,14 @@ nodes:
     extends: p_branch
     mod:
       of:
-      - v_externalize
+      - v_measure
       - from
-      with: p_experiment
   p_push:
-    extends: m_shared
+    extends: p_branch
     mod:
       of:
       - v_externalize
       - from
-      with: p_branch
   p_pr:
     extends: p_branch
     mod:
