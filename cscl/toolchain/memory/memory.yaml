@@ -720,6 +720,9 @@ individuals:
   mem_d_term_nodes_4: {is: m_decision}
   mem_d_history_kept: {is: m_decision}
   mem_turn_44: {is: m_turn}
+  mem_o_abstraction: {is: m_open, val: {order: 0.02}}
+  mem_q_abstraction: {is: m_interp}
+  mem_turn_45: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3371,6 +3374,27 @@ facts:
   - {is: v_refer, from: mem_turn_44, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_44, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_44, to: mem_k_index}
+  - {is: v_refer, from: mem_o_abstraction, to: mem_o_no_individual}
+  - {is: v_refer, from: mem_o_abstraction, to: mem_o_individual}
+  - {is: v_refer, from: mem_o_abstraction, to: monotone}
+  - {is: v_refer, from: mem_o_abstraction, to: single}
+  - {is: v_refer, from: mem_o_abstraction, to: one_structure}
+  - {is: v_refer, from: mem_o_abstraction, to: definition}
+  - {is: v_refer, from: mem_o_abstraction, to: concept_expression}
+  - {is: v_refer, from: mem_o_abstraction, to: mem_q_norm}
+  - {is: v_design, from: mem_o_abstraction, to: definition}
+  - {is: v_refer, from: mem_q_abstraction, to: mem_o_abstraction}
+  - {is: v_refer, from: mem_q_abstraction, to: monotone}
+  - {is: v_refer, from: mem_q_abstraction, to: single}
+  - {is: v_refer, from: mem_q_abstraction, to: definition}
+  - {is: v_refer, from: mem_q_abstraction, to: org_human}
+  - {is: v_refer, from: mem_q_abstraction, to: org_me}
+  - {is: v_express, from: mem_q_abstraction, to: definition}
+  - {is: v_refer, from: mem_turn_45, to: mem_q_abstraction}
+  - {is: v_refer, from: mem_turn_45, to: mem_o_abstraction}
+  - {is: v_refer, from: mem_turn_45, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_45, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_45, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3432,6 +3456,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_name_sense}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_compose_void}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_goal}
+  - {is: v_fold, from: mem_f_interp_7, to: mem_q_abstraction}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3550,6 +3575,7 @@ facts:
   - {is: v_fold, from: mem_f_open_14, to: mem_o_compose_names}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_meaning}
   - {is: v_fold, from: mem_f_open_14, to: mem_o_no_individual}
+  - {is: v_fold, from: mem_f_open_14, to: mem_o_abstraction}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_15, to: mem_f_open_2}
@@ -3754,6 +3780,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_42}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_43}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_44}
+  - {is: v_fold, from: mem_f_turn_5, to: mem_turn_45}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
