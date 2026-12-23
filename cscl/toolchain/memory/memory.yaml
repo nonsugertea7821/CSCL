@@ -55,6 +55,27 @@ nodes:
       - v_refer
       - from
       with: m_canon
+  m_term:
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - to
+      with: m_term
+  m_rule:
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_term
+  m_ban:
+    extends: m_record
+    mod:
+      of:
+      - v_refer
+      - from
+      with: m_rule
   m_report:
     extends: m_interp
     mod:
@@ -982,6 +1003,124 @@ individuals:
     is: m_measure
     val:
       count: 160
+  p_miss:
+    is: m_term
+  p_new_word:
+    is: m_term
+  p_calque:
+    is: m_term
+  p_technical_term:
+    is: m_term
+  p_definition:
+    is: m_term
+  p_result_record:
+    is: m_term
+  p_work_record:
+    is: m_term
+  p_limit_target:
+    is: m_term
+  p_option:
+    is: m_term
+  p_implementation:
+    is: m_term
+  p_assumption:
+    is: m_term
+  p_proposal:
+    is: m_term
+  p_principle:
+    is: m_term
+  p_experiment:
+    is: m_term
+  p_exp_branch:
+    is: m_term
+  p_push:
+    is: m_term
+  p_pr:
+    is: m_term
+  p_pr_closed:
+    is: m_term
+  p_branch:
+    is: m_term
+  p_prereg:
+    is: m_term
+  p_proof:
+    is: m_term
+  p_formalization:
+    is: m_term
+  p_counterexample:
+    is: m_term
+  p_defect:
+    is: m_term
+  p_undetermined:
+    is: m_term
+  p_milestone:
+    is: m_term
+  p_external:
+    is: m_term
+  p_fetch_step:
+    is: m_term
+  p_term_change:
+    is: m_term
+  p_numbers:
+    is: m_term
+  p_primitive:
+    is: m_term
+  p_reason:
+    is: m_term
+  p_01:
+    is: m_rule
+  p_02:
+    is: m_ban
+  p_03:
+    is: m_rule
+  p_04:
+    is: m_rule
+  p_05:
+    is: m_rule
+  p_06:
+    is: m_ban
+  p_07:
+    is: m_rule
+  p_08:
+    is: m_rule
+  p_09:
+    is: m_rule
+  p_10:
+    is: m_rule
+  p_11:
+    is: m_rule
+  p_12:
+    is: m_rule
+  p_13:
+    is: m_rule
+  p_14:
+    is: m_ban
+  p_15:
+    is: m_rule
+  p_16:
+    is: m_rule
+  p_17:
+    is: m_rule
+  p_18:
+    is: m_rule
+  p_19:
+    is: m_rule
+  p_20:
+    is: m_rule
+  p_21:
+    is: m_ban
+  p_22:
+    is: m_rule
+  p_23:
+    is: m_ban
+  p_24:
+    is: m_rule
+  p_25:
+    is: m_rule
+  p_26:
+    is: m_rule
+  mem_d_proc_records:
+    is: m_decision
   mem_f_interp_0:
     is: m_record
   mem_f_interp_1:
@@ -1061,6 +1200,20 @@ individuals:
   mem_f_turn_0:
     is: m_record
   mem_f_turn_1:
+    is: m_record
+  mem_f_term_0:
+    is: m_record
+  mem_f_term_1:
+    is: m_record
+  mem_f_term_2:
+    is: m_record
+  mem_f_term_3:
+    is: m_record
+  mem_f_rule_0:
+    is: m_record
+  mem_f_rule_1:
+    is: m_record
+  mem_f_rule_2:
     is: m_record
 facts:
 - is: v_use
@@ -6321,6 +6474,210 @@ facts:
 - is: v_refer
   from: mem_t_py_parity_second
   to: mem_q_obj
+- is: v_refer
+  from: p_miss
+  to: mem_q_norm
+- is: v_refer
+  from: p_new_word
+  to: mem_q_norm
+- is: v_refer
+  from: p_calque
+  to: mem_q_norm
+- is: v_refer
+  from: p_technical_term
+  to: mem_q_norm
+- is: v_refer
+  from: p_definition
+  to: mem_q_norm
+- is: v_refer
+  from: p_result_record
+  to: mem_q_norm
+- is: v_refer
+  from: p_work_record
+  to: mem_q_norm
+- is: v_refer
+  from: p_limit_target
+  to: mem_q_norm
+- is: v_refer
+  from: p_option
+  to: mem_q_norm
+- is: v_refer
+  from: p_implementation
+  to: mem_q_norm
+- is: v_refer
+  from: p_assumption
+  to: mem_q_norm
+- is: v_refer
+  from: p_proposal
+  to: mem_q_norm
+- is: v_refer
+  from: p_principle
+  to: mem_q_norm
+- is: v_refer
+  from: p_experiment
+  to: mem_q_norm
+- is: v_refer
+  from: p_exp_branch
+  to: mem_q_norm
+- is: v_refer
+  from: p_push
+  to: mem_q_norm
+- is: v_refer
+  from: p_pr
+  to: mem_q_norm
+- is: v_refer
+  from: p_pr_closed
+  to: mem_q_norm
+- is: v_refer
+  from: p_branch
+  to: mem_q_norm
+- is: v_refer
+  from: p_prereg
+  to: mem_q_norm
+- is: v_refer
+  from: p_proof
+  to: mem_q_norm
+- is: v_refer
+  from: p_formalization
+  to: mem_q_norm
+- is: v_refer
+  from: p_counterexample
+  to: mem_q_norm
+- is: v_refer
+  from: p_defect
+  to: mem_q_norm
+- is: v_refer
+  from: p_undetermined
+  to: mem_q_norm
+- is: v_refer
+  from: p_milestone
+  to: mem_q_norm
+- is: v_refer
+  from: p_external
+  to: mem_q_norm
+- is: v_refer
+  from: p_fetch_step
+  to: mem_q_norm
+- is: v_refer
+  from: p_term_change
+  to: mem_q_norm
+- is: v_refer
+  from: p_numbers
+  to: mem_q_norm
+- is: v_refer
+  from: p_primitive
+  to: mem_q_norm
+- is: v_refer
+  from: p_reason
+  to: mem_q_norm
+- is: v_refer
+  from: p_01
+  to: p_miss
+- is: v_refer
+  from: p_02
+  to: p_new_word
+- is: v_refer
+  from: p_03
+  to: p_new_word
+- is: v_refer
+  from: p_04
+  to: p_new_word
+- is: v_refer
+  from: p_05
+  to: p_result_record
+- is: v_refer
+  from: p_06
+  to: p_limit_target
+- is: v_refer
+  from: p_07
+  to: p_option
+- is: v_refer
+  from: p_08
+  to: p_principle
+- is: v_refer
+  from: p_09
+  to: p_principle
+- is: v_refer
+  from: p_10
+  to: p_principle
+- is: v_refer
+  from: p_11
+  to: p_experiment
+- is: v_refer
+  from: p_12
+  to: p_push
+- is: v_refer
+  from: p_13
+  to: p_exp_branch
+- is: v_refer
+  from: p_14
+  to: p_prereg
+- is: v_refer
+  from: p_14
+  to: p_formalization
+- is: v_refer
+  from: p_15
+  to: p_proof
+- is: v_refer
+  from: p_16
+  to: p_proof
+- is: v_refer
+  from: p_17
+  to: p_proof
+- is: v_refer
+  from: p_18
+  to: p_proof
+- is: v_refer
+  from: p_18
+  to: p_counterexample
+- is: v_refer
+  from: p_19
+  to: p_proof
+- is: v_refer
+  from: p_20
+  to: p_push
+- is: v_refer
+  from: p_21
+  to: p_pr_closed
+- is: v_refer
+  from: p_22
+  to: p_milestone
+- is: v_refer
+  from: p_23
+  to: p_external
+- is: v_refer
+  from: p_24
+  to: p_external
+- is: v_refer
+  from: p_25
+  to: p_term_change
+- is: v_refer
+  from: p_26
+  to: p_primitive
+- is: v_refer
+  from: mem_d_proc_records
+  to: mem_o_proc_law
+- is: v_refer
+  from: mem_d_proc_records
+  to: mem_turn_14
+- is: v_refer
+  from: mem_d_proc_records
+  to: m_rule
+- is: v_refer
+  from: mem_d_proc_records
+  to: m_ban
+- is: v_refer
+  from: mem_d_proc_records
+  to: m_term
+- is: v_refer
+  from: mem_d_proc_records
+  to: heartbeat
+- is: v_refer
+  from: mem_d_proc_records
+  to: law_rule
+- is: v_refer
+  from: mem_d_proc_records
+  to: mem_r_root
 - is: v_fold
   from: mem_f_interp_0
   to: mem_q_root
@@ -7159,6 +7516,9 @@ facts:
   from: mem_f_decision_5
   to: mem_d_dict_one_word
 - is: v_fold
+  from: mem_f_decision_5
+  to: mem_d_proc_records
+- is: v_fold
   from: mem_f_turn_0
   to: mem_turn_1
 - is: v_fold
@@ -7206,12 +7566,189 @@ facts:
 - is: v_fold
   from: mem_f_turn_1
   to: mem_turn_16
+- is: v_fold
+  from: mem_f_term_0
+  to: p_miss
+- is: v_fold
+  from: mem_f_term_0
+  to: p_new_word
+- is: v_fold
+  from: mem_f_term_0
+  to: p_calque
+- is: v_fold
+  from: mem_f_term_0
+  to: p_technical_term
+- is: v_fold
+  from: mem_f_term_0
+  to: p_definition
+- is: v_fold
+  from: mem_f_term_0
+  to: p_result_record
+- is: v_fold
+  from: mem_f_term_0
+  to: p_work_record
+- is: v_fold
+  from: mem_f_term_0
+  to: p_limit_target
+- is: v_fold
+  from: mem_f_term_1
+  to: p_option
+- is: v_fold
+  from: mem_f_term_1
+  to: p_implementation
+- is: v_fold
+  from: mem_f_term_1
+  to: p_assumption
+- is: v_fold
+  from: mem_f_term_1
+  to: p_proposal
+- is: v_fold
+  from: mem_f_term_1
+  to: p_principle
+- is: v_fold
+  from: mem_f_term_1
+  to: p_experiment
+- is: v_fold
+  from: mem_f_term_1
+  to: p_exp_branch
+- is: v_fold
+  from: mem_f_term_1
+  to: p_push
+- is: v_fold
+  from: mem_f_term_2
+  to: p_pr
+- is: v_fold
+  from: mem_f_term_2
+  to: p_pr_closed
+- is: v_fold
+  from: mem_f_term_2
+  to: p_branch
+- is: v_fold
+  from: mem_f_term_2
+  to: p_prereg
+- is: v_fold
+  from: mem_f_term_2
+  to: p_proof
+- is: v_fold
+  from: mem_f_term_2
+  to: p_formalization
+- is: v_fold
+  from: mem_f_term_2
+  to: p_counterexample
+- is: v_fold
+  from: mem_f_term_2
+  to: p_defect
+- is: v_fold
+  from: mem_f_term_3
+  to: p_undetermined
+- is: v_fold
+  from: mem_f_term_3
+  to: p_milestone
+- is: v_fold
+  from: mem_f_term_3
+  to: p_external
+- is: v_fold
+  from: mem_f_term_3
+  to: p_fetch_step
+- is: v_fold
+  from: mem_f_term_3
+  to: p_term_change
+- is: v_fold
+  from: mem_f_term_3
+  to: p_numbers
+- is: v_fold
+  from: mem_f_term_3
+  to: p_primitive
+- is: v_fold
+  from: mem_f_term_3
+  to: p_reason
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_01
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_03
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_04
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_05
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_07
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_08
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_09
+- is: v_fold
+  from: mem_f_rule_0
+  to: p_10
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_11
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_12
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_13
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_15
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_16
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_17
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_18
+- is: v_fold
+  from: mem_f_rule_1
+  to: p_19
+- is: v_fold
+  from: mem_f_rule_2
+  to: p_20
+- is: v_fold
+  from: mem_f_rule_2
+  to: p_22
+- is: v_fold
+  from: mem_f_rule_2
+  to: p_24
+- is: v_fold
+  from: mem_f_rule_2
+  to: p_25
+- is: v_fold
+  from: mem_f_rule_2
+  to: p_26
 - is: v_come_after
   from: mem_d_uniq_gameable
   to: mem_d_uniq_no_o2
 - is: v_come_after
   from: mem_q_closed_boundary
   to: mem_d_uniq_gameable
+- is: v_come_after
+  from: p_09
+  to: p_08
+- is: v_come_after
+  from: p_10
+  to: p_09
+- is: v_come_after
+  from: p_16
+  to: p_15
+- is: v_come_after
+  from: p_17
+  to: p_16
+- is: v_come_after
+  from: p_18
+  to: p_17
+- is: v_come_after
+  from: p_19
+  to: p_18
 - is: v_measure
   from: mem_o_ref_scope
   to: identifier
@@ -7749,3 +8286,90 @@ facts:
 - is: v_measure
   from: mem_t_py_parity_second
   to: runtime
+- is: v_externalize
+  from: p_01
+  to: m_measure
+- is: v_express
+  from: p_02
+  to: p_calque
+- is: v_express
+  from: p_03
+  to: p_technical_term
+- is: v_express
+  from: p_04
+  to: p_definition
+- is: v_design
+  from: p_05
+  to: p_work_record
+- is: v_design
+  from: p_06
+  to: p_work_record
+- is: v_express
+  from: p_07
+  to: p_option
+- is: v_design
+  from: p_07
+  to: p_implementation
+- is: v_measure
+  from: p_08
+  to: p_assumption
+- is: v_express
+  from: p_09
+  to: p_proposal
+- is: v_design
+  from: p_10
+  to: p_principle
+- is: v_design
+  from: p_11
+  to: p_exp_branch
+- is: v_externalize
+  from: p_12
+  to: p_pr
+- is: v_measure
+  from: p_12
+  to: p_pr
+- is: v_externalize
+  from: p_13
+  to: p_prereg
+- is: v_design
+  from: p_14
+  to: p_prereg
+- is: v_measure
+  from: p_15
+  to: p_proof
+- is: v_measure
+  from: p_16
+  to: p_formalization
+- is: v_measure
+  from: p_17
+  to: p_counterexample
+- is: v_express
+  from: p_18
+  to: p_defect
+- is: v_express
+  from: p_19
+  to: p_undetermined
+- is: v_measure
+  from: p_20
+  to: p_pr
+- is: v_externalize
+  from: p_21
+  to: p_branch
+- is: v_express
+  from: p_22
+  to: m_open
+- is: v_externalize
+  from: p_23
+  to: p_external
+- is: v_express
+  from: p_24
+  to: p_fetch_step
+- is: v_measure
+  from: p_25
+  to: p_numbers
+- is: v_express
+  from: p_26
+  to: p_reason
+- is: v_design
+  from: mem_d_proc_records
+  to: law_rule

@@ -36,6 +36,7 @@ fn main() {
         Some("heartbeat-prompt") => std::process::exit(canon::run_heartbeat(rest)),
         Some("reread") => std::process::exit(canon::run_reread(rest)),
         Some("shared-write-guard") => std::process::exit(hooks::shared_write_guard()),
+        Some("procedures") => print!("{}", hooks::procedures_text(&cscl::tc::root())),
         Some("lean-warn") => std::process::exit(hooks::lean_warn()),
         Some("adr-warn") => std::process::exit(hooks::adr_warn()),
         _ => {

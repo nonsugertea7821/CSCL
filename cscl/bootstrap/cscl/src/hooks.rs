@@ -256,11 +256,40 @@ fn worktrees(root: &std::path::Path) -> String {
     format!("【作業ツリー（git worktree。短期の作業の置き場所。記憶には書かない）】\n{}\n  未コミットのない作業ツリー {clean} 件（git worktree list で見る）", rows.join("\n"))
 }
 
-/// 手順（docs/procedures.md）を、origin/main の版で出す。読めなければ作業ツリーの版。
-fn procedures_text(root: &std::path::Path) -> String {
-    let o = std::process::Command::new("git").args(["show", "origin/main:docs/procedures.md"]).current_dir(root).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string());
-    let t = o.or_else(|| std::fs::read_to_string(root.join("docs/procedures.md")).ok()).unwrap_or_default();
-    if t.trim().is_empty() { String::new() } else { format!("[procedures docs/procedures.md]\n{t}") }
+/// Procedures are the m_rule / m_ban records of the memory domain: `id [when] verb target > earlier`.
+/// Read from origin/main; falls back to the working tree while origin/main has no such records.
+pub fn procedures_text(root: &std::path::Path) -> String {
+    let main = std::process::Command::new("git").args(["show", "origin/main:cscl/toolchain/memory/memory.yaml"]).current_dir(root).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    let mut out = main.map(|t| render_procedures(&t)).unwrap_or_default();
+    if out.is_empty() {
+        out = render_procedures(&std::fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml")).unwrap_or_default());
+    }
+    if out.is_empty() { out } else { format!("[procedures]\n{out}") }
+}
+
+fn render_procedures(text: &str) -> String {
+    let Ok(y) = serde_yaml::from_str::<serde_yaml::Value>(text) else { return String::new() };
+    let facts = y.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default();
+    let get = |f: &serde_yaml::Value, k: &str| f.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let mut out = String::new();
+    for (id, v) in y.get("individuals").and_then(|x| x.as_mapping()).cloned().unwrap_or_default() {
+        let (Some(id), Some(kind)) = (id.as_str(), v.get("is").and_then(|x| x.as_str())) else { continue };
+        if kind != "m_rule" && kind != "m_ban" {
+            continue;
+        }
+        let (mut when, mut does, mut after) = (vec![], vec![], vec![]);
+        for f in facts.iter().filter(|f| get(f, "from") == id) {
+            match get(f, "is").as_str() {
+                "v_refer" => when.push(get(f, "to")),
+                "v_come_after" => after.push(get(f, "to")),
+                verb => does.push(format!("{verb} {}", get(f, "to"))),
+            }
+        }
+        let neg = if kind == "m_ban" { "¬ " } else { "" };
+        let tail = if after.is_empty() { String::new() } else { format!(" > {}", after.join(" ")) };
+        out.push_str(&format!("{id} [{}] {neg}{}{tail}\n", when.join(" "), does.join(", ")));
+    }
+    out
 }
 
 pub fn canon_hook() -> i32 {

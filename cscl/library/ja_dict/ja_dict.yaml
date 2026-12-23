@@ -4150,6 +4150,18 @@ individuals:
     is: word
     val:
       text: "法則 {0}（{1}）に反する: {2}"
+  w1038:
+    is: word
+    val:
+      text: 用語
+  w1039:
+    is: word
+    val:
+      text: 規則
+  w1040:
+    is: word
+    val:
+      text: 禁止
 facts:
 - is: v_use
   from: ja_dict
@@ -7307,3 +7319,12 @@ facts:
 - is: v_refer
   from: w1037
   to: tcerr_m093
+- is: v_refer
+  from: w1038
+  to: memory.m_term
+- is: v_refer
+  from: w1039
+  to: memory.m_rule
+- is: v_refer
+  from: w1040
+  to: memory.m_ban

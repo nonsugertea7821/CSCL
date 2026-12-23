@@ -350,8 +350,8 @@ pub fn run(args: Vec<String>) -> i32 {
         let n = l.chars().count();
         row("C4.5", "ハートビートの本文（heartbeat_prompt.txt）が、生成した本文と一致", r.0 == 0, l.chars().skip(n.saturating_sub(60)).collect());
         let r = selfcmd(&["reread", &head.to_string_lossy()], &head);
-        let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("保証の重複") || l.starts_with("規則")).collect();
-        row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件で、規則の一覧（rules_guarantee.yaml）が CLAUDE.md と整合", r.0 == 0, d.join(" / ").chars().take(150).collect());
+        let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("保証の重複")).collect();
+        row("C2.5", "毎回読む文: 保証する仕組みと重複する行が 0 件", r.0 == 0, d.join(" / ").chars().take(150).collect());
     }
     // C4.8 自走の前提（premises.yaml）が、リポジトリに在り、保証する Exit Check の行が実在し、橋渡しの文書の行が天井を超えない
     if head.join("cscl/bootstrap/canon/premises.yaml").exists() {
@@ -409,9 +409,10 @@ pub fn run(args: Vec<String>) -> i32 {
         let lines = ct.lines().filter(|l| !l.trim().is_empty()).count();
         let blk = ct.contains("<!-- canon:begin");
         let has = head.join("docs/procedures.md").exists();
+        let rules = std::fs::read_to_string(head.join("cscl/toolchain/memory/memory.yaml")).unwrap_or_default().contains("is: m_rule");
         let hs = std::fs::read_to_string(head.join("cscl/bootstrap/cscl/src/hooks.rs")).unwrap_or_default();
         let hook = hs.contains("procedures_text") && hs.contains("canon2::block");
-        row("C4.12", "CLAUDE.md is an entrance only (<= 8 lines, no generated block); procedures in docs/procedures.md; SessionStart hook prints procedures and canon", lines <= 8 && !blk && has && hook, format!("lines {lines}, block {blk}, procedures.md {has}, hook {hook}"));
+        row("C4.12", "CLAUDE.md is an entrance only (<= 8 lines, no generated block); procedures are m_rule records; SessionStart hook prints procedures and canon", lines <= 8 && !blk && !has && rules && hook, format!("lines {lines}, block {blk}, procedures.md {has}, rules {rules}, hook {hook}"));
     }
     // C4.13 署名: base..HEAD の commit は、署名（gpgsig）を持つ。履歴の書き換え（filter-branch など）は署名を落とす。例外は unsigned_known.txt（増やさない）
     {

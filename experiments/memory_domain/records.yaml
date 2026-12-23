@@ -1020,6 +1020,216 @@ records:
   id: mem_t_py_parity_second
   refs: [mem_t_py_parity, mem_d_py_removed, mem_o_proc_law, mem_turn_14, mem_turn_16, runtime, v_measure, mem_q_obj]
   does: [[v_measure, runtime]]
+- is: m_term
+  id: p_miss
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_new_word
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_calque
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_technical_term
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_definition
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_result_record
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_work_record
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_limit_target
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_option
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_implementation
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_assumption
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_proposal
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_principle
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_experiment
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_exp_branch
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_push
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_pr
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_pr_closed
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_branch
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_prereg
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_proof
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_formalization
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_counterexample
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_defect
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_undetermined
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_milestone
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_external
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_fetch_step
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_term_change
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_numbers
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_primitive
+  refs: [mem_q_norm]
+- is: m_term
+  id: p_reason
+  refs: [mem_q_norm]
+- is: m_rule
+  id: p_01
+  refs: [p_miss]
+  does: [[v_externalize, m_measure]]
+- is: m_ban
+  id: p_02
+  refs: [p_new_word]
+  does: [[v_express, p_calque]]
+- is: m_rule
+  id: p_03
+  refs: [p_new_word]
+  does: [[v_express, p_technical_term]]
+- is: m_rule
+  id: p_04
+  refs: [p_new_word]
+  does: [[v_express, p_definition]]
+- is: m_rule
+  id: p_05
+  refs: [p_result_record]
+  does: [[v_design, p_work_record]]
+- is: m_ban
+  id: p_06
+  refs: [p_limit_target]
+  does: [[v_design, p_work_record]]
+- is: m_rule
+  id: p_07
+  refs: [p_option]
+  does: [[v_express, p_option], [v_design, p_implementation]]
+- is: m_rule
+  id: p_08
+  refs: [p_principle]
+  does: [[v_measure, p_assumption]]
+- is: m_rule
+  id: p_09
+  refs: [p_principle]
+  does: [[v_express, p_proposal]]
+  after: [p_08]
+- is: m_rule
+  id: p_10
+  refs: [p_principle]
+  does: [[v_design, p_principle]]
+  after: [p_09]
+- is: m_rule
+  id: p_11
+  refs: [p_experiment]
+  does: [[v_design, p_exp_branch]]
+- is: m_rule
+  id: p_12
+  refs: [p_push]
+  does: [[v_externalize, p_pr], [v_measure, p_pr]]
+- is: m_rule
+  id: p_13
+  refs: [p_exp_branch]
+  does: [[v_externalize, p_prereg]]
+- is: m_ban
+  id: p_14
+  refs: [p_prereg, p_formalization]
+  does: [[v_design, p_prereg]]
+- is: m_rule
+  id: p_15
+  refs: [p_proof]
+  does: [[v_measure, p_proof]]
+- is: m_rule
+  id: p_16
+  refs: [p_proof]
+  does: [[v_measure, p_formalization]]
+  after: [p_15]
+- is: m_rule
+  id: p_17
+  refs: [p_proof]
+  does: [[v_measure, p_counterexample]]
+  after: [p_16]
+- is: m_rule
+  id: p_18
+  refs: [p_proof, p_counterexample]
+  does: [[v_express, p_defect]]
+  after: [p_17]
+- is: m_rule
+  id: p_19
+  refs: [p_proof]
+  does: [[v_express, p_undetermined]]
+  after: [p_18]
+- is: m_rule
+  id: p_20
+  refs: [p_push]
+  does: [[v_measure, p_pr]]
+- is: m_ban
+  id: p_21
+  refs: [p_pr_closed]
+  does: [[v_externalize, p_branch]]
+- is: m_rule
+  id: p_22
+  refs: [p_milestone]
+  does: [[v_express, m_open]]
+- is: m_ban
+  id: p_23
+  refs: [p_external]
+  does: [[v_externalize, p_external]]
+- is: m_rule
+  id: p_24
+  refs: [p_external]
+  does: [[v_express, p_fetch_step]]
+- is: m_rule
+  id: p_25
+  refs: [p_term_change]
+  does: [[v_measure, p_numbers]]
+- is: m_rule
+  id: p_26
+  refs: [p_primitive]
+  does: [[v_express, p_reason]]
+- is: m_decision
+  id: mem_d_proc_records
+  refs: [mem_o_proc_law, mem_turn_14, m_rule, m_ban, m_term, heartbeat, law_rule, mem_r_root]
+  does: [[v_design, law_rule]]
 vals:
   mem_t_display: {count: 1247}
   mem_t_dict_words: {count: 862}

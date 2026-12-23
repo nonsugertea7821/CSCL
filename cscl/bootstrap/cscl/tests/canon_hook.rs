@@ -69,7 +69,6 @@ fn canon_hook_cases() {
         let rel = format!("cscl/{layer}/{x}/{x}.yaml");
         copy(&root.join(&rel), &proj.join(&rel));
     }
-    copy(&root.join("docs/procedures.md"), &proj.join("docs/procedures.md"));
     Command::new("git").args(["init", "-q"]).current_dir(&proj).output().unwrap();
     let stub = t.join("exit_check_stub.sh");
     std::fs::write(
@@ -95,7 +94,7 @@ fn canon_hook_cases() {
     ch.stdin.take().unwrap().write_all(json!({"hook_event_name": "SessionStart", "session_id": "a"}).to_string().as_bytes()).unwrap();
     let out = ch.wait_with_output().unwrap();
     let block = serde_json::from_slice::<Value>(&out.stdout).unwrap()["hookSpecificOutput"]["additionalContext"].as_str().unwrap().to_string();
-    case("SessionStart: procedures and canon block are split across two hooks", ctx.contains("[procedures ") && !ctx.contains("canon:begin") && block.contains("canon:begin"));
+    case("SessionStart: procedures and canon block are split across two hooks", ctx.contains("[procedures]") && !ctx.contains("canon:begin") && block.contains("canon:begin"));
     case("SessionStart: each hook output fits in the 10000 character limit", ctx.chars().count() <= 10000 && block.chars().count() <= 10000);
     case("このターンの参照がなくても、Stop が参照を記録して通す（私に実行を求めない）", e.fire("Stop", "b", json!({})).is_none());
     e.fire("UserPromptSubmit", "b", json!({}));
