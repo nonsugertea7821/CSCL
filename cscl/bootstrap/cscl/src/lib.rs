@@ -22,4 +22,3 @@ pub mod indist;
 pub mod mutate;
 pub mod display;
 pub mod compaction;
-pub mod compose;
