@@ -189,7 +189,7 @@ pub fn run_acceptance(_a: Vec<String>) -> i32 {
         // M3: 参照のないターンを足す
         (case("M3", |g| {
             let mut d = g.clone();
-            set_ind(&mut d, "mem_turn_9", mp(vec![("is", vs("m_turn"))]));
+            set_ind(&mut d, "mem_turn_mutant", mp(vec![("is", vs("m_turn"))]));
             d
         }), "FAIL"),
         // M4: ターンの参照先を、カノンでない記録にする
