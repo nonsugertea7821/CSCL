@@ -236,7 +236,7 @@ def stmt (stx : TSyntax `cscl_stmt) : CommandElabM Unit := do
     if ← attempt c then
       emit c
       if ← neverHolds { name := p } then
-        return logWarning m!"[WARN] claim:{f.getId} / of:{p.getString!} / code:holds_of_nothing"
+        return ← logWarning m!"[WARN] claim:{f.getId} / of:{p.getString!} / code:holds_of_nothing"
       logInfo m!"[OK] claim:{f.getId} / of:{p.getString!} / gives:{if q.isSome then "no " else ""}{r.getId}"
     else throwErrorAt f "[FAIL] claim:{f.getId} / of:{p.getString!} / gives:{if q.isSome then "no " else ""}{r.getId} / code:not_proved"
   | `(cscl_stmt| claim $f:ident beside $g:ident of $a:ident) => do

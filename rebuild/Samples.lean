@@ -74,7 +74,7 @@ warning: [WARN] word:Cscl.torn / code:never_holds
 ---
 warning: [WARN] word:Cscl.edge / code:never_holds
 ---
-info: [OK] claim:clear / of:torn / gives:near
+warning: [WARN] claim:clear / of:torn / code:holds_of_nothing
 -/
 #guard_msgs in #cscl "samples/warned/never.cscl"
 
