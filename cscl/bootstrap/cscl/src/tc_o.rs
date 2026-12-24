@@ -311,7 +311,7 @@ impl Ontology {
         }
         let l = &self.o.laws;
         for (lid, law) in l {
-            let wh = format!("法則 {lid}");
+            let wh = format!("law {lid}");
             if law.kind == "law_rule" {
                 if law.assume.is_empty() || !(!law.derive.is_empty() || !law.require.is_empty()) || !law.govern.is_empty() {
                     err_id("tcerr_m046", &[&wh.to_string()]);
@@ -1195,7 +1195,7 @@ impl Ontology {
             }
         }
         if b.values().filter(|x| x.gv("system_act").truthy()).count() != 1 {
-            err("base: 体系そのものの行為は、ちょうど1個であること");
+            err("base: exactly one system act is required");
         }
         for (aid, a) in &self.o.axes {
             let s = a.gv("source");
@@ -1224,7 +1224,7 @@ impl Ontology {
             self.check_primitives(nid, n);
             let extra: Vec<String> = n.keys().into_iter().filter(|k| !g_nodes.contains(k)).collect();
             if !extra.is_empty() {
-                err(format!("{nid}: 語 {{{}}} が、grammar.nodes に書かれていない", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
+                err(format!("{nid}: words {{{}}} not in grammar.nodes", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
             }
             for side in ["from", "to", "new_kind"] {
                 if let Some(v) = n.get(side) {
@@ -1273,7 +1273,7 @@ impl Ontology {
             for (i, c) in n.gv("cmp").as_list().cloned().unwrap_or_default().iter().enumerate() {
                 let extra: Vec<String> = c.keys().into_iter().filter(|k| !g_cmp.contains(k)).collect();
                 if !extra.is_empty() {
-                    err(format!("{nid}.cmp[{i}]: 語 {{{}}} が、grammar.cmp に書かれていない", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
+                    err(format!("{nid}.cmp[{i}]: words {{{}}} not in grammar.cmp", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
                 }
                 let ok = c.gs("axis").map_or(false, |a| self.o.axes.contains_key(a)) && c.gs("a").map_or(false, |a| self.has_n(a)) && c.gs("b").map_or(false, |a| self.has_n(a)) && c.gs("rel").map_or(false, |r| g_rel.iter().any(|x| x == r));
                 if !ok {
@@ -1311,7 +1311,7 @@ impl Ontology {
                 let Some((verb, _pos)) = self.check_spot(m.gv("of"), &wh) else { continue };
                 let extra: Vec<String> = m.keys().into_iter().filter(|k| !g_mod.contains(k)).collect();
                 if !extra.is_empty() {
-                    err(format!("{wh}: 語 {{{}}} が、grammar.mod に書かれていない", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
+                    err(format!("{wh}: words {{{}}} not in grammar.mod", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
                 }
                 if !m.gv("quant").is_null() && !g_logic.contains(&m.gv("quant").disp()) {
                     err_id("tcerr_m083", &[&(wh).to_string(), &(m.gv("quant").disp()).to_string()]);
@@ -1482,7 +1482,7 @@ impl Ontology {
                     body.insert(k.to_string(), v.clone());
                 }
             }
-            out.push(format!("{x}（{}） {}", self.display(&x), Val::Map(body).repr()));
+            out.push(format!("{x} ({}) {}", self.display(&x), Val::Map(body).repr()));
             cur = self.parent(&x);
             hops += 1;
         }

@@ -70,10 +70,10 @@ fn write_json(path: &Path, v: &Val) {
     std::fs::write(path, json_pretty(v, false, 1)).expect("write json");
 }
 
-type Case = (&'static str, &'static str, Box<dyn Fn(&Val) -> Val>);
+type Case = (&'static str, Box<dyn Fn(&Val) -> Val>);
 
-fn case(k: &'static str, d: &'static str, f: impl Fn(&Val) -> Val + 'static) -> Case {
-    (k, d, Box::new(f))
+fn case(k: &'static str, f: impl Fn(&Val) -> Val + 'static) -> Case {
+    (k, Box::new(f))
 }
 
 fn same(g: &Val) -> Val {
@@ -87,42 +87,50 @@ pub fn run_memory(_a: Vec<String>) -> i32 {
     let orig = std::fs::read_to_string(&p).expect("memory.yaml");
     let good = Val::parse(&orig).expect("yaml");
     let cases: Vec<Case> = vec![
-        case("M0", "変異なし", same),
-        case("M1", "決定から根へ着く参照を消す", |g| {
+        // M0: 変異なし
+        case("M0", same),
+        // M1: 決定から根へ着く参照を消す
+        case("M1", |g| {
             let mut d = g.clone();
             let f = facts_of(&d).into_iter().filter(|f| !(gs(f, "from") == "mem_d_mem" && gs(f, "to") == "mem_r_obj")).collect();
             set_facts(&mut d, f);
             d
         }),
-        case("M2", "参照のない決定を足す", |g| {
+        // M2: 参照のない決定を足す
+        case("M2", |g| {
             let mut d = g.clone();
             set_ind(&mut d, "mem_d_new", mp(vec![("is", vs("m_decision"))]));
             d
         }),
-        case("M3", "存在しない種類の記録", move |g| {
+        // M3: 存在しない種類の記録
+        case("M3", move |g| {
             let mut d = g.clone();
             set_ind(&mut d, "mem_x_new", mp(vec![("is", vs("m_nokind"))]));
             push_fact(&mut d, fact3("v_refer", "mem_x_new", "norm"));
             d
         }),
-        case("M4", "記録に表示語を持たせる", move |g| {
+        // M4: 記録に表示語を持たせる
+        case("M4", move |g| {
             let mut d = g.clone();
-            set_ind(&mut d, "mem_q_disp", mp(vec![("is", vs("m_open")), ("display", vs("表示語を持つ記録"))]));
+            set_ind(&mut d, "mem_q_disp", mp(vec![("is", vs("m_open")), ("display", vs("x"))]));
             push_fact(&mut d, fact3("v_refer", "mem_q_disp", "norm"));
             d
         }),
-        case("M5", "存在しない記録への参照", |g| {
+        // M5: 存在しない記録への参照
+        case("M5", |g| {
             let mut d = g.clone();
             push_fact(&mut d, fact3("v_refer", "mem_q_root", "mem_nowhere"));
             d
         }),
-        case("M6", "記録に本文を持たせる", move |g| {
+        // M6: 記録に本文を持たせる
+        case("M6", move |g| {
             let mut d = g.clone();
             set_ind(&mut d, "mem_q_txt", mp(vec![("is", vs("m_open")), ("val", mp(vec![("text", vs("x"))]))]));
             push_fact(&mut d, fact3("v_refer", "mem_q_txt", "norm"));
             d
         }),
-        case("M7", "種類を 2 つ持つ記録", |g| {
+        // M7: 種類を 2 つ持つ記録
+        case("M7", |g| {
             let mut d = g.clone();
             set_ind(&mut d, "mem_q_two", mp(vec![("is", Val::List(vec![vs("m_open"), vs("m_interp")]))]));
             push_fact(&mut d, fact3("v_refer", "mem_q_two", "norm"));
@@ -130,10 +138,10 @@ pub fn run_memory(_a: Vec<String>) -> i32 {
         }),
     ];
     let mut res = Val::map();
-    for (k, desc, f) in &cases {
+    for (k, f) in &cases {
         let (code, head) = run_tc(&root, &p, &f(&good), 120);
-        res.set(k, mp(vec![("内容", vs(desc)), ("検査の終了コード", Val::Int(code as i64)), ("出力の先頭", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        println!("{k} {desc} → {} {}", if code != 0 { "FAIL（検出）" } else { "PASS（通過）" }, if head.len() > 1 { clip(&head[1], 100) } else { String::new() });
+        res.set(k, mp(vec![("exit", Val::Int(code as i64)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
+        println!("{k} → {} {}", if code != 0 { "FAIL" } else { "PASS" }, if head.len() > 1 { clip(&head[1], 100) } else { String::new() });
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/memory_domain/results/mutation.json"), &res);
@@ -168,37 +176,45 @@ pub fn run_acceptance(_a: Vec<String>) -> i32 {
     let orig = std::fs::read_to_string(&p).expect("memory.yaml");
     let good = Val::parse(&orig).expect("yaml");
     let cases: Vec<(Case, &str)> = vec![
-        (case("M0", "変異なし（見本のターン 3、報告なし）", same), "通る"),
-        (case("M1", "ターンから目的のカノンへの参照を消す", |g| drop_fact(g, "mem_turn_1", "mem_q_obj")), "落ちる"),
-        (case("M2", "ターンから記憶のカノンへの参照を消す", |g| drop_fact(g, "mem_turn_2", "mem_k_index")), "落ちる"),
-        (case("M3", "参照のないターンを足す", |g| {
+        // M0: 変異なし（見本のターン 3、報告なし）
+        (case("M0", same), "PASS"),
+        // M1: ターンから目的のカノンへの参照を消す
+        (case("M1", |g| drop_fact(g, "mem_turn_1", "mem_q_obj")), "FAIL"),
+        // M2: ターンから記憶のカノンへの参照を消す
+        (case("M2", |g| drop_fact(g, "mem_turn_2", "mem_k_index")), "FAIL"),
+        // M3: 参照のないターンを足す
+        (case("M3", |g| {
             let mut d = g.clone();
             set_ind(&mut d, "mem_turn_9", mp(vec![("is", vs("m_turn"))]));
             d
-        }), "落ちる"),
-        (case("M4", "ターンの参照先を、カノンでない記録にする", |g| {
+        }), "FAIL"),
+        // M4: ターンの参照先を、カノンでない記録にする
+        (case("M4", |g| {
             let mut d = drop_fact(g, "mem_turn_1", "mem_q_obj");
             push_fact(&mut d, fact3("v_refer", "mem_turn_1", "mem_q_adr"));
             d
-        }), "落ちる"),
-        (case("M5", "ターンが、カノンを参照する記録を経由して届く（私の復元 mem_r_obj は目的のカノンを参照する）", |g| {
+        }), "FAIL"),
+        // M5: ターンが、カノンを参照する記録を経由して届く（私の復元 mem_r_obj は目的のカノンを参照する）
+        (case("M5", |g| {
             let mut d = drop_fact(g, "mem_turn_1", "mem_q_obj");
             push_fact(&mut d, fact3("v_refer", "mem_turn_1", "mem_r_obj"));
             d
-        }), "通る"),
-        (case("M6", "報告を足す（カノンの版はカノンと同じ）", with_report), "通る"),
-        (case("M7", "報告のあと、カノンの参照先を変える", |g| {
+        }), "PASS"),
+        // M6: 報告を足す（カノンの版はカノンと同じ）
+        (case("M6", with_report), "PASS"),
+        // M7: 報告のあと、カノンの参照先を変える
+        (case("M7", |g| {
             let mut d = with_report(g);
             push_fact(&mut d, fact3("v_refer", "mem_q_obj", "norm"));
             d
-        }), "落ちる"),
+        }), "FAIL"),
     ];
     let mut res = Val::map();
-    for ((k, desc, f), want) in &cases {
+    for ((k, f), want) in &cases {
         let (code, head) = run_tc(&root, &p, &f(&good), 140);
-        let got = if code != 0 { "落ちる" } else { "通る" };
-        res.set(k, mp(vec![("内容", vs(desc)), ("期待", vs(want)), ("結果", vs(got)), ("出力の先頭", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        println!("{k} {desc} → {got} {} {}", if got == *want { "（期待どおり）" } else { "（期待と違う）" }, if head.len() > 1 { clip(&head[1], 110) } else { String::new() });
+        let got = if code != 0 { "FAIL" } else { "PASS" };
+        res.set(k, mp(vec![("expected", vs(want)), ("result", vs(got)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
+        println!("{k} → {got} {} {}", if got == *want { "expected" } else { "unexpected" }, if head.len() > 1 { clip(&head[1], 110) } else { String::new() });
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/acceptance_def/results/mutation.json"), &res);
@@ -226,28 +242,34 @@ pub fn run_exec(_a: Vec<String>) -> i32 {
     let orig = std::fs::read_to_string(&p).expect("exec_world.yaml");
     let good = Val::parse(&orig).expect("yaml");
     let cases: Vec<Case> = vec![
-        case("M0", "変異なし", same),
-        case("M1", "同じ状態から出る歩みが 2 つ", |g| {
+        // M0: 変異なし
+        case("M0", same),
+        // M1: 同じ状態から出る歩みが 2 つ
+        case("M1", |g| {
             let mut d = g.clone();
             add_step(&mut d, "t3", "s0", "s3", "o1", true);
             d
         }),
-        case("M2", "前提が成り立たない状態で規則を使う", |g| {
+        // M2: 前提が成り立たない状態で規則を使う
+        case("M2", |g| {
             let mut d = g.clone();
             add_step(&mut d, "t3", "s2", "s3", "o1", true);
             d
         }),
-        case("M3", "取り除かれた文が成り立つべきだと述べる", |g| {
+        // M3: 取り除かれた文が成り立つべきだと述べる
+        case("M3", |g| {
             let mut d = g.clone();
             push_fact(&mut d, xf("want", "s2", "p"));
             d
         }),
-        case("M4", "1 つの歩みが後の状態を 2 つ持つ", |g| {
+        // M4: 1 つの歩みが後の状態を 2 つ持つ
+        case("M4", |g| {
             let mut d = g.clone();
             push_fact(&mut d, xf("after", "t1", "s2"));
             d
         }),
-        case("M5", "最初の状態に文が無い", |g| {
+        // M5: 最初の状態に文が無い
+        case("M5", |g| {
             let mut d = g.clone();
             let f = facts_of(&d).into_iter().filter(|f| !(gs(f, "is").ends_with("v_x_in") && gs(f, "to") == "xw_s")).collect();
             set_facts(&mut d, f);
@@ -255,11 +277,11 @@ pub fn run_exec(_a: Vec<String>) -> i32 {
         }),
     ];
     let mut res = Val::map();
-    for (k, desc, f) in &cases {
+    for (k, f) in &cases {
         let (code, head) = run_tc(&root, &p, &f(&good), 140);
-        res.set(k, mp(vec![("内容", vs(desc)), ("終了コード", Val::Int(code as i64)), ("出力の先頭", Val::List(head.iter().map(|s| vs(s)).collect()))]));
+        res.set(k, mp(vec![("exit", Val::Int(code as i64)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
         let tail = if head.len() > 1 { clip(&head[1], 130) } else { head.first().map(|h| clip(h, 70)).unwrap_or_default() };
-        println!("{k} {desc} → {} {tail}", if code != 0 { "FAIL（検出）" } else { "PASS（通過）" });
+        println!("{k} → {} {tail}", if code != 0 { "FAIL" } else { "PASS" });
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/execution_def/results/mutation.json"), &res);
@@ -277,36 +299,41 @@ pub fn run_interp(_a: Vec<String>) -> i32 {
     let (wa1, xb1, wa2, xa2) = (w_a.clone(), x_b.clone(), w_a.clone(), x_a.clone());
     let xa3 = x_a.clone();
     let cases: Vec<Case> = vec![
-        case("M0", "変異なし", same),
-        case("M1", "多義: 1 つの語が別の 2 つの概念を指す", move |g| {
+        // M0: 変異なし
+        case("M0", same),
+        // M1: 多義: 1 つの語が別の 2 つの概念を指す
+        case("M1", move |g| {
             let mut d = g.clone();
             push_fact(&mut d, fact3("v_refer", &wa1, &xb1));
             d
         }),
-        case("M2", "同義: 同じ概念を 2 つの語が指す", move |g| {
+        // M2: 同義: 同じ概念を 2 つの語が指す
+        case("M2", move |g| {
             let mut d = g.clone();
-            set_ind(&mut d, "w_new", mp(vec![("is", vs("word")), ("val", mp(vec![("text", vs("別名"))]))]));
+            set_ind(&mut d, "w_new", mp(vec![("is", vs("word")), ("val", mp(vec![("text", vs("x"))]))]));
             push_fact(&mut d, fact3("v_refer", "w_new", &xa2));
             d
         }),
-        case("M3", "全域の違反: 名づけられていない概念", move |g| {
+        // M3: 全域の違反: 名づけられていない概念
+        case("M3", move |g| {
             let mut d = g.clone();
             let f = facts_of(&d).into_iter().filter(|f| !(gs(f, "is") == "v_refer" && gs(f, "to") == xa3)).collect();
             set_facts(&mut d, f);
             d
         }),
-        case("M4", "存在しない概念を指す文", move |g| {
+        // M4: 存在しない概念を指す文
+        case("M4", move |g| {
             let mut d = g.clone();
             push_fact(&mut d, fact3("v_refer", &wa2, "std.no_such_node"));
             d
         }),
     ];
     let mut res = Val::map();
-    for (k, desc, f) in &cases {
+    for (k, f) in &cases {
         let (code, head) = run_tc(&root, &p, &f(&good), 130);
-        res.set(k, mp(vec![("内容", vs(desc)), ("終了コード", Val::Int(code as i64)), ("出力の先頭", Val::List(head.iter().map(|s| vs(s)).collect()))]));
+        res.set(k, mp(vec![("exit", Val::Int(code as i64)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
         let tail = if head.len() > 1 { clip(&head[1], 120) } else { head.first().map(|h| clip(h, 80)).unwrap_or_default() };
-        println!("{k} {desc} → {} {tail}", if code != 0 { "FAIL（検出）" } else { "PASS（通過）" });
+        println!("{k} → {} {tail}", if code != 0 { "FAIL" } else { "PASS" });
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/interpretation/results/mutation.json"), &res);
@@ -350,17 +377,23 @@ pub fn run_exit(_a: Vec<String>) -> i32 {
     let r3 = root.clone();
     let r4 = root.clone();
     let cases: Vec<(&str, Mut)> = vec![
-        ("M0 変異なし", Box::new(|| {})),
-        ("M1 個体の字面を重複（辞書で、2 つの個体を同じ語が指す）", Box::new(move || edit(&d1, share("r_parent", "r_ancestor")))),
-        ("M2 ノードの字面を重複（辞書で、2 つのノードを同じ語が指す）", Box::new(move || edit(&d2, share("ja_basic.j_animal", "ja_basic.j_invention")))),
-        ("M3 ADR の参照の閉包が base を超える（ADR 0013 と 0004 を参照）", Box::new(move || {
-            std::fs::write(r1.join("docs/adr/0099-試験.md"), format!("# 0099. 試験\n{}\n", [13, 4].iter().map(|n| format!("ADR {n:04}")).collect::<Vec<_>>().join(" "))).unwrap();
+        // M0: 変異なし
+        ("M0", Box::new(|| {})),
+        // M1: 個体の字面を重複（辞書で、2 つの個体を同じ語が指す）
+        ("M1", Box::new(move || edit(&d1, share("r_parent", "r_ancestor")))),
+        // M2: ノードの字面を重複（辞書で、2 つのノードを同じ語が指す）
+        ("M2", Box::new(move || edit(&d2, share("ja_basic.j_animal", "ja_basic.j_invention")))),
+        // M3: ADR の参照の閉包が base を超える（ADR 0013 と 0004 を参照）
+        ("M3", Box::new(move || {
+            std::fs::write(r1.join("docs/adr/0099-test.md"), format!("# 0099. test\n{}\n", [13, 4].iter().map(|n| format!("ADR {n:04}")).collect::<Vec<_>>().join(" "))).unwrap();
         })),
-        ("M4 Lean ファイルに autoImplicit false の行が欠けている", Box::new(move || {
+        // M4: Lean ファイルに autoImplicit false の行が欠けている
+        ("M4", Box::new(move || {
             std::fs::create_dir_all(r2.join("experiments/x")).unwrap();
             std::fs::write(r2.join("experiments/x/T.lean"), "theorem t : foo = foo := rfl\n").unwrap();
         })),
-        ("M5 結果の文書に否定形の限界", Box::new(move || {
+        // M5: 結果の文書に否定形の限界
+        ("M5", Box::new(move || {
             std::fs::create_dir_all(r3.join("experiments/x")).unwrap();
             std::fs::write(r3.join("experiments/x/results.md"), "# 試験\n\n## 限界\n限界はない。\n").unwrap();
         })),
@@ -372,7 +405,7 @@ pub fn run_exit(_a: Vec<String>) -> i32 {
         let o = Command::new(me()).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &root).current_dir(&root).output().expect("exit-check");
         let text = String::from_utf8_lossy(&o.stdout).to_string();
         let fails: Vec<Val> = text.lines().filter(|l| l.contains("| FAIL |")).map(|l| vs(l.split('|').nth(1).unwrap_or("").trim())).collect();
-        let row = mp(vec![("変異", vs(name)), ("FAIL の検査", Val::List(fails)), ("終了コード", Val::Int(o.status.code().unwrap_or(1) as i64))]);
+        let row = mp(vec![("case", vs(name)), ("failed", Val::List(fails)), ("exit", Val::Int(o.status.code().unwrap_or(1) as i64))]);
         println!("{}", row.repr());
         out.push(row);
     }

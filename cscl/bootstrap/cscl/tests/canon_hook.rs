@@ -46,6 +46,13 @@ impl Env {
     }
 }
 
+/// Adds a record of my own work (it refers to org_me) to the copied memory.
+fn add_work(proj: &Path, id: &str) {
+    let f = proj.join("cscl/toolchain/memory/memory.yaml");
+    let s = std::fs::read_to_string(&f).unwrap().replacen("\nindividuals:\n", &format!("\nindividuals:\n  {id}: {{is: m_interp}}\n"), 1);
+    std::fs::write(&f, format!("{s}  - {{is: v_refer, from: {id}, to: org_me}}\n")).unwrap();
+}
+
 fn copy(from: &Path, to: &Path) {
     std::fs::create_dir_all(to.parent().unwrap()).unwrap();
     std::fs::copy(from, to).unwrap();
@@ -69,7 +76,6 @@ fn canon_hook_cases() {
         let rel = format!("cscl/{layer}/{x}/{x}.yaml");
         copy(&root.join(&rel), &proj.join(&rel));
     }
-    copy(&root.join("docs/procedures.md"), &proj.join("docs/procedures.md"));
     Command::new("git").args(["init", "-q"]).current_dir(&proj).output().unwrap();
     let stub = t.join("exit_check_stub.sh");
     std::fs::write(
@@ -90,12 +96,12 @@ fn canon_hook_cases() {
     };
     let o = e.fire("SessionStart", "a", json!({"source": "compact"}));
     let ctx = o.as_ref().map(|o| o["hookSpecificOutput"]["additionalContext"].as_str().unwrap_or("").to_string()).unwrap_or_default();
-    case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", ctx.contains("mem_q_obj") && ctx.contains("記憶のキー"));
+    case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", ctx.contains("mem_q_obj") && ctx.contains("mem_k_index"));
     let mut ch = e.cmd("canon-hook").arg("block").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     ch.stdin.take().unwrap().write_all(json!({"hook_event_name": "SessionStart", "session_id": "a"}).to_string().as_bytes()).unwrap();
     let out = ch.wait_with_output().unwrap();
     let block = serde_json::from_slice::<Value>(&out.stdout).unwrap()["hookSpecificOutput"]["additionalContext"].as_str().unwrap().to_string();
-    case("SessionStart: procedures and canon block are split across two hooks", ctx.contains("[procedures ") && !ctx.contains("canon:begin") && block.contains("canon:begin"));
+    case("SessionStart: procedures and canon block are split across two hooks", ctx.contains("[procedures]") && !ctx.contains("canon:begin") && block.contains("canon:begin"));
     case("SessionStart: each hook output fits in the 10000 character limit", ctx.chars().count() <= 10000 && block.chars().count() <= 10000);
     case("このターンの参照がなくても、Stop が参照を記録して通す（私に実行を求めない）", e.fire("Stop", "b", json!({})).is_none());
     e.fire("UserPromptSubmit", "b", json!({}));
@@ -117,6 +123,7 @@ fn canon_hook_cases() {
     std::fs::write(proj.join("cscl/x.txt"), "a").unwrap();
     e.fire("UserPromptSubmit", "c", json!({}));
     std::fs::write(proj.join("cscl/x.txt"), "b").unwrap();
+    add_work(&proj, "mem_w_c");
     e.ec_fail = true;
     let o = e.fire("Stop", "c", json!({}));
     case("作業ツリーが変わり、Exit Check が FAIL なら、Stop が FAIL の行だけを返して止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("C9.9") && !o["reason"].as_str().unwrap().contains("C0.0")));
@@ -135,13 +142,21 @@ fn canon_hook_cases() {
     e.fire("UserPromptSubmit", "f", json!({}));
     let o = e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human")}));
     case("人の発言のターンで、記憶が変わっていなければ、Stop が止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("解釈の記録")));
-    case("stop_hook_active のときは、人の発言のターンでも止めない", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_none());
+    case("the record check also runs after another Stop block", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_some());
     e.fire("UserPromptSubmit", "g", json!({}));
     let mem = proj.join("cscl/toolchain/memory/memory.yaml");
     std::fs::write(&mem, std::fs::read_to_string(&mem).unwrap() + "\n# 記録を足した\n").unwrap();
+    let o = e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")}));
+    case("a changed tree without a record of my own work is stopped", o.as_ref().map_or(false, |o| o["reason"].as_str().unwrap().contains("p_35")));
+    add_work(&proj, "mem_w_g");
     case("人の発言のターンで、記憶が変わっていれば、Stop が通る", e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")})).is_none());
     e.fire("UserPromptSubmit", "h", json!({}));
     case("システムの通知のターンは、記憶が変わっていなくても、Stop が通る", e.fire("Stop", "h", json!({"transcript_path": transcript(&t, "task_notification")})).is_none());
+    e.fire("UserPromptSubmit", "q", json!({}));
+    let ask = json!({"last_assistant_message": "proceed?", "stop_hook_active": true});
+    let o = e.fire("Stop", "q", ask.clone());
+    case("a turn ending by asking is sent back once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
+    case("the same turn's next question passes", e.fire("Stop", "q", ask).is_none());
     for c in ["git push origin main", "git push -u origin HEAD:main", "git push --force origin impl/canon", "git push -f", "gh pr merge 292", "gh pr ready 292", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api repos/o/r/pulls/1/ccr/auto_merge -X PUT"] {
         let g = e.guard(c);
         case(&format!("止める: {c}"), g);
@@ -156,4 +171,42 @@ fn canon_hook_cases() {
     case("人が .claude/shared_write_released を置くと、止めない", !g);
     let _ = std::fs::remove_dir_all(&t);
     assert!(bad.is_empty(), "不合格: {bad:?}");
+}
+
+/// The hook entrance rebuilds a binary that is older than its sources, and keeps the old one if the build fails.
+#[test]
+fn hook_entrance_rebuilds_stale_binary() {
+    let root = std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
+    let t = std::env::temp_dir().join(format!("hook_entrance_test_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&t);
+    let krate = t.join("proj/cscl/bootstrap/cscl");
+    let bin = krate.join("target/release/cscl");
+    let fake = t.join("fake");
+    for d in [krate.join("src"), krate.join("target/release"), fake.clone()] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let script = |p: &Path, body: &str| {
+        std::fs::write(p, format!("#!/bin/sh\n{body}\n")).unwrap();
+        Command::new("chmod").arg("+x").arg(p).output().unwrap();
+    };
+    script(&bin, "echo old");
+    script(&fake.join("cargo"), &format!("[ -n \"$FAIL\" ] && exit 1\nprintf '#!/bin/sh\\necho new\\n' > {}", bin.display()));
+    let run = |fail: &str| {
+        let path = format!("{}:{}", fake.display(), std::env::var("PATH").unwrap());
+        let o = Command::new("sh").arg(root.join(".claude/hooks/cscl.sh")).env("CLAUDE_PROJECT_DIR", t.join("proj")).env("PATH", path).env("FAIL", fail).output().unwrap();
+        String::from_utf8_lossy(&o.stdout).trim().to_string()
+    };
+    let age = |p: &Path, date: &str| {
+        Command::new("touch").args(["-d", date]).arg(p).output().unwrap();
+    };
+    for p in [krate.join("Cargo.toml"), krate.join("Cargo.lock"), krate.join("src/main.rs")] {
+        std::fs::write(&p, "").unwrap();
+        age(&p, "2000-01-01");
+    }
+    age(&krate.join("src"), "2000-01-01");
+    assert_eq!(run(""), "old", "fresh binary is run as is");
+    age(&bin, "1999-01-01");
+    assert_eq!(run("1"), "old", "failed build falls back to the old binary");
+    assert_eq!(run(""), "new", "stale binary is rebuilt");
+    let _ = std::fs::remove_dir_all(&t);
 }

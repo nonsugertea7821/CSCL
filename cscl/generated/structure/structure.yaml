@@ -1,13 +1,10 @@
 domain: structure
 
-# 生成物: cscl gen-sig-class（手で編集しない）
+# generated: cscl gen-sig-class (do not edit)
 # K=4, H=5
 
 individuals:
   structure: {is: domain}
-  var6: {is: variable}
-  var7: {is: variable}
-  var8: {is: variable}
   var9: {is: variable}
   var10: {is: variable}
   var11: {is: variable}

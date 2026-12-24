@@ -256,11 +256,73 @@ fn worktrees(root: &std::path::Path) -> String {
     format!("【作業ツリー（git worktree。短期の作業の置き場所。記憶には書かない）】\n{}\n  未コミットのない作業ツリー {clean} 件（git worktree list で見る）", rows.join("\n"))
 }
 
-/// 手順（docs/procedures.md）を、origin/main の版で出す。読めなければ作業ツリーの版。
-fn procedures_text(root: &std::path::Path) -> String {
-    let o = std::process::Command::new("git").args(["show", "origin/main:docs/procedures.md"]).current_dir(root).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_string());
-    let t = o.or_else(|| std::fs::read_to_string(root.join("docs/procedures.md")).ok()).unwrap_or_default();
-    if t.trim().is_empty() { String::new() } else { format!("[procedures docs/procedures.md]\n{t}") }
+/// Procedures are the m_rule / m_ban records of the memory domain: `id [when] verb target > earlier`.
+/// Read from origin/main; falls back to the working tree while origin/main has no such records.
+pub fn procedures_text(root: &std::path::Path) -> String {
+    let main = std::process::Command::new("git").args(["show", "origin/main:cscl/toolchain/memory/memory.yaml"]).current_dir(root).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    let mut out = main.map(|t| render_procedures(&t)).unwrap_or_default();
+    if out.is_empty() {
+        out = render_procedures(&std::fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml")).unwrap_or_default());
+    }
+    if out.is_empty() { out } else { format!("[procedures]\n{out}") }
+}
+
+fn render_procedures(text: &str) -> String {
+    let Ok(y) = serde_yaml::from_str::<serde_yaml::Value>(text) else { return String::new() };
+    let facts = y.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default();
+    let get = |f: &serde_yaml::Value, k: &str| f.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let mut out = String::new();
+    // terms that are concept nodes: id := parent, then the restriction that tells it apart
+    for (id, v) in y.get("nodes").and_then(|x| x.as_mapping()).cloned().unwrap_or_default() {
+        let Some(id) = id.as_str().filter(|k| k.starts_with("p_")) else { continue };
+        let m = v.get("mod");
+        let of = m.and_then(|m| m.get("of")).and_then(|x| x.as_sequence()).map(|l| l.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default();
+        let with = m.and_then(|m| m.get("with")).and_then(|x| x.as_str()).map(|w| format!(" {w}")).unwrap_or_default();
+        let neg = if m.and_then(|m| m.get("neg")).and_then(|x| x.as_bool()) == Some(true) { "¬ " } else { "" };
+        out.push_str(&format!("{id} := {}, {neg}{of}{with}\n", get(&v, "extends")));
+    }
+    for (id, v) in y.get("individuals").and_then(|x| x.as_mapping()).cloned().unwrap_or_default() {
+        let (Some(id), Some(kind)) = (id.as_str(), v.get("is").and_then(|x| x.as_str())) else { continue };
+        if kind == "m_term" {
+            // term := related terms and concepts, then what it does (its differentia)
+            let mut d: Vec<String> = vec![];
+            for f in facts.iter().filter(|f| get(f, "from") == id) {
+                let (is, to) = (get(f, "is"), get(f, "to"));
+                match is.as_str() {
+                    "v_refer" if to != "mem_q_norm" => d.push(to),
+                    "v_refer" => {}
+                    "v_come_after" => d.push(format!("> {to}")),
+                    verb => d.push(format!("{verb} {to}")),
+                }
+            }
+            out.push_str(&format!("{id} := {}\n", d.join(", ")));
+            continue;
+        }
+        if kind != "m_rule" && kind != "m_ban" {
+            continue;
+        }
+        let (mut when, mut does, mut after) = (vec![], vec![], vec![]);
+        for f in facts.iter().filter(|f| get(f, "from") == id) {
+            match get(f, "is").as_str() {
+                "v_refer" => when.push(get(f, "to")),
+                "v_come_after" => after.push(get(f, "to")),
+                verb => does.push(format!("{verb} {}", get(f, "to"))),
+            }
+        }
+        let neg = if kind == "m_ban" { "¬ " } else { "" };
+        let tail = if after.is_empty() { String::new() } else { format!(" > {}", after.join(" ")) };
+        out.push_str(&format!("{id} [{}] {neg}{}{tail}\n", when.join(" "), does.join(", ")));
+    }
+    out
+}
+
+/// Whether the last assistant message of the turn ends with a question mark.
+fn ends_by_asking(data: &Value) -> bool {
+    let text = data.get("last_assistant_message").and_then(|x| x.as_str()).map(String::from).or_else(|| {
+        let t = std::fs::read_to_string(data.get("transcript_path")?.as_str()?).ok()?;
+        t.lines().rev().filter_map(|l| serde_json::from_str::<Value>(l).ok()).find(|r| r["type"] == "assistant").and_then(|r| r["message"]["content"].as_array()?.iter().rev().find_map(|c| c["text"].as_str().map(String::from)))
+    });
+    text.map_or(false, |t| t.trim_end().ends_with(['?', '\u{ff1f}']))
 }
 
 pub fn canon_hook() -> i32 {
@@ -281,18 +343,41 @@ pub fn canon_hook() -> i32 {
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
         let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("【カノンの参照（セッションの開始: {src}）】\n{o}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("canon SessionStart {src}\n{o}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();
         st.insert(sid.clone(), json!(now_f()));
         st.insert(format!("{sid}#tree"), json!(tree_hash(&root)));
         st.insert(format!("{sid}#mem"), json!(mem_hash(&root)));
+        st.insert(format!("{sid}#work"), json!(work_records(&root).to_string()));
         let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
         let (_, o) = run_ref(&root, &["--brief", "--session", &sid]);
-        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("【カノンの参照（このターン）】\n{o}")}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("canon UserPromptSubmit\n{o}")}}));
     } else if ev == "Stop" {
-        if data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0)) {
+        // A turn that ends by asking is sent back once (p_27), also after another Stop block; the same turn's next question passes.
+        let mut st = read_state();
+        let turn = st.get(&sid).and_then(|x| x.as_f64()).map(|t| t.to_string()).unwrap_or_default();
+        let key = format!("{sid}#asked");
+        if ends_by_asking(&data) && st.get(&key).and_then(|x| x.as_str()) != Some(turn.as_str()) {
+            std::fs::create_dir_all(&mem).ok();
+            st.insert(key, json!(turn));
+            let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
+            jout(json!({"decision": "block", "reason": "p_27 [p_settled] ¬ v_express p_ask: if a settled policy or instruction answers the question, do the work now instead of asking. If only the person can decide it, ask it again."}));
+            return 0;
+        }
+        // Records are checked on every Stop, also after another block (at most three times a turn).
+        let st = read_state();
+        if let Some(reason) = missing_record(&root, &data, &st, &sid) {
+            let count = st.get(&format!("{sid}#blocks")).and_then(|x| x.as_str()).and_then(|x| x.strip_prefix(&format!("{turn}:"))).and_then(|n| n.parse::<u32>().ok()).unwrap_or(0);
+            if count < 3 {
+                save_state(&mem, &state, st.clone(), format!("{sid}#blocks"), json!(format!("{turn}:{}", count + 1)));
+                jout(json!({"decision": "block", "reason": reason}));
+                return 0;
+            }
+        }
+        let active = data.get("stop_hook_active").map_or(false, |x| x.as_bool().unwrap_or(false) || x.as_i64().map_or(false, |i| i != 0));
+        if active {
             return 0;
         }
         let since = read_state().get(&sid).and_then(|x| x.as_f64());
@@ -315,12 +400,6 @@ pub fn canon_hook() -> i32 {
             return 0;
         }
         let st = read_state();
-        let mem0 = st.get(&format!("{sid}#mem")).and_then(|x| x.as_str()).map(String::from);
-        let human = data.get("transcript_path").and_then(|x| x.as_str()).map_or(false, |tp| !tp.is_empty() && turns(tp).last().map_or(false, |l| l.contains(&"org_human")));
-        if human && mem0.is_some() && mem0.as_deref() == Some(mem_hash(&root).as_str()) {
-            jout(json!({"decision": "block", "reason": "このターンは人の発言から始まったが、記憶（cscl/toolchain/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（experiments/memory_domain/records.yaml → `cscl build-memory`）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。"}));
-            return 0;
-        }
         let before = st.get(&format!("{sid}#tree")).and_then(|x| x.as_str()).map(String::from);
         let now = tree_hash(&root);
         let passed: Vec<String> = std::fs::read_to_string(&exitlog).map(|t| t.split_whitespace().map(String::from).collect()).unwrap_or_default();
@@ -335,9 +414,45 @@ pub fn canon_hook() -> i32 {
                     let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.trim().chars().take(200).collect()).collect()).unwrap_or_default();
                     let body = if x.is_none() { "時間切れ（840 秒）。".to_string() } else { format!("FAIL がある:\n{}\nFAIL を直して続ける（Exit Check は、次の終わりにまた実行される）。", fails.join("\n")) };
                     jout(json!({"decision": "block", "reason": format!("このターンで作業ツリーが変わった（{b} → {now}）。Exit Check を実行した結果、{body}")}));
+                    return 0;
                 }
             }
         }
     }
     0
+}
+
+fn save_state(mem: &Path, state: &Path, mut st: serde_json::Map<String, Value>, key: String, v: Value) {
+    std::fs::create_dir_all(mem).ok();
+    st.insert(key, v);
+    let _ = std::fs::write(state, json_dumps(&Val::from_json(&Value::Object(st)), false));
+}
+
+/// Records of my own work: interpretation, measurement or decision records that refer to org_me.
+fn work_records(root: &Path) -> u64 {
+    let y: serde_yaml::Value = std::fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml")).ok().and_then(|t| serde_yaml::from_str(&t).ok()).unwrap_or_default();
+    let facts = y.get("facts").and_then(|x| x.as_sequence()).cloned().unwrap_or_default();
+    let get = |f: &serde_yaml::Value, k: &str| f.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let mine: std::collections::HashSet<String> = facts.iter().filter(|f| get(f, "is") == "v_refer" && get(f, "to") == "org_me").map(|f| get(f, "from")).collect();
+    let ind = y.get("individuals").cloned().unwrap_or_default();
+    mine.iter().filter(|k| matches!(ind.get(k.as_str()).and_then(|v| v.get("is")).and_then(|x| x.as_str()), Some("m_interp" | "m_measure" | "m_decision"))).count() as u64
+}
+
+/// The record this turn still owes: the person's utterance read (memory changed), and my own work (a new record referring to org_me)
+/// when the work tree changed, or when a turn the person started used tools. Read-only notification turns owe nothing.
+fn missing_record(root: &Path, data: &Value, st: &serde_json::Map<String, Value>, sid: &str) -> Option<String> {
+    let get = |k: &str| st.get(&format!("{sid}#{k}")).and_then(|x| x.as_str()).map(String::from);
+    let origins = data.get("transcript_path").and_then(|x| x.as_str()).filter(|p| !p.is_empty()).and_then(|p| turns(p).last().cloned()).unwrap_or_default();
+    let human = origins.contains(&"org_human");
+    if human && get("mem").map_or(false, |m| m == mem_hash(root)) {
+        return Some("このターンは人の発言から始まったが、記憶（cscl/toolchain/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（memory.yaml の individuals と facts に、ライブラリの syntax で書き、`cscl build-memory` で束ね直す）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。".into());
+    }
+    let start: u64 = get("work")?.parse().ok()?;
+    let tree = get("tree").unwrap_or_default();
+    let now = tree_hash(root);
+    let changed = !tree.is_empty() && now != "-" && now != tree;
+    if (changed || (human && origins.contains(&"org_tool"))) && work_records(root) <= start {
+        return Some("p_35 [p_work] v_externalize m_measure: no record of my own work in this turn. Add an m_interp, m_measure or m_decision record with {is: v_refer, from: <record>, to: org_me} and what was done, then run cscl build-memory.".into());
+    }
+    None
 }

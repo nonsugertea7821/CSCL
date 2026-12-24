@@ -4150,6 +4150,130 @@ individuals:
     is: word
     val:
       text: "法則 {0}（{1}）に反する: {2}"
+  w1038:
+    is: word
+    val:
+      text: 用語
+  w1039:
+    is: word
+    val:
+      text: 規則
+  w1040:
+    is: word
+    val:
+      text: 禁止
+  w1041:
+    is: word
+    val:
+      text: 閉じる
+  w1042:
+    is: word
+    val:
+      text: 仮定
+  w1043:
+    is: word
+    val:
+      text: 案
+  w1044:
+    is: word
+    val:
+      text: ブランチ
+  w1045:
+    is: word
+    val:
+      text: 外れ
+  w1046:
+    is: word
+    val:
+      text: 試行
+  w1047:
+    is: word
+    val:
+      text: 予告
+  w1048:
+    is: word
+    val:
+      text: 成果
+  w1049:
+    is: word
+    val:
+      text: 宿題
+  w1050:
+    is: word
+    val:
+      text: 既決
+  w1051:
+    is: word
+    val:
+      text: 節目
+  w1052:
+    is: word
+    val:
+      text: 作業
+  w1053:
+    is: word
+    val:
+      text: 候補
+  w1054:
+    is: word
+    val:
+      text: 枝
+  w1055:
+    is: word
+    val:
+      text: 送出
+  w1056:
+    is: word
+    val:
+      text: 申請
+  w1057:
+    is: word
+    val:
+      text: 閉鎖
+  w1058:
+    is: word
+    val:
+      text: 変数6
+  w1059:
+    is: word
+    val:
+      text: 変数7
+  w1060:
+    is: word
+    val:
+      text: 変数8
+  w1061:
+    is: word
+    val:
+      text: 限定が相手を持つ
+  w1062:
+    is: word
+    val:
+      text: 相手を持つ限定を集める
+  w1063:
+    is: word
+    val:
+      text: 下位は上位の相手を打ち消さない
+  w1064:
+    is: word
+    val:
+      text: 上位が打ち消した相手を下位は持たない
+  w1065:
+    is: word
+    val:
+      text: 下位は上位より広い相手を打ち消さない
+  w1066:
+    is: word
+    val:
+      text: 上位が打ち消した範囲の相手を下位は持たない
+  w1067:
+    is: word
+    val:
+      text: 下位は上位の限定を枠ごと打ち消さない
+  w1068:
+    is: word
+    val:
+      text: 上位が枠ごと打ち消した限定を下位は持たない
 facts:
 - is: v_use
   from: ja_dict
@@ -7307,3 +7431,96 @@ facts:
 - is: v_refer
   from: w1037
   to: tcerr_m093
+- is: v_refer
+  from: w1038
+  to: memory.m_term
+- is: v_refer
+  from: w1039
+  to: memory.m_rule
+- is: v_refer
+  from: w1040
+  to: memory.m_ban
+- is: v_refer
+  from: w1041
+  to: memory.v_close
+- is: v_refer
+  from: w1042
+  to: memory.p_assumption
+- is: v_refer
+  from: w1043
+  to: memory.p_proposal
+- is: v_refer
+  from: w1044
+  to: memory.p_branch
+- is: v_refer
+  from: w1045
+  to: memory.p_miss
+- is: v_refer
+  from: w1046
+  to: memory.p_experiment
+- is: v_refer
+  from: w1047
+  to: memory.p_prereg
+- is: v_refer
+  from: w1048
+  to: memory.p_result_record
+- is: v_refer
+  from: w1049
+  to: memory.p_work_record
+- is: v_refer
+  from: w1050
+  to: memory.p_settled
+- is: v_refer
+  from: w1051
+  to: memory.p_milestone
+- is: v_refer
+  from: w1052
+  to: memory.p_work
+- is: v_refer
+  from: w1053
+  to: memory.p_option
+- is: v_refer
+  from: w1054
+  to: memory.p_exp_branch
+- is: v_refer
+  from: w1055
+  to: memory.p_push
+- is: v_refer
+  from: w1056
+  to: memory.p_pr
+- is: v_refer
+  from: w1057
+  to: memory.p_pr_closed
+- is: v_refer
+  from: w1058
+  to: var6
+- is: v_refer
+  from: w1059
+  to: var7
+- is: v_refer
+  from: w1060
+  to: var8
+- is: v_refer
+  from: w1061
+  to: r_with
+- is: v_refer
+  from: w1062
+  to: has_with
+- is: v_refer
+  from: w1063
+  to: deny_below_same
+- is: v_refer
+  from: w1064
+  to: deny_above_same
+- is: v_refer
+  from: w1065
+  to: deny_below_with
+- is: v_refer
+  from: w1066
+  to: deny_above_with
+- is: v_refer
+  from: w1067
+  to: deny_below_all
+- is: v_refer
+  from: w1068
+  to: deny_above_all

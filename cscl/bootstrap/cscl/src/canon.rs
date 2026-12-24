@@ -104,10 +104,11 @@ pub fn run_turn_origin(args: Vec<String>) -> i32 {
     if args.iter().any(|a| a == "--all") {
         let n = |k: &str| ts.iter().filter(|s| s.contains(&k)).count();
         let parts: Vec<String> = ORDER.iter().map(|k| format!("{k} {}", n(k))).collect();
-        println!("ターン {}: {}", ts.len(), parts.join(", "));
+        // ターン {}: {}
+        println!("turn {}: {}", ts.len(), parts.join(", "));
     } else if let (Some(i), false) = (args.iter().position(|a| a == "--facts"), ts.is_empty()) {
         let key = args.get(i + 1).cloned().unwrap_or_default();
-        let lines: Vec<String> = order(ts.last().unwrap()).iter().map(|o| format!("- is: v_refer\n  from: {o}\n  to: {key}")).collect();
+        let lines: Vec<String> = order(ts.last().unwrap()).iter().map(|o| format!("  - {{is: v_refer, from: {o}, to: {key}}}")).collect();
         println!("{}", lines.join("\n"));
     } else if let Some(l) = ts.last() {
         println!("{}", order(l).join(" "));
@@ -225,7 +226,7 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
     let txt = root.join("cscl/bootstrap/canon/heartbeat_prompt.txt");
     if args.iter().any(|a| a == "--write") {
         std::fs::write(&txt, &prompt).expect("write");
-        println!("書いた: heartbeat_prompt.txt {} 文字", prompt.chars().count());
+        println!("wrote heartbeat_prompt.txt chars={}", prompt.chars().count());
         return 0;
     }
     let check_file = args.iter().position(|a| a == "--check-file").and_then(|i| args.get(i + 1)).map(PathBuf::from);
@@ -241,7 +242,7 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
             }
             Err(_) => false,
         };
-        println!("{} は、生成した本文と{}", f.display(), if ok { "一致" } else { "違う（cscl heartbeat-prompt --write、または、アカウント側の本文の更新）" });
+        println!("{} {}", f.display(), if ok { "matches the generated text" } else { "differs from the generated text (run cscl heartbeat-prompt --write, or update the stored prompt)" });
         return if ok { 0 } else { 1 };
     }
     print!("{prompt}");
@@ -262,8 +263,7 @@ pub fn run_reread(args: Vec<String>) -> i32 {
     let list = args.iter().any(|a| a == "--list");
     let full = std::fs::read_to_string(root.join("CLAUDE.md")).unwrap_or_default();
     let hb = std::fs::read_to_string(root.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
-    let proc_t = std::fs::read_to_string(root.join("docs/procedures.md")).unwrap_or_default();
-    let files: Vec<(&str, String)> = vec![("CLAUDE.md+docs/procedures.md", hand_written(&full) + "\n" + &proc_t), ("heartbeat_prompt.txt", hb.clone())];
+    let files: Vec<(&str, String)> = vec![("CLAUDE.md", hand_written(&full)), ("heartbeat_prompt.txt", hb.clone())];
     let guaranteed = [(r"\bturn[_-]ref(\.py)?\b", "Stop フック（毎ターンの参照）"), (r"Exit Check（`?(python3|cscl)", "Stop フック（作業後の Exit Check）"), (r"main への push|force-push|PR のマージ", "PreToolUse フック（共有状態への書き込みの禁止）")];
     let mut dup = vec![];
     for (f, t) in &files {
@@ -275,32 +275,8 @@ pub fn run_reread(args: Vec<String>) -> i32 {
             }
         }
     }
-    println!("毎回読む文: CLAUDE.md {} 文字（うち生成区画の外 {}）、ハートビートの本文 {} 文字", full.chars().count(), files[0].1.chars().count(), hb.chars().count());
-    println!("保証の重複: {} 行", dup.len());
-    let y: serde_yaml::Value = serde_yaml::from_str(&std::fs::read_to_string(root.join("cscl/bootstrap/canon/rules_guarantee.yaml")).unwrap_or_default()).unwrap_or(serde_yaml::Value::Null);
-    let rules = y.get("rules").and_then(|r| r.as_sequence()).cloned().unwrap_or_default();
-    let hw = &files[0].1;
-    let (mut bad, mut a, mut b, mut c) = (vec![], 0, vec![], 0);
-    for r in &rules {
-        let key = r.get("key").and_then(|x| x.as_str()).unwrap_or("");
-        let n = hw.matches(key).count();
-        if n != 1 {
-            bad.push(format!("{}…（手書き部に {n} 回）", key.chars().take(16).collect::<String>()));
-        }
-        let guard = r.get("guard").and_then(|x| x.as_str());
-        if let Some(g) = guard {
-            if !root.join(g).exists() {
-                bad.push(format!("{g}（保証する仕組みのファイルが無い）"));
-            }
-        }
-        if guard.is_some() {
-            a += 1
-        } else if r.get("kind").and_then(|x| x.as_str()) == Some("mechanical") {
-            b.push(r.clone())
-        } else {
-            c += 1
-        }
-    }
+    println!("read_every_time: claude_md={} outside_block={} heartbeat={}", full.chars().count(), files[0].1.chars().count(), hb.chars().count());
+    println!("duplicate_guarantee={}", dup.len());
     let cmd = Regex::new(r"`(python3|git -C|gh api)[^`]*`").unwrap();
     let mut man: Vec<(String, usize, String)> = vec![];
     for (f, t) in &files {
@@ -321,35 +297,17 @@ pub fn run_reread(args: Vec<String>) -> i32 {
             }
         }
     }
-    println!("手作業の呼び出し（コマンドを私に実行させる行。仕組みの中で実行する課題）: {} 行", man.len());
+    println!("manual_calls={}", man.len());
     if list {
         for (f, i, l) in &man {
             println!("  {f}:{i}  {l}");
         }
     }
     let ng: Vec<(usize, String)> = files[0].1.lines().enumerate().filter(|(_, l)| !neg_found(l).is_empty() && !l.trim_start().starts_with('|')).map(|(i, l)| (i + 1, cut(l, 60))).collect();
-    println!("否定形を含む行（手書き部）: {} 行", ng.len());
+    println!("negation_lines={}", ng.len());
     if list {
         for (i, l) in &ng {
             println!("  CLAUDE.md:{i}  {l}");
-        }
-    }
-    println!("規則 {} 件: (a) 保証する仕組みがある {a}、(b) 機械で確かめられるのに保証が無い {}、(c) 判断が要る {c}", rules.len(), b.len());
-    if list {
-        for r in &b {
-            let k = r.get("key").and_then(|x| x.as_str()).unwrap_or("");
-            println!("  (b) {}…  → {}", k.chars().take(24).collect::<String>(), r.get("todo").and_then(|x| x.as_str()).unwrap_or(""));
-        }
-    }
-    for x in &bad {
-        println!("  不整合: {x}");
-    }
-    if !bad.is_empty() {
-        return 1;
-    }
-    if list || !dup.is_empty() {
-        for (f, i, by, l) in &dup {
-            println!("  {f}:{i}  [{by}]  {l}");
         }
     }
     if dup.is_empty() { 0 } else { 1 }

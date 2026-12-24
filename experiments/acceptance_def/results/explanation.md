@@ -1,78 +1,96 @@
-# 目的・規範・記憶・受け入れ条件の定義（表示語を使わない書き出し）
+# cscl explain-all
 
-生成: `cscl explain-all`。各層の法則を、前提 ⇒ 導く文（D）または求める文（Q）の形で、機械的に書き出した。
-記号: ρ は参照、ρ* はその推移閉包、κ(x) は x の式を最後まで展開した類、≈ は観測、ν は命名、I は解釈、N は名づけられた、
-Bf・Af・By・Pre・Pos・Neg・In・Wn・H・Nx・Ht は実行の関係（歩みの前の状態・後の状態・規則・前提・加える・取り除く・初期・求める・成り立つ・次がある・止まった）。
-ρ*ᶠ は、領域の事実（verb が refer の文）の上の推移閉包（ρ* は、体系の書き方の文 refer の上）。変数は a, b, c, …。ノードと個体は識別子で指す（名前は、合意のあとに辞書で付ける）。
+## syntax
 
-## 1 記述（目的の第 1 動詞）
+- v_require[one_structure]: sig_class(a) = c ∧ sig_class(b) = c ⇒ a = b
 
-- Q[one_structure]: κ(a) = c ∧ κ(b) = c ⇒ a = b
+## interp
 
-## 2 解釈（目的の第 2 動詞）
+- v_derive[int_obs]: sig_class(a) = c ∧ sig_class(b) = c ⇒ int_r_obs(a, b)
+- v_derive[int_named_by]: fact_verb(c) = syntax.v_refer ∧ fact_from(c) = a ∧ fact_to(c) = b ∧ a ∈ word ⇒ int_r_named_by(a, b)
+- v_derive[int_interp_direct]: int_r_named_by(a, b) ⇒ int_r_interp(a, b)
+- v_derive[int_interp_close]: int_r_named_by(a, b) ∧ int_r_obs(b, c) ⇒ int_r_interp(a, c)
+- v_derive[int_named]: int_r_interp(a, b) ⇒ int_r_named(b)
+- v_require[int_no_polysemy]: int_r_interp(a, b) ∧ int_r_interp(a, c) ⇒ int_r_obs(b, c)
+- v_require[int_no_synonym]: int_r_interp(a, b) ∧ int_r_interp(c, d) ∧ int_r_obs(b, d) ⇒ a = c
+- v_require[int_total]: exists(a) ⇒ int_r_named(a)
+- v_derive[int_obs_refl]: exists(a) ⇒ int_r_obs(a, a)
+- v_derive[int_obs_refl_ind]: a ∈ b ⇒ int_r_obs(a, a)
+- v_require[int_total_ind]: a ∈ b ∧ ¬int_r_exempt(b) ⇒ int_r_named(a)
+- v_require[int_word_text]: word_text(a, c) ∧ word_text(b, c) ⇒ a = b
 
-- D[int_obs]: κ(a) = c ∧ κ(b) = c ⇒ ≈(a, b)
-- D[int_named_by]: verb(c) = refer ∧ from(c) = a ∧ to(c) = b ∧ a ∈ word ⇒ ν(a, b)
-- D[int_interp_direct]: ν(a, b) ⇒ I(a, b)
-- D[int_interp_close]: ν(a, b) ∧ ≈(b, c) ⇒ I(a, c)
-- D[int_named]: I(a, b) ⇒ N(b)
-- Q[int_no_polysemy]: I(a, b) ∧ I(a, c) ⇒ ≈(b, c)
-- Q[int_no_synonym]: I(a, b) ∧ I(c, d) ∧ ≈(b, d) ⇒ a = c
-- Q[int_total]: exists(a) ⇒ N(a)
-- D[int_obs_refl]: exists(a) ⇒ ≈(a, a)
-- D[int_obs_refl_ind]: a ∈ b ⇒ ≈(a, a)
-- Q[int_total_ind]: a ∈ b ∧ ¬int_r_exempt(b) ⇒ N(a)
-- Q[int_word_text]: word_text(a, c) ∧ word_text(b, c) ⇒ a = b
+## exec
 
-## 3 実行（目的の第 3 動詞）
+- v_derive[x_base_before]: fact_verb(c) = exec.v_x_before ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_before(a, b)
+- v_derive[x_base_after]: fact_verb(c) = exec.v_x_after ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_after(a, b)
+- v_derive[x_base_by]: fact_verb(c) = exec.v_x_by ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_by(a, b)
+- v_derive[x_base_pre]: fact_verb(c) = exec.v_x_pre ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_pre(a, b)
+- v_derive[x_base_pos]: fact_verb(c) = exec.v_x_pos ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_pos(a, b)
+- v_derive[x_base_neg]: fact_verb(c) = exec.v_x_neg ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_neg(a, b)
+- v_derive[x_base_in]: fact_verb(c) = exec.v_x_in ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_in(a, b)
+- v_derive[x_base_want]: fact_verb(c) = exec.v_x_want ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ x_r_want(a, b)
+- v_derive[x_init]: x_r_in(a, b) ⇒ x_r_holds(a, b)
+- v_derive[x_post]: x_r_after(a, b) ∧ x_r_by(a, c) ∧ x_r_pos(c, d) ⇒ x_r_holds(b, d)
+- v_derive[x_frame]: x_r_before(a, b) ∧ x_r_after(a, c) ∧ x_r_by(a, d) ∧ x_r_holds(b, e) ∧ ¬x_r_neg(d, e) ⇒ x_r_holds(c, e)
+- v_derive[x_next]: x_r_before(a, b) ⇒ x_r_has_next(b)
+- v_derive[x_halt]: r_ind_kind(a) = state ∧ ¬x_r_has_next(a) ⇒ x_r_halted(a)
+- v_require[x_step]: x_r_before(a, b) ∧ x_r_by(a, c) ∧ x_r_pre(c, d) ⇒ x_r_holds(b, d)
+- v_require[x_path]: x_r_before(a, c) ∧ x_r_before(b, c) ⇒ a = b
+- v_require[x_function]: x_r_after(a, b) ∧ x_r_after(a, c) ⇒ b = c
+- v_require[x_expect]: x_r_want(a, b) ⇒ x_r_holds(a, b)
 
-- D[x_base_before]: verb(c) = exec.v_x_before ∧ from(c) = a ∧ to(c) = b ⇒ Bf(a, b)
-- D[x_base_after]: verb(c) = exec.v_x_after ∧ from(c) = a ∧ to(c) = b ⇒ Af(a, b)
-- D[x_base_by]: verb(c) = exec.v_x_by ∧ from(c) = a ∧ to(c) = b ⇒ By(a, b)
-- D[x_base_pre]: verb(c) = exec.v_x_pre ∧ from(c) = a ∧ to(c) = b ⇒ Pre(a, b)
-- D[x_base_pos]: verb(c) = exec.v_x_pos ∧ from(c) = a ∧ to(c) = b ⇒ Pos(a, b)
-- D[x_base_neg]: verb(c) = exec.v_x_neg ∧ from(c) = a ∧ to(c) = b ⇒ Neg(a, b)
-- D[x_base_in]: verb(c) = exec.v_x_in ∧ from(c) = a ∧ to(c) = b ⇒ In(a, b)
-- D[x_base_want]: verb(c) = exec.v_x_want ∧ from(c) = a ∧ to(c) = b ⇒ Wn(a, b)
-- D[x_init]: In(a, b) ⇒ H(a, b)
-- D[x_post]: Af(a, b) ∧ By(a, c) ∧ Pos(c, d) ⇒ H(b, d)
-- D[x_frame]: Bf(a, b) ∧ Af(a, c) ∧ By(a, d) ∧ H(b, e) ∧ ¬Neg(d, e) ⇒ H(c, e)
-- D[x_next]: Bf(a, b) ⇒ Nx(b)
-- D[x_halt]: kind(a) = state ∧ ¬Nx(a) ⇒ Ht(a)
-- Q[x_step]: Bf(a, b) ∧ By(a, c) ∧ Pre(c, d) ⇒ H(b, d)
-- Q[x_path]: Bf(a, c) ∧ Bf(b, c) ⇒ a = b
-- Q[x_function]: Af(a, b) ∧ Af(a, c) ⇒ b = c
-- Q[x_expect]: Wn(a, b) ⇒ H(a, b)
+## norm
 
-## 4 規範（規模に 2 乗して理解に必要な範囲を増やさない。鎖 n_c_f2〜n_c_f8 は c2 と同じ形、n_c_r2〜n_c_r60 は r2 と同じ形で、ファイルに並ぶ。扇出の上限 7、範囲の上限 59）
+- v_derive[n_lt_direct]: n_succ(a, b) ⇒ n_r_lt(a, b)
+- v_derive[n_lt_step]: n_succ(a, b) ∧ n_r_lt(b, c) ⇒ n_r_lt(a, c)
+- v_derive[n_reach_direct]: refer(a, b) ⇒ n_r_reach(a, b)
+- v_derive[n_reach_step]: refer(a, b) ∧ n_r_reach(b, c) ⇒ n_r_reach(a, c)
+- v_derive[n_f_c1]: refer(a, b) ⇒ n_c_f1(a, b)
+- v_derive[n_f_c2]: n_c_f1(a, b) ∧ n_r_lt(b, c) ∧ refer(a, c) ⇒ n_c_f2(a, c)
+- v_derive[n_f_limit]: n_c_f8(a, b) ⇒ n_r_never(a)
+- v_derive[n_r_c1]: n_r_reach(a, b) ⇒ n_c_r1(a, b)
+- v_derive[n_r_c2]: n_c_r1(a, b) ∧ n_r_lt(b, c) ∧ n_r_reach(a, c) ⇒ n_c_r2(a, c)
+- v_derive[n_r_limit]: n_c_r60(a, b) ⇒ n_r_never(a)
+- v_require[n_nothing_never]: n_r_never(a) ⇒ n_r_ok(a)
+- n_f_c3..n_f_c8 ≅ n_f_c2
+- n_r_c3..n_r_c60 ≅ n_r_c2
 
-- D[n_lt_direct]: succ(a, b) ⇒ <(a, b)
-- D[n_lt_step]: succ(a, b) ∧ <(b, c) ⇒ <(a, c)
-- D[n_reach_direct]: ρ(a, b) ⇒ ρ*(a, b)
-- D[n_reach_step]: ρ(a, b) ∧ ρ*(b, c) ⇒ ρ*(a, c)
-- D[n_f_c1]: ρ(a, b) ⇒ n_c_f1(a, b)
-- D[n_f_c2]: n_c_f1(a, b) ∧ <(b, c) ∧ ρ(a, c) ⇒ n_c_f2(a, c)
-- D[n_f_limit]: n_c_f8(a, b) ⇒ ×(a)
-- D[n_r_c1]: ρ*(a, b) ⇒ n_c_r1(a, b)
-- D[n_r_c2]: n_c_r1(a, b) ∧ <(b, c) ∧ ρ*(a, c) ⇒ n_c_r2(a, c)
-- D[n_r_limit]: n_c_r60(a, b) ⇒ ×(a)
-- Q[n_nothing_never]: ×(a) ⇒ ok(a)
+## memory
 
-## 5 記憶と受け入れ条件
+- v_derive[mem_reach_direct]: fact_verb(c) = syntax.v_refer ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_reach(a, b)
+- v_derive[mem_reach_step]: fact_verb(d) = syntax.v_refer ∧ fact_from(d) = a ∧ fact_to(d) = c ∧ mem_r_reach(c, b) ⇒ mem_r_reach(a, b)
+- v_require[mem_decision_reaches_root]: r_ind_kind(a) = m_decision ⇒ mem_r_reach(a, mem_r_root)
+- v_require[mem_turn_refs_canon]: r_ind_kind(a) = m_turn ⇒ mem_r_reach(a, mem_q_obj)
+- v_require[mem_turn_refs_canon]: r_ind_kind(a) = m_turn ⇒ mem_r_reach(a, mem_q_norm)
+- v_require[mem_turn_refs_canon]: r_ind_kind(a) = m_turn ⇒ mem_r_reach(a, mem_k_index)
+- v_derive[mem_exempt_record_self]: exists(a) ∧ a = memory.m_record ⇒ int_r_exempt(a)
+- v_derive[mem_exempt_record_below]: r_ancestor(a, memory.m_record) ⇒ int_r_exempt(a)
+- v_derive[mem_rel_ref]: fact_verb(c) = syntax.v_refer ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_ref(a, b)
+- v_derive[mem_diff_a_ref]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_ref(a, c) ∧ ¬mem_r_ref(b, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_diff_b_ref]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_ref(b, c) ∧ ¬mem_r_ref(a, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_rel_do_measure]: fact_verb(c) = syntax.v_measure ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_do_measure(a, b)
+- v_derive[mem_diff_a_do_measure]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_measure(a, c) ∧ ¬mem_r_do_measure(b, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_diff_b_do_measure]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_measure(b, c) ∧ ¬mem_r_do_measure(a, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_rel_do_express]: fact_verb(c) = ontology.v_express ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_do_express(a, b)
+- v_derive[mem_diff_a_do_express]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_express(a, c) ∧ ¬mem_r_do_express(b, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_diff_b_do_express]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_express(b, c) ∧ ¬mem_r_do_express(a, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_rel_do_externalize]: fact_verb(c) = memory.v_externalize ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_do_externalize(a, b)
+- v_derive[mem_diff_a_do_externalize]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_externalize(a, c) ∧ ¬mem_r_do_externalize(b, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_diff_b_do_externalize]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_externalize(b, c) ∧ ¬mem_r_do_externalize(a, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_rel_do_design]: fact_verb(c) = ontology.v_design ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_do_design(a, b)
+- v_derive[mem_diff_a_do_design]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_design(a, c) ∧ ¬mem_r_do_design(b, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_diff_b_do_design]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_design(b, c) ∧ ¬mem_r_do_design(a, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_rel_do_after]: fact_verb(c) = ontology.v_come_after ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_do_after(a, b)
+- v_derive[mem_diff_a_do_after]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_after(a, c) ∧ ¬mem_r_do_after(b, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_diff_b_do_after]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ mem_r_do_after(b, c) ∧ ¬mem_r_do_after(a, c) ⇒ mem_r_diff(a, b)
+- v_derive[mem_closed_by_decision]: r_ind_kind(a) = m_decision ∧ fact_verb(c) = memory.v_close ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_closed(b)
+- v_derive[mem_closed_by_measure]: r_ind_kind(a) = m_measure ∧ fact_verb(c) = memory.v_close ∧ fact_from(c) = a ∧ fact_to(c) = b ⇒ mem_r_closed(b)
+- v_require[mem_open_distinct]: r_ind_kind(a) = m_open ∧ r_ind_kind(b) = m_open ∧ a ≠ b ∧ ¬mem_r_closed(a) ∧ ¬mem_r_closed(b) ⇒ mem_r_diff(a, b)
 
-- D[mem_reach_direct]: verb(c) = refer ∧ from(c) = a ∧ to(c) = b ⇒ ρ*ᶠ(a, b)
-- D[mem_reach_step]: verb(d) = refer ∧ from(d) = a ∧ to(d) = c ∧ ρ*ᶠ(c, b) ⇒ ρ*ᶠ(a, b)
-- Q[mem_decision_reaches_root]: kind(a) = m_decision ⇒ ρ*ᶠ(a, mem_r_root)
-- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_obj)
-- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_q_norm)
-- Q[mem_turn_refs_canon]: kind(a) = m_turn ⇒ ρ*ᶠ(a, mem_k_index)
-- D[mem_exempt_record_self]: exists(a) ∧ a = memory.m_record ⇒ int_r_exempt(a)
-- D[mem_exempt_record_below]: r_ancestor(a, memory.m_record) ⇒ int_r_exempt(a)
+## obsk
 
-## 6 粗い観測 ≈_K（K = 2 で生成。K 段だけ展開した類が同じ）
-
-- D[ok_obs]: κ_2(a, c) ∧ κ_2(b, c) ⇒ ≈_K(a, b)
-- D[ok_interp_direct]: ν(a, b) ⇒ I_K(a, b)
-- D[ok_interp_close]: ν(a, b) ∧ ≈_K(b, c) ⇒ I_K(a, c)
-- D[ok_ext]: I_K(a, b) ∧ ¬ν(a, b) ⇒ E_K(a, b)
-- D[ok_syn]: I_K(a, c) ∧ I_K(b, d) ∧ ≈_K(c, d) ∧ a ≠ b ⇒ S_K(a, b)
+- v_derive[ok_obs]: sig_class_r2(a, c) ∧ sig_class_r2(b, c) ⇒ ok_r_obs(a, b)
+- v_derive[ok_interp_direct]: int_r_named_by(a, b) ⇒ ok_r_interp(a, b)
+- v_derive[ok_interp_close]: int_r_named_by(a, b) ∧ ok_r_obs(b, c) ⇒ ok_r_interp(a, c)
+- v_derive[ok_ext]: ok_r_interp(a, b) ∧ ¬int_r_named_by(a, b) ⇒ ok_r_ext(a, b)
+- v_derive[ok_syn]: ok_r_interp(a, c) ∧ ok_r_interp(b, d) ∧ ok_r_obs(c, d) ∧ a ≠ b ⇒ ok_r_syn(a, b)

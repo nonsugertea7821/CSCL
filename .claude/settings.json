@@ -1,4 +1,5 @@
 {
+  "outputStyle": "cscl-canon",
   "hooks": {
     "PostToolUse": [
       {

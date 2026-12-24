@@ -78,6 +78,24 @@ pub fn is_kind_fact(f: &Val, t: &Ontology, dom: &str, i: &IndexMap<String, Val>)
         })
 }
 
+/// Rejects `facts` that is not a list, and `is`/`from`/`to` that are not identifiers (or an atom for `to`).
+fn check_fact_shapes(name: &str, facts: &Val) {
+    let Some(list) = facts.as_list() else {
+        if facts.truthy() {
+            err_id("tcerr_m079", &[&format!("{name} facts")]);
+        }
+        return;
+    };
+    let id_or_absent = |f: &Val, k: &str| f.get(k).map_or(true, |v| v.is_str());
+    for (i, f) in list.iter().enumerate() {
+        let atom_ok = |a: &Val| id_or_absent(a, "is") && id_or_absent(a, "from") && a.get("to").map_or(true, |v| !v.is_map() && v.as_list().is_none());
+        let ok = id_or_absent(f, "is") && id_or_absent(f, "from") && f.get("to").map_or(true, |v| v.is_str() || (v.is_map() && atom_ok(v)));
+        if !ok {
+            err_id("tcerr_m079", &[&format!("{name} facts[{i}]")]);
+        }
+    }
+}
+
 /// 種類どうしの事実を、すべての領域から集めて T.kf に置く。型を確かめる。
 pub fn collect_kind_facts(t: &mut Ontology) {
     t.kf = vec![];
@@ -99,6 +117,7 @@ pub fn collect_kind_facts(t: &mut Ontology) {
     for (name, dom) in lib_and_domain_files() {
         let dom = dom.unwrap_or_else(|| "None".into());
         let d = yload(&read(&name));
+        check_fact_shapes(&name, d.gv("facts"));
         let inds: IndexMap<String, Val> = d.gv("individuals").as_map().cloned().unwrap_or_default();
         for (i, f) in d.gv("facts").as_list().cloned().unwrap_or_default().iter().enumerate() {
             if !f.is_map() || !f.gv("is").is_str() || !is_kind_fact(f, t, &dom, &inds) {

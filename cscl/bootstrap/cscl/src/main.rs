@@ -16,6 +16,7 @@ fn main() {
         Some("worlds-check") => std::process::exit(tc_run::run_worlds_check(rest)),
         Some("exit-check") => std::process::exit(cscl::exit_check::run(rest)),
         Some("recall") => std::process::exit(cscl::mem::run_recall(rest)),
+        Some("derive-ids") => std::process::exit(cscl::derive::run_derive(rest)),
         Some("nl-scan") => std::process::exit(cscl::nlscan::run(rest)),
         Some("indistinct-world") => std::process::exit(cscl::indist::run(rest)),
         Some("build-memory") => std::process::exit(cscl::mem::run_build_memory(rest)),
@@ -36,6 +37,7 @@ fn main() {
         Some("heartbeat-prompt") => std::process::exit(canon::run_heartbeat(rest)),
         Some("reread") => std::process::exit(canon::run_reread(rest)),
         Some("shared-write-guard") => std::process::exit(hooks::shared_write_guard()),
+        Some("procedures") => print!("{}", hooks::procedures_text(&cscl::tc::root())),
         Some("lean-warn") => std::process::exit(hooks::lean_warn()),
         Some("adr-warn") => std::process::exit(hooks::adr_warn()),
         _ => {

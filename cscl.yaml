@@ -19,4 +19,4 @@ include: []
 exclude: []
 runs: []
 checkers:
-  memory: cscl/bootstrap/memory/check_memory.py
+  memory: cscl/bootstrap/cscl/src/tc_mem.rs

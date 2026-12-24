@@ -98,6 +98,9 @@ individuals:
   var3: {is: variable}
   var4: {is: variable}
   var5: {is: variable}
+  var6: {is: variable}
+  var7: {is: variable}
+  var8: {is: variable}
   exists_self_same: {is: law_rule}
   self_same_exists: {is: law_rule}
   ontology: {is: domain}

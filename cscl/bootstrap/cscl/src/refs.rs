@@ -10,7 +10,7 @@ use std::process::Command;
 
 const EXT: [&str; 6] = [".md", ".py", ".yaml", ".yml", ".lean", ".txt"];
 const SKIP_DIRS: [&str; 4] = [".git", "archive", ".cache", "__pycache__"];
-const SKIP_FILES: [&str; 2] = ["check_refs.py", "refs_4ea4010.json"];
+const SKIP_FILES: [&str; 1] = ["refs_4ea4010.json"];
 
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut es: Vec<PathBuf> = match fs::read_dir(dir) {

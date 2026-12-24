@@ -34,7 +34,8 @@ pub type Fct = (Rd, String, Vec<String>);
 pub fn fact(d: &Val, t: &Ontology) -> Result<Fct, String> {
     let gf = t.o.grammar.get("facts").map(words).unwrap_or_default();
     if !d.is_map() || d.keys().iter().any(|k| !gf.contains(k)) || !d.gs("is").map_or(false, |i| t.o.base.contains_key(i)) || reading(d) == Rd::N {
-        return Err(format!("事実 {} は {{is: 基礎の関係, from: 始点, to: 終点}} に、neg: true か val: {{truth: 真偽}} を付けて書く", d.repr()));
+        // 事実 {} は {{is: 基礎の関係, from: 始点, to: 終点}} に、neg: true か val: {{truth: 真偽}} を付けて書く
+        return Err(format!("fact {}: expected {{is: base relation, from, to}} with neg: true or val: {{truth}}", d.repr()));
     }
     let args: Vec<String> = ["from", "to"].iter().filter_map(|p| d.get(p)).map(|v| v.disp()).collect();
     Ok((reading(d), d.gs("is").unwrap().to_string(), args))
@@ -103,14 +104,16 @@ impl<'a> Machine<'a> {
         let inds: Vec<(String, String)> = m.ind.iter().map(|(a, b)| (a.clone(), b.clone())).collect();
         for (i, k) in inds {
             if !t.has_n(&k) {
-                m.err(format!("個体 {i} の種類 {k} が未定義"));
+                // 個体 {i} の種類 {k} が未定義
+                m.err(format!("individual {i}: undefined kind {k}"));
             }
         }
         for f in run.gv("facts").as_list().cloned().unwrap_or_default() {
             let (r, rel, args) = fact(&f, t)?;
             let s = show(&f);
             if r == Rd::U {
-                m.err(format!("最初の状態に {s} は書かない（neg は「述べられていない」。最初の状態には述べる文だけを書く）"));
+                // 最初の状態に {s} は書かない（neg は「述べられていない」。最初の状態には述べる文だけを書く）
+                m.err(format!("init state: neg statement {s}"));
             }
             m.fact_ok(&rel, &args, &s);
             m.facts.insert((rel, args), r);
@@ -126,7 +129,8 @@ impl<'a> Machine<'a> {
     fn fact_ok(&mut self, rel: &str, args: &[String], f: &str) {
         let ok = self.t.o.base.get(rel).map_or(false, |b| b.gv("arity").as_f64() == Some(args.len() as f64)) && args.iter().all(|a| self.ind.contains_key(a));
         if !ok {
-            self.err(format!("式 {f} が、基礎の関係か個体に合わない"));
+            // 式 {f} が、基礎の関係か個体に合わない
+            self.err(format!("expression {f}: no base relation or individual"));
         }
     }
 
@@ -184,7 +188,8 @@ impl<'a> Machine<'a> {
         for v in evaluate(&rules, &mut f, &variables(&t.o), true) {
             let b: Map = v.bind.iter().map(|(k, x)| (k.clone(), Val::from(x.to_string()))).collect();
             let d = t.o.laws.get(&v.law).and_then(|l| l.display.clone()).unwrap_or_default();
-            self.err(format!("{wh}: {} が法則 {}（{d}）に反する", Val::Map(b).repr(), v.law));
+            // {wh}: {} が法則 {}（{d}）に反する
+            self.err(format!("{wh}: {} violates law {} ({d})", Val::Map(b).repr(), v.law));
         }
     }
 
@@ -200,18 +205,22 @@ impl<'a> Machine<'a> {
             }
         }
         let n = x.as_ref().and_then(|v| t.n(v)).cloned();
-        let Some(n) = n.filter(|n| n.has("pre")) else { return (None, Some(format!("{verb} は動的な動詞でない"))) };
+        // {verb} は動的な動詞でない
+        let Some(n) = n.filter(|n| n.has("pre")) else { return (None, Some(format!("{verb}: not a dynamic verb"))) };
         for pos in ["from", "to"] {
-            let Some(ind) = b.get(pos).filter(|i| self.ind.contains_key(*i)) else { return (None, Some(format!("{pos} の個体がない"))) };
+            // {pos} の個体がない
+            let Some(ind) = b.get(pos).filter(|i| self.ind.contains_key(*i)) else { return (None, Some(format!("{pos}: no individual"))) };
             let want = t.end(verb, pos);
             if !t.is_a_o(Some(&self.ind[ind]), want.as_deref()) {
-                return (None, Some(format!("{pos} の {ind}（{}）は {} でない", self.ind[ind], want.unwrap_or_else(|| "None".into()))));
+                // {pos} の {ind}（{}）は {} でない
+                return (None, Some(format!("{pos}: {ind} ({}) is not {}", self.ind[ind], want.unwrap_or_else(|| "None".into()))));
             }
         }
         if let Some(nw) = b.get("new") {
             let kind = n.get("new_kind").map_or("any".to_string(), |v| v.disp());
             if !self.ind.contains_key(nw) || !t.is_a_o(Some(&self.ind[nw]), Some(&kind)) {
-                return (None, Some(format!("new の {nw} は {kind} でない")));
+                // new の {nw} は {kind} でない
+                return (None, Some(format!("new: {nw} is not {kind}")));
             }
         }
         let mut out: Vec<Vec<Fct>> = vec![];
@@ -223,7 +232,8 @@ impl<'a> Machine<'a> {
                 for a in &args {
                     match b.get(&a.disp()) {
                         Some(i) => bound.push(i.clone()),
-                        None => return (None, Some(format!("式 {} の位置に個体が束縛されていない", f.repr()))),
+                        // 式 {} の位置に個体が束縛されていない
+                        None => return (None, Some(format!("expression {}: unbound position", f.repr()))),
                     }
                 }
                 v.push((reading(&f), rel.unwrap_or_default(), bound));
@@ -243,18 +253,21 @@ impl<'a> Machine<'a> {
         };
         let vals: BTreeSet<&String> = b.values().collect();
         if vals.len() != b.len() {
-            self.err(format!("{wh}: 別々の位置に同じ個体が割り当てられている"));
+            // {wh}: 別々の位置に同じ個体が割り当てられている
+            self.err(format!("{wh}: same individual in two positions"));
             return;
         }
         let unknown: Vec<String> = pre.iter().filter(|f| self.holds_f(f).is_none()).map(|f| show_atom(f.0, &f.1, &f.2)).collect();
         if !unknown.is_empty() {
-            self.err(format!("{wh}: pre の {} は、述べられていない文の真偽で、この世界では決められない", pyl(&unknown)));
+            // {wh}: pre の {} は、述べられていない文の真偽で、この世界では決められない
+            self.err(format!("{wh}: pre {} undecidable in this world", pyl(&unknown)));
             return;
         }
         if !self.quant(pre.iter().map(|f| self.holds_f(f) == Some(true))) {
             let bad: Vec<String> = pre.iter().filter(|f| self.holds_f(f) != Some(true)).map(|f| show_atom(f.0, &f.1, &f.2)).collect();
             let c = self.confusion(verb, b, &pre);
-            self.err(format!("{wh}: pre の {} が成り立っていない{c}", pyl(&bad)));
+            // {wh}: pre の {} が成り立っていない{c}
+            self.err(format!("{wh}: pre {} does not hold{c}", pyl(&bad)));
             return;
         }
         for (v, rel, args) in post {
@@ -324,13 +337,16 @@ impl<'a> Machine<'a> {
             }
             let near = found.iter().map(|(d, _, _)| *d).min();
             let shifts: BTreeSet<(String, String)> = found.iter().filter(|(d, _, _)| Some(*d) == near).map(|(_, r, k)| (r.clone(), k.clone())).collect();
-            let list = if shifts.is_empty() { "語彙にない".to_string() } else { shifts.iter().map(|(r, k)| format!("{r}（c は {k}）")).collect::<Vec<_>>().join(", ") };
-            out.push(format!("{pos} の {name} を新しい個体 c に替えると pre が成り立つ。R(c, {name}) の候補: {list}"));
+            // 語彙にない / {r}（c は {k}）
+            let list = if shifts.is_empty() { "none".to_string() } else { shifts.iter().map(|(r, k)| format!("{r} (c: {k})")).collect::<Vec<_>>().join(", ") };
+            // {pos} の {name} を新しい個体 c に替えると pre が成り立つ。R(c, {name}) の候補: {list}
+            out.push(format!("{pos}: replacing {name} with a new c satisfies pre; R(c, {name}): {list}"));
         }
         if out.is_empty() {
             String::new()
         } else {
-            format!("。混同の候補（法則 no_confusion）: {}", out.join("; "))
+            // 。混同の候補（法則 no_confusion）: {}
+            format!("; no_confusion candidates: {}", out.join("; "))
         }
     }
 
@@ -404,20 +420,23 @@ pub fn run(_args: Vec<String>) -> i32 {
     for (sect, ws) in [("strategy", strategy), ("world", wset)] {
         let have: BTreeSet<String> = t.o.grammar.get(sect).map(words).unwrap_or_default().into_iter().collect();
         if have != ws {
-            println!("実行の検査に失敗: 実行器が名前で読む語 {} と、grammar.{sect} の語 {} が違う", pyl(&ws.into_iter().collect::<Vec<_>>()), pyl(&have.into_iter().collect::<Vec<_>>()));
+            // 実行の検査に失敗: 実行器が名前で読む語 {} と、grammar.{sect} の語 {} が違う
+            println!("run-check failed: executor words {} differ from grammar.{sect} {}", pyl(&ws.into_iter().collect::<Vec<_>>()), pyl(&have.into_iter().collect::<Vec<_>>()));
             return 1;
         }
     }
     for (k, v) in &t.o.runtime {
         let ok = implemented().iter().find(|(kk, _)| kk == k).map_or(false, |(_, vs)| vs.iter().any(|s| Some(*s) == v.as_str()));
         if !ok {
-            println!("実行の検査に失敗: runtime.{k} の選択 {} は、この検査に実装がない", v.disp());
+            // 実行の検査に失敗: runtime.{k} の選択 {} は、この検査に実装がない
+            println!("run-check failed: runtime.{k} choice {} not implemented", v.disp());
             return 1;
         }
     }
     let world = presumed_worlds().get("runtime").cloned().unwrap_or_default();
     if world.len() != 1 || !world.iter().all(|w| worlds().iter().any(|(x, _)| x == w)) {
-        println!("実行の検査に失敗: 領域 runtime が置く、書かれていない文の扱い {} は、1つでないか、この検査に実装がない", pyl(&world.iter().cloned().collect::<Vec<_>>()));
+        // 実行の検査に失敗: 領域 runtime が置く、書かれていない文の扱い {} は、1つでないか、この検査に実装がない
+        println!("run-check failed: runtime closure {} not single or not implemented", pyl(&world.iter().cloned().collect::<Vec<_>>()));
         return 1;
     }
     let world = world.into_iter().next().unwrap();
@@ -430,7 +449,8 @@ pub fn run(_args: Vec<String>) -> i32 {
         let run = yload(&std::fs::read_to_string(path).unwrap_or_default());
         for k in run.keys() {
             if !g.contains(&k) {
-                errors.push(format!("{pname}: 語 {k} が、grammar.run に書かれていない"));
+                // {pname}: 語 {k} が、grammar.run に書かれていない
+                errors.push(format!("{pname}: word {k} not in grammar.run"));
             }
         }
         let mut m = match Machine::new(&t, &run, &pname, &world) {
@@ -440,10 +460,12 @@ pub fn run(_args: Vec<String>) -> i32 {
                 return 1;
             }
         };
-        m.check_laws("最初の状態");
+        // 最初の状態
+        m.check_laws("init");
         for (i, st) in run.gv("steps").as_list().cloned().unwrap_or_default().iter().enumerate() {
             if !st.is_map() || st.keys().iter().any(|k| !gf.contains(k)) || !st.has("is") {
-                m.err(format!("steps[{i}]: 歩みは {{is: 動的な動詞, from, to, new}} で書く"));
+                // steps[{i}]: 歩みは {{is: 動的な動詞, from, to, new}} で書く
+                m.err(format!("steps[{i}]: expected {{is: dynamic verb, from, to, new}}"));
                 continue;
             }
             let verb = st.gv("is").disp();
@@ -460,30 +482,36 @@ pub fn run(_args: Vec<String>) -> i32 {
                 }
             };
             match m.holds_f(&fc) {
-                None => m.err(format!("expect の {} は、述べられていない文の真偽で、この世界では決められない", show(&f))),
-                Some(false) => m.err(format!("expect の {} が、最後の状態で成り立っていない", show(&f))),
+                // expect の {} は、述べられていない文の真偽で、この世界では決められない
+                None => m.err(format!("expect {}: undecidable in this world", show(&f))),
+                // expect の {} が、最後の状態で成り立っていない
+                Some(false) => m.err(format!("expect {}: does not hold at the end", show(&f))),
                 Some(true) => {}
             }
         }
         if run.has("halted") {
             let rest = m.applicable();
             if m.default_of().is_none() {
-                m.err("halted は、世界が述べていない文に真偽を与えないので決められない（当てはまらないとは言えない）".to_string());
+                // halted は、世界が述べていない文に真偽を与えないので決められない（当てはまらないとは言えない）
+                m.err("halted: undecidable without a closed world".to_string());
             } else if run.gv("halted").truthy() != rest.is_empty() {
                 let ex = rest.first().map(|(v, b)| format!("[({}, {})]", str_repr(v), Val::Map(b.iter().map(|(k, x)| (k.clone(), Val::from(x.as_str()))).collect()).repr())).unwrap_or_else(|| "[]".into());
-                m.err(format!("halted: {} と書かれているが、当てはまる動詞は {} 個（例: {ex}）", run.gv("halted").repr(), rest.len()));
+                // halted: {} と書かれているが、当てはまる動詞は {} 個（例: {ex}）
+                m.err(format!("halted: {} stated but {} verbs apply (e.g. {ex})", run.gv("halted").repr(), rest.len()));
             }
         }
         errors.extend(m.errors.clone());
     }
     if !errors.is_empty() {
-        println!("実行の検査に失敗: {} 件", errors.len());
+        // 実行の検査に失敗: {} 件
+        println!("run-check failed: {}", errors.len());
         for e in errors.iter().take(40) {
             println!(" - {e}");
         }
         return 1;
     }
-    println!("実行の検査に成功: 実行の記録 {}、歩数 {n_steps}", files.len());
+    // 実行の検査に成功: 実行の記録 {}、歩数 {n_steps}
+    println!("run-check ok: runs={} steps={n_steps}", files.len());
     0
 }
 
@@ -509,7 +537,8 @@ fn machine<'a>(t: &'a Ontology, world: &str, facts: Vec<Val>) -> Machine<'a> {
 fn want(mc: &Machine, x: &str, r: Rd, expected: Option<bool>, what: &str, fails: &mut Vec<String>) {
     let got = mc.holds(r, "exists", &[x.to_string()]);
     if got != expected {
-        fails.push(format!("{}: {what}: {} は {expected:?} のはずが {got:?}", mc.world, show_atom(r, "exists", &[x.to_string()])));
+        // {}: {what}: {} は {expected:?} のはずが {got:?}
+        fails.push(format!("{}: {what}: {} expected {expected:?} got {got:?}", mc.world, show_atom(r, "exists", &[x.to_string()])));
     }
 }
 
@@ -528,23 +557,34 @@ pub fn selftest_worlds() -> Vec<String> {
     for (world, default) in worlds() {
         let mut mc = machine(&t, world, start.clone());
         let flip = default.map(|d| !d);
-        want(&mc, "t", Rd::T, Some(true), "真と述べた文", &mut fails);
-        want(&mc, "t", Rd::F, Some(false), "真と述べた文", &mut fails);
-        want(&mc, "f", Rd::F, Some(true), "偽と述べた文", &mut fails);
-        want(&mc, "f", Rd::T, Some(false), "偽と述べた文", &mut fails);
-        want(&mc, "u", Rd::T, default, "述べていない文", &mut fails);
-        want(&mc, "u", Rd::F, flip, "述べていない文", &mut fails);
+        // 真と述べた文
+        want(&mc, "t", Rd::T, Some(true), "stated true", &mut fails);
+        // 真と述べた文
+        want(&mc, "t", Rd::F, Some(false), "stated true", &mut fails);
+        // 偽と述べた文
+        want(&mc, "f", Rd::F, Some(true), "stated false", &mut fails);
+        // 偽と述べた文
+        want(&mc, "f", Rd::T, Some(false), "stated false", &mut fails);
+        // 述べていない文
+        want(&mc, "u", Rd::T, default, "unstated", &mut fails);
+        // 述べていない文
+        want(&mc, "u", Rd::F, flip, "unstated", &mut fails);
         for (x, e) in [("t", false), ("f", false), ("u", true)] {
-            want(&mc, x, Rd::U, Some(e), "述べられていないか", &mut fails);
+            // 述べられていないか
+            want(&mc, x, Rd::U, Some(e), "unstated?", &mut fails);
         }
         let b = |from: &str, to: &str| -> Pos { [("from", from), ("to", to), ("new", "k")].iter().map(|(k, v)| (k.to_string(), v.to_string())).collect() };
         mc.step("std.v_learn", &b("a", "b"), "learn");
-        want(&mc, "k", Rd::T, Some(true), "作ったあと", &mut fails);
+        // 作ったあと
+        want(&mc, "k", Rd::T, Some(true), "after create", &mut fails);
         mc.step("std.v_freeze", &b("b", "a"), "freeze");
-        want(&mc, "k", Rd::U, Some(true), "壊したあと", &mut fails);
-        want(&mc, "k", Rd::T, default, "壊したあと", &mut fails);
+        // 壊したあと
+        want(&mc, "k", Rd::U, Some(true), "after destroy", &mut fails);
+        // 壊したあと
+        want(&mc, "k", Rd::T, default, "after destroy", &mut fails);
         mc.step("std.v_learn", &b("a", "b"), "learn again");
-        want(&mc, "k", Rd::T, Some(true), "作り直したあと", &mut fails);
+        // 作り直したあと
+        want(&mc, "k", Rd::T, Some(true), "after recreate", &mut fails);
         fails.extend(mc.errors.clone());
     }
     fails
@@ -553,13 +593,15 @@ pub fn selftest_worlds() -> Vec<String> {
 pub fn run_worlds_check(_args: Vec<String>) -> i32 {
     let fails = selftest_worlds();
     if !fails.is_empty() {
-        println!("世界の対称性の確認に失敗: {} 件", fails.len());
+        // 世界の対称性の確認に失敗: {} 件
+        println!("worlds-check failed: {}", fails.len());
         for f in &fails {
             println!(" - {f}");
         }
         return 1;
     }
     let ws: Vec<String> = worlds().iter().map(|(w, _)| w.to_string()).collect();
-    println!("世界の対称性の確認に成功: 世界 {}（{}）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる", ws.len(), ws.join(", "));
+    // 世界の対称性の確認に成功: 世界 {}（{}）、述べた文の真偽は世界によらず、述べていない文の真偽だけが世界で決まる
+    println!("worlds-check ok: worlds={} ({})", ws.len(), ws.join(", "));
     0
 }
