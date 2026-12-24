@@ -87,9 +87,9 @@ def World.pair (w : World) (h i j : Nat) : Nat := (h * w.size + i) * w.size + j
 
 mutual
 /-- That the `i`th thing falls under the concept. `none`: it speaks of numbers or of sentences, which are not looked at here. -/
-partial def World.fits (w : World) (t : Target) (i : Nat) : Option Holds := do
-  return .and (← (w.book.flat t).2.mapM (w.fitsDif (w.book.flat t).1 · i))
-partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) : Option Holds := do
+partial def World.fits (w : World) (t : Target) (i : Nat) (out : List Nat := []) : Option Holds := do
+  return .and (← (w.book.flat t).2.mapM (w.fitsDif (w.book.flat t).1 · i out))
+partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) (out : List Nat) : Option Holds := do
   let .mk q f turned t := d
   let h ← w.homs.findIdx? (·.1 == f)
   let line (j : Nat) := Holds.link (if turned then w.pair h j i else w.pair h i j)
@@ -99,8 +99,9 @@ partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) : Option 
     let (_, x, y) := w.homs[h]!
     guard ((w.book.flat (.word x)).1 == own && (w.book.flat (.word y)).1 == own)
     return .count lo hi [line i]
+  | .outer k _ => return .count lo hi [line (← (i :: out)[k]?)]
   | .lit _ | .said .. => none
-  | t => return .count lo hi (← (List.range w.size).mapM fun j => return .and [line j, ← w.fits t j])
+  | t => return .count lo hi (← (List.range w.size).mapM fun j => return .and [line j, ← w.fits t j (i :: out)])
 end
 
 def World.says (w : World) (s : Statement) : Option Holds := do
@@ -131,6 +132,8 @@ def World.find (b : Book) (premises : Array Statement) (more : World → Option 
     -- What is left open does not matter; without it, all has to hold still.
     let a := a.map fun v => some (v.getD false)
     guard (all.all (·.known a == some true))
+    -- No line that the case can do without.
+    let a := (List.range a.size).foldl (fun a v => if a[v]! == some true && all.all (·.known (a.set! v (some false)) == some true) then a.set! v (some false) else a) a
     let root (n : Name) := (b.flat (.word n)).1.getString!
     return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => things.flatMap fun i => things.filterMap fun j =>
       if a[w.pair h i j]! == some true then some s!"{f.getString!}({root x}.{i + 1}, {root y}.{j + 1})" else none)

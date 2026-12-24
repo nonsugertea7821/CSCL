@@ -24,6 +24,8 @@ mutual
 inductive Target where
   | word (n : Name)
   | itself
+  /-- The thing spoken of so many braces further out. By a text it is told by its noun `n`, and `up` is found when all is read. -/
+  | outer (up : Nat) (n : Name := .anonymous)
   | lit (n : Nat)
   | con (genus : Name) (ds : List Dif)
   /-- A sentence, spoken of and not claimed: `norm` "must be", `all` or some, `denied` "not". -/
@@ -38,6 +40,7 @@ mutual
 partial def Target.beq : Target → Target → Bool
   | .word a, .word b => a == b
   | .itself, .itself => true
+  | .outer a _, .outer b _ => a == b
   | .lit a, .lit b => a == b
   | .con g ds, .con h es => g == h && ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
   | .said n a d s t, .said n' a' d' s' t' => n == n' && a == a' && d == d' && Target.beq s s' && Target.beq t t'
@@ -109,6 +112,7 @@ partial def Book.openTarget (b : Book) (t : Target) (brief : Bool := false) : Ta
     | _, _, _ => .word n
   | .con g ds => let (g, ds) := b.openCon g ds brief; .con g ds
   | .itself => .itself
+  | .outer k n => .outer k n
   | .lit n => .lit n
   | .said n a d s t =>
     let whole (t : Target) := match b.openTarget t brief with | .word n => Target.con n [] | t => t
@@ -132,10 +136,11 @@ def Book.ends (b : Book) : List (Bool × Bool × String) :=
   [(false, false, "is"), (false, true, "is_not"), (true, false, "must"), (true, true, "must_not")].map fun (m, d, k) => (m, d, b.mark ("end_" ++ k))
 
 mutual
-partial def Book.tellCon (b : Book) (g : Name) (ds : List Dif) : Except String String := do
+/-- `out`: what the braces around this one speak of, the nearest first. -/
+partial def Book.tellCon (b : Book) (g : Name) (ds : List Dif) (out : List Name := []) : Except String String := do
   let some (.noun t) := b.text? g | throw s!"no_text / of:{g}"
-  return (← ds.foldlM (fun s d => return s ++ (← b.tellDif d)) "") ++ t
-partial def Book.tellDif (b : Book) : Dif → Except String String
+  return (← ds.foldlM (fun s d => return s ++ (← b.tellDif d (g :: out))) "") ++ t
+partial def Book.tellDif (b : Book) (d : Dif) (out : List Name) : Except String String := match d with
   | .mk q r u t => do
     let some (.relation y n o) := b.text? r | throw s!"no_text / of:{r}"
     let (y, n) ← match u, o with
@@ -145,12 +150,15 @@ partial def Book.tellDif (b : Book) : Dif → Except String String
     let e := if q == .no then n else y
     match t with
     | .itself => return b.mark "self" ++ e
+    | .outer k _ => do
+      let some (.noun t) := (out[k]?).bind b.text? | throw s!"no_text / of:{r}"
+      return b.mark "that" ++ t ++ e
     | .lit n => return toString n ++ e
     | .said n a d s t => return b.mark "open" ++ (← b.tellSaid n a d s t) ++ b.mark "close" ++ e
     | .word w => do
       let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
       return b.quant q ++ t ++ e
-    | .con g ds => return b.quant q ++ b.mark "open" ++ (← b.tellCon g ds) ++ b.mark "close" ++ e
+    | .con g ds => return b.quant q ++ b.mark "open" ++ (← b.tellCon g ds out) ++ b.mark "close" ++ e
 partial def Book.tellSaid (b : Book) (n a d : Bool) (s t : Target) : Except String String := do
   let one (t : Target) := match b.openTarget t with
     | .word n => b.tellCon n []
@@ -162,6 +170,21 @@ end
 
 def after? (p : String) (cs : List Char) : Option (List Char) :=
   if !p.isEmpty && p.toList.isPrefixOf cs then some (cs.drop p.length) else none
+
+/-- A word and the genera above it. -/
+partial def Book.above (b : Book) (n : Name) : List Name := n :: match b.form? n with
+  | some (g, _) => b.above g
+  | none => []
+
+mutual
+/-- Which of the things around it "that ..." is: the nearest of that kind outside. In a text it comes before the noun it depends on. -/
+partial def Book.place (b : Book) (out : List Name) : Target → Target
+  | .con g ds => .con g (ds.map (b.placeDif (g :: out)))
+  | .outer _ n => .outer (((out.drop 1).findIdx? fun g => (b.above g).contains n).map (· + 1) |>.getD 0) n
+  | t => t
+partial def Book.placeDif (b : Book) (out : List Name) : Dif → Dif
+  | .mk q r u t => .mk q r u (b.place out t)
+end
 
 /-- How many a text can begin with. -/
 def Book.quants (b : Book) (cs : List Char) : List (Quant × List Char) :=
@@ -198,7 +221,11 @@ partial def Book.readDif (b : Book) (cs : List Char) : List (Dif × List Char) :
       | none => []
       | some rest => (b.hearSaid (r.take i)).flatMap fun t => [Quant.some, .no].flatMap fun q =>
         (b.rels rest (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
-  own ++ numbers ++ said ++ (b.quants cs).flatMap fun (q, r) =>
+  let that := match after? (b.mark "that") cs with
+    | some r => (b.nouns r).flatMap fun (n, r) => [Quant.some, .no].flatMap fun q =>
+        (b.rels r (q == .no)).map fun ((m, u), r) => (Dif.mk q m u (.outer 0 n), r)
+    | none => []
+  own ++ that ++ numbers ++ said ++ (b.quants cs).flatMap fun (q, r) =>
       let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? (b.mark "open") r with
         | some r => (b.readCon r []).filterMap fun ((g, ds), r) => (after? (b.mark "close") r).map (Target.con g ds, ·)
         | none => []
@@ -213,37 +240,36 @@ partial def Book.hearSaid (b : Book) (cs : List Char) : List Target :=
     | some says => b.ends.flatMap fun (n, d, e) =>
       if !e.isEmpty && e.toList.isSuffixOf says then
         (full (rest.take i)).flatMap fun (g, ds) =>
-          (full (says.take (says.length - e.length))).map fun (h, es) => .said n all d (.con g ds) (.con h es)
+          (full (says.take (says.length - e.length))).map fun (h, es) => .said n all d (b.place [] (.con g ds)) (b.place [] (.con h es))
       else []
 end
 
-/-- A word and the genera above it. -/
-partial def Book.above (b : Book) (n : Name) : List Name := n :: match b.form? n with
-  | some (g, _) => b.above g
-  | none => []
-
 mutual
 /-- Do the ends of each morphism fit what it is said of? A reading in which they do not is none: no one means it. -/
-partial def Book.sound (b : Book) : Target → Bool
-  | .con g ds => ds.all (b.soundDif g)
+partial def Book.sound (b : Book) (t : Target) (out : List Name := []) : Bool := match t with
+  | .con g ds => ds.all (b.soundDif g out)
+  | .outer k _ => 0 < k && k ≤ out.length
   | .said _ _ _ s t => b.sound s && b.sound t
   | _ => true
-partial def Book.soundDif (b : Book) (g : Name) : Dif → Bool
+partial def Book.soundDif (b : Book) (g : Name) (out : List Name) : Dif → Bool
   | .mk _ r u t =>
     let ends := (b.find? (·.name == r)).bind (·.ends)
     let fit (want n : Name) := (b.above n).contains want
-    b.sound t && match ends with
+    b.sound t (g :: out) && match ends with
       | none => true
       | some (x, y) =>
         let (x, y) := if u then (y, x) else (x, y)
         fit x g && match t with
           | .word h | .con h _ => fit y h
           | .itself => fit y g
+          | .outer k _ => ((g :: out)[k]?).any (fit y)
           | _ => true
 end
 
 def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
-  (b.readCon s.toList []).filterMap fun (c, r) => if r.isEmpty && b.sound (.con c.1 c.2) then some c else none
+  (b.readCon s.toList []).filterMap fun (c, r) => if !r.isEmpty then none else match b.place [] (.con c.1 c.2) with
+    | .con g ds => if b.sound (.con g ds) then some (g, ds) else none
+    | _ => none
 
 /-- The text of a form, if it is read back as this form and as nothing else. -/
 def Book.tell (b : Book) (g : Name) (ds : List Dif) : Except String String := do
@@ -330,8 +356,8 @@ initialize saidOnce : SimplePersistentEnvExtension (Target × Name) (Array (Targ
 
 mutual
 /-- The statement that `x` falls under the form; `k` gives the bound variables names of their own. -/
-partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) : CommandElabM Term := do
-  ds.foldlM (fun b d => do `($b ∧ $(← difTerm d x k))) (← `($(mkCIdent g) $x))
+partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) (out : List Term := []) : CommandElabM Term := do
+  ds.foldlM (fun b d => do `($b ∧ $(← difTerm d x k out))) (← `($(mkCIdent g) $x))
 /-- What a sentence says, as a proposition. -/
 partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term := do
   let z := mkIdent (.mkSimple s!"z{k}")
@@ -343,11 +369,15 @@ partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term
   let q ← if d then `(¬ $q) else pure q
   let r ← if a then `(∀ $z:ident, $p → $q) else `(∃ $z:ident, $p ∧ $q)
   if n then `(ToHold $r) else return r
-partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
+partial def difTerm (d : Dif) (x : Term) (k : Nat) (out : List Term) : CommandElabM Term := do
   let .mk q r u t := d
-  if let .just n := q then return ← `($(← difTerm (.mk (.least n) r u t) x k) ∧ $(← difTerm (.mk (.most n) r u t) x k))
+  if let .just n := q then return ← `($(← difTerm (.mk (.least n) r u t) x k out) ∧ $(← difTerm (.mk (.most n) r u t) x k out))
   let r := mkCIdent r
   if let .itself := t then return ← if q == .no then `(¬ $r $x $x) else `($r $x $x)
+  if let .outer i _ := t then
+    let some y := (x :: out)[i]? | throwError "[FAIL] code:nothing_there"
+    let e ← if u then `($r $y $x) else `($r $x $y)
+    return ← if q == .no then `(¬ $e) else pure e
   if let .lit n := t then
     let n := Syntax.mkNumLit (toString n)
     let e ← if u then `($r $n $x) else `($r $x $n)
@@ -356,7 +386,7 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
     let t ← match t with
       | .lit _ => throwUnsupportedSyntax
       | .word n => `($(mkCIdent n) $y)
-      | .con g ds => conTerm g ds y (k + 1)
+      | .con g ds => conTerm g ds y (k + 1) (x :: out)
       | .said n a d s t => do
         let key := Book.openTarget (entries.getState (← getEnv)) t
         let name ← match (saidOnce.getState (← getEnv)).find? (Target.beq ·.1 key) with
@@ -367,7 +397,7 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
             modifyEnv (saidOnce.addEntry · (key, name))
             pure name
         `(Sentence $y ∧ content $y $(mkCIdent name))
-      | .itself => throwUnsupportedSyntax
+      | .itself | .outer .. => throwUnsupportedSyntax
     if u then `($r $y $x ∧ $t) else `($r $x $y ∧ $t)
   let vars (n : Nat) := (List.range n).map fun i => mkIdent (.mkSimple (if n == 1 then s!"y{k}" else s!"y{k}_{i + 1}"))
   let pairs (l : List Ident) := (l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (a, ·))
@@ -568,6 +598,7 @@ partial def seenDif (b : Book) (c : Colour) (d : Dif) (k : Colour := {}) : List 
   | .mk q r u t =>
     let t := match t with
       | .itself => 2
+      | .outer k _ => together [8, hash k]
       | .lit n => together [3, hash n]
       | .said n a d s t => together [4, hash n, hash a, hash d, seenCon b c s k, seenCon b c t k]
       | t => together [5, seenCon b c t k]

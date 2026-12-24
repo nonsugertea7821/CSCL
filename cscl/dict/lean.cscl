@@ -5,3 +5,16 @@ tie sentence to Cscl.Sentence
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold
+-- What the marks look like. Lean knows only the part each one plays.
+sign names "="
+sign open_differentia "{"
+sign close_differentia "}"
+sign open_ends "("
+sign close_ends ")"
+sign open_count "["
+sign close_count "]"
+sign up_to ".."
+sign is ":"
+sign itself "_"
+sign and ","
+sign remark "--"

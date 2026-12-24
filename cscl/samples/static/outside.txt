@@ -1,0 +1,17 @@
+[OK] record:proper / どの申請もどの「その申請を出した人」も承認していないある人が承認した申請だ
+error: line:10 / [FAIL] code:none_outside / of:office
+error: line:11 / [FAIL] code:range_of_one / at:made_by
+[SHOW] word:made_by / reads:[ある人が出した申請, ある申請を出した人]
+[SHOW] word:approved_by / reads:[ある人が承認した申請, ある申請を承認した人]
+[SHOW] word:works_in / reads:[ある部署に勤める人, ある人が勤める部署]
+[SHOW] word:signed / reads:[ある申請に署名した人, ある人が署名した申請]
+[SHOW] word:self_made / reads:ある「その申請を出した人」が承認した申請 / such_as:none_found
+[SHOW] word:someones / reads:ある「ある申請を出した人」が承認した申請 / such_as:[approved_by(request.1, human.1), approved_by(request.2, human.2), made_by(request.2, human.1)]
+[SHOW] word:colleague / reads:ある「少なくとも2つの人が勤める部署」に勤める人 / such_as:[works_in(human.1, office.1), works_in(human.2, office.1), approved_by(request.1, human.2), approved_by(request.2, human.2)]
+[SHOW] word:backed / reads:ある「その人が承認した申請」に署名した人 / such_as:[signed(human.1, request.1), approved_by(request.1, human.1)]
+[INFO] uses:4 / limit:7 / of:self_made / reaches:4 / limit:59 / of:self_made
+[INFO] facts:1 / hold_together:yes / size:1
+[NO] ある申請はある「その申請を出した人」が承認した申請だ / from:[proper]
+[NO] ある申請はある「その申請を承認した人」が出した申請だ / from:[proper]
+[UNPROVED] どの申請もある人が出した申請だ / fails_when:[approved_by(request.1, human.1)]
+[UNPROVED] ある申請はある「ある申請を出した人」が承認した申請だ / fails_when:[approved_by(request.1, human.1)]

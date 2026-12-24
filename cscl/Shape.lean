@@ -21,30 +21,37 @@ declare_syntax_cat shape_end (behavior := both)
 declare_syntax_cat shape_said (behavior := both)
 declare_syntax_cat shape_stmt (behavior := both)
 
-syntax shapeRange := "[" (num)? (".." (num)?)? "]"
-syntax shapeAll := atomic("[" ident "]")
-syntax ident ("{" shape_dif,+ "}")? : shape_con
+syntax shapeRange := "§open_count" (num)? ("§up_to" (num)?)? "§close_count"
+syntax shapeAll := atomic("§open_count" ident "§close_count")
+syntax ident ("§open_differentia" sepBy1(shape_dif, "§and") "§close_differentia")? : shape_con
 /-- How much of the left side is meant has to be written: `[all]` or `[1..]`. -/
-syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? ":" shape_con : shape_said
-syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? ":" ident "(" shape_con ")" : shape_said
-syntax (name := shapeMust) ident "(" shape_said ")" : shape_said
+syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? "§is" shape_con : shape_said
+syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? "§is" ident "§open_ends" shape_con "§close_ends" : shape_said
+syntax (name := shapeMust) ident "§open_ends" shape_said "§close_ends" : shape_said
 /-- What a morphism is applied to: the thing itself, a number, a concept, or a sentence, which is spoken of and not claimed. -/
-syntax (name := endSelf) "_" : shape_end
+syntax (name := endSelf) "§itself" : shape_end
+/-- The nearest thing of that kind spoken of outside. -/
+syntax (name := endOuter) "§itself" ident : shape_end
 syntax (name := endNum) num : shape_end
 syntax (name := endCon) shape_con : shape_end
 syntax (name := endSaid) shape_said : shape_end
 /-- `f(b)` is short for `f(_, b)`; in `f(b, _)` the thing stands at the other end. -/
-syntax (name := shapeDif) ident (shapeRange)? "(" shape_end,+ ")" : shape_dif
+syntax (name := shapeDif) ident (shapeRange)? "§open_ends" sepBy1(shape_end, "§and") "§close_ends" : shape_dif
 
 /-- Names for a word that is tied to Lean: `a, b = object`. One name for a word of the source is a definition. -/
-syntax (name := shapeNames) (priority := high) ident,+ "=" ident : shape_stmt
+syntax (name := shapeNames) (priority := high) sepBy1(ident, "§and") "§names" ident : shape_stmt
 /-- What is outside Lean is a category of its own: here some of its morphisms are named, with their ends. -/
-syntax (name := shapeMorphism) (priority := high) ident,+ "=" ident "(" ident "," ident ")" : shape_stmt
-syntax (name := shapeClaim) ident "=" shape_said : shape_stmt
-syntax (name := shapeDef) ident "=" shape_con : shape_stmt
+syntax (name := shapeMorphism) (priority := high) sepBy1(ident, "§and") "§names" ident "§open_ends" ident "§and" ident "§close_ends" : shape_stmt
+syntax (name := shapeClaim) ident "§names" shape_said : shape_stmt
+syntax (name := shapeDef) ident "§names" shape_con : shape_stmt
 
 def shapeTokens : Parser.TokenTable :=
-  [",", "(", ")", "{", "}", "[", "]", ":", "=", "..", "_"].foldl (fun t s => t.insert s s) {}
+  ((signRoles.filter (· != "remark")).map ("§" ++ ·)).foldl (fun t s => t.insert s s) {}
+
+/-- Read what is written with the marks of the dictionary. -/
+def readSigned (text path : String) (cat : Name) : CommandElabM (Array (Syntax × Nat)) := do
+  let s ← signed text
+  try readText s path cat shapeTokens catch e => throwError (← unsigned (← e.toMessageData.toString))
 
 /-- The word that is tied to `lean`. -/
 def wordFor (lean : Name) : CommandElabM Name := return (((ties.getState (← getEnv)).find? (·.2 == lean)).map (·.1)).getD lean
@@ -106,12 +113,13 @@ def fitsEnd (stx : Syntax) (link want n : Name) : CommandElabM Unit := do
     throwErrorAt stx "[FAIL] code:wrong_kind / at:{link.getString!} / expected:{want.getString!} / found:{n.getString!}"
 
 mutual
-partial def shapeCon (stx : Syntax) : CommandElabM Target := do
+/-- `out`: what the braces around this one speak of, the nearest first. -/
+partial def shapeCon (stx : Syntax) (out : List Name := []) : CommandElabM Target := do
   let g ← known ⟨stx.getArg 0⟩
   if (stx.getArg 1).getNumArgs == 0 then return .word g
-  let ds ← ((stx.getArg 1).getArg 1).getSepArgs.toList.mapM (shapeDif' g)
+  let ds ← ((stx.getArg 1).getArg 1).getSepArgs.toList.mapM (shapeDif' g out)
   return .con g ds.flatten
-partial def shapeDif' (g : Name) (stx : Syntax) : CommandElabM (List Dif) := do
+partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM (List Dif) := do
   let r ← known ⟨stx.getArg 0⟩
   let qs ← range (stx.getArg 1)
   let args := (stx.getArg 3).getSepArgs
@@ -135,7 +143,14 @@ partial def shapeDif' (g : Name) (stx : Syntax) : CommandElabM (List Dif) := do
     let some (_, b) := ends | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!}"
     unless ← saysSomething b do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Sentence}"
     return qs.map fun q => .mk q r turned (.said s.norm s.all s.denied s.subject s.says)
-  let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0)
+  if t.getKind == ``endOuter then
+    let want ← known ⟨t.getArg 1⟩
+    let book : Book := entries.getState (← getEnv)
+    let some k := out.findIdx? fun g => (book.above g).contains want | throwErrorAt t "[FAIL] code:none_outside / of:{want.getString!}"
+    if let some (_, b) := ends then fitsEnd stx r b out[k]!
+    unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
+    return qs.map fun q => .mk q r turned (.outer (k + 1) want)
+  let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0) (g :: out)
   if let some (_, b) := ends then
     if let some h := genus? t then fitsEnd stx r b h
   return qs.map fun q => .mk q r turned t
@@ -146,10 +161,12 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
     if s.norm then throwErrorAt stx "[FAIL] code:must_twice"
     return { s with norm := true }
   let each ← wordFor ``Every
-  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx m!"[FAIL] code:range_missing / expected:[[{each}], [1..]]"
+  let (open', close, upTo) := (← sign "open_count", ← sign "close_count", ← sign "up_to")
+  let either := s!"{open'}{each}{close}, {open'}1{upTo}{close}"
+  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx m!"[FAIL] code:range_missing / expected:[{either}]"
   let all := ((stx.getArg 1).getArg 0).getKind == ``shapeAll
   if all then need (((stx.getArg 1).getArg 0).getArg 1) ``Every
-  else unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx m!"[FAIL] code:range_here / expected:[[{each}], [1..]]"
+  else unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx m!"[FAIL] code:range_here / expected:[{either}]"
   let denied := stx.getKind == ``shapeNot
   if denied then need (stx.getArg 3) ``Not
   let (a, b) := (← shapeCon (stx.getArg 0), ← shapeCon (stx.getArg (if denied then 5 else 3)))
@@ -173,8 +190,9 @@ partial def Book.under (b : Book) (x c : Target) : Bool :=
   | .said .., .said .. => Target.beq (b.openTarget x) (b.openTarget c)
   | .said .., _ | _, .said .. => false
   | .itself, .itself => true
+  | .outer a _, .outer b _ => a == b
   | .lit m, .lit n => m == n
-  | .itself, _ | _, .itself | .lit _, _ | _, .lit _ => false
+  | .itself, _ | _, .itself | .lit _, _ | _, .lit _ | .outer .., _ | _, .outer .. => false
   | _, _ => g == h && es.all fun (.mk q f u t) =>
     let (lo, hi) := q.bounds
     let some' (p : Nat × Option Nat → Target → Bool) := ds.any fun (.mk q' f' u' t') => f == f' && u == u' && p q'.bounds t'
@@ -324,21 +342,23 @@ def sameSaid (b : Book) (s t : Target) : Bool :=
 
 mutual
 /-- Does the thing, as far as it is written, fall under the concept? -/
-partial def Model.meets (m : Model) (x c : Target) : Bool :=
+partial def Model.meets (m : Model) (x c : Target) (out : List Target := []) : Bool :=
   if m.isText c then Target.beq x c else
   let (g, ds) := m.book.flat c
   match x with
   | .said .. => ds.isEmpty
-  | _ => (m.book.flat x).1 == g && ds.all (m.meetsDif x)
-partial def Model.meetsDif (m : Model) (x : Target) : Dif → Bool
+  | _ => (m.book.flat x).1 == g && ds.all (m.meetsDif x · out)
+partial def Model.meetsDif (m : Model) (x : Target) (d : Dif) (out : List Target := []) : Bool := match d with
   | .mk q f u t =>
     let hits (e : Edge) : Bool := match t, e.goal with
       | .itself, y => Target.beq y .itself || Target.beq y x
+      | .outer k _, y => ((x :: out)[k]?).any (Target.beq y)
+      | _, .outer .. => false
       | .lit a, .lit b => a == b
       | .said .., .said .. => sameSaid m.book t e.goal
       | .lit _, _ | .said .., _ | _, .lit _ => false
-      | _, .itself => m.meets x t
-      | _, y => m.meets y t
+      | _, .itself => m.meets x t (x :: out)
+      | _, y => m.meets y t (x :: out)
     let n := ((m.edges x).filter fun e => e.hom == f && e.turned == u && hits e).foldl (· + ·.count) 0
     match q with
     | .no => n == 0
@@ -450,16 +470,33 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $(← next) x y))
   else throwUnsupportedSyntax
 
+/-- Each word made since `old`: how it reads, from both ends for a morphism, and the least case of it, by the lines there are. -/
+def showWords (old : Environment) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let facts := ((records.getState (← getEnv)).filter (!·.what.norm)).map (·.what)
+  let told : Except String String → String := fun | .ok s => s | .error m => m
+  for e in b do
+    if (entries.getState old).any (·.name == e.name) then continue
+    if let some (x, y) := e.ends then
+      let one (g t : Name) (u : Bool) := told (b.tell g [.mk .some e.name u (.word t)])
+      logInfo m!"[SHOW] word:{e.name.getString!} / reads:[{one x y false}, {one y x true}]"
+    else if let some (g, ds) := e.form then
+      let some' (w : World) := return [Holds.or (← (List.range w.size).mapM (w.fits (.word e.name)))]
+      let such := match World.find b facts some' (b.morphismsOf (.word e.name)) with
+        | some (_, ls) => s!" / such_as:[{", ".intercalate ls}]"
+        | none => " / such_as:none_found"
+      logInfo m!"[SHOW] word:{e.name.getString!} / reads:{told (b.tell g ds)}{such}"
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (" list " ident,+)? (" ask " str,+)? : command
+syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[list $ls,*]? $[ask $qs,*]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
     for p in ps.getElems do
-      for (s, l) in ← readFile p.getString `shape_stmt shapeTokens do
+      for (s, l) in ← readSigned (← IO.FS.readFile p.getString) p.getString `shape_stmt do
         let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
         try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
     if let some moved ← automorphism then
@@ -467,6 +504,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" list " ident,+)? (" ask 
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}]"
     for (w, code, r) in ← withRef p breaches do
       logErrorAt p m!"[FAIL] word:{w.getString!} / code:{code} / of:{r.getString!}"
+    if shown.isSome then showWords env
     let m ← written
     for l in (ls.map (·.getElems)).getD #[] do
       let c := Target.word (← known l)
@@ -485,7 +523,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" list " ident,+)? (" ask 
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
-      for (s, _) in ← readText q.getString "ask" `shape_said shapeTokens do
+      for (s, _) in ← readSigned q.getString "ask" `shape_said do
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
     setEnv env
   | _ => throwUnsupportedSyntax

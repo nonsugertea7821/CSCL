@@ -65,3 +65,13 @@ now_found = report { because(to_prove), saying(language[1..] : language { finds(
 -- Where no proof is found, a case that breaks it is shown.
 shows = morphism(language, example)
 broken_shown = report { because(to_prove), saying(language[1..] : language { shows(example) }) }
+
+-- What the marks look like belongs to the dictionary; and a word is to be written from a picture, and shown back as one.
+mark, picture, dictionary = object
+listed_in = morphism(mark, dictionary)
+drawn_as  = morphism(example, picture)
+made_of   = morphism(syntax, mark)
+marks_told  = interpretation { because(purpose), saying(must(mark[all] : mark { listed_in(dictionary) })) }
+marks_moved = report { because(marks_told), saying(mark[all] : mark { listed_in(dictionary) }) }
+to_draw     = interpretation { because(plain_to_read), saying(must(example[all] : example { drawn_as(picture) })) }
+drawn       = report { because(to_draw), saying(example[1..] : example { drawn_as(picture) }) }

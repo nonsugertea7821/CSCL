@@ -31,10 +31,61 @@ syntax (name := sayEntry) &"say " ident ":" ident,+ : cscl_entry
 /-- One word of CSCL for one word of Lean. The notation has no words of its own: the marks do the joining, and what a word between
 them does is what the Lean word it is tied to does. -/
 syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
+/-- What the mark that plays a part looks like. -/
+syntax (name := signEntry) &"sign " ident ppSpace str : cscl_entry
 initialize ties : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 /-- What a word is tied to. -/
 def tied (i : Syntax) : CommandElabM (Option Name) := return ((ties.getState (← getEnv)).find? (·.1 == i.getId.eraseMacroScopes)).map (·.2)
+
+/-! ## Marks
+
+The notation is told by its marks, and what they look like is told by the dictionary. The syntax in Lean has a token for each part
+a mark plays, `§is` and so on; a source is brought to these tokens before it is read. -/
+
+def signRoles : List String := ["names", "open_differentia", "close_differentia", "open_ends", "close_ends", "open_count", "close_count",
+  "up_to", "is", "itself", "and", "remark"]
+initialize signs : SimplePersistentEnvExtension (String × String) (Array (String × String)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+def nameChar (c : Char) : Bool := c.isAlphanum || c == '_'
+
+def newSign (role look : String) : CommandElabM Unit := do
+  let all := signs.getState (← getEnv)
+  unless signRoles.contains role do throwError "[FAIL] entry:{role} / code:no_such_part"
+  if look.isEmpty || look.toList.any fun c => c.isAlphanum || c.isWhitespace || c == '§' then throwError "[FAIL] entry:{role} / code:not_a_mark / text:\"{look}\""
+  if let some (r, _) := all.find? fun (r, l) => r == role || l == look then throwError "[FAIL] entry:{role} / code:entry_twice / as:{r}"
+  modifyEnv (signs.addEntry · (role, look))
+
+/-- What a mark looks like. -/
+def sign (role : String) : CommandElabM String :=
+  return (((signs.getState (← getEnv)).find? (·.1 == role)).map (·.2)).getD s!"<{role}>"
+
+/-- A source with its marks replaced by the tokens for their parts, line for line. Of two marks that fit, the longer one is meant. -/
+def signed (s : String) : CommandElabM String := do
+  let all := ((signs.getState (← getEnv)).map fun (r, l) => (r, l.toList)).qsort fun a b => a.2.length > b.2.length
+  let mut out := ""
+  let mut cs := s.toList
+  repeat
+    let c :: rest := cs | break
+    if c == '§' then throwError "[FAIL] code:not_cscl / text:\"{c}\""
+    if c.isAlphanum then
+      out := out ++ String.ofList (cs.takeWhile nameChar)
+      cs := cs.dropWhile nameChar
+    else if let some (role, look) := all.find? (·.2.isPrefixOf cs) then
+      if role == "remark" then cs := cs.dropWhile (· != '\n')
+      else
+        out := out ++ s!" §{role} "
+        cs := cs.drop look.length
+    else
+      out := out.push c
+      cs := rest
+  return out
+
+/-- A message in which the parts are the marks again. -/
+def unsigned (s : String) : CommandElabM String := do
+  let all := (signs.getState (← getEnv)).qsort fun a b => a.1.length > b.1.length
+  return all.foldl (fun s (r, l) => s.replace s!"§{r}" l) s
 
 def entryTokens : Parser.TokenTable := [":", ","].foldl (fun t s => t.insert s s) {}
 
@@ -72,6 +123,7 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     if let some (w, l) := (ties.getState env).find? fun (w, l) => w == name || l == lean then
       throwError "[FAIL] entry:{key} / code:tied_twice / as:{w} / to:{l}"
     modifyEnv (ties.addEntry · (name, lean))
+  | ``signEntry => newSign key (text 2)
   | ``nounEntry => own "noun" #[] (text 2); word (.noun (text 2))
   | ``particleEntry => own "particle" #[text 4] (text 2)
   | ``endingEntry => own "ending" #[text 2, text 4, text 6, text 8, if (stx.getArg 9).getNumArgs > 1 then (⟨(stx.getArg 9).getArg 1⟩ : TSyntax `str).getString else ""] ""

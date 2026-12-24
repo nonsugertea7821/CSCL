@@ -13,25 +13,33 @@ for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 
 
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
+  show=""; case "$1" in *outside*) show=" show";; esac
   ask=""; [ -f "$4" ] && ask=" ask $(sed 's/.*/"&"/' "$4" | paste -sd,)"
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s\nend Memory\n' "$3" "$1" "$2" "$ask" > "$5.lean"
+  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s%s\nend Memory\n' "$3" "$1" "$2" "$show" "$ask" > "$5.lean"
   lean "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
 }
-shapes="shape shape_refused ends memory invariant moved_pair moved_group moved_turn"
+shapes="shape shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
 for f in $shapes; do
   notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
 done
+notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
 sed 's/^tie \([a-z]*\) to \(.*\)/tie \1 to @\2/' dict/lean.cscl | awk -F@ -v f="$out/tie.sed" 'BEGIN{while((getline l < f)>0){split(l,p,"/"); n=p[2]; gsub(/\\b/,"",n); m[n]=p[3]}} /^tie/{split($1,w," "); print "tie " m[w[2]] " to " $2; next} {print}' > "$out/lean.n.cscl"
-for f in shape shape_refused ends memory; do
+# The marks too: each is replaced by another, in the source and in the dictionary.
+cat > "$out/sign.sed" <<'S'
+s/\b_\([a-z]\)/@\1/g; s/\b_\b/@/g
+s/\.\./*/g; s/=/~/g; s/{/</g; s/}/>/g; s/(/%/g; s/)/^/g; s/\[/;/g; s/\]/|/g; s/:/\&/g; s/,/+/g; s/--/!!/g
+S
+sed -i -e '/^sign /{s/"_"/"@"/;s/"\.\."/"*"/;s/"="/"~"/;s/"{"/"<"/;s/"}"/">"/;s/"("/"%"/;s/")"/"^"/;s/"\["/";"/;s/"\]"/"|"/;s/":"/"\&"/;s/","/"+"/;s/"--"/"!!"/}' "$out/lean.n.cscl"
+for f in shape shape_refused ends memory outside; do
   sed -nE '/^--/d; s/^([a-z0-9_, ]+[a-z0-9_]) *=.*/\1/p' samples/static/$f.cscl | tr -d ' ' | tr ',' '\n' | grep -vxF "$(sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl)" | sort -u | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
-  sed -e '/^--/d' -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.cscl > "$out/$f.n.cscl"
+  sed -e '/^--/d' -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.cscl > "$out/$f.n.cscl"
   # In the dictionary only the word an entry is for is a name.
   sed 's,/\\b,/^\\([a-z]* \\),; s,\\b/, /\\1,; s,/g$, /,' "$out/$f.sed" > "$out/$f.ja.sed"
   sed -f "$out/$f.ja.sed" samples/static/shape.ja.cscl > "$out/$f.n.ja.cscl"
-  [ -f samples/static/$f.ask ] && sed -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.ask > "$out/$f.n.ask"
+  [ -f samples/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.ask > "$out/$f.n.ask"
   notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!"
 done
 
@@ -81,9 +89,10 @@ for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/E
 for f in $shapes; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
 done
-for f in shape shape_refused ends memory; do
+if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi
+for f in shape shape_refused ends memory outside; do
   # Lines are not the same: the comments are left out. A label is no name.
-  sed -e "s/line:[0-9]*/line/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
+  sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
   sed "s/line:[0-9]*/line/" "$out/$f.n.txt" | diff "$out/$f.want" - || { echo "[FAIL] check:language / code:depends_on_names / of:$f"; exit 1; }
 done
 ! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean Instance.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }

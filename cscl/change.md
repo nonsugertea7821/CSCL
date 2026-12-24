@@ -43,13 +43,13 @@ inside = account { of(session, _) }
 
 ```
 enter = change(account, password)
-enter = account { opened_by(password), failed[..2](attempt, _) } -> inside { failed[0](attempt, _) }
-miss  = account { opened_by[0](password) }                       -> account { failed[+1](attempt, _) }
+enter = account { opened_by(_password), failed[..2](attempt, _) } -> inside { failed[0](attempt, _) }
+miss  = account { opened_by[0](_password) }                       -> account { failed[+1](attempt, _) }
 login = enter | miss
 ```
 
 - `change(account, password)` は、何が変わり、何が渡されるか。`morphism(a, b)` と同じ書き方。
-- 左右の `password` は、渡されたその 1 つを指す。
+- `_password` は、渡されたその 1 つを指す。`password` と書くと「ある合言葉」になる。
 - `[+1]` は「今より 1 つ多い」。`->` の右だけで使える。
 
 ## 右に書いたことの意味
@@ -74,7 +74,7 @@ login = enter | miss
 上の `login` は「合言葉は正しいが 3 回失敗している口座」が漏れているので拒まれ、次を足すことになる。
 
 ```
-barred = locked { opened_by(password) } -> locked { failed[+1](attempt, _) }
+barred = locked { opened_by(_password) } -> locked { failed[+1](attempt, _) }
 login  = enter | miss | barred
 ```
 
@@ -110,7 +110,7 @@ stays_locked = login(locked)[all] : locked      # 締め出された口座は、
 | 前提どうしの矛盾 | 前提に反する事実を書いた | 拒む。証明が見つかる範囲で |
 | 1 つの遷移が不変条件を保つ | 締め出された口座は、login の後も締め出されたまま | 旧い案の書き方で、できる。`samples/login.cscl` |
 | 仕組み全体が保つ | どの順で何回動いても破れない | この案で書ける。未実装 |
-| 同じものを 2 度指す条件 | 申請した本人が、その申請を承認してはならない | **書けない** |
+| 同じものを 2 度指す条件 | 申請した本人が、その申請を承認してはならない | できる。`samples/approval.cscl` |
 | 破れる例を見せる | 証明できない時に、例を 1 つ出す | できる。1 種類につき 4 個までの範囲で探す |
 | いつか必ず起きる | 申請は、いつか必ず処理される | 対象外 |
 
@@ -121,14 +121,6 @@ system = login | logout | expire
 start  = account[all] : safe           # 始まりで成り立つ
 kept   = system(safe)[all] : safe      # どの遷移も壊さない
 ```
-
-同じものを 2 度指す条件には、射どうしの `&`（両方の線が同じ相手に引かれている）を足す。
-
-```
-proper = must(request[all] : request { (made_by & approved_by)[0](human) })
-```
-
-`{ }` の中の `_` は一番内側のものしか指さないので、「その申請を出した人」を今は書けない。
 
 ## 問うこと
 

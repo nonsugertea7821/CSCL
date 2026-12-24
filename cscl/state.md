@@ -18,6 +18,45 @@ session ──of──▶ account
 - 種差は、線の引かれ方で絞ること。`account { failed[3..](attempt, _) }` は、`failed` の線が 3 本以上来ている口座。
 - 線の引かれ方が全く同じ 2 つの対象は、名前でしか区別できないので拒まれる（`automorphism`）。
 
+## 書き方の手順
+
+「申請した本人が、その申請を承認してはならない」を書く。頭の中に絵を描き、あってはならない場面を 1 つ描いて、それが無いと言う。
+
+1. **出てくるものと、間の線を書く。** 名詞が `object`、動詞が `morphism`。
+
+   ```
+   request, human = object
+   made_by, approved_by = morphism(request, human)
+   one_maker = request[all] : request { made_by[1](human) }
+   ```
+
+2. **あってはならない場面を描く。** 1 つの申請から同じ人へ、線が 2 本。
+
+   ```
+   request ──made_by──────▶ human
+      └──────approved_by──────▲
+   ```
+
+3. **どれか 1 つのものから、線を辿って書く。** 辿って来た途中のものに戻るときは `_` に種類を付ける。`_request` は「その申請」、`request` は「ある申請」。
+
+   ```
+   self_made = request { approved_by(human { made_by(_request, _) }) }
+   ```
+
+4. **`sh cscl/try.sh 原稿 辞書` で確かめる。** 日本語の読みと、当てはまる一番小さな例が出る。例が描いた絵と同じなら、書けている。
+
+   ```
+   [SHOW] word:self_made / reads:ある「その申請を出した人」が承認した申請 / such_as:[approved_by(request.1, human.1), made_by(request.1, human.1)]
+   ```
+
+5. **それが無い、と書く。** 書いた後は、当てはまる例が無くなる（`such_as:none_found`）。
+
+   ```
+   proper = request[all] : not(self_made)
+   ```
+
+`try.sh` の後ろに文を並べると、書いた事実からその文が言えるかを答える。言えなければ、破れる例を出す。通しの見本は `samples/approval.cscl`。
+
 ## 書けるもの
 
 ```
@@ -39,6 +78,7 @@ noted     = entry { saying(must(source[all] : plain)) }  # 文を述べるもの
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
 
 射のどちらの端かは `_` の位置で書く。`f(b)` は `f(_, b)` の略。
+`_` は一番内側の `{ }` のもの、`_request` はその外側にある一番近い `request`。外側に無ければ拒む（`none_outside`）。
 
 ```
 seen = push  { seen_by(human) }     # 人が見た送信
@@ -48,7 +88,9 @@ seer = human { seen_by(push, _) }   # 送信を見た人
 ## 予約語は無い
 
 `object` `morphism` `sentence` `all` `not` `must` は、`dict/lean.cscl` で Lean の語に 1 対 1 で結んだ辞書の語である。
-検査は、見本の名前とこれらの語を全部、意味の無い名前に替えても同じ結果になることを毎回確かめる。
+記号の見た目（`=` `{ }` `( )` `[ ]` `..` `:` `_` `,` `--`）も、同じ辞書の `sign` で決める。Lean の側にあるのは、それぞれの役目だけである。
+検査は、見本の名前と、これらの語と記号を全部別のものに替えても、同じ結果になることを毎回確かめる。
+辞書そのものを読むための書き方（`tie` `sign` `noun` など）は、辞書を読む前に要るので Lean の側にある。
 
 ## 拒むもの
 
