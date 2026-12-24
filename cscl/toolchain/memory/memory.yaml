@@ -826,6 +826,9 @@ individuals:
   mem_o_structured_output: {is: m_open, val: {order: 5e-05}}
   mem_m_output_sites: {is: m_measure}
   mem_turn_74: {is: m_turn}
+  mem_q_output_shape: {is: m_interp}
+  mem_m_output_shape: {is: m_measure}
+  mem_turn_75: {is: m_turn}
   mem_turn_63: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
@@ -4131,6 +4134,24 @@ facts:
   - {is: v_refer, from: mem_turn_74, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_74, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_74, to: mem_k_index}
+  - {is: v_refer, from: mem_q_output_shape, to: mem_d_structured_output}
+  - {is: v_refer, from: mem_q_output_shape, to: mem_o_structured_output}
+  - {is: v_refer, from: mem_q_output_shape, to: cscl}
+  - {is: v_refer, from: mem_q_output_shape, to: runtime}
+  - {is: v_refer, from: mem_q_output_shape, to: syntax}
+  - {is: v_refer, from: mem_q_output_shape, to: org_human}
+  - {is: v_design, from: mem_q_output_shape, to: runtime}
+  - {is: v_refer, from: mem_m_output_shape, to: mem_q_output_shape}
+  - {is: v_refer, from: mem_m_output_shape, to: mem_o_structured_output}
+  - {is: v_refer, from: mem_m_output_shape, to: concept_expression}
+  - {is: v_refer, from: mem_m_output_shape, to: org_me}
+  - {is: v_measure, from: mem_m_output_shape, to: runtime}
+  - {is: v_refer, from: mem_o_structured_output, to: mem_q_output_shape}
+  - {is: v_refer, from: mem_turn_75, to: mem_q_output_shape}
+  - {is: v_refer, from: mem_turn_75, to: mem_m_output_shape}
+  - {is: v_refer, from: mem_turn_75, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_75, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_75, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4215,6 +4236,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_10, to: mem_q_operator_system}
   - {is: v_fold, from: mem_f_interp_10, to: mem_q_purpose_drift}
   - {is: v_fold, from: mem_f_interp_10, to: mem_q_recall_task}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_q_output_shape}
   - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_2}
@@ -4485,6 +4507,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_recall_task}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_step_plan}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_sites}
+  - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_shape}
   - {is: v_fold, from: mem_f_measure_13, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_13, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_14, to: mem_f_measure_0}
@@ -4637,6 +4660,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_72}
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_73}
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_74}
+  - {is: v_fold, from: mem_f_turn_9, to: mem_turn_75}
   - {is: v_fold, from: mem_f_turn_9, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_10, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_10, to: mem_f_turn_1}
