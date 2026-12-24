@@ -1,0 +1,40 @@
+A later cell is a cell that is left by a step that follows a step.
+An untouched cell is a later cell that is left by a step that writes no number that that cell is placed at.
+A written cell is a later cell that is left by a step that writes a number that that cell is placed at.
+A reading step is a step that reads a number.
+A loaded cell is a written cell that is left by a step that amounts to 1.
+A copied cell is a written cell that is not placed at 4 and that is left by a step that amounts to 2.
+A turning step is a step that amounts to 3 and that follows a step that a cell that is placed at 16 and that holds 1 is left by.
+A resting step is a step that amounts to 3 and that follows a step that a cell that is placed at 16 and that holds 0 is left by.
+A turned cell is a written cell that is left by a turning step.
+A kept cell is a written cell that is left by a resting step.
+A comparing step is a step that amounts to 4.
+An even step is a comparing step that gets a number that that step takes.
+An uneven step is a comparing step that gets no number that that step takes.
+A matched cell is a written cell that is left by an even step.
+A missed cell is a written cell that is left by an uneven step.
+A lowered cell is a written cell that is placed at 3 and that is left by a step that amounts to 5.
+A raising step is a reading step that amounts to 6.
+A raised cell is a written cell that is left by a raising step.
+A taken cell is a written cell that is placed at 4 and that is left by a step that amounts to 8.
+Every step amounts to exactly one number and follows at most one step and takes at most one number and reads at most one number.
+Every step is a step that at most one step follows.
+Every step meets at most one cell and gets at most one number.
+Every cell is left by exactly one step and is placed at exactly one number and holds exactly one number and renews at most one cell.
+Every step is a step that a cell that is placed at 1 is left by and that a cell that is placed at 2 is left by and that a cell that is placed at 3 is left by.
+Every step is a step that a cell that is placed at 4 is left by and that a cell that is placed at 7 is left by and that a cell that is placed at 16 is left by.
+Every later cell renews a cell that is left by a step that a step that that later cell is left by follows.
+Every later cell renews a cell that is placed at a number that that later cell is placed at.
+Every untouched cell holds a number that a cell that that untouched cell renews holds.
+Every reading step meets a cell that is left by a step that that reading step follows.
+Every reading step meets a cell that is placed at a number that that reading step reads.
+Every reading step gets a number that a cell that that reading step meets holds.
+Every loaded cell holds a number that a step that that loaded cell is left by takes.
+Every copied cell holds a number that a step that that copied cell is left by gets.
+Every turned cell holds a number that a step that that turned cell is left by gets.
+Every kept cell holds a number that a cell that that kept cell renews holds.
+Every matched cell holds 1.
+Every missed cell holds 0.
+Every lowered cell holds a number that precedes a number that a cell that that lowered cell renews holds.
+Every raised cell holds a number that a number that a step that that raised cell is left by gets precedes.
+Every taken cell holds a number that a step that that taken cell is left by takes.

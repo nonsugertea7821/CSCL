@@ -49,6 +49,9 @@ grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
 # A new way to read what is seen, which goes against the one that is kept.
 { sh fit.sh "$out/reread" - samples/login/reading.conflict.hear > "$out/reread.txt" || true; } & pids="$pids $!"
+{ sh design.sh samples/processor/words.cscl samples/processor/words.en.cscl samples/processor/effects.hear "$out/effects" - > "$out/effects.txt" || true
+  (set -f; IFS='
+'; sh hear.sh en samples/processor/effects.cscl samples/processor/effects.en.cscl $(cat samples/processor/meant.hear)) 2>&1 | grep ' text:"' > "$out/meant.txt"; } & pids="$pids $!"
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
@@ -140,6 +143,9 @@ grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] :
 diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
 diff samples/login/need.cscl "$out/need.cscl" || { cat "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:need"; exit 1; }
 grep '^[a-z]* = ' "$out/login.txt" | diff samples/login/program.cscl - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:program"; exit 1; }
+# What the commands do comes out of the sentences. Where "that ..." can be more than one thing, it is asked which.
+diff samples/processor/effects.cscl "$out/effects.cscl" && diff samples/processor/effects.en.cscl "$out/effects.en.cscl" || { cat "$out/effects.txt"; echo "[FAIL] check:language / code:sample_differs / of:effects"; exit 1; }
+diff samples/processor/meant.txt "$out/meant.txt" || { echo "[FAIL] check:language / code:sample_differs / of:meant"; exit 1; }
 # Each command does on the processor what it is said to do, and a result that is off by one is refused.
 diff samples/login/singly.txt "$out/singly.txt" || { echo "[FAIL] check:language / code:sample_differs / of:singly"; exit 1; }
 # The same comes out when each command is followed by what it does.

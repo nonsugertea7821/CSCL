@@ -267,6 +267,18 @@ partial def Book.placeDif (b : Book) (out : List Name) : Dif → Dif
   | .mk q r u t => .mk q r u (b.place out t)
 end
 
+/-- Where "that ..." can be more than one of the things around it: what was said, and what it can be. -/
+partial def Book.vague (b : Book) (t : Target) (out : List Name := []) : List (Name × List Name) := match t with
+  | .con g ds => ds.flatMap fun (.mk _ _ _ t) => match t with
+    | .outer _ n =>
+      let l := out.filter fun h => (b.above h).contains n
+      if 1 < l.length then [(n, l)] else []
+    | t => b.vague t (g :: out)
+  | .said _ _ _ s t => b.vague s ++ b.vague (match s, t with
+      | .con h _, .con _ ds | .word h, .con _ ds => .con h ds
+      | _, t => t)
+  | _ => []
+
 /-- How many a text can begin with. -/
 def Book.quants (b : Book) (cs : List Char) : List (Quant × List Char) :=
   let numbered := [(Quant.least, "least"), (Quant.most, "most"), (Quant.just, "just")].filterMap fun (q, m) => do
@@ -307,6 +319,11 @@ partial def Target.twice : Target → Bool
   | _ => false
 /-- Of several readings, those in which nothing is told twice, if there are any. -/
 def onceTold {α : Type} (f : α → Target) (l : List α) : List α := match l.filter fun x => !(f x).twice with | [] => l | l => l
+
+/-- What the subject is called in what is said of it: no more than what it is, or, where "that locked state" points back at it, that. -/
+def Book.spokenOf (b : Book) (g : Name) (es : List Dif) : Name :=
+  let l := (b.above g).reverse
+  (l.find? fun h => (b.place [] (.con h es)).loose.isEmpty).getD (l.headD g)
 
 /-- "Every state that stands at a byte ... what that byte takes": the byte is spoken of on both sides. Then it is the byte that is
 spoken of: at none such stands a state of which it does not hold. -/
@@ -421,7 +438,7 @@ partial def Book.readSaid (b : Book) (cs : List Char) (w : Reading := {}) : List
       let musts := (r, false, d) :: if d then [] else (b.eat (b.mark "must") r).toList.flatMap fun r => (r, true, d) :: (b.eat (b.mark "not") r).toList.map (·, true, !d)
       musts.flatMap fun (r, n, d) => (b.readDifs r { w with bare := n }).flatMap fun (es, r') =>
       let plain := (if all && (b.verbs r { w with bare := n }).any (·.1.2.2) then [all, false] else [all]).map fun all =>
-          (Target.said n all d (b.place [] (.con g ds)) (b.place [] (.con ((b.above g).getLast?.getD g) es)), r')
+          (Target.said n all d (b.place [] (.con g ds)) (b.place [] (.con (b.spokenOf g es) es)), r')
       let lifted := if !all || (b.place [] (.con g es)).loose.isEmpty then [] else (b.lift n d g ds es).map (·, r')
       plain ++ lifted
   -- "Every one is locked", "is not locked", "must be locked".

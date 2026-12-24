@@ -12,9 +12,17 @@ verb writes "write" s
 verb reads "read" s
 verb given "take" s
 verb kind "amount" s before to
+verb gets "get" s
 noun later "later" of cell
+noun reading "reading" of step
+noun turning "turning" of step
+noun resting "resting" of step
+noun comparing "comparing" of step
 noun untouched "untouched" of cell
 noun written "written" of cell
+noun even "even" of step
+noun uneven "uneven" of step
+noun raising "raising" of step
 noun loaded "loaded" of cell
 noun copied "copied" of cell
 noun turned "turned" of cell
@@ -24,11 +32,3 @@ noun missed "missed" of cell
 noun lowered "lowered" of cell
 noun raised "raised" of cell
 noun taken "taken" of cell
-noun reader "reader" of step
-noun turning "turning" of step
-noun resting "resting" of step
-noun comparing "comparing" of step
-noun even "even" of step
-noun uneven "uneven" of step
-noun raising "raising" of step
-verb gets "get" s

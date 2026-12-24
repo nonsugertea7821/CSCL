@@ -219,3 +219,4 @@ check_runs_on = report { because(reading_written), saying(change { follows_from(
 command_told_whole = report { because(readings_kept), saying(command { given_with(_, processor) }[1..] : command { turns_into[1](_, change) }) }
 command_followed = report { because(command_told_whole), saying(command { turns_into[1](_, change) }[1..] : command { given_with(_, processor) }) }
 command_watched = report { because(command_followed), saying(command { given_with(_, processor) }[1..] : command { turns_into(_, change { runs_on(_, processor) }) }) }
+effects_told = report { because(command_watched), saying(command { given_with(_, processor) }[1..] : command { turns_into(_, change { follows_from(_, text) }) }) }

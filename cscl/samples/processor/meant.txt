@@ -1,0 +1,3 @@
+[OPEN] text:"Every written cell renews a cell that is placed at a number that that cell is placed at." / code:more_than_one_meant / by:"that cell" / can_be:[cell, written cell]
+[OK] text:"Every written cell renews a cell that is placed at a number that that written cell is placed at." / source:"written[all] : written { renews(_, cell { placed(_, integer { placed(_written, _) }) }) }" / reads:"every written cell is a written cell which renews a (cell which is placed at a (number which that written cell is placed at))"
+[OPEN] text:"A cell that is placed at 1 is left by every step." / code:not_read / unknown:[] / understood:[_ { left_by(cell { placed(_, 1) }, _) }] / would_read_with:[]

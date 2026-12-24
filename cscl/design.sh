@@ -1,10 +1,11 @@
 #!/bin/sh
 # Makes a source of what is wanted, said in sentences, one to a line. First those that say what a new word is, then the others.
 # `seen`: a file of what was seen to happen, also in sentences; of each it is said whether it fits what is wanted.
-# Usage: cscl/design.sh source words sentences out [seen]   writes out.cscl and out.en.cscl
+# Usage: cscl/design.sh source words sentences out [seen]   writes out.cscl and out.en.cscl. With `-` for `seen` it is only written out, for one
+# who holds it together elsewhere.
 set -eu
 [ $# = 4 ] || [ $# = 5 ] || { echo '[FAIL] command:design / usage:"cscl/design.sh source words sentences out [seen]"'; exit 1; }
-source=$(realpath "$1"); words=$(realpath "$2"); wanted=$(realpath "$3"); made=$(realpath "$4"); seen=""; [ $# = 4 ] || seen=$(realpath "$5")
+source=$(realpath "$1"); words=$(realpath "$2"); wanted=$(realpath "$3"); made=$(realpath "$4"); seen=""; [ $# = 4 ] || { [ "$5" = - ] && seen=- || seen=$(realpath "$5"); }
 cd "$(dirname "$0")"
 one=$(sed -n 's/^mark one "\(.*\)"$/\1/p' dict/en.cscl); is=$(sed -n 's/^mark is "\(.*\)"$/\1/p' dict/en.cscl)
 an=$(sed -n 's/^sound "'"$one"'" before "[^"]*" "\(.*\)"$/\1/p' dict/en.cscl); one="\\($one\\|$an\\)"
@@ -28,6 +29,7 @@ if ! grep -qvi "$define" "$wanted"; then rm -f "$made.said"; echo "[OK] command:
 hear "$made.cscl" "$made.en.cscl" "$(grep -vi "$define" "$wanted")" > "$made.said"; open "$made.said"
 sed 's/.* \/ source:"\(.*\)" \/ reads:".*/\1/' "$made.said" | awk '{ print "need_" NR " = " $0 }' >> "$made.cscl"
 rm "$made.said"
+[ "$seen" != - ] || { echo "[OK] command:design / source:$made.cscl / words:$made.en.cscl / held_together:not_tried"; exit; }
 fit=""
 if [ -n "$seen" ]; then
   hear "$made.cscl" "$made.en.cscl" "$(cat "$seen")" > "$made.said"; open "$made.said"

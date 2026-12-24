@@ -33,7 +33,10 @@ done | paste -sd,)
 printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/effects.cscl" in "samples/processor/effects.en.cscl" fit %s\nend Memory\n' "$fit" > "$file"
 lean $load "$file" > "$file.txt" 2>&1 || true
 sed "s/^.*\.lean:[0-9:]* //" "$file.txt" | grep "INFO\|FAIL\|fits" | awk -v seen="$seen" '
-  BEGIN { while ((getline l < seen) > 0) told[++n] = l }
-  /fits:/ { i++; ok = /^\[OK\]/; sub(/.*code:/, "code:"); print (ok ? "[OK]" : "[FAIL]") " follows:\"" told[i] "\"" (ok ? "" : " / " $0); next }
+  BEGIN { while ((getline l < seen) > 0) told[++n] = l
+    # What it goes against, in the words it was said in.
+    while ((getline l < "samples/processor/effects.hear") > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said["need_" ++k] = l }
+  /fits:/ { i++; ok = /^\[OK\]/; sub(/.*code:/, "code:");
+    while (match($0, /need_[0-9]+/)) $0 = substr($0, 1, RSTART - 1) "\"" said[substr($0, RSTART, RLENGTH)] "\"" substr($0, RSTART + RLENGTH); print (ok ? "[OK]" : "[FAIL]") " follows:\"" told[i] "\"" (ok ? "" : " / " $0); next }
   { print }'
 rm "$file" "$file.txt"

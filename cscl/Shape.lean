@@ -619,6 +619,11 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
   let least := (found.map (·.1)).foldl min 9
   return ((found.filter (·.1 == least)).map (·.2)).eraseDups
 
+/-- The noun of a word, as the dictionary has it. -/
+def _root_.Cscl.Book.nameOf (b : Book) (n : Name) : String := match (b.find? (·.name == n)).bind (·.text) with
+  | some (.noun t) => t
+  | _ => n.getString!
+
 /-- What becomes of a text that was written freely: one sentence of the notation; or the several it can be; or, where it is none, the
 words that are not known and what could be read of it. -/
 def hearFreely (s : String) : CommandElabM Unit := do
@@ -634,14 +639,22 @@ def hearFreely (s : String) : CommandElabM Unit := do
         let read : List Target := (b.readCon (b.gap.intercalate rest).toList [] { free := true }).filterMap fun ((g, ds), r) =>
           let t := b.place [] (.con g ds)
           if r.isEmpty && !ds.isEmpty && (b.above g).contains k.name && t.loose.isEmpty && b.sound t then some t else none
-        let read := ((onceTold id read).map (source ·)).eraseDups
+        let read := onceTold id read
+        if let [(n, l)] := (read.flatMap (b.vague ·)).take 1 then
+          logInfo m!"[OPEN] text:\"{s}\" / code:more_than_one_meant / by:\"{b.join [b.mark "that", (b.nameOf n)]}\" / can_be:[{", ".intercalate (l.map b.nameOf)}]"
+          return
+        let read := (read.map (source ·)).eraseDups
         if let [x] := read then
           let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
           logInfo m!"[OK] text:\"{s}\" / define:\"{w} {eq} {x}\" / dictionary:\"noun {w} '{w}' of {k.name.getString!}\""
           return
   let found := (onceTold (fun st => .said st.norm st.all st.denied st.subject st.says) (b.hear s (free := true))).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
   match found with
-  | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
+  | [x] =>
+    if let (n, l) :: _ := b.vague (.said x.norm x.all x.denied x.subject x.says) then
+      logInfo m!"[OPEN] text:\"{s}\" / code:more_than_one_meant / by:\"{b.join [b.mark "that", (b.nameOf n)]}\" / can_be:[{", ".intercalate (l.map b.nameOf)}]"
+      return
+    logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
   | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / choose:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ text x ++ "\"")}] / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"
   | [] =>
     -- Read, but some morphism is said of what it does not go from or to: of those readings, the one that is least wrong.

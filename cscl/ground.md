@@ -250,7 +250,19 @@ stays     = untouched[all] : untouched { holds(_, integer { holds(cell { renews(
 
 ### 命令の働きから、結果を導く
 
-8 種の働きを `samples/processor/effects.cscl` に書いた（写す、減らす、増やす、比べる、一致したときだけ写す、など）。どの命令がどの働きかは `samples/login/effects.txt` にある。
+8 種の働きを、英語の文で `samples/processor/effects.hear` に書いた（写す、減らす、増やす、比べる、一致したときだけ写す、など）。`effects.cscl` は、そこから `design.sh` が作る。
+
+```
+sh cscl/design.sh cscl/samples/processor/words.cscl cscl/samples/processor/words.en.cscl cscl/samples/processor/effects.hear out -
+```
+
+最後の `-` は、作るだけで、全部が成り立つかは見ない（`follow.sh` が見る）。
+
+- 「that cell」が指しうる物が 2 つ以上あると、`more_than_one_meant` で聞き返す。主語を指すなら、主語と同じ呼び方で「that written cell」と書く。
+- 「A ... is left by every step」は読まない。どのステップにも同じ 1 つ、とも読めるため。「Every step is a step that a ... is left by」と書く。
+- `.cscl` に直接書いた `_cell` は、いちばん近い物を指す。候補が 2 つあっても止まらない。
+
+どの命令がどの働きかは `samples/login/effects.txt` にある。
 
 ```
 sh cscl/follow.sh seen
