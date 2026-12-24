@@ -12,7 +12,8 @@ noun aim "目標"
 noun human "人"
 verb names "表" su after o turned ga
 verb having "持" tsu after o turned ga
-verb moves_to "移" ru after ni
+verb starts_at "発" tsu after o turned ga
+verb ends_at "着" ku after ni turned ga
 verb uses "使" u after o turned ga
 verb reaches "至" ru after ni
 verb saying "述べ" iru after o turned ni passive
@@ -124,4 +125,5 @@ verb contradicts "背" ku after ni
 noun proof "証明"
 verb made_with "築" ku after de done turned o
 noun input "入力"
-verb depends_on "倣" u after ni
+verb depends_on "因" ru after ni turned ga
+verb mends "直" su after o turned ga

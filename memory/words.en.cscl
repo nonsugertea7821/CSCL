@@ -46,7 +46,8 @@ noun writer "writer" with plural
 
 verb names "name" s
 verb having "ha" have
-verb moves_to "move" s before to
+verb starts_at "start" s before at
+verb ends_at "end" s before at
 verb uses "use" s
 verb reaches "reach" es
 verb saying "say" s
@@ -126,3 +127,4 @@ noun proof "proof" with plural
 verb made_with "made" done before with
 noun input "input" with plural
 verb depends_on "depend" s before on
+verb mends "mend" s

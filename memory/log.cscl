@@ -1,4 +1,4 @@
-source, syntax, language, change, processor = object
+source, syntax, language, processor = object
 written_in = morphism(source, syntax)
 kept_in    = morphism(record, source)
 told_in    = morphism(change, source)
@@ -228,7 +228,9 @@ proof_written = interpretation { because(unchanged_asked), saying(must(proof[all
 proof_by_hand = report { because(proof_written), saying(proof[1..] : proof { made_with(_, syntax { made_of(_, mark) }) }) }
 cases_asked = interpretation { because(proof_by_hand), saying(proof[1..] : proof { made_with(_, syntax { carries[1](_, reading) }) }) }
 ways_proved = report { because(cases_asked), saying(language { shows(_, example { drawn_as(_, picture) }) }[1..] : language { proves(_, condition) }) }
-input = object
-depends_on = morphism(change, input)
 input_heeded = interpretation { because(run_wanted), saying(must(change[1..] : change { depends_on(_, input) })) }
 input_tried = report { because(input_heeded), saying(change { depends_on(_, input) }[1..] : change { runs_on(_, processor) }) }
+mends = morphism(me, syntax)
+branch_allowed = interpretation { because(input_heeded), saying(must(change { depends_on[1](_, input) }[1..] : change { starts_at(_, state { starts_at[2..](change, _) }) })) }
+doubt_mended = interpretation { because(to_be_read), saying(must(me[all] : me { mends(_, syntax { carries[2..](_, reading) }) })) }
+canon_mended = report { because(branch_allowed), saying(state { starts_at[2..](change, _) }[1..] : state { ends_at(change { depends_on[1](_, input) }, _) }) }
