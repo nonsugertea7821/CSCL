@@ -836,6 +836,9 @@ individuals:
   mem_m_laws_give_kind: {is: m_measure}
   mem_m_transition_proof: {is: m_measure}
   mem_m_laws_in_lean: {is: m_measure}
+  mem_m_library_in_core: {is: m_measure}
+  mem_o_verb_definition: {is: m_open, val: {order: 0.00035}}
+  mem_o_library_cycles: {is: m_open, val: {order: 0.00036}}
   mem_o_law_schema: {is: m_open, val: {order: 0.00043}}
   mem_o_relation_identity: {is: m_open, val: {order: 0.00041}}
   mem_o_library_in_core: {is: m_open, val: {order: 0.00031}}
@@ -4262,6 +4265,25 @@ facts:
   - {is: v_refer, from: mem_o_law_schema, to: mem_q_norm}
   - {is: v_refer, from: mem_o_law_schema, to: mem_o_rebuild}
   - {is: v_design, from: mem_o_law_schema, to: law_rule}
+  - {is: v_refer, from: mem_m_library_in_core, to: mem_o_library_in_core}
+  - {is: v_refer, from: mem_m_library_in_core, to: definition}
+  - {is: v_refer, from: mem_m_library_in_core, to: concept_expression}
+  - {is: v_refer, from: mem_m_library_in_core, to: cscl}
+  - {is: v_refer, from: mem_m_library_in_core, to: org_me}
+  - {is: v_measure, from: mem_m_library_in_core, to: cscl}
+  - {is: v_close, from: mem_m_library_in_core, to: mem_o_library_in_core}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_library_in_core}
+  - {is: v_refer, from: mem_o_verb_definition, to: mem_m_library_in_core}
+  - {is: v_refer, from: mem_o_verb_definition, to: mem_m_laws_give_kind}
+  - {is: v_refer, from: mem_o_verb_definition, to: mem_o_relation_identity}
+  - {is: v_refer, from: mem_o_verb_definition, to: mem_d_minimal_unit}
+  - {is: v_refer, from: mem_o_verb_definition, to: definition}
+  - {is: v_design, from: mem_o_verb_definition, to: definition}
+  - {is: v_refer, from: mem_o_library_cycles, to: mem_m_library_in_core}
+  - {is: v_refer, from: mem_o_library_cycles, to: acyclic}
+  - {is: v_refer, from: mem_o_library_cycles, to: definition}
+  - {is: v_refer, from: mem_o_library_cycles, to: mem_o_rebuild}
+  - {is: v_design, from: mem_o_library_cycles, to: definition}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4493,7 +4515,9 @@ facts:
   - {is: v_fold, from: mem_f_open_16, to: mem_o_step_fixed_goal}
   - {is: v_fold, from: mem_f_open_16, to: mem_o_step_replace_checker}
   - {is: v_fold, from: mem_f_open_16, to: mem_o_structured_output}
-  - {is: v_fold, from: mem_f_open_16, to: mem_o_law_schema}
+  - {is: v_fold, from: mem_f_open_16, to: mem_o_verb_definition}
+  - {is: v_fold, from: mem_f_open_17, to: mem_o_library_cycles}
+  - {is: v_fold, from: mem_f_open_17, to: mem_o_law_schema}
   - {is: v_fold, from: mem_f_open_17, to: mem_o_relation_identity}
   - {is: v_fold, from: mem_f_open_17, to: mem_o_library_in_core}
   - {is: v_fold, from: mem_f_open_17, to: mem_o_continuant_created}
@@ -4630,6 +4654,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_laws_give_kind}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_transition_proof}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_laws_in_lean}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_library_in_core}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_14, to: mem_t_canon_style}
