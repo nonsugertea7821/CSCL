@@ -771,6 +771,13 @@ individuals:
   mem_q_time_functor: {is: m_interp}
   mem_m_time_functor: {is: m_measure}
   mem_turn_59: {is: m_turn}
+  mem_q_functor_defined: {is: m_interp}
+  mem_m_functor_defined: {is: m_measure}
+  mem_o_system_primitives: {is: m_open, val: {order: 0.0011}}
+  mem_turn_60: {is: m_turn}
+  mem_q_transition_functor: {is: m_interp}
+  mem_m_transition_functor: {is: m_measure}
+  mem_turn_61: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -787,6 +794,7 @@ individuals:
   mem_f_interp_8: {is: m_record}
   mem_f_interp_9: {is: m_record}
   mem_f_interp_10: {is: m_record}
+  mem_f_interp_11: {is: m_record}
   mem_f_open_0: {is: m_record}
   mem_f_open_1: {is: m_record}
   mem_f_open_2: {is: m_record}
@@ -3744,6 +3752,45 @@ facts:
   - {is: v_refer, from: mem_turn_59, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_59, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_59, to: mem_k_index}
+  - {is: v_refer, from: mem_q_functor_defined, to: mem_q_time_functor}
+  - {is: v_refer, from: mem_q_functor_defined, to: mem_o_primitive_choice}
+  - {is: v_refer, from: mem_q_functor_defined, to: exec}
+  - {is: v_refer, from: mem_q_functor_defined, to: concept_expression}
+  - {is: v_refer, from: mem_q_functor_defined, to: org_human}
+  - {is: v_express, from: mem_q_functor_defined, to: exec}
+  - {is: v_refer, from: mem_m_functor_defined, to: mem_q_functor_defined}
+  - {is: v_refer, from: mem_m_functor_defined, to: exec}
+  - {is: v_refer, from: mem_m_functor_defined, to: mem_o_primitive_choice}
+  - {is: v_refer, from: mem_m_functor_defined, to: org_me}
+  - {is: v_measure, from: mem_m_functor_defined, to: exec}
+  - {is: v_refer, from: mem_o_system_primitives, to: mem_q_functor_defined}
+  - {is: v_refer, from: mem_o_system_primitives, to: mem_m_functor_defined}
+  - {is: v_refer, from: mem_o_system_primitives, to: mem_o_primitive_choice}
+  - {is: v_refer, from: mem_o_system_primitives, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_o_system_primitives, to: law_given}
+  - {is: v_refer, from: mem_o_system_primitives, to: mem_q_norm}
+  - {is: v_design, from: mem_o_system_primitives, to: law_given}
+  - {is: v_refer, from: mem_turn_60, to: mem_q_functor_defined}
+  - {is: v_refer, from: mem_turn_60, to: mem_m_functor_defined}
+  - {is: v_refer, from: mem_turn_60, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_60, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_60, to: mem_k_index}
+  - {is: v_refer, from: mem_q_transition_functor, to: mem_q_functor_defined}
+  - {is: v_refer, from: mem_q_transition_functor, to: mem_o_system_primitives}
+  - {is: v_refer, from: mem_q_transition_functor, to: exec}
+  - {is: v_refer, from: mem_q_transition_functor, to: theorem_law}
+  - {is: v_refer, from: mem_q_transition_functor, to: org_human}
+  - {is: v_express, from: mem_q_transition_functor, to: exec}
+  - {is: v_refer, from: mem_m_transition_functor, to: mem_q_transition_functor}
+  - {is: v_refer, from: mem_m_transition_functor, to: mem_q_time_functor}
+  - {is: v_refer, from: mem_m_transition_functor, to: exec}
+  - {is: v_refer, from: mem_m_transition_functor, to: org_me}
+  - {is: v_measure, from: mem_m_transition_functor, to: exec}
+  - {is: v_refer, from: mem_turn_61, to: mem_q_transition_functor}
+  - {is: v_refer, from: mem_turn_61, to: mem_m_transition_functor}
+  - {is: v_refer, from: mem_turn_61, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_61, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_61, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3816,15 +3863,18 @@ facts:
   - {is: v_fold, from: mem_f_interp_8, to: mem_q_primitive_axiom}
   - {is: v_fold, from: mem_f_interp_8, to: mem_q_primitive_history}
   - {is: v_fold, from: mem_f_interp_8, to: mem_q_time_functor}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_0}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_1}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_2}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_3}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_4}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_5}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_6}
-  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_7}
-  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_8}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_q_functor_defined}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_q_transition_functor}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_0}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_1}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_2}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_3}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_4}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_5}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_6}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_7}
+  - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_8}
+  - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_9}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3949,6 +3999,7 @@ facts:
   - {is: v_fold, from: mem_f_open_15, to: mem_o_axis}
   - {is: v_fold, from: mem_f_open_15, to: mem_o_atomicity}
   - {is: v_fold, from: mem_f_open_15, to: mem_o_primitive_choice}
+  - {is: v_fold, from: mem_f_open_15, to: mem_o_system_primitives}
   - {is: v_fold, from: mem_f_open_16, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_16, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_16, to: mem_f_open_2}
@@ -4057,6 +4108,8 @@ facts:
   - {is: v_fold, from: mem_f_measure_11, to: mem_m_primitive_history}
   - {is: v_fold, from: mem_f_measure_11, to: mem_m_primitive_independence}
   - {is: v_fold, from: mem_f_measure_11, to: mem_m_time_functor}
+  - {is: v_fold, from: mem_f_measure_11, to: mem_m_functor_defined}
+  - {is: v_fold, from: mem_f_measure_11, to: mem_m_transition_functor}
   - {is: v_fold, from: mem_f_measure_11, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_11, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_12, to: mem_f_measure_0}
@@ -4190,6 +4243,8 @@ facts:
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_57}
   - {is: v_fold, from: mem_f_turn_7, to: mem_turn_58}
   - {is: v_fold, from: mem_f_turn_7, to: mem_turn_59}
+  - {is: v_fold, from: mem_f_turn_7, to: mem_turn_60}
+  - {is: v_fold, from: mem_f_turn_7, to: mem_turn_61}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
