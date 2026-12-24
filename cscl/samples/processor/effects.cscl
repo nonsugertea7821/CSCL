@@ -29,7 +29,7 @@ got      = reader[all] : reader { gets(_, integer { holds(cell { meets(_reader, 
 
 loaded = written { left_by(_, step { kind(_, 1) }) }
 loads  = loaded[all] : loaded { holds(_, integer { given(step { left_by(_loaded, _) }, _) }) }
-copied = written { left_by(_, step { kind(_, 2) }) }
+copied = written { placed[0](_, 4), left_by(_, step { kind(_, 2) }) }
 copies = copied[all] : copied { holds(_, integer { gets(step { left_by(_copied, _) }, _) }) }
 turning = step { kind(_, 3), after(_, step { left_by(cell { placed(_, 16), holds(_, 1) }, _) }) }
 turned  = written { left_by(_, turning) }

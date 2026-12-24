@@ -18,7 +18,7 @@ pids=""
 # The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
 { sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
   echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
-  { sh follow.sh "$out/seen.hear" > "$out/follow.txt" & sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; wait; }; } & pids="$pids $!"
+  { sh follow.sh "$out/seen.hear" > "$out/follow.txt" & sh singly.sh "$out/login" "$out/singly" > "$out/singly.txt" 2>&1 & sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; wait; }; } & pids="$pids $!"
 # That one is the longest, each step waiting for the last: what is started from here on gives way to it.
 renice -n 10 -p $$ > /dev/null 2>&1 || true
 for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
@@ -140,6 +140,8 @@ grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] :
 diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
 diff samples/login/need.cscl "$out/need.cscl" || { cat "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:need"; exit 1; }
 grep '^[a-z]* = ' "$out/login.txt" | diff samples/login/program.cscl - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:program"; exit 1; }
+# Each command does on the processor what it is said to do, and a result that is off by one is refused.
+diff samples/login/singly.txt "$out/singly.txt" || { echo "[FAIL] check:language / code:sample_differs / of:singly"; exit 1; }
 # The same comes out when each command is followed by what it does.
 diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }
 grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/login.txt" "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:seen"; exit 1; }
