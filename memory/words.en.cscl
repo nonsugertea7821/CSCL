@@ -124,3 +124,5 @@ verb taken_from "taken" done before from
 verb contradicts "contradict" s
 noun proof "proof" with plural
 verb made_with "made" done before with
+noun input "input" with plural
+verb depends_on "depend" s before on

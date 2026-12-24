@@ -1,0 +1,8 @@
+[OK] record:one_change / every change is a change which starts at exactly 1 state and which ends at exactly 1 state and which is fed by exactly 1 number
+[OK] record:one_state / every state is a state which is shown as exactly 1 number
+[OK] record:one_way / every state is a state which moves to at most 1 state
+[OK] record:moving / every change is a change which starts at a (state which moves to a (state which that change ends at))
+[INFO] uses:6 / limit:7 / of:one_change / reaches:6 / limit:59 / of:one_change
+[INFO] facts:4 / hold_together:yes / size:1
+error: [FAIL] fits:"some state which is shown as 1 and which a (change which is fed by 42 and which ends at a (state which is shown as 0)) starts at and which a (change which is fed by 120 and which ends at a (state which is shown as 2)) starts at is a state which is shown as 1" / code:no_case / against:[moving]
+error: [FAIL] fits:"some state which is shown as 1 and which a (change which is fed by 42 and which ends at a (state which is shown as 0)) starts at and which a (change which is fed by 42 and which ends at a (state which is shown as 2)) starts at is a state which is shown as 1" / code:no_case / against:[moving]

@@ -1,0 +1,10 @@
+integer = number
+change, state = object
+starts_at, ends_at = morphism(change, state)
+fed      = morphism(change, integer)
+shown_as = morphism(state, integer)
+one_change = change[all] : change { starts_at[1](_, state), ends_at[1](_, state), fed[1](_, integer) }
+one_state  = state[all] : state { shown_as[1](_, integer) }
+moves_to = morphism(state, state)
+one_way  = state[all] : state { moves_to[..1](_, state) }
+moving   = change[all] : change { starts_at(_, state { moves_to(_, state { ends_at(_change, _) }) }) }

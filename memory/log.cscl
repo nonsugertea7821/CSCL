@@ -228,3 +228,7 @@ proof_written = interpretation { because(unchanged_asked), saying(must(proof[all
 proof_by_hand = report { because(proof_written), saying(proof[1..] : proof { made_with(_, syntax { made_of(_, mark) }) }) }
 cases_asked = interpretation { because(proof_by_hand), saying(proof[1..] : proof { made_with(_, syntax { carries[1](_, reading) }) }) }
 ways_proved = report { because(cases_asked), saying(language { shows(_, example { drawn_as(_, picture) }) }[1..] : language { proves(_, condition) }) }
+input = object
+depends_on = morphism(change, input)
+input_heeded = interpretation { because(run_wanted), saying(must(change[1..] : change { depends_on(_, input) })) }
+input_tried = report { because(input_heeded), saying(change { depends_on(_, input) }[1..] : change { runs_on(_, processor) }) }
