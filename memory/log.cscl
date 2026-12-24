@@ -79,3 +79,8 @@ drawn       = report { because(to_draw), saying(example[1..] : example { drawn_a
 -- One example, carried through from the first line to the last, for one who has never written any.
 one_example = interpretation { because(shown_first), saying(must(explanation[all] : explanation { starts_from[1](example) })) }
 carried_on  = report { because(one_example), saying(explanation[1..] : explanation { starts_from[1](example) }) }
+
+-- What to type into an empty editor: one scene, from which the definition is made.
+born_from   = morphism(source, example)
+scene_first = interpretation { because(to_draw), saying(must(source[1..] : source { born_from(example) })) }
+scene_taken = report { because(scene_first), saying(source[1..] : source { born_from(example) }) }
