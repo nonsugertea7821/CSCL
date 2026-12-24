@@ -22,3 +22,7 @@ proposal, me = object
 watched_by   = morphism(proposal, me)
 unwatched    = interpretation { because(purpose), saying(must(proposal[all] : proposal { watched_by[0](me) })) }
 left_alone   = report { because(unwatched), saying(proposal[all] : proposal { watched_by[0](me) }) }
+
+-- The new system has taken the place of the old; the notation for what changes comes next.
+next_change = interpretation { because(change_told), saying(must(change[1..] : change { told_in(formal) })) }
+drafted     = report { because(next_change), saying(change[all] : not(change { told_in(formal) })) }
