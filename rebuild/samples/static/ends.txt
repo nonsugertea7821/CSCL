@@ -6,4 +6,5 @@ error: line:13 / [FAIL] record:always / code:same_by_claim / words:[push, seen] 
 error: line:14 / [FAIL] record:all_seen / code:same_by_claim / words:[push, seen] / from:[all_seen]
 [OK] record:part / ある原稿はあるLean文を含む原稿だ
 error: line:17 / [FAIL] word:must / code:word_of_lean
+error: line:18 / [FAIL] word:seen / code:already_named
 [INFO] uses:3 / limit:7 / of:seen / reaches:4 / limit:59 / of:part

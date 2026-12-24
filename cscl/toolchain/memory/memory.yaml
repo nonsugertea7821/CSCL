@@ -1070,6 +1070,9 @@ individuals:
   mem_m_names_tied: {is: m_measure}
   mem_m_norm_model: {is: m_measure}
   mem_turn_128: {is: m_turn}
+  mem_i_record_brief: {is: m_interp}
+  mem_m_record_scale: {is: m_measure}
+  mem_turn_129: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -5759,6 +5762,22 @@ facts:
   - {is: v_refer, from: mem_turn_128, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_128, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_128, to: mem_k_index}
+  - {is: v_refer, from: mem_i_record_brief, to: mem_q_go_on}
+  - {is: v_refer, from: mem_i_record_brief, to: mem_q_norm}
+  - {is: v_refer, from: mem_i_record_brief, to: ja_dict}
+  - {is: v_refer, from: mem_i_record_brief, to: org_me}
+  - {is: v_design, from: mem_i_record_brief, to: syntax}
+  - {is: v_refer, from: mem_m_record_scale, to: mem_i_record_brief}
+  - {is: v_refer, from: mem_m_record_scale, to: mem_m_static_settled}
+  - {is: v_refer, from: mem_m_record_scale, to: mem_o_compare_speed}
+  - {is: v_refer, from: mem_m_record_scale, to: org_me}
+  - {is: v_measure, from: mem_m_record_scale, to: runtime}
+  - {is: v_refer, from: mem_turn_129, to: mem_q_go_on}
+  - {is: v_refer, from: mem_turn_129, to: mem_i_record_brief}
+  - {is: v_refer, from: mem_turn_129, to: mem_m_record_scale}
+  - {is: v_refer, from: mem_turn_129, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_129, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_129, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -5900,6 +5919,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_17, to: mem_i_canon_only}
   - {is: v_fold, from: mem_f_interp_17, to: mem_q_go_on}
   - {is: v_fold, from: mem_f_interp_17, to: mem_i_iso_not_same}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_i_record_brief}
   - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_2}
@@ -6300,6 +6320,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_22, to: mem_m_static_settled}
   - {is: v_fold, from: mem_f_measure_22, to: mem_m_names_tied}
   - {is: v_fold, from: mem_f_measure_22, to: mem_m_norm_model}
+  - {is: v_fold, from: mem_f_measure_22, to: mem_m_record_scale}
   - {is: v_fold, from: mem_f_measure_22, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_measure_22, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_22, to: mem_t_canon_style}
@@ -6543,6 +6564,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_126}
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_127}
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_128}
+  - {is: v_fold, from: mem_f_turn_15, to: mem_turn_129}
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_16, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_16, to: mem_f_turn_1}

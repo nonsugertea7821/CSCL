@@ -159,18 +159,57 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   return { norm := false, all, denied, subject := a, says := b }
 end
 
-/-- Two who say what cannot hold together: neither is claimed here, so it is told and not refused. -/
+/-! ## Records that disagree
+
+Looked for by laying the differentiae side by side and not by a proof: each new record is held against all others, so one look
+has to be cheap. What only a proof would find is missed here; for claims the proof is looked for. -/
+
+/-- The least and the most that a differentia allows. -/
+def Quant.bounds : Quant → Nat × Option Nat
+  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
+
+mutual
+/-- Is all that is `x` also `c`, by what the two are defined by? -/
+partial def Book.under (b : Book) (x c : Target) : Bool :=
+  let ((g, ds), (h, es)) := (b.flat x, b.flat c)
+  match x, c with
+  | .said .., .said .. => Target.beq (b.openTarget x) (b.openTarget c)
+  | .said .., _ | _, .said .. => false
+  | .itself, .itself => true
+  | .lit m, .lit n => m == n
+  | .itself, _ | _, .itself | .lit _, _ | _, .lit _ => false
+  | _, _ => g == h && es.all fun (.mk q f u t) =>
+    let (lo, hi) := q.bounds
+    let some' (p : Nat × Option Nat → Target → Bool) := ds.any fun (.mk q' f' u' t') => f == f' && u == u' && p q'.bounds t'
+    (lo == 0 || some' fun (l, _) t' => lo ≤ l && b.under t' t) &&
+    (hi.all fun n => some' fun (_, m) t' => m.any (· ≤ n) && b.under t t')
+end
+
+/-- One asks for more of them than the other allows. -/
+def Book.clash (b : Book) (ds es : List Dif) : Bool :=
+  let over : Dif → Dif → Bool := fun (.mk q f u t) (.mk q' f' u' t') =>
+    f == f' && u == u' && (q'.bounds.2.any (· < q.bounds.1)) && b.under t t'
+  ds.any fun d => es.any fun e => over d e || over e d
+
+/-- Can the two not hold together, if there is what they speak of? -/
+def Book.disagree (b : Book) (s t : Statement) : Bool :=
+  let against (s t : Statement) : Bool :=
+    t.all && b.under s.subject t.subject &&
+      let (g, ds) := b.flat s.subject
+      let ds := if s.denied then ds else ds ++ (b.flat s.says).2
+      if t.denied then b.under (.con g ds) t.says
+      else (s.denied && b.under (.con g (ds ++ (b.flat t.says).2)) s.says) || b.clash ds (b.flat t.says).2
+  s.norm == t.norm && (against s t || against t s)
+
 def compare (i : Ident) (ds : List Dif) : CommandElabM Unit := do
   let name ← fresh i
+  let b : Book := entries.getState (← getEnv)
   for d in ds do
-    let .mk (.least _) _ _ (.said norm all denied subject says) := d | continue
+    unless d.speaks do continue
+    let .mk _ _ _ (.said norm all denied subject says) := d | continue
     let s : Statement := { norm, all, denied, subject, says }
-    let mut against := #[]
-    for (n, t) in spoken.getState (← getEnv) do
-      if t.norm == norm && !(← bearing #[⟨n, t⟩] s).isEmpty then
-        let two : Array Record := #[⟨n, t⟩, ⟨name, s⟩]
-        if ← follows two (← `(False)) (← two.mapM (·.what.there)) then against := against.push ⟨n, t⟩
-    unless against.isEmpty do logWarning m!"[WARN] word:{i.getId} / code:disagrees / with:{names against}"
+    let against := (spoken.getState (← getEnv)).filter fun (_, t) => b.disagree s t
+    unless against.isEmpty do logWarning m!"[WARN] word:{i.getId} / code:disagrees / with:{names (against.map fun (n, t) => ⟨n, t⟩)}"
     modifyEnv (spoken.addEntry · (name, s))
 
 /-! ## Two words for one concept
@@ -197,34 +236,6 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
 What is declared outside is a category given by its objects, its morphisms with their ends, and the claims about them.
 If it can be carried onto itself with some names moved, nothing but the names tells the moved ones apart. A defined word is
 short for what it is defined by, so giving more definitions tells nothing apart. -/
-
-abbrev Colour := Std.HashMap Name UInt64
-
-def together (l : List UInt64) : UInt64 := l.foldl mixHash 7
-/-- The order and the repetition of what holds together do not count. -/
-def anyOrder (l : List UInt64) : UInt64 := together ((l.toArray.qsort (· < ·)).toList.eraseDups)
-
-mutual
-/-- A concept with its words written out and its names replaced by colours. -/
-partial def seenCon (b : Book) (c : Colour) (t : Target) : UInt64 :=
-  let (g, ds) := flat t
-  together [c.getD g 1, anyOrder ds]
-where flat : Target → Name × List UInt64
-  | .word n => match b.form? n with
-    | some (g, ds) => let (r, es) := flat (.word g); (r, es ++ ds.map (seenDif b c))
-    | none => (n, [])
-  | .con g ds => let (r, es) := flat (.word g); (r, es ++ ds.map (seenDif b c))
-  | _ => (.anonymous, [])
-partial def seenDif (b : Book) (c : Colour) : Dif → UInt64
-  | .mk q r u t =>
-    let q := match q with | .no => 0 | .least n => 2 * n + 1 | .most n => 2 * n + 2 | .just n => 1000 + n
-    let t := match t with
-      | .itself => 2
-      | .lit n => together [3, hash n]
-      | .said n a d s t => together [4, hash n, hash a, hash d, seenCon b c s, seenCon b c t]
-      | t => together [5, seenCon b c t]
-    together [hash q, c.getD r 1, hash u, t]
-end
 
 /-- One thing laid down: the names in it, and what it looks like when they are colours. -/
 structure Laid where
@@ -359,7 +370,7 @@ end
 def breaches : CommandElabM (Array (Name × String × Name)) := do
   let env ← getEnv
   let b : Book := entries.getState env
-  let m : Model := { book := b, texts := (b.filter fun e => e.form.isSome && b.written e.name).map (·.name) }
+  let m : Model := { book := b, texts := (b.filter (·.record.isSome)).map (·.name) }
   let mut out := #[]
   for r in records.getState env do
     unless r.what.norm && r.what.all do continue
@@ -383,6 +394,8 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
   let k := stx.getKind
   let ids := if k == ``shapeNames || k == ``shapeMorphism then (stx.getArg 0).getSepArgs else #[stx.getArg 0]
   for i in ids do if (← tied i).isSome then throwErrorAt i "[FAIL] word:{i.getId} / code:word_of_lean"
+  for i in ids do
+    if (← getEnv).contains (← fresh ⟨i⟩) then throwErrorAt i "[FAIL] word:{i.getId} / code:already_named"
   let i : Ident := ⟨ids[0]!⟩
   let define (t : Target) : CommandElabM Unit := do
     let (g, ds) ← match t with

@@ -60,6 +60,8 @@ structure Entry where
   form : Option (Name × List Dif) := none
   /-- What a morphism goes from and to. -/
   ends : Option (Name × Name) := none
+  /-- For a record, a word that speaks a certain sentence: its genus and the sentence, by which others speak of it. -/
+  record : Option (Name × List Dif) := none
   deriving Inhabited
 
 initialize entries : SimplePersistentEnvExtension Entry (Array Entry) ←
@@ -86,22 +88,30 @@ def Book.mark (b : Book) (m : String) : String := match b.text? (`Mark ++ m.toNa
   | some (.mark t) => t
   | _ => s!"<{m}>"
 
+/-- What a record says, if no other record says it: then "the one that says so" is this one and none else. -/
+def Book.brief? (b : Book) (n : Name) : Option (Name × List Dif) := do
+  let (g, ds) ← (← b.find? (·.name == n)).record
+  let same (es : List Dif) := ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
+  if b.any fun e => e.name != n && (e.record.map fun (_, es) => same es).getD false then none else some (g, ds)
+
 mutual
-/-- Words without a text are written out. -/
-partial def Book.openCon (b : Book) (g : Name) (ds : List Dif) : Name × List Dif :=
-  let ds := ds.map fun | .mk q r u t => .mk q r u (b.openTarget t)
+/-- Words without a text are written out. In `brief`, a record that is pointed at is given by what it says, without its own
+reasons: written out, it would bring in all that ever led to it. -/
+partial def Book.openCon (b : Book) (g : Name) (ds : List Dif) (brief : Bool := false) : Name × List Dif :=
+  let ds := ds.map fun | .mk q r u t => .mk q r u (b.openTarget t brief)
   match b.text? g, b.form? g with
-  | none, some (h, es) => let (h, es) := b.openCon h es; (h, es ++ ds)
+  | none, some (h, es) => let (h, es) := b.openCon h es brief; (h, es ++ ds)
   | _, _ => (g, ds)
-partial def Book.openTarget (b : Book) : Target → Target
-  | .word n => match b.text? n, b.form? n with
-    | none, some (h, es) => let (h, es) := b.openCon h es; .con h es
-    | _, _ => .word n
-  | .con g ds => let (g, ds) := b.openCon g ds; .con g ds
+partial def Book.openTarget (b : Book) (t : Target) (brief : Bool := false) : Target := match t with
+  | .word n => match (if brief then b.brief? n else none), b.text? n, b.form? n with
+    | some (h, es), none, _ => .con h es
+    | _, none, some (h, es) => let (h, es) := b.openCon h es brief; .con h es
+    | _, _, _ => .word n
+  | .con g ds => let (g, ds) := b.openCon g ds brief; .con g ds
   | .itself => .itself
   | .lit n => .lit n
   | .said n a d s t =>
-    let whole (t : Target) := match b.openTarget t with | .word n => Target.con n [] | t => t
+    let whole (t : Target) := match b.openTarget t brief with | .word n => Target.con n [] | t => t
     .said n a d (whole s) (whole t)
 end
 
@@ -230,7 +240,7 @@ def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
 
 /-- The text of a form, if it is read back as this form and as nothing else. -/
 def Book.tell (b : Book) (g : Name) (ds : List Dif) : Except String String := do
-  let (g, ds) := b.openCon g ds
+  let (g, ds) := b.openCon g ds true
   let s ← b.tellCon g ds
   match b.read s with
   | [(h, es)] => if Target.beq (.con g ds) (.con h es) then return s else throw s!"read_differently / text:\"{s}\""
@@ -421,15 +431,26 @@ def Dif.speaks : Dif → Bool
   | _ => false
 
 /-- A word that speaks a certain sentence is a record: the text that stands here is the thing itself. -/
-def Book.written (b : Book) (n : Name) : Bool := (b.flat (.word n)).2.any Dif.speaks
+def Book.written (b : Book) (n : Name) : Bool := ((b.find? (·.name == n)).bind (·.record)).isSome
+
+/-- What a record is spoken of by, for a form that speaks a certain sentence. -/
+def Book.recordOf (b : Book) (g : Name) (ds : List Dif) : Option (Name × List Dif) :=
+  let (_, es) := b.flat (.con g ds)
+  match es.filter Dif.speaks with
+  | [] => none
+  | es => some ((b.openCon g []).1, (b.openCon g es).2.filter Dif.speaks)
+
+/-- The records that the word is not built on by its genus. -/
+def Book.others (b : Book) (n : Name) : Array Name :=
+  let own := b.above n
+  b.filterMap fun e => if e.record.isSome && !own.contains e.name then some e.name else none
 
 /-- The words to write out in a proof about `n`. A record that it only points at stays folded: it was looked at when it was made. -/
 def opened (n : Name) : CommandElabM (Array Name) := do
   let env ← getEnv
   let b : Book := entries.getState env
   let ws := words.getState env
-  let own := b.above n
-  let texts := (b.filter fun e => !own.contains e.name && e.form.isSome && b.written e.name).map (·.name)
+  let texts := b.others n
   return ((reach env (ws.filter fun w => !texts.contains w) n).toArray).push n
 
 /-- Is `goal` provable for all things, by what the word and the words it reaches are? -/
@@ -475,7 +496,7 @@ def warnEmpty (e : Entry) : CommandElabM Unit := do
 mutual
 /-- The links a target speaks with, the words in it written out. -/
 partial def Book.morphismsOf (b : Book) : Target → List Name
-  | .word n => match b.form? n with
+  | .word n => if b.written n then [n] else match b.form? n with
     | some (g, ds) => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
     | none => []
   | .con g ds => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
@@ -490,23 +511,81 @@ partial def Book.root (b : Book) (n : Name) : Name := match b.form? n with
   | some (g, _) => b.root g
   | none => n
 
+/-- What each word with a form is told apart by: the first genus above it, its morphisms, the records it points at, and the
+sentences it speaks of. -/
+initialize marksOf : SimplePersistentEnvExtension (Name × Name × Array Name) (Std.HashMap Name (Name × Array Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun m (n, d) => m.insert n d
+    addImportedFn := fun a => a.foldl (fun m l => l.foldl (fun m (n, d) => m.insert n d) m) {} }
+
 /-- An earlier word that is proved to hold of the same things. Only words with one genus above them and the same links and
 sentences can be the same. -/
 def sameByProof (e : Entry) : CommandElabM (Option Name) := do
-  let some _ := e.form | return none
+  let some (g, ds) := e.form | return none
   let env ← getEnv
   let b : Book := entries.getState env
-  let ws := words.getState env
-  let of (n : Name) : Array Name :=
-    let said := (reach env (ws ++ (saidOnce.getState env).map (·.2)) n).toArray.filter fun m => (saidOnce.getState env).any (·.2 == m)
-    ((b.morphismsOf (.word n)).toArray ++ said).qsort Name.lt |>.toList.eraseDups.toArray
-  let mine := of e.name
+  let others := b.others e.name
+  let said := (saidOnce.getState env).map (·.2)
+  let far := (reach env ((words.getState env).filter (!others.contains ·) ++ said) e.name).toArray.filter said.contains
+  let near := b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+  let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
+  modifyEnv (marksOf.addEntry · (e.name, mine))
   for o in b do
-    if o.name != e.name && o.form.isSome && b.root o.name == b.root e.name && of o.name == mine then
+    if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
       let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
       if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
           intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name
   return none
+
+abbrev Colour := Std.HashMap Name UInt64
+
+def together (l : List UInt64) : UInt64 := l.foldl mixHash 7
+/-- The order and the repetition of what holds together do not count. -/
+def anyOrder (l : List UInt64) : UInt64 := together ((l.toArray.qsort (· < ·)).toList.eraseDups)
+
+mutual
+/-- A concept with its words written out and its names replaced by colours. -/
+partial def seenCon (b : Book) (c : Colour) (t : Target) (k : Colour := {}) : UInt64 :=
+  if let .word n := t then if let some d := k[n]? then d else go else go
+where
+  go := let (g, ds) := flat t
+        together [c.getD g 1, anyOrder ds]
+  flat : Target → Name × List UInt64
+  | .word n => match b.form? n with
+    | some (g, ds) => let (r, es) := flat (.word g); (r, es ++ ds.flatMap (seenDif b c · k))
+    | none => (n, [])
+  | .con g ds => let (r, es) := flat (.word g); (r, es ++ ds.flatMap (seenDif b c · k))
+  | _ => (.anonymous, [])
+partial def seenDif (b : Book) (c : Colour) (d : Dif) (k : Colour := {}) : List UInt64 := match d with
+  | .mk q r u t =>
+    let t := match t with
+      | .itself => 2
+      | .lit n => together [3, hash n]
+      | .said n a d s t => together [4, hash n, hash a, hash d, seenCon b c s k, seenCon b c t k]
+      | t => together [5, seenCon b c t k]
+    let one (q : Nat) := together [hash q, c.getD r 1, hash u, t]
+    match q with
+      | .no => [one 0] | .least n => [one (2 * n + 1)] | .most n => [one (2 * n + 2)]
+      -- "exactly" is "at least" and "at most".
+      | .just n => [one (2 * n + 1), one (2 * n + 2)]
+end
+
+mutual
+/-- Is it said with morphisms only? Then what is written the same is the same content, and what is written otherwise is another. -/
+partial def Book.plain (b : Book) (k : Colour) (t : Target) : Bool := match t with
+  | .said _ _ _ x y => b.plain k x && b.plain k y
+  | .word n => if k.contains n then true else match b.form? n with
+    | some (g, ds) => b.plain k (.word g) && ds.all (b.plainDif k)
+    | none => true
+  | .con g ds => b.plain k (.word g) && ds.all (b.plainDif k)
+  | _ => true
+partial def Book.plainDif (b : Book) (k : Colour) : Dif → Bool
+  | .mk _ r _ t => ((b.find? (·.name == r)).any (·.ends.isSome)) && b.plain k t
+end
+
+/-- What a form comes down to, whatever the order and the words it is written with. -/
+def Book.digest (b : Book) (k : Colour) (g : Name) (ds : List Dif) : Option UInt64 :=
+  if b.plain k (.con g ds) then some (seenCon b (b.foldl (fun c e => c.insert e.name (hash e.name)) {}) (.con g ds) k) else none
 
 /-- Make the word; an error leaves the environment as it was. -/
 def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
@@ -514,8 +593,13 @@ def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
   let e := if e.text.isNone then { e with text := inLexicon env e.name } else e
   if let some t := e.text then newText e.name (match t with
     | .noun t => [t] | .mark t => [t] | .relation y n o => [y, n] ++ (o.map fun (a, b) => [a, b]).getD [])
+  let sofar : Book := entries.getState (← getEnv)
+  let e := { e with record := e.form.bind fun (g, ds) => sofar.recordOf g ds }
   let before ← getEnv
   let errors := (← get).messages.hasErrors
+  if let some (g, ds) := e.form then
+    let known : Book := entries.getState before
+    if let some d := known.digest (digests.getState before) g ds then modifyEnv (digests.addEntry · (e.name, d))
   elabCommand cmd
   if (words.getState (← getEnv)).contains e.name then
     modifyEnv (entries.addEntry · e)

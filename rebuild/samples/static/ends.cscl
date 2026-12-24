@@ -15,3 +15,4 @@ all_seen  = push[all] : seen
 part      = source[1..] : full
 looped    = source { replacing(_, _) }
 must      = object
+seen      = push { seen_by[2..](human) }

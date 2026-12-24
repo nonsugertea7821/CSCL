@@ -222,6 +222,12 @@ where
     | .mdata _ b | .proj _ _ b => collect b r
     | _ => r
 
+/-- What the form of a word comes down to, for words made of forms only. Two of them have the same content just when these agree. -/
+initialize digests : SimplePersistentEnvExtension (Name × UInt64) (Std.HashMap Name UInt64) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun m (n, d) => m.insert n d
+    addImportedFn := fun a => a.foldl (fun m l => l.foldl (fun m (n, d) => m.insert n d) m) {} }
+
 initialize registerBuiltinAttribute {
   name := `word
   descr := "a word of CSCL"
@@ -253,9 +259,12 @@ initialize registerBuiltinAttribute {
       if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
+    let form := (digests.getState env)[n]?
     let mine := openWords env n
     MetaM.run' do
       for w in ws do
+        if let (some a, some b) := (form, (digests.getState env)[w]?) then
+          if a != b then continue
         if let some a := mine then
           if let some b := openWords env w then
             if a != b then continue
