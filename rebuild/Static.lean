@@ -72,34 +72,22 @@ def Book.tellTarget (b : Book) : Target → Except String String
   | .con g ds => let (g, ds) := b.openCon g ds; b.tellCon g ds
   | _ => throw "not_a_concept"
 
-abbrev Ends := List (Bool × Bool × String)
-def ends (env : Environment) : Ends :=
-  [(false, false, "is"), (false, true, "is_not"), (true, false, "must"), (true, true, "must_not")].map fun (m, d, k) => (m, d, ending env k)
-
 /-- All statements a text can be. -/
-def Book.hear (b : Book) (es' : Ends) (s : String) : List Statement :=
-  let cs := s.toList
-  let heads := (((after? (b.mark "every") cs).map fun r => (true, b.mark "also", r)).toList) ++ (((after? (b.mark "some") cs).map fun r => (false, b.mark "topic", r)).toList)
-  heads.flatMap fun (all, mark, rest) => (List.range rest.length).flatMap fun i =>
-    match after? mark (rest.drop i) with
-    | none => []
-    | some says =>
-      let ends := es'.filterMap fun (norm, denied, e) =>
-        if e.toList.isSuffixOf says then some (norm, denied, says.take (says.length - e.length)) else none
-      ends.flatMap fun (norm, denied, body) => (b.read (String.ofList (rest.take i))).flatMap fun (g, ds) =>
-        (b.read (String.ofList body)).map fun (h, es) => { norm, all, denied, subject := .con g ds, says := .con h es }
+def Book.hear (b : Book) (s : String) : List Statement :=
+  (b.hearSaid s.toList).filterMap fun t => match t with
+    | .said norm all denied subject says => some { norm, all, denied, subject, says }
+    | _ => none
 
 def Target.whole (b : Book) (t : Target) : Target := match b.openTarget t with
   | .word n => .con n []
   | t => t
 
 /-- The text of a statement, if it is read back as this statement and as nothing else. -/
-def Book.say (b : Book) (es' : Ends) (s : Statement) : Except String String := do
-  let t := b.mark (if s.all then "every" else "some") ++ (← b.tellTarget s.subject) ++ b.mark (if s.all then "also" else "topic") ++
-    (← b.tellTarget s.says) ++ ((es'.find? fun (m, d, _) => m == s.norm && d == s.denied).map (·.2.2)).getD ""
+def Book.say (b : Book) (s : Statement) : Except String String := do
+  let t ← b.tellSaid s.norm s.all s.denied s.subject s.says
   let same (r : Statement) := r.norm == s.norm && r.all == s.all && r.denied == s.denied &&
     Target.beq r.subject (s.subject.whole b) && Target.beq r.says (s.says.whole b)
-  match b.hear es' t with
+  match b.hear t with
   | [r] => if same r then return t else throw s!"read_differently / text:\"{t}\""
   | l => throw s!"readings / count:{l.length} / text:\"{t}\""
 
@@ -166,7 +154,7 @@ def enter (i : Ident) (new : Record) : CommandElabM Unit := do
   -- What is to hold is not there to be seen.
   if what.norm && seen.isSome then throwError "[FAIL] record:{i.getId} / code:norm_not_seen"
   let b : Book := entries.getState (← getEnv)
-  let text ← match b.say (ends (← getEnv)) what with
+  let text ← match b.say what with
     | .ok t => pure t
     | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
   -- The content is a word of its own, so a second record of the same content is refused.
@@ -226,7 +214,7 @@ def record (stx : Syntax) : CommandElabM Unit := do
 
 def question (s : Statement) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
-  let text ← match b.say (ends (← getEnv)) s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
+  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
   let live := (← inForce).filter fun r => r.claimed && r.what.norm == s.norm
   let t ← s.term
   let why (g : Array Record) := names g ++ " / by:[" ++ ", ".intercalate (g.toList.map fun r => (r.who.map (·.getString!)).getD "" ++ ((r.seen.map fun s => " from " ++ s.getString!).getD "")).eraseDups ++ "]"

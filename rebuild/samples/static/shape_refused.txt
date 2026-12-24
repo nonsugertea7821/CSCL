@@ -7,3 +7,6 @@ error: [FAIL] word:Memory.again / code:same_content / as:Memory.rule
 error: line:11 / [FAIL] record:other / code:contradicts / of:[rule]
 error: line:12 / [FAIL] code:range_missing / expected:[[all], [1..]]
 error: line:13 / [FAIL] code:range_here / expected:[[all], [1..]]
+error: line:16 / [FAIL] code:wrong_kind / at:contains / expected:lean_text / found:sentence
+error: line:17 / [FAIL] code:range_missing / expected:[[all], [1..]]
+error: [FAIL] word:Memory.two / code:same_content / as:Memory.one

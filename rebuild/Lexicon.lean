@@ -12,9 +12,6 @@ namespace Cscl
 /-- The pieces of the dictionary, kinds and all: `o` of kind `particle` with its two texts, and so on. -/
 initialize pieces : SimplePersistentEnvExtension (String × String × Array String) (Array (String × String × Array String)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
-/-- How the end of a sentence is put together. -/
-initialize sayings : SimplePersistentEnvExtension (String × Array String) (Array (String × Array String)) ←
-  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
 declare_syntax_cat cscl_entry (behavior := both)
 syntax (name := markEntry) &"mark " ident ppSpace str : cscl_entry
@@ -84,8 +81,8 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     word (.relation (text 2 ++ of) (text 2 ++ be ++ no) none)
   | ``sayEntry =>
     let ms := (stx.getArg 3).getSepArgs.map (·.getId.toString)
-    for m in ms do let _ ← mark m
-    modifyEnv (sayings.addEntry · (key, ms))
+    let text := String.join (← ms.toList.mapM mark)
+    modifyEnv (entries.addEntry · { name := `Mark ++ ("end_" ++ key).toName, text := some (.mark text) })
   | _ => throwUnsupportedSyntax
 
 /-- The two texts for "has it as its part named so", from the pieces of the dictionary. -/
@@ -120,12 +117,5 @@ syntax (name := dictionaryCmd) "#dictionary " str : command
 @[command_elab dictionaryCmd] def elabDictionary : CommandElab
   | `(#dictionary $p:str) => dictionary p.getString
   | _ => throwUnsupportedSyntax
-
-/-- The end of a sentence, from its pieces. -/
-def ending (env : Environment) (key : String) : String :=
-  let b : Book := entries.getState env
-  match (sayings.getState env).find? (·.1 == key) with
-  | some (_, ms) => String.join (ms.toList.map b.mark)
-  | none => s!"<{key}>"
 
 end Cscl

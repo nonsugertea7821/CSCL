@@ -1,4 +1,5 @@
-writer, body, entry, statement, processor, source, lean_text, push, force, program, proof, morpheme = outside
+writer, body, entry, processor, source, lean_text, push, force, program, proof, morpheme = outside
+statement = sentence
 having    = outside(writer, body)
 human     = writer { having(body) }
 me        = writer { having[0](body) }
@@ -14,10 +15,12 @@ made_of   = outside(entry, morpheme)
 norm      = statement { wanted_by(human) }
 record    = entry { by(writer), saying(statement) }
 decision  = record { saying(norm) }
-mine      = decision { by(me) }
 
 plain     = source { contains[0](lean_text) }
 run       = program { runs_on(processor) }
+
+no_quote  = decision { by(human), saying(must(source[all] : plain)) }
+answer    = decision { by(me), saying(must(source[1..] : source { contains(lean_text) })) }
 
 plain_source = must(source[all] : plain)
 review       = must(push { using(force) }[all] : push { seen_by(human) })

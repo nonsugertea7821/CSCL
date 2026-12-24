@@ -22,12 +22,16 @@ syntax shapeRange := "[" (num)? (".." (num)?)? "]"
 syntax shapeAll := atomic("[" &"all") "]"
 syntax ident ("{" shape_dif,+ "}")? : shape_con
 syntax (name := shapeDif) ident (shapeRange)? "(" (num <|> shape_con) ")" : shape_dif
+/-- In a differentia a sentence is spoken of, not claimed. -/
+syntax (name := shapeSay) ident (shapeRange)? "(" shape_said ")" : shape_dif
 /-- How much of the left side is meant has to be written: `[all]` or `[1..]`. -/
 syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? ":" shape_con : shape_said
 syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? ":" &"not" "(" shape_con ")" : shape_said
 syntax (name := shapeMust) &"must" "(" shape_said ")" : shape_said
 
-syntax (name := shapeOutside) ident,+ "=" &"outside" ("(" ident "," ident ")")? : shape_stmt
+syntax (name := shapeOutside) (priority := high) ident,+ "=" &"outside" ("(" ident "," ident ")")? : shape_stmt
+/-- The word for the things that say something. -/
+syntax (name := shapeSentence) (priority := high) ident "=" &"sentence" : shape_stmt
 syntax (name := shapeClaim) ident "=" shape_said : shape_stmt
 syntax (name := shapeDef) ident "=" shape_con : shape_stmt
 
@@ -67,6 +71,15 @@ def root (t : Target) : CommandElabM Name := do
   let some g := genus? t | throwError "[FAIL] code:not_a_concept"
   return (above (entries.getState (← getEnv)) g).getLast!
 
+/-- Sentences spoken of, each with the word that does. -/
+initialize spoken : SimplePersistentEnvExtension (Name × Statement) (Array (Name × Statement)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- Is `w` the word for sentences, or below it? -/
+def saysSomething (w : Name) : CommandElabM Bool := do
+  let env ← getEnv
+  return (above (entries.getState env) w).any fun n => ((env.find? n).bind (·.value?)).any fun v => v.getUsedConstants.contains ``Sentence && (v.isConst || v.eta.isConst)
+
 /-- Is `n` of the genus the link has at this end? -/
 def fitsEnd (stx : Syntax) (link want n : Name) : CommandElabM Unit := do
   unless (above (entries.getState (← getEnv)) n).contains want do
@@ -81,13 +94,17 @@ partial def shapeCon (stx : Syntax) : CommandElabM Target := do
 partial def shapeDif' (g : Name) (stx : Syntax) : CommandElabM (List Dif) := do
   let r ← known ⟨stx.getArg 0⟩
   let t := stx.getArg 3
+  if stx.getKind == ``shapeSay then
+    let s ← shapeSaid t
+    let some (_, a, b) := (linkEnds.getState (← getEnv)).find? (·.1 == r) | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!}"
+    fitsEnd stx r a g
+    unless ← saysSomething b do throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:sentence"
+    return (← range (stx.getArg 1)).map fun q => .mk q r false (.said s.norm s.all s.denied s.subject s.says)
   let t ← match t.isNatLit? with | some n => pure (.lit n) | none => shapeCon t
   if let some (_, a, b) := (linkEnds.getState (← getEnv)).find? (·.1 == r) then
     fitsEnd stx r a g
     if let some h := genus? t then fitsEnd stx r b h
   return (← range (stx.getArg 1)).map fun q => .mk q r false t
-end
-
 partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   if stx.getKind == ``shapeMust then
     let s ← shapeSaid (stx.getArg 2)
@@ -103,6 +120,22 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   let (x, y) := (← root a, ← root b)
   if x != y then throwErrorAt stx "[FAIL] code:different_kinds / left:{x.getString!} / right:{y.getString!}"
   return { norm := false, all, denied, subject := a, says := b }
+end
+
+/-- Two who say what cannot hold together: neither is claimed here, so it is told and not refused. -/
+def compare (i : Ident) (ds : List Dif) : CommandElabM Unit := do
+  let name ← fresh i
+  let as (n : Name) (what : Statement) : Record := { name := n, who := none, seen := none, claimed := false, what, because := #[], replaces := #[], answers := #[] }
+  for d in ds do
+    let .mk (.least _) _ _ (.said norm all denied subject says) := d | continue
+    let s : Statement := { norm, all, denied, subject, says }
+    let mut against := #[]
+    for (n, t) in spoken.getState (← getEnv) do
+      if t.norm == norm then
+        let two := #[as n t, as name s]
+        if ← follows two (← `(False)) (← two.mapM (·.what.there)) then against := against.push (as n t)
+    unless against.isEmpty do logWarning m!"[WARN] word:{i.getId} / code:disagrees / with:{names against}"
+    modifyEnv (spoken.addEntry · (name, s))
 
 def shape' (stx : Syntax) : CommandElabM Unit := do
   let k := stx.getKind
@@ -116,6 +149,8 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
       | .word g => pure (g, [])
       | _ => throwUnsupportedSyntax
     make { name := ← fresh i, form := some (g, ds) } (← `(@[word] def $i := fun x => $(← conTerm g ds (← `(x)) 1)))
+    if (words.getState (← getEnv)).contains (← fresh i) then compare i ds
+  else if k == ``shapeSentence then make { name := ← fresh i } (← `(@[word] def $i : Outside → Prop := Sentence))
   else if k == ``shapeOutside then
     for i in (stx.getArg 0).getSepArgs do
       let i : Ident := ⟨i⟩

@@ -26,6 +26,8 @@ inductive Target where
   | itself
   | lit (n : Nat)
   | con (genus : Name) (ds : List Dif)
+  /-- A sentence, spoken of and not claimed: `norm` "must be", `all` or some, `denied` "not". -/
+  | said (norm all denied : Bool) (subject says : Target)
 inductive Dif where
   | mk (q : Quant) (rel : Name) (turned : Bool) (t : Target)
 end
@@ -38,6 +40,7 @@ partial def Target.beq : Target → Target → Bool
   | .itself, .itself => true
   | .lit a, .lit b => a == b
   | .con g ds, .con h es => g == h && ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
+  | .said n a d s t, .said n' a' d' s' t' => n == n' && a == a' && d == d' && Target.beq s s' && Target.beq t t'
   | _, _ => false
 partial def Dif.beq : Dif → Dif → Bool
   | .mk q r u t, .mk q' r' u' t' => q == q' && r == r' && u == u' && Target.beq t t'
@@ -95,6 +98,9 @@ partial def Book.openTarget (b : Book) : Target → Target
   | .con g ds => let (g, ds) := b.openCon g ds; .con g ds
   | .itself => .itself
   | .lit n => .lit n
+  | .said n a d s t =>
+    let whole (t : Target) := match b.openTarget t with | .word n => Target.con n [] | t => t
+    .said n a d (whole s) (whole t)
 end
 
 def Book.quant (b : Book) : Quant → String
@@ -105,6 +111,10 @@ def Book.quant (b : Book) : Quant → String
 /-- The bound on the numbers: contents are compared by trying the orders of the variables. -/
 def countLimit : Nat := 5
 def Quant.all : List Quant := .no :: (List.range countLimit).flatMap fun n => [.least (n + 1), .most (n + 1)]
+
+/-- The ends of a sentence, each with "must be" and "not". They are put together from the marks of the dictionary. -/
+def Book.ends (b : Book) : List (Bool × Bool × String) :=
+  [(false, false, "is"), (false, true, "is_not"), (true, false, "must"), (true, true, "must_not")].map fun (m, d, k) => (m, d, b.mark ("end_" ++ k))
 
 mutual
 partial def Book.tellCon (b : Book) (g : Name) (ds : List Dif) : Except String String := do
@@ -121,10 +131,18 @@ partial def Book.tellDif (b : Book) : Dif → Except String String
     match t with
     | .itself => return b.mark "self" ++ e
     | .lit n => return toString n ++ e
+    | .said n a d s t => return b.mark "open" ++ (← b.tellSaid n a d s t) ++ b.mark "close" ++ e
     | .word w => do
       let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
       return b.quant q ++ t ++ e
     | .con g ds => return b.quant q ++ b.mark "open" ++ (← b.tellCon g ds) ++ b.mark "close" ++ e
+partial def Book.tellSaid (b : Book) (n a d : Bool) (s t : Target) : Except String String := do
+  let one (t : Target) := match b.openTarget t with
+    | .word n => b.tellCon n []
+    | .con g ds => b.tellCon g ds
+    | _ => throw "not_a_concept"
+  return b.mark (if a then "every" else "some") ++ (← one s) ++ b.mark (if a then "also" else "topic") ++ (← one t) ++
+    ((b.ends.find? fun (m, x, _) => m == n && x == d).map (·.2.2)).getD ""
 end
 
 def after? (p : String) (cs : List Char) : Option (List Char) :=
@@ -152,13 +170,31 @@ partial def Book.readDif (b : Book) (cs : List Char) : List (Dif × List Char) :
   let digits := cs.takeWhile Char.isDigit
   let numbers := if digits.isEmpty then [] else [Quant.some, .no].flatMap fun q =>
     (b.rels (cs.drop digits.length) (q == .no)).map fun ((n, u), r) => (Dif.mk q n u (.lit (String.ofList digits).toNat!), r)
-  own ++ numbers ++ Quant.all.flatMap fun q => match after? (b.quant q) cs with
+  let said := match after? (b.mark "open") cs with
+    | none => []
+    | some r => (List.range r.length).flatMap fun i => match after? (b.mark "close") (r.drop i) with
+      | none => []
+      | some rest => (b.hearSaid (r.take i)).flatMap fun t => [Quant.some, .no].flatMap fun q =>
+        (b.rels rest (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
+  own ++ numbers ++ said ++ Quant.all.flatMap fun q => match after? (b.quant q) cs with
     | none => []
     | some r =>
       let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? (b.mark "open") r with
         | some r => (b.readCon r []).filterMap fun ((g, ds), r) => (after? (b.mark "close") r).map (Target.con g ds, ·)
         | none => []
       ts.flatMap fun (t, r) => (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
+partial def Book.hearSaid (b : Book) (cs : List Char) : List Target :=
+  let heads := (((after? (b.mark "every") cs).map fun r => (true, b.mark "also", r)).toList) ++
+    (((after? (b.mark "some") cs).map fun r => (false, b.mark "topic", r)).toList)
+  let full (cs : List Char) := (b.readCon cs []).filterMap fun (c, r) => if r.isEmpty then some c else none
+  heads.flatMap fun (all, mark, rest) => (List.range rest.length).flatMap fun i =>
+    match after? mark (rest.drop i) with
+    | none => []
+    | some says => b.ends.flatMap fun (n, d, e) =>
+      if !e.isEmpty && e.toList.isSuffixOf says then
+        (full (rest.take i)).flatMap fun (g, ds) =>
+          (full (says.take (says.length - e.length))).map fun (h, es) => .said n all d (.con g ds) (.con h es)
+      else []
 end
 
 def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
@@ -247,6 +283,17 @@ mutual
 /-- The statement that `x` falls under the form; `k` gives the bound variables names of their own. -/
 partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) : CommandElabM Term := do
   ds.foldlM (fun b d => do `($b ∧ $(← difTerm d x k))) (← `($(mkCIdent g) $x))
+/-- What a sentence says, as a proposition. -/
+partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term := do
+  let z := mkIdent (.mkSimple s!"z{k}")
+  let one (t : Target) : CommandElabM Term := match t with
+    | .word n => `($(mkCIdent n) $z)
+    | .con g ds => conTerm g ds z (k + 1)
+    | _ => throwError "[FAIL] code:not_a_concept"
+  let (p, q) := (← one s, ← one t)
+  let q ← if d then `(¬ $q) else pure q
+  let r ← if a then `(∀ $z:ident, $p → $q) else `(∃ $z:ident, $p ∧ $q)
+  if n then `(ToHold $r) else return r
 partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
   let .mk q r u t := d
   let r := mkCIdent r
@@ -260,6 +307,7 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
       | .lit _ => throwUnsupportedSyntax
       | .word n => `($(mkCIdent n) $y)
       | .con g ds => conTerm g ds y (k + 1)
+      | .said n a d s t => do `(Sentence $y ∧ content $y $(← saidTerm n a d s t (k + 1)))
       | .itself => throwUnsupportedSyntax
     if u then `($r $y $x ∧ $t) else `($r $x $y ∧ $t)
   let vars (n : Nat) := (List.range n).map fun i => mkIdent (.mkSimple (if n == 1 then s!"y{k}" else s!"y{k}_{i + 1}"))
@@ -292,8 +340,10 @@ def Text.all : Text → List String
 
 /-- What a new word with a text does to the words before it: their texts must stay whole and be read in one way. -/
 def Book.broken (b : Book) : Option (Name × String) :=
-  b.findSome? fun e =>
-    let others : Book := b.filter (·.name != e.name)
+  -- The ends of a sentence are put together from marks, so they are no pieces of their own.
+  let own : Book := b.filter fun e => !(e.name.getPrefix == `Mark && e.name.getString!.startsWith "end_")
+  own.findSome? fun e =>
+    let others : Book := own.filter (·.name != e.name)
     match ((e.text.map Text.all).getD []).find? fun t => others.cuts t.toList with
     | some t => some (e.name, s!"text_made_of_other_texts / text:\"{t}\"")
     | none => e.form.bind fun (g, ds) => match b.tell g ds with

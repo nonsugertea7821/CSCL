@@ -392,6 +392,8 @@ relation more from number to number with at_least from to, no equal from to
 | `[ ]` | いくつか。`[0]` `[1]` `[1..]` `[..3]` |
 | `:` | 左のものは右のものである。左には `[all]` か `[1..]` を必ず書く |
 
-例は `samples/static/shape.cscl`、拒む例は `samples/static/shape_refused.cscl`。文を種差の相手に置くことと、記録の理由・置き換えは未実装。
+例は `samples/static/shape.cscl`、拒む例は `samples/static/shape_refused.cscl`。文は `saying(must(…))` のように種差の相手に置ける。そこでは言及であり、主張ではない。食い違う言及は `code:disagrees` で知らせる。
 
 問うことは遷移である。前の状態は「まだ答えの無い問い」、後の状態は「証明の付いた答え」。記述する構文から外し、`#shape "…" in "…" ask "push[all] : …"` として呼ぶ。遷移の側の構文ができるまでの仮の置き場所である（`samples/static/shape.ask`）。`YES` は記録から中身の証明が見つかった、`NO` は打ち消しの証明が見つかった、`OPEN` はどちらも見つからなかったことを表す。`OPEN` は「記録からは決まらない」と「証明を見つけられなかった」を区別していない。
+
+`outside` の定義は `kind n`（種類）と `link n`（つながり）で、`n` は宣言した順の番号、`kind` と `link` は中身を伏せた Lean の定数である。測って見つけた穴: 名前だけが違う 2 語が別の語として通る。両端の宣言が Lean の中身に入っていない。種類どうしが別物であることを、構文は前提にするのに Lean では導けない。
