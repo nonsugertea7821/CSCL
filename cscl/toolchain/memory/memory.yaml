@@ -758,6 +758,9 @@ individuals:
   mem_q_dimension: {is: m_interp}
   mem_m_dimension: {is: m_measure}
   mem_turn_55: {is: m_turn}
+  mem_q_primitive_axiom: {is: m_interp}
+  mem_m_primitive_axiom: {is: m_measure}
+  mem_turn_56: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3653,6 +3656,24 @@ facts:
   - {is: v_refer, from: mem_turn_55, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_55, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_55, to: mem_k_index}
+  - {is: v_refer, from: mem_q_primitive_axiom, to: mem_q_dimension}
+  - {is: v_refer, from: mem_q_primitive_axiom, to: mem_o_atomicity}
+  - {is: v_refer, from: mem_q_primitive_axiom, to: theorem_law}
+  - {is: v_refer, from: mem_q_primitive_axiom, to: law_given}
+  - {is: v_refer, from: mem_q_primitive_axiom, to: definition}
+  - {is: v_refer, from: mem_q_primitive_axiom, to: org_human}
+  - {is: v_express, from: mem_q_primitive_axiom, to: law_given}
+  - {is: v_refer, from: mem_m_primitive_axiom, to: mem_q_primitive_axiom}
+  - {is: v_refer, from: mem_m_primitive_axiom, to: mem_o_atomicity}
+  - {is: v_refer, from: mem_m_primitive_axiom, to: one_structure}
+  - {is: v_refer, from: mem_m_primitive_axiom, to: mem_q_norm}
+  - {is: v_refer, from: mem_m_primitive_axiom, to: org_me}
+  - {is: v_measure, from: mem_m_primitive_axiom, to: law_given}
+  - {is: v_refer, from: mem_turn_56, to: mem_q_primitive_axiom}
+  - {is: v_refer, from: mem_turn_56, to: mem_m_primitive_axiom}
+  - {is: v_refer, from: mem_turn_56, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_56, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_56, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3722,6 +3743,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_8, to: mem_q_signature}
   - {is: v_fold, from: mem_f_interp_8, to: mem_q_atomicity}
   - {is: v_fold, from: mem_f_interp_8, to: mem_q_dimension}
+  - {is: v_fold, from: mem_f_interp_8, to: mem_q_primitive_axiom}
   - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_2}
@@ -3958,6 +3980,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_10, to: mem_m_atomicity}
   - {is: v_fold, from: mem_f_measure_10, to: mem_m_primitive_laws}
   - {is: v_fold, from: mem_f_measure_10, to: mem_m_dimension}
+  - {is: v_fold, from: mem_f_measure_11, to: mem_m_primitive_axiom}
   - {is: v_fold, from: mem_f_measure_11, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_11, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_12, to: mem_f_measure_0}
@@ -4086,6 +4109,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_53}
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_54}
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_55}
+  - {is: v_fold, from: mem_f_turn_6, to: mem_turn_56}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
