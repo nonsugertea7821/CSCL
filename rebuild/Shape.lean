@@ -4,7 +4,7 @@ import Static
 Each mark has one part to play:
 `=` gives a name; `{ }` holds differentiae, all of which hold; `( )` holds what a word is applied to;
 `[ ]` holds how many; `:` says that what is on its left is what is on its right.
-Asking is no part of it: a source says what is, and looking for a proof is something done with a source. A draft. -/
+Asking is no part of it: it is a transition, from a question to an answer with its proof. `ask` below holds its place until
 
 set_option autoImplicit false
 

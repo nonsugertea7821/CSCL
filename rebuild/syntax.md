@@ -394,4 +394,4 @@ relation more from number to number with at_least from to, no equal from to
 
 例は `samples/static/shape.cscl`、拒む例は `samples/static/shape_refused.cscl`。文を種差の相手に置くことと、記録の理由・置き換えは未実装。
 
-問うことは、状態を表す文ではなく、証明を探す操作である。記述する構文から外し、`#shape "…" in "…" ask "push[all] : …"` として道具の側に置く（`samples/static/shape.ask`）。`YES` は記録から中身の証明が見つかった、`NO` は打ち消しの証明が見つかった、`OPEN` はどちらも見つからなかったことを表す。`OPEN` は「記録からは決まらない」と「証明を見つけられなかった」を区別していない。
+問うことは遷移である。前の状態は「まだ答えの無い問い」、後の状態は「証明の付いた答え」。記述する構文から外し、`#shape "…" in "…" ask "push[all] : …"` として呼ぶ。遷移の側の構文ができるまでの仮の置き場所である（`samples/static/shape.ask`）。`YES` は記録から中身の証明が見つかった、`NO` は打ち消しの証明が見つかった、`OPEN` はどちらも見つからなかったことを表す。`OPEN` は「記録からは決まらない」と「証明を見つけられなかった」を区別していない。
