@@ -65,3 +65,6 @@ noun programmer "プログラマ"
 verb given_to "向け" iru after ni done
 noun boolean "真偽"
 verb speaks_of "触れ" iru after ni
+noun program "プログラム"
+verb taken_for "見え" iru after ni
+verb writes "作" ru after o turned ga

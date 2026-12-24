@@ -96,3 +96,10 @@ boolean   = object
 speaks_of = morphism(syntax, boolean)
 no_boolean = interpretation { because(purpose), saying(must(syntax[all] : syntax { speaks_of[0](boolean) })) }
 none_there = report { because(no_boolean), saying(syntax[all] : syntax { speaks_of[0](boolean) }) }
+
+-- The notation for states is no program, and whoever takes it for one goes wrong; that has to be said first.
+program   = object
+taken_for = morphism(syntax, program)
+writes    = morphism(programmer, program)
+no_program = interpretation { because(no_boolean), saying(must(syntax[all] : syntax { taken_for[0](program) })) }
+yet_taken  = report { because(no_program), saying(syntax[1..] : syntax { taken_for(program) }) }
