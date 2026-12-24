@@ -109,3 +109,10 @@ function = object
 leads_to = morphism(function, state)
 one_out     = interpretation { because(change_told), saying(must(function[all] : function { leads_to[1](state) })) }
 told_as_one = report { because(one_out), saying(function[all] : function { leads_to[1](state) }) }
+
+-- A notice that comes in the midst of a turn is no utterance: what was recorded before it still counts.
+notice, tool = object
+counts    = morphism(tool, record)
+heeds     = morphism(tool, notice)
+all_counted  = interpretation { because(only_formal), saying(must(record[all] : record { counts(tool, _) })) }
+counts_again = report { because(all_counted), saying(tool[all] : tool { counts(record), heeds[0](notice) }) }

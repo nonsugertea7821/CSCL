@@ -135,8 +135,12 @@ fn hook() -> i32 {
             out("SessionStart", t.join("\n"));
         }
         "UserPromptSubmit" => {
+            // A notice that comes while a turn runs begins no turn: what the turn has written so far still counts for it.
+            if turn::notice(&get("prompt")) && load()["open"] == true {
+                return 0;
+            }
             let k = kinds(&root);
-            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0}));
+            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0, "open": true}));
         }
         "PreToolUse" => {
             let c = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
@@ -184,6 +188,8 @@ fn hook() -> i32 {
                 }
                 pass(&passed, &now);
             }
+            st["open"] = json!(false);
+            save(&st);
         }
         _ => {}
     }
