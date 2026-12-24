@@ -1,5 +1,8 @@
-human, me, entry, statement, processor, source, lean_text, push, force, program, proof, morpheme = outside
-by        = outside(entry, human)
+writer, body, entry, statement, processor, source, lean_text, push, force, program, proof, morpheme = outside
+having    = outside(writer, body)
+human     = writer { having(body) }
+me        = writer { having[0](body) }
+by        = outside(entry, writer)
 saying    = outside(entry, statement)
 wanted_by = outside(statement, human)
 contains  = outside(source, lean_text)
@@ -9,7 +12,7 @@ runs_on   = outside(program, processor)
 made_of   = outside(entry, morpheme)
 
 norm      = statement { wanted_by(human) }
-record    = entry  { by(human), saying(statement) }
+record    = entry { by(writer), saying(statement) }
 decision  = record { saying(norm) }
 mine      = decision { by(me) }
 
