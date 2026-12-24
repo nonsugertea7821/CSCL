@@ -1,0 +1,4 @@
+session[all] : session { belongs_to[0](locked) }
+session[1..] : session { belongs_to(locked) }
+session[all] : session { belongs_to(account { failed[..2](attempt, _) }) }
+session[all] : session { belongs_to(account { failed[..1](attempt, _) }) }

@@ -49,3 +49,8 @@ verb needs "要" suru after o turned ga
 verb belongs_to "属" suru after ni turned ga
 noun example "例"
 verb starts_from "始ま" ru after kara
+noun condition "条件"
+noun conflict "矛盾"
+verb proves "証明" suru after o turned ni passive
+verb finds "見つけ" iru after o turned ni passive
+verb arises_from "生じ" iru after kara

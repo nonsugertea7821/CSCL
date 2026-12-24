@@ -119,13 +119,18 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     return none
   let near ← bearing (records.getState (← getEnv)) what
   let same := near.filter (·.what.norm == what.norm)
+  -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
+  -- every subject taken to be there, or "every" would never disagree.
   let no ← `(False)
-  -- Against what is said in the same mood; every subject is taken to be there, or "every" would never disagree.
-  if ← follows (same.push new) no (← (same.push new).mapM (·.what.there)) then
+  let denied ← `(¬ $t)
+  let against (rs : Array Record) : CommandElabM Bool := do
+    if ← follows rs denied then return true
+    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
+  if ← against same then
     let mut keep := same
     for r in same do
       let less := keep.filter (·.name != r.name)
-      if ← follows (less.push new) no (← (less.push new).mapM (·.what.there)) then keep := less
+      if ← against less then keep := less
     setEnv before
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
   if let some g ← grounds same t then

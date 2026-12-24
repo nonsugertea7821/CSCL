@@ -17,7 +17,7 @@ notation() { # source, words, words for Lean, file of sentences to ask, output
   printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s\nend Memory\n' "$3" "$1" "$2" "$ask" > "$5.lean"
   lean "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
 }
-shapes="shape shape_refused ends memory moved_pair moved_group moved_turn"
+shapes="shape shape_refused ends memory invariant moved_pair moved_group moved_turn"
 for f in $shapes; do
   notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
 done

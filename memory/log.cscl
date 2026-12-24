@@ -52,3 +52,12 @@ example = object
 starts_from = morphism(explanation, example)
 shown_first = interpretation { because(plain_to_read), saying(must(explanation[all] : explanation { starts_from(example) })) }
 was_shown   = report { because(shown_first), saying(explanation[1..] : explanation { starts_from(example) }) }
+
+-- What the language is good for: to prove that what is never to be is not. Trying it, a conflict was found that had gone unseen.
+condition, conflict = object
+proves      = morphism(language, condition)
+finds       = morphism(language, conflict)
+arises_from = morphism(conflict, condition)
+to_prove  = interpretation { because(purpose), saying(must(language[all] : language { proves(condition) })) }
+proved    = report { because(to_prove), saying(language[1..] : language { proves(condition) }) }
+now_found = report { because(to_prove), saying(language[1..] : language { finds(conflict) }) }
