@@ -151,3 +151,14 @@ laid_from  = morphism(file, piece)
 uncounted    = interpretation { because(file_ran), saying(must(place[all] : place { counted_by[0](human) })) }
 pieces_laid  = report { because(uncounted), saying(file[1..] : file { laid_from(piece), gives_back[1](value) }) }
 from_the_later = report { because(command_bytes), replacing(which_state), saying(syntax[1..] : syntax { points_to(state) }) }
+
+-- Where a comment is needed, the differentia is not there yet: an instruction is told by its byte alone, as a mere number would be.
+explained_by = morphism(command, explanation)
+told_by_itself = interpretation { because(pieces_laid), saying(must(command[all] : command { explained_by[0](explanation) })) }
+yet_explained  = report { because(told_by_itself), saying(command[1..] : command { explained_by(explanation) }) }
+
+-- No comment is to carry a differentia. Those that do show a hole, and to leave them out would only hide it; the others repeat, or give a reason.
+difference = object
+adds = morphism(explanation, difference)
+none_added = interpretation { because(told_by_itself), saying(must(explanation[all] : explanation { adds[0](difference) })) }
+some_added = report { because(none_added), saying(explanation[1..] : explanation { adds(difference) }) }
