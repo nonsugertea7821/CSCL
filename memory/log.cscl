@@ -26,3 +26,10 @@ left_alone   = report { because(unwatched), saying(proposal[all] : proposal { wa
 -- The new system has taken the place of the old; the notation for what changes comes next.
 next_change = interpretation { because(change_told), saying(must(change[1..] : change { told_in(formal) })) }
 drafted     = report { because(next_change), saying(change[all] : not(change { told_in(formal) })) }
+
+-- The notation for what changes is to rest on what was learned from the languages before.
+precedent = object
+rests_on  = morphism(change, precedent)
+shown_by  = morphism(precedent, language)
+by_history   = interpretation { because(next_change), saying(must(change[all] : change { rests_on(precedent) })) }
+with_history = report { because(by_history), saying(change[1..] : change { rests_on(precedent) }) }
