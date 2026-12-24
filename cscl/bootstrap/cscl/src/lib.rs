@@ -24,3 +24,4 @@ pub mod mutate;
 pub mod display;
 pub mod compaction;
 pub mod derive;
+pub mod lean_laws;

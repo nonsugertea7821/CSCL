@@ -38,6 +38,7 @@ fn main() {
         Some("reread") => std::process::exit(canon::run_reread(rest)),
         Some("shared-write-guard") => std::process::exit(hooks::shared_write_guard()),
         Some("procedures") => print!("{}", hooks::procedures_text(&cscl::tc::root())),
+        Some("gen-lean-laws") => std::process::exit(cscl::lean_laws::run(rest)),
         Some("lean-warn") => std::process::exit(hooks::lean_warn()),
         Some("adr-warn") => std::process::exit(hooks::adr_warn()),
         _ => {
