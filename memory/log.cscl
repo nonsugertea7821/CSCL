@@ -192,3 +192,7 @@ gathered = report { because(likeness_shown), saying(proposal[1..] : proposal { g
 tried_by = morphism(syntax, work)
 syntax_tried = interpretation { because(design_drafted), saying(must(syntax[all] : syntax { tried_by(_, work) })) }
 number_open = report { because(syntax_tried), saying(syntax[1..] : syntax { tried_by[0](_, work) }) }
+
+checked_by = morphism(proposal, tool)
+one_check = interpretation { because(gathered), saying(must(proposal[all] : proposal { checked_by[1](_, tool) })) }
+one_check_runs = report { because(one_check), saying(proposal[all] : proposal { checked_by[1](_, tool) }) }
