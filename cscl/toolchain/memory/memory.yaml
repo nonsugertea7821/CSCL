@@ -908,6 +908,11 @@ individuals:
   mem_q_telling: {is: m_interp}
   mem_m_telling: {is: m_measure}
   mem_turn_89: {is: m_turn}
+  mem_q_run_to_review: {is: m_interp}
+  mem_m_build_word: {is: m_measure}
+  mem_m_build_norm: {is: m_measure}
+  mem_m_build_syntax: {is: m_measure}
+  mem_turn_90: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -975,6 +980,7 @@ individuals:
   mem_f_measure_18: {is: m_record}
   mem_f_measure_19: {is: m_record}
   mem_f_measure_20: {is: m_record}
+  mem_f_measure_21: {is: m_record}
   mem_f_decision_0: {is: m_record}
   mem_f_decision_1: {is: m_record}
   mem_f_decision_2: {is: m_record}
@@ -999,6 +1005,7 @@ individuals:
   mem_f_turn_10: {is: m_record}
   mem_f_turn_11: {is: m_record}
   mem_f_turn_12: {is: m_record}
+  mem_f_turn_13: {is: m_record}
   mem_f_term_0: {is: m_record}
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
@@ -4748,6 +4755,37 @@ facts:
   - {is: v_refer, from: mem_turn_89, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_89, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_89, to: mem_k_index}
+  - {is: v_refer, from: mem_q_run_to_review, to: mem_d_lean_backend}
+  - {is: v_refer, from: mem_q_run_to_review, to: mem_o_build_syntax}
+  - {is: v_refer, from: mem_q_run_to_review, to: mem_o_build_reading}
+  - {is: v_refer, from: mem_q_run_to_review, to: syntax}
+  - {is: v_refer, from: mem_q_run_to_review, to: org_human}
+  - {is: v_express, from: mem_q_run_to_review, to: mem_o_build_syntax}
+  - {is: v_refer, from: mem_m_build_word, to: mem_o_build_word}
+  - {is: v_refer, from: mem_m_build_word, to: one_structure}
+  - {is: v_refer, from: mem_m_build_word, to: org_me}
+  - {is: v_measure, from: mem_m_build_word, to: one_structure}
+  - {is: v_close, from: mem_m_build_word, to: mem_o_build_word}
+  - {is: v_refer, from: mem_m_build_norm, to: mem_o_build_norm}
+  - {is: v_refer, from: mem_m_build_norm, to: mem_q_norm}
+  - {is: v_refer, from: mem_m_build_norm, to: norm}
+  - {is: v_refer, from: mem_m_build_norm, to: org_me}
+  - {is: v_measure, from: mem_m_build_norm, to: norm}
+  - {is: v_close, from: mem_m_build_norm, to: mem_o_build_norm}
+  - {is: v_refer, from: mem_m_build_syntax, to: mem_o_build_syntax}
+  - {is: v_refer, from: mem_m_build_syntax, to: mem_q_run_to_review}
+  - {is: v_refer, from: mem_m_build_syntax, to: mem_m_telling}
+  - {is: v_refer, from: mem_m_build_syntax, to: mem_o_build_reading}
+  - {is: v_refer, from: mem_m_build_syntax, to: org_me}
+  - {is: v_measure, from: mem_m_build_syntax, to: syntax}
+  - {is: v_refer, from: mem_o_build_syntax, to: mem_m_build_syntax}
+  - {is: v_refer, from: mem_turn_90, to: mem_q_run_to_review}
+  - {is: v_refer, from: mem_turn_90, to: mem_m_build_word}
+  - {is: v_refer, from: mem_turn_90, to: mem_m_build_norm}
+  - {is: v_refer, from: mem_turn_90, to: mem_m_build_syntax}
+  - {is: v_refer, from: mem_turn_90, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_90, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_90, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4847,6 +4885,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_12, to: mem_q_dict_reading}
   - {is: v_fold, from: mem_f_interp_12, to: mem_q_describe}
   - {is: v_fold, from: mem_f_interp_12, to: mem_q_telling}
+  - {is: v_fold, from: mem_f_interp_12, to: mem_q_run_to_review}
   - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_2}
@@ -5172,28 +5211,32 @@ facts:
   - {is: v_fold, from: mem_f_measure_16, to: mem_m_dict_reading}
   - {is: v_fold, from: mem_f_measure_17, to: mem_m_describe}
   - {is: v_fold, from: mem_f_measure_17, to: mem_m_telling}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_m_build_word}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_m_build_norm}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_m_build_syntax}
   - {is: v_fold, from: mem_f_measure_17, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_measure_17, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_17, to: mem_t_canon_style}
-  - {is: v_fold, from: mem_f_measure_17, to: mem_t_term_cost}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_0}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_1}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_2}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_3}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_4}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_5}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_6}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_f_measure_7}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_8}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_9}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_10}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_11}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_12}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_13}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_14}
-  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_15}
-  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_16}
-  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_17}
+  - {is: v_fold, from: mem_f_measure_18, to: mem_t_term_cost}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_0}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_1}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_2}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_3}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_4}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_5}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_6}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_f_measure_7}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_8}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_9}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_10}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_11}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_12}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_13}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_14}
+  - {is: v_fold, from: mem_f_measure_20, to: mem_f_measure_15}
+  - {is: v_fold, from: mem_f_measure_21, to: mem_f_measure_16}
+  - {is: v_fold, from: mem_f_measure_21, to: mem_f_measure_17}
+  - {is: v_fold, from: mem_f_measure_21, to: mem_f_measure_18}
   - {is: v_fold, from: mem_f_decision_0, to: mem_d_mem}
   - {is: v_fold, from: mem_f_decision_0, to: mem_d_pillars}
   - {is: v_fold, from: mem_f_decision_0, to: mem_d_keep_scope}
@@ -5356,18 +5399,20 @@ facts:
   - {is: v_fold, from: mem_f_turn_10, to: mem_turn_87}
   - {is: v_fold, from: mem_f_turn_10, to: mem_turn_88}
   - {is: v_fold, from: mem_f_turn_10, to: mem_turn_89}
-  - {is: v_fold, from: mem_f_turn_10, to: mem_turn_63}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_0}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_1}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_2}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_3}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_4}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_5}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_6}
-  - {is: v_fold, from: mem_f_turn_11, to: mem_f_turn_7}
-  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_8}
-  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_9}
-  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_10}
+  - {is: v_fold, from: mem_f_turn_10, to: mem_turn_90}
+  - {is: v_fold, from: mem_f_turn_11, to: mem_turn_63}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_0}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_1}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_2}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_3}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_4}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_5}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_6}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_7}
+  - {is: v_fold, from: mem_f_turn_13, to: mem_f_turn_8}
+  - {is: v_fold, from: mem_f_turn_13, to: mem_f_turn_9}
+  - {is: v_fold, from: mem_f_turn_13, to: mem_f_turn_10}
+  - {is: v_fold, from: mem_f_turn_13, to: mem_f_turn_11}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}

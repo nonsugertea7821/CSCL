@@ -44,4 +44,32 @@ example : not_first 3 := by decide
 #guard_msgs in
 #eval [decide (not_first 0), decide (not_first 3)]
 
+
+/-! Order and repetition under each connective, and the bounds of the norm. -/
+
+@[word] def big (n : Nat) : Prop := n > 3
+@[word] def small (n : Nat) : Prop := n < 8
+@[word] def above (n k : Nat) : Prop := n > k
+@[word] def either (n : Nat) : Prop := big n ∨ small n
+@[word] def two_vars (n : Nat) : Prop := ∃ m k, above n m ∧ above n (k + m)
+@[word] def premises (n : Nat) : Prop := ∀ m k, above n m → big k → small (m + k)
+@[word] def five (n : Nat) : Prop := n = 5
+@[word] def not_six (n : Nat) : Prop := ¬ n = 6
+
+/-- error: [FAIL] word:Cscl.Words.or_turned / code:same_content / as:Cscl.Words.either -/
+#guard_msgs in @[word] def or_turned (n : Nat) : Prop := small n ∨ big n ∨ small n
+/-- error: [FAIL] word:Cscl.Words.vars_turned / code:same_content / as:Cscl.Words.two_vars -/
+#guard_msgs in @[word] def vars_turned (n : Nat) : Prop := ∃ k m, above n m ∧ n > k + m
+/-- error: [FAIL] word:Cscl.Words.premises_joined / code:same_content / as:Cscl.Words.premises -/
+#guard_msgs in @[word] def premises_joined (n : Nat) : Prop := ∀ k m, big k ∧ above n m → small (m + k)
+/-- error: [FAIL] word:Cscl.Words.five_turned / code:same_content / as:Cscl.Words.five -/
+#guard_msgs in @[word] def five_turned (n : Nat) : Prop := 5 = n
+/-- error: [FAIL] word:Cscl.Words.six_turned / code:same_content / as:Cscl.Words.not_six -/
+#guard_msgs in @[word] def six_turned (n : Nat) : Prop := 6 ≠ n
+/-- error: [FAIL] word:Cscl.Words.below / code:turned_content / as:Cscl.Words.above -/
+#guard_msgs in @[word] def below (k n : Nat) : Prop := n > k
+/-- error: [FAIL] word:Cscl.Words.many / code:uses_too_many / count:8 / limit:7 -/
+#guard_msgs in @[word] def many (n : Nat) : Prop :=
+  big n ∧ small n ∧ above n n ∧ either n ∧ two_vars n ∧ premises n ∧ five n ∧ not_six n
+
 end Cscl.Words
