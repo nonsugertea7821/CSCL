@@ -16,3 +16,9 @@ parted      = report { because(apart), saying(language[all] : language { contain
 -- What is still to be done: the notation for what changes, and that it runs.
 change_told = aim { because(purpose), saying(must(change[all] : change { told_in(formal) })) }
 change_runs = aim { because(change_told), saying(must(change[all] : change { runs_on(processor) })) }
+
+-- A proposal that waits for the person is not watched from here.
+proposal, me = object
+watched_by   = morphism(proposal, me)
+unwatched    = interpretation { because(purpose), saying(must(proposal[all] : proposal { watched_by[0](me) })) }
+left_alone   = report { because(unwatched), saying(proposal[all] : proposal { watched_by[0](me) }) }
