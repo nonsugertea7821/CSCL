@@ -733,6 +733,9 @@ individuals:
   mem_turn_47: {is: m_turn}
   mem_m_rebuild_core: {is: m_measure}
   mem_turn_48: {is: m_turn}
+  mem_q_lean_all: {is: m_interp}
+  mem_m_yaml_parser: {is: m_measure}
+  mem_turn_49: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3473,6 +3476,25 @@ facts:
   - {is: v_refer, from: mem_turn_48, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_48, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_48, to: mem_k_index}
+  - {is: v_refer, from: mem_q_lean_all, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_q_lean_all, to: exp_lean_defs}
+  - {is: v_refer, from: mem_q_lean_all, to: theorem_law}
+  - {is: v_refer, from: mem_q_lean_all, to: one_structure}
+  - {is: v_refer, from: mem_q_lean_all, to: law_rule}
+  - {is: v_refer, from: mem_q_lean_all, to: org_human}
+  - {is: v_refer, from: mem_q_lean_all, to: org_me}
+  - {is: v_express, from: mem_q_lean_all, to: theorem_law}
+  - {is: v_refer, from: mem_m_yaml_parser, to: mem_q_lean_all}
+  - {is: v_refer, from: mem_m_yaml_parser, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_m_yaml_parser, to: runtime}
+  - {is: v_refer, from: mem_m_yaml_parser, to: org_me}
+  - {is: v_refer, from: mem_m_yaml_parser, to: org_tool}
+  - {is: v_measure, from: mem_m_yaml_parser, to: runtime}
+  - {is: v_refer, from: mem_turn_49, to: mem_q_lean_all}
+  - {is: v_refer, from: mem_turn_49, to: mem_m_yaml_parser}
+  - {is: v_refer, from: mem_turn_49, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_49, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_49, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3535,6 +3557,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_compose_void}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_goal}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_abstraction}
+  - {is: v_fold, from: mem_f_interp_7, to: mem_q_lean_all}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3751,7 +3774,8 @@ facts:
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_contradiction}
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_pr_closed}
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_rebuild_core}
-  - {is: v_fold, from: mem_f_measure_9, to: mem_t_canon_style}
+  - {is: v_fold, from: mem_f_measure_9, to: mem_m_yaml_parser}
+  - {is: v_fold, from: mem_f_measure_10, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_10, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_11, to: mem_f_measure_0}
   - {is: v_fold, from: mem_f_measure_11, to: mem_f_measure_1}
@@ -3871,6 +3895,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_46}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_47}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_48}
+  - {is: v_fold, from: mem_f_turn_5, to: mem_turn_49}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
