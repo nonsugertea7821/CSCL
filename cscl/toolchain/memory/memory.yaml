@@ -1055,6 +1055,9 @@ individuals:
   mem_m_automorphism: {is: m_measure}
   mem_o_iso_in_syntax: {is: m_open}
   mem_turn_124: {is: m_turn}
+  mem_q_static_when: {is: m_interp}
+  mem_i_static_remaining: {is: m_interp}
+  mem_turn_125: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -1083,6 +1086,7 @@ individuals:
   mem_f_interp_17: {is: m_record}
   mem_f_interp_18: {is: m_record}
   mem_f_interp_19: {is: m_record}
+  mem_f_interp_20: {is: m_record}
   mem_f_open_0: {is: m_record}
   mem_f_open_1: {is: m_record}
   mem_f_open_2: {is: m_record}
@@ -5650,6 +5654,26 @@ facts:
   - {is: v_refer, from: mem_turn_124, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_124, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_124, to: mem_k_index}
+  - {is: v_refer, from: mem_q_static_when, to: mem_o_static_form}
+  - {is: v_refer, from: mem_q_static_when, to: mem_o_new_memory_pr}
+  - {is: v_refer, from: mem_q_static_when, to: org_human}
+  - {is: v_measure, from: mem_q_static_when, to: syntax}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_q_static_when}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_iso_in_syntax}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_norm_measure}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_lost_reason}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_memory_laws}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_reserved_words}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_ends_shape}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_undecided}
+  - {is: v_refer, from: mem_i_static_remaining, to: mem_o_compare_speed}
+  - {is: v_refer, from: mem_i_static_remaining, to: org_me}
+  - {is: v_design, from: mem_i_static_remaining, to: syntax}
+  - {is: v_refer, from: mem_turn_125, to: mem_q_static_when}
+  - {is: v_refer, from: mem_turn_125, to: mem_i_static_remaining}
+  - {is: v_refer, from: mem_turn_125, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_125, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_125, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -5786,23 +5810,26 @@ facts:
   - {is: v_fold, from: mem_f_interp_16, to: mem_q_outside_category}
   - {is: v_fold, from: mem_f_interp_16, to: mem_i_outside_automorphism}
   - {is: v_fold, from: mem_f_interp_16, to: mem_q_category_terms}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_0}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_1}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_2}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_3}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_4}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_5}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_6}
-  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_7}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_8}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_9}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_10}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_11}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_12}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_13}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_14}
-  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_15}
-  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_16}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_q_static_when}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_i_static_remaining}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_0}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_1}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_2}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_3}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_4}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_5}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_6}
+  - {is: v_fold, from: mem_f_interp_18, to: mem_f_interp_7}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_8}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_9}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_10}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_11}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_12}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_13}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_14}
+  - {is: v_fold, from: mem_f_interp_19, to: mem_f_interp_15}
+  - {is: v_fold, from: mem_f_interp_20, to: mem_f_interp_16}
+  - {is: v_fold, from: mem_f_interp_20, to: mem_f_interp_17}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -6418,6 +6445,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_14, to: mem_turn_122}
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_123}
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_124}
+  - {is: v_fold, from: mem_f_turn_15, to: mem_turn_125}
   - {is: v_fold, from: mem_f_turn_15, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_16, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_16, to: mem_f_turn_1}
