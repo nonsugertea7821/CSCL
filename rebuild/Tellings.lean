@@ -2,6 +2,8 @@ import Telling
 
 /-! Five concepts and their sentences, from a dictionary of two words. -/
 
+set_option autoImplicit false
+
 namespace Cscl.Tellings
 
 @[word] def number (_ : Nat) : Prop := True
