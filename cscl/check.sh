@@ -31,6 +31,10 @@ notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask 
 (cat samples/auth.cscl; echo 'user = object'; echo 'owns = morphism(user, account)') > "$out/owns.cscl"
 (cat samples/auth.en.cscl; echo 'noun user "user" with plural'; echo 'verb owns "own" s') > "$out/owns.en.cscl"
 sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one account." > "$out/owns.txt" & pids="$pids $!"
+# What an instruction does, said in sentences: the laws of the sample come out of them.
+grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
+(set -f; IFS='
+'; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
 # Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
@@ -115,6 +119,7 @@ if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] 
 diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sample_differs / of:auth"; exit 1; }
 diff samples/auth.en.txt "$out/heard.txt" || { echo "[FAIL] check:language / code:sample_differs / of:heard"; exit 1; }
 grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] : user { owns[1](_, account) }"' "$out/owns.txt" || { cat "$out/owns.txt"; echo "[FAIL] check:language / code:proposal_not_read"; exit 1; }
+diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }
 for p in $written; do wait "$p" || true; done

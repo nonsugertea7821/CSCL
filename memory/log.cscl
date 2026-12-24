@@ -171,3 +171,10 @@ choices_given  = report { because(writer_settles), saying(text[1..] : text { tak
 
 offers = morphism(tool, word)
 word_offered = report { because(writer_settles), saying(tool[all] : tool { offers(word) }) }
+
+comes_from   = morphism(statement, text)
+follows_from = morphism(change, text)
+text_first = interpretation { because(writer_settles), saying(must(statement[all] : statement { comes_from(_, text) })) }
+change_from_text = interpretation { because(text_first), saying(must(change[all] : change { follows_from(_, text) })) }
+memory_heard = report { because(text_first), saying(statement[1..] : statement { comes_from(_, text) }) }
+change_heard = report { because(change_from_text), saying(change[1..] : change { follows_from(_, text) }) }

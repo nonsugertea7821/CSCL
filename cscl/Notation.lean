@@ -280,6 +280,39 @@ structure Reading where
   /-- Verbs as they are after "must". -/
   bare : Bool := false
 
+/-- The denial of one differentia, where it is one again. -/
+def Dif.deny : Dif → Option Dif
+  | .mk .no r u t => some (.mk .some r u t)
+  | .mk (.least 0) _ _ _ => none
+  | .mk (.least 1) r u t => some (.mk .no r u t)
+  | .mk (.least n) r u t => some (.mk (.most (n - 1)) r u t)
+  | .mk (.most n) r u t => some (.mk (.least (n + 1)) r u t)
+  | .mk (.just 0) r u t => some (.mk .some r u t)
+  | .mk (.just _) _ _ _ => none
+
+/-- The names pointed at that nothing around stands for. -/
+partial def Target.loose : Target → List Name
+  | .con _ ds => ds.flatMap fun (Dif.mk _ _ _ t) => t.loose
+  | .outer 0 n => [n]
+  | _ => []
+
+/-- "Every state that stands at a byte ... what that byte takes": the byte is spoken of on both sides. Then it is the byte that is
+spoken of: at none such stands a state of which it does not hold. -/
+def Book.lift (b : Book) (n d : Bool) (g : Name) (ds es : List Dif) : List Target :=
+  (List.range ds.length).flatMap fun i => match ds[i]? with
+    | some (Dif.mk (.least 1) r u t) =>
+      match (match t with | .con y ys => some (y, ys) | .word y => some (y, []) | _ => none : Option (Name × List Dif)) with
+      | none => []
+      | some (y, ys) =>
+      let rest := ds.eraseIdx i
+      match es.mapM (fun e : Dif => if d then some e else e.deny) with
+      | some es =>
+        let says := es.map fun e => Dif.mk .no r (!u) (.con g (rest ++ [e]))
+        let says := if d then [Dif.mk .no r (!u) (.con g (rest ++ es))] else says
+        [.said n true false (b.place [] (.con y ys)) (b.place [] (.con ((b.above y).getLast?.getD y) says))]
+      | none => []
+    | _ => []
+
 mutual
 /-- All concepts a text can begin with, each with the rest of the text. -/
 partial def Book.readCon (b : Book) (cs : List Char) (ds : List Dif) (w : Reading := {}) : List ((Name × List Dif) × List Char) :=
@@ -288,16 +321,26 @@ partial def Book.readCon (b : Book) (cs : List Char) (ds : List Dif) (w : Readin
   else (b.nouns cs).map (fun (n, r) => ((n, ds), r)) ++ (b.readDif cs w).flatMap fun (d, r) => b.readCon r (ds ++ [d]) w
 /-- Differentiae one after the other, joined by "and". -/
 partial def Book.readDifs (b : Book) (cs : List Char) (w : Reading) : List (List Dif × List Char) :=
-  (b.readDif cs w).flatMap fun (d, r) =>
+  ((b.readDif cs w).map (fun x => ([x.1], x.2)) ++ b.readOnly cs w).flatMap fun (ds, r) =>
     let next := (b.eat? "and" r).toList.flatMap fun r => b.link r w.free ++ if w.free && b.nounFirst then [r] else []
-    ([d], r) :: next.flatMap fun r => (b.readDifs r w).map fun (ds, r) => (d :: ds, r)
+    (ds, r) :: next.flatMap fun r => (b.readDifs r w).map fun (es, r) => (ds ++ es, r)
+/-- "Moves only to one that ...": to none of which it does not hold. The word stands inside the verb, or after it. -/
+partial def Book.readOnly (b : Book) (cs : List Char) (w : Reading) : List (List Dif × List Char) :=
+  if !w.free || !b.verbFirst false || (b.mark? "only").isEmpty then [] else
+  let ws := (String.ofList cs).splitOn b.gap
+  [1, 2].flatMap fun i => if ws[i]? != some (b.mark "only") then [] else
+    let cs := (b.gap.intercalate (ws.eraseIdx i)).toList
+    let from' := (b.gap.intercalate ((ws.eraseIdx i).drop i)).length
+    (b.verbs cs w).flatMap fun ((n, u, d), r) => if d || !b.verbFirst u || from' < r.length then [] else (b.things r w).filterMap fun ((q, x), r) => match q, x with
+      | some (.least 1), .con y ys => (ys.mapM Dif.deny).map fun ys => (ys.map fun e => Dif.mk .no n u (.con y [e]), r)
+      | _, _ => none
 partial def Book.nouns (b : Book) (cs : List Char) : List (Name × List Char) :=
   b.toList.filterMap fun e => match e.text with
     | some (.noun t) => ((b.eat t cs).or (b.eat (b.many t) cs)).map (e.name, ·)
     | _ => none
 /-- Verbs: the morphism, whether it is seen from its other end, and whether it is denied. -/
 partial def Book.verbs (b : Book) (cs : List Char) (w : Reading) : List ((Name × Bool × Bool) × List Char) :=
-  let one (y : String) := if w.bare then b.eat (b.many y) cs else (b.eat y cs).or (b.eat (b.many y) cs)
+  let one (y : String) := if w.bare then b.eat ((b.rule "bare" y).getD (b.many y)) cs else (b.eat y cs).or (b.eat (b.many y) cs)
   b.toList.flatMap fun e => match e.text with
     | some (.relation y n o) =>
       let two (u : Bool) (y n : String) := ((one y).map ((e.name, u, false), ·)).toList ++ (if w.bare then [] else ((b.eat n cs).or (b.eat (b.many n) cs)).map ((e.name, u, true), ·) |>.toList)
@@ -354,8 +397,10 @@ partial def Book.readSaid (b : Book) (cs : List Char) (w : Reading := {}) : List
       -- "No one must" can forbid it, or say that it need not be: that is not read. "Every one does not" can be none, or not all.
       let musts := (r, false, d) :: if d then [] else (b.eat (b.mark "must") r).toList.flatMap fun r => (r, true, d) :: (b.eat (b.mark "not") r).toList.map (·, true, !d)
       musts.flatMap fun (r, n, d) => (b.readDifs r { w with bare := n }).flatMap fun (es, r') =>
-        (if all && (b.verbs r { w with bare := n }).any (·.1.2.2) then [all, false] else [all]).map fun all =>
+      let plain := (if all && (b.verbs r { w with bare := n }).any (·.1.2.2) then [all, false] else [all]).map fun all =>
           (Target.said n all d (b.place [] (.con g ds)) (b.place [] (.con ((b.above g).getLast?.getD g) es)), r')
+      let lifted := if !all || (b.place [] (.con g es)).loose.isEmpty then [] else (b.lift n d g ds es).map (·, r')
+      plain ++ lifted
   whole ++ short
 partial def Book.hearSaid (b : Book) (cs : List Char) (w : Reading := {}) : List Target :=
   (b.readSaid cs w).filterMap fun (t, r) => if r.isEmpty then some t else none
@@ -382,6 +427,23 @@ partial def Book.soundDif (b : Book) (g : Name) (out : List Name) : Dif → Bool
           | .outer k _ => ((g :: out)[k]?).any (fit y)
           | _ => true
 end
+
+/-- Where the ends of a morphism do not fit: the morphism, its ends, and what it was said of. -/
+partial def Book.misfits (b : Book) (t : Target) (out : List Name := []) : List (Name × (Name × Name) × (Name × Name)) := match t with
+  | .con g ds => ds.flatMap fun (.mk _ r u t) =>
+    let h := match t with
+      | .word h | .con h _ => h
+      | .itself => g
+      | .outer k n => ((g :: out)[k]?).getD n
+      | .lit _ => `integer
+      | .said .. => `sentence
+    let loose := match t with | .outer 0 _ => true | _ => false
+    let here := if loose then [] else match (b.find? (·.name == r)).bind (·.ends) with
+      | some e => if b.soundDif g out (.mk .some r u (match t with | .con h _ => .word h | t => t)) then [] else [(r, e, if u then (h, g) else (g, h))]
+      | none => []
+    here ++ b.misfits t (g :: out)
+  | .said _ _ _ s t => b.misfits s ++ b.misfits t
+  | _ => []
 
 def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
   (b.readCon (b.normal s).toList []).filterMap fun (c, r) => if !r.isEmpty then none else match b.place [] (.con c.1 c.2) with

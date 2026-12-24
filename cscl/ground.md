@@ -119,6 +119,33 @@ sh cscl/hear.sh en cscl/samples/auth.cscl cscl/samples/auth.en.cscl "Every sessi
 
 まだ: 日本語の普通の文（助詞の省略、「必ず」「できない」）。
 
+### 普通の文で遷移を書く
+
+新しい記号は要らない。`moves_to` は普通の射なので、同じ道具で読める。
+
+> Every state that stands at a byte that amounts to 191 moves only to a state that holds a number that that byte takes.
+
+```
+byte { worth(_, 191) }[all] : byte { at[0](state { moves_to(_, state { di[0](_, integer { given(_byte, _) }) }) }, _) }
+```
+
+これは `samples/processor/move.cscl` で手で書いた `law_di` と同じ式になる。読み取りに足したのは 2 つ。
+
+- **`only`**: 「〜にだけ移る」を「そうでないものには移らない」と読む。否定を二重に書く手間は道具が引き受ける。
+- **主語の中のものを、後ろで指す**: `that byte` は主語の中のバイトを指す。そのままでは式にできないので、バイトのほうを主語にして組み直す。
+
+`No state that ... moves to a state that holds no number ...` と書いても、同じ式になる。`and that ...` の掛かり先が 2 通りある文は、選ばずに両方を出す。
+
+射の両端の種類が合わないときは、どこが合わないかを言う（`code:ends_differ / of:[kept_in: is morphism(record, source), said of (statement, record)]`）。
+
+記憶も同じ入口で書く。1 通りに読めて、足しても記憶の検査が通るときだけ入る。
+
+```
+sh cscl/note.sh interpretation text_first writer_settles "Every statement must come from a text."
+```
+
+まだ: 値の増減（`[+1]`）、変わらないものの扱い、ログインの遷移。
+
 ### コメントを外して分かった穴
 
 見本にあったコメントのうち、種差に書けていなかったもの。語が辞書のどこにも無いことが多い。

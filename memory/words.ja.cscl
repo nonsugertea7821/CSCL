@@ -106,3 +106,5 @@ noun writer "筆者"
 verb settled_by "定め" iru after ga done turned o
 verb is_by "当て" iru after ni
 verb offers "勧め" iru after o turned ni passive
+verb comes_from "起こ" ru after kara
+verb follows_from "沿" u after ni

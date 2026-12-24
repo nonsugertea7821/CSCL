@@ -36,8 +36,9 @@ syntax (name := gapEntry) &"gap " str : cscl_entry
 syntax (name := soundEntry) &"sound " str &" before " str str : cscl_entry
 /-- A word that is only another way to say one that is there. It is read, and never written. -/
 syntax (name := sameEntry) &"same " str &" as " str : cscl_entry
-/-- Endings that tell one from more than one, and what stands before the verb when it is denied. -/
-syntax (name := numberEntry) &"ending " ident ppSpace str &" many " str (&" not " str)? : cscl_entry
+/-- Endings that tell one from more than one, and what stands before the verb when it is denied. `with`: the verb that helps,
+said of one, of more, and after "must". -/
+syntax (name := numberEntry) &"ending " ident ppSpace str &" many " str (&" not " str)? (&" with " str str str)? : cscl_entry
 syntax (name := prepositionEntry) &"preposition " ident ppSpace str : cscl_entry
 syntax (name := nounNumberEntry) &"noun " ident ppSpace str &" with " ident : cscl_entry
 syntax (name := verbNumberEntry) &"verb " ident ppSpace str ident (&" before " ident)? : cscl_entry
@@ -146,14 +147,16 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     return ts[0]!
   -- One text, one entry; one entry, one morpheme: a text that other entries make up is refused.
   let own (kind : String) (ts : Array String) (whole : String) : CommandElabM Unit := do
-    if all.any fun (k, n, _) => n == key && (k == kind || !["particle", "ending", "mark"].contains k) then
+    if all.any fun (k, n, _) => n == key && (k == kind || !["particle", "preposition", "ending", "mark"].contains k) then
       throwError "[FAIL] entry:{key} / code:entry_twice"
     if kind != "ending" then
       let words : Array (String × String) := all.filterMap fun (k, n, ts) => if k == "ending" then none else some (n, ts.back!)
       if let some (n, _) := words.find? (·.2 == whole) then
         throwError "[FAIL] entry:{key} / code:same_text / as:{n} / text:\"{whole}\""
       let b : Book := words.map fun (n, t) => { name := n.toName, text := some (.noun t) }
-      if b.cuts whole.toList then throwError "[FAIL] entry:{key} / code:more_than_one_word / text:\"{whole}\""
+      -- Where words are set apart, one that is written as one is one.
+      let gap := Book.gap (entries.getState env)
+      if (if gap.isEmpty then b.cuts whole.toList else ["noun", "particle"].contains kind && (whole.splitOn gap).length > 1) then throwError "[FAIL] entry:{key} / code:more_than_one_word / text:\"{whole}\""
     modifyEnv (pieces.addEntry · (kind, key, ts.push whole))
   let word (t : Text) : CommandElabM Unit := modifyEnv (lexicon.addEntry · (name, t))
   match stx.getKind with
@@ -213,7 +216,8 @@ def entry (stx : Syntax) : CommandElabM Unit := do
   | ``sameEntry => newRule "same" (text 1) (text 3)
   | ``numberEntry =>
     let no := if (stx.getArg 5).getNumArgs > 1 then (⟨(stx.getArg 5).getArg 1⟩ : TSyntax `str).getString else ""
-    own "ending" #[text 2, text 4, no] ""
+    let help (i : Nat) := if (stx.getArg 6).getNumArgs > 1 then (⟨(stx.getArg 6).getArg i⟩ : TSyntax `str).getString else ""
+    own "ending" #[text 2, text 4, no, help 1, help 2, help 3] ""
   | ``prepositionEntry => own "preposition" #[] (text 2)
   | ``nounNumberEntry =>
     let e ← piece "ending" 4
@@ -222,15 +226,18 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     word (.noun (text 2 ++ e[0]!))
   | ``verbNumberEntry =>
     let e ← piece "ending" 3
-    own "verb" #[] (text 2 ++ e[0]!)
     let b : Book := entries.getState env
     let after ← if (stx.getArg 4).getNumArgs == 0 then pure "" else do
       let n := ((stx.getArg 4).getArg 1).getId.toString
       let some (_, _, ts) := all.find? fun (k, m, _) => k == "preposition" && m == n | throwError "[FAIL] entry:{key} / code:no_preposition / name:{n}"
       pure ts[0]!
-    let yes := b.join [text 2 ++ e[0]!, after]
-    newRule "many" yes (b.join [text 2 ++ (if e[1]!.isEmpty then "" else e[1]!), after])
-    word (.relation yes (b.join [e[2]!, text 2, after]) none)
+    let yes := b.join [e[3]!, text 2 ++ e[0]!, after]
+    own "verb" #[] yes
+    -- After "must" and "not" a verb is without its ending, or as it is said of more.
+    let bare := text 2 ++ (if e[0]! == e[1]! then "" else e[1]!)
+    newRule "many" yes (b.join [e[4]!, text 2 ++ e[1]!, after])
+    newRule "bare" yes (b.join [e[5]!, bare, after])
+    word (.relation yes (b.join [e[2]!, bare, after]) none)
   | _ => throwUnsupportedSyntax
 
 /-- The two texts for "has it as its part named so", from the pieces of the dictionary. -/

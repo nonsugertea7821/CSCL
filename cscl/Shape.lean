@@ -532,15 +532,17 @@ structure Supposed where
 def suppose (w : String) (rest : List String) : CommandElabM (List Supposed) := do
   let ps := pieces.getState (← getEnv)
   let b : Book := entries.getState (← getEnv)
-  let ends := ps.toList.filterMap fun (k, n, ts) => if k == "ending" && ts.size == 4 then some (n, ts[0]!, ts[1]!, ts[2]!) else none
+  let ends := ps.toList.filterMap fun (k, n, ts) => if k == "ending" && ts.size == 7 && ts[3]!.isEmpty then some (n, ts[0]!, ts[1]!, ts[2]!) else none
   let before := rest.head?.bind fun p => (ps.find? fun (k, _, ts) => k == "preposition" && ts.back? == some p).map fun (_, n, _) => (n, p)
   let entry (n : Name) (t : Text) : Entry := { name := n, text := some t }
   let many (a c : String) : Entry := entry ((Name.mkSimple "many").str a) (.rule c)
   return ends.flatMap fun (e, one, more, no) =>
     -- The word can be there as it is said of one, or as it is said of more.
     let stems := ([one, more].filterMap fun x => if w.endsWith x && x.length < w.length then some (w.dropEnd x.length).toString else none).eraseDups
-    -- For a verb the ending is taken off if there is one.
-    let stems := if no.isEmpty then stems else (stems.foldl (fun (m : Option String) x => if m.any (·.length ≤ x.length) then m else some x) none).toList
+    -- For a verb the ending is taken off if there is one, by whatever entry has it.
+    let fitting := fun (sel : (String × String × String × String) → String) => (ends.find? fun x => !x.2.2.2.isEmpty && !(sel x).isEmpty && w.endsWith (sel x)).map (·.1)
+    let first := (fitting (·.2.1)).or (ends.find? (!·.2.2.2.isEmpty) |>.map (·.1))
+    let stems := if no.isEmpty then stems else if first != some e then [] else if !one.isEmpty && w.endsWith one then [(w.dropEnd one.length).toString] else [w]
     stems.flatMap fun s => if no.isEmpty then
         [{ name := (s ++ one).toName, entries := [entry (s ++ one).toName (.noun (s ++ one)), many (s ++ one) (s ++ more)], line := "noun " ++ s ++ one ++ " \"" ++ s ++ "\" with " ++ e }]
       else (none :: (before.map some).toList).flatMap fun p =>
@@ -612,6 +614,13 @@ def hearFreely (s : String) : CommandElabM Unit := do
   | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
   | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / choose:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ text x ++ "\"")}] / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"
   | [] =>
+    -- Read, but some morphism is said of what it does not go from or to: of those readings, the one that is least wrong.
+    let off := ((b.hearSaid (b.normal s true).toList { free := true }).map b.misfits).filter (!·.isEmpty)
+    if let x :: xs := off then
+      let l := xs.foldl (fun m x => if x.length < m.length then x else m) x
+      let last (n : Name) := n.getString!
+      logInfo m!"[OPEN] text:\"{s}\" / code:ends_differ / of:[{", ".intercalate (l.map fun (r, (x, y), (g, h)) => s!"{last r}: is morphism({last x}, {last y}), said of ({last g}, {last h})")}]"
+      return
     let ws := ((b.normal s true).splitOn " ").filter (!·.isEmpty)
     let known := b.toList.flatMap fun e => match e.text with
       | some (.rule _) | none => []

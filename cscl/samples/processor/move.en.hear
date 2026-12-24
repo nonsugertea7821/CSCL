@@ -1,0 +1,5 @@
+Every state that stands at a byte that amounts to 191 moves only to a state that holds a number that that byte takes.
+Every state that stands at a byte moves only to a state that stands at a byte that that byte leads to.
+Every state moves only to a state that holds a number.
+Every state that stands at a byte that amounts to 184 moves only to a state that carries a number that that byte takes and that stands at a byte that that byte leads to.
+No state that stands at a byte that amounts to 191 moves to a state that holds no number that that byte takes.
