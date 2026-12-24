@@ -1,9 +1,10 @@
 #!/bin/sh
 # Makes a source of what is wanted, said in sentences, one to a line. First those that say what a new word is, then the others.
-# Usage: cscl/design.sh source words sentences out   writes out.cscl and out.en.cscl
+# `seen`: a file of what was seen to happen, also in sentences; of each it is said whether it fits what is wanted.
+# Usage: cscl/design.sh source words sentences out [seen]   writes out.cscl and out.en.cscl
 set -eu
-[ $# = 4 ] || { echo '[FAIL] command:design / usage:"cscl/design.sh source words sentences out"'; exit 1; }
-source=$(realpath "$1"); words=$(realpath "$2"); wanted=$(realpath "$3"); made=$(realpath "$4")
+[ $# = 4 ] || [ $# = 5 ] || { echo '[FAIL] command:design / usage:"cscl/design.sh source words sentences out [seen]"'; exit 1; }
+source=$(realpath "$1"); words=$(realpath "$2"); wanted=$(realpath "$3"); made=$(realpath "$4"); seen=""; [ $# = 4 ] || seen=$(realpath "$5")
 cd "$(dirname "$0")"
 one=$(sed -n 's/^mark one "\(.*\)"$/\1/p' dict/en.cscl); is=$(sed -n 's/^mark is "\(.*\)"$/\1/p' dict/en.cscl)
 define="^$one [^ ]* [^ ]* $is $one "
@@ -21,11 +22,16 @@ fi
 hear "$made.cscl" "$made.en.cscl" "$(grep -vi "$define" "$wanted")" > "$made.said"; open "$made.said"
 sed 's/.* \/ source:"\(.*\)" \/ reads:".*/\1/' "$made.said" | awk '{ print "need_" NR " = " $0 }' >> "$made.cscl"
 rm "$made.said"
+fit=""
+if [ -n "$seen" ]; then
+  hear "$made.cscl" "$made.en.cscl" "$(cat "$seen")" > "$made.said"; open "$made.said"
+  fit=" fit $(sed 's/.* \/ source:\(".*"\) \/ reads:".*/\1/' "$made.said" | paste -sd,)"; rm "$made.said"
+fi
 # All of it together.
 . ./lean.sh
 . ./build.sh
 file=$(mktemp --suffix=.lean)
-printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "%s"\nend Memory\n' "$made.cscl" "$made.en.cscl" > "$file"
+printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "%s"%s\nend Memory\n' "$made.cscl" "$made.en.cscl" "$fit" > "$file"
 lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$made.all"; rm "$file"
 cat "$made.all"
 if grep -q FAIL "$made.all"; then rm "$made.all"; echo "[FAIL] command:design / code:does_not_hold"; exit 1; fi

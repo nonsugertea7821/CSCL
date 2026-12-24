@@ -671,11 +671,11 @@ def hearFreely (s : String) : CommandElabM Unit := do
     logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}] / would_read_with:[{", ".intercalate would}]"
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
@@ -718,6 +718,17 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     for q in asked do
       for (s, _) in ← readSigned q.getString "ask" `shape_said do
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
+    -- What was seen: is there a case of it in which all that is claimed holds?
+    let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
+    for f in seen do
+      for (s, _) in ← readSigned f.getString "fit" `shape_said do
+        try withRef f <| do
+          let s ← shapeSaid s
+          let b : Book := entries.getState (← getEnv)
+          let text := match b.say s with | .ok t => t | .error m => m
+          if [false, true].any fun fresh => b.drawnWith facts s.subject (fresh := fresh) fun d => b.holdsIn d s then logInfo m!"[OK] fits:\"{text}\""
+          else logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case"
+        catch e => logErrorAt f e.toMessageData
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
     if let (some w, some ms, some o) := (w, ms, o) then
       try

@@ -1,18 +1,2 @@
 exit = mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }
 code = mov_di { runs(_, _), before(_, four { given(_, 42), before(_, exit) }) }
-
-steps    = one { given(_, 0), before(_, one { given(_, 16), before(_, two { given(_, 0), before(_, four { given(_, 0), before(_, code) }) }) }) }
-how_much = size { before(_, size { before(_, steps) }) }
-where_to = two { given(_, 0), before(_, four { given(_, 64), before(_, two { given(_, 0), before(_, how_much) }) }) }
-again    = two { given(_, 0), before(_, four { given(_, 64), before(_, two { given(_, 0), before(_, where_to) }) }) }
-segment  = four { given(_, 1), before(_, four { given(_, 5), before(_, eight { given(_, 0), before(_, again) }) }) }
-
-no_table = two { given(_, 0), before(_, two { given(_, 0), before(_, two { given(_, 0), before(_, segment) }) }) }
-tables   = two { given(_, 64), before(_, two { given(_, 56), before(_, two { given(_, 1), before(_, no_table) }) }) }
-places   = eight { given(_, 64), before(_, eight { given(_, 0), before(_, four { given(_, 0), before(_, tables) }) }) }
-enter    = entry { before(_, four { given(_, 64), before(_, two { given(_, 0), before(_, places) }) }) }
-kind     = two { given(_, 2), before(_, two { given(_, 62), before(_, four { given(_, 1), before(_, enter) }) }) }
-version  = one { given(_, 1), before(_, one { given(_, 1), before(_, one { given(_, 0), before(_, eight { given(_, 0), before(_, kind) }) }) }) }
-program  = magic { before(_, one { given(_, 2), before(_, version) }) }
-
-exit_42 = file { opens_with(_, program) }

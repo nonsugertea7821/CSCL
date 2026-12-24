@@ -26,7 +26,8 @@ sh cscl/write.sh exit42 ends_with_42 "part_of stands_at worth" cscl/samples/file
 |---|---|
 | `rules.cscl` | 片（ひとまとまりのバイト）とその並びの規則 29 個。「後ろのバイトは、前のバイトの次の番目にある」「入口の番地は、最初に動かす片の始まり」「長さは、最後の片の終わり」など |
 | `words.cscl` | 書くための語。`mov_di` `mov_ax` `syscall`、1・2・4・8 バイトの数 |
-| `exit.cscl` | プログラム本体 |
+| `exit.cscl` | 42 を返して終わる命令の並び |
+| `header.cscl` | どのプログラムにも要る、ファイルの先頭 |
 
 命令の部分は、こう書く。
 
@@ -36,7 +37,7 @@ code = mov_di { runs(_, _), before(_, four { given(_, 42), before(_, exit) }) }
 ```
 
 ```
-sh cscl/write.sh exit42 exit_42 "part_of stands_at worth followed_by" cscl/samples/assembly/rules.cscl cscl/samples/assembly/rules.ja.cscl cscl/samples/assembly/words.ja.cscl cscl/samples/assembly/words.cscl cscl/samples/assembly/exit.cscl
+sh cscl/write.sh exit42 runnable "part_of stands_at worth followed_by" cscl/samples/assembly/rules.cscl cscl/samples/assembly/rules.ja.cscl cscl/samples/assembly/words.ja.cscl cscl/samples/assembly/words.cscl cscl/samples/assembly/exit.cscl cscl/samples/assembly/header.cscl
 ```
 
 - 出てくるのは、1 バイトずつ書いたものと同じ 132 バイト。
@@ -170,7 +171,31 @@ sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl
 
 止まるのは「例を見つけられなかった」ときで、矛盾の証明ではない。例が見つかれば、両立することは確かである。
 
-まだ: ほかの変わらないものの扱い、起きる順番、設計（命令の並び）が要求を満たすことの証明。
+### 動いたものが、要求に合うか
+
+ログインの設計は、命令 16 個の並びで書いた（`samples/login/program.cscl`）。173 バイトになり、OS が直接動かす。
+
+1. 失敗回数を読み、合言葉を 1 文字読む。
+2. 「1 増やした数」を用意する。
+3. 合言葉が合っていれば、0 に替える。
+4. 始まりが 3 なら、元の数に戻す。
+5. それを返して終わる。
+
+```
+sh cscl/login.sh login
+sh cscl/observe.sh login > seen
+sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl cscl/samples/login/need.hear out seen
+```
+
+`observe.sh` は 8 通り（合言葉 2 × 始まり 4）を全部動かし、見たことを文にする。道具は、その 1 つずつについて、**要求を全部満たす場面として成り立つか**を見る。
+
+- 見た 8 つは、どれも合う。ありうる 40 通りの答えのうち、合うのはこの 8 つだけだった。要求は答えを 1 つに決めている。
+- 3 を 2 に書き換えたプログラムは、4 か所で `no_case` になる。
+- 合わない（`no_case`）は、場面を作れなかったという意味で、合わないことの証明ではない。
+
+これは全部の場合を動かして比べた**試験**で、命令の意味から導いた証明ではない。失敗回数が 4 以上で始まる場合は、要求に無く、試していない。
+
+まだ: ほかの変わらないものの扱い、起きる順番、命令の意味から要求を証明すること。
 
 ### コメントを外して分かった穴
 

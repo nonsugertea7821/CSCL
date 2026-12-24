@@ -36,7 +36,10 @@ grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/
 (set -f; IFS='
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
 # What a login has to do, said in sentences: the source comes out of them, and where two of them leave no case, that is said.
-sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/need.hear "$out/need" > "$out/need.txt" & pids="$pids $!"
+# The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
+{ sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
+  echo "Some failing change that starts at a state that counts 1 ends at a state that counts 3." >> "$out/seen.hear" &&
+  sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/need.hear "$out/need" "$out/seen.hear" > "$out/need.txt" || true; } & pids="$pids $!"
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
@@ -49,9 +52,9 @@ rm -f "$out/exit" "$out/open" "$out/laid" "$out/more" "$out/loose"
 bytes="samples/file/exit.ja.cscl"; pieces="samples/assembly/rules.ja.cscl samples/assembly/words.ja.cscl samples/assembly/words.cscl"
 sh write.sh "$out/exit" ends_with_42 "part_of stands_at worth" samples/file/exit.cscl $bytes > "$out/exit.txt" & written="$!"
 sh write.sh "$out/open" ends_with_42 "part_of stands_at worth" "$out/open.cscl" $bytes > "$out/open.txt" & written="$written $!"
-sh write.sh "$out/laid" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces samples/assembly/exit.cscl > "$out/laid.txt" & written="$written $!"
-sh write.sh "$out/more" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces "$out/more.cscl" > "$out/more.txt" & written="$written $!"
-sh write.sh "$out/loose" exit_42 "part_of stands_at worth followed_by" "$out/loose.cscl" $pieces samples/assembly/exit.cscl > "$out/loose.txt" & written="$written $!"
+sh write.sh "$out/laid" runnable "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces samples/assembly/exit.cscl samples/assembly/header.cscl > "$out/laid.txt" & written="$written $!"
+sh write.sh "$out/more" runnable "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces "$out/more.cscl" samples/assembly/header.cscl > "$out/more.txt" & written="$written $!"
+sh write.sh "$out/loose" runnable "part_of stands_at worth followed_by" "$out/loose.cscl" $pieces samples/assembly/exit.cscl samples/assembly/header.cscl > "$out/loose.txt" & written="$written $!"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
@@ -124,6 +127,7 @@ diff samples/auth.en.txt "$out/heard.txt" || { echo "[FAIL] check:language / cod
 grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] : user { owns[1](_, account) }"' "$out/owns.txt" || { cat "$out/owns.txt"; echo "[FAIL] check:language / code:proposal_not_read"; exit 1; }
 diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
 diff samples/login/need.cscl "$out/need.cscl" || { cat "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:need"; exit 1; }
+grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/login.txt" "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:seen"; exit 1; }
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }
