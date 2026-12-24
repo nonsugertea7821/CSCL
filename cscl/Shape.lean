@@ -186,25 +186,6 @@ Looked for by laying the differentiae side by side and not by a proof: each new 
 has to be cheap. What only a proof would find is missed here; for claims the proof is looked for. -/
 
 
-mutual
-/-- Is all that is `x` also `c`, by what the two are defined by? -/
-partial def Book.under (b : Book) (x c : Target) : Bool :=
-  let ((g, ds), (h, es)) := (b.flat x, b.flat c)
-  match x, c with
-  | .said .., .said .. => Target.beq (b.openTarget x) (b.openTarget c)
-  | .said .., _ | _, .said .. => false
-  | .itself, .itself => true
-  | .outer a _, .outer b _ => a == b
-  | .lit m, .lit n => m == n
-  | .lit _, .word _ | .lit _, .con .. => b.numeric c && es.isEmpty
-  | .itself, _ | _, .itself | .lit _, _ | _, .lit _ | .outer .., _ | _, .outer .. => false
-  | _, _ => g == h && es.all fun (.mk q f u t) =>
-    let (lo, hi) := q.bounds
-    let some' (p : Nat × Option Nat → Target → Bool) := ds.any fun (.mk q' f' u' t') => f == f' && u == u' && p q'.bounds t'
-    (lo == 0 || some' fun (l, _) t' => lo ≤ l && b.under t' t) &&
-    (hi.all fun n => some' fun (_, m) t' => m.any (· ≤ n) && b.under t t')
-end
-
 /-- One asks for more of them than the other allows. -/
 def Book.clash (b : Book) (ds es : List Dif) : Bool :=
   let over : Dif → Dif → Bool := fun (.mk q f u t) (.mk q' f' u' t') =>
@@ -244,10 +225,10 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   let b : Book := entries.getState env
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
-  let laid (d : Drawing) : Option Bool := facts.toList.allM fun r => (List.range d.spots.size).allM fun i => do
-    return !(← b.counts d r.what.subject i []) || (← b.counts d r.what.says i [])
+  let laid (d : Drawing) : Option Bool := facts.toList.allM fun r => b.holdsIn d r.what
+  let rules := facts.toList.map fun r => (r.what.subject, (b.flat r.what.says).2)
   for m in (above b n).tail do
-    if b.drawnApart (.word m) (.word n) laid then continue
+    if b.drawnApart (.word m) (.word n) laid rules then continue
     let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
     let near ← bearing facts s
     unless near.isEmpty do
@@ -472,8 +453,14 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
       if ids.size > 1 then need (stx.getArg 2) ``object
       define (.word (← known ⟨stx.getArg 2⟩))
   else if k == ``shapeMorphism then
-    need (stx.getArg 2) ``morphism
     let ends := (← known ⟨stx.getArg 4⟩, ← known ⟨stx.getArg 6⟩)
+    if (← tied (stx.getArg 2)) == some ``Successor then
+      let b : Book := entries.getState (← getEnv)
+      unless ids.size == 1 && b.isWord (.word ends.1) && b.numeric (.word ends.1) && ends.1 == ends.2 do throwErrorAt stx "[FAIL] word:{i.getId} / code:wrong_kind / expected:number"
+      make { name := ← fresh i, ends := some ends, successor := true } (← `(@[word] def $i : Element → Element → Prop :=
+        fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ Successor x y))
+      return
+    need (stx.getArg 2) ``morphism
     for i in ids do
       let i : Ident := ⟨i⟩
       let name ← fresh i
@@ -500,10 +487,10 @@ def showWords (old : Environment) : CommandElabM Unit := do
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?
-  (" write " ident " by " ident ppSpace ident ppSpace ident " to " str)? : command
+  (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[write $w by $h $a $v to $o]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
@@ -529,17 +516,20 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
     unless facts.isEmpty do
       let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
-      let found := match World.find (entries.getState (← getEnv)) (facts.map (·.what)) there [] with
+      let b : Book := entries.getState (← getEnv)
+      let found := match World.find b (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
-        | none => "unknown"
+        | none => if b.drawnTogether facts then "yes" else "unknown"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
       for (s, _) in ← readSigned q.getString "ask" `shape_said do
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
-    if let (some w, some h, some a, some v, some o) := (w, h, a, v, o) then
+    if let (some w, some ms, some o) := (w, ms, o) then
       try
-        let bytes ← bytesOf (← known w) (← known h) (← known a) (← known v)
+        let ms ← ms.mapM known
+        unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
+        let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
         IO.FS.writeBinFile o.getString bytes
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes"
       catch e => logErrorAt w e.toMessageData

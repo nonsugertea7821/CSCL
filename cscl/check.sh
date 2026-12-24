@@ -6,8 +6,9 @@ cd "$(dirname "$0")"
 . ./lean.sh
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
-export LEAN_PATH="$out"
-for m in Word Category Notation Lexicon Front Dict Instance Static File Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+export out
+. ./build.sh
+for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
@@ -16,7 +17,7 @@ notation() { # source, words, words for Lean, file of sentences to ask, output
   show=""; case "$1" in *outside*) show=" show";; esac
   ask=""; [ -f "$4" ] && ask=" ask $(sed 's/.*/"&"/' "$4" | paste -sd,)"
   printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s%s\nend Memory\n' "$3" "$1" "$2" "$show" "$ask" > "$5.lean"
-  lean "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
+  lean $load "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
 }
 shapes="shape shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
 for f in $shapes; do
@@ -25,15 +26,18 @@ done
 notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
 notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
-# A program told as a file: written out, the system itself runs it. With "at least" in place of "exactly" it is not one file.
-write() { # source, output
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "samples/file/exit.ja.cscl" write ends_with_42 by part_of stands_at worth to "%s"\nend Memory\n' "$1" "$2" > "$2.lean"
-  lean "$2.lean" > "$2.txt" 2>&1 || true
-}
+# Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
 sed "s/\[132\]/[132..]/" samples/file/exit.cscl > "$out/open.cscl"
-rm -f "$out/exit" "$out/open"
-write samples/file/exit.cscl "$out/exit" & pids="$pids $!"
-write "$out/open.cscl" "$out/open" & pids="$pids $!"
+# One instruction and its number more: no other line changes, and the places come out anew.
+sed 's/^code = .*/first = mov_di { before(_, four { given(_, 7), before(_, exit) }) }\ncode = mov_ax { runs(_, _), before(_, four { given(_, 9), before(_, first) }) }/' samples/assembly/exit.cscl > "$out/more.cscl"
+grep -v "^none_loose" samples/assembly/rules.cscl > "$out/loose.cscl"
+rm -f "$out/exit" "$out/open" "$out/laid" "$out/more" "$out/loose"
+bytes="samples/file/exit.ja.cscl"; pieces="samples/assembly/rules.ja.cscl samples/assembly/words.ja.cscl samples/assembly/words.cscl"
+sh write.sh "$out/exit" ends_with_42 "part_of stands_at worth" samples/file/exit.cscl $bytes > "$out/exit.txt" & written="$!"
+sh write.sh "$out/open" ends_with_42 "part_of stands_at worth" "$out/open.cscl" $bytes > "$out/open.txt" & written="$written $!"
+sh write.sh "$out/laid" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces samples/assembly/exit.cscl > "$out/laid.txt" & written="$written $!"
+sh write.sh "$out/more" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces "$out/more.cscl" > "$out/more.txt" & written="$written $!"
+sh write.sh "$out/loose" exit_42 "part_of stands_at worth followed_by" "$out/loose.cscl" $pieces samples/assembly/exit.cscl > "$out/loose.txt" & written="$written $!"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
@@ -103,11 +107,18 @@ done
 if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi
 diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sample_differs / of:auth"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
-[ -f "$out/exit" ] || { cat "$out/exit.txt"; echo "[FAIL] check:language / code:not_written / of:exit"; exit 1; }
-chmod +x "$out/exit"
-code=0; "$out/exit" || code=$?
-[ $code = 42 ] || { echo "[FAIL] check:language / code:ran_otherwise / of:exit / status:$code"; exit 1; }
-if [ -e "$out/open" ] || ! grep -q "code:may_have_more" "$out/open.txt"; then echo "[FAIL] check:language / code:not_refused / of:open"; exit 1; fi
+for p in $written; do wait "$p" || true; done
+runs() { # file, what it is to give back
+  [ -f "$out/$1" ] || { cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_written / of:$1"; exit 1; }
+  code=0; "$out/$1" || code=$?
+  [ $code = "$2" ] || { echo "[FAIL] check:language / code:ran_otherwise / of:$1 / status:$code"; exit 1; }
+}
+refused() { # file, why
+  if [ -e "$out/$1" ] || ! grep -q "code:$2" "$out/$1.txt"; then cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_refused / of:$1"; exit 1; fi
+}
+runs exit 42; runs laid 42; runs more 7
+cmp "$out/exit" "$out/laid" || { echo "[FAIL] check:language / code:counted_otherwise / of:laid"; exit 1; }
+refused open may_have_more; refused loose may_be_loose
 for f in shape shape_refused ends memory outside; do
   # Lines are not the same: the comments are left out. A label is no name.
   sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"

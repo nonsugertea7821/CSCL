@@ -132,6 +132,8 @@ def World.find (b : Book) (premises : Array Statement) (more : World → Option 
     | some (x, y) => b.morphismsOf (.word x) ++ b.morphismsOf (.word y)
     | none => []).eraseDups
   let names := (List.range 5).foldl (fun hs _ => grow hs) (about ++ premises.toList.flatMap fun s => b.morphismsOf s.subject ++ b.morphismsOf s.says).eraseDups
+  -- Among a few numbers each cannot have one that comes next, so nothing is looked for.
+  guard (!names.any b.isNext)
   let homs ← names.mapM fun h => do let (x, y) ← (← b.find? (·.name == h)).ends; return (h, x, y)
   let written := (told ++ premises.toList.flatMap fun s => [s.subject, s.says]).flatMap b.numbersIn |>.eraseDups
   ((List.range sizeLimit).map (· + 1)).findSome? fun size => do

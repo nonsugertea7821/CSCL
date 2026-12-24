@@ -26,6 +26,7 @@ source, lean_text, human = object                # 対象: 外の圏にあるも
 contains  = morphism(source, lean_text)          # 射: 両端の間の関係
 statement = sentence                             # 何かを述べるもの
 integer   = number                               # 数。ほかの数と違うことは、宣言しなくても決まっている
+next      = successor(integer, integer)          # 数と、その次の数
 nop       = byte { worth(_, 144) }               # `( )` の中には、数をそのまま書ける
 plain     = source { contains[0](lean_text) }    # 類と種差。書いた語はそのまま次の類になる
 rule      = must(source[all] : plain)            # 規範: そうであるべき

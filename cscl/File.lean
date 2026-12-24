@@ -42,9 +42,64 @@ theorem told_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Pro
   · exact absurd ⟨x :: l, by simp [hn], List.nodup_cons.mpr ⟨h, hd⟩, fun y hy =>
       (List.mem_cons.mp hy).elim (fun e => e ▸ hx) fun h => (hl y h).1⟩ most
 
+/-- The same for bytes that follow one another. `follows y x`: `x` comes right after `y`. The places need not be counted by hand, and
+neither need the bytes: the first stands at 0, each other one right after the one it follows, and the last told has none after it. -/
+theorem chain_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Prop) (follows : A → A → Prop)
+    (onePlace : ∀ x, p x → ∀ i j, place x i → place x j → i = j) (oneWorth : ∀ x, p x → ∀ i j, worth x i → worth x j → i = j)
+    (step : ∀ x, p x → (∃ y, follows y x) → ∃ y i, p y ∧ follows y x ∧ place y i ∧ place x (i + 1))
+    (zero : ∀ x, p x → (¬ ∃ y, follows y x) → place x 0)
+    (shared : ∀ x y, p x → p y → ∀ i, place x i → place y i → x = y)
+    (d : List Nat) (told : ∀ i v, d[i]? = some v → ∃ x, p x ∧ place x i ∧ worth x v) (some' : 0 < d.length)
+    (last : ∀ x, p x → place x (d.length - 1) → ¬ ∃ y, follows x y) :
+    ∀ x, p x → ∀ i v, place x i → worth x v → d[i]? = some v := by
+  have inside : ∀ i x, p x → place x i → i < d.length := by
+    intro i
+    induction i with
+    | zero => intro _ _ _; exact some'
+    | succ i ih =>
+      intro x hx hi
+      have pred : ∃ y, follows y x := Classical.byContradiction fun h => Nat.noConfusion (onePlace x hx _ _ hi (zero x hx h))
+      obtain ⟨y, j, hy, hf, hj, hk⟩ := step x hx pred
+      have e : i = j := Nat.succ.inj (onePlace x hx _ _ hi hk)
+      have h := ih y hy (e ▸ hj)
+      refine Classical.byContradiction fun hn => last y hy ?_ ⟨x, hf⟩
+      have : d.length - 1 = j := by omega
+      exact this ▸ hj
+  intro x hx i v hi hv
+  have h := inside i x hx hi
+  obtain ⟨y, hy, hp, hw⟩ := told i d[i] (List.getElem?_eq_getElem h)
+  have e := shared x y hx hy i hi hp
+  rw [List.getElem?_eq_getElem h, oneWorth x hx _ _ hv (e ▸ hw)]
+
+mutual
+/-- Is all that is `x` also `c`, by what the two are defined by? -/
+partial def Book.under (b : Book) (x c : Target) : Bool :=
+  let ((g, ds), (h, es)) := (b.flat x, b.flat c)
+  match x, c with
+  | .said .., .said .. => Target.beq (b.openTarget x) (b.openTarget c)
+  | .said .., _ | _, .said .. => false
+  | .itself, .itself => true
+  | .outer a _, .outer b _ => a == b
+  | .lit m, .lit n => m == n
+  | .lit _, .word _ | .lit _, .con .. => b.numeric c && es.isEmpty
+  | .itself, _ | _, .itself | .lit _, _ | _, .lit _ | .outer .., _ | _, .outer .. => false
+  | _, _ => g == h && es.all fun (.mk q f u t) =>
+    let (lo, hi) := q.bounds
+    let some' (p : Nat × Option Nat → Target → Bool) := ds.any fun (.mk q' f' u' t') => f == f' && u == u' && p q'.bounds t'
+    (lo == 0 || some' fun (l, _) t' => lo ≤ l && b.under t' t) &&
+    (hi.all fun n => some' fun (_, m) t' => m.any (· ≤ n) && b.under t t')
+end
+
+/-- Is the statement one of those laid down, as it stands or by going into what they are defined by? Else a proof is looked for. -/
+def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
+  let b : Book := entries.getState (← getEnv)
+  if rs.any fun r => r.what.all && !r.what.denied && b.under s.subject r.what.subject && b.under (.con (b.flat s.subject).1 ((b.flat s.subject).2 ++ (b.flat r.what.says).2)) s.says then return true
+  return (← grounds (← bearing rs s) (← s.term)).isSome
+
 /-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
-place and to its value. -/
-def bytesOf (w has at' worth : Name) : CommandElabM ByteArray := do
+place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
+one thing is left. -/
+def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM ByteArray := do
   let b : Book := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.getString!} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
@@ -54,31 +109,55 @@ def bytesOf (w has at' worth : Name) : CommandElabM ByteArray := do
   let root (n : Name) := (b.flat (.word n)).1
   unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
     fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
-  let ds := (b.flat (.word w)).2.filter fun (.mk _ r turned _) => r == has && turned
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  let some (d, _) := b.drawing (.word w) (Book.rules facts b) | fail "code:not_drawn"
+  let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
+  let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
+  -- Each way a line was found by leads to one thing only.
+  for (r, u) in d.steps do
+    let (x, y) ← ends r
+    let (x, y) := if u then (y, x) else (x, y)
+    needed (each x x (.mk (.most 1) r u (.word y))) s!"code:may_have_two / of:{r.getString!} / at:{(root x).getString!}"
+  let along (i : Nat) (r : Name) (u : Bool) := (d.at' i).toList.filterMap fun (r', u', j) => if r == r' && u == u' then some j else none
+  let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => match (d.spots[j]? : Option Spot) with | some (Spot.number n) => some n | _ => none
   -- What is told of each byte: one place and one value, as numbers.
-  let mut told : Array (Nat × Nat) := #[]
-  for .mk q _ _ t in ds do
-    unless q == .some do continue
-    let es := (b.flat t).2
-    let number (r : Name) := es.findSome? fun | .mk (.least 1) r' false (.lit n) => if r == r' then some n else none | _ => none
-    match number at', number worth with
-    | some i, some v => told := told.push (i, v)
-    | _, _ => continue
-  told := told.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2)
+  let mut told : Array (Nat × Nat × Nat) := #[]
+  for i in along 0 has true do
+    match number i at', number i worth with
+    | some n, some v => told := told.push (n, v, i)
+    | some n, none => fail s!"code:value_not_told / place:{n}"
+    | none, _ => fail s!"code:place_not_told / value:{((number i worth).map toString).getD "none"}"
+  told := told.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)
   if told.isEmpty then fail "code:no_bytes"
-  for ((i, v), n) in told.zipIdx do
+  for ((i, v, _), n) in told.zipIdx do
     if n < i then fail s!"code:not_told / place:{n}"
     if i < n then fail s!"code:told_twice / place:{i}"
     if v > 255 then fail s!"code:not_a_byte / place:{i} / value:{v}"
-  -- No more bytes than are told; what is not written is not known to be absent.
-  unless ds.any fun (.mk q _ _ t) => (match q with | .just n | .most n => n == told.size | _ => false) &&
-      (match t with | .word n => n == root byte | _ => false) do
-    fail s!"code:may_have_more / expected:\"exactly {told.size} bytes\""
-  -- A byte has one place and one value, by what is laid down.
-  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  for r in facts do
+    if b.holdsIn d r.what == some false then fail s!"code:does_not_hold / of:{r.name.getString!}"
   for (r, n) in [(at', place), (worth, value)] do
-    let s : Statement := { norm := false, all := true, denied := false, subject := .word (root byte), says := .con (root byte) [.mk (.most 1) r false (.word n)] }
-    if (← grounds (← bearing facts s) (← s.term)).isNone then fail s!"code:may_have_two / of:{r.getString!}"
-  return ⟨told.map fun (_, v) => v.toUInt8⟩
+    needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.getString!}"
+  -- No more bytes than are told; what is not written is not known to be absent.
+  let counted := (b.flat (.word w)).2.any fun (.mk q r u t) => r == has && u && (match q with | .just n | .most n => n == told.size | _ => false) &&
+      (match t with | .word n => n == root byte | _ => false)
+  unless counted do
+    let more := s!"code:may_have_more / expected:\"exactly {told.size} bytes\""
+    let some f := follows | fail more
+    let some next := b.find? (·.successor) | fail more
+    let some last := told.back? | fail more
+    unless d.none'.contains (last.2.2, f, false) do fail s!"code:may_go_on / after:{last.1}"
+    let (byte, file, place) := (root byte, root file, root place)
+    let after : Target := .con byte [.mk .some f true (.word byte)]
+    let before (k : Nat) : Target := .con byte [.mk .some f false (.outer k byte)]
+    let chained (s : Target) (t : Name) (dif : Dif) (m : String) : CommandElabM Unit :=
+      needed { norm := false, all := true, denied := false, subject := s, says := .con t [dif] } s!"code:{m}"
+    needed (each byte byte (.mk (.most 1) f true (.word byte))) s!"code:may_have_two / of:{f.getString!}"
+    needed (each byte byte (.mk (.most 1) has false (.word file))) s!"code:may_have_two / of:{has.getString!}"
+    chained after byte (.mk .some at' false (.con place [.mk .some next.name true (.con place [.mk .some at' true (before 3)])])) "places_not_in_order"
+    chained after byte (.mk .some has false (.con file [.mk .some has true (before 2)])) "file_not_the_same"
+    chained (.con byte [.mk .no f true (.word byte)]) byte (.mk .some at' false (.lit 0)) "may_be_loose"
+    chained (.word file) file (.mk .no has true (.con byte [.mk .some at' false (.con place [.mk (.least 2) at' true
+      (.con byte [.mk .some has false (.outer 3 file)])])])) "may_share_a_place"
+  return ⟨told.map fun (_, v, _) => v.toUInt8⟩
 
 end Cscl

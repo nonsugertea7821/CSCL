@@ -10,5 +10,5 @@ file=$(mktemp --suffix=.lean)
   for f in "$@"; do printf ', "%s"' "$f"; done
   printf ' in "../memory/words.ja.cscl" list open_aim\nend Memory\n'
 } > "$file"
-lean "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //"
+lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //"
 rm "$file"

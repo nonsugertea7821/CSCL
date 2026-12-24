@@ -99,13 +99,38 @@ def grounds (rs : Array Record) (goal : Term) : CommandElabM (Option (Array Reco
 
 def names (rs : Array Record) : String := "[" ++ ", ".intercalate (rs.toList.map (·.name.getString!)) ++ "]"
 
+/-! ## A drawing in which all that is laid down holds -/
+
+def Book.rules (rs : Array Record) (b : Book) : List (Target × List Dif) :=
+  (rs.toList.filter fun r => r.what.all && !r.what.denied).map fun r => (r.what.subject, (b.flat r.what.says).2)
+
+/-- Does the statement hold in the drawing? -/
+def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool := do
+  let each ← (List.range d.spots.size).mapM fun i => do
+    if !(← b.counts d s.subject i []) then return s.all
+    return (← b.counts d s.says i []) != s.denied
+  return if s.all then each.all id else each.any id
+
+/-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. -/
+def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false) : Bool :=
+  ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← rs.allM fun r => b.holdsIn d r.what) && (← more d)).getD false
+
 def Statement.there (s : Statement) : CommandElabM Term := do
   let x := mkIdent `x; `(∃ $x:ident, $(← fits s.subject x))
+
+/-- Is there a drawing in which the premises hold and `s`, said of every thing, does not? Then it does not follow from them. -/
+def Book.drawnAgainst (b : Book) (rs : Array Record) (s : Statement) : Bool :=
+  s.all && (b.denying s.subject s.says s.denied).any fun x => [false, true].any fun fresh => b.drawnWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
+
+/-- One drawing in which all of them hold, and each is about something. -/
+def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
+  ((b.drawingOf (rs.toList.map (·.what.subject)) (Book.rules rs b) (grown := true)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
+  if b.drawnTogether rs then return true
   return (World.find b (rs.map (·.what)) there []).isSome
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
@@ -131,17 +156,20 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let against (rs : Array Record) : CommandElabM Bool := do
     if (← grounds rs denied).isSome then return true
     follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
-  if !(← agree (same.push new)) && (← against same) then
+  if ← (do if ← agree (same.push new) then return false else against same) then
     let mut keep := same
     for r in same do
       let less := keep.filter (·.name != r.name)
       if ← against less then keep := less
     setEnv before
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
-  if let some g ← grounds same t then
+  -- Where there is a case against it, it does not follow.
+  let new' := b.drawnAgainst same what
+  if let some g ← (if new' then pure none else grounds same t) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
   unless what.norm do
-    if let some g ← grounds (near.filter (·.what.norm)) (← `(¬ $t)) then
+    let norms := near.filter (·.what.norm)
+    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
       logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
   modifyEnv (records.addEntry · new)
   return some text
