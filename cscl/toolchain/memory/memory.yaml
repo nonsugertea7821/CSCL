@@ -738,6 +738,7 @@ individuals:
   mem_turn_49: {is: m_turn}
   mem_q_lean_notation: {is: m_interp}
   mem_turn_50: {is: m_turn}
+  mem_m_lean_notation_advice: {is: m_measure}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -3509,6 +3510,14 @@ facts:
   - {is: v_refer, from: mem_turn_50, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_50, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_50, to: mem_k_index}
+  - {is: v_refer, from: mem_m_lean_notation_advice, to: mem_q_lean_notation}
+  - {is: v_refer, from: mem_m_lean_notation_advice, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_m_lean_notation_advice, to: concept_expression}
+  - {is: v_refer, from: mem_m_lean_notation_advice, to: one_structure}
+  - {is: v_refer, from: mem_m_lean_notation_advice, to: identifier}
+  - {is: v_refer, from: mem_m_lean_notation_advice, to: org_me}
+  - {is: v_measure, from: mem_m_lean_notation_advice, to: concept_expression}
+  - {is: v_refer, from: mem_turn_50, to: mem_m_lean_notation_advice}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3790,6 +3799,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_pr_closed}
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_rebuild_core}
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_yaml_parser}
+  - {is: v_fold, from: mem_f_measure_10, to: mem_m_lean_notation_advice}
   - {is: v_fold, from: mem_f_measure_10, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_10, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_11, to: mem_f_measure_0}
