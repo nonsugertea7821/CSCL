@@ -178,3 +178,6 @@ text_first = interpretation { because(writer_settles), saying(must(statement[all
 change_from_text = interpretation { because(text_first), saying(must(change[all] : change { follows_from(_, text) })) }
 memory_heard = report { because(text_first), saying(statement[1..] : statement { comes_from(_, text) }) }
 change_heard = report { because(change_from_text), saying(change[1..] : change { follows_from(_, text) }) }
+
+brings = morphism(concept, difference)
+concept_earned = interpretation { because(text_first), saying(must(concept[all] : concept { brings(_, difference) })) }

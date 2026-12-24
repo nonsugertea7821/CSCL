@@ -109,3 +109,4 @@ verb is_by "played" done before by
 verb offers "offer" s
 verb comes_from "come" s before from
 verb follows_from "follow" s before from
+verb brings "bring" s
