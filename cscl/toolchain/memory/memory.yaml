@@ -990,6 +990,10 @@ individuals:
   mem_o_lean_refuse: {is: m_open}
   mem_o_type_genus: {is: m_open}
   mem_turn_109: {is: m_turn}
+  mem_q_same_dict: {is: m_interp}
+  mem_o_same_dict: {is: m_open}
+  mem_o_lean_read_back: {is: m_open}
+  mem_turn_110: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -1015,6 +1019,7 @@ individuals:
   mem_f_interp_14: {is: m_record}
   mem_f_interp_15: {is: m_record}
   mem_f_interp_16: {is: m_record}
+  mem_f_interp_17: {is: m_record}
   mem_f_open_0: {is: m_record}
   mem_f_open_1: {is: m_record}
   mem_f_open_2: {is: m_record}
@@ -1039,6 +1044,7 @@ individuals:
   mem_f_open_21: {is: m_record}
   mem_f_open_22: {is: m_record}
   mem_f_open_23: {is: m_record}
+  mem_f_open_24: {is: m_record}
   mem_f_measure_0: {is: m_record}
   mem_f_measure_1: {is: m_record}
   mem_f_measure_2: {is: m_record}
@@ -5251,6 +5257,25 @@ facts:
   - {is: v_refer, from: mem_turn_109, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_109, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_109, to: mem_k_index}
+  - {is: v_refer, from: mem_q_same_dict, to: mem_q_lean_morpheme}
+  - {is: v_refer, from: mem_q_same_dict, to: mem_d_anchor}
+  - {is: v_refer, from: mem_q_same_dict, to: ja_dict}
+  - {is: v_refer, from: mem_q_same_dict, to: org_human}
+  - {is: v_express, from: mem_q_same_dict, to: ja_dict}
+  - {is: v_refer, from: mem_o_same_dict, to: mem_q_same_dict}
+  - {is: v_refer, from: mem_o_same_dict, to: mem_m_dict_out}
+  - {is: v_refer, from: mem_o_same_dict, to: mem_m_lean_morpheme}
+  - {is: v_design, from: mem_o_same_dict, to: ja_dict}
+  - {is: v_refer, from: mem_o_lean_read_back, to: mem_q_same_dict}
+  - {is: v_refer, from: mem_o_lean_read_back, to: mem_q_translate_memory}
+  - {is: v_refer, from: mem_o_lean_read_back, to: mem_m_lean_morpheme}
+  - {is: v_design, from: mem_o_lean_read_back, to: interp}
+  - {is: v_refer, from: mem_turn_110, to: mem_q_same_dict}
+  - {is: v_refer, from: mem_turn_110, to: mem_o_same_dict}
+  - {is: v_refer, from: mem_turn_110, to: mem_o_lean_read_back}
+  - {is: v_refer, from: mem_turn_110, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_110, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_110, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -5371,21 +5396,23 @@ facts:
   - {is: v_fold, from: mem_f_interp_14, to: mem_q_promote}
   - {is: v_fold, from: mem_f_interp_14, to: mem_q_reserved}
   - {is: v_fold, from: mem_f_interp_14, to: mem_q_lean_morpheme}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_0}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_1}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_2}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_3}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_4}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_5}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_6}
-  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_7}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_8}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_9}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_10}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_11}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_12}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_13}
-  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_14}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_q_same_dict}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_0}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_1}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_2}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_3}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_4}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_5}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_6}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_f_interp_7}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_8}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_9}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_10}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_11}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_12}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_13}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_14}
+  - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_15}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -5553,27 +5580,30 @@ facts:
   - {is: v_fold, from: mem_f_open_20, to: mem_o_outside_number}
   - {is: v_fold, from: mem_f_open_20, to: mem_o_lean_refuse}
   - {is: v_fold, from: mem_f_open_20, to: mem_o_type_genus}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_0}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_1}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_2}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_3}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_4}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_5}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_6}
-  - {is: v_fold, from: mem_f_open_21, to: mem_f_open_7}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_8}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_9}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_10}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_11}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_12}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_13}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_14}
-  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_15}
-  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_16}
-  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_17}
-  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_18}
-  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_19}
-  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_20}
+  - {is: v_fold, from: mem_f_open_20, to: mem_o_same_dict}
+  - {is: v_fold, from: mem_f_open_21, to: mem_o_lean_read_back}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_0}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_1}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_2}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_3}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_4}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_5}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_6}
+  - {is: v_fold, from: mem_f_open_22, to: mem_f_open_7}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_8}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_9}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_10}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_11}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_12}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_13}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_14}
+  - {is: v_fold, from: mem_f_open_23, to: mem_f_open_15}
+  - {is: v_fold, from: mem_f_open_24, to: mem_f_open_16}
+  - {is: v_fold, from: mem_f_open_24, to: mem_f_open_17}
+  - {is: v_fold, from: mem_f_open_24, to: mem_f_open_18}
+  - {is: v_fold, from: mem_f_open_24, to: mem_f_open_19}
+  - {is: v_fold, from: mem_f_open_24, to: mem_f_open_20}
+  - {is: v_fold, from: mem_f_open_24, to: mem_f_open_21}
   - {is: v_fold, from: mem_f_measure_0, to: mem_t_count}
   - {is: v_fold, from: mem_f_measure_0, to: mem_t_afc}
   - {is: v_fold, from: mem_f_measure_0, to: mem_t_idx}
@@ -5948,6 +5978,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_13, to: mem_turn_107}
   - {is: v_fold, from: mem_f_turn_13, to: mem_turn_108}
   - {is: v_fold, from: mem_f_turn_13, to: mem_turn_109}
+  - {is: v_fold, from: mem_f_turn_13, to: mem_turn_110}
   - {is: v_fold, from: mem_f_turn_13, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_14, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_14, to: mem_f_turn_1}
