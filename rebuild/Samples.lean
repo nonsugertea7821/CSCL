@@ -59,9 +59,13 @@ error: [FAIL] code:wrong_side / name:Cscl.login / expected:state
 #guard_msgs in #cscl "samples/refused/side.cscl"
 
 /--
-warning: [WARN] word:Cscl.vague / code:unsafe_word / reaches:[Cscl.refers]
+warning: [WARN] word:Cscl.vague / code:says_nothing
 ---
-warning: [WARN] word:Cscl.later / code:unsafe_word / reaches:[Cscl.refers]
+warning: [WARN] word:Cscl.vague / code:built_on_empty / reaches:[Cscl.refers]
+---
+warning: [WARN] word:Cscl.later / code:built_on_empty / reaches:[Cscl.refers, Cscl.vague]
+---
+warning: [WARN] word:Cscl.ordered / code:says_nothing
 -/
 #guard_msgs in #cscl "samples/warned/refers.cscl"
 

@@ -216,22 +216,25 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 | `mod: {of: [v, from], with: x, at: {count: {gt: 1}}}` | `… with least 2 v x` |
 | `v_agree: {…, holds: [{is: refer, from: from, to: new}, {is: refer, from: to, to: new}]}` | `relation agree from … to … with refer from other, refer to other` |
 
-## 使うと警告される語
+## 何も言っていない語への警告
 
-辞書で `unsafe given` と宣言した語は、Lean に結ばれていても、言いたいことが中身に入っていない語。今は `refers` の 1 つ。
+語の中身が、当てはめられるもの全部でいつも成り立つなら、その語は何も言っていない。宣言は要らず、語を作るときに Lean の証明で見つける。
 
-```
-unsafe given refers "に関係する" "にも関係しない" : {α β : Type} → α → β → Prop := fun _ _ => True
-```
+| 語 | いつも成り立つとは | 警告 |
+|---|---|---|
+| 関係 | どの 2 つの間でも成り立つ | `says_nothing` |
+| 概念 | 類に当てはまれば必ず当てはまる（種差が空） | `says_nothing` |
+| 型を決めた 1 項の語（`number`、`thing`） | 型がそのまま中身になる | なし |
+| 上の警告が出た語を使った語 | | `built_on_empty` |
 
-`refers` は「何かについて触れている」という、語や記録についての語（メタ構文）。どう関係するかは中身に無く、`True` になる。
-使った概念と、その概念を使った概念のすべてに警告が出る（`samples/warned/refers.cscl`）。
-
-| 原稿 | 出力 |
+| `samples/warned/refers.cscl` | 出力 |
 |---|---|
-| `concept vague is decision with refers number` | `[WARN] word:vague / code:unsafe_word / reaches:[refers]` |
-| `concept later is vague with order (number with at_least 3)` | `[WARN] word:later / code:unsafe_word / reaches:[refers]` |
+| `concept vague is decision with refers number` | `says_nothing`、`built_on_empty` |
+| `concept later is vague with order (number with at_least 3)` | `built_on_empty` |
+| `concept ordered is decision with order number` | `says_nothing`（どの決定にも順番がある） |
 | `concept third is decision with order (number with at_least 3)` | 警告なし |
+
+証明が見つからなかった空の語には、警告が出ない。
 
 ## 拒むもの
 

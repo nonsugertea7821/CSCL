@@ -184,7 +184,6 @@ syntax &"other" : cscl_end
 syntax (&"no ")? ident (ppSpace cscl_end)+ : cscl_line
 
 syntax (name := givenCmd) "given " ident (ppSpace str)* (&" turned " str str)? (" : " term)? " := " term : command
-syntax (name := unsafeCmd) "unsafe " givenCmd : command
 syntax (name := conceptCmd) "concept " ident (ppSpace str)? " is " ident (" with " cscl_dif,+)? : command
 syntax (name := relationCmd) "relation " ident (ppSpace str)* (&" turned " str str)? " from " ident " to " ident " with " cscl_line,+ : command
 syntax (name := tellCmd) "#tell " ident : command
@@ -281,16 +280,50 @@ def Book.broken (b : Book) : Option (Name × String) :=
       | .ok _ => none
       | .error m => some (e.name, m)
 
-/-- Words declared `unsafe`: Lean gives them a content, but the content does not say what the word is used to say. -/
-initialize unsafeWords : SimplePersistentEnvExtension Name (Array Name) ←
+/-- Words that say nothing: what they say holds of everything they can be said of. Found by proof, not declared. -/
+initialize emptyWords : SimplePersistentEnvExtension Name (Array Name) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
-/-- A word is no surer than the words it reaches, so the warning goes on to every word built on an unsafe one. -/
-def warnUnsafe (n : Name) : CommandElabM Unit := do
+/-- Elaborate; on an error put the environment back. Says whether it went through. -/
+def attempt (stx : TSyntax `command) : CommandElabM Bool := do
   let env ← getEnv
-  let far := reach env (words.getState env) n
-  let hit := (unsafeWords.getState env).filter far.contains
-  unless hit.isEmpty do logWarning m!"[WARN] word:{n} / code:unsafe_word / reaches:{hit}"
+  let msgs := (← get).messages
+  modify fun s => { s with messages := {} }
+  try elabCommand stx catch e => logError e.toMessageData
+  let ok := !(← get).messages.hasErrors
+  modify fun s => { s with messages := msgs }
+  unless ok do setEnv env
+  return ok
+
+/-- Does the word say nothing?
+A concept: its differentia follows from its genus. A relation: it holds between any two things.
+A word of one place over a type of its own (`number`) is that type, which is what it says; over any type it says nothing. -/
+def saysNothing (e : Entry) : CommandElabM Bool := do
+  let env ← getEnv
+  let t := (← getConstInfo e.name).type
+  unless t.getForallBody.isProp do return false
+  let ws := (reach env (words.getState env) e.name).toArray.push e.name |>.map (mkCIdent ·)
+  let k := t.getNumHeadForalls
+  let xs := (List.range k).toArray.map fun i => mkIdent (.mkSimple s!"x{i}")
+  let some x := xs.back? | return false
+  let goal ← match e.form with
+    | some (g, _ :: _) => `($(mkCIdent g) $x → $(mkCIdent e.name) $x)
+    | some (_, []) => return false
+    | none =>
+      if k < 2 then return false
+      `(@$(mkCIdent e.name) $xs*)
+  let all ← xs.foldrM (fun x b => `(∀ $x:ident, $b)) goal
+  attempt (← `(example : $all := by intros; simp_all [$[$ws:ident],*]))
+
+/-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/
+def warnEmpty (e : Entry) : CommandElabM Unit := do
+  if ← saysNothing e then
+    modifyEnv (emptyWords.addEntry · e.name)
+    logWarning m!"[WARN] word:{e.name} / code:says_nothing"
+  let env ← getEnv
+  let far := reach env (words.getState env) e.name
+  let hit := (emptyWords.getState env).filter far.contains
+  unless hit.isEmpty do logWarning m!"[WARN] word:{e.name} / code:built_on_empty / reaches:{hit}"
 
 /-- Make the word; an error leaves the environment as it was. -/
 def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
@@ -305,7 +338,7 @@ def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
     if e.text.isSome then
       if let some (n, m) := b.broken then
         setEnv before; throwError "[FAIL] word:{e.name} / code:breaks_earlier_word / of:{n} / code_there:{m}"
-    warnUnsafe e.name
+    warnEmpty e
   else unless errors do setEnv before
 
 def fresh (i : Ident) : CommandElabM Name := return (← getCurrNamespace) ++ i.getId
@@ -333,12 +366,6 @@ def textOf (n : Name) (ts : Array (TSyntax `str)) (a b : Option (TSyntax `str)) 
     let u := uses env (words.getState env) name
     unless u.isEmpty do setEnv before; throwError "[FAIL] word:{name} / code:given_uses_words / words:{u}"
   | _ => throwUnsupportedSyntax
-
-@[command_elab unsafeCmd] def elabUnsafe : CommandElab := fun stx => do
-  let g := stx.getArg 1
-  let name ← fresh ⟨g.getArg 1⟩
-  elabCommand g
-  if (words.getState (← getEnv)).contains name then modifyEnv (unsafeWords.addEntry · name)
 
 @[command_elab conceptCmd] def elabConcept : CommandElab
   | `(concept $n:ident $[$t:str]? is $g:ident $[with $ds,*]?) => do

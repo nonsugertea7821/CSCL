@@ -5,3 +5,5 @@ concept vague is decision with refers number
 concept later is vague with order (number with at_least 3)
 -- This one says what holds, and passes without a warning.
 concept third is decision with order (number with at_least 3)
+-- Every decision has an order, so this says no more than "decision".
+concept ordered is decision with order number

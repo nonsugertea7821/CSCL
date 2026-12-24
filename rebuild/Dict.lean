@@ -13,9 +13,9 @@ given at_least "以上の" "以上でない" : Nat → Nat → Prop := fun a b =
 given more "より大きい" "より大きくない" : Nat → Nat → Prop := fun a b => a > b
 
 /-! `refers` says that something is about something else, and not how. That is talk about words and records, not about
-what they mean: its content is `True`. A concept that needs it is warned of. -/
+what they mean: its content is `True`, and so it is found to say nothing. -/
 
-unsafe given refers "に関係する" "にも関係しない" : {α β : Type} → α → β → Prop := fun _ _ => True
+given refers "に関係する" "にも関係しない" : {α β : Type} → α → β → Prop := fun _ _ => True
 
 /-! How a word is decided while a program runs. This has no part in what the word says. -/
 

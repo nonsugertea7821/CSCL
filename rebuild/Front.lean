@@ -84,17 +84,6 @@ def emit (stx : Syntax) : CommandElabM Unit := do
   let f ← liftCoreM <| PrettyPrinter.ppCommand ⟨stx⟩
   emitted.modify (·.push (f.pretty.replace "✝" ""))
 
-/-- Elaborate; on an error put the environment back. Says whether it went through. -/
-def attempt (stx : TSyntax `command) : CommandElabM Bool := do
-  let env ← getEnv
-  let msgs := (← get).messages
-  modify fun s => { s with messages := {} }
-  try elabCommand stx catch e => logError e.toMessageData
-  let ok := !(← get).messages.hasErrors
-  modify fun s => { s with messages := msgs }
-  unless ok do setEnv env
-  return ok
-
 def allWords : CommandElabM (Array Ident) := return (words.getState (← getEnv)).map (mkCIdent ·)
 
 /-- Give Lean a way to decide the word, if there is one. -/
