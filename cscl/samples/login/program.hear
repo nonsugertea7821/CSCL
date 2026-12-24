@@ -1,0 +1,7 @@
+A code piece is a popping piece that runs itself and that precedes a lowering piece that precedes a listening piece.
+A listening piece is a calling piece that precedes a wide piece that holds 0 and that precedes a handing piece that precedes a wide piece that holds 0 and that precedes a hearing piece.
+A hearing piece is a preparing piece that precedes a wide piece that holds 1 and that precedes a pointing piece that precedes an asking piece that precedes a growing piece.
+A growing piece is a raising piece that precedes a narrow piece that holds 1 and that precedes a preparing piece that precedes a wide piece that holds 0 and that precedes a checking piece.
+A checking piece is a matching piece that precedes a narrow piece that holds 42 and that precedes a clearing piece that precedes a bounding piece.
+A bounding piece is a limiting piece that precedes a narrow piece that holds 3 and that precedes a keeping piece that precedes a closing piece.
+A closing piece is an answering piece that precedes a calling piece that precedes a wide piece that holds 60 and that precedes an asking piece that precedes no piece.

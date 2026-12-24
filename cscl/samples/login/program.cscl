@@ -1,7 +1,7 @@
-ends   = mov_di_cx { before(_, mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }) }
-stays  = cmp_bx { before(_, one { given(_, 3), before(_, same_cx_bx { before(_, ends) }) }) }
-clears = cmp_at_sp { before(_, one { given(_, 42), before(_, same_cx_dx { before(_, stays) }) }) }
-raises = lea_cx_bx { before(_, one { given(_, 1), before(_, mov_dx { before(_, four { given(_, 0), before(_, clears) }) }) }) }
-hears  = mov_dx { before(_, four { given(_, 1), before(_, mov_si_sp { before(_, syscall { before(_, raises) }) }) }) }
-from_in = mov_ax { before(_, four { given(_, 0), before(_, mov_di { before(_, four { given(_, 0), before(_, hears) }) }) }) }
-code   = pop_bx { runs(_, _), before(_, dec_bx { before(_, from_in) }) }
+closing = mov_di_cx { before(_, mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }) }
+bounding = cmp_bx { before(_, one { given(_, 3), before(_, same_cx_bx { before(_, closing) }) }) }
+checking = cmp_at_sp { before(_, one { given(_, 42), before(_, same_cx_dx { before(_, bounding) }) }) }
+growing = lea_cx_bx { before(_, one { given(_, 1), before(_, mov_dx { before(_, four { given(_, 0), before(_, checking) }) }) }) }
+hearing = mov_dx { before(_, four { given(_, 1), before(_, mov_si_sp { before(_, syscall { before(_, growing) }) }) }) }
+listening = mov_ax { before(_, four { given(_, 0), before(_, mov_di { before(_, four { given(_, 0), before(_, hearing) }) }) }) }
+code = pop_bx { runs(_, _), before(_, dec_bx { before(_, listening) }) }

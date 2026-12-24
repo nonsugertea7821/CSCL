@@ -631,14 +631,15 @@ def hearFreely (s : String) : CommandElabM Unit := do
   if let m1 :: w :: n :: m2 :: m3 :: rest := ((b.normal s true).splitOn b.gap).filter (!·.isEmpty) then
     if b.nounFirst && m1 == b.mark "one" && m3 == m1 && m2 == b.mark "is" then
       if let some k := b.find? fun e => match e.text with | some (.noun t) => t == n | _ => false then
-        let read : List String := (b.readCon (b.gap.intercalate rest).toList [] { free := true }).filterMap fun ((g, ds), r) =>
+        let read : List Target := (b.readCon (b.gap.intercalate rest).toList [] { free := true }).filterMap fun ((g, ds), r) =>
           let t := b.place [] (.con g ds)
-          if r.isEmpty && !ds.isEmpty && g == k.name && t.loose.isEmpty && b.sound t then some (source t) else none
-        if let [x] := read.eraseDups then
+          if r.isEmpty && !ds.isEmpty && (b.above g).contains k.name && t.loose.isEmpty && b.sound t then some t else none
+        let read := ((onceTold id read).map (source ·)).eraseDups
+        if let [x] := read then
           let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
           logInfo m!"[OK] text:\"{s}\" / define:\"{w} {eq} {x}\" / dictionary:\"noun {w} '{w}' of {k.name.getString!}\""
           return
-  let found := (b.hear s (free := true)).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
+  let found := (onceTold (fun st => .said st.norm st.all st.denied st.subject st.says) (b.hear s (free := true))).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
   match found with
   | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
   | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / choose:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ text x ++ "\"")}] / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"

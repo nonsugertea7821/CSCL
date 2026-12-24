@@ -205,3 +205,4 @@ quality_heard = report { because(design_drafted), saying(quality[all] : quality 
 conflict_found = report { because(design_drafted), saying(language[1..] : language { finds(_, conflict { arises_from(_, condition) }) }) }
 run_wanted = interpretation { because(change_from_text), saying(must(change { follows_from(_, text) }[all] : change { runs_on(_, processor) })) }
 text_ran = report { because(run_wanted), saying(change { follows_from(_, text) }[1..] : change { runs_on(_, processor) }) }
+design_told = report { because(design_drafted), saying(design[1..] : design { drafted_by(_, tool) }) }

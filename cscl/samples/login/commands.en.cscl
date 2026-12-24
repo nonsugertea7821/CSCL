@@ -1,0 +1,10 @@
+noun pop_bx "popping" of piece
+noun dec_bx "lowering" of piece
+noun mov_dx "preparing" of piece
+noun mov_si_sp "pointing" of piece
+noun lea_cx_bx "raising" of piece
+noun cmp_at_sp "matching" of piece
+noun cmp_bx "limiting" of piece
+noun same_cx_dx "clearing" of piece
+noun same_cx_bx "keeping" of piece
+noun mov_di_cx "answering" of piece

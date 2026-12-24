@@ -113,6 +113,7 @@ def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool := do
 
 /-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. -/
 def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false) : Bool :=
+  let b := b.bare
   ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← rs.allM fun r => b.holdsIn d r.what) && (← more d)).getD false
 
 def Statement.there (s : Statement) : CommandElabM Term := do
@@ -124,6 +125,7 @@ def Book.drawnAgainst (b : Book) (rs : Array Record) (s : Statement) : Bool :=
 
 /-- One drawing in which all of them hold, and each is about something. -/
 def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
+  let b := b.bare
   [false, true].any fun fresh =>
     ((b.drawingOf (rs.toList.map (·.what.subject)) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
 

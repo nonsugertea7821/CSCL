@@ -7,6 +7,7 @@ set -eu
 source=$(realpath "$1"); words=$(realpath "$2"); wanted=$(realpath "$3"); made=$(realpath "$4"); seen=""; [ $# = 4 ] || seen=$(realpath "$5")
 cd "$(dirname "$0")"
 one=$(sed -n 's/^mark one "\(.*\)"$/\1/p' dict/en.cscl); is=$(sed -n 's/^mark is "\(.*\)"$/\1/p' dict/en.cscl)
+an=$(sed -n 's/^sound "'"$one"'" before "[^"]*" "\(.*\)"$/\1/p' dict/en.cscl); one="\\($one\\|$an\\)"
 define="^$one [^ ]* [^ ]* $is $one "
 # The words alone may not be told apart yet: that is looked at when all is in.
 hear() { (set -f; IFS='
@@ -14,11 +15,16 @@ hear() { (set -f; IFS='
 open() { if grep '\[OPEN\]\|FAIL' "$1"; then echo "[FAIL] command:design / code:open"; rm "$1"; exit 1; fi; }
 cp "$source" "$made.cscl"; cp "$words" "$made.en.cscl"
 new=$(grep -i "$define" "$wanted" || true)
-if [ -n "$new" ]; then
-  hear "$source" "$words" "$new" > "$made.said"; open "$made.said"
-  sed 's/.* \/ define:"\(.*\)" \/ dictionary:.*/\1/' "$made.said" >> "$made.cscl"
-  sed "s/.* \/ dictionary:\"\(.*\)\"$/\1/; s/'/\"/g" "$made.said" >> "$made.en.cscl"
-fi
+# In whatever order they are said: what can be read by now goes in, and then the rest is tried again.
+while [ -n "$new" ]; do
+  hear "$made.cscl" "$made.en.cscl" "$new" > "$made.said"
+  grep '^\[OK\]' "$made.said" > "$made.read" || { rm "$made.read"; open "$made.said"; }
+  sed 's/.* \/ define:"\(.*\)" \/ dictionary:.*/\1/' "$made.read" >> "$made.cscl"
+  sed "s/.* \/ dictionary:\"\(.*\)\"$/\1/; s/'/\"/g" "$made.read" >> "$made.en.cscl"
+  sed 's/^\[OK\] text:"\(.*\)" \/ define:.*/\1/' "$made.read" > "$made.done"
+  new=$(echo "$new" | grep -vxFf "$made.done" || true); rm "$made.read" "$made.done"
+done
+if ! grep -qvi "$define" "$wanted"; then rm -f "$made.said"; echo "[OK] command:design / source:$made.cscl / words:$made.en.cscl"; exit; fi
 hear "$made.cscl" "$made.en.cscl" "$(grep -vi "$define" "$wanted")" > "$made.said"; open "$made.said"
 sed 's/.* \/ source:"\(.*\)" \/ reads:".*/\1/' "$made.said" | awk '{ print "need_" NR " = " $0 }' >> "$made.cscl"
 rm "$made.said"

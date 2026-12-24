@@ -48,7 +48,7 @@ sh cscl/write.sh exit42 runnable "part_of stands_at worth followed_by" cscl/samp
 まだ足りない所:
 
 - **プログラムの中の命令に、まだ種差が無い。** `mov_di` は「値が 191 の 1 バイト」としか書いておらず、ただの数 191 と区別できない（並べて書くと `same_content` で拒まれる）。命令であることは、名前にしか無い。種差の形は下の 4 で決まった。まだここへつないでいない。
-- 語は使う前に書く必要があるので、プログラムを**後ろから**書く。
+- 原稿では、語を使う前に書く必要があるので、プログラムを**後ろから**書く。英文で書けば、前から書ける（「設計を文で書く」の節）。
 - 渡せる数は 255 まで。それより大きい数を 4 バイトに分ける規則が無い。
 - 読み込む番地（0x400000）は、まだバイトの値として書いている。
 
@@ -173,7 +173,7 @@ sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl
 
 ### 動いたものが、要求に合うか
 
-ログインの設計は、命令 16 個の並びで書いた（`samples/login/program.cscl`）。173 バイトになり、OS が直接動かす。
+ログインの設計は、命令 16 個の並びで書いた（次の節）。173 バイトになり、OS が直接動かす。
 
 1. 失敗回数を読み、合言葉を 1 文字読む。
 2. 「1 増やした数」を用意する。
@@ -195,7 +195,23 @@ sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl
 
 これは全部の場合を動かして比べた**試験**で、命令の意味から導いた証明ではない。失敗回数が 4 以上で始まる場合は、要求に無く、試していない。
 
-まだ: ほかの変わらないものの扱い、起きる順番、命令の意味から要求を証明すること。
+### 設計を文で書く
+
+`samples/login/program.hear` に、命令の並びを前から順に書く。
+
+> A checking piece is a matching piece that precedes a narrow piece that holds 42 and that precedes a clearing piece that precedes a bounding piece.
+
+```
+checking = cmp_at_sp { before(_, one { given(_, 42), before(_, same_cx_dx { before(_, bounding) }) }) }
+```
+
+- `bounding piece` はこの後の文で決めてよい。読めるものから原稿に入れ、残りをもう一度読む、を道具が繰り返す。
+- `and that precedes` の掛かり先は 2 通りある。同じ線の先を 2 度言う読み（1 つの命令が、2 つのものに先立つ）は、ほかに読みがあれば捨てる。
+- 手で書いた原稿と、名前のほかは同じものになり、同じ 173 バイトが出る。
+
+命令の名前（`matching` `clearing` など）は、まだバイトの並びに付けた名前でしかない。名前どおりに働くことは、動かして確かめているだけである。
+
+まだ: 命令を、働き（次の状態）で選ぶこと。ほかの変わらないものの扱い、起きる順番、命令の意味から要求を証明すること。
 
 ### コメントを外して分かった穴
 

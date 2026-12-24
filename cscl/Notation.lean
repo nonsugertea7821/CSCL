@@ -297,6 +297,17 @@ partial def Target.loose : Target → List Name
   | .outer 0 n => [n]
   | _ => []
 
+/-- Is one thing told twice of what stands at the other end of the same line? Then the second was most likely meant of another thing:
+such a reading gives way to one in which this is not so. -/
+partial def Target.twice : Target → Bool
+  | .con _ ds =>
+    let told := ds.filterMap fun (Dif.mk q r u t) => if q == .some then (match t with | .con .. | .word _ => some (r, u) | _ => none) else none
+    told.eraseDups.length < told.length || ds.any fun (Dif.mk _ _ _ t) => t.twice
+  | .said _ _ _ s t => s.twice || t.twice
+  | _ => false
+/-- Of several readings, those in which nothing is told twice, if there are any. -/
+def onceTold {α : Type} (f : α → Target) (l : List α) : List α := match l.filter fun x => !(f x).twice with | [] => l | l => l
+
 /-- "Every state that stands at a byte ... what that byte takes": the byte is spoken of on both sides. Then it is the byte that is
 spoken of: at none such stands a state of which it does not hold. -/
 def Book.lift (b : Book) (n d : Bool) (g : Name) (ds es : List Dif) : List Target :=
@@ -909,6 +920,9 @@ partial def Book.grow (b : Book) (rules : List (Target × List Dif)) (d : Drawin
         if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
   return d
 
+/-- The entries that say what a word is, without the texts and the rules of the grammar: all that a drawing asks for. -/
+def Book.bare (b : Book) : Book := b.filter fun e => e.form.isSome || e.ends.isSome || e.number || e.successor
+
 /-- One drawing with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. -/
 def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option Drawing := do
@@ -928,7 +942,7 @@ def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List D
   return d
 
 def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option (Drawing × Nat) :=
-  (b.drawingOf [s] rules grown fresh).map (·, 0)
+  (b.bare.drawingOf [s] rules grown fresh).map (·, 0)
 
 /-- What to draw for a thing that is `s` and not `t`. -/
 def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=
@@ -937,6 +951,7 @@ def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Targe
 
 /-- Is there a drawing in which a thing is `s` and not `t`, and what is laid down holds? `true` settles it; `false` says nothing. -/
 def Book.drawnApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Bool :=
+  let b := b.bare
   (if plain then [s] else b.denying s t).any fun x => (if plain then [false] else [false, true]).any fun fresh =>
     ((b.drawing x rules (grown := true) (fresh := fresh)).bind fun (d, i) => do return !(← b.counts d t i []) && (← laid d)).getD false
 

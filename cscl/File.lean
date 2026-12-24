@@ -100,7 +100,7 @@ def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
 def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM ByteArray := do
-  let b : Book := entries.getState (← getEnv)
+  let b := Book.bare (entries.getState (← getEnv))
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.getString!} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
     let some e := (b.find? (·.name == r)).bind (·.ends) | fail s!"code:not_a_morphism / of:{r.getString!}"
