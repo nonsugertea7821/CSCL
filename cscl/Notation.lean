@@ -158,6 +158,7 @@ def Book.surface (b : Book) (s : String) : String :=
 def Book.normal (b : Book) (s : String) (free : Bool := false) : String :=
   if b.gap.isEmpty then s else
   let s := (s.replace (b.mark "open") (b.gap ++ b.mark "open" ++ b.gap)).replace (b.mark "close") (b.gap ++ b.mark "close" ++ b.gap)
+  let s := if free then s.replace "," "" else s
   let s := if free then (if s.endsWith "." then (s.dropEnd 1).toString else s).decapitalize else s
   let sounds := b.toList.filterMap fun e => match e.name, e.text with
     | .str (.str .anonymous "sound") w, some (.rule r) => (r.splitOn " ")[1]?.map (·, w)
@@ -317,7 +318,13 @@ mutual
 /-- All concepts a text can begin with, each with the rest of the text. -/
 partial def Book.readCon (b : Book) (cs : List Char) (ds : List Dif) (w : Reading := {}) : List ((Name × List Dif) × List Char) :=
   if b.nounFirst then (b.nouns cs).flatMap fun (n, r) =>
-    ((n, []), r) :: ((b.link r w.free).flatMap (b.readDifs · w)).map fun (ds, r) => ((n, ds), r)
+    let which := if !w.free then [] else (b.link r true).flatMap fun r => (b.eat (b.mark "is") r).toList.flatMap fun r =>
+      (b.kinds r).filterMap (fun (k, r) => if (b.above k).contains n then some ((k, ([] : List Dif)), r) else none) ++
+      -- "That is not locked": of the genus, and not what sets it apart.
+      ((b.eat (b.mark "not") r).toList.flatMap b.kinds).filterMap fun (k, r) => match b.form? k with
+        | some (g, [d]) => if g == n then d.deny.map fun d => ((n, [d]), r) else none
+        | _ => none
+    ((n, []), r) :: which ++ ((b.link r w.free).flatMap (b.readDifs · w)).map fun (ds, r) => ((n, ds), r)
   else (b.nouns cs).map (fun (n, r) => ((n, ds), r)) ++ (b.readDif cs w).flatMap fun (d, r) => b.readCon r (ds ++ [d]) w
 /-- Differentiae one after the other, joined by "and". -/
 partial def Book.readDifs (b : Book) (cs : List Char) (w : Reading) : List (List Dif × List Char) :=
@@ -334,6 +341,11 @@ partial def Book.readOnly (b : Book) (cs : List Char) (w : Reading) : List (List
     (b.verbs cs w).flatMap fun ((n, u, d), r) => if d || !b.verbFirst u || from' < r.length then [] else (b.things r w).filterMap fun ((q, x), r) => match q, x with
       | some (.least 1), .con y ys => (ys.mapM Dif.deny).map fun ys => (ys.map fun e => Dif.mk .no n u (.con y [e]), r)
       | _, _ => none
+/-- Words that say of what kind a thing is, said by themselves: "is locked". -/
+partial def Book.kinds (b : Book) (cs : List Char) : List (Name × List Char) :=
+  b.toList.filterMap fun e => match e.text with
+    | some (.noun t) => ((b.rule "single" t).bind (b.eat · cs)).map (e.name, ·)
+    | _ => none
 partial def Book.nouns (b : Book) (cs : List Char) : List (Name × List Char) :=
   b.toList.filterMap fun e => match e.text with
     | some (.noun t) => ((b.eat t cs).or (b.eat (b.many t) cs)).map (e.name, ·)
@@ -401,7 +413,16 @@ partial def Book.readSaid (b : Book) (cs : List Char) (w : Reading := {}) : List
           (Target.said n all d (b.place [] (.con g ds)) (b.place [] (.con ((b.above g).getLast?.getD g) es)), r')
       let lifted := if !all || (b.place [] (.con g es)).loose.isEmpty then [] else (b.lift n d g ds es).map (·, r')
       plain ++ lifted
-  whole ++ short
+  -- "Every one is locked", "is not locked", "must be locked".
+  let kind := if !w.free || !b.nounFirst then [] else
+    let none' := ((b.eat (b.mark? "none") cs).map (true, true, ·)).toList
+    (start ++ none').flatMap fun (all, d, r) => (b.readCon r [] w).flatMap fun ((g, ds), r) =>
+      let must := if d then [] else (b.eat (b.mark "must") r).toList.flatMap fun r => (r, false) :: (b.eat (b.mark "not") r).toList.map (·, true)
+      let is := (b.eat (b.mark "is") r).toList.flatMap fun r => (r, false, d) :: if d then [] else (b.eat (b.mark "not") r).toList.map (·, false, true)
+      (is ++ must.flatMap fun (r, no) => (b.eat (b.mark "be") r).toList.map (·, true, no)).flatMap fun (r, n, no) =>
+        ((b.kinds r).filter fun (k, _) => (b.above k).getLast? == (b.above g).getLast?).flatMap fun (k, r) => (if all && no && !d && !n then [all, false] else [all]).map fun all =>
+          (Target.said n all no (b.place [] (.con g ds)) (.con k []), r)
+  whole ++ short ++ kind
 partial def Book.hearSaid (b : Book) (cs : List Char) (w : Reading := {}) : List Target :=
   (b.readSaid cs w).filterMap fun (t, r) => if r.isEmpty then some t else none
 end

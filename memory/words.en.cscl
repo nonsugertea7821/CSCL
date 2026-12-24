@@ -115,3 +115,6 @@ verb drafted_by "drafted" done before by
 verb gathers "gather" s
 verb tried_by "tried" done before by
 verb checked_by "checked" done before by
+noun quality "quality" with plural
+verb told_by "told" done before by
+verb merged_into "merged" done before into

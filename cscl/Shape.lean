@@ -527,16 +527,28 @@ structure Supposed where
   verb : Bool := false
   after : Nat := 0
   open' : Bool := false
+  /-- It is a kind of this; what sets it apart is not said. -/
+  kind : Option Name := none
 
 /-- What an unknown word can be, by the endings and prepositions of the dictionary. -/
-def suppose (w : String) (rest : List String) : CommandElabM (List Supposed) := do
+def suppose (w : String) (rest ws : List String) : CommandElabM (List Supposed) := do
   let ps := pieces.getState (← getEnv)
   let b : Book := entries.getState (← getEnv)
+  let rest := if rest.head? == some (b.mark? "only") then rest.drop 1 else rest
+  -- "A locked account": of what kind the thing is.
+  let nouns := b.toList.filterMap fun e => match e.text with | some (.noun t) => if (t.splitOn b.gap).length == 1 then some (e.name, t) else none | _ => none
+  let has (l : List String) := nouns.filter fun (_, t) => l.contains t || l.contains (b.many t)
+  let genera := if (has (rest.take 1)).isEmpty then has ws else has (rest.take 1)
+  let kinds : List Supposed := genera.map fun (g, t) =>
+    let whole := b.join [w, t]
+    let rule (r c : String) : Entry := { name := (Name.mkSimple r).str whole, text := some (.rule c) }
+    { name := w.toName, kind := some g, line := "noun " ++ w ++ " \"" ++ w ++ "\" of " ++ g.getString!
+      entries := [{ name := w.toName, text := some (.noun whole), form := some (g, []) }, rule "many" (b.join [w, b.many t]), rule "single" w] }
   let ends := ps.toList.filterMap fun (k, n, ts) => if k == "ending" && ts.size == 7 && ts[3]!.isEmpty then some (n, ts[0]!, ts[1]!, ts[2]!) else none
   let before := rest.head?.bind fun p => (ps.find? fun (k, _, ts) => k == "preposition" && ts.back? == some p).map fun (_, n, _) => (n, p)
   let entry (n : Name) (t : Text) : Entry := { name := n, text := some t }
   let many (a c : String) : Entry := entry ((Name.mkSimple "many").str a) (.rule c)
-  return ends.flatMap fun (e, one, more, no) =>
+  return kinds ++ ends.flatMap fun (e, one, more, no) =>
     -- The word can be there as it is said of one, or as it is said of more.
     let stems := ([one, more].filterMap fun x => if w.endsWith x && x.length < w.length then some (w.dropEnd x.length).toString else none).eraseDups
     -- For a verb the ending is taken off if there is one, by whatever entry has it.
@@ -577,7 +589,7 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
   let b : Book := entries.getState (← getEnv)
   let looks := signs.getState (← getEnv)
   let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r)
-  let all ← unknown.mapM fun w => suppose w ((ws.dropWhile (· != w)).drop 1)
+  let all ← unknown.mapM fun w => suppose w ((ws.dropWhile (· != w)).drop 1) ws
   let sets := all.foldr (fun (a : List Supposed) l => a.flatMap fun x => l.map (x :: ·)) [[]]
   let gap := `something
   let mut found : List (Nat × String) := []
@@ -593,7 +605,7 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
     let ts := ts.foldl (fun (l : List Target) t => if l.any (source book · == source book t) then l else l ++ [t]) []
     for t in ts do
       let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
-      let made := s.map fun x => if !x.verb then s!"{x.name} {eq} object" else
+      let made := s.map fun x => if let some g := x.kind then s!"{x.name} {eq} {g.getString!} \{ ? }" else if !x.verb then s!"{x.name} {eq} object" else
         let e := ((endsIn book x.name t []).head?).getD ("?", "?")
         s!"{x.name} {eq} morphism({e.1}, {e.2})"
       -- What is there already between the same two: the new one has to differ from each.

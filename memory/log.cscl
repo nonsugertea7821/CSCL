@@ -196,3 +196,9 @@ number_open = report { because(syntax_tried), saying(syntax[1..] : syntax { trie
 checked_by = morphism(proposal, tool)
 one_check = interpretation { because(gathered), saying(must(proposal[all] : proposal { checked_by[1](_, tool) })) }
 one_check_runs = report { because(one_check), saying(proposal[all] : proposal { checked_by[1](_, tool) }) }
+
+quality = object
+told_by = morphism(quality, difference)
+merged_into = morphism(proposal, language)
+merged = interpretation { because(one_check_runs), saying(proposal[1..] : proposal { merged_into(_, language) }) }
+quality_heard = report { because(design_drafted), saying(quality[all] : quality { told_by(_, difference) }) }

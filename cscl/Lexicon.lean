@@ -41,6 +41,8 @@ said of one, of more, and after "must". -/
 syntax (name := numberEntry) &"ending " ident ppSpace str &" many " str (&" not " str)? (&" with " str str str)? : cscl_entry
 syntax (name := prepositionEntry) &"preposition " ident ppSpace str : cscl_entry
 syntax (name := nounNumberEntry) &"noun " ident ppSpace str &" with " ident : cscl_entry
+/-- A word that stands before the noun of its genus: a locked account. -/
+syntax (name := nounOfEntry) &"noun " ident ppSpace str &" of " ident : cscl_entry
 syntax (name := verbNumberEntry) &"verb " ident ppSpace str ident (&" before " ident)? : cscl_entry
 
 /-- One word of CSCL for one word of Lean. The notation has no words of its own: the marks do the joining, and what a word between
@@ -219,6 +221,16 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     let help (i : Nat) := if (stx.getArg 6).getNumArgs > 1 then (⟨(stx.getArg 6).getArg i⟩ : TSyntax `str).getString else ""
     own "ending" #[text 2, text 4, no, help 1, help 2, help 3] ""
   | ``prepositionEntry => own "preposition" #[] (text 2)
+  | ``nounOfEntry =>
+    let genus := (stx.getArg 4).getId.toString
+    let some (_, _, ts) := all.find? fun (k, n, _) => k == "noun" && n == genus | throwError "[FAIL] entry:{key} / code:no_text / of:{genus}"
+    let g := ts.back!
+    own "noun" #[] (text 2)
+    let b : Book := entries.getState env
+    let whole := b.join [text 2, g]
+    word (.noun whole)
+    newRule "many" whole (b.join [text 2, b.many g])
+    newRule "single" whole (text 2)
   | ``nounNumberEntry =>
     let e ← piece "ending" 4
     own "noun" #[] (text 2 ++ e[0]!)

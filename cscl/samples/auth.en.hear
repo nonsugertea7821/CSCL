@@ -11,3 +11,8 @@ Every user owns exactly one account.
 Every session that a user starts belongs to an account.
 Every session expires.
 Every session owns an account.
+Every account that at least 3 failures happened on is locked.
+No session belongs to a locked account.
+Every session belongs to an account that is not locked.
+Every session used a wrong password.
+Every account moves only to an account that at most 3 failures happened on.

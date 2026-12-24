@@ -113,6 +113,8 @@ sh cscl/hear.sh en cscl/samples/auth.cscl cscl/samples/auth.en.cscl "Every sessi
 | Every session that a user starts belongs to an account. | `user = object`、`starts = morphism(user, session)` |
 | Every session expires. | `expires = morphism(session, something)`。射には 2 つの端が要る。何に対してかを文が言っていないので `something` になる |
 
+形容詞は、種差に付けた名前として扱う。`noun locked "locked" of account` と書くと、`a locked account`、`is locked`、`that is locked` が読める。`that is not locked` は、定義の種差を否定して読む（失敗が高々 2 回のアカウント）。辞書に無い形容詞には、`wrong = password { ? }` のように**種差を空けた案**を出す。`?` は筆者が埋める。
+
 - 案をそのまま足すと、同じ文が 1 通りに読める（検査に入れてある）。
 - 1 文に無い語が 4 つ以上あると、案は出さない。文を短くする。
 - 名詞か動詞かと、どの種類の間の射かは文の形から決まる。同じ両端を持つ射がもうあれば `differs_from:[belongs_to]` のように並べる。そのどれとも違うことを種差で書けなければ、足さずに、ある語で書き直す。書けたかどうかは、まだ道具は確かめない。

@@ -1,4 +1,5 @@
 noun account "account" with plural
+noun locked "locked" of account
 noun password "password" with plural
 noun session "session" with plural
 noun failure "failure" with plural
