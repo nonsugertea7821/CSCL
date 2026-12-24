@@ -9,7 +9,7 @@ mkdir -p "$out"
 export LEAN_PATH="$out"
 for m in Word Notation Lexicon Front Dict Static; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
-for m in Words Trial Examples Samples; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
+for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
 # The records, then the same records with every name replaced by one that means nothing in any language: the outcome has to be
 # the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
@@ -69,7 +69,7 @@ L
 rustc -O -o "$out/run" samples/x86/run.rs
 lean --run "$out/vectors.lean" > "$out/vectors.txt"
 "$out/run" < "$out/vectors.txt"
-for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt; exit 1; }; done
+for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt "$out"/Reserved.txt; exit 1; }; done
 for f in memory refused; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:rebuild / code:records_differ / of:$f"; exit 1; }
   sed -f "$out/$f.sed" "$out/$f.txt" | diff - "$out/$f.n.txt" || { echo "[FAIL] check:rebuild / code:depends_on_names / of:$f"; exit 1; }
