@@ -1,0 +1,13 @@
+A failing change is a change that takes a password that opens no account that that change acts on.
+A passing change is a change that takes a password that opens an account that that change acts on.
+A rising change is a change that ends at a state that counts a number that a number that a state that that change starts at counts precedes.
+A locked state is a state that counts 3.
+A clear state is a state that counts 0.
+Every change starts at exactly one state.
+Every change ends at exactly one state.
+Every change acts on exactly one account.
+Every change takes exactly one password.
+Every state counts exactly one number.
+Every change that starts at a locked state ends at a locked state.
+Every failing change is rising.
+Every passing change ends at a clear state.

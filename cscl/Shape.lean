@@ -627,6 +627,17 @@ def hearFreely (s : String) : CommandElabM Unit := do
   let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b
   let text (st : Statement) := match b.say st with | .ok t => t | .error m => m
   let whole (st : Statement) := source (.said st.norm st.all st.denied st.subject st.says)
+  -- "A failing change is a change that ...": a new word, and what sets it apart.
+  if let m1 :: w :: n :: m2 :: m3 :: rest := ((b.normal s true).splitOn b.gap).filter (!·.isEmpty) then
+    if b.nounFirst && m1 == b.mark "one" && m3 == m1 && m2 == b.mark "is" then
+      if let some k := b.find? fun e => match e.text with | some (.noun t) => t == n | _ => false then
+        let read : List String := (b.readCon (b.gap.intercalate rest).toList [] { free := true }).filterMap fun ((g, ds), r) =>
+          let t := b.place [] (.con g ds)
+          if r.isEmpty && !ds.isEmpty && g == k.name && t.loose.isEmpty && b.sound t then some (source t) else none
+        if let [x] := read.eraseDups then
+          let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
+          logInfo m!"[OK] text:\"{s}\" / define:\"{w} {eq} {x}\" / dictionary:\"noun {w} '{w}' of {k.name.getString!}\""
+          return
   let found := (b.hear s (free := true)).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
   match found with
   | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
@@ -698,7 +709,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
       let b : Book := entries.getState (← getEnv)
       let found := match World.find b (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
-        | none => if b.drawnTogether facts then "yes" else "unknown"
+        | none => if b.drawnTogether facts then "yes" else
+          -- Of which no case was found, taken for itself: there the others may leave no room.
+          let none' := facts.filter fun r => ![false, true].any fun fresh => b.drawnWith facts r.what.subject (fresh := fresh)
+          s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do

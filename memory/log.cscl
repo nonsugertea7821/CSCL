@@ -202,3 +202,4 @@ told_by = morphism(quality, difference)
 merged_into = morphism(proposal, language)
 merged = interpretation { because(one_check_runs), saying(proposal[1..] : proposal { merged_into(_, language) }) }
 quality_heard = report { because(design_drafted), saying(quality[all] : quality { told_by(_, difference) }) }
+conflict_found = report { because(design_drafted), saying(language[1..] : language { finds(_, conflict { arises_from(_, condition) }) }) }

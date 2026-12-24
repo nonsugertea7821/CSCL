@@ -124,7 +124,8 @@ def Book.drawnAgainst (b : Book) (rs : Array Record) (s : Statement) : Bool :=
 
 /-- One drawing in which all of them hold, and each is about something. -/
 def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
-  ((b.drawingOf (rs.toList.map (·.what.subject)) (Book.rules rs b) (grown := true)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
+  [false, true].any fun fresh =>
+    ((b.drawingOf (rs.toList.map (·.what.subject)) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do

@@ -35,6 +35,9 @@ sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one 
 grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
 (set -f; IFS='
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
+# What a login has to do, said in sentences: the source comes out of them, and where two of them leave no case, that is said.
+sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/need.hear "$out/need" > "$out/need.txt" & pids="$pids $!"
+{ sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
 # Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
@@ -120,6 +123,8 @@ diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sa
 diff samples/auth.en.txt "$out/heard.txt" || { echo "[FAIL] check:language / code:sample_differs / of:heard"; exit 1; }
 grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] : user { owns[1](_, account) }"' "$out/owns.txt" || { cat "$out/owns.txt"; echo "[FAIL] check:language / code:proposal_not_read"; exit 1; }
 diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
+diff samples/login/need.cscl "$out/need.cscl" || { cat "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:need"; exit 1; }
+[ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }
 for p in $written; do wait "$p" || true; done

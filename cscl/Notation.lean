@@ -736,7 +736,9 @@ partial def Book.countsDif (b : Book) (d : Drawing) (dif : Dif) (i : Nat) (out :
       | some m => match d.spots.findIdx? (· == .number m) with
         | some j => pure #[(r, u, j)]
         -- The number beside it is not drawn: nothing but that it is a number is known of it.
-        | none => if b.isWord t then return q.bounds.1 ≤ 1 && q.bounds.2.all (1 ≤ ·) else if sure then return false else failure
+        -- No line goes to it, so what has to have one is not it.
+        | none => if b.isWord t then return q.bounds.1 ≤ 1 && q.bounds.2.all (1 ≤ ·) else if sure then return false else
+          if (b.flat t).2.any (fun (.mk q r _ _) => 0 < q.bounds.1 && !b.isNext r) then return q.bounds.1 == 0 else failure
     else pure (d.at' i)
   let mut hits := 0
   for (r', u', j) in around do
@@ -820,22 +822,28 @@ partial def Book.draw (b : Book) (t : Target) (i : Nat) (out : List Nat) (d : Dr
         let (d, j) := d.add (.thing (b.flat t).1)
         b.draw t j (i :: out) (join d j) grown fresh
 
+/-- Are as many lines there as the rules allow? Then what is asked is asked of the one that is there, and no line is added. -/
+def Book.fullAt (b : Book) (rules : List (Target × List Dif)) (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Bool :=
+  let here := ((d.at' i).filter fun (x, y, _) => x == r && y == u).size
+  0 < here && rules.any fun (s, ds) => b.counts d s i [] == some true && ds.any fun (.mk q r' u' t) =>
+    r' == r && u' == u && b.isWord t && q.bounds.2.any (· ≤ here)
+
 /-- Have the differentia hold of `i`, if there is one way only: the thing the line goes to is found, or there is one already, of which what
 the differentia asks is asked in turn. -/
-partial def Book.ask (b : Book) (dif : Dif) (i : Nat) (out : List Nat) : StateM Drawing Unit := do
+partial def Book.ask (b : Book) (dif : Dif) (i : Nat) (out : List Nat) (rules : List (Target × List Dif) := []) : StateM Drawing Unit := do
   let .mk q r u t := dif
   let d ← get
   if q == .no && b.isWord t then set (d.never i r u); return
   if q.bounds.1 == 0 || b.isNext r then return
   if b.countsDif d (.mk (.least q.bounds.1) r u t) i out true == some true then return
-  let (ys, d') := (b.solve t (some i :: out.map some)).run d
+  let (ys, d') := if b.fullAt rules d i r u then ([], d) else (b.solve t (some i :: out.map some)).run d
   if let [y] := ys then
     set (if u then d'.line r y i else d'.line r i y)
     return
-  if let .con .. := t then
+  if (match t with | .word _ | .con .. => !b.isWord t | _ => false) then
     if let [(_, _, y)] := ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).toList then
       unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
-      for e in (b.flat t).2 do b.ask e y (i :: out)
+      for e in (b.flat t).2 do b.ask e y (i :: out) rules
 
 /-- Draw what follows by the rules, as far as each time only one thing is left that a line can go to. Nothing new is thought up:
 a thing that is not there yet is not made. -/
@@ -846,7 +854,7 @@ partial def Book.fill (b : Book) (rules : List (Target × List Dif)) (d : Drawin
   for (s, ds) in rules do
     for i in List.range d.spots.size do
       unless b.counts d s i [] true == some true do continue
-      for dif in ds do d := ((b.ask dif i []).run d).2
+      for dif in ds do d := ((b.ask dif i [] rules).run d).2
   let size (d : Drawing) := d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
   return if changed && 0 < tries then b.fill rules d (tries - 1) else d
@@ -864,19 +872,27 @@ partial def Book.grow (b : Book) (rules : List (Target × List Dif)) (d : Drawin
   let open' := rules.flatMap fun (s, ds) => (spots.filter fun i => b.counts d s i [] == some true).flatMap fun i =>
     (ds.filter fun (.mk q r u t) => 0 < q.bounds.1 && !b.isNext r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false).map (i, ·)
   let found (numbers : Bool) : Option Drawing := open'.findSome? fun (i, .mk _ r u t) => do
-    guard (b.numericEnd r u == numbers)
+    guard (b.numericEnd r u == numbers && !b.fullAt rules d i r u)
     match (b.solve t [some i]).run d with
     | ([y], e) => return if u then e.line r y i else e.line r i y
     | _ => none
   if let some d := found false then return b.grow rules d (tries - 1) fresh
   let plain := open'.filter fun (_, .mk _ _ _ t) => b.isWord t
+  let full := b.fullAt rules d
   for (i, .mk _ r u t) in plain ++ open' do
-    if !b.numeric t && (match t with | .word _ | .con .. => true | _ => false) then
-      if b.isWord t then
+    if !b.numeric t && !full i r u && (match t with | .word _ | .con .. => true | _ => false) then
+      -- `fresh`: each line has its own thing at the end, so that what differs can differ.
+      if b.isWord t && !fresh then
         if let some (_, _, j) := (d.at' i).find? fun (_, _, j) => d.spots[j]? == some (.thing (b.flat t).1) then
           return b.grow rules (if u then d.line r j i else d.line r i j) (tries - 1) fresh
       let (d', j) := d.add (.thing (b.flat t).1)
       if let some d' := b.draw t j [i] (if u then d'.line r j i else d'.line r i j) true then return b.grow rules d' (tries - 1) fresh
+  -- What is asked of the one that is there.
+  for (i, dif) in open' do
+    let .mk _ r u _ := dif
+    if full i r u then
+      let d' := ((b.ask dif i [] rules).run d).2
+      if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
   if let some d := found true then return b.grow rules d (tries - 1) fresh
   for (i, .mk _ r _ t) in plain do
     -- A number that another rule settles is left to that rule.

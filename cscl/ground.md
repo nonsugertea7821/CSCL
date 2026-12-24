@@ -146,7 +146,31 @@ byte { worth(_, 191) }[all] : byte { at[0](state { moves_to(_, state { di[0](_, 
 sh cscl/note.sh interpretation text_first writer_settles "Every statement must come from a text."
 ```
 
-まだ: 値の増減（`[+1]`）、変わらないものの扱い、ログインの遷移。
+### 要求を文で書き、原稿にする
+
+```
+sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl cscl/samples/login/need.hear out
+```
+
+1 行に 1 文。先に語を決める文、次に要求の文を読む。
+
+| 文 | 原稿 |
+|---|---|
+| A failing change is a change that takes a password that opens no account that that change acts on. | `failing = change { takes(_, password { opens[0](_, account { acts_on(_change, _) }) }) }` |
+| Every failing change that starts at no locked state is rising. | `failing { starts_at[0](_, locked) }[all] : rising` |
+| Every passing change that starts at no locked state ends at a clear state. | `passing { starts_at[0](_, locked) }[all] : change { ends_at(_, clear) }` |
+
+- **変化を 1 つのものとして立てる。** `change` から `starts_at`（前の状態）と `ends_at`（後の状態）を引く。前と後を取り違えずに指せて、二重否定も `->` も要らない。
+- 「1 増える」は `next`（次の数）で書ける。文が長くなるので、`rising` と名付けて使う。一度に 7 語までという規範が、名前を付ける所を教える。
+- **当てはまる場面を作れない要求は、元の文で名指しする。** `conflict.hear` は「締め出し中はそのまま」「失敗すれば 1 増える」「合っていれば 0」を条件なしで並べたもので、こう止まる。
+
+```
+[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."
+```
+
+止まるのは「例を見つけられなかった」ときで、矛盾の証明ではない。例が見つかれば、両立することは確かである。
+
+まだ: ほかの変わらないものの扱い、起きる順番、設計（命令の並び）が要求を満たすことの証明。
 
 ### コメントを外して分かった穴
 

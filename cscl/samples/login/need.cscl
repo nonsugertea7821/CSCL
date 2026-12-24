@@ -1,0 +1,23 @@
+integer = number
+next    = successor(integer, integer)
+
+change, state, account, password = object
+starts_at = morphism(change, state)
+ends_at   = morphism(change, state)
+acts_on   = morphism(change, account)
+takes     = morphism(change, password)
+opens     = morphism(password, account)
+counts    = morphism(state, integer)
+failing = change { takes(_, password { opens[0](_, account { acts_on(_change, _) }) }) }
+passing = change { takes(_, password { opens(_, account { acts_on(_change, _) }) }) }
+rising = change { ends_at(_, state { counts(_, integer { next(integer { counts(state { starts_at(_change, _) }, _) }, _) }) }) }
+locked = state { counts(_, 3) }
+clear = state { counts(_, 0) }
+need_1 = change[all] : change { starts_at[1](_, state) }
+need_2 = change[all] : change { ends_at[1](_, state) }
+need_3 = change[all] : change { acts_on[1](_, account) }
+need_4 = change[all] : change { takes[1](_, password) }
+need_5 = state[all] : state { counts[1](_, integer) }
+need_6 = change { starts_at(_, locked) }[all] : change { ends_at(_, locked) }
+need_7 = failing { starts_at[0](_, locked) }[all] : rising
+need_8 = passing { starts_at[0](_, locked) }[all] : change { ends_at(_, clear) }
