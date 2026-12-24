@@ -211,3 +211,6 @@ stands_for = morphism(observation, state)
 taken_from = morphism(observation, processor)
 observation_fixed = interpretation { because(run_wanted), saying(must(observation[all] : observation { stands_for[1](_, state) })) }
 observation_tried = report { because(observation_fixed), saying(observation { taken_from(_, processor) }[1..] : observation { stands_for[1](_, state) }) }
+contradicts = morphism(statement, statement)
+readings_kept = interpretation { because(observation_fixed), saying(must(statement[all] : statement { contradicts[0](_, statement) })) }
+readings_counted = report { because(readings_kept), saying(observation[1..] : observation { stands_for[1](_, state) }) }
