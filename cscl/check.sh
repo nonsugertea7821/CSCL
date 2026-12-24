@@ -7,9 +7,21 @@ cd "$(dirname "$0")"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export out
+# What was compiled from the very same sources is not compiled again; build.sh looks at the sum of them.
+kept=../.cache/lean
+if [ ! -e "$out/sum" ] && [ -e $kept/sum ]; then
+  for m in Word Category Notation Lexicon Instance Static File Shape; do cp $kept/$m.olean "$out/"; done; cp $kept/libcscl.so $kept/sum "$out/"
+fi
 . ./build.sh
-for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
+# What a login has to do, said in sentences: the source comes out of them, and where two of them leave no case, that is said.
+# The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
+{ sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
+  echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
+  sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; } & pids="$pids $!"
+# That one is the longest, each step waiting for the last: what is started from here on gives way to it.
+renice -n 10 -p $$ > /dev/null 2>&1 || true
+for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
@@ -35,11 +47,6 @@ sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one 
 grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
 (set -f; IFS='
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
-# What a login has to do, said in sentences: the source comes out of them, and where two of them leave no case, that is said.
-# The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
-{ sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
-  echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
-  sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; } & pids="$pids $!"
 # A new way to read what is seen, which goes against the one that is kept.
 { sh fit.sh "$out/reread" - samples/login/reading.conflict.hear > "$out/reread.txt" || true; } & pids="$pids $!"
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
