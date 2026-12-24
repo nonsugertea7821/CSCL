@@ -342,3 +342,20 @@ record one_morpheme by human: every entry must be made_of most 1 morpheme
 - 数と打ち消しは、つながりの後、相手の前に置く。
 - つながりには両端の類を書く。補完の候補と、類の取り違えの検出に使う。
 - 試しで見つけた穴: 「どの送信も（原稿の一種）でなければならない」が通る。理由の記録が置き換えられても、それを理由とする記録に知らせが出ない。
+
+### 記憶を状態系の語として書く（方針）
+
+記憶専用の構文 `record … by … from …` は廃止へ向かう。記憶の種類も、一つ一つの記録も、ふつうの `concept` で書く（`samples/static/node.cscl`）。
+
+```
+concept decision is record with saying norm
+concept plain_source is decision with by me
+```
+
+定義した語は行の先頭に立てる（未実装）。次の行は、上の 2 行目と同じ意味になる。
+
+```
+decision plain_source with by me
+```
+
+残る課題: 文そのものを相手にする書き方（`saying` の先に `every … must be …` を置く）、置き換えなどの働きを法則として書くこと、「書いてある記録がすべて」という前提の置き方。
