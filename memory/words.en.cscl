@@ -118,3 +118,6 @@ verb checked_by "checked" done before by
 noun quality "quality" with plural
 verb told_by "told" done before by
 verb merged_into "merged" done before into
+noun observation "observation" with plural
+verb stands_for "stand" s before for
+verb taken_from "taken" done before from
