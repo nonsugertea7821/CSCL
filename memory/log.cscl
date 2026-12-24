@@ -61,3 +61,7 @@ arises_from = morphism(conflict, condition)
 to_prove  = interpretation { because(purpose), saying(must(language[all] : language { proves(condition) })) }
 proved    = report { because(to_prove), saying(language[1..] : language { proves(condition) }) }
 now_found = report { because(to_prove), saying(language[1..] : language { finds(conflict) }) }
+
+-- Where no proof is found, a case that breaks it is shown.
+shows = morphism(language, example)
+broken_shown = report { because(to_prove), saying(language[1..] : language { shows(example) }) }

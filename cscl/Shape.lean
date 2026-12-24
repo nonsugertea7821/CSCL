@@ -1,4 +1,4 @@
-import Static
+import Instance
 import Category
 
 /-! A notation told by its marks, not by its words, so that it cannot be taken for a natural language.
@@ -164,9 +164,6 @@ end
 Looked for by laying the differentiae side by side and not by a proof: each new record is held against all others, so one look
 has to be cheap. What only a proof would find is missed here; for claims the proof is looked for. -/
 
-/-- The least and the most that a differentia allows. -/
-def Quant.bounds : Quant → Nat × Option Nat
-  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
 
 mutual
 /-- Is all that is `x` also `c`, by what the two are defined by? -/
@@ -478,6 +475,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" list " ident,+)? (" ask 
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.getString!) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
     logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
+    -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
+    let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+    unless facts.isEmpty do
+      let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (List.range w.size).mapM (w.fits r.what.subject))
+      let found := match World.find (entries.getState (← getEnv)) (facts.map (·.what)) there [] with
+        | some (n, _) => s!"yes / size:{n}"
+        | none => "unknown"
+      logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
       for (s, _) in ← readText q.getString "ask" `shape_said shapeTokens do

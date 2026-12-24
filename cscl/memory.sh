@@ -6,9 +6,9 @@ cd "$(dirname "$0")"
 out=../.cache/lean
 mkdir -p "$out"
 export LEAN_PATH="$out"
-sum=$(cat Word.lean Category.lean Notation.lean Lexicon.lean Static.lean Shape.lean lean-toolchain | cksum)
+sum=$(cat Word.lean Category.lean Notation.lean Lexicon.lean Static.lean Instance.lean Shape.lean lean-toolchain | cksum)
 if [ "$(cat "$out/sum" 2>/dev/null)" != "$sum" ]; then
-  for m in Word Category Notation Lexicon Static Shape; do lean -o "$out/$m.olean" $m.lean; done
+  for m in Word Category Notation Lexicon Static Instance Shape; do lean -o "$out/$m.olean" $m.lean; done
   echo "$sum" > "$out/sum"
 fi
 file=$(mktemp --suffix=.lean)

@@ -2,7 +2,10 @@
 [OK] record:bound / どの接続もちょうど1つの口座に属する接続だ
 error: line:9 / [FAIL] record:hole / code:contradicts / of:[owned]
 [INFO] uses:4 / limit:7 / of:owned / reaches:6 / limit:59 / of:owned
+[INFO] facts:2 / hold_together:yes / size:3
 [YES] どの接続もどの「少なくとも3つの試みが失敗した口座」にも属しない接続だ / from:[owned]
 [NO] ある接続はある「少なくとも3つの試みが失敗した口座」に属する接続だ / from:[owned]
 [YES] どの接続もある「高々2つの試みが失敗した口座」に属する接続だ / from:[owned, bound]
-[UNPROVED] どの接続もある「高々1つの試みが失敗した口座」に属する接続だ
+[UNPROVED] どの接続もある「高々1つの試みが失敗した口座」に属する接続だ / fails_when:[belongs_to(session.1, account.1), belongs_to(session.2, account.1), failed(attempt.1, account.1), failed(attempt.2, account.1)]
+[UNPROVED] ある接続はある「ある試みが失敗した口座」に属する接続だ / fails_when:[belongs_to(session.1, account.1)]
+[UNPROVED] どの口座もちょうど1つの試みが失敗したある接続が属する口座だ / fails_when:[belongs_to(session.1, account.1)]

@@ -1,0 +1,151 @@
+import Static
+
+/-! Where no proof is found, a case in which the statement fails says more than that none was found: which premise is missing, or
+that there is a hole. It is looked for among a few things of each object. What is found is looked at once more by plain counting;
+that nothing is found says nothing. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- The least and the most that a differentia allows. -/
+def Quant.bounds : Quant → Nat × Option Nat
+  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
+
+/-- That a morphism goes from one thing to another, by the number of the pair; or how many of some hold. -/
+inductive Holds where
+  | link (v : Nat)
+  | not (f : Holds)
+  | count (lo : Nat) (hi : Option Nat) (fs : List Holds)
+  deriving Inhabited
+
+def Holds.and (fs : List Holds) : Holds := .count fs.length none fs
+def Holds.or (fs : List Holds) : Holds := .count 1 none fs
+
+/-- What is settled so far of each pair. -/
+abbrev Settled := Array (Option Bool)
+
+partial def Holds.known (a : Settled) : Holds → Option Bool
+  | .link v => a[v]!
+  | .not f => (f.known a).map (!·)
+  | .count lo hi fs =>
+    let (yes, open') := fs.foldl (fun (y, o) f => match f.known a with | some true => (y + 1, o) | none => (y, o + 1) | _ => (y, o)) (0, 0)
+    if yes + open' < lo || hi.any (· < yes) then some false
+    else if lo ≤ yes && hi.all (yes + open' ≤ ·) then some true else none
+
+/-- Settle what has to be so for `f` to be `want`; `none` when it cannot be. -/
+partial def Holds.force (want : Bool) (a : Settled) : Holds → Option Settled
+  | .link v => match a[v]! with
+    | none => some (a.set! v (some want))
+    | some b => if b == want then some a else none
+  | .not f => f.force (!want) a
+  | f@(.count lo hi fs) => match f.known a with
+    | some b => if b == want then some a else none
+    | none =>
+      let bounds := if want then some (lo, hi) else match lo, hi with
+        | 0, some h => some (h + 1, none)
+        | l + 1, none => some (0, some l)
+        | _, _ => none
+      match bounds with
+      | none => some a
+      | some (lo, hi) =>
+        let left := fs.filter fun f => (f.known a).isNone
+        let yes := (fs.filter fun f => f.known a == some true).length
+        let all (w : Bool) := left.foldlM (fun a f => f.force w a) a
+        if yes + left.length == lo then all true else if hi == some yes then all false else some a
+
+/-- A pair that is still open and bears on `f`. -/
+partial def Holds.open? (a : Settled) : Holds → Option Nat
+  | .link v => if a[v]!.isNone then some v else none
+  | .not f => f.open? a
+  | f@(.count _ _ fs) => if (f.known a).isSome then none else fs.findSome? (·.open? a)
+
+partial def settleAll (fs : List Holds) (a : Settled) : Option Settled := do
+  let b ← fs.foldlM (fun a f => f.force true a) a
+  if b == a then return b else settleAll fs b
+
+/-- A way for all to hold, within so many tries. -/
+partial def search (fs : List Holds) (a : Settled) : StateM Nat (Option Settled) := do
+  if (← get) == 0 then return none
+  modify (· - 1)
+  let some a := settleAll fs a | return none
+  match fs.findSome? (·.open? a) with
+  | none => return if fs.all (·.known a == some true) then some a else none
+  | some v =>
+    if let some r ← search fs (a.set! v (some true)) then return some r
+    search fs (a.set! v (some false))
+
+/-- `size` things of each object, and the pairs of each morphism. -/
+structure World where
+  book : Book
+  size : Nat
+  homs : Array (Name × Name × Name)
+
+def World.pair (w : World) (h i j : Nat) : Nat := (h * w.size + i) * w.size + j
+
+mutual
+/-- That the `i`th thing falls under the concept. `none`: it speaks of numbers or of sentences, which are not looked at here. -/
+partial def World.fits (w : World) (t : Target) (i : Nat) : Option Holds := do
+  return .and (← (w.book.flat t).2.mapM (w.fitsDif (w.book.flat t).1 · i))
+partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) : Option Holds := do
+  let .mk q f turned t := d
+  let h ← w.homs.findIdx? (·.1 == f)
+  let line (j : Nat) := Holds.link (if turned then w.pair h j i else w.pair h i j)
+  let (lo, hi) := q.bounds
+  match t with
+  | .itself =>
+    let (_, x, y) := w.homs[h]!
+    guard ((w.book.flat (.word x)).1 == own && (w.book.flat (.word y)).1 == own)
+    return .count lo hi [line i]
+  | .lit _ | .said .. => none
+  | t => return .count lo hi (← (List.range w.size).mapM fun j => return .and [line j, ← w.fits t j])
+end
+
+def World.says (w : World) (s : Statement) : Option Holds := do
+  let each ← (List.range w.size).mapM fun i => do
+    let (a, b) := (← w.fits s.subject i, ← w.fits s.says i)
+    let b := if s.denied then .not b else b
+    return if s.all then Holds.or [.not a, b] else .and [a, b]
+  return if s.all then .and each else .or each
+
+def sizeLimit : Nat := 4
+def tryLimit : Nat := 400
+
+/-- The least number of things of each object with which the premises hold and `more` too, and the pairs there. -/
+def World.find (b : Book) (premises : Array Statement) (more : World → Option (List Holds)) (about : List Name) : Option (Nat × List String) := do
+  let grow (hs : List Name) := (hs ++ hs.flatMap fun h => match (b.find? (·.name == h)).bind (·.ends) with
+    | some (x, y) => b.morphismsOf (.word x) ++ b.morphismsOf (.word y)
+    | none => []).eraseDups
+  let names := (List.range 5).foldl (fun hs _ => grow hs) (about ++ premises.toList.flatMap fun s => b.morphismsOf s.subject ++ b.morphismsOf s.says).eraseDups
+  let homs ← names.mapM fun h => do let (x, y) ← (← b.find? (·.name == h)).ends; return (h, x, y)
+  ((List.range sizeLimit).map (· + 1)).findSome? fun size => do
+    let w : World := { book := b, size, homs := homs.toArray }
+    let things := List.range size
+    -- What a morphism goes from and to may be a defined concept.
+    let ends ← homs.zipIdx.flatMapM fun ((_, x, y), h) => things.flatMapM fun i => things.mapM fun j => do
+      return Holds.or [.not (.link (w.pair h i j)), .and [← w.fits (.word x) i, ← w.fits (.word y) j]]
+    let all := (← more w) ++ (← premises.toList.mapM w.says) ++ ends
+    let a ← ((search all (Array.replicate (homs.length * size * size) none)).run tryLimit).1
+    -- What is left open does not matter; without it, all has to hold still.
+    let a := a.map fun v => some (v.getD false)
+    guard (all.all (·.known a == some true))
+    let root (n : Name) := (b.flat (.word n)).1.getString!
+    return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => things.flatMap fun i => things.filterMap fun j =>
+      if a[w.pair h i j]! == some true then some s!"{f.getString!}({root x}.{i + 1}, {root y}.{j + 1})" else none)
+
+/-- Look for a proof of the statement, or of its denial; without either, for a case in which it fails.
+`UNPROVED`: no proof was found, which does not say that there is none, unless there is such a case. -/
+def question (s : Statement) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
+  let near ← bearing ((records.getState (← getEnv)).filter (·.what.norm == s.norm)) s
+  let t ← s.term
+  if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"
+  else if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"
+  else match World.find b (near.map (·.what)) (fun w => return [.not (← w.says s)]) (b.morphismsOf s.subject ++ b.morphismsOf s.says) with
+    | some (_, ls) => logInfo m!"[UNPROVED] {text} / fails_when:[{", ".intercalate ls}]"
+    | none => logInfo m!"[UNPROVED] {text}"
+
+end Cscl

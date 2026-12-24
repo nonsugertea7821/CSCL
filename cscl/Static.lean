@@ -141,14 +141,4 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   modifyEnv (records.addEntry · new)
   return some text
 
-/-- Look for a proof of the statement, or of its denial. `UNPROVED`: neither was found, which does not say that there is none. -/
-def question (s : Statement) : CommandElabM Unit := do
-  let b : Book := entries.getState (← getEnv)
-  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
-  let near ← bearing ((records.getState (← getEnv)).filter (·.what.norm == s.norm)) s
-  let t ← s.term
-  if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"
-  else if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"
-  else logInfo m!"[UNPROVED] {text}"
-
 end Cscl
