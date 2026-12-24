@@ -109,7 +109,8 @@ pub fn read(t: &Ontology, raw: &crate::tc::Obj) -> Survey {
 
 /// The nodes under cscl/library, or with `tools` also those of the tool chain (memory).
 /// The library refers to no node of the tool chain, so it is closed.
-pub fn load(tools: bool) -> Survey {
+/// Returns the resolved names and the text as written.
+pub fn vocabulary(tools: bool) -> (Ontology, crate::tc::Obj) {
     reset();
     let mut raw = load_root(&root_name());
     if !tools {
@@ -120,7 +121,12 @@ pub fn load(tools: bool) -> Survey {
             .collect();
         raw.nodes.retain(|k, _| k.split_once('.').map_or(true, |(d, _)| own.contains(d)));
     }
-    read(&Ontology::new(raw.clone()), &raw)
+    (Ontology::new(raw.clone()), raw)
+}
+
+pub fn load(tools: bool) -> Survey {
+    let (t, raw) = vocabulary(tools);
+    read(&t, &raw)
 }
 
 impl Survey {
@@ -364,7 +370,7 @@ pub fn smallest_edge_cuts(e: &Edges) -> Vec<BTreeSet<(usize, usize)>> {
 }
 
 /// The edges inside one component.
-fn within(e: &Edges, c: &BTreeSet<usize>) -> Edges {
+pub fn within(e: &Edges, c: &BTreeSet<usize>) -> Edges {
     e.iter().enumerate().map(|(i, x)| if c.contains(&i) { x & c } else { BTreeSet::new() }).collect()
 }
 
@@ -527,7 +533,7 @@ impl Survey {
     }
 }
 
-fn say(fields: &[(&str, Value)]) {
+pub fn say(fields: &[(&str, Value)]) {
     println!("{}", line(State::Info, fields));
 }
 

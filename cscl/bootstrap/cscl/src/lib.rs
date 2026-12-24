@@ -26,3 +26,4 @@ pub mod compaction;
 pub mod derive;
 pub mod lean_laws;
 pub mod core_survey;
+pub mod roles_survey;
