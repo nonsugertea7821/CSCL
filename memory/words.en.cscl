@@ -110,3 +110,6 @@ verb offers "offer" s
 verb comes_from "come" s before from
 verb follows_from "follow" s before from
 verb brings "bring" s
+noun design "design" with plural
+verb drafted_by "drafted" done before by
+verb gathers "gather" s

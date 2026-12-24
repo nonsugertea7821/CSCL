@@ -182,3 +182,9 @@ change_heard = report { because(change_from_text), saying(change[1..] : change {
 brings = morphism(concept, difference)
 concept_earned = interpretation { because(text_first), saying(must(concept[all] : concept { brings(_, difference) })) }
 likeness_shown = report { because(concept_earned), saying(tool[1..] : tool { offers(_, word { names(_, concept { brings(_, difference) }) }) }) }
+
+design = object
+drafted_by = morphism(design, tool)
+gathers = morphism(proposal, change)
+design_drafted = interpretation { because(change_from_text), saying(must(design[all] : design { drafted_by(_, tool) })) }
+gathered = report { because(likeness_shown), saying(proposal[1..] : proposal { gathers(_, change) }) }
