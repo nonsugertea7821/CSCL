@@ -162,3 +162,8 @@ difference = object
 adds = morphism(explanation, difference)
 none_added = interpretation { because(told_by_itself), saying(must(explanation[all] : explanation { adds[0](difference) })) }
 some_added = report { because(none_added), saying(explanation[1..] : explanation { adds(difference) }) }
+
+-- How it is to be written: freely at first, with comments; what then stands in a comment only becomes a differentia. An instruction is told by what it does.
+draws = morphism(programmer, difference)
+worked_out    = interpretation { because(told_by_itself), saying(must(programmer[all] : programmer { draws(difference) })) }
+told_by_doing = report { because(told_by_itself), saying(command[1..] : command { turns_into(change), explained_by[0](explanation) }) }
