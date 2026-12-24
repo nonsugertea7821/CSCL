@@ -369,3 +369,13 @@ plain: source, contains none lean_text
 ```
 
 `名前: 類, 種差, 種差` の `:` と `,`、まとまりの `( )`、数字。残る課題は、関係の両端の指し方（`from` `to` `it` `itself` `other`）と、`outside` が裏で番号を振って区別していること。
+
+### Lean 側の辞書の縛り
+
+1 つの語は、Lean の 1 つの語にだけ結ぶ。2 語以上でできた右辺は複合語なので、CSCL で類と種差を書く。今は `code:more_than_one_word` の警告で知らせる。
+
+```
+relation more from number to number with at_least from to, no equal from to
+```
+
+残る課題: 型の中に隠れた類（`number` と `text` はどちらも `True` で、違いは型だけにある）、Lean の 1 語が裏で別の語の言い換えである場合（`≥` は `≤` の向き違い）、長さや逆順のような計算の語。

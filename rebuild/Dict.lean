@@ -12,7 +12,7 @@ given number : Nat → Prop := fun _ => True
 given text : String → Prop := fun _ => True
 given equal : {α : Type} → α → α → Prop := fun a b => a = b
 given at_least : Nat → Nat → Prop := fun a b => a ≥ b
-given more : Nat → Nat → Prop := fun a b => a > b
+relation more from number to number with at_least from to, no equal from to
 
 /-! `refers` says that something is about something else, and not how. That is talk about words and records, not about
 what they mean: its content is `True`, and so it is found to say nothing. -/
@@ -25,7 +25,7 @@ instance (a : Nat) : Decidable (number a) := inferInstanceAs (Decidable True)
 instance (a : String) : Decidable (text a) := inferInstanceAs (Decidable True)
 instance {α : Type} [DecidableEq α] (a b : α) : Decidable (equal a b) := inferInstanceAs (Decidable (a = b))
 instance (a b : Nat) : Decidable (at_least a b) := inferInstanceAs (Decidable (a ≥ b))
-instance (a b : Nat) : Decidable (more a b) := inferInstanceAs (Decidable (a > b))
+instance (a b : Nat) : Decidable (more a b) := inferInstanceAs (Decidable (((number a ∧ number b) ∧ at_least a b) ∧ ¬ equal a b))
 
 /-! ## Words of the machine: 64 bits, so that counting goes round -/
 

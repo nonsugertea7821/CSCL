@@ -386,6 +386,28 @@ def textOf (n : Name) (ts : Array (TSyntax `str)) (a b : Option (TSyntax `str)) 
   | [y, m], o => return some (.relation y m o)
   | _, _ => throwError "[FAIL] word:{n} / code:text_malformed"
 
+/-- The words of Lean a value is made of. Types and instances are left out: they are how Lean finds the word. -/
+partial def leanWords (e : Expr) : MetaM (Array String) := do
+  let e := e.consumeMData
+  if let some e' := e.etaExpandedStrict? then return ← leanWords e'
+  match e with
+  | .lam n t b i => withLocalDecl n i t fun x => leanWords (b.instantiate1 x)
+  | .forallE n t b i => do
+    let a ← if (← isProp t) then leanWords t else pure #[]
+    let c ← withLocalDecl n i t fun x => leanWords (b.instantiate1 x)
+    return #[if b.hasLooseBVars then "∀" else "→"] ++ a ++ c
+  | .app .. => do
+    let info ← getFunInfo e.getAppFn
+    let mut r ← leanWords e.getAppFn
+    -- `kind n` and `link n` are one word: the number only tells the open words apart.
+    if e.getAppFn.isConstOf ``kind || e.getAppFn.isConstOf ``link then return r
+    for (a, i) in e.getAppArgs.zipIdx do
+      if (info.paramInfo[i]?.map (·.isExplicit)).getD true then r := r ++ (← leanWords a)
+    return r
+  | .const n _ => return #[toString n]
+  | .lit _ => return #["literal"]
+  | _ => return #[]
+
 @[command_elab givenCmd] def elabGiven : CommandElab
   | `(given $n:ident $ts:str* $[turned $a:str $b:str]? $[: $ty]? := $v) => do
     let name ← fresh n
@@ -397,6 +419,10 @@ def textOf (n : Name) (ts : Array (TSyntax `str)) (a b : Option (TSyntax `str)) 
     let env ← getEnv
     let u := uses env (words.getState env) name
     unless u.isEmpty do setEnv before; throwError "[FAIL] word:{name} / code:given_uses_words / words:{u}"
+    -- One word, one word of Lean. What is made of more is to be written in CSCL, with a genus and a differentia.
+    if let some v := (env.find? name).bind (·.value?) then
+      let ws ← liftTermElabM (leanWords v)
+      if ws.size > 1 then logWarning m!"[WARN] word:{name} / code:more_than_one_word / of:{ws.toList}"
   | _ => throwUnsupportedSyntax
 
 @[command_elab conceptCmd] def elabConcept : CommandElab
