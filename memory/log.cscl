@@ -123,3 +123,12 @@ given_with = morphism(command, processor)
 turns_into = morphism(command, change)
 at_the_bottom = interpretation { because(change_runs), saying(must(command[all] : command { given_with(processor), turns_into[1](change) })) }
 commands_told = report { because(at_the_bottom), saying(command[1..] : command { given_with(processor) }) }
+
+-- What runs is run by a program in another language: no ground yet to speak of changes from. First a file of a program, as a state.
+file, byte, value = object
+consists_of  = morphism(file, byte)
+worth        = morphism(byte, value)
+relies_on    = morphism(file, language)
+ground_first = interpretation { because(change_runs), saying(must(file[all] : file { relies_on[1](language) })) }
+file_told    = aim { because(ground_first), saying(must(file[all] : file { consists_of(byte { worth[1](value) }) })) }
+no_ground    = report { because(ground_first), saying(byte[1..] : byte { worth[0](value) }) }

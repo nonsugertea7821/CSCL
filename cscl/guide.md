@@ -119,7 +119,7 @@ right_password = session[all] : not(stolen)
 
 ## 6. 処理を書く
 
-ここから先の `login` の書き方は**案で、まだ動きません**（`change.md`）。今の案ではこうなります。
+ここから先の `login` の書き方は**保留中の案で、まだ動きません**（`change.md`）。今の案ではこうなります。
 
 ```
 login = change(account, password)

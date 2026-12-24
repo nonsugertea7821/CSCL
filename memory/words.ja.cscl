@@ -77,3 +77,9 @@ verb heeds "従" u after ni
 noun command "命令"
 verb given_with "届" ku after ni
 verb turns_into "応" iru after ni
+noun byte "バイト"
+noun value "値"
+noun file "ファイル"
+verb consists_of "収め" iru after o turned ni passive
+verb worth "当た" ru after ni
+verb relies_on "頼" ru after ni
