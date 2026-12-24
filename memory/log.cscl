@@ -39,3 +39,10 @@ reading = object
 carries = morphism(syntax, reading)
 to_be_read = interpretation { because(next_change), saying(must(syntax[all] : syntax { carries(reading) })) }
 was_read   = report { because(to_be_read), saying(syntax[1..] : syntax { carries(reading) }) }
+
+-- The notation is to be readable by itself; for now some of it is not.
+explanation = object
+needs      = morphism(syntax, explanation)
+belongs_to = morphism(reading, language)
+plain_to_read = interpretation { because(to_be_read), saying(must(syntax[all] : syntax { needs[0](explanation) })) }
+not_yet_plain = report { because(plain_to_read), saying(syntax[1..] : syntax { needs(explanation) }) }
