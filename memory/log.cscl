@@ -33,3 +33,9 @@ rests_on  = morphism(change, precedent)
 shown_by  = morphism(precedent, language)
 by_history   = interpretation { because(next_change), saying(must(change[all] : change { rests_on(precedent) })) }
 with_history = report { because(by_history), saying(change[1..] : change { rests_on(precedent) }) }
+
+-- What is written in the notation is to be shown with its reading, for the person to judge it by.
+reading = object
+carries = morphism(syntax, reading)
+to_be_read = interpretation { because(next_change), saying(must(syntax[all] : syntax { carries(reading) })) }
+was_read   = report { because(to_be_read), saying(syntax[1..] : syntax { carries(reading) }) }
