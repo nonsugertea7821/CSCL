@@ -1,4 +1,3 @@
--- Which end of a morphism the thing itself is at, and words that a claim makes one.
 human, push, source, lean_text = object
 seen_by   = morphism(push, human)
 contains  = morphism(source, lean_text)

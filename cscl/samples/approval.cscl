@@ -1,10 +1,7 @@
--- 1. What there is, and the lines between.
 request, human = object
 made_by, approved_by = morphism(request, human)
 one_maker = request[all] : request { made_by[1](_, human) }
 
--- 2. The scene that is not to be: a request approved by the one who made that request.
 self_made = request { approved_by(_, human { made_by(_request, _) }) }
 
--- 3. That there is none such.
 proper    = request[all] : not(self_made)

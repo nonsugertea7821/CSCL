@@ -61,6 +61,29 @@ def newSign (role look : String) : CommandElabM Unit := do
 def sign (role : String) : CommandElabM String :=
   return (((signs.getState (← getEnv)).find? (·.1 == role)).map (·.2)).getD s!"<{role}>"
 
+/-- The lines on which a comment begins, those that follow one another as one. What a comment says is not in the source: it is either a
+differentia that is not told, or a reason that is not recorded, or it says again what is there. So there is none. -/
+def commentLines (look s : String) : List Nat := Id.run do
+  let mark := look.toList
+  let mut hit : List Nat := []
+  let mut last := 0
+  for (line, n) in (s.splitOn "\n").zipIdx 1 do
+    let mut cs := line.toList
+    let mut quoted := false
+    repeat
+      let c :: rest := cs | break
+      if !quoted && mark.isPrefixOf cs then
+        if last + 1 != n || hit.isEmpty then hit := hit ++ [n]
+        last := n
+        break
+      if c == '"' then quoted := !quoted
+      cs := rest
+  return hit
+
+def refuseComments (path s : String) : CommandElabM Unit := do
+  let ls := commentLines "--" s
+  unless ls.isEmpty do logError m!"[FAIL] file:{path} / code:comment / lines:{ls}"
+
 /-- A source with its marks replaced by the tokens for their parts, line for line. Of two marks that fit, the longer one is meant. -/
 def signed (s : String) : CommandElabM String := do
   let all := ((signs.getState (← getEnv)).map fun (r, l) => (r, l.toList)).qsort fun a b => a.2.length > b.2.length
@@ -189,6 +212,7 @@ def readFile (path : String) (cat : Name) (tokens : Parser.TokenTable) : Command
   readText (← IO.FS.readFile path) path cat tokens
 
 def dictionary (path : String) : CommandElabM Unit := do
+  refuseComments path (← IO.FS.readFile path)
   for (s, l) in ← readFile path `cscl_entry entryTokens do
     try entry s catch e => logError m!"line:{l} / {e.toMessageData}"
 

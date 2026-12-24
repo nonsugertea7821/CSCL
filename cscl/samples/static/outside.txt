@@ -1,6 +1,6 @@
 [OK] record:proper / どの申請もどの「その申請を出した人」も承認していないある人が承認した申請だ
-error: line:10 / [FAIL] code:none_outside / of:office
-error: line:11 / [FAIL] code:range_of_one / at:made_by
+error: line:9 / [FAIL] code:none_outside / of:office
+error: line:10 / [FAIL] code:range_of_one / at:made_by
 [SHOW] word:made_by / reads:[ある人が出した申請, ある申請を出した人]
 [SHOW] word:approved_by / reads:[ある人が承認した申請, ある申請を承認した人]
 [SHOW] word:works_in / reads:[ある部署に勤める人, ある人が勤める部署]

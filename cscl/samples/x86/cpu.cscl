@@ -1,8 +1,6 @@
--- The processor, as far as the programs here use it. The flags are kept as the two words compared last.
 thing cpu "計算機" has ax "甲" word, cx "乙" word, dx "丙" word, si "丁" word, di "戊" word,
   r8 "己" word, r9 "庚" word, r10 "辛" word, left "左" word, right "右" word
 
--- One instruction, one change, and its bytes.
 change lea_r8_si_30 of cpu then r8 si + 30
 code lea_r8_si_30 "4C 8D 46 1E"
 change lea_r9_cx_1 of cpu then r9 cx + 1

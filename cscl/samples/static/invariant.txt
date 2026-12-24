@@ -1,6 +1,6 @@
 [OK] record:owned / どの少なくとも3つの試みが失敗した口座もどの接続も属しない口座だ
 [OK] record:bound / どの接続もちょうど1つの口座に属する接続だ
-error: line:9 / [FAIL] record:hole / code:contradicts / of:[owned]
+error: line:8 / [FAIL] record:hole / code:contradicts / of:[owned]
 [INFO] uses:4 / limit:7 / of:owned / reaches:6 / limit:59 / of:owned
 [INFO] facts:2 / hold_together:yes / size:3
 [YES] どの接続もどの「少なくとも3つの試みが失敗した口座」にも属しない接続だ / from:[owned]

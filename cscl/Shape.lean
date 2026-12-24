@@ -485,6 +485,17 @@ def showWords (old : Environment) : CommandElabM Unit := do
         | none => " / such_as:none_found"
       logInfo m!"[SHOW] word:{e.name.getString!} / reads:{told (b.tell g ds)}{such}"
 
+/-- What the words that a statement makes say, without its names: to hold a comment against. -/
+def readBack (s : Option Syntax) : CommandElabM String := do
+  let some s := s | return ""
+  let b : Book := entries.getState (← getEnv)
+  let i := if (s.getArg 0).isIdent then s.getArg 0 else (s.getArg 0).getArg 0
+  let has (n : Name) := n.getString! == i.getId.toString
+  let told : Except String String → String := fun | .ok t => s!" / reads:{t}" | .error _ => ""
+  if let some r := (records.getState (← getEnv)).find? (has ·.name) then return s!" / of:{i.getId}{told (b.say r.what)}"
+  let some e := b.find? (has ·.name) | return s!" / of:{i.getId}"
+  return s!" / of:{i.getId}{match e.form with | some (g, ds) => told (b.tell g ds) | none => ""}"
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?
   (" write " ident " by " ident+ " to " str)? : command
@@ -495,9 +506,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
     for p in ps.getElems do
-      for (s, l) in ← readSigned (← IO.FS.readFile p.getString) p.getString `shape_stmt do
-        let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
+      let text ← IO.FS.readFile p.getString
+      let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
+      let stmts ← readSigned text p.getString `shape_stmt
+      for (s, l) in stmts do
         try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+      for n in commentLines (← sign "remark") text do
+        let near := stmts.find? fun (_, l) => n ≤ l
+        logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
@@ -527,6 +543,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
     if let (some w, some ms, some o) := (w, ms, o) then
       try
+        if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
         let ms ← ms.mapM known
         unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
         let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?

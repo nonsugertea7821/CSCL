@@ -1,7 +1,7 @@
 [OK] record:one_place / どのバイトもちょうど1つのプログラムに属するちょうど1つの数に位置するちょうど1つの数を持つバイトだ
 [OK] record:one_byte / どのプログラムも高々1つの「0に位置するバイト」が属するプログラムだ
-error: line:12 / [FAIL] code:range_of_one / at:holds
-error: line:13 / [FAIL] code:wrong_kind / at:part_of / expected:program / found:number
+error: line:11 / [FAIL] code:range_of_one / at:holds
+error: line:12 / [FAIL] code:wrong_kind / at:part_of / expected:program / found:number
 [INFO] uses:6 / limit:7 / of:one_place / reaches:6 / limit:59 / of:one_place
 [INFO] facts:2 / hold_together:yes / size:1
 [YES] どの144を持つバイトも145を持つバイトでない / from:[one_place]

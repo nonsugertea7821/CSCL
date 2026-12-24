@@ -1,19 +1,12 @@
--- The program that ends at once and gives back 42. It is told from its end, since a word has to be there before it is used.
--- No place and no length is counted by hand.
-
--- Ask the system for 60, "end".
 exit = mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }
--- What is to be given back, then the end.
 code = mov_di { runs(_, _), before(_, four { given(_, 42), before(_, exit) }) }
 
--- What the system has to know to load it: the kind and the rights, from where, to where (twice), how much (twice), in what steps.
 steps    = one { given(_, 0), before(_, one { given(_, 16), before(_, two { given(_, 0), before(_, four { given(_, 0), before(_, code) }) }) }) }
 how_much = size { before(_, size { before(_, steps) }) }
 where_to = two { given(_, 0), before(_, four { given(_, 64), before(_, two { given(_, 0), before(_, how_much) }) }) }
 again    = two { given(_, 0), before(_, four { given(_, 64), before(_, two { given(_, 0), before(_, where_to) }) }) }
 segment  = four { given(_, 1), before(_, four { given(_, 5), before(_, eight { given(_, 0), before(_, again) }) }) }
 
--- What it has to know of the file: a program for this processor, where to enter it, and how large the tables are.
 no_table = two { given(_, 0), before(_, two { given(_, 0), before(_, two { given(_, 0), before(_, segment) }) }) }
 tables   = two { given(_, 64), before(_, two { given(_, 56), before(_, two { given(_, 1), before(_, no_table) }) }) }
 places   = eight { given(_, 64), before(_, eight { given(_, 0), before(_, four { given(_, 0), before(_, tables) }) }) }

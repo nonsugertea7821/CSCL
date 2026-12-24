@@ -1,4 +1,3 @@
--- Words of the grammar.
 mark every "どの"
 mark some "ある"
 mark also "も"
@@ -21,7 +20,6 @@ mark unless "なければ"
 mark become "なら"
 mark being "あって"
 
--- Ends of sentences.
 say is: is
 say is_not: be, not
 say must: be, unless, become, not

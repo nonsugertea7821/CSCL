@@ -1,4 +1,3 @@
--- Japanese for the words of the memory: one morpheme each.
 noun concept "概念"
 noun word "語"
 noun form "形"
@@ -24,7 +23,6 @@ verb reads "読" mu after o done turned ni passive
 verb tells "語" ru after o turned ni passive
 verb pursued_by "望" mu after ga
 verb said_by "言" u after ga done turned o
--- Words of the records.
 noun source "原稿"
 noun syntax "構文"
 noun language "言語"
@@ -94,3 +92,12 @@ verb explained_by "明か" su after de turned o passive
 noun difference "差"
 verb adds "足" su after o turned ni passive
 verb draws "拾" u after o
+verb refuses "拒" mu after o turned ni passive
+verb known_by "映" ru after ni
+verb heard_by "聞" ku after de done turned o
+noun text "文"
+noun tongue "国語"
+noun order "順"
+verb written_with "綴" ru after de done turned o
+verb fixed_in "埋ま" ru after ni
+verb put_in "並" bu after ni turned o

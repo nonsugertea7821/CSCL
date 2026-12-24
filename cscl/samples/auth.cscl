@@ -1,4 +1,3 @@
--- The rules of an authentication, told as a data model, the states that have a name, and what is to hold.
 account, password, session, failure = object
 belongs_to  = morphism(session, account)
 used        = morphism(session, password)

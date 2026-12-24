@@ -1,4 +1,3 @@
--- What is never to be, asked of the premises. The count in `bound` has no part in it, and must not hide what is against `owned`.
 account, password, attempt, session = object
 failed     = morphism(attempt, account)
 belongs_to = morphism(session, account)

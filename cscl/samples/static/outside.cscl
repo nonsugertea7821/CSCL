@@ -1,4 +1,3 @@
--- Pointing at what is spoken of outside: that request, and not any request.
 request, human, office = object
 made_by, approved_by = morphism(request, human)
 works_in   = morphism(human, office)
