@@ -7,6 +7,6 @@ concept edge is number with more 5, no at_least 6
 -- These two can be.
 concept near is locked with no failures (number with at_least 4)
 ask late of account at number when limit at_least 1, no limit more at
--- A claim about nothing passes, so the warning above is what tells.
+-- With the word refused, no claim about it can be made.
 change clear of account when limit more 0 then limit 0
 claim clear of torn gives near

@@ -21,7 +21,7 @@ concept even is number with two divide it
 concept small is number with most 1 after number
 concept third is number with least 2 after number
 concept early is number with most 2 after number
-/-- warning: [WARN] word:Cscl.Trial.self_after / code:never_holds -/
+/-- error: [FAIL] word:Cscl.Trial.self_after / code:never_holds -/
 #guard_msgs in concept self_after is number with after itself
 
 relation next from number to number with after from to, no after to from
@@ -35,8 +35,6 @@ relation share from later to later with divide other from, divide other to
 #guard_msgs in #tell middle
 /-- info: ある「ある後続より後の高々1つの後続より後の後続」で割り切れる数 -/
 #guard_msgs in #tell even
-/-- info: 自分より後の数 -/
-#guard_msgs in #tell self_after
 
 /-- info: [OK] readings:1 / word:Cscl.Trial.middle -/
 #guard_msgs in #read "ある後続より後の後続"

@@ -10,3 +10,7 @@ error: line:13 / [FAIL] code:range_here / expected:[[all], [1..]]
 error: line:16 / [FAIL] code:wrong_kind / at:contains / expected:lean_text / found:sentence
 error: line:17 / [FAIL] code:range_missing / expected:[[all], [1..]]
 error: [FAIL] word:Memory.two / code:same_content / as:Memory.one
+error: line:20 / [FAIL] word:unwritten / code:no_text
+error: line:22 / [FAIL] word:Memory.gone / code:never_holds
+error: [FAIL] word:Memory.idle / code:same_content / as:Memory.seen
+error: line:25 / [FAIL] word:Memory.fewer / code:same_by_proof / as:Memory.few

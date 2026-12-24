@@ -122,19 +122,6 @@ def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : Comma
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
   attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind))
 
-mutual
-/-- The links a target speaks with, the words in it written out. -/
-partial def Book.linksOf (b : Book) : Target → List Name
-  | .word n => match b.form? n with
-    | some (g, ds) => b.linksOf (.word g) ++ ds.flatMap b.linksIn
-    | none => []
-  | .con g ds => b.linksOf (.word g) ++ ds.flatMap b.linksIn
-  | .said _ _ _ s t => b.linksOf s ++ b.linksOf t
-  | _ => []
-partial def Book.linksIn (b : Book) : Dif → List Name
-  | .mk _ r _ t => r :: b.linksOf t
-end
-
 /-- The records that can bear on a statement: those that share a link with it, or with one that does. Without a link in
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
 def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) := do

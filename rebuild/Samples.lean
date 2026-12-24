@@ -59,24 +59,22 @@ error: [FAIL] code:wrong_side / name:Cscl.login / expected:state
 #guard_msgs in #cscl "samples/refused/side.cscl"
 
 /--
-warning: [WARN] word:Cscl.vague / code:says_nothing
+error: [FAIL] word:Cscl.vague / code:says_nothing
 ---
-warning: [WARN] word:Cscl.vague / code:built_on_empty / reaches:[Cscl.refers]
+warning: [WARN] word:Cscl.later / code:built_on_empty / reaches:[Cscl.refers]
 ---
-warning: [WARN] word:Cscl.later / code:built_on_empty / reaches:[Cscl.refers, Cscl.vague]
----
-warning: [WARN] word:Cscl.ordered / code:says_nothing
+error: [FAIL] word:Cscl.ordered / code:says_nothing
 -/
-#guard_msgs in #cscl "samples/warned/refers.cscl"
+#guard_msgs in #cscl "samples/refused/refers.cscl"
 
 /--
-warning: [WARN] word:Cscl.torn / code:never_holds
+error: [FAIL] word:Cscl.torn / code:never_holds
 ---
-warning: [WARN] word:Cscl.edge / code:never_holds
+error: [FAIL] word:Cscl.edge / code:never_holds
 ---
-warning: [WARN] claim:clear / of:torn / code:holds_of_nothing
+error: line:12 / Unknown constant `torn`
 -/
-#guard_msgs in #cscl "samples/warned/never.cscl"
+#guard_msgs in #cscl "samples/refused/never.cscl"
 
 /--
 info: [OK] claim:login / of:locked / gives:locked

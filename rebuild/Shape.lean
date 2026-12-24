@@ -154,6 +154,8 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
   else if k == ``shapeOutside then
     for i in (stx.getArg 0).getSepArgs do
       let i : Ident := ⟨i⟩
+      -- It cannot be written out with other words, so it needs a text of its own.
+      if (inLexicon (← getEnv) (← fresh i)).isNone then throwErrorAt i "[FAIL] word:{i.getId} / code:no_text"
       let n := Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))
       if (stx.getArg 3).getNumArgs == 0 then make { name := ← fresh i } (← `(@[word] def $i : Outside → Prop := kind $n))
       else

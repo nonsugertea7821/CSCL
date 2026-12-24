@@ -45,7 +45,7 @@ partial def shape (ws : Array Name) (e : Expr) : MetaM Expr := do
   let e := (← instantiateMVars e).headBeta.consumeMData
   match e.getAppFn with
   | .const n _ =>
-    if ws.contains n || n == ``Ne then
+    if ws.contains n || n == ``Ne || n.getPrefix == `Cscl.Said then
       match ← delta? e with
       | some e => shape ws e
       | none => return e
@@ -173,6 +173,41 @@ partial def reach (env : Environment) (ws : Array Name) (n : Name) (seen : NameS
 def usesLimit : Nat := 7
 def reachLimit : Nat := 59
 
+/-- The open words a word comes down to, by their numbers. The same content has the same ones, for a link or a kind equals
+no other. `none`: they cannot be read off, so nothing is concluded from them. -/
+partial def openWords (env : Environment) (n : Name) : Option (Array Nat) :=
+  let rec go (todo : List Name) (seen : NameSet) (hit : Array Nat) : Option (Array Nat) :=
+    match todo with
+    | [] => some (hit.qsort (· < ·))
+    | c :: todo =>
+      if seen.contains c then go todo seen hit else
+      let seen := seen.insert c
+      if c == ``Sentence then go todo seen (if hit.contains 0 then hit else hit.push 0) else
+      if (env.getModuleIdxFor? c).any (env.header.moduleNames[·.toNat]!.getRoot == `Init) then go todo seen hit else
+      match (env.find? c).bind (·.value?) with
+      | none => go todo seen hit
+      | some v =>
+        let apps := collect v #[]
+        if apps.contains none then none else
+        let hit := apps.foldl (fun h x => match x with | some k => if h.contains k then h else h.push k | none => h) hit
+        go ((v.getUsedConstants.toList.filter fun c => c != ``kind && c != ``link) ++ todo) seen hit
+  go [n] {} #[]
+where
+  /-- The numbers put to `kind` and `link`. -/
+  collect (e : Expr) (r : Array (Option Nat)) : Array (Option Nat) :=
+    match e with
+    | .app .. =>
+      let f := e.getAppFn
+      let args := e.getAppArgs
+      let r := args.foldl (fun r a => collect a r) (if f.isConst then r else collect f r)
+      if f.isConstOf ``kind || f.isConstOf ``link then r.push ((args[0]?).bind (·.nat?)) else
+      if f.isConstOf ``kindOf then r.push none else r
+    | .const n _ => if n == ``kind || n == ``link || n == ``kindOf then r.push none else r
+    | .lam _ t b _ | .forallE _ t b _ => collect b (collect t r)
+    | .letE _ t v b _ => collect b (collect v (collect t r))
+    | .mdata _ b | .proj _ _ b => collect b r
+    | _ => r
+
 initialize registerBuiltinAttribute {
   name := `word
   descr := "a word of CSCL"
@@ -182,7 +217,19 @@ initialize registerBuiltinAttribute {
     let .defnInfo d := ← getConstInfo n | throwError "[FAIL] word:{n} / code:not_a_definition"
     unless d.safety == .safe do throwError "[FAIL] word:{n} / code:not_safe"
     let ws := words.getState env
-    for c in d.type.getUsedConstants ++ d.value.getUsedConstants do
+    -- A sentence spoken of stands folded in a constant: what is in it is held to the same rule.
+    let own := d.type.getUsedConstants ++ d.value.getUsedConstants
+    let (folded, plain) := own.partition fun c => c.getPrefix == `Cscl.Said
+    let mut todo := folded.toList
+    let mut all := plain
+    while !todo.isEmpty do
+      let c := todo.head!
+      todo := todo.tail!
+      let cs := (((env.find? c).bind (·.value?)).map (·.getUsedConstants)).getD #[]
+      let (f, p) := cs.partition fun c => c.getPrefix == `Cscl.Said
+      todo := f.toList ++ todo
+      all := all ++ p
+    for c in all do
       if given env c || ws.contains c then continue
       -- How to decide a statement has no part in what it says: `Decidable p` has at most one element.
       if (← getConstInfo c).type.getForallBody.isAppOfArity ``Decidable 1 then continue
@@ -191,8 +238,12 @@ initialize registerBuiltinAttribute {
     if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
+    let mine := openWords env n
     MetaM.run' do
       for w in ws do
+        if let some a := mine then
+          if let some b := openWords env w then
+            if a != b then continue
         match ← sameWord ws n w with
         | some false => throwError "[FAIL] word:{n} / code:same_content / as:{w}"
         | some true => throwError "[FAIL] word:{n} / code:turned_content / as:{w}"

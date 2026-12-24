@@ -279,6 +279,10 @@ partial def dif : TSyntax `cscl_dif → CommandElabM Dif
   | _ => throwUnsupportedSyntax
 end
 
+/-- Sentences spoken of, each once. A proof that is not about what they say need not open them. -/
+initialize saidOnce : SimplePersistentEnvExtension (Target × Name) (Array (Target × Name)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
 mutual
 /-- The statement that `x` falls under the form; `k` gives the bound variables names of their own. -/
 partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) : CommandElabM Term := do
@@ -307,7 +311,16 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
       | .lit _ => throwUnsupportedSyntax
       | .word n => `($(mkCIdent n) $y)
       | .con g ds => conTerm g ds y (k + 1)
-      | .said n a d s t => do `(Sentence $y ∧ content $y $(← saidTerm n a d s t (k + 1)))
+      | .said n a d s t => do
+        let key := Book.openTarget (entries.getState (← getEnv)) t
+        let name ← match (saidOnce.getState (← getEnv)).find? (Target.beq ·.1 key) with
+          | some (_, name) => pure name
+          | none => do
+            let name := `Cscl.Said ++ Name.mkSimple s!"s{(saidOnce.getState (← getEnv)).size}"
+            elabCommand (← `(def $(mkIdent (`_root_ ++ name)) : Prop := $(← saidTerm n a d s t (k + 1))))
+            modifyEnv (saidOnce.addEntry · (key, name))
+            pure name
+        `(Sentence $y ∧ content $y $(mkCIdent name))
       | .itself => throwUnsupportedSyntax
     if u then `($r $y $x ∧ $t) else `($r $x $y ∧ $t)
   let vars (n : Nat) := (List.range n).map fun i => mkIdent (.mkSimple (if n == 1 then s!"y{k}" else s!"y{k}_{i + 1}"))
@@ -372,7 +385,7 @@ def always (e : Entry) (goal : Array Ident → CommandElabM Term) : CommandElabM
   let k := (← getConstInfo e.name).type.getNumHeadForalls
   let xs := (List.range k).toArray.map fun i => mkIdent (.mkSimple s!"x{i}")
   let all ← xs.foldrM (fun x b => `(∀ $x:ident, $b)) (← goal xs)
-  attempt (← `(example : $all := by intros; simp_all [$[$ws:ident],*] <;> grind))
+  attempt (← `(example : $all := by intros; (try simp only [$[$ws:ident],*] at *) <;> grind))
 
 /-- Does the word say nothing?
 A concept: its differentia follows from its genus. A relation: it holds between any two things.
@@ -395,6 +408,9 @@ def warnEmpty (e : Entry) : CommandElabM Unit := do
   if t.isForall && t.getForallBody.isProp then
     let code ← if ← saysNothing e then pure (some "says_nothing")
       else if ← neverHolds e then pure (some "never_holds") else pure none
+    -- Nothing can be such a thing, or the differentia adds nothing to the genus: the word is refused.
+    if code == some "never_holds" || (code.isSome && e.form.isSome) then
+      throwError "[FAIL] word:{e.name} / code:{code.get!}"
     if let some c := code then
       modifyEnv (emptyWords.addEntry · e.name)
       logWarning m!"[WARN] word:{e.name} / code:{c}"
@@ -402,6 +418,42 @@ def warnEmpty (e : Entry) : CommandElabM Unit := do
   let far := reach env (words.getState env) e.name
   let hit := (emptyWords.getState env).filter far.contains
   unless hit.isEmpty do logWarning m!"[WARN] word:{e.name} / code:built_on_empty / reaches:{hit}"
+
+mutual
+/-- The links a target speaks with, the words in it written out. -/
+partial def Book.linksOf (b : Book) : Target → List Name
+  | .word n => match b.form? n with
+    | some (g, ds) => b.linksOf (.word g) ++ ds.flatMap b.linksIn
+    | none => []
+  | .con g ds => b.linksOf (.word g) ++ ds.flatMap b.linksIn
+  | .said _ _ _ s t => b.linksOf s ++ b.linksOf t
+  | _ => []
+partial def Book.linksIn (b : Book) : Dif → List Name
+  | .mk _ r _ t => r :: b.linksOf t
+end
+
+/-- The first genus above a word, and what the word is told apart by: its links and the sentences it speaks of. -/
+partial def Book.root (b : Book) (n : Name) : Name := match b.form? n with
+  | some (g, _) => b.root g
+  | none => n
+
+/-- An earlier word that is proved to hold of the same things. Only words with one genus above them and the same links and
+sentences can be the same. -/
+def sameByProof (e : Entry) : CommandElabM (Option Name) := do
+  let some _ := e.form | return none
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let ws := words.getState env
+  let of (n : Name) : Array Name :=
+    let said := (reach env (ws ++ (saidOnce.getState env).map (·.2)) n).toArray.filter fun m => (saidOnce.getState env).any (·.2 == m)
+    ((b.linksOf (.word n)).toArray ++ said).qsort Name.lt |>.toList.eraseDups.toArray
+  let mine := of e.name
+  for o in b do
+    if o.name != e.name && o.form.isSome && b.root o.name == b.root e.name && of o.name == mine then
+      let ids := ((reach env ws e.name).toArray ++ (reach env ws o.name).toArray ++ #[e.name, o.name]).toList.eraseDups.toArray.map (mkCIdent ·)
+      if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
+          intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name
+  return none
 
 /-- Make the word; an error leaves the environment as it was. -/
 def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
@@ -420,7 +472,10 @@ def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
     if e.text.isSome then
       if let some (n, m) := b.broken then
         setEnv before; throwError "[FAIL] word:{e.name} / code:breaks_earlier_word / of:{n} / code_there:{m}"
-    warnEmpty e
+    try
+      warnEmpty e
+      if let some n ← sameByProof e then throwError "[FAIL] word:{e.name} / code:same_by_proof / as:{n}"
+    catch x => setEnv before; throw x
   else unless errors do setEnv before
 
 def fresh (i : Ident) : CommandElabM Name := return (← getCurrNamespace) ++ i.getId

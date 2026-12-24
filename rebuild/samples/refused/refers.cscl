@@ -1,8 +1,8 @@
 -- Only that the decision has to do with a number, not what was decided.
 thing decision "決定" has order "順番" number, title "題" text
 concept vague is decision with refers number
--- A word built on it is no surer.
-concept later is vague with order (number with at_least 3)
+-- A word built on it as well says more than its genus, so it stays, with a warning.
+concept later is decision with order (number with at_least 3), refers number
 -- This one says what holds, and passes without a warning.
 concept third is decision with order (number with at_least 3)
 -- Every decision has an order, so this says no more than "decision".

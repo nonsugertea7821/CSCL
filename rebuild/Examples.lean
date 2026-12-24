@@ -21,7 +21,9 @@ concept unused is string with no part sentence
 concept varied is string with least 2 letter part it
 concept uniform is string with most 1 letter part it
 concept palindrome "回文" is string with reverse itself
-concept inner is palindrome with part palindrome
+-- A palindrome is in itself, so this adds nothing to its genus.
+/-- error: [FAIL] word:Cscl.Examples.inner / code:says_nothing -/
+#guard_msgs in concept inner is palindrome with part palindrome
 concept long is string with longer (sentence with no space part it)
 
 relation together from piece to piece with sentence other, part from other, part to other
@@ -37,8 +39,6 @@ relation apart from piece to piece with no part from to, no part to from
 #guard_msgs in #tell uniform
 /-- info: 自分を逆に読んだ文字列 -/
 #guard_msgs in #tell palindrome
-/-- info: ある回文の中にある回文 -/
-#guard_msgs in #tell inner
 /-- info: ある「どの空白も含まない文」より長い文字列 -/
 #guard_msgs in #tell long
 
