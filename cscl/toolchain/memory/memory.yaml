@@ -924,7 +924,7 @@ individuals:
   mem_m_structure: {is: m_measure}
   mem_o_run_parallel: {is: m_open}
   mem_turn_92: {is: m_turn}
-  mem_q_namespace: {is: m_interp}
+  mem_q_name_kinds: {is: m_interp}
   mem_turn_93: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
@@ -949,6 +949,7 @@ individuals:
   mem_f_interp_12: {is: m_record}
   mem_f_interp_13: {is: m_record}
   mem_f_interp_14: {is: m_record}
+  mem_f_interp_15: {is: m_record}
   mem_f_open_0: {is: m_record}
   mem_f_open_1: {is: m_record}
   mem_f_open_2: {is: m_record}
@@ -4858,6 +4859,16 @@ facts:
   - {is: v_refer, from: mem_turn_92, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_92, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_92, to: mem_k_index}
+  - {is: v_refer, from: mem_q_name_kinds, to: mem_o_build_syntax}
+  - {is: v_refer, from: mem_q_name_kinds, to: org_human}
+  - {is: v_refer, from: mem_q_name_kinds, to: identifier}
+  - {is: v_refer, from: mem_q_name_kinds, to: mem_m_front}
+  - {is: v_refer, from: mem_q_name_kinds, to: mem_q_namespace}
+  - {is: v_design, from: mem_q_name_kinds, to: syntax}
+  - {is: v_refer, from: mem_turn_93, to: mem_q_name_kinds}
+  - {is: v_refer, from: mem_turn_93, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_93, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_93, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4962,19 +4973,21 @@ facts:
   - {is: v_fold, from: mem_f_interp_12, to: mem_q_source_only}
   - {is: v_fold, from: mem_f_interp_12, to: mem_q_two_sides}
   - {is: v_fold, from: mem_f_interp_12, to: mem_q_structure}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_0}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_1}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_2}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_3}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_4}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_5}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_6}
-  - {is: v_fold, from: mem_f_interp_13, to: mem_f_interp_7}
-  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_8}
-  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_9}
-  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_10}
-  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_11}
-  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_12}
+  - {is: v_fold, from: mem_f_interp_13, to: mem_q_name_kinds}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_0}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_1}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_2}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_3}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_4}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_5}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_6}
+  - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_7}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_8}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_9}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_10}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_11}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_12}
+  - {is: v_fold, from: mem_f_interp_15, to: mem_f_interp_13}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -5483,6 +5496,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_10, to: mem_turn_90}
   - {is: v_fold, from: mem_f_turn_11, to: mem_turn_91}
   - {is: v_fold, from: mem_f_turn_11, to: mem_turn_92}
+  - {is: v_fold, from: mem_f_turn_11, to: mem_turn_93}
   - {is: v_fold, from: mem_f_turn_11, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_12, to: mem_f_turn_1}
@@ -5545,12 +5559,3 @@ facts:
   - {is: v_fold, from: mem_f_rule_3, to: p_34}
   - {is: v_fold, from: mem_f_rule_3, to: p_35}
   - {is: v_fold, from: mem_f_rule_3, to: p_36}
-  - {is: v_refer, from: mem_q_namespace, to: mem_o_build_syntax}
-  - {is: v_refer, from: mem_q_namespace, to: org_human}
-  - {is: v_refer, from: mem_q_namespace, to: identifier}
-  - {is: v_refer, from: mem_q_namespace, to: mem_m_front}
-  - {is: v_design, from: mem_q_namespace, to: syntax}
-  - {is: v_refer, from: mem_turn_93, to: mem_q_namespace}
-  - {is: v_refer, from: mem_turn_93, to: mem_q_obj}
-  - {is: v_refer, from: mem_turn_93, to: mem_q_norm}
-  - {is: v_refer, from: mem_turn_93, to: mem_k_index}
