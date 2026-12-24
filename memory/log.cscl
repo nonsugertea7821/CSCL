@@ -103,3 +103,9 @@ taken_for = morphism(syntax, program)
 writes    = morphism(programmer, program)
 no_program = interpretation { because(no_boolean), saying(must(syntax[all] : syntax { taken_for[0](program) })) }
 yet_taken  = report { because(no_program), saying(syntax[1..] : syntax { taken_for(program) }) }
+
+-- What can be run is what comes out one way: a change is a relation too, and where it is a function it runs.
+function = object
+leads_to = morphism(function, state)
+one_out     = interpretation { because(change_told), saying(must(function[all] : function { leads_to[1](state) })) }
+told_as_one = report { because(one_out), saying(function[all] : function { leads_to[1](state) }) }
