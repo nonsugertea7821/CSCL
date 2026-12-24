@@ -227,3 +227,4 @@ made_with = morphism(proof, syntax)
 proof_written = interpretation { because(unchanged_asked), saying(must(proof[all] : proof { made_with(_, syntax) })) }
 proof_by_hand = report { because(proof_written), saying(proof[1..] : proof { made_with(_, syntax { made_of(_, mark) }) }) }
 cases_asked = interpretation { because(proof_by_hand), saying(proof[1..] : proof { made_with(_, syntax { carries[1](_, reading) }) }) }
+ways_proved = report { because(cases_asked), saying(language { shows(_, example { drawn_as(_, picture) }) }[1..] : language { proves(_, condition) }) }
