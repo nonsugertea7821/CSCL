@@ -1,5 +1,7 @@
 /-! Draft core: a concept is the top concept or a genus narrowed by one differentia. -/
 
+set_option autoImplicit false
+
 namespace Cscl
 
 inductive Concept where
