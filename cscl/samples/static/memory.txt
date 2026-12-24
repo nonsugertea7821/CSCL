@@ -1,0 +1,8 @@
+[OK] record:grounded / どの決定もある記録に基づく決定でなければならない
+[OK] record:fresh / どの記録もどの旧記録にも基づかない記録でなければならない
+warning: [WARN] word:second / code:disagrees / with:[purpose]
+warning: [WARN] word:third / code:disagrees / with:[purpose, first, second]
+error: [FAIL] word:bare / code:norm_not_met / of:grounded
+error: [FAIL] word:vague / code:points_at_none / of:grounded
+error: [FAIL] word:second / code:norm_broken / of:fresh
+[INFO] uses:7 / limit:7 / of:third / reaches:17 / limit:59 / of:third

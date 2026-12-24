@@ -1,0 +1,18 @@
+-- Which end of a morphism the thing itself is at, and words that a claim makes one.
+human, push, source, lean_text = object
+seen_by   = morphism(push, human)
+contains  = morphism(source, lean_text)
+replacing = morphism(source, source)
+seen      = push { seen_by(human) }
+seer      = human { seen_by(push, _) }
+full      = source { contains(lean_text) }
+long_form = source { contains(_, lean_text) }
+wrong     = push { seen_by(human, _) }
+nowhere   = push { seen_by(push, human) }
+alone     = push { seen_by(_) }
+always    = push[all] : push { seen_by(human) }
+all_seen  = push[all] : seen
+part      = source[1..] : full
+looped    = source { replacing(_, _) }
+must      = object
+seen      = push { seen_by[2..](human) }

@@ -1,0 +1,18 @@
+-- The records, the oldest first. Each says a sentence, not claimed here, and what it rests on.
+source, syntax, language, change, processor = object
+written_in = morphism(source, syntax)
+kept_in    = morphism(record, source)
+told_in    = morphism(change, source)
+contains   = morphism(language, record)
+runs_on    = morphism(change, processor)
+formal     = source { written_in(syntax) }
+
+-- What is remembered is written in the syntax for states; what was remembered before is left to git.
+only_formal = interpretation { because(purpose), saying(must(record[all] : record { kept_in(formal) })) }
+moved       = report { because(only_formal), saying(record[all] : record { kept_in(formal) }) }
+-- The memory uses the language and is no part of it.
+apart       = interpretation { because(only_formal), saying(must(language[all] : language { contains[0](record) })) }
+parted      = report { because(apart), saying(language[all] : language { contains[0](record) }) }
+-- What is still to be done: the notation for what changes, and that it runs.
+change_told = aim { because(purpose), saying(must(change[all] : change { told_in(formal) })) }
+change_runs = aim { because(change_told), saying(must(change[all] : change { runs_on(processor) })) }

@@ -1,0 +1,2 @@
+error: [FAIL] code:automorphism / moves:[human->person, person->human]
+[INFO] uses:0 / limit:7 / of: / reaches:0 / limit:59 / of:

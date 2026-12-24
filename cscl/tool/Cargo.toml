@@ -1,0 +1,11 @@
+[package]
+name = "cscl"
+version = "0.2.0"
+edition = "2021"
+
+[dependencies]
+serde_json = "1"
+regex = "1"
+
+[profile.release]
+opt-level = 2

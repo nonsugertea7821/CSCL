@@ -1,0 +1,1 @@
+given z : Nat → Prop := fun _ => sorry

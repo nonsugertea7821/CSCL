@@ -1,24 +1,33 @@
 # CSCL
 
-[nonsugertea7821/CMT](https://github.com/nonsugertea7821/CMT) の `cscl/` と `cscl.yaml` を取り出し、このリポジトリで育てるための出発点。
+概念を一意に記述し、一意に解釈し、一意に実行するための言語。
 
-- 取得元のコミット: `4c91897e2c1b761f573e5e2b9ce52eead55f5c1f`（履歴は持ち込んでいない）
-- `cscl/library/` … CSCL 自身で書いた層（signature, ontology, syntax, runtime, std, ja_basic, en_basic）
-- `cscl/bootstrap/` … stage0 の評価器（型検査器・実行検査・表示）
-- `cscl/design/`, `cscl/notes.yaml` … 設計の主張とメモ
-- `cscl/trial/` … 試作
-- `cscl.yaml` … 体系の読み込み設定
+- 概念は類と種差だけで書く。名前を外して区別できないものは、同じものとして拒む。
+- 正しさは Lean が確かめる。原稿に Lean は書かない。
+- 自然言語は辞書だけが持つ。1 つの項目は 1 つの形態素。原稿から日本語の文を作り、その文が一通りに読めることも確かめる。
+
+## 置き場所
+
+| | |
+|---|---|
+| `cscl/state.md` | 状態系の構文（何であるか、何であるべきか）の説明 |
+| `cscl/syntax.md` | 遷移系も含めた、記法の案 |
+| `cscl/*.lean` | 原稿を読み、確かめる本体 |
+| `cscl/dict/` | 辞書。日本語と、Lean の語 |
+| `cscl/samples/` | 検査用の見本と、期待する結果 |
+| `cscl/tool/` | フックと検査の道具（Rust） |
+| `memory/` | このプロジェクトの記憶。カノンと記録を、CSCL で書く |
 
 ## 検査
 
 ```bash
-pip install pyyaml
-python cscl/bootstrap/type_checker/type_checker.py
-python cscl/bootstrap/runtime/test_worlds.py
+sh .claude/hooks/cscl.sh check
 ```
 
-`cscl.yaml` は言語の層（`cscl/library/`）だけを範囲にしている。CMT の `exp/` への参照は外した。
+記憶だけを確かめるとき。
 
-## 未整理の点
-- `cscl/design/claims.yaml` は CMT の `exp.` の概念（決定・仮説など）を多数使うため、いまは検査の範囲に入れていない。言語の設計の記録をこの体系の中でどう持つかは未決。
-- `cscl/trial/` の試作は、CMT の `exp/` に依存するかを未確認。
+```bash
+sh cscl/memory.sh
+```
+
+以前の体系（YAML の型検査器、ライブラリ、旧い記憶、設計の記録）は、git の履歴にある。最後の版は `5de5118`。

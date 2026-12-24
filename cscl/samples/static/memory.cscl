@@ -1,0 +1,24 @@
+-- Records with norms on them. `second` has its reason in `first`, which `third` replaces; `bare` gives no reason, `vague` names none.
+writer, body, entry, source, lean_text = object
+statement = sentence
+having    = morphism(writer, body)
+human     = writer { having(body) }
+by        = morphism(entry, writer)
+saying    = morphism(entry, statement)
+contains  = morphism(source, lean_text)
+because   = morphism(entry, entry)
+replacing = morphism(entry, entry)
+record    = entry { by(writer), saying(statement) }
+decision  = record { by(human) }
+replaced  = record { replacing(record, _) }
+held      = lean_text { contains(source, _) }
+
+grounded  = must(decision[all] : decision { because(record) })
+fresh     = must(record[all] : record { because[0](replaced) })
+
+purpose   = record { saying(must(source[all] : source { contains[0](lean_text) })) }
+first     = decision { because(purpose), saying(must(source[all] : source { contains[..1](lean_text) })) }
+second    = decision { because(first), saying(must(source[all] : source { contains[1](lean_text) })) }
+third     = decision { because(purpose), replacing(first), saying(must(source[all] : source { contains[2..](lean_text) })) }
+bare      = decision { saying(must(source[all] : source { contains[..4](lean_text) })) }
+vague     = decision { because(record), saying(must(source[all] : source { contains[..3](lean_text) })) }

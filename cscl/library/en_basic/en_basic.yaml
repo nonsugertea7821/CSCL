@@ -1,9 +1,0 @@
-domain: en_basic
-
-individuals:
-  en_basic: {is: domain}
-
-facts:
-  - {is: v_use, from: en_basic, to: syntax}
-  - {is: v_use, from: en_basic, to: std}
-  - {is: v_presume, from: en_basic, to: closed_world}

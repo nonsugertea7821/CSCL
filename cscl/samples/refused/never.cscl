@@ -1,0 +1,12 @@
+-- Differentia that go against each other: nothing fits, and any claim about it would hold.
+thing account "口座" has failures "失敗" number, limit "期限" number
+concept locked is account with failures (number with at_least 3)
+concept torn is locked with no failures (number with at_least 2)
+-- Against its genus at the edge: more than 5 and not at least 6.
+concept edge is number with more 5, no at_least 6
+-- These two can be.
+concept near is locked with no failures (number with at_least 4)
+ask late of account at number when limit at_least 1, no limit more at
+-- With the word refused, no claim about it can be made.
+change clear of account when limit more 0 then limit 0
+claim clear of torn gives near

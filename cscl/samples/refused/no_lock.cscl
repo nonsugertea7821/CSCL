@@ -1,0 +1,7 @@
+thing account "口座" has password "合言葉" text, failures "失敗" number, limit "期限" number
+concept locked is account with failures (number with at_least 3)
+change login of account by text at number
+  when password equal by
+  then failures 0, limit at + 30
+  else failures + 1
+claim login of locked gives locked

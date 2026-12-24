@@ -1,0 +1,37 @@
+noun human "人"
+noun me "私"
+noun source "原稿"
+noun lean_text "Lean文"
+noun utterance "発言"
+noun file "書類"
+noun push "送信"
+noun force "強制"
+noun syntax_change "変更"
+noun program "機構"
+noun processor "計算機"
+noun proof "証明"
+noun entry "項目"
+noun item "単位"
+noun morpheme "形態素"
+noun meaning "意味"
+noun statement "言明"
+noun norm "規範"
+noun record "記録"
+noun decision "決定"
+verb by "書" ku after ga done turned o
+verb saying "述べ" iru after o turned ni passive
+verb contains "含" mu after o turned ni passive
+verb using "使" u after o done turned ni passive
+verb seen_by "見" iru after ga done turned o
+verb runs_on "動" ku after de done turned ga
+verb made_of "な" ru after kara
+verb wanted_by "望" mu after ga turned o
+noun writer "作者"
+noun body "体"
+verb having "持" tsu after o
+noun said "言葉"
+verb says "言" u after o
+noun person "者"
+verb because "基づ" ku after ni
+verb replacing "替え" iru after o done turned ni passive
+noun replaced "旧記録"

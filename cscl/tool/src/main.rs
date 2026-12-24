@@ -1,0 +1,233 @@
+//! The tool of this repository. As a hook it gives the canon at the start, holds shared state back, and looks at the end of each
+//! turn whether the memory was kept and the checks pass.
+mod guard;
+mod line;
+mod turn;
+use line::line;
+use serde_json::{json, Value};
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const CANON: &str = "memory/canon.cscl";
+const LOG: &str = "memory/log.cscl";
+
+fn root() -> PathBuf {
+    std::env::var("CLAUDE_PROJECT_DIR").map(PathBuf::from).ok().filter(|p| p.join(CANON).exists()).unwrap_or_else(|| {
+        // The tool stands at <root>/cscl/tool/target/release/cscl.
+        std::env::current_exe().ok().and_then(|e| e.ancestors().nth(5).map(Path::to_path_buf)).unwrap_or_else(|| ".".into())
+    })
+}
+
+fn run(dir: &Path, program: &str, args: &[&str]) -> (bool, String) {
+    match Command::new(program).args(args).current_dir(dir).output() {
+        Ok(o) => (o.status.success(), String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr)),
+        Err(e) => (false, line("FAIL", &[("program", program), ("error", &e.to_string())])),
+    }
+}
+
+fn read(p: &Path) -> String {
+    std::fs::read_to_string(p).unwrap_or_default()
+}
+
+fn git(root: &Path, args: &[&str]) -> String {
+    run(root, "git", args).1.trim().to_string()
+}
+
+/// The content of the work tree, as one name.
+fn tree(root: &Path) -> String {
+    let index = std::env::temp_dir().join(format!("cscl_index_{}", std::process::id()));
+    let with = |args: &[&str]| Command::new("git").args(args).current_dir(root).env("GIT_INDEX_FILE", &index).output().ok().filter(|o| o.status.success());
+    let t = with(&["add", "-A"]).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let _ = std::fs::remove_file(&index);
+    t.unwrap_or_default()
+}
+
+/// Hold the memory against Lean: is it CSCL, does it keep its norms, which aims are open?
+fn memory(root: &Path) -> (bool, String) {
+    let (ran, out) = run(root, "sh", &["cscl/memory.sh"]);
+    (ran && !out.lines().any(|l| l.contains("[FAIL]") || l.starts_with("error")), out)
+}
+
+fn rows<'a>(out: &'a str, mark: &str) -> Vec<&'a str> {
+    out.lines().filter(|l| l.contains(mark)).collect()
+}
+
+/// Everything a change has to pass before it leaves this machine.
+fn check(root: &Path, transcript: &str) -> Vec<String> {
+    let (code, mem) = std::thread::scope(|s| {
+        let code = s.spawn(|| run(root, "sh", &["cscl/check.sh"]));
+        let mem = memory(root);
+        (code.join().unwrap(), mem)
+    });
+    let mut bad: Vec<String> = vec![];
+    if !code.0 {
+        bad.extend(rows(&code.1, "[FAIL]").iter().map(|l| l.to_string()));
+        if bad.is_empty() {
+            bad.push(line("FAIL", &[("check", "language"), ("said", &code.1.chars().rev().take(300).collect::<String>().chars().rev().collect::<String>())]));
+        }
+    }
+    if !mem.0 {
+        bad.extend(rows(&mem.1, "[FAIL]").iter().map(|l| l.to_string()));
+        bad.push(line("FAIL", &[("check", "memory"), ("run", "sh cscl/memory.sh")]));
+    }
+    let said = turn::said(transcript);
+    let base = git(root, &["merge-base", "HEAD", "origin/main"]);
+    let mut files = git(root, &["ls-files", "--others", "--exclude-standard"]);
+    if !base.is_empty() && !base.contains(' ') {
+        files = format!("{files}\n{}", git(root, &["diff", "--name-only", "--diff-filter=d", &base]));
+    }
+    for f in files.lines().filter(|f| !f.is_empty()) {
+        let text = read(&root.join(f));
+        if f.ends_with(".lean") && !text.contains("set_option autoImplicit false") {
+            bad.push(line("FAIL", &[("file", f), ("code", "auto_implicit")]));
+        }
+        if f.ends_with(".py") {
+            bad.push(line("FAIL", &[("file", f), ("code", "python")]));
+        }
+        for (i, l) in text.lines().enumerate() {
+            if said.iter().any(|s| l.contains(s.as_str())) {
+                bad.push(line("FAIL", &[("file", f), ("line", &(i + 1).to_string()), ("code", "verbatim_utterance")]));
+            }
+        }
+    }
+    bad
+}
+
+fn out(event: &str, context: String) {
+    println!("{}", json!({"hookSpecificOutput": {"hookEventName": event, "additionalContext": context}}));
+}
+
+fn block(reason: String) -> i32 {
+    println!("{}", json!({"decision": "block", "reason": reason}));
+    0
+}
+
+fn kinds(root: &Path) -> (usize, usize) {
+    let log = read(&root.join(LOG));
+    (turn::count(&log, "interpretation"), turn::count(&log, "report"))
+}
+
+fn hook() -> i32 {
+    let mut s = String::new();
+    let _ = std::io::stdin().read_to_string(&mut s);
+    let Ok(d) = serde_json::from_str::<Value>(&s) else { return 0 };
+    let root = root();
+    let get = |k: &str| d.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let transcript = || read(Path::new(&get("transcript_path")));
+    let cache = root.join(".cache");
+    let state = cache.join(format!("turn_{}.json", get("session_id")));
+    let passed = cache.join("passed");
+    let load = || serde_json::from_str::<Value>(&read(&state)).unwrap_or(json!({}));
+    let save = |v: &Value| {
+        let _ = std::fs::create_dir_all(&cache);
+        let _ = std::fs::write(&state, v.to_string());
+    };
+    match get("hook_event_name").as_str() {
+        "SessionStart" => {
+            let (ok, mem) = memory(&root);
+            let mut t = vec![line("INFO", &[("hook", "SessionStart"), ("source", &get("source"))]), line("INFO", &[("section", "canon"), ("file", CANON)]), read(&root.join(CANON))];
+            t.push(line("INFO", &[("section", "memory"), ("file", LOG), ("passes", if ok { "yes" } else { "no" })]));
+            t.extend(rows(&mem, "[LIST]").iter().chain(rows(&mem, "[FAIL]").iter()).map(|l| l.to_string()));
+            t.push(line("INFO", &[("section", "worktrees"), ("uncommitted", &git(&root, &["status", "--porcelain"]).lines().count().to_string())]));
+            t.push(git(&root, &["worktree", "list"]));
+            out("SessionStart", t.join("\n"));
+        }
+        "UserPromptSubmit" => {
+            let k = kinds(&root);
+            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0}));
+        }
+        "PreToolUse" => {
+            let c = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
+            let deny = |reason: String| println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
+            // The person lifts this by laying down the file.
+            let lifted = root.join(".claude/shared_write_released").exists();
+            if let Some(what) = guard::denied(c).filter(|_| !lifted) {
+                deny(line("FAIL", &[("hook", "guard"), ("denied", what), ("decided_by", "person")]));
+            } else if guard::pushes(c) && !read(&passed).lines().any(|l| l == tree(&root)) {
+                deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
+            }
+        }
+        "Stop" => {
+            let mut st = load();
+            let Some(tree0) = st["tree"].as_str().map(String::from) else { return 0 };
+            let mut say = d["last_assistant_message"].as_str().unwrap_or("").to_string();
+            if say.is_empty() {
+                say = transcript().lines().rev().filter_map(|l| serde_json::from_str::<Value>(l).ok()).find(|r| r["type"] == "assistant").and_then(|r| r["message"]["content"].as_array()?.iter().rev().find_map(|c| c["text"].as_str().map(String::from))).unwrap_or_default();
+            }
+            if turn::asks(&say) && st["asked"] != true {
+                st["asked"] = json!(true);
+                save(&st);
+                return block(line("FAIL", &[("hook", "Stop"), ("code", "ends_by_asking"), ("if_settled", "do the work now"), ("if_only_the_person_can_decide", "ask again")]));
+            }
+            // Sent back at most three times a turn, so that a turn can end.
+            let n = st["blocks"].as_u64().unwrap_or(0);
+            if n >= 3 {
+                return 0;
+            }
+            let mut again = |reason: String| {
+                st["blocks"] = json!(n + 1);
+                save(&st);
+                block(reason)
+            };
+            let now = tree(&root);
+            let before = (load()["interpretation"].as_u64().unwrap_or(0) as usize, load()["report"].as_u64().unwrap_or(0) as usize);
+            let owed = turn::owed(&turn::last(&transcript()), now != tree0, before, kinds(&root));
+            if !owed.is_empty() {
+                return again(line("FAIL", &[("hook", "Stop"), ("code", "no_record"), ("add", &owed.join(" and ")), ("file", LOG), ("content", "what was understood or done, in CSCL"), ("forbidden", "verbatim_utterance")]));
+            }
+            if now != tree0 && !read(&passed).lines().any(|l| l == now) {
+                let bad = check(&root, &transcript());
+                if !bad.is_empty() {
+                    return again(format!("{}\n{}", line("FAIL", &[("hook", "Stop"), ("code", "check_failed")]), bad.join("\n")));
+                }
+                pass(&passed, &now);
+            }
+        }
+        _ => {}
+    }
+    0
+}
+
+fn pass(file: &Path, tree: &str) {
+    let _ = std::fs::create_dir_all(file.parent().unwrap());
+    let _ = std::fs::write(file, format!("{}{tree}\n", read(file)));
+}
+
+/// The transcript of the session that is running here, if there is one: the newest.
+fn newest() -> String {
+    let mut all: Vec<_> = std::env::var("HOME").ok().into_iter().flat_map(|h| std::fs::read_dir(Path::new(&h).join(".claude/projects")).into_iter().flatten().flatten()).flat_map(|d| std::fs::read_dir(d.path()).into_iter().flatten().flatten()).map(|f| f.path()).filter(|p| p.extension().map_or(false, |e| e == "jsonl")).collect();
+    all.sort_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
+    all.last().map(|p| read(p)).unwrap_or_default()
+}
+
+fn main() {
+    let root = root();
+    let code = match std::env::args().nth(1).as_deref() {
+        // The two other names are what a session started before the change of settings still calls.
+        Some("hook" | "canon-hook" | "shared-write-guard") => hook(),
+        Some("lean-warn" | "adr-warn") => 0,
+        Some("memory") => {
+            let (ok, o) = memory(&root);
+            print!("{o}");
+            println!("{}", line(if ok { "OK" } else { "FAIL" }, &[("command", "memory")]));
+            !ok as i32
+        }
+        Some("check") => {
+            let (now, bad) = (tree(&root), check(&root, &newest()));
+            for b in &bad {
+                println!("{b}");
+            }
+            println!("{}", line(if bad.is_empty() { "OK" } else { "FAIL" }, &[("command", "check"), ("tree", &now), ("failed", &bad.len().to_string())]));
+            if bad.is_empty() {
+                pass(&root.join(".cache/passed"), &now);
+            }
+            !bad.is_empty() as i32
+        }
+        _ => {
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory check")]));
+            1
+        }
+    };
+    std::process::exit(code);
+}

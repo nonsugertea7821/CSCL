@@ -1,0 +1,38 @@
+-- Japanese for the words of the memory: one morpheme each.
+noun concept "概念"
+noun word "語"
+noun form "形"
+noun state "状態"
+noun utterance "発言"
+noun work "作業"
+noun statement "言明"
+noun record "記録"
+noun interpretation "解釈"
+noun report "報告"
+noun aim "目標"
+noun human "人"
+verb names "表" su after o turned ga
+verb having "持" tsu after o turned ga
+verb moves_to "移" ru after ni
+verb uses "使" u after o turned ga
+verb reaches "至" ru after ni
+verb saying "述べ" iru after o turned ni passive
+verb because "基づ" ku after ni
+verb replacing "替え" iru after o done turned ni passive
+verb meeting "果た" su after o turned ni passive
+verb reads "読" mu after o done turned ni passive
+verb tells "語" ru after o turned ni passive
+verb pursued_by "望" mu after ga
+verb said_by "言" u after ga done turned o
+-- Words of the records.
+noun source "原稿"
+noun syntax "構文"
+noun language "言語"
+noun dictionary "辞書"
+noun change "遷移"
+noun processor "計算機"
+verb kept_in "残" ru after ni
+verb written_in "書" ku after de done
+verb contains "含" mu after o turned ni passive
+verb told_in "現れ" iru after ni
+verb runs_on "動" ku after de
