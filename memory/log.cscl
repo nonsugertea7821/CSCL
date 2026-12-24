@@ -188,3 +188,7 @@ drafted_by = morphism(design, tool)
 gathers = morphism(proposal, change)
 design_drafted = interpretation { because(change_from_text), saying(must(design[all] : design { drafted_by(_, tool) })) }
 gathered = report { because(likeness_shown), saying(proposal[1..] : proposal { gathers(_, change) }) }
+
+tried_by = morphism(syntax, work)
+syntax_tried = interpretation { because(design_drafted), saying(must(syntax[all] : syntax { tried_by(_, work) })) }
+number_open = report { because(syntax_tried), saying(syntax[1..] : syntax { tried_by[0](_, work) }) }
