@@ -1,7 +1,51 @@
 //! cscl: bootstrap の道具を 1 つの実行ファイルにまとめたもの。サブコマンドで切り替える。
 use cscl::{canon, eval, find, hooks, limits, refs, tc_build, tc_run, tc_sig, canon2};
+use cscl::report::{complain, list, one};
+
+const COMMANDS: [&str; 35] = [
+    "eval",
+    "run-check",
+    "gen-sig-class",
+    "explain-all",
+    "turn-ref",
+    "gen-claude-block",
+    "canon-hook",
+    "classify",
+    "worlds-check",
+    "exit-check",
+    "recall",
+    "derive-ids",
+    "nl-scan",
+    "indistinct-world",
+    "build-memory",
+    "index-check",
+    "mutate-memory",
+    "mutate-acceptance",
+    "mutate-exec",
+    "mutate-interp",
+    "mutate-exit",
+    "compaction-carry",
+    "tc",
+    "find",
+    "limits",
+    "adr-negation",
+    "refs",
+    "tree-hash",
+    "turn-origin",
+    "heartbeat-prompt",
+    "reread",
+    "shared-write-guard",
+    "procedures",
+    "lean-warn",
+    "adr-warn",
+];
 
 fn main() {
+    // A crash is an output line too.
+    std::panic::set_hook(Box::new(|p| {
+        let msg = p.payload().downcast_ref::<String>().cloned().or_else(|| p.payload().downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+        complain(&[("error", one("panic")), ("at", one(p.location().map(|l| l.to_string()).unwrap_or_default())), ("message", one(msg))]);
+    }));
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rest = args.get(1..).unwrap_or(&[]).to_vec();
     match args.first().map(|s| s.as_str()) {
@@ -43,7 +87,7 @@ fn main() {
         Some("lean-warn") => std::process::exit(hooks::lean_warn()),
         Some("adr-warn") => std::process::exit(hooks::adr_warn()),
         _ => {
-            eprintln!("使い方: cscl eval | find | limits | adr-negation | refs ...");
+            complain(&[("error", one("usage")), ("commands", list(COMMANDS))]);
             std::process::exit(2);
         }
     }

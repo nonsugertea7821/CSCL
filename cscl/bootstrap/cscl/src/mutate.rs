@@ -1,5 +1,6 @@
 //! 変異検査（mutate_memory.py・mutate_acceptance.py・mutate_exec.py・mutate_interp.py・mutate_exit.py の移植）。
 //! ライブラリの YAML の写しを変えて検査器（cscl tc）を走らせ、元に戻す。作業ツリーを書き換えるので、単独で走らせる。
+use crate::report::{bare, cut, list, one, say, value, State};
 use crate::tc;
 use crate::val::*;
 use sha2::{Digest, Sha256};
@@ -50,17 +51,18 @@ fn gs(v: &Val, k: &str) -> String {
     v.get(k).map(|x| x.disp()).unwrap_or_default()
 }
 
-/// 写しを書いて、検査器を走らせる。(終了コード, 出力の先頭 3 行（各 w 文字まで）)。
-fn run_tc(root: &Path, p: &Path, d: &Val, w: usize) -> (i32, Vec<String>) {
+/// 写しを書いて、検査器を走らせる。(終了コード, 出力の先頭 3 行（各 w 文字まで）, 最初の違反の文（各 w 文字まで。無ければ none）)。
+fn run_tc(root: &Path, p: &Path, d: &Val, w: usize) -> (i32, Vec<String>, String) {
     std::fs::write(p, safe_dump_with(d, false)).expect("write");
     let o = Command::new(me()).arg("tc").env("CSCL_ROOT", root).current_dir(root).output().expect("tc");
     let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
-    let head = text.trim().lines().take(3).map(|l| l.chars().take(w).collect::<String>()).collect();
-    (o.status.code().unwrap_or(1), head)
+    let head = text.trim().lines().take(3).map(|l| cut(l, w)).collect();
+    let first = text.lines().find_map(|l| value(l, "error")).map_or("none".to_string(), |e| cut(&e, w));
+    (o.status.code().unwrap_or(1), head, first)
 }
 
-fn clip(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
+fn say_case(target: &str, case: &str, code: i32, first: &str) {
+    say(State::Info, &[("mutation", one(target)), ("case", one(case)), ("tc_exit", one(code)), ("first_error", one(first))]);
 }
 
 fn write_json(path: &Path, v: &Val) {
@@ -139,9 +141,9 @@ pub fn run_memory(_a: Vec<String>) -> i32 {
     ];
     let mut res = Val::map();
     for (k, f) in &cases {
-        let (code, head) = run_tc(&root, &p, &f(&good), 120);
+        let (code, head, first) = run_tc(&root, &p, &f(&good), 120);
         res.set(k, mp(vec![("exit", Val::Int(code as i64)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        println!("{k} → {} {}", if code != 0 { "FAIL" } else { "PASS" }, if head.len() > 1 { clip(&head[1], 100) } else { String::new() });
+        say_case("memory", k, code, &first);
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/memory_domain/results/mutation.json"), &res);
@@ -211,10 +213,10 @@ pub fn run_acceptance(_a: Vec<String>) -> i32 {
     ];
     let mut res = Val::map();
     for ((k, f), want) in &cases {
-        let (code, head) = run_tc(&root, &p, &f(&good), 140);
+        let (code, head, first) = run_tc(&root, &p, &f(&good), 140);
         let got = if code != 0 { "FAIL" } else { "PASS" };
         res.set(k, mp(vec![("expected", vs(want)), ("result", vs(got)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        println!("{k} → {got} {} {}", if got == *want { "expected" } else { "unexpected" }, if head.len() > 1 { clip(&head[1], 110) } else { String::new() });
+        say(State::of(got == *want), &[("mutation", one("acceptance")), ("case", one(k)), ("tc_exit", one(code)), ("expected", one(want.to_lowercase())), ("result", one(got.to_lowercase())), ("first_error", one(&first))]);
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/acceptance_def/results/mutation.json"), &res);
@@ -278,10 +280,9 @@ pub fn run_exec(_a: Vec<String>) -> i32 {
     ];
     let mut res = Val::map();
     for (k, f) in &cases {
-        let (code, head) = run_tc(&root, &p, &f(&good), 140);
+        let (code, head, first) = run_tc(&root, &p, &f(&good), 140);
         res.set(k, mp(vec![("exit", Val::Int(code as i64)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        let tail = if head.len() > 1 { clip(&head[1], 130) } else { head.first().map(|h| clip(h, 70)).unwrap_or_default() };
-        println!("{k} → {} {tail}", if code != 0 { "FAIL" } else { "PASS" });
+        say_case("exec", k, code, &first);
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/execution_def/results/mutation.json"), &res);
@@ -330,10 +331,9 @@ pub fn run_interp(_a: Vec<String>) -> i32 {
     ];
     let mut res = Val::map();
     for (k, f) in &cases {
-        let (code, head) = run_tc(&root, &p, &f(&good), 130);
+        let (code, head, first) = run_tc(&root, &p, &f(&good), 130);
         res.set(k, mp(vec![("exit", Val::Int(code as i64)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        let tail = if head.len() > 1 { clip(&head[1], 120) } else { head.first().map(|h| clip(h, 80)).unwrap_or_default() };
-        println!("{k} → {} {tail}", if code != 0 { "FAIL" } else { "PASS" });
+        say_case("interp", k, code, &first);
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/interpretation/results/mutation.json"), &res);
@@ -356,7 +356,7 @@ fn share(a: &str, b: &str) -> impl Fn(&str) -> String {
     let (a, b) = (a.to_string(), b.to_string());
     move |s: &str| {
         let ra = regex::Regex::new(&format!(r"- is: v_refer\n  from: (w\d+)\n  to: {}\n", regex::escape(&a))).unwrap();
-        let w = ra.captures(s).expect("a の v_refer")[1].to_string();
+        let w = ra.captures(s).expect("a v_refer fact for a")[1].to_string();
         let rb = regex::Regex::new(&format!(r"(- is: v_refer\n  from: )w\d+(\n  to: {}\n)", regex::escape(&b))).unwrap();
         rb.replacen(s, 1, |c: &regex::Captures| format!("{}{}{}", &c[1], w, &c[2])).to_string()
     }
@@ -404,9 +404,10 @@ pub fn run_exit(_a: Vec<String>) -> i32 {
         f();
         let o = Command::new(me()).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &root).current_dir(&root).output().expect("exit-check");
         let text = String::from_utf8_lossy(&o.stdout).to_string();
-        let fails: Vec<Val> = text.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| vs(crate::report::bare(l, "check").unwrap_or(""))).collect();
-        let row = mp(vec![("case", vs(name)), ("failed", Val::List(fails)), ("exit", Val::Int(o.status.code().unwrap_or(1) as i64))]);
-        println!("{}", row.repr());
+        let fails: Vec<&str> = text.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| bare(l, "check").unwrap_or("")).collect();
+        let code = o.status.code().unwrap_or(1);
+        say(State::Info, &[("mutation", one("exit")), ("case", one(name)), ("exit_check_exit", one(code)), ("failed", list(&fails))]);
+        let row = mp(vec![("case", vs(name)), ("failed", Val::List(fails.iter().map(|x| vs(x)).collect())), ("exit", Val::Int(code as i64))]);
         out.push(row);
     }
     reset();

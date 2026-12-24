@@ -1,6 +1,7 @@
 //! 参照の検査（ADR 0016）。文書・コード・記憶の中の参照 R が、リポジトリの内容だけから一意に解決できるかを調べる。
 //! 参照の形: pin:<commit の先頭 12 文字>:<パス>[#<定理名>] ／ node:<記憶の記録の識別子> ／ #N（旧形式。数えるだけ）。
 //! 使い方: cscl refs [--root DIR] [--json] [--legacy-count]
+use crate::report::{one, say, State};
 use regex::Regex;
 use serde_yaml::Value;
 use std::collections::HashSet;
@@ -42,12 +43,26 @@ fn git_raw(root: &Path, args: &[&str]) -> String {
     Command::new("git").args(args).current_dir(root).output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default()
 }
 
+/// A reference at its place. `reason` is a short code.
+pub struct Hit {
+    pub file: String,
+    pub line: usize,
+    pub reff: String,
+    pub reason: &'static str,
+}
+
+impl std::fmt::Display for Hit {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}:{} {}", self.file, self.line, self.reff)
+    }
+}
+
 pub struct Scan {
     pub pin: usize,
     pub node: usize,
     pub legacy: usize,
-    pub unresolved: Vec<String>,
-    pub changed: Vec<String>,
+    pub unresolved: Vec<Hit>,
+    pub changed: Vec<Hit>,
 }
 
 pub fn scan(root: &Path) -> Scan {
@@ -77,30 +92,30 @@ pub fn scan(root: &Path) -> Scan {
             for m in node_re.captures_iter(line) {
                 r.node += 1;
                 if !ids.contains(&m[1]) {
-                    r.unresolved.push(format!("{rel}:{i} node:{} が、記憶の個体に無い", &m[1]));
+                    r.unresolved.push(Hit { file: rel.clone(), line: i, reff: m[0].to_string(), reason: "not_in_memory" });
                 }
             }
             for m in pin_re.captures_iter(line) {
                 r.pin += 1;
                 let (c12, path) = (&m[1], &m[2]);
                 let name = m.get(3).map(|x| x.as_str());
-                let where_ = format!("{rel}:{i} pin:{c12}:{path}{}", name.map_or(String::new(), |n| format!("#{n}")));
+                let hit = |reason: &'static str| Hit { file: rel.clone(), line: i, reff: format!("pin:{c12}:{path}{}", name.map_or(String::new(), |n| format!("#{n}"))), reason };
                 if !has_git {
-                    r.unresolved.push(format!("{where_}: git の履歴が無い木では解決できない"));
+                    r.unresolved.push(hit("no_git_history"));
                     continue;
                 }
                 let full = git(root, &["rev-parse", "--verify", "-q", &format!("{c12}^{{commit}}")]).1;
                 if full.is_empty() {
-                    r.unresolved.push(format!("{where_}: commit が見つからない"));
+                    r.unresolved.push(hit("commit_not_found"));
                     continue;
                 }
                 if !git(root, &["merge-base", "--is-ancestor", &full, "HEAD"]).0 {
-                    r.unresolved.push(format!("{where_}: commit が HEAD の祖先でない"));
+                    r.unresolved.push(hit("commit_not_ancestor_of_head"));
                     continue;
                 }
                 let blob = git(root, &["rev-parse", "--verify", "-q", &format!("{full}:{path}")]).1;
                 if blob.is_empty() {
-                    r.unresolved.push(format!("{where_}: その commit の木にパスのファイルが無い"));
+                    r.unresolved.push(hit("path_not_in_commit"));
                     continue;
                 }
                 if let Some(n) = name {
@@ -108,12 +123,12 @@ pub fn scan(root: &Path) -> Scan {
                     let re = Regex::new(&format!(r"(?m)^(?:theorem|lemma)\s+{}\b", regex::escape(n))).unwrap();
                     let c = re.find_iter(&txt).count();
                     if c != 1 {
-                        r.unresolved.push(format!("{where_}: 定理名の数が 1 でなく {c}"));
+                        r.unresolved.push(hit(if c == 0 { "theorem_not_found" } else { "theorem_not_unique" }));
                         continue;
                     }
                 }
                 if git(root, &["rev-parse", "--verify", "-q", &format!("HEAD:{path}")]).1 != blob {
-                    r.changed.push(where_);
+                    r.changed.push(hit("target_changed"));
                 }
             }
         }
@@ -125,21 +140,20 @@ pub fn run(args: Vec<String>) -> i32 {
     let root = args.iter().position(|a| a == "--root").map(|i| PathBuf::from(&args[i + 1])).unwrap_or_else(|| std::env::current_dir().unwrap());
     let r = scan(&root);
     if args.iter().any(|a| a == "--legacy-count") {
-        println!("{}", r.legacy);
+        say(State::Info, &[("check", one("refs")), ("legacy", one(r.legacy))]);
         return 0;
     }
     let bad = !r.unresolved.is_empty();
     if args.iter().any(|a| a == "--json") {
-        let j = serde_json::json!({"pin": r.pin, "node": r.node, "legacy": r.legacy, "unresolved": r.unresolved, "changed": r.changed});
+        let unresolved: Vec<String> = r.unresolved.iter().map(|h| format!("{h}: {}", h.reason)).collect();
+        let changed: Vec<String> = r.changed.iter().map(|h| h.to_string()).collect();
+        let j = serde_json::json!({"pin": r.pin, "node": r.node, "legacy": r.legacy, "unresolved": unresolved, "changed": changed});
         println!("{}", j);
         return if bad { 1 } else { 0 };
     }
-    println!("参照: pin {}、node {}、旧形式 #N {}。解決しない {} 件、参照先が変わった {} 件", r.pin, r.node, r.legacy, r.unresolved.len(), r.changed.len());
-    for b in &r.unresolved {
-        println!("  解決しない: {b}");
-    }
-    for c in r.changed.iter().take(10) {
-        println!("  参照先が変わった（警告）: {c}");
-    }
+    say(State::of(!bad), &[("check", one("refs")), ("pin", one(r.pin)), ("node", one(r.node)), ("legacy", one(r.legacy)), ("unresolved", one(r.unresolved.len())), ("changed", one(r.changed.len()))]);
+    let row = |state: State, h: &Hit| say(state, &[("check", one("refs")), ("file", one(&h.file)), ("line", one(h.line)), ("ref", one(&h.reff)), ("reason", one(h.reason))]);
+    r.unresolved.iter().for_each(|h| row(State::Fail, h));
+    r.changed.iter().take(10).for_each(|h| row(State::Info, h));
     if bad { 1 } else { 0 }
 }

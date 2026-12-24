@@ -3,6 +3,7 @@
 //! 索引: 各概念の文 = 識別子 + 表示語 + 辞書 ja_dict の語（その概念を指す語）+ 種類（軸・ノード・基礎の関係・個体）+ 構造の印（値の型など）。
 //! 点数: 問い合わせの文字ごとに、その文字を含む概念の少なさ（ln(全数/含む数)）を足し、文の長さの平方根で割る。語がそのまま含まれれば加点。
 //! これは候補出し（見落としを減らす）で、使えるかの判定は型検査器が行う。
+use crate::report::{one, say, State};
 use serde_yaml::Value;
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -57,16 +58,16 @@ pub fn run(args: Vec<String>) {
             Err(_) => continue,
         };
         let dom = s(&d, "domain").unwrap_or_default();
-        for (sec, kind) in [("base", "基礎の関係"), ("axes", "軸"), ("nodes", "ノード")] {
+        for (sec, kind, word) in [("base", "base_relation", "基礎の関係"), ("axes", "axis", "軸"), ("nodes", "node", "ノード")] {
             if let Some(m) = d.get(sec).and_then(|x| x.as_mapping()) {
                 for (id, v) in m {
                     let id = id.as_str().unwrap_or("").to_string();
                     let disp = s(v, "display").unwrap_or_default();
-                    let mut t = format!("{} {} {}", id, disp, kind);
+                    let mut t = format!("{} {} {}", id, disp, word);
                     if let Some(g) = s(v, "gloss") {
                         t += &format!(" {}", g);
                     }
-                    if kind == "軸" {
+                    if kind == "axis" {
                         if let Some(vt) = v.get("value") {
                             t += &format!(" 値の型 {}", if vt.is_string() { vt.as_str().unwrap().to_string() } else { "列挙".into() });
                         }
@@ -86,7 +87,7 @@ pub fn run(args: Vec<String>) {
                     word_text.insert(id, t.to_string());
                 } else if !id.starts_with("mem_") && !id.starts_with("w") {
                     let disp = s(v, "display").unwrap_or_default();
-                    docs.push(Doc { kind: "個体", dom: dom.clone(), id: id.clone(), text: format!("{} {} 個体 {}", id, disp, s(v, "is").unwrap_or_default()), disp });
+                    docs.push(Doc { kind: "individual", dom: dom.clone(), id: id.clone(), text: format!("{} {} 個体 {}", id, disp, s(v, "is").unwrap_or_default()), disp });
                 }
             }
         }
@@ -135,7 +136,7 @@ pub fn run(args: Vec<String>) {
         .filter(|(s, _)| *s > 0.0)
         .collect();
     scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    for (sc, d) in scored.into_iter().take(k) {
-        println!("{:6.2}  {}  {}.{}  {}", sc, d.kind, d.dom, d.id, d.disp);
+    for (i, (sc, d)) in scored.into_iter().take(k).enumerate() {
+        say(State::Info, &[("rank", one(i + 1)), ("score", one(format!("{sc:.2}"))), ("kind", one(d.kind)), ("concept", one(format!("{}.{}", d.dom, d.id))), ("label", one(&d.disp))]);
     }
 }

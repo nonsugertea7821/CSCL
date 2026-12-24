@@ -1,6 +1,7 @@
 //! indistinct-world: 全要素（ノードと個体。辞書の語を含む）のうち、他の要素と区別できない要素を数える（一意性の要請の検査。C4.7）。
 //! 2 要素が区別できないとは、2 要素を入れ替えても、ノードの定義・個体の記述・事実の集合が変わらないこと（位置は問わない）。
-//! 出力: 1 行目 `groups=G individuals=N largest=L`。--list で組ごとの大きさと先頭の個体を出す。
+//! 出力: 1 行目に groups・individuals・largest。--list で組ごとの大きさと要素を出す。
+use crate::report::{list, one, say, State};
 use crate::tc::{root, yload};
 use crate::val::{safe_dump_with, Val};
 use std::collections::{BTreeMap, BTreeSet};
@@ -107,10 +108,10 @@ pub fn run(args: Vec<String>) -> i32 {
     let r = args.iter().position(|a| a == "--root").and_then(|i| args.get(i + 1)).map(PathBuf::from).unwrap_or_else(root);
     let g = groups(&r);
     let n: usize = g.iter().map(|x| x.len()).sum();
-    println!("groups={} individuals={} largest={}", g.len(), n, g.first().map_or(0, |x| x.len()));
+    say(State::Info, &[("command", one("indistinct-world")), ("groups", one(g.len())), ("individuals", one(n)), ("largest", one(g.first().map_or(0, |x| x.len())))]);
     if args.iter().any(|a| a == "--list") {
         for x in &g {
-            println!("{:5} {}", x.len(), x.join(" "));
+            say(State::Info, &[("size", one(x.len())), ("members", list(x))]);
         }
     }
     0

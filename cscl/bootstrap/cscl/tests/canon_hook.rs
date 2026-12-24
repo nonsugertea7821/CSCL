@@ -1,4 +1,5 @@
 //! カノンに従うフックの検査（test_canon_hook.py の移植）。作業ツリーの写しと、空の状態の置き場で、フックに事象を送り、受け入れ条件の通り・落ちを確かめる。
+use cscl::report::{line, one, State};
 use serde_json::{json, Value};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -42,7 +43,14 @@ impl Env {
         ch.stdin.take().unwrap().write_all(json!({"tool_input": {"command": cmd}}).to_string().as_bytes()).unwrap();
         let o = ch.wait_with_output().unwrap();
         let s = String::from_utf8_lossy(&o.stdout).to_string();
-        !s.trim().is_empty() && serde_json::from_str::<Value>(&s).unwrap()["hookSpecificOutput"]["permissionDecision"] == "deny"
+        if s.trim().is_empty() {
+            return false;
+        }
+        let o = serde_json::from_str::<Value>(&s).unwrap()["hookSpecificOutput"].clone();
+        let reason = o["permissionDecisionReason"].as_str().unwrap_or("");
+        println!("{reason}");
+        assert!(reason.starts_with("[FAIL] hook:shared-write-guard / denied:"), "{reason}");
+        o["permissionDecision"] == "deny"
     }
 }
 
@@ -89,26 +97,26 @@ fn canon_hook_cases() {
     let mut e = Env { proj: proj.clone(), mem: t.join("mem"), ec_fail: false, stub };
     let mut bad: Vec<String> = vec![];
     let mut case = |name: &str, ok: bool| {
-        println!("{} {name}", if ok { "合格" } else { "不合格" });
+        println!("{}", line(State::of(ok), &[("case", one(name))]));
         if !ok {
             bad.push(name.to_string());
         }
     };
     let o = e.fire("SessionStart", "a", json!({"source": "compact"}));
     let ctx = o.as_ref().map(|o| o["hookSpecificOutput"]["additionalContext"].as_str().unwrap_or("").to_string()).unwrap_or_default();
-    case("SessionStart（compact）で、カノンとキーの一覧が文脈に入る", ctx.contains("mem_q_obj") && ctx.contains("mem_k_index"));
+    case("session_start_has_canon_and_keys", ctx.contains("mem_q_obj") && ctx.contains("mem_k_index"));
     let mut ch = e.cmd("canon-hook").arg("block").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     ch.stdin.take().unwrap().write_all(json!({"hook_event_name": "SessionStart", "session_id": "a"}).to_string().as_bytes()).unwrap();
     let out = ch.wait_with_output().unwrap();
     let block = serde_json::from_slice::<Value>(&out.stdout).unwrap()["hookSpecificOutput"]["additionalContext"].as_str().unwrap().to_string();
-    case("SessionStart: procedures and canon block are split across two hooks", ctx.contains("[procedures]") && !ctx.contains("canon:begin") && block.contains("canon:begin"));
-    case("SessionStart: each hook output fits in the 10000 character limit", ctx.chars().count() <= 10000 && block.chars().count() <= 10000);
-    case("このターンの参照がなくても、Stop が参照を記録して通す（私に実行を求めない）", e.fire("Stop", "b", json!({})).is_none());
+    case("session_start_split_over_two_hooks", ctx.contains("[INFO] section:procedures\n") && !ctx.contains("canon:begin") && block.contains("canon:begin"));
+    case("session_start_fits_10000_chars", ctx.chars().count() <= 10000 && block.chars().count() <= 10000);
+    case("stop_records_missing_reference", e.fire("Stop", "b", json!({})).is_none());
     e.fire("UserPromptSubmit", "b", json!({}));
-    case("UserPromptSubmit のあとなら、Stop が通る", e.fire("Stop", "b", json!({})).is_none());
+    case("stop_passes_after_prompt", e.fire("Stop", "b", json!({})).is_none());
     e.cmd("turn-ref").args(["--ack", "検査"]).output().unwrap();
     let ok = e.fire("UserPromptSubmit", "b", json!({})).is_some() && e.fire("Stop", "b", json!({})).is_none();
-    case("報告した版と同じカノンなら、Stop が通る", ok);
+    case("stop_passes_reported_canon", ok);
     let law = proj.join("cscl/library/interp/interp.yaml");
     let y = std::fs::read_to_string(&law).unwrap();
     let cut = "- is: v_require\n  from: int_total\n  to:\n    is: int_r_named\n    from: var1\n";
@@ -116,8 +124,8 @@ fn canon_hook_cases() {
     std::fs::write(&law, y.replace(cut, "")).unwrap();
     e.fire("UserPromptSubmit", "b", json!({}));
     let o = e.fire("Stop", "b", json!({}));
-    case("報告のあと、目的の定義（法則）を書き換えると、Stop が止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("報告していない変更")));
-    case("stop_hook_active のときは、止めない（繰り返しを避ける）", e.fire("Stop", "b", json!({"stop_hook_active": true})).is_none());
+    case("stop_blocks_unreported_canon_change", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("code:unreported_canon_change")));
+    case("stop_hook_active_passes", e.fire("Stop", "b", json!({"stop_hook_active": true})).is_none());
     e.cmd("turn-ref").args(["--ack", "検査（定義の書き換えを報告した）"]).output().unwrap();
     // 作業ツリーが変わったターンは、Stop が Exit Check を実行する。FAIL の行だけを返し、合格なら記録して通す
     std::fs::write(proj.join("cscl/x.txt"), "a").unwrap();
@@ -126,51 +134,51 @@ fn canon_hook_cases() {
     add_work(&proj, "mem_w_c");
     e.ec_fail = true;
     let o = e.fire("Stop", "c", json!({}));
-    case("作業ツリーが変わり、Exit Check が FAIL なら、Stop が FAIL の行だけを返して止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("C9.9") && !o["reason"].as_str().unwrap().contains("C0.0")));
+    case("stop_blocks_with_fail_rows_only", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("C9.9") && !o["reason"].as_str().unwrap().contains("C0.0")));
     e.ec_fail = false;
     let log = std::fs::read_to_string(t.join("mem/exit_checks.log")).unwrap_or_default();
     let _ = log;
     let ok = e.fire("Stop", "c", json!({})).is_none() && std::fs::read_to_string(t.join("mem/exit_checks.log")).unwrap_or_default().contains("tree=");
-    case("Exit Check が合格なら、Stop が通り、その版が記録される", ok);
+    case("stop_records_passed_tree", ok);
     std::fs::create_dir_all(proj.join("cscl/toolchain/memory/archive")).unwrap();
     e.fire("UserPromptSubmit", "d", json!({}));
     std::fs::write(proj.join("cscl/toolchain/memory/archive/MEMORY.md"), "追記").unwrap();
-    case("記憶の追記ファイル（archive/）だけが変わったターンは、Exit Check を実行しない", e.fire("Stop", "d", json!({})).is_none());
+    case("archive_change_skips_exit_check", e.fire("Stop", "d", json!({})).is_none());
     e.fire("UserPromptSubmit", "e", json!({"prompt": "これは人の発言です。残してはならない。"}));
     let mf = proj.join("cscl/toolchain/memory/archive/MEMORY.md");
-    case("人の発言を、原文のまま、リポジトリの中に書かない", !mf.exists() || !std::fs::read_to_string(&mf).unwrap().contains("これは人の発言です"));
+    case("utterance_not_written_verbatim", !mf.exists() || !std::fs::read_to_string(&mf).unwrap().contains("これは人の発言です"));
     e.fire("UserPromptSubmit", "f", json!({}));
     let o = e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human")}));
-    case("人の発言のターンで、記憶が変わっていなければ、Stop が止める", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("解釈の記録")));
-    case("the record check also runs after another Stop block", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_some());
+    case("human_turn_without_record_is_stopped", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("code:no_record_of_utterance")));
+    case("record_check_runs_after_another_block", e.fire("Stop", "f", json!({"transcript_path": transcript(&t, "human"), "stop_hook_active": true})).is_some());
     e.fire("UserPromptSubmit", "g", json!({}));
     let mem = proj.join("cscl/toolchain/memory/memory.yaml");
     std::fs::write(&mem, std::fs::read_to_string(&mem).unwrap() + "\n# 記録を足した\n").unwrap();
     let o = e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")}));
-    case("a changed tree without a record of my own work is stopped", o.as_ref().map_or(false, |o| o["reason"].as_str().unwrap().contains("p_35")));
+    case("change_without_own_work_record_is_stopped", o.as_ref().map_or(false, |o| o["reason"].as_str().unwrap().contains("p_35")));
     add_work(&proj, "mem_w_g");
-    case("人の発言のターンで、記憶が変わっていれば、Stop が通る", e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")})).is_none());
+    case("human_turn_with_record_passes", e.fire("Stop", "g", json!({"transcript_path": transcript(&t, "human")})).is_none());
     e.fire("UserPromptSubmit", "h", json!({}));
-    case("システムの通知のターンは、記憶が変わっていなくても、Stop が通る", e.fire("Stop", "h", json!({"transcript_path": transcript(&t, "task_notification")})).is_none());
+    case("notification_turn_passes", e.fire("Stop", "h", json!({"transcript_path": transcript(&t, "task_notification")})).is_none());
     e.fire("UserPromptSubmit", "q", json!({}));
     let ask = json!({"last_assistant_message": "proceed?", "stop_hook_active": true});
     let o = e.fire("Stop", "q", ask.clone());
-    case("a turn ending by asking is sent back once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
-    case("the same turn's next question passes", e.fire("Stop", "q", ask).is_none());
+    case("asking_is_sent_back_once", o.as_ref().map_or(false, |o| o["decision"] == "block" && o["reason"].as_str().unwrap().contains("p_27")));
+    case("next_question_passes", e.fire("Stop", "q", ask).is_none());
     for c in ["git push origin main", "git push -u origin HEAD:main", "git push --force origin impl/canon", "git push -f", "gh pr merge 292", "gh pr ready 292", "gh api -X PUT repos/o/r/pulls/1/merge", "gh api repos/o/r/pulls/1/ccr/auto_merge -X PUT"] {
         let g = e.guard(c);
-        case(&format!("止める: {c}"), g);
+        case(&format!("denied: {c}"), g);
     }
     for c in ["git push -u origin impl/canon", "git push origin exp/x", "gh api repos/o/r/issues -f title=t", "git log main..HEAD"] {
         let g = e.guard(c);
-        case(&format!("通す: {c}"), !g);
+        case(&format!("allowed: {c}"), !g);
     }
     std::fs::create_dir_all(proj.join(".claude")).unwrap();
     std::fs::write(proj.join(".claude/shared_write_released"), "").unwrap();
     let g = e.guard("git push origin main");
-    case("人が .claude/shared_write_released を置くと、止めない", !g);
+    case("released_by_person_passes", !g);
     let _ = std::fs::remove_dir_all(&t);
-    assert!(bad.is_empty(), "不合格: {bad:?}");
+    assert!(bad.is_empty(), "failed: {bad:?}");
 }
 
 /// The hook entrance rebuilds a binary that is older than its sources, and keeps the old one if the build fails.

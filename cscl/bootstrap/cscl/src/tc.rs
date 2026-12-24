@@ -145,7 +145,7 @@ pub fn yload(text: &str) -> Val {
         return v;
     }
     let v = Val::parse(text).unwrap_or_else(|e| {
-        eprintln!("YAML の読み込みに失敗: {e}");
+        crate::report::complain(&[("error", crate::report::one("yaml_unreadable")), ("message", crate::report::one(e))]);
         std::process::exit(1)
     });
     with(|g| g.ycache.insert(text.to_string(), v.clone()));

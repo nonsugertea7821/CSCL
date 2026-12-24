@@ -856,10 +856,10 @@ impl Ontology {
         let v = variables(&self.o);
         let t0 = std::time::Instant::now();
         let mut f = Facts::new(self.syntax_facts());
-        if std::env::var("CSCL_TIME").is_ok() { eprintln!("syntax_facts {:?}", t0.elapsed()); }
+        if std::env::var("CSCL_TIME").is_ok() { timing("syntax_facts", t0); }
         let t1 = std::time::Instant::now();
         let vs = evaluate(&law_rules(&self.o), &mut f, &v, false);
-        if std::env::var("CSCL_TIME").is_ok() { eprintln!("evaluate {:?}", t1.elapsed()); }
+        if std::env::var("CSCL_TIME").is_ok() { timing("evaluate", t1); }
         for viol in vs {
             let wh = viol.bind.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", ");
             err_id("tcerr_m093", &[&(viol.law).to_string(), &(self.display(&viol.law)).to_string(), &(wh).to_string()]);
@@ -1507,4 +1507,9 @@ pub fn presumed_worlds() -> IndexMap<String, BTreeSet<String>> {
         }
     }
     out
+}
+
+fn timing(phase: &str, since: std::time::Instant) {
+    use crate::report::{line, one, State};
+    eprintln!("{}", line(State::Info, &[("phase", one(phase)), ("milliseconds", one(since.elapsed().as_millis()))]));
 }

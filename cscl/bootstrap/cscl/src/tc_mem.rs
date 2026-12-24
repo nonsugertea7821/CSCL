@@ -99,8 +99,8 @@ pub fn check(b: &Built) -> Val {
         }
     }
     let mut out = Map::new();
-    out.insert("記録".into(), Val::Int(n_rec));
-    out.insert("カノン".into(), Val::Int(canon.len() as i64));
-    out.insert("未報告のカノン".into(), Val::Int(canon.iter().filter(|c| !reported.contains_key(**c)).count() as i64));
+    out.insert("records".into(), Val::Int(n_rec));
+    out.insert("canons".into(), Val::Int(canon.len() as i64));
+    out.insert("unreported_canons".into(), Val::Int(canon.iter().filter(|c| !reported.contains_key(**c)).count() as i64));
     Val::Map(out)
 }

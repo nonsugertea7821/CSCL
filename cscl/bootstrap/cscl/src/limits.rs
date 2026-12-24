@@ -1,6 +1,7 @@
 //! 結論が出た実験の「限界」の欄の検査（CLAUDE.md「結論が出た実験の定義」）と、ADR の否定形で終わる文の検査。
 //! 限界の文は「〇〇が限界であることを R で Lean を用いて証明した/する。」の形だけが合格。否定形は正規表現による近似で検出する。人が結果を読む。
 //! 使い方: cscl limits FILE | --issue N | --pr N      cscl adr-negation FILE...
+use crate::report::{cut, list, one, say, usage, State};
 use regex::Regex;
 use std::collections::BTreeSet;
 use std::io::Read;
@@ -8,18 +9,31 @@ use std::process::Command;
 
 const REF: &str = r"(?:#\d+|node:[A-Za-z0-9_]+|pin:[0-9a-f]{12}:[^\s]+)";
 
-const HINT_NEG: &str = "否定形は、何が限界なのかを隠す。限界は消さず、肯定形に書き直す（〇〇に、限界の対象を肯定形で書く。例: 「軸を使うノードがないこと」でなく「軸を使うノードの数」）。確かめていないことがあるなら、確かめる issue を作り、その番号を R にする。";
-const HINT_FORM: &str = "限界の文は、「〇〇が限界であることを R で Lean を用いて証明した/する。」の形。R は、証明した結果の場所（pin:<commit 12 文字>:<パス>[#<定理名>]）、または、証明する作業の記録（node:<記憶の記録の識別子>。種類は m_open）。R で、その限界を越える構成を探し、本当に限界かを Lean で確かめる。文の形に合わせる前に、R で何を探すかを決める。";
-const HINT_OK: &str = "形の最低条件を満たした。限界が本当に限界かは、まだ示されていない。下の 3 点を確かめる。";
-const REMINDER: [&str; 3] = [
-    "実行すれば消える限界（世界を作れば当たる、など）ではないか。解消法が分かっているなら、実行して解消する（欄に残すのは、作業の回避）。",
-    "Lean の命題として書ける形（何の数が、どの値で止まるか）か。検査を通すためだけの文を置かない。",
-    "R で、「限界でない、こうすれば可能」の構成を探したか。見つかったら、限界の文を、その結果の文に直す。",
+/// The form of a limit sentence, as the documents write it.
+const FORM: &str = "〇〇が限界であることを R で Lean を用いて証明した/する。";
+
+/// What to do about each violation: (hint, action).
+const HINTS: [(&str, &str); 7] = [
+    ("negation", "A negation hides what the limit is. Keep the limit and restate it affirmatively (the number of nodes that use the axis, not that no node uses it)."),
+    ("negation", "For something not checked, open an issue that checks it and use its number as R."),
+    ("form", "Write each limit in the form given as `form`."),
+    ("form", "R is the place of the proof (pin:<12 commit characters>:<path>[#<theorem>]) or the record of the work that will prove it (node:<m_open record>)."),
+    ("form", "Decide what R searches for before fitting the sentence to the form: a construction that goes beyond the limit, checked in Lean."),
+    ("no_section", "Write what is not checked in a limits section, with an issue R that checks it."),
+    ("no_section", "Without a stated limit, a way to go beyond it is overlooked."),
+];
+
+/// The form alone does not show that a limit is one. (code, question)
+const CONFIRM: [(&str, &str); 3] = [
+    ("solvable_by_running", "Does running something remove this limit? If the way is known, do it instead of listing the limit."),
+    ("statable_in_lean", "Can it be stated as a Lean proposition (which number stops at which value)? Do not write a sentence only to pass the check."),
+    ("counterexample_searched", "Did R search for a construction that goes beyond the limit? If one is found, replace the limit with that result."),
 ];
 
 pub struct Row {
     pub text: String,
-    pub status: String,
+    /// ok, negation or form
+    pub status: &'static str,
     pub reff: Option<String>,
     pub found: Vec<String>,
 }
@@ -128,14 +142,14 @@ pub fn check_text(text: &str) -> Res {
         let m = ok_form.captures(body);
         let neg = neg_found(&s);
         if let (Some(m), true) = (&m, neg.is_empty()) {
-            rows.push(Row { text: s.clone(), status: "合格".into(), reff: Some(m["ref"].to_string()), found: vec![] });
+            rows.push(Row { text: s.clone(), status: "ok", reff: Some(m["ref"].to_string()), found: vec![] });
         } else if !neg.is_empty() {
-            rows.push(Row { text: s.clone(), status: "否定形".into(), reff: None, found: neg.into_iter().collect() });
+            rows.push(Row { text: s.clone(), status: "negation", reff: None, found: neg.into_iter().collect() });
         } else {
-            rows.push(Row { text: s.clone(), status: "形の違反（〇〇が限界であることを R で Lean を用いて証明した/する、の形でない）".into(), reff: None, found: vec![] });
+            rows.push(Row { text: s.clone(), status: "form", reff: None, found: vec![] });
         }
     }
-    let ok = rows.iter().all(|r| r.status == "合格");
+    let ok = rows.iter().all(|r| r.status == "ok");
     Res { has: true, limits: rows, ok }
 }
 
@@ -166,41 +180,42 @@ pub fn run(args: Vec<String>) -> i32 {
             std::io::stdin().read_to_string(&mut s).unwrap();
             s
         } else {
-            std::fs::read_to_string(&args[0]).expect("file")
+            match read_file("limits", &args[0]) {
+                Some(t) => t,
+                None => return 2,
+            }
         };
         res.push((args[0].clone(), check_text(&text)));
     } else {
-        println!("使い方: cscl limits FILE | --issue N | --pr N");
-        return 2;
+        return usage("limits", "cscl limits FILE | --issue N | --pr N");
     }
-    let (mut bad, mut seen, mut any) = (0, BTreeSet::new(), false);
+    let rows: Vec<&Row> = res.iter().flat_map(|(_, r)| &r.limits).collect();
+    let (bad, any) = (rows.iter().filter(|r| r.status != "ok").count(), res.iter().any(|(_, r)| r.has));
+    say(State::of(bad == 0), &[("check", one("limits")), ("sources", one(res.len())), ("sections", one(res.iter().filter(|(_, r)| r.has).count())), ("limits", one(rows.len())), ("violations", one(bad))]);
     for (k, r) in &res {
-        println!("{k} 限界の欄: {} {}", if r.has { "あり" } else { "なし" }, if r.ok { "合格" } else { "不合格" });
-        any |= r.has;
+        say(State::of(r.ok), &[("check", one("limits")), ("source", one(k)), ("section", one(if r.has { "present" } else { "absent" }))]);
         for row in &r.limits {
-            let st = row.status.split('（').next().unwrap().to_string();
-            let found = if row.found.is_empty() { String::new() } else { format!("[{}]", row.found.iter().map(|x| format!("'{x}'")).collect::<Vec<_>>().join(", ")) };
-            println!("  - {} | {} {}", st, row.text.chars().take(100).collect::<String>(), found);
-            if row.status != "合格" {
-                bad += 1;
-            }
-            seen.insert(st);
+            say(State::of(row.status == "ok"), &[("check", one("limits")), ("source", one(k)), ("status", one(row.status)), ("text", one(cut(&row.text, 100))), ("negations", list(&row.found))]);
         }
     }
-    for (st, h) in [("否定形", HINT_NEG), ("形の違反", HINT_FORM)] {
-        if seen.contains(st) {
-            println!("[{st}] {h}");
+    for (code, action) in HINTS {
+        if rows.iter().any(|r| r.status == code) || (code == "no_section" && !any) {
+            say(State::Info, &[("hint", one(code)), ("action", one(action))]);
         }
+    }
+    if rows.iter().any(|r| r.status == "form") {
+        say(State::Info, &[("hint", one("form")), ("form", one(FORM))]);
     }
     if any {
-        println!("[確かめること] {}", if bad == 0 { HINT_OK } else { "形を直したあとも、下の 3 点を確かめる。" });
-        for (i, t) in REMINDER.iter().enumerate() {
-            println!("  {}. {}", i + 1, t);
+        for (code, question) in CONFIRM {
+            say(State::Info, &[("confirm", one(code)), ("question", one(question))]);
         }
-    } else {
-        println!("限界の欄なし。確かめていないことがあるなら、限界の欄に書き、確かめる issue R を作る（限界を書かないと、「こうすれば可能」を見落とす）。");
     }
     if bad > 0 { 1 } else { 0 }
+}
+
+fn read_file(command: &str, path: &str) -> Option<String> {
+    std::fs::read_to_string(path).map_err(|e| crate::report::complain(&[("check", one(command)), ("error", one("file_unreadable")), ("file", one(path)), ("message", one(e))])).ok()
 }
 
 /// ADR の本文から、否定形で終わる文の（行, 末尾 60 文字）を返す。
@@ -240,16 +255,17 @@ pub fn adr_hits(text: &str) -> Vec<(usize, String)> {
 pub fn adr_negation(files: Vec<String>) -> i32 {
     let mut bad = 0;
     for p in &files {
-        let text = std::fs::read_to_string(p).expect("file");
+        let Some(text) = read_file("adr-negation", p) else { return 2 };
         let hits = adr_hits(&text);
-        println!("{p}: 否定形で終わる文 {} 件", hits.len());
+        say(State::of(hits.is_empty()), &[("check", one("adr-negation")), ("file", one(p)), ("negated_endings", one(hits.len()))]);
         for (i, t) in &hits {
-            println!("  {i}: …{t}");
+            say(State::Fail, &[("check", one("adr-negation")), ("file", one(p)), ("line", one(i)), ("sentence_end", one(t))]);
         }
         bad += hits.len();
     }
     if bad > 0 {
-        println!("否定形は、何が成り立つかを隠す。文を消さず、成り立つことを肯定形で書き直す。限界なら、「〇〇が限界であることを #XX で Lean を用いて証明する。」の形（〇〇は肯定形。確かめていないことは、確かめる issue を #XX にする）。");
+        say(State::Info, &[("hint", one("negation")), ("action", one("Keep the sentence and restate affirmatively what holds."))]);
+        say(State::Info, &[("hint", one("limit")), ("action", one("Write a limit in this form; for something not checked, open an issue that checks it and use its number as R.")), ("form", one(FORM))]);
     }
     if bad > 0 { 1 } else { 0 }
 }

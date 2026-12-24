@@ -21,8 +21,8 @@ fn origins() {
     let p = d.join("t.jsonl");
     std::fs::write(&p, rows.join("\n")).unwrap();
     let (exe, p) = (env!("CARGO_BIN_EXE_cscl"), p.to_str().unwrap());
-    assert_eq!(run(exe, &[p, "--last"]), "org_me org_system");
-    assert!(run(exe, &[p, "--all"]).starts_with("turn 2: org_human 1, org_me 2, org_system 1, org_tool 1"), "{}", run(exe, &[p, "--all"]));
+    assert_eq!(run(exe, &[p, "--last"]), "[INFO] origins:[org_me, org_system]");
+    assert_eq!(run(exe, &[p, "--all"]), "[INFO] turns:2 / org_human:1 / org_me:2 / org_system:1 / org_tool:1");
     assert_eq!(run(exe, &[p, "--facts", "mem_turn_9"]), "- {is: v_refer, from: org_me, to: mem_turn_9}\n  - {is: v_refer, from: org_system, to: mem_turn_9}");
     let _ = std::fs::remove_dir_all(&d);
 }

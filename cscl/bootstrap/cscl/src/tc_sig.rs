@@ -205,6 +205,7 @@ pub fn run(args: Vec<String>) -> i32 {
     let dir = root().join("cscl/generated/structure");
     std::fs::create_dir_all(&dir).ok();
     std::fs::write(dir.join("structure.yaml"), text).expect("write");
-    println!("rules={nl} relations={nr} facts={nf}");
+    use crate::report::{one, say, State};
+    say(State::Ok, &[("command", one("gen-sig-class")), ("rules", one(nl)), ("relations", one(nr)), ("facts", one(nf))]);
     0
 }

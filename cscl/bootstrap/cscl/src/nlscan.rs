@@ -3,6 +3,7 @@
 //!            (2) YAML の値（文字列）のうち、日本語を含むもの（ja_dict.yaml を除く）。(3) Python・シェルの、# より前に日本語がある行（近似）。
 //! 範囲: cscl/bootstrap、.claude、.github（動くものと設定）。実験の試作・設計メモ・文書は、実行に影響しないので数えない。
 //! 使い方: cscl nl-scan [--list] [--root DIR]。出力の最後の行に、数を出す。
+use crate::report::{one, say, State};
 use crate::tc::root;
 use std::path::{Path, PathBuf};
 
@@ -162,9 +163,9 @@ pub fn run(args: Vec<String>) -> i32 {
     let (nr, ny, per) = scan(&r);
     if args.iter().any(|a| a == "--list") {
         for (f, n) in &per {
-            println!("{n:5} {f}");
+            say(State::Info, &[("file", one(f)), ("count", one(n))]);
         }
     }
-    println!("自然言語の直書き: Rust の文字列リテラル {nr} 件、YAML の値（ja_dict を除く）と Python・シェルの行 {ny} 件、計 {}", nr + ny);
+    say(State::Info, &[("command", one("nl-scan")), ("rust_literals", one(nr)), ("yaml_values_and_script_lines", one(ny)), ("total", one(nr + ny))]);
     0
 }

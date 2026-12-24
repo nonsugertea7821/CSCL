@@ -194,7 +194,7 @@ struct Rd<'a> {
 }
 impl<'a> Rd<'a> {
     fn n(&mut self) -> i64 {
-        *self.it.next().expect("入力が短い")
+        *self.it.next().expect("input too short")
     }
 }
 

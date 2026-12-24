@@ -1,5 +1,6 @@
 //! canon: 作業ツリーのハッシュ、ターンの出どころ、ハートビートの本文、毎回読む文の検査。
 use crate::limits::neg_found;
+use crate::report::{list, one, say, usage, State};
 use regex::Regex;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -99,19 +100,19 @@ pub fn order(s: &[&'static str]) -> Vec<&'static str> {
 }
 
 pub fn run_turn_origin(args: Vec<String>) -> i32 {
-    let Some(path) = args.first() else { return 2 };
+    let Some(path) = args.first() else { return usage("turn-origin", "cscl turn-origin TRANSCRIPT [--all | --facts KEY]") };
     let ts = turns(path);
     if args.iter().any(|a| a == "--all") {
         let n = |k: &str| ts.iter().filter(|s| s.contains(&k)).count();
-        let parts: Vec<String> = ORDER.iter().map(|k| format!("{k} {}", n(k))).collect();
-        // ターン {}: {}
-        println!("turn {}: {}", ts.len(), parts.join(", "));
+        let mut f = vec![("turns", one(ts.len()))];
+        f.extend(ORDER.iter().map(|k| (*k, one(n(k)))));
+        say(State::Info, &f);
     } else if let (Some(i), false) = (args.iter().position(|a| a == "--facts"), ts.is_empty()) {
         let key = args.get(i + 1).cloned().unwrap_or_default();
         let lines: Vec<String> = order(ts.last().unwrap()).iter().map(|o| format!("  - {{is: v_refer, from: {o}, to: {key}}}")).collect();
         println!("{}", lines.join("\n"));
     } else if let Some(l) = ts.last() {
-        println!("{}", order(l).join(" "));
+        say(State::Info, &[("origins", list(order(l)))]);
     }
     0
 }
@@ -226,7 +227,7 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
     let txt = root.join("cscl/bootstrap/canon/heartbeat_prompt.txt");
     if args.iter().any(|a| a == "--write") {
         std::fs::write(&txt, &prompt).expect("write");
-        println!("wrote heartbeat_prompt.txt chars={}", prompt.chars().count());
+        say(State::Ok, &[("command", one("heartbeat-prompt")), ("written", one("heartbeat_prompt.txt")), ("chars", one(prompt.chars().count()))]);
         return 0;
     }
     let check_file = args.iter().position(|a| a == "--check-file").and_then(|i| args.get(i + 1)).map(PathBuf::from);
@@ -242,7 +243,8 @@ pub fn run_heartbeat(args: Vec<String>) -> i32 {
             }
             Err(_) => false,
         };
-        println!("{} {}", f.display(), if ok { "matches the generated text" } else { "differs from the generated text (run cscl heartbeat-prompt --write, or update the stored prompt)" });
+        let fix = if check_file.is_some() { "update the stored prompt" } else { "cscl heartbeat-prompt --write" };
+        say(State::of(ok), &[("check", one("heartbeat-prompt")), ("file", one(f.display())), ("content", one(if ok { "matches" } else { "differs" })), ("fix", one(if ok { "none" } else { fix }))]);
         return if ok { 0 } else { 1 };
     }
     print!("{prompt}");
@@ -260,11 +262,11 @@ fn cut(s: &str, n: usize) -> String {
 
 pub fn run_reread(args: Vec<String>) -> i32 {
     let root = args.iter().find(|a| !a.starts_with("--")).map(PathBuf::from).unwrap_or_else(default_root);
-    let list = args.iter().any(|a| a == "--list");
+    let listing = args.iter().any(|a| a == "--list");
     let full = std::fs::read_to_string(root.join("CLAUDE.md")).unwrap_or_default();
     let hb = std::fs::read_to_string(root.join("cscl/bootstrap/canon/heartbeat_prompt.txt")).unwrap_or_default();
     let files: Vec<(&str, String)> = vec![("CLAUDE.md", hand_written(&full)), ("heartbeat_prompt.txt", hb.clone())];
-    let guaranteed = [(r"\bturn[_-]ref(\.py)?\b", "Stop フック（毎ターンの参照）"), (r"Exit Check（`?(python3|cscl)", "Stop フック（作業後の Exit Check）"), (r"main への push|force-push|PR のマージ", "PreToolUse フック（共有状態への書き込みの禁止）")];
+    let guaranteed = [(r"\bturn[_-]ref(\.py)?\b", "stop_hook_turn_ref"), (r"Exit Check（`?(python3|cscl)", "stop_hook_exit_check"), (r"main への push|force-push|PR のマージ", "shared_write_guard")];
     let mut dup = vec![];
     for (f, t) in &files {
         for (i, line) in t.lines().enumerate() {
@@ -275,8 +277,6 @@ pub fn run_reread(args: Vec<String>) -> i32 {
             }
         }
     }
-    println!("read_every_time: claude_md={} outside_block={} heartbeat={}", full.chars().count(), files[0].1.chars().count(), hb.chars().count());
-    println!("duplicate_guarantee={}", dup.len());
     let cmd = Regex::new(r"`(python3|git -C|gh api)[^`]*`").unwrap();
     let mut man: Vec<(String, usize, String)> = vec![];
     for (f, t) in &files {
@@ -297,18 +297,15 @@ pub fn run_reread(args: Vec<String>) -> i32 {
             }
         }
     }
-    println!("manual_calls={}", man.len());
-    if list {
-        for (f, i, l) in &man {
-            println!("  {f}:{i}  {l}");
-        }
-    }
     let ng: Vec<(usize, String)> = files[0].1.lines().enumerate().filter(|(_, l)| !neg_found(l).is_empty() && !l.trim_start().starts_with('|')).map(|(i, l)| (i + 1, cut(l, 60))).collect();
-    println!("negation_lines={}", ng.len());
-    if list {
-        for (i, l) in &ng {
-            println!("  CLAUDE.md:{i}  {l}");
-        }
+    say(State::of(dup.is_empty()), &[("check", one("reread")), ("claude_md_chars", one(full.chars().count())), ("outside_block_chars", one(files[0].1.chars().count())), ("heartbeat_chars", one(hb.chars().count())), ("duplicate_guarantees", one(dup.len())), ("manual_calls", one(man.len())), ("negation_lines", one(ng.len()))]);
+    let row = |state: State, what: &str, f: &str, i: usize, l: &str| say(state, &[("check", one("reread")), ("found", one(what)), ("file", one(f)), ("line", one(i)), ("text", one(l))]);
+    for (f, i, by, l) in &dup {
+        row(State::Fail, by, f, *i, l);
+    }
+    if listing {
+        man.iter().for_each(|(f, i, l)| row(State::Info, "manual_call", f, *i, l));
+        ng.iter().for_each(|(i, l)| row(State::Info, "negation", "CLAUDE.md", *i, l));
     }
     if dup.is_empty() { 0 } else { 1 }
 }

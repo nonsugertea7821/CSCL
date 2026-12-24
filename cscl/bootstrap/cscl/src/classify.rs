@@ -1,4 +1,5 @@
 //! 目的・規範・記憶の 3 分類（ADR 0017 の全域性）を、ライブラリの要素（ノード・個体）に当てて数える（experiments/trichotomy/classify.py の移植）。
+use crate::report::{list, one, say, State};
 use crate::tc::{root, yload};
 use crate::val::*;
 use indexmap::IndexMap;
@@ -11,6 +12,16 @@ pub fn pillar(name: &str) -> Option<&'static str> {
         "memory" | "heartbeat" => "記憶",
         _ => return None,
     })
+}
+
+/// The pillar in output lines (the --json output keeps the names of `pillar`).
+fn code(p: Option<&str>) -> &'static str {
+    match p {
+        Some("目的") => "purpose",
+        Some("規範") => "norm",
+        Some("記憶") => "memory",
+        _ => "none",
+    }
 }
 
 pub type Row = (String, Option<&'static str>, usize, usize);
@@ -68,18 +79,14 @@ pub fn run(args: Vec<String>) -> i32 {
         println!("{}", json_dumps(&Val::Map(m), false));
         return 0;
     }
-    println!("| 領域 | 柱 | ノード | 個体 |\n|---|---|---|---|");
     for (n, p, a, b) in &rows {
-        println!("| {n} | {} | {a} | {b} |", p.unwrap_or("None"));
+        say(State::Info, &[("domain", one(n)), ("pillar", one(code(*p))), ("nodes", one(a)), ("individuals", one(b))]);
     }
-    println!("\n| 柱 | 領域 | ノード | 個体 |\n|---|---|---|---|");
-    for p in [Some("目的"), Some("規範"), Some("記憶"), None] {
-        if let Some(t) = tot.get(&p) {
-            println!("| {} | {} | {} | {} |", p.unwrap_or("None"), t[0], t[1], t[2]);
-        }
+    for (p, t) in &tot {
+        say(State::Info, &[("pillar", one(code(*p))), ("domains", one(t[0])), ("nodes", one(t[1])), ("individuals", one(t[2]))]);
     }
     let (sn, si): (usize, usize) = (tot.values().map(|t| t[1]).sum(), tot.values().map(|t| t[2]).sum());
-    println!("\nノード合計 {sn}、個体合計 {si}、どの柱にも入らない領域 {}", Val::List(unmapped.iter().map(|x| Val::from(x.as_str())).collect()).repr());
+    say(State::of(unmapped.is_empty()), &[("check", one("classify")), ("nodes", one(sn)), ("individuals", one(si)), ("unmapped", list(&unmapped))]);
     if unmapped.is_empty() {
         0
     } else {

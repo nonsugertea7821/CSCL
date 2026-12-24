@@ -1,4 +1,5 @@
 //! 会話の圧縮の要約が運ぶ情報の測定（experiments/compaction_carry）。原文は書き出さず、数だけを出す。
+use crate::report::{one, say, usage, State};
 use regex::Regex;
 use serde_json::Value;
 use std::collections::{BTreeSet, HashSet};
@@ -35,8 +36,7 @@ fn text_of(v: &Value) -> String {
 
 pub fn run(args: Vec<String>) -> i32 {
     let Some(path) = args.first() else {
-        eprintln!("使い方: cscl compaction-carry TRANSCRIPT [--root R]");
-        return 2;
+        return usage("compaction-carry", "cscl compaction-carry TRANSCRIPT [--root R]");
     };
     let root = std::path::PathBuf::from(args.iter().position(|a| a == "--root").and_then(|i| args.get(i + 1)).cloned().unwrap_or_else(|| ".".into()));
     let file_re = Regex::new(r"[A-Za-z0-9_./\-]+\.(?:py|rs|yaml|yml|md|lean|sh|txt|json)\b").unwrap();
@@ -46,8 +46,6 @@ pub fn run(args: Vec<String>) -> i32 {
     let head_base: HashSet<&str> = head_tree.iter().map(|s| base(s)).collect();
     let mem_ids: HashSet<String> = std::fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml")).map(|t| mem_re.find_iter(&t).map(|m| m.as_str().to_string()).collect()).unwrap_or_default();
     let f = std::fs::File::open(path).expect("transcript");
-    println!("| # | 時刻 | 文字数 | 異なるファイル名 N_f | 外部の路 | 要約の時点で無い N_missing | 先端に無い N_gone | mem_ 識別子 N_mem | うち実在 |");
-    println!("|---|---|---|---|---|---|---|---|---|");
     let mut k = 0;
     let (mut sum_f, mut sum_missing, mut sum_gone, mut sum_len) = (0, 0, 0, 0);
     for line in std::io::BufReader::new(f).lines().map_while(Result::ok) {
@@ -68,12 +66,12 @@ pub fn run(args: Vec<String>) -> i32 {
         let mems: BTreeSet<String> = mem_re.find_iter(&t).map(|m| m.as_str().to_string()).collect();
         let real = mems.iter().filter(|m| mem_ids.contains(*m)).count();
         let len = t.chars().count();
-        println!("| {k} | {} | {len} | {} | {ext} | {missing} | {gone} | {} | {real} |", ts.get(..16).unwrap_or(&ts), local.len(), mems.len());
+        say(State::Info, &[("summary", one(k)), ("time", one(ts.get(..16).unwrap_or(&ts))), ("chars", one(len)), ("file_names", one(local.len())), ("external_paths", one(ext)), ("missing_then", one(missing)), ("missing_at_head", one(gone)), ("mem_ids", one(mems.len())), ("mem_ids_at_head", one(real))]);
         sum_f += local.len();
         sum_missing += missing;
         sum_gone += gone;
         sum_len += len;
     }
-    println!("\n要約 {k} 件。文字数の平均 {}、ファイル名の合計 {sum_f}、要約の時点で無い {sum_missing}、先端に無い {sum_gone}。記憶の識別子の総数（先端）{}。", if k > 0 { sum_len / k } else { 0 }, mem_ids.len());
+    say(State::Info, &[("command", one("compaction-carry")), ("summaries", one(k)), ("mean_chars", one(if k > 0 { sum_len / k } else { 0 })), ("file_names", one(sum_f)), ("missing_then", one(sum_missing)), ("missing_at_head", one(sum_gone)), ("memory_ids_at_head", one(mem_ids.len()))]);
     0
 }

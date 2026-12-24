@@ -1,5 +1,6 @@
 //! カノン（目的・規範・記憶の定義）の書き出しと、毎ターンの参照の記録。
 //! explain_all.py（experiments/acceptance_def）、turn_ref.py、gen_claude_block.py の移植。
+use crate::report::{line, list, one, say, State};
 use crate::tc::{root, short, yload};
 use crate::val::*;
 use regex::Regex;
@@ -177,18 +178,72 @@ fn kind_short(v: &Val) -> String {
     short(&v.get("is").map(|x| x.disp()).unwrap_or_default()).to_string()
 }
 
+/// The reference records of a turn, and whether the purpose/norm canon has a change not reported to the person.
+pub struct RefCheck {
+    refs: usize,
+    total: usize,
+    canon: String,
+    ack: Option<String>,
+    reported_once: bool,
+}
+
+impl RefCheck {
+    fn unreported(&self) -> bool {
+        self.reported_once && self.ack.as_deref() != Some(self.canon.as_str())
+    }
+    pub fn ok(&self) -> bool {
+        self.refs > 0 && !self.unreported()
+    }
+    pub fn fields(&self) -> Vec<(&'static str, crate::report::Value)> {
+        let mut why = vec![];
+        if self.refs == 0 {
+            why.push("no_reference_record");
+        }
+        if self.unreported() {
+            why.push("unreported_canon_change");
+        }
+        vec![("check", one("turn-ref")), ("refs", one(self.refs)), ("total", one(self.total)), ("canon", one(&self.canon)), ("ack", one(self.ack.as_deref().unwrap_or("none"))), ("canon_reported", one(self.reported_once)), ("reasons", list(why))]
+    }
+}
+
+fn read_ack(mem: &Path) -> Option<serde_json::Value> {
+    std::fs::read_to_string(mem.join("turn_ack.json")).ok().and_then(|t| serde_json::from_str(&t).ok())
+}
+
+/// `--session S` and `--since T` narrow the records.
+pub fn ref_check(args: &[String]) -> RefCheck {
+    let mem = mem_dir();
+    let ack = read_ack(&mem);
+    let lines: Vec<String> = std::fs::read_to_string(mem.join("turn_refs.log")).map(|t| t.lines().map(String::from).collect()).unwrap_or_default();
+    let mut mine: Vec<HashMap<String, String>> = lines.iter().map(|l| parse_line(l)).collect();
+    if let Some(s) = arg(args, "--session") {
+        mine.retain(|f| f.get("session") == Some(&s));
+    }
+    if let Some(s) = arg(args, "--since") {
+        let sv: f64 = s.parse().unwrap_or(0.0);
+        mine.retain(|f| f.get("at").and_then(|a| a.parse::<f64>().ok()).unwrap_or(0.0) >= sv);
+    }
+    RefCheck {
+        refs: mine.len(),
+        total: lines.len(),
+        canon: canon_hash(),
+        ack: ack.as_ref().and_then(|a| a.get("hash")).and_then(|x| x.as_str()).map(String::from),
+        reported_once: ack.as_ref().map_or(false, |a| a.as_object().map_or(false, |o| !o.is_empty())),
+    }
+}
+
 pub fn turn_ref(args: &[String]) -> (i32, String) {
     let mut o = String::new();
-    macro_rules! p {
-        ($($t:tt)*) => {{ o.push_str(&format!($($t)*)); o.push('\n'); }};
-    }
+    let mut p = |s: String| {
+        o.push_str(&s);
+        o.push('\n');
+    };
     let mem = mem_dir();
     let (logf, ackf) = (mem.join("turn_refs.log"), mem.join("turn_ack.json"));
     std::fs::create_dir_all(&mem).ok();
     let d = memory_yaml();
     let h = canon_hash();
-    let mut ack: Option<serde_json::Value> = std::fs::read_to_string(&ackf).ok().and_then(|t| serde_json::from_str(&t).ok());
-    let lines: Vec<String> = std::fs::read_to_string(&logf).map(|t| t.lines().map(String::from).collect()).unwrap_or_default();
+    let ack = read_ack(&mem);
     let has = |a: &str| args.iter().any(|x| x == a);
     if has("--ack") {
         let reason = arg(args, "--ack").unwrap_or_default();
@@ -199,32 +254,20 @@ pub fn turn_ref(args: &[String]) -> (i32, String) {
         m.insert("reason".into(), Val::from(reason.as_str()));
         let v = Val::Map(m);
         std::fs::write(&ackf, json_dumps(&v, false)).ok();
-        p!("acknowledged: {}", v.repr());
+        p(line(State::Ok, &[("command", one("turn-ref")), ("acknowledged", one(&h)), ("at", one(&at)), ("reason", one(&reason))]));
         return (0, o);
     }
     let ack_hash: Option<String> = ack.as_ref().and_then(|a| a.get("hash")).and_then(|x| x.as_str()).map(String::from);
     let defined = ack.as_ref().map_or(false, |a| a.as_object().map_or(false, |o| !o.is_empty()));
     let unreported = defined && ack_hash.as_deref() != Some(h.as_str());
     let ack_s = ack_hash.clone().unwrap_or_else(|| "None".into());
-    let (sid, since) = (arg(args, "--session"), arg(args, "--since"));
+    let sid = arg(args, "--session");
     if has("--check") {
-        let mut mine: Vec<HashMap<String, String>> = lines.iter().map(|l| parse_line(l)).collect();
-        if let Some(s) = &sid {
-            mine.retain(|f| f.get("session") == Some(s));
-        }
-        if let Some(s) = &since {
-            let sv: f64 = s.parse().unwrap_or(0.0);
-            mine.retain(|f| f.get("at").and_then(|a| a.parse::<f64>().ok()).unwrap_or(0.0) >= sv);
-        }
-        let ok = !mine.is_empty() && !unreported;
-        p!("refs={} total={} canon={h} ack={ack_s}", mine.len(), lines.len());
-        p!("purpose_norm_canon: {}", if defined { "reported (hash checked)" } else { "not yet reported (hash not checked)" });
-        let why = format!("{}{}", if mine.is_empty() { "no reference record in this turn " } else { "" }, if unreported { "unreported change in purpose/norm canon; report it, then --ack " } else { "" });
-        p!("acceptance: {}", if ok { "PASS".to_string() } else { format!("FAIL ({why})") });
-        return (if ok { 0 } else { 1 }, o);
+        let c = ref_check(args);
+        p(line(State::of(c.ok()), &c.fields()));
+        return (if c.ok() { 0 } else { 1 }, o);
     }
     let inds = d.gv("individuals").as_map().cloned().unwrap_or_default();
-    p!("m_canon");
     let mut refs: HashMap<String, Vec<String>> = HashMap::new();
     for f in d.gv("facts").as_list().cloned().unwrap_or_default() {
         if f.is_map() && short(&f.get("is").map(|x| x.disp()).unwrap_or_default()) == "v_refer" {
@@ -234,23 +277,26 @@ pub fn turn_ref(args: &[String]) -> (i32, String) {
     let mut ids: Vec<String> = inds.iter().filter(|(_, v)| matches!(kind_short(v).as_str(), "m_canon" | "m_index")).map(|(k, _)| k.clone()).collect();
     ids.push("mem_r_root".into());
     for k in &ids {
-        p!("- {}\t{k}\t→ {}", inds[k].gv("is").disp(), refs.get(k).cloned().unwrap_or_default().join(", "));
+        p(line(State::Info, &[("record", one(k)), ("kind", one(inds[k].gv("is").disp())), ("refers", list(refs.get(k).into_iter().flatten()))]));
     }
     if !has("--brief") {
-        p!("\ncscl recall KEY");
+        p(line(State::Info, &[("section", one("records")), ("read", one("cscl recall KEY"))]));
         let folded: Vec<String> = d.gv("facts").as_list().cloned().unwrap_or_default().iter().filter(|f| f.is_map() && short(&f.get("is").map(|x| x.disp()).unwrap_or_default()) == "v_fold").map(|f| f.gv("to").disp()).collect();
+        let mut by: indexmap::IndexMap<String, Vec<&String>> = indexmap::IndexMap::new();
         for (k, v) in &inds {
             if kind_short(v).starts_with("m_") && !folded.contains(k) {
-                p!("  {}\t{k}", v.gv("is").disp());
+                by.entry(v.gv("is").disp()).or_default().push(k);
             }
+        }
+        for (kind, ks) in &by {
+            p(line(State::Info, &[("kind", one(kind)), ("records", list(ks))]));
         }
     }
     use std::io::Write;
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&logf) {
         let _ = writeln!(f, "{} canon={h} acked={ack_s}{} at={:.0}", utc_now(), sid.as_ref().map_or(String::new(), |s| format!(" session={s}")), now_secs());
     }
-    let _ = &mut ack;
-    p!("\ncanon={h} ack={ack_s}{}", if unreported { " unreported: report to the human, then --ack" } else { "" });
+    p(line(State::Info, &[("canon", one(&h)), ("ack", one(ack_hash.as_deref().unwrap_or("none"))), ("next", one(if unreported { "report to the person, then turn-ref --ack REASON" } else { "none" }))]));
     (0, o)
 }
 
@@ -302,17 +348,21 @@ fn style() -> String {
     format!("---\nname: cscl-canon\ndescription: CSCL canon\nkeep-coding-instructions: true\n---\n\n# CSCL canon\n\n{}\n", definitions())
 }
 
+fn say_content(ok: bool, target: &str, content: &str, fix: &str) {
+    say(State::of(ok), &[("check", one("gen-claude-block")), ("target", one(target)), ("content", one(content)), ("fix", one(if ok { "none" } else { fix }))]);
+}
+
 pub fn run_gen_claude(args: Vec<String>) -> i32 {
     if args.iter().any(|a| a == "--style") {
         let f = root().join(".claude/output-styles/cscl-canon.md");
         if args.iter().any(|a| a == "--check") {
             let ok = std::fs::read_to_string(&f).map_or(false, |t| t == style());
-            println!("{}", if ok { "output style matches the canon" } else { "output style differs from the canon (run gen-claude-block --style)" });
+            say_content(ok, "output_style", if ok { "matches" } else { "differs" }, "cscl gen-claude-block --style");
             return if ok { 0 } else { 1 };
         }
         std::fs::create_dir_all(f.parent().unwrap()).expect("dir");
         std::fs::write(&f, style()).expect("write");
-        println!("output style written");
+        say(State::Ok, &[("command", one("gen-claude-block")), ("written", one("output_style"))]);
         return 0;
     }
     let p: PathBuf = root().join("CLAUDE.md");
@@ -327,18 +377,18 @@ pub fn run_gen_claude(args: Vec<String>) -> i32 {
     }
     if args.iter().any(|a| a == "--check") {
         let ok = cur.map_or(true, |m| m.as_str() == new);
-        println!("{}", if ok { "CLAUDE.md block matches the memory.yaml canon" } else { "CLAUDE.md block differs from the memory.yaml canon (run gen-claude-block)" });
+        say_content(ok, "claude_md_block", if cur.is_none() { "absent" } else if ok { "matches" } else { "differs" }, "cscl gen-claude-block");
         return if ok { 0 } else { 1 };
     }
     let out = match cur {
         Some(m) => format!("{}{}{}", &s[..m.start()], new, &s[m.end()..]),
         None => {
-            println!("no block in CLAUDE.md (entrance only); nothing written. Use --print for the block.");
+            say(State::Info, &[("command", one("gen-claude-block")), ("written", one("none")), ("reason", one("claude_md_has_no_block")), ("read", one("cscl gen-claude-block --print"))]);
             return 0;
         }
     };
     std::fs::write(&p, out).expect("write");
-    println!("block written");
+    say(State::Ok, &[("command", one("gen-claude-block")), ("written", one("claude_md_block"))]);
     0
 }
 

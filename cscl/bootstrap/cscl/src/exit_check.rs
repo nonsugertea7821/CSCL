@@ -7,9 +7,9 @@
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
 //!   カノン C4.1〜C4.9、参照 C5.1〜C5.3、分類 C6.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
-use crate::report::{line, one, State};
+use crate::report::{bare, body, complain, cut, line, list, one, value, State, Value};
 use crate::canon::tree_hash;
-use crate::canon2::{mem_dir, turn_ref};
+use crate::canon2::{mem_dir, ref_check};
 use crate::tc::*;
 use crate::tc_build::build;
 use crate::tc_ont::sig_classes;
@@ -40,12 +40,22 @@ fn cargo_test(head: &Path, test: &str) -> (i32, String, String) {
     sh(Command::new("cargo").args(["test", "--release", "--manifest-path"]).arg(head.join("cscl/bootstrap/cscl/Cargo.toml")).args(["--test", test, "--", "--nocapture"]).current_dir(head))
 }
 
-fn last_line(s: &str, n: usize) -> String {
-    s.trim().lines().last().unwrap_or("").chars().take(n).collect()
+/// The value of `key` in the first line that has it; `unreadable` if none has.
+fn read(out: &str, key: &str) -> String {
+    out.lines().find_map(|l| value(l, key)).unwrap_or_else(|| "unreadable".to_string())
 }
 
-fn pyl(v: &[String]) -> String {
-    Val::List(v.iter().map(|x| Val::from(x.as_str())).collect()).repr()
+fn read_int(out: &str, key: &str) -> i64 {
+    out.lines().find_map(|l| bare(l, key)?.parse().ok()).unwrap_or(-1)
+}
+
+fn few(v: &[String], n: usize) -> Value {
+    list(v.iter().take(n))
+}
+
+/// Concepts named in `word:concept/concept` entries.
+fn concepts(v: &[String]) -> Value {
+    list(v.iter().take(3).flat_map(|x| x.rsplit(':').next().unwrap_or("").split('/')))
 }
 
 // ---------------------------------------------------------------- 木の量の測定
@@ -243,7 +253,7 @@ pub fn measure(root: &Path) -> Val {
 struct Row {
     id: String,
     ok: bool,
-    detail: String,
+    fields: Vec<(&'static str, Value)>,
 }
 
 fn geti(v: &Val, k: &str) -> i64 {
@@ -264,51 +274,57 @@ pub fn run(args: Vec<String>) -> i32 {
     let (base_ref, head) = (arg("--base", "origin/main"), std::fs::canonicalize(arg("--head", ".")).unwrap_or_else(|_| PathBuf::from(".")));
     let jout = args.iter().position(|a| a == "--json").and_then(|i| args.get(i + 1)).cloned();
     let mut rows: Vec<Row> = vec![];
-    let mut row = |id: &str, ok: bool, detail: String| rows.push(Row { id: id.into(), ok, detail });
+    let mut row = |id: &str, ok: bool, fields: Vec<(&'static str, Value)>| rows.push(Row { id: id.into(), ok, fields });
     let tmp = std::env::temp_dir().join(format!("exit_check_{}", std::process::id()));
     let base = tmp.join("base");
     std::fs::create_dir_all(&base).ok();
     let ar = sh(Command::new("sh").arg("-c").arg(format!("git archive {base_ref} | tar -x -C {}", base.display())).current_dir(&head));
     if ar.0 != 0 {
-        println!("cannot extract base: {}", ar.2);
+        complain(&[("command", one("exit-check")), ("error", one("base_unreadable")), ("base", one(&base_ref)), ("message", one(ar.2.trim()))]);
         return 2;
     }
     let meas = |root: &Path| -> Val {
         let r = selfcmd(&["exit-check", "--measure", &root.to_string_lossy()], root);
         Val::parse(r.1.trim()).unwrap_or_else(|_| {
-            eprintln!("measure failed: {}", last_line(&r.2, 300));
+            complain(&[("command", one("exit-check")), ("error", one("measure_failed")), ("root", one(root.display())), ("message", one(cut(r.2.trim().lines().last().unwrap_or(""), 300)))]);
             std::process::exit(2)
         })
     };
     let (mh, mb) = (meas(&head), meas(&base));
     let r = selfcmd(&["tc"], &head);
     // C1.1: 型検査器が成功
-    row("C1.1", r.0 == 0, last_line(&format!("{}{}", r.1, r.2), 100));
+    row("C1.1", r.0 == 0, {
+        let failed = r.0 != 0;
+        let of = |k: &str| if failed { "none".to_string() } else { read(&r.1, k) };
+        let err = |k: &str, ok: &str| if failed { cut(&read(&r.1, k), 100) } else { ok.to_string() };
+        vec![("nodes", one(of("nodes"))), ("base_relations", one(of("base_relations"))), ("errors", one(err("errors", "0"))), ("first_error", one(err("error", "none")))]
+    });
     let dh: BTreeSet<String> = gl(&mh, "dup_labels").into_iter().collect();
     let db: BTreeSet<String> = gl(&mb, "dup_labels").into_iter().collect();
     let new: Vec<String> = dh.difference(&db).cloned().collect();
     let known: Vec<String> = dh.intersection(&db).cloned().collect();
     // C1.2: 辞書の字面の一意性（同じ字面を持つ 2 つ以上の概念）に、base から増えた違反が 0 件
-    row("C1.2", new.is_empty(), format!("new={} {} known={} {}", new.len(), pyl(&new[..new.len().min(3)]), known.len(), pyl(&known[..known.len().min(2)])));
+    row("C1.2", new.is_empty(), vec![("new", one(new.len())), ("known", one(known.len())), ("new_concepts", concepts(&new)), ("known_concepts", concepts(&known))]);
     // C1.3: ノードの式の類の数 = ノードの数
-    row("C1.3", geti(&mh, "classes") == geti(&mh, "N"), format!("classes={} nodes={}", geti(&mh, "classes"), geti(&mh, "N")));
+    row("C1.3", geti(&mh, "classes") == geti(&mh, "N"), vec![("classes", one(geti(&mh, "classes"))), ("nodes", one(geti(&mh, "N")))]);
     let r = selfcmd(&["worlds-check"], &head);
     // C1.4: 実行の検査（世界の対称性）が成功
-    row("C1.4", r.0 == 0, last_line(&format!("{}{}", r.1, r.2), 100));
+    row("C1.4", r.0 == 0, vec![("failures", one(read(&r.1, "failures")))]);
     // C2.1: 理解の範囲（参照の閉包）の最大が、base 以下
-    row("C2.1", geti(&mh, "max_closure") <= geti(&mb, "max_closure"), format!("head={} base={}", geti(&mh, "max_closure"), geti(&mb, "max_closure")));
+    row("C2.1", geti(&mh, "max_closure") <= geti(&mb, "max_closure"), vec![("head", one(geti(&mh, "max_closure"))), ("base", one(geti(&mb, "max_closure")))]);
+    let closure = |slope: String| vec![("nodes_head", one(geti(&mh, "N"))), ("nodes_base", one(geti(&mb, "N"))), ("closure_sum_head", one(geti(&mh, "T"))), ("closure_sum_base", one(geti(&mb, "T"))), ("slope", one(slope))];
     if geti(&mh, "N") != geti(&mb, "N") && geti(&mb, "T") > 0 && geti(&mh, "T") > 0 {
         let sl = (geti(&mh, "T") as f64 / geti(&mb, "T") as f64).ln() / (geti(&mh, "N") as f64 / geti(&mb, "N") as f64).ln();
         // C2.2: 閉包の総和 T の傾き（log T / log N）が 2 より小さい
-        row("C2.2", sl < 2.0, format!("N={}>{} T={}>{} slope={sl:.2}", geti(&mb, "N"), geti(&mh, "N"), geti(&mb, "T"), geti(&mh, "T")));
+        row("C2.2", sl < 2.0, closure(format!("{sl:.2}")));
     } else {
         // C2.2: N が変わらないとき、T が base 以下
-        row("C2.2", geti(&mh, "T") <= geti(&mb, "T"), format!("N={} T={}>{}", geti(&mh, "N"), geti(&mb, "T"), geti(&mh, "T")));
+        row("C2.2", geti(&mh, "T") <= geti(&mb, "T"), closure("none".into()));
     }
     // C2.3: 展開した式の最大が、base 以下
-    row("C2.3", geti(&mh, "max_expanded") <= geti(&mb, "max_expanded"), format!("head={} base={}", geti(&mh, "max_expanded"), geti(&mb, "max_expanded")));
+    row("C2.3", geti(&mh, "max_expanded") <= geti(&mb, "max_expanded"), vec![("head", one(geti(&mh, "max_expanded"))), ("base", one(geti(&mb, "max_expanded")))]);
     // C2.4: ADR の参照の推移的な閉包の最大が、base 以下
-    row("C2.4", geti(&mh, "max_adr_closure") <= geti(&mb, "max_adr_closure"), format!("head={} adr={} base={} adr={}", geti(&mh, "max_adr_closure"), geti(&mh, "adr_count"), geti(&mb, "max_adr_closure"), geti(&mb, "adr_count")));
+    row("C2.4", geti(&mh, "max_adr_closure") <= geti(&mb, "max_adr_closure"), vec![("head", one(geti(&mh, "max_adr_closure"))), ("base", one(geti(&mb, "max_adr_closure"))), ("adr_head", one(geti(&mh, "adr_count"))), ("adr_base", one(geti(&mb, "adr_count")))]);
     let mut ch: Vec<String> = sh(Command::new("git").args(["diff", "--name-only", &base_ref]).current_dir(&head)).1.split_whitespace().map(String::from).collect();
     ch.extend(sh(Command::new("git").args(["ls-files", "--others", "--exclude-standard"]).current_dir(&head)).1.split_whitespace().map(String::from));
     let mut seen = HashSet::new();
@@ -324,17 +340,17 @@ pub fn run(args: Vec<String>) -> i32 {
         }
     }
     // C3.1: 変えた結果の文書が、限界の検査と否定形の検査に通る
-    row("C3.1", bad.is_empty(), format!("files={} failed={}", docs.len(), pyl(&bad[..bad.len().min(3)])));
+    row("C3.1", bad.is_empty(), vec![("files", one(docs.len())), ("failed", one(bad.len())), ("first_failed", few(&bad, 3))]);
     let lean: Vec<&String> = ch.iter().filter(|f| f.ends_with(".lean")).collect();
     let nol: Vec<String> = lean.iter().filter(|f| !std::fs::read_to_string(head.join(f)).unwrap_or_default().contains("autoImplicit false")).map(|f| f.to_string()).collect();
     // C3.2: 変えた Lean ファイルが `set_option autoImplicit false` を持つ
-    row("C3.2", nol.is_empty(), format!("files={} missing={}", lean.len(), pyl(&nol[..nol.len().min(3)])));
+    row("C3.2", nol.is_empty(), vec![("files", one(lean.len())), ("missing", one(nol.len())), ("first_missing", few(&nol, 3))]);
     // C4.1 人を呼ぶ受け入れ条件: 参照の記録があり、目的・規範のカノンに、報告していない変更が無い
     if head.join("cscl/toolchain/memory/memory.yaml").exists() {
         set_root(&head);
-        let (c, o) = turn_ref(&["--check".to_string()]);
+        let c = ref_check(&[]);
         // C4.1: 目的・規範・記憶を参照した記録があり、目的・規範のカノンに、人へ報告していない変更が無い
-        row("C4.1", c == 0, o.trim().lines().last().unwrap_or("no output").to_string());
+        row("C4.1", c.ok(), c.fields().split_off(1));
     }
     // C4.2・C4.3 カノンに従うフック
     let sj = head.join(".claude/settings.json");
@@ -348,27 +364,24 @@ pub fn run(args: Vec<String>) -> i32 {
             miss.push("SessionStart:compact".into());
         }
         // C4.2: カノンに従うフック（SessionStart の compact を含む、UserPromptSubmit、Stop）が登録されている
-        row("C4.2", miss.is_empty(), format!("missing={}", pyl(&miss)));
+        row("C4.2", miss.is_empty(), vec![("missing", list(&miss))]);
         let x = cargo_test(&head, "canon_hook");
-        let fails: Vec<String> = x.1.lines().filter(|l| l.starts_with("不合格")).take(2).map(String::from).collect();
+        let fails: Vec<String> = x.1.lines().filter(|l| l.starts_with("[FAIL] ")).filter_map(|l| value(l, "case")).collect();
         // C4.3: フックの検査（参照なしで止まる、書き換えで止まる、報告後は通る）が合格
-        row("C4.3", x.0 == 0, format!("failed={}", pyl(&fails)));
+        row("C4.3", x.0 == 0, vec![("test_exit", one(x.0)), ("failed", one(fails.len())), ("first_failed", few(&fails, 2))]);
     }
     if head.join("CLAUDE.md").exists() {
         let r = selfcmd(&["gen-claude-block", "--check"], &head);
         // C4.4: CLAUDE.md の生成区画（定義と記憶のキー）が、memory.yaml と explain-all の今の出力と一致
-        row("C4.4", r.0 == 0, r.1.trim().lines().last().unwrap_or("no output").to_string());
+        row("C4.4", r.0 == 0, vec![("content", one(read(&r.1, "content")))]);
     }
     if head.join("cscl/bootstrap/canon/heartbeat_prompt.txt").exists() {
         let r = selfcmd(&["heartbeat-prompt", "--check"], &head);
-        let l = r.1.trim().lines().last().unwrap_or("no output").to_string();
-        let n = l.chars().count();
         // C4.5: ハートビートの本文（heartbeat_prompt.txt）が、生成した本文と一致
-        row("C4.5", r.0 == 0, l.chars().skip(n.saturating_sub(60)).collect());
+        row("C4.5", r.0 == 0, vec![("content", one(read(&r.1, "content")))]);
         let r = selfcmd(&["reread", &head.to_string_lossy()], &head);
-        let d: Vec<&str> = r.1.lines().filter(|l| l.starts_with("duplicate_guarantee")).collect();
         // C2.5: 毎回読む文: 保証する仕組みと重複する行が 0 件
-        row("C2.5", r.0 == 0, d.join(" / ").chars().take(150).collect());
+        row("C2.5", r.0 == 0, vec![("duplicate_guarantees", one(read(&r.1, "duplicate_guarantees")))]);
     }
     // C4.8 自走の前提（premises.yaml）が、リポジトリに在り、保証する Exit Check の行が実在し、橋渡しの文書の行が天井を超えない
     if head.join("cscl/bootstrap/canon/premises.yaml").exists() {
@@ -389,12 +402,12 @@ pub fn run(args: Vec<String>) -> i32 {
         let mut bad: Vec<String> = vec![];
         for (id, t, g, todo) in &ps {
             if t.is_empty() || !hb.contains(&crate::canon::premise_node(id)) {
-                bad.push(format!("{id}: not in heartbeat"));
+                bad.push(format!("{id}:not_in_heartbeat"));
             }
             if g.is_empty() && todo.is_empty() {
-                bad.push(format!("{id}: no guard, no todo"));
+                bad.push(format!("{id}:no_guard_no_todo"));
             }
-            let miss = |x: &str| format!("{id}: missing {x}");
+            let miss = |x: &str| format!("{id}:missing:{x}");
             for x in g {
                 if !src.contains(&format!("row(\"{x}\"")) {
                     bad.push(miss(x));
@@ -410,17 +423,17 @@ pub fn run(args: Vec<String>) -> i32 {
         let br = plan.lines().filter(|l| l.contains("node:mem_")).count() + ps.len();
         let bc: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/bridge_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         if br > bc {
-            bad.push(format!("bridge {br} > {bc}"));
+            bad.push("bridge_over_ceiling".to_string());
         }
         // C4.8: 自走の前提（premises.yaml）: 全前提がハートビートの本文に在り、保証する Exit Check の行が実在し、内容を文書で持つ橋渡しの行（docs/plan.md の node: 行と、自然言語で書いた前提 premises.yaml の件数）が天井（bridge_ceiling.txt、目標 0）以下
-        row("C4.8", bad.is_empty(), format!("premises={} bridge={br}/{bc} failed={}", ps.len(), pyl(&bad[..bad.len().min(3)])));
+        row("C4.8", bad.is_empty(), vec![("premises", one(ps.len())), ("bridge", one(br)), ("ceiling", one(bc)), ("problems", one(bad.len())), ("first_problems", few(&bad, 3))]);
     }
     // C4.9 自然言語の直書き（コード・設定の中の日本語）が、天井以下（辞書 ja_dict だけが自然言語を持つ。目標 0）
     {
         let (nr, ny, _) = crate::nlscan::scan(&head);
         let ceil: usize = std::fs::read_to_string(head.join("cscl/toolchain/memory/nl_ceiling.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0);
         // C4.9: 自然言語の直書き（cscl/bootstrap・.claude・.github の、Rust の文字列リテラル、YAML の値、Python・シェルの行の中の日本語）の数が、天井（nl_ceiling.txt）以下（辞書 ja_dict だけが自然言語を持つ。目標は 0）
-        row("C4.9", nr + ny <= ceil, format!("rust={nr} other={ny} total={} ceiling={ceil}", nr + ny));
+        row("C4.9", nr + ny <= ceil, vec![("rust", one(nr)), ("other", one(ny)), ("total", one(nr + ny)), ("ceiling", one(ceil))]);
     }
     // C4.12 CLAUDE.md は入口だけ: 生成区画を持たず 8 行以内。手順は docs/procedures.md にあり、セッション開始のフックが手順とカノンを出す
     {
@@ -432,7 +445,7 @@ pub fn run(args: Vec<String>) -> i32 {
         let hs = std::fs::read_to_string(head.join("cscl/bootstrap/cscl/src/hooks.rs")).unwrap_or_default();
         let hook = hs.contains("procedures_text") && hs.contains("canon2::block");
         // C4.12: CLAUDE.md is an entrance only (<= 8 lines, no generated block); procedures are m_rule records; SessionStart hook prints procedures and canon
-        row("C4.12", lines <= 8 && !blk && !has && rules && hook, format!("lines {lines}, block {blk}, procedures.md {has}, rules {rules}, hook {hook}"));
+        row("C4.12", lines <= 8 && !blk && !has && rules && hook, vec![("lines", one(lines)), ("block", one(blk)), ("procedures_md", one(has)), ("rules", one(rules)), ("hook", one(hook))]);
     }
     // C4.13 署名: base..HEAD の commit は、署名（gpgsig）を持つ。履歴の書き換え（filter-branch など）は署名を落とす。例外は unsigned_known.txt（増やさない）
     {
@@ -464,7 +477,7 @@ pub fn run(args: Vec<String>) -> i32 {
         }
         let new: Vec<String> = unsigned.iter().filter(|u| !known.contains(*u)).map(|u| u.chars().take(9).collect()).collect();
         // C4.13: commits in base..HEAD carry a signature (gpgsig); unsigned ones only from unsigned_known.txt
-        row("C4.13", new.is_empty(), format!("commits {}, unsigned {}, new unsigned {:?}", ids.len(), unsigned.len(), new));
+        row("C4.13", new.is_empty(), vec![("commits", one(ids.len())), ("unsigned", one(unsigned.len())), ("new_unsigned", list(&new))]);
     }
     // C4.11 記録の内容（前提 P2）: does の無い解釈・測定・決定は、一覧 content_lost.txt のものだけで、一覧は base から増えない
     {
@@ -473,7 +486,7 @@ pub fn run(args: Vec<String>) -> i32 {
         let grew: Vec<String> = lb.as_ref().map_or(vec![], |b| lh.iter().filter(|x| !b.contains(*x)).cloned().collect());
         let miss = crate::mem::content_missing();
         // C4.11: content_lost list only shrinks (P2); records lacking does outside the list = 0
-        row("C4.11", grew.is_empty() && miss.is_empty(), format!("head {} base {} grew {grew:?} missing {miss:?}", lh.len(), lb.map_or("none".to_string(), |b| b.len().to_string())));
+        row("C4.11", grew.is_empty() && miss.is_empty(), vec![("head", one(lh.len())), ("base", one(lb.map_or("none".to_string(), |b| b.len().to_string()))), ("grew", list(&grew)), ("missing", list(&miss))]);
     }
     // C4.10 概念を足す前の手順（前提 P3）: base から足したすべての節点を、head の決定（m_decision・m_adr）が参照する
     {
@@ -483,7 +496,7 @@ pub fn run(args: Vec<String>) -> i32 {
         let refd: BTreeSet<String> = rec.gv("facts").as_list().cloned().unwrap_or_default().iter().filter(|f| f.gs("is") == Some("v_refer") && decision(&f.gv("from").disp())).map(|f| f.gv("to").disp()).collect();
         let miss: Vec<String> = added.iter().filter(|x| !refd.contains(*x)).cloned().collect();
         // C4.10: 概念を足す前の手順（P3）: base から足した節点のすべてを、決定の記録が参照する
-        row("C4.10", miss.is_empty(), format!("{} {miss:?}", added.len()));
+        row("C4.10", miss.is_empty(), vec![("added", one(added.len())), ("unreferenced", list(&miss))]);
     }
     // C2.6 依存の向き: 核（cscl/library）の領域が、ツールチェーン（cscl/toolchain）の領域を v_use・v_presume しない
     {
@@ -513,12 +526,12 @@ pub fn run(args: Vec<String>) -> i32 {
             }
         }
         // C2.6: 依存の向き: 核（cscl/library）の領域が、ツールチェーン（cscl/toolchain）の領域を v_use・v_presume しない
-        row("C2.6", bad.is_empty(), format!("{bad:?}"));
+        row("C2.6", bad.is_empty(), vec![("violations", list(&bad))]);
     }
     let ar = sh(Command::new("git").args(["ls-files", "cscl/toolchain/memory/archive"]).current_dir(&head));
     let arl: Vec<String> = ar.1.split_whitespace().map(String::from).collect();
     // C4.6: 記憶の追記ファイル（archive/）が git の管理に入っていない（人の発言の原文を公開しない）
-    row("C4.6", arl.is_empty(), format!("tracked={}", pyl(&arl)));
+    row("C4.6", arl.is_empty(), vec![("tracked", list(&arl))]);
     if head.join("cscl/bootstrap/refs").exists() {
         let x = selfcmd(&["refs", "--root", &head.to_string_lossy(), "--json"], &head);
         let rr = Val::parse(x.1.trim()).unwrap_or_else(|_| {
@@ -526,56 +539,59 @@ pub fn run(args: Vec<String>) -> i32 {
             m.insert("pin".into(), Val::Int(0));
             m.insert("node".into(), Val::Int(0));
             m.insert("legacy".into(), Val::Int(0));
-            m.insert("unresolved".into(), Val::List(vec![Val::from("unreadable output")]));
+            m.insert("unresolved".into(), Val::List(vec![Val::from("unreadable")]));
             m.insert("changed".into(), Val::List(vec![]));
             Val::Map(m)
         });
         let un = rr.gv("unresolved").as_list().cloned().unwrap_or_default();
         let chg = rr.gv("changed").as_list().map_or(0, |l| l.len());
         // C5.1: 参照（pin:・node:）がすべて解決する（ADR 0016 の P1・P2）
-        row("C5.1", un.is_empty(), format!("pin={} node={} unresolved={} {} changed={chg}", geti(&rr, "pin"), geti(&rr, "node"), un.len(), Val::List(un.iter().take(2).cloned().collect()).repr()));
+        row("C5.1", un.is_empty(), vec![("pin", one(geti(&rr, "pin"))), ("node", one(geti(&rr, "node"))), ("changed", one(chg)), ("unresolved", one(un.len())), ("first_unresolved", few(&gl(&rr, "unresolved"), 2))]);
         let ceil: i64 = std::fs::read_to_string(head.join("cscl/bootstrap/refs/legacy_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
         // C5.2: 旧形式 #N の数が、天井（legacy_ceiling.txt）以下
-        row("C5.2", geti(&rr, "legacy") <= ceil, format!("head={} ceiling={ceil}", geti(&rr, "legacy")));
+        row("C5.2", geti(&rr, "legacy") <= ceil, vec![("head", one(geti(&rr, "legacy"))), ("ceiling", one(ceil))]);
         let t = cargo_test(&head, "refs");
         // C5.3: 参照の検査の変異検査（refs のテスト）が合格
-        row("C5.3", t.0 == 0, t.1.lines().filter(|l| l.starts_with("test result")).last().unwrap_or("").chars().take(80).collect());
+        row("C5.3", t.0 == 0, {
+            let count = |what: &str| Regex::new(&format!(r"test result: .*?(\d+) {what}")).unwrap().captures_iter(&t.1).map(|c| c[1].parse::<u32>().unwrap_or(0)).sum::<u32>();
+            vec![("test_exit", one(t.0)), ("passed", one(count("passed"))), ("failed", one(count("failed")))]
+        });
     }
     if head.join("cscl/toolchain/memory/memory.yaml").exists() {
         let x = selfcmd(&["recall", "indistinct"], &head);
-        let no: i64 = x.1.lines().next().and_then(|l| l.split("indistinct=").nth(1)).and_then(|t| t.split(' ').next()).and_then(|n| n.parse().ok()).unwrap_or(-1);
+        let no = read_int(&x.1, "indistinct");
         let ceil: i64 = std::fs::read_to_string(head.join("cscl/toolchain/memory/indistinct_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
         // C4.7: 記録の内容が CSCL の概念で書かれている（目的・規範・記憶の保証）: 閉じていない開いた問いのうち、概念（種類と参照先の集合）で区別できない記録の数が、天井（indistinct_ceiling.txt）以下（目標は 0）
-        row("C4.7", no >= 0 && no <= ceil, format!("head={no} ceiling={ceil}"));
+        row("C4.7", no >= 0 && no <= ceil, vec![("head", one(no)), ("ceiling", one(ceil))]);
     }
     // C4.14: procedure records (m_term, m_rule, m_ban) told apart without their identifiers; the indistinct count only shrinks
     if head.join("cscl/toolchain/memory/anonymous_ceiling.txt").exists() {
         let x = selfcmd(&["recall", "anonymous"], &head);
-        let no: i64 = x.1.lines().next().and_then(|l| l.split("anonymous_indistinct=").nth(1)).and_then(|n| n.trim().parse().ok()).unwrap_or(-1);
+        let no = read_int(&x.1, "anonymous_indistinct");
         let ceil: i64 = std::fs::read_to_string(head.join("cscl/toolchain/memory/anonymous_ceiling.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-        row("C4.14", no >= 0 && no <= ceil, format!("head={no} ceiling={ceil}"));
+        row("C4.14", no >= 0 && no <= ceil, vec![("head", one(no)), ("ceiling", one(ceil))]);
     }
     if head.join("cscl/library").exists() {
         let x = selfcmd(&["classify", "--json"], &head);
         let cc = Val::parse(x.1.trim()).unwrap_or(Val::map());
-        let un = cc.gv("unmapped").as_list().cloned().unwrap_or_else(|| vec![Val::from("unreadable output")]);
+        let un = cc.gv("unmapped").as_list().cloned().unwrap_or_else(|| vec![Val::from("unreadable")]);
         let t = cc.gv("total");
         let tc = cargo_test(&head, "classify");
         let nodes = |p: &str| t.gv(p).as_list().and_then(|l| l.get(1)).map_or(0, |x| x.as_f64().unwrap_or(0.0) as i64);
         // C6.1: ライブラリのすべての領域が、目的・規範・記憶のどれか 1 つの柱に割り当てられている（ADR 0017 の全域性。未割り当ての領域を足すと検出する変異検査つき）
-        row("C6.1", un.is_empty() && tc.0 == 0, format!("unmapped={} purpose={} norm={} record={}", Val::List(un).repr(), nodes("目的"), nodes("規範"), nodes("記憶")));
+        row("C6.1", un.is_empty() && tc.0 == 0, vec![("test_exit", one(tc.0)), ("unmapped", list(un.iter().map(|x| x.disp()))), ("purpose", one(nodes("目的"))), ("norm", one(nodes("規範"))), ("memory", one(nodes("記憶")))]);
     }
     // 表の並びは、検査の番号でなく、書いた順
     for x in &rows {
         let state = if x.ok { State::Ok } else { State::Fail };
-        println!("{}", line(state, &[("check", one(&x.id)), ("detail", one(&x.detail))]));
+        println!("{}", line(state, &[vec![("check", one(&x.id))], x.fields.clone()].concat()));
     }
     if let Some(p) = jout {
         let rv: Vec<Val> = rows.iter().map(|x| {
             let mut m = Map::new();
             m.insert("check".into(), Val::from(x.id.as_str()));
             m.insert("result".into(), Val::from(if x.ok { "PASS" } else { "FAIL" }));
-            m.insert("detail".into(), Val::from(x.detail.as_str()));
+            m.insert("detail".into(), Val::from(body(&x.fields)));
             Val::Map(m)
         }).collect();
         let mut m = Map::new();

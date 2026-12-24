@@ -1,5 +1,6 @@
 //! フック: 共有状態への書き込みの禁止（PreToolUse）、Lean の定理の形の警告・ADR の否定形の警告（PostToolUse）。標準入力に JSON を受ける。
 use crate::limits::adr_hits;
+use crate::report::{clip, line, list, one, State};
 use regex::Regex;
 use serde_json::{json, Value};
 use std::io::Read;
@@ -17,12 +18,12 @@ fn project_root() -> PathBuf {
 }
 
 const RULES: [(&str, &str); 6] = [
-    (r"\bgit\s+push\b[^|;&]*(\s(main|master)\b|:(main|master)\b|\bHEAD:(refs/heads/)?(main|master)\b)", "main/master への push"),
-    (r"\bgit\s+push\b[^|;&]*(\s--force\b|\s--force-with-lease\b|\s-f\b|\s\+[\w/.-]+)", "force-push"),
-    (r"\bgit\s+push\b[^|;&]*\s--delete\b|\bgit\s+push\s+\S+\s+:[\w/.-]+", "リモートのブランチの削除"),
-    (r"\bgh\s+pr\s+(merge|ready)\b", "PR のマージ、または ready-for-review"),
-    (r"\bgh\s+api\b[^|;&]*(ready_for_review|auto_merge|/merge\b)", "PR のマージ、ready-for-review、auto_merge（gh api）"),
-    (r"\bgh\s+api\b[^|;&]*(-X|--method)\s+DELETE\b", "gh api の DELETE"),
+    (r"\bgit\s+push\b[^|;&]*(\s(main|master)\b|:(main|master)\b|\bHEAD:(refs/heads/)?(main|master)\b)", "push_main"),
+    (r"\bgit\s+push\b[^|;&]*(\s--force\b|\s--force-with-lease\b|\s-f\b|\s\+[\w/.-]+)", "force_push"),
+    (r"\bgit\s+push\b[^|;&]*\s--delete\b|\bgit\s+push\s+\S+\s+:[\w/.-]+", "delete_remote_branch"),
+    (r"\bgh\s+pr\s+(merge|ready)\b", "pr_merge_or_ready"),
+    (r"\bgh\s+api\b[^|;&]*(ready_for_review|auto_merge|/merge\b)", "pr_merge_or_ready_by_api"),
+    (r"\bgh\s+api\b[^|;&]*(-X|--method)\s+DELETE\b", "api_delete"),
 ];
 
 /// 共有状態への書き込みを、人が外すまで止める。外すのは人: .claude/shared_write_released を置く。
@@ -34,7 +35,7 @@ pub fn shared_write_guard() -> i32 {
     }
     for (pat, what) in RULES {
         if Regex::new(pat).unwrap().is_match(cmd) {
-            let reason = format!("共有状態への書き込み（{what}）は、人が制約を外すまで行わない。外すのは人（.claude/shared_write_released を置く）。ブランチ（exp/・impl/）への push、issue、draft PR は行ってよい。");
+            let reason = line(State::Fail, &[("hook", one("shared-write-guard")), ("denied", one(what)), ("allowed", list(["push_exp_branch", "push_impl_branch", "issue", "draft_pr"])), ("released_by", one("person")), ("release_file", one(".claude/shared_write_released"))]);
             println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
             return 0;
         }
@@ -55,16 +56,17 @@ fn push_exit_check(cmd: &str, cwd: Option<&str>) {
     let out = std::process::Command::new(exe).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &dir).current_dir(&dir).output();
     let Ok(o) = out else { return };
     let text = String::from_utf8_lossy(&o.stdout).to_string();
-    let fails: Vec<String> = text.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| l.chars().take(160).collect()).collect();
+    let fails: Vec<String> = text.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| clip(l, 200)).collect();
     if fails.is_empty() {
         return;
     }
-    let list = fails.join(" / ");
+    let head = |state: State, push: &str, action: &str| line(state, &[("hook", one("shared-write-guard")), ("code", one("exit_check_failed")), ("failed", one(fails.len())), ("push", one(push)), ("action", one(action))]);
+    let rows = fails.join("\n");
     if kind == "impl" {
-        let reason = format!("exit-check: {} FAIL rows: {list}. Fix before pushing to impl/.", fails.len());
+        let reason = format!("{}\n{rows}", head(State::Fail, "denied", "fix_before_push"));
         println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
     } else {
-        println!("{}", json!({"systemMessage": format!("exit-check: {} FAIL rows (exp/ push allowed): {list}", fails.len())}));
+        println!("{}", json!({"systemMessage": format!("{}\n{rows}", head(State::Info, "allowed", "none"))}));
     }
 }
 
@@ -123,7 +125,7 @@ pub fn lean_warn() -> i32 {
     let Some(d) = stdin_json() else { return 0 };
     let c = candidates(&d, r"[\w./~-]+\.lean\b", |p| p.ends_with(".lean"));
     if c.iter().any(|p| lean_flagged(p)) {
-        emit_post("警告: 作業の回避の疑い。実行して解消すること。");
+        emit_post(&line(State::Fail, &[("hook", one("lean-warn")), ("code", one("suspected_work_avoidance")), ("action", one("do the work itself"))]));
     }
     0
 }
@@ -136,12 +138,13 @@ pub fn adr_warn() -> i32 {
     for p in c {
         let hits = adr_hits(&std::fs::read_to_string(&p).unwrap_or_default());
         if !hits.is_empty() {
-            let lines: Vec<String> = hits.iter().take(8).map(|(i, _)| i.to_string()).collect();
-            msgs.push(format!("警告: {} に、否定形で終わる文が {} 件ある（行 {}）。肯定の形に書き直すこと。", p.file_name().unwrap().to_string_lossy(), hits.len(), lines.join(", ")));
+            let file = p.file_name().unwrap().to_string_lossy().to_string();
+            msgs.push(line(State::Fail, &[("hook", one("adr-warn")), ("file", one(&file)), ("negated_endings", one(hits.len())), ("action", one("restate_affirmatively"))]));
+            msgs.extend(hits.iter().take(8).map(|(i, _)| line(State::Info, &[("hook", one("adr-warn")), ("file", one(&file)), ("negated_line", one(i))])));
         }
     }
     if !msgs.is_empty() {
-        emit_post(&msgs.join(" "));
+        emit_post(&msgs.join("\n"));
     }
     0
 }
@@ -214,15 +217,17 @@ fn next_work(root: &std::path::Path) -> String {
     }
     let m = crate::mem::load();
     let n = m.next();
-    if n.is_empty() {
-        return "【次の作業】順序を持つ開いた問いは無い（記憶の開いた問いのうち、目的の順序で先頭を選ぶ）".to_string();
-    }
+    let mut out = vec![line(State::Info, &[("section", one("next_work")), ("records", one(n.len()))])];
     let ctx = crate::mem::citing(&n);
-    let rows: Vec<String> = n.iter().map(|k| {
-        let c: Vec<String> = ctx.get(k).into_iter().flatten().take(2).map(|(f, i, l)| format!("    内容（{f}:{i}）{l}")).collect();
-        format!("  {}\n{}", m.line(k), if c.is_empty() { "    内容を書いた文書の行が無い（node:<識別子> で参照する文を書く）".to_string() } else { c.join("\n") })
-    }).collect();
-    format!("【次の作業（記憶の開いた問いのうち、閉じていない order 最小）】\n{}", rows.join("\n"))
+    for k in &n {
+        out.push(m.line(k));
+        // 内容を書いた文書の行（node:<識別子> で参照する文）
+        match ctx.get(k) {
+            Some(c) => out.extend(c.iter().take(2).map(|(f, i, l)| crate::mem::citing_line(k, f, *i, l))),
+            None => out.push(line(State::Info, &[("uncited", one(k)), ("action", one("cite it as node:<id> where a document describes it"))])),
+        }
+    }
+    out.join("\n")
 }
 
 /// 作業ツリー（git worktree）の一覧と、未コミットのファイルの数。短期の作業の置き場所は、記憶に書かず、git が持つ（mem_d_short_term）。
@@ -242,7 +247,7 @@ fn worktrees(root: &std::path::Path) -> String {
         } else if l.is_empty() && !path.is_empty() {
             let dirty = git(std::path::Path::new(&path), &["status", "--porcelain"]).lines().count();
             if dirty > 0 || path == root.to_string_lossy() {
-                rows.push(format!("  {path}  {branch}  未コミット {dirty}"));
+                rows.push(line(State::Info, &[("worktree", one(&path)), ("branch", one(&branch)), ("uncommitted", one(dirty))]));
             } else {
                 clean += 1;
             }
@@ -253,7 +258,9 @@ fn worktrees(root: &std::path::Path) -> String {
     if rows.is_empty() && clean == 0 {
         return String::new();
     }
-    format!("【作業ツリー（git worktree。短期の作業の置き場所。記憶には書かない）】\n{}\n  未コミットのない作業ツリー {clean} 件（git worktree list で見る）", rows.join("\n"))
+    // Short-term work lives in worktrees, not in the memory.
+    let head = line(State::Info, &[("section", one("worktrees")), ("holds", one("short_term_work")), ("listed", one(rows.len())), ("clean_not_listed", one(clean)), ("all", one("git worktree list"))]);
+    format!("{head}\n{}", rows.join("\n"))
 }
 
 /// Procedures are the m_rule / m_ban records of the memory domain: `id [when] verb target > earlier`.
@@ -264,7 +271,7 @@ pub fn procedures_text(root: &std::path::Path) -> String {
     if out.is_empty() {
         out = render_procedures(&std::fs::read_to_string(root.join("cscl/toolchain/memory/memory.yaml")).unwrap_or_default());
     }
-    if out.is_empty() { out } else { format!("[procedures]\n{out}") }
+    if out.is_empty() { out } else { format!("{}\n{out}", line(State::Info, &[("section", one("procedures"))])) }
 }
 
 fn render_procedures(text: &str) -> String {
@@ -342,8 +349,9 @@ pub fn canon_hook() -> i32 {
     }
     if ev == "SessionStart" {
         let (_, o) = run_ref(&root, &["--session", &sid]);
-        let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "None".into());
-        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("canon SessionStart {src}\n{o}\n{}\n{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
+        let src = data.get("source").and_then(|x| x.as_str()).map(String::from).unwrap_or_else(|| "none".into());
+        let head = line(State::Info, &[("hook", one(&ev)), ("source", one(src))]);
+        jout(json!({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": format!("{head}\n{o}{}{}\n{}\n{}", crate::canon::premises_text(&root), next_work(&root), worktrees(&root), procedures_text(&root))}}));
     } else if ev == "UserPromptSubmit" {
         std::fs::create_dir_all(&mem).ok();
         let mut st = read_state();
@@ -353,7 +361,7 @@ pub fn canon_hook() -> i32 {
         st.insert(format!("{sid}#work"), json!(work_records(&root).to_string()));
         let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
         let (_, o) = run_ref(&root, &["--brief", "--session", &sid]);
-        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("canon UserPromptSubmit\n{o}")}}));
+        jout(json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": format!("{}\n{o}", line(State::Info, &[("hook", one(&ev))]))}}));
     } else if ev == "Stop" {
         // A turn that ends by asking is sent back once (p_27), also after another Stop block; the same turn's next question passes.
         let mut st = read_state();
@@ -363,7 +371,7 @@ pub fn canon_hook() -> i32 {
             std::fs::create_dir_all(&mem).ok();
             st.insert(key, json!(turn));
             let _ = std::fs::write(&state, json_dumps(&Val::from_json(&Value::Object(st)), false));
-            jout(json!({"decision": "block", "reason": "p_27 [p_settled] ¬ v_express p_ask: if a settled policy or instruction answers the question, do the work now instead of asking. If only the person can decide it, ask it again."}));
+            jout(json!({"decision": "block", "reason": line(State::Fail, &[("hook", one("Stop")), ("rule", one("p_27")), ("code", one("ends_by_asking")), ("if_settled", one("do the work now, a settled policy or instruction answers it")), ("if_only_the_person_can_decide", one("ask again"))])}));
             return 0;
         }
         // Records are checked on every Stop, also after another block (at most three times a turn).
@@ -396,7 +404,7 @@ pub fn canon_hook() -> i32 {
             r = chk();
         }
         if r.0 != 0 {
-            jout(json!({"decision": "block", "reason": format!("受け入れ条件を満たしていない:\n{}目的・規範のカノンに、人へ報告していない変更がある。人へ報告して合意を得てから続ける。", r.1)}));
+            jout(json!({"decision": "block", "reason": format!("{}{}", r.1, line(State::Fail, &[("hook", one("Stop")), ("code", one("unreported_canon_change")), ("action", one("report the change of the purpose or norm canon to the person and get agreement before going on"))]))}));
             return 0;
         }
         let st = read_state();
@@ -411,9 +419,11 @@ pub fn canon_hook() -> i32 {
                     Some((c, _)) => *c != 0,
                 };
                 if fail {
-                    let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| l.trim().chars().take(200).collect()).collect()).unwrap_or_default();
-                    let body = if x.is_none() { "時間切れ（840 秒）。".to_string() } else { format!("FAIL がある:\n{}\nFAIL を直して続ける（Exit Check は、次の終わりにまた実行される）。", fails.join("\n")) };
-                    jout(json!({"decision": "block", "reason": format!("このターンで作業ツリーが変わった（{b} → {now}）。Exit Check を実行した結果、{body}")}));
+                    let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| clip(l.trim(), 200)).collect()).unwrap_or_default();
+                    let (code, action) = if x.is_none() { ("exit_check_timeout_840s", "find what made it slow") } else { ("exit_check_failed", "fix the FAIL rows, the check runs again at the next stop") };
+                    let mut out = vec![line(State::Fail, &[("hook", one("Stop")), ("code", one(code)), ("tree_before", one(&b)), ("tree_now", one(&now)), ("failed", one(fails.len())), ("action", one(action))])];
+                    out.extend(fails);
+                    jout(json!({"decision": "block", "reason": out.join("\n")}));
                     return 0;
                 }
             }
@@ -438,6 +448,11 @@ fn work_records(root: &Path) -> u64 {
     mine.iter().filter(|k| matches!(ind.get(k.as_str()).and_then(|v| v.get("is")).and_then(|x| x.as_str()), Some("m_interp" | "m_measure" | "m_decision"))).count() as u64
 }
 
+/// The block reason for a missing record: which kinds satisfy it, where it goes, and what gives its origin fact.
+fn owed(rule: &str, code: &str, kinds: &[&str], origin: &str) -> String {
+    line(State::Fail, &[("hook", one("Stop")), ("rule", one(rule)), ("code", one(code)), ("add_one_of", list(kinds)), ("file", one("cscl/toolchain/memory/memory.yaml")), ("sections", list(["individuals", "facts"])), ("origin_fact", one(origin)), ("content", one("what was understood or done, as concept identifiers")), ("then", one("cscl build-memory"))])
+}
+
 /// The record this turn still owes: the person's utterance read (memory changed), and my own work (a new record referring to org_me)
 /// when the work tree changed, or when a turn the person started used tools. Read-only notification turns owe nothing.
 fn missing_record(root: &Path, data: &Value, st: &serde_json::Map<String, Value>, sid: &str) -> Option<String> {
@@ -445,14 +460,16 @@ fn missing_record(root: &Path, data: &Value, st: &serde_json::Map<String, Value>
     let origins = data.get("transcript_path").and_then(|x| x.as_str()).filter(|p| !p.is_empty()).and_then(|p| turns(p).last().cloned()).unwrap_or_default();
     let human = origins.contains(&"org_human");
     if human && get("mem").map_or(false, |m| m == mem_hash(root)) {
-        return Some("このターンは人の発言から始まったが、記憶（cscl/toolchain/memory/memory.yaml）に、解釈の記録が足されていない。人の発言の解釈（概念の識別子の参照）か、判断・測定・残った作業を、記録として足す（memory.yaml の individuals と facts に、ライブラリの syntax で書き、`cscl build-memory` で束ね直す）。出どころの事実は `cscl turn-origin <transcript> --facts KEY` で出せる。原文は書かない。".into());
+        let ask = owed("none", "no_record_of_utterance", &["m_interp", "m_measure", "m_decision", "m_open"], "cscl turn-origin TRANSCRIPT --facts RECORD");
+        return Some(format!("{ask}
+{}", line(State::Info, &[("hook", one("Stop")), ("forbidden", one("verbatim_utterance"))])));
     }
     let start: u64 = get("work")?.parse().ok()?;
     let tree = get("tree").unwrap_or_default();
     let now = tree_hash(root);
     let changed = !tree.is_empty() && now != "-" && now != tree;
     if (changed || (human && origins.contains(&"org_tool"))) && work_records(root) <= start {
-        return Some("p_35 [p_work] v_externalize m_measure: no record of my own work in this turn. Add an m_interp, m_measure or m_decision record with {is: v_refer, from: <record>, to: org_me} and what was done, then run cscl build-memory.".into());
+        return Some(owed("p_35", "no_record_of_own_work", &["m_interp", "m_measure", "m_decision"], "{is: v_refer, from: RECORD, to: org_me}"));
     }
     None
 }

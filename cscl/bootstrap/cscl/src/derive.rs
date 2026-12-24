@@ -1,5 +1,6 @@
 //! An identifier derived from an individual's content alone: its kind, its value and every fact it occurs in,
 //! with other individuals replaced by their own derived class. Individuals that share a class cannot be told apart.
+use crate::report::{list, one, say, State};
 use crate::tc::{library_files, root, set_root};
 use serde_yaml::Value;
 use std::collections::{BTreeMap, HashMap};
@@ -81,17 +82,17 @@ pub fn run_derive(args: Vec<String>) -> i32 {
         }
     }
     let shared: usize = by.values().map(|x| x.1).sum();
-    println!("individuals={} derived_classes={} sharing={}", ind.len(), class.len(), shared);
+    say(State::Info, &[("command", one("derive-ids")), ("individuals", one(ind.len())), ("derived_classes", one(class.len())), ("sharing", one(shared))]);
     let mut rows: Vec<_> = by.into_iter().filter(|(_, x)| x.1 > 0).collect();
     rows.sort_by(|a, b| b.1 .1.cmp(&a.1 .1));
     for (is, (n, s, empty)) in rows.iter().take(15) {
-        println!("  {is}: individuals={n} sharing={s} empty={empty}");
+        say(State::Info, &[("kind", one(is)), ("individuals", one(n)), ("sharing", one(s)), ("empty", one(empty))]);
     }
     if let Some(kind) = args.first() {
         let mut shown: Vec<&Vec<&String>> = class.values().filter(|v| v.len() > 1 && ind[v[0]].0 == *kind).collect();
         shown.sort_by_key(|v| (std::cmp::Reverse(v.len()), v[0].clone()));
         for v in shown.iter().take(8) {
-            println!("  {}", v.iter().take(8).map(|s| s.as_str()).collect::<Vec<_>>().join(" "));
+            say(State::Info, &[("class_of_kind", one(kind)), ("size", one(v.len())), ("first_members", list(v.iter().take(8)))]);
         }
     }
     0

@@ -575,7 +575,7 @@ pub fn checkers(b: &Built) -> IndexMap<String, Val> {
             "memory" => {
                 out.insert(dom.clone(), crate::tc_mem::check(b));
             }
-            _ => eprintln!("警告: 領域 {dom} の検査に、Rust の実装がない"),
+            _ => eprintln!("{}", line(State::Info, &[("check", one("tc")), ("domain", one(&dom)), ("warning", one("checker_not_implemented"))])),
         }
     }
     out
@@ -620,7 +620,9 @@ pub fn run(args: Vec<String>) -> i32 {
     println!("{}", line(State::Ok, &[("check", one("tc")), ("nodes", one(n.len())), ("verb_roots", one(verbs)), ("roles", one(t.roles.len())), ("base_relations", one(t.o.base.len())), ("axes", one(t.o.axes.len())), ("domains", one(b.dm.len()))]));
     for (dom, r) in &out {
         if r.truthy() {
-            println!("{}", line(State::Info, &[("check", one("tc")), ("domain", one(dom)), ("result", one(r.repr()))]));
+            let mut f = vec![("check".to_string(), one("tc")), ("domain".to_string(), one(dom))];
+            f.extend(r.as_map().into_iter().flatten().map(|(k, v)| (k.clone(), one(v.disp()))));
+            println!("{}", line(State::Info, &f));
         }
     }
     0

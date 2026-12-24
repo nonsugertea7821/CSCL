@@ -1,6 +1,7 @@
 ## cscl: 統合の実行ファイル
 
 bootstrap の道具は、1 つの実行ファイル `cscl`（`cscl/bootstrap/cscl/`）にまとめた。`cargo build --release` で作り、`cargo test --release` で検査する。
+出力は 1 件 1 行で、`[STATE] key:value / key:[a, b]`（STATE は OK・FAIL・INFO。`src/report.rs`）。フックの JSON、`--json`、`--dump-facts`、`--expr`、`tree-hash`、`eval`、生成物とカノンの本文は、データとしてそのまま出す。
 ルートは環境変数 `CSCL_ROOT`（無ければ実行ファイルの位置から）、設定ファイルは `CSCL_CONFIG`、記憶の置き場は `CSCL_MEMORY_DIR`。
 
 | サブコマンド | 役割 |
