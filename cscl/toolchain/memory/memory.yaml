@@ -1043,6 +1043,8 @@ individuals:
   mem_m_refuse_weak: {is: m_measure}
   mem_m_compare_faster: {is: m_measure}
   mem_turn_120: {is: m_turn}
+  mem_q_outside_why: {is: m_interp}
+  mem_turn_121: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -5578,6 +5580,15 @@ facts:
   - {is: v_refer, from: mem_turn_120, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_120, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_120, to: mem_k_index}
+  - {is: v_refer, from: mem_q_outside_why, to: mem_m_outside}
+  - {is: v_refer, from: mem_q_outside_why, to: mem_m_outside_ends}
+  - {is: v_refer, from: mem_q_outside_why, to: mem_o_name_swap}
+  - {is: v_refer, from: mem_q_outside_why, to: org_human}
+  - {is: v_measure, from: mem_q_outside_why, to: syntax}
+  - {is: v_refer, from: mem_turn_121, to: mem_q_outside_why}
+  - {is: v_refer, from: mem_turn_121, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_121, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_121, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -5709,6 +5720,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_16, to: mem_q_outside}
   - {is: v_fold, from: mem_f_interp_16, to: mem_q_old_unique}
   - {is: v_fold, from: mem_f_interp_16, to: mem_q_refuse_weak}
+  - {is: v_fold, from: mem_f_interp_16, to: mem_q_outside_why}
   - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_17, to: mem_f_interp_2}
@@ -6334,6 +6346,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_14, to: mem_turn_118}
   - {is: v_fold, from: mem_f_turn_14, to: mem_turn_119}
   - {is: v_fold, from: mem_f_turn_14, to: mem_turn_120}
+  - {is: v_fold, from: mem_f_turn_14, to: mem_turn_121}
   - {is: v_fold, from: mem_f_turn_14, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_15, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_15, to: mem_f_turn_1}
