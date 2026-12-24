@@ -1,4 +1,4 @@
-import Lexicon
+import Instance
 
 /-! Describing without running: statements about what is outside Lean. A statement is a content of its own, so the same thing
 cannot be laid down twice under two names, and what follows from the statements is found by proof. -/
@@ -8,16 +8,6 @@ set_option autoImplicit false
 open Lean Meta Elab Command
 
 namespace Cscl
-
-/-- `all`: every or some; `denied`: "not"; `norm`: "must be", what is to hold, against "is", what holds.
-The two are kept apart: a rule that is broken is no contradiction, and nothing follows about the one from the other. -/
-structure Statement where
-  norm : Bool
-  all : Bool
-  denied : Bool
-  subject : Target
-  says : Target
-  deriving Inhabited
 
 /-- A statement laid down under a name. -/
 structure Record where
@@ -31,8 +21,8 @@ initialize records : SimplePersistentEnvExtension Record (Array Record) ←
 /-! ## Texts -/
 
 /-- All statements a text can be. -/
-def Book.hear (b : Book) (s : String) : List Statement :=
-  ((b.hearSaid s.toList).filter b.sound).filterMap fun t => match t with
+def Book.hear (b : Book) (s : String) (free : Bool := false) : List Statement :=
+  ((b.hearSaid (b.normal s free).toList { free }).filter b.sound).filterMap fun t => match t with
     | .said norm all denied subject says => some { norm, all, denied, subject, says }
     | _ => none
 
@@ -42,7 +32,7 @@ def Target.whole (b : Book) (t : Target) : Target := match b.openTarget t with
 
 /-- The text of a statement, if it is read back as this statement and as nothing else. -/
 def Book.say (b : Book) (s : Statement) : Except String String := do
-  let t ← b.tellSaid s.norm s.all s.denied s.subject s.says
+  let t := b.surface (← b.tellSaid s.norm s.all s.denied s.subject s.says)
   let same (r : Statement) := r.norm == s.norm && r.all == s.all && r.denied == s.denied &&
     Target.beq r.subject (s.subject.whole b) && Target.beq r.says (s.says.whole b)
   match b.hear t with
@@ -69,10 +59,10 @@ its reason in a record" go on for ever. -/
 def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : CommandElabM Bool := do
   let env ← getEnv
   let ws := (words.getState env).filter fun w => (env.find? w).any fun i => i.type.isForall && i.type.getForallBody.isProp
-  let ids := (ws ++ #[``object, ``Sentence]).map (mkCIdent ·)
+  let ids := (ws ++ #[``object, ``Number, ``Sentence]).map (mkCIdent ·)
   let hyps := (← rs.mapM (·.what.term)) ++ more
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
-  attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300)))
+  attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300) [objectOf]))
 
 /-- The statements that can bear on another: those that share a morphism with it, or with one that does. Without a morphism in
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
@@ -91,7 +81,16 @@ def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) :=
 
 /-- The fewest statements from which it follows, taking away one after the other. -/
 def grounds (rs : Array Record) (goal : Term) : CommandElabM (Option (Array Record)) := do
-  unless ← follows rs goal do return none
+  let mut rs := rs
+  unless ← follows rs goal do
+    -- Premises that have no part in it can use up the search, so the few are tried for themselves.
+    let l := rs.toList
+    let few := l.map (#[·]) ++ (if l.length ≤ 6 then l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (#[a, ·]) else [])
+    let mut hit := none
+    for f in (if rs.size < 2 then [] else few.filter (·.size < rs.size)) do
+      if ← follows f goal then hit := some f; break
+    let some f := hit | return none
+    rs := f
   let mut keep := rs
   for r in rs do
     let less := keep.filter (·.name != r.name)
@@ -100,8 +99,39 @@ def grounds (rs : Array Record) (goal : Term) : CommandElabM (Option (Array Reco
 
 def names (rs : Array Record) : String := "[" ++ ", ".intercalate (rs.toList.map (·.name.getString!)) ++ "]"
 
+/-! ## A drawing in which all that is laid down holds -/
+
+def Book.rules (rs : Array Record) (b : Book) : List (Target × List Dif) :=
+  (rs.toList.filter fun r => r.what.all && !r.what.denied).map fun r => (r.what.subject, (b.flat r.what.says).2)
+
+/-- Does the statement hold in the drawing? -/
+def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool := do
+  let each ← (List.range d.spots.size).mapM fun i => do
+    if !(← b.counts d s.subject i []) then return s.all
+    return (← b.counts d s.says i []) != s.denied
+  return if s.all then each.all id else each.any id
+
+/-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. -/
+def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false) : Bool :=
+  ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← rs.allM fun r => b.holdsIn d r.what) && (← more d)).getD false
+
 def Statement.there (s : Statement) : CommandElabM Term := do
   let x := mkIdent `x; `(∃ $x:ident, $(← fits s.subject x))
+
+/-- Is there a drawing in which the premises hold and `s`, said of every thing, does not? Then it does not follow from them. -/
+def Book.drawnAgainst (b : Book) (rs : Array Record) (s : Statement) : Bool :=
+  s.all && (b.denying s.subject s.says s.denied).any fun x => [false, true].any fun fresh => b.drawnWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
+
+/-- One drawing in which all of them hold, and each is about something. -/
+def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
+  ((b.drawingOf (rs.toList.map (·.what.subject)) (Book.rules rs b) (grown := true)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
+
+/-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
+def agree (rs : Array Record) : CommandElabM Bool := do
+  let b : Book := entries.getState (← getEnv)
+  let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
+  if b.drawnTogether rs then return true
+  return (World.find b (rs.map (·.what)) there []).isSome
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
 def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
@@ -119,31 +149,52 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     return none
   let near ← bearing (records.getState (← getEnv)) what
   let same := near.filter (·.what.norm == what.norm)
+  -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
+  -- every subject taken to be there, or "every" would never disagree.
   let no ← `(False)
-  -- Against what is said in the same mood; every subject is taken to be there, or "every" would never disagree.
-  if ← follows (same.push new) no (← (same.push new).mapM (·.what.there)) then
+  let denied ← `(¬ $t)
+  let against (rs : Array Record) : CommandElabM Bool := do
+    if (← grounds rs denied).isSome then return true
+    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
+  if ← (do if ← agree (same.push new) then return false else against same) then
     let mut keep := same
     for r in same do
       let less := keep.filter (·.name != r.name)
-      if ← follows (less.push new) no (← (less.push new).mapM (·.what.there)) then keep := less
+      if ← against less then keep := less
     setEnv before
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
-  if let some g ← grounds same t then
+  -- Where there is a case against it, it does not follow.
+  let new' := b.drawnAgainst same what
+  if let some g ← (if new' then pure none else grounds same t) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
   unless what.norm do
-    if let some g ← grounds (near.filter (·.what.norm)) (← `(¬ $t)) then
+    let norms := near.filter (·.what.norm)
+    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
       logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
   modifyEnv (records.addEntry · new)
   return some text
 
-/-- Look for a proof of the statement, or of its denial. `UNPROVED`: neither was found, which does not say that there is none. -/
+def Statement.homs (b : Book) (s : Statement) : List Name := b.morphismsOf s.subject ++ b.morphismsOf s.says
+
+/-- A case in which the premises hold, and `s` does (`holds`) or does not. Where there is one, no proof of the opposite can be. -/
+def case (rs : Array Record) (s : Statement) (holds : Bool) : CommandElabM (Option (Nat × List String)) := do
+  let b : Book := entries.getState (← getEnv)
+  return World.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b) [s.subject, s.says]
+
+/-- Look for a case against the statement and for one of it; a proof is looked for only where there is none.
+`UNPROVED`: no proof was found, which does not say that there is none, unless there is a case in which it fails. -/
 def question (s : Statement) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
   let near ← bearing ((records.getState (← getEnv)).filter (·.what.norm == s.norm)) s
   let t ← s.term
-  if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"
-  else if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"
-  else logInfo m!"[UNPROVED] {text}"
+  let against ← case near s false
+  if against.isNone then
+    if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"; return
+  if (← case near s true).isNone then
+    if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"; return
+  match against with
+    | some (_, ls) => logInfo m!"[UNPROVED] {text} / fails_when:[{", ".intercalate ls}]"
+    | none => logInfo m!"[UNPROVED] {text}"
 
 end Cscl

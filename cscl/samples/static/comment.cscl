@@ -1,0 +1,7 @@
+-- What there is.
+human, utterance = object
+by = morphism(utterance, human)
+
+-- Only what has been signed.
+-- By hand.
+signed = utterance { by(_, human) } -- twice

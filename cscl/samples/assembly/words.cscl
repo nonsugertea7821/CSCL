@@ -1,0 +1,14 @@
+zero  = byte { worth(_, 0) }
+one   = piece { starts(_, byte { takes(_piece, _), stops(_piece, _) }) }
+two   = piece { starts(_, byte { takes(_piece, _), followed_by(_, zero { stops(_piece, _) }) }) }
+four  = piece { starts(_, byte { takes(_piece, _), followed_by(_, zero { followed_by(_, zero { followed_by(_, zero { stops(_piece, _) }) }) }) }) }
+eight = piece { starts(_, byte { takes(_piece, _), followed_by(_, zero { followed_by(_, zero { followed_by(_, zero { followed_by(_, zero {
+  followed_by(_, zero { followed_by(_, zero { followed_by(_, zero { stops(_piece, _) }) }) }) }) }) }) }) }) }
+
+mov_di  = one { given(_, 191) }
+mov_ax  = one { given(_, 184) }
+syscall = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_, 5), stops(_piece, _) }) }) }
+
+magic = piece { starts(_, byte { worth(_, 127), followed_by(_, byte { worth(_, 69), followed_by(_, byte { worth(_, 76), followed_by(_, byte { worth(_, 70), stops(_piece, _) }) }) }) }) }
+entry = two { aims(_, _) }
+size  = eight { measures(_, _) }

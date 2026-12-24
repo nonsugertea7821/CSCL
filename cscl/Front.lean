@@ -214,6 +214,7 @@ def places (a : Name) (w t : Option Ident) : CommandElabM (Ctx × Array Ident ×
 /-- The statements of a file, with the line of each. -/
 def parse (path : String) : CommandElabM (Array (Syntax × Nat)) := do
   let text ← IO.FS.readFile path
+  refuseComments path text
   let ictx := Parser.mkInputContext text path
   let st := fileParser.run ictx { env := ← getEnv, options := {} } tokens (Parser.mkParserState text)
   if st.hasError then throwError "[FAIL] code:not_cscl / {st.toErrorMsg ictx}"

@@ -24,6 +24,8 @@ mutual
 inductive Target where
   | word (n : Name)
   | itself
+  /-- The thing spoken of so many braces further out. By a text it is told by its noun `n`, and `up` is found when all is read. -/
+  | outer (up : Nat) (n : Name := .anonymous)
   | lit (n : Nat)
   | con (genus : Name) (ds : List Dif)
   /-- A sentence, spoken of and not claimed: `norm` "must be", `all` or some, `denied` "not". -/
@@ -38,6 +40,7 @@ mutual
 partial def Target.beq : Target → Target → Bool
   | .word a, .word b => a == b
   | .itself, .itself => true
+  | .outer a _, .outer b _ => a == b
   | .lit a, .lit b => a == b
   | .con g ds, .con h es => g == h && ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
   | .said n a d s t, .said n' a' d' s' t' => n == n' && a == a' && d == d' && Target.beq s s' && Target.beq t t'
@@ -52,6 +55,8 @@ inductive Text where
   | relation (yes no : String) (turned : Option (String × String))
   /-- A word of the grammar: it joins the others and names nothing. -/
   | mark (t : String)
+  /-- A rule of the grammar. It is no text. -/
+  | rule (t : String)
   deriving Inhabited
 
 structure Entry where
@@ -62,6 +67,10 @@ structure Entry where
   ends : Option (Name × Name) := none
   /-- For a record, a word that speaks a certain sentence: its genus and the sentence, by which others speak of it. -/
   record : Option (Name × List Dif) := none
+  /-- Is it the word for numbers? -/
+  number : Bool := false
+  /-- Is it the word for the number that comes next? -/
+  successor : Bool := false
   deriving Inhabited
 
 initialize entries : SimplePersistentEnvExtension Entry (Array Entry) ←
@@ -77,7 +86,9 @@ def inLexicon (env : Environment) (n : Name) : Option Text :=
     | some (m, _) => if m.components.length < e.1.components.length then some e else best
     | none => some e) |>.map (·.2)
 
-/-! ## Writing and reading Japanese -/
+/-! ## Writing and reading a language
+
+Which language it is, Lean does not know. The dictionary has the words, and what order they come in. -/
 
 abbrev Book := Array Entry
 
@@ -109,113 +120,136 @@ partial def Book.openTarget (b : Book) (t : Target) (brief : Bool := false) : Ta
     | _, _, _ => .word n
   | .con g ds => let (g, ds) := b.openCon g ds brief; .con g ds
   | .itself => .itself
+  | .outer k n => .outer k n
   | .lit n => .lit n
   | .said n a d s t =>
     let whole (t : Target) := match b.openTarget t brief with | .word n => Target.con n [] | t => t
     .said n a d (whole s) (whole t)
 end
 
-def Book.number (b : Book) (n : Nat) : String := toString n ++ b.mark (if n < 10 then "count" else "count_many") ++ b.mark "of"
+/-- A rule of the grammar that is no text itself: an order, what stands between two words, another form of a word. -/
+def Book.rule (b : Book) (kind key : String) : Option String := match b.text? ((Name.mkSimple kind).str key) with
+  | some (.rule t) => some t
+  | _ => none
+/-- A word of the grammar that not every language has. -/
+def Book.mark? (b : Book) (m : String) : String := match b.text? (`Mark ++ m.toName) with
+  | some (.mark t) => t
+  | _ => ""
+def Book.order (b : Book) (key : String) (or : List String) : List String := ((b.rule "order" key).map (·.splitOn " ")).getD or
+def Book.gap (b : Book) : String := (b.rule "gap" "words").getD ""
+def Book.join (b : Book) (l : List String) : String := b.gap.intercalate (l.filter (!·.isEmpty))
+/-- The form of a word that goes with more than one. -/
+def Book.many (b : Book) (t : String) : String := (b.rule "many" t).getD t
 
+/-- As it is written: the brackets close up, and a word takes the form that the next one asks for. -/
+def Book.surface (b : Book) (s : String) : String :=
+  if b.gap.isEmpty then s else
+  let ws := s.splitOn b.gap
+  -- A bracket is not heard.
+  let next := (List.range ws.length).map fun i => (ws.drop (i + 1)).find? (· != b.mark "open")
+  let turn (w : String) (n : Option String) := match b.rule "sound" w, n with
+    | some r, some n => match r.splitOn " " with
+      | [before, other] => if (n.toList.head?.map fun c => before.toList.contains c).getD false then other else w
+      | _ => w
+    | _, _ => w
+  let s := b.gap.intercalate ((ws.zip next).map fun (w, n) => turn w n)
+  (s.replace (b.mark "open" ++ b.gap) (b.mark "open")).replace (b.gap ++ b.mark "close") (b.mark "close")
+/-- Back from what is written. `free`: also words that only stand for others, a capital in front and a full stop. -/
+def Book.normal (b : Book) (s : String) (free : Bool := false) : String :=
+  if b.gap.isEmpty then s else
+  let s := (s.replace (b.mark "open") (b.gap ++ b.mark "open" ++ b.gap)).replace (b.mark "close") (b.gap ++ b.mark "close" ++ b.gap)
+  let s := if free then (if s.endsWith "." then (s.dropEnd 1).toString else s).decapitalize else s
+  let sounds := b.toList.filterMap fun e => match e.name, e.text with
+    | .str (.str .anonymous "sound") w, some (.rule r) => (r.splitOn " ")[1]?.map (·, w)
+    | _, _ => none
+  let back (w : String) := match sounds.find? (·.1 == w) with
+    | some (_, w) => w
+    | none => if free then (b.rule "same" w).getD w else w
+  b.gap.intercalate (((s.splitOn b.gap).filter (!·.isEmpty)).map back)
+
+def Book.number (b : Book) (n : Nat) : String := toString n ++ b.mark? (if n < 10 then "count" else "count_many") ++ b.mark? "of"
+
+/-- A language may have a word for "not one", and else says of every one that it does not. -/
 def Book.quant (b : Book) : Quant → String
-  | .no => b.mark "every" | .least 1 => b.mark "some"
-  | .least n => b.mark "least" ++ b.number n
-  | .most n => b.mark "most" ++ b.number n
-  | .just n => b.mark "just" ++ b.number n
+  | .no => if (b.mark? "none").isEmpty then b.mark "every" else b.mark "none"
+  | .least 1 => if (b.mark? "one").isEmpty then b.mark "some" else b.mark "one"
+  | .least n => b.join [b.mark "least", b.number n]
+  | .most n => b.join [b.mark "most", b.number n]
+  | .just n => b.join [b.mark "just", b.number n]
+def Quant.many : Quant → Bool
+  | .no => false | .least n | .most n | .just n => 1 < n
 
 /-- Up to this number each one is named, and contents are compared by trying the orders of the names. More are taken as a list. -/
 def namedLimit : Nat := 5
-def countLimit : Nat := 99
+def countLimit : Nat := 65535
 
 /-- The ends of a sentence, each with "must be" and "not". They are put together from the marks of the dictionary. -/
 def Book.ends (b : Book) : List (Bool × Bool × String) :=
   [(false, false, "is"), (false, true, "is_not"), (true, false, "must"), (true, true, "must_not")].map fun (m, d, k) => (m, d, b.mark ("end_" ++ k))
 
+def Book.nounFirst (b : Book) : Bool := b.order "concept" [] == ["noun", "own"]
+/-- In what order a relation and what it goes to are said, seen from the thing it is of and from the other end. -/
+def Book.verbFirst (b : Book) (turned : Bool) : Bool := b.order (if turned then "turned" else "forward") [] == ["verb", "thing"]
+def Book.sentenceOrder (b : Book) : List String := b.order "sentence" []
+
 mutual
-partial def Book.tellCon (b : Book) (g : Name) (ds : List Dif) : Except String String := do
+/-- `out`: what the braces around this one speak of, the nearest first. -/
+partial def Book.tellCon (b : Book) (g : Name) (ds : List Dif) (out : List Name := []) (many : Bool := false) : Except String String := do
   let some (.noun t) := b.text? g | throw s!"no_text / of:{g}"
-  return (← ds.foldlM (fun s d => return s ++ (← b.tellDif d)) "") ++ t
-partial def Book.tellDif (b : Book) : Dif → Except String String
+  let own ← ds.mapM (b.tellDif · (g :: out) many)
+  let t := if many then b.many t else t
+  if !b.nounFirst then return b.join (own ++ [t])
+  return b.join (t :: own.zipIdx.flatMap fun (d, i) => [if i == 0 then "" else b.mark? "and", b.mark? "which", d])
+partial def Book.tellDif (b : Book) (d : Dif) (out : List Name) (many : Bool := false) : Except String String := match d with
   | .mk q r u t => do
     let some (.relation y n o) := b.text? r | throw s!"no_text / of:{r}"
     let (y, n) ← match u, o with
       | false, _ => pure (y, n)
       | true, some o => pure o
-      | true, none => throw s!"no_turned_text / of:{r}"
-    let e := if q == .no then n else y
-    match t with
-    | .itself => return b.mark "self" ++ e
-    | .lit n => return toString n ++ e
-    | .said n a d s t => return b.mark "open" ++ (← b.tellSaid n a d s t) ++ b.mark "close" ++ e
-    | .word w => do
-      let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
-      return b.quant q ++ t ++ e
-    | .con g ds => return b.quant q ++ b.mark "open" ++ (← b.tellCon g ds) ++ b.mark "close" ++ e
+      | true, none => if b.verbFirst true != b.verbFirst false then pure (y, n) else throw s!"no_turned_text / of:{r}"
+    let fixed := match t with | .word _ | .con .. => false | _ => true
+    let e := if q == .no && (fixed || (b.mark? "none").isEmpty) then n else if (if u then !fixed && q.many else many) then b.many y else y
+    let e := if q == .no && fixed && !u && many then b.many e else e
+    let thing ← match t with
+      | .itself => pure (b.mark "self")
+      | .outer k _ => do
+        let some (.noun t) := (out[k]?).bind b.text? | throw s!"no_text / of:{r}"
+        pure (b.join [b.mark "that", t])
+      | .lit n => pure (toString n)
+      | .said n a d s t => return b.join (let s := [b.mark "open", (← b.tellSaid n a d s t), b.mark "close"]; if b.verbFirst u then e :: s else s ++ [e])
+      | .word w => do
+        let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
+        pure (b.join [b.quant q, if q.many then b.many t else t])
+      | .con g ds => pure (b.join [b.quant q, b.mark "open", (← b.tellCon g ds out q.many), b.mark "close"])
+    return b.join (if b.verbFirst u then [e, thing] else [thing, e])
 partial def Book.tellSaid (b : Book) (n a d : Bool) (s t : Target) : Except String String := do
   let one (t : Target) := match b.openTarget t with
     | .word n => b.tellCon n []
     | .con g ds => b.tellCon g ds
     | _ => throw "not_a_concept"
-  return b.mark (if a then "every" else "some") ++ (← one s) ++ b.mark (if a then "also" else "topic") ++ (← one t) ++
-    ((b.ends.find? fun (m, x, _) => m == n && x == d).map (·.2.2)).getD ""
+  return b.join (← b.sentenceOrder.mapM fun
+    | "start" => pure (b.mark (if a then "every" else "some"))
+    | "first" => one s
+    | "second" => one t
+    | "topic" => pure (b.mark (if a then "also" else "topic"))
+    | "end" => pure (((b.ends.find? fun (m, x, _) => m == n && x == d).map (·.2.2)).getD "")
+    | m => pure (b.mark m))
 end
 
 def after? (p : String) (cs : List Char) : Option (List Char) :=
   if !p.isEmpty && p.toList.isPrefixOf cs then some (cs.drop p.length) else none
 
-/-- How many a text can begin with. -/
-def Book.quants (b : Book) (cs : List Char) : List (Quant × List Char) :=
-  let numbered := [(Quant.least, "least"), (Quant.most, "most"), (Quant.just, "just")].filterMap fun (q, m) => do
-    let q := q (String.ofList ((← after? (b.mark m) cs).takeWhile Char.isDigit)).toNat!
-    return (q, ← after? (b.quant q) cs)
-  [Quant.no, Quant.some].filterMap (fun q => (after? (b.quant q) cs).map (q, ·)) ++ numbered
+/-- What is left after a word, if the word ends there. -/
+def Book.eat (b : Book) (p : String) (cs : List Char) : Option (List Char) := do
+  let r ← after? p cs
+  if b.gap.isEmpty || r.isEmpty then return r else after? b.gap r
+/-- The same for a word that the language may not have. -/
+def Book.eat? (b : Book) (m : String) (cs : List Char) : Option (List Char) :=
+  if (b.mark? m).isEmpty then some cs else b.eat (b.mark? m) cs
 
-mutual
-/-- All concepts a text can begin with, each with the rest of the text. -/
-partial def Book.readCon (b : Book) (cs : List Char) (ds : List Dif) : List ((Name × List Dif) × List Char) :=
-  (b.nouns cs).map (fun (n, r) => ((n, ds), r)) ++ (b.readDif cs).flatMap fun (d, r) => b.readCon r (ds ++ [d])
-partial def Book.nouns (b : Book) (cs : List Char) : List (Name × List Char) :=
-  b.toList.filterMap fun e => match e.text with
-    | some (.noun t) => (after? t cs).map (e.name, ·)
-    | _ => none
-partial def Book.rels (b : Book) (cs : List Char) (denied : Bool) : List ((Name × Bool) × List Char) :=
-  b.toList.flatMap fun e => match e.text with
-    | some (.relation y n o) =>
-      ((after? (if denied then n else y) cs).map ((e.name, false), ·)).toList ++
-        (o.bind fun (y, n) => (after? (if denied then n else y) cs).map ((e.name, true), ·)).toList
-    | _ => []
-partial def Book.readDif (b : Book) (cs : List Char) : List (Dif × List Char) :=
-  let own := match after? (b.mark "self") cs with
-    | some r => [Quant.some, .no].flatMap fun q =>
-        (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u .itself, r)
-    | none => []
-  let digits := cs.takeWhile Char.isDigit
-  let numbers := if digits.isEmpty then [] else [Quant.some, .no].flatMap fun q =>
-    (b.rels (cs.drop digits.length) (q == .no)).map fun ((n, u), r) => (Dif.mk q n u (.lit (String.ofList digits).toNat!), r)
-  let said := match after? (b.mark "open") cs with
-    | none => []
-    | some r => (List.range r.length).flatMap fun i => match after? (b.mark "close") (r.drop i) with
-      | none => []
-      | some rest => (b.hearSaid (r.take i)).flatMap fun t => [Quant.some, .no].flatMap fun q =>
-        (b.rels rest (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
-  own ++ numbers ++ said ++ (b.quants cs).flatMap fun (q, r) =>
-      let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? (b.mark "open") r with
-        | some r => (b.readCon r []).filterMap fun ((g, ds), r) => (after? (b.mark "close") r).map (Target.con g ds, ·)
-        | none => []
-      ts.flatMap fun (t, r) => (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
-partial def Book.hearSaid (b : Book) (cs : List Char) : List Target :=
-  let heads := (((after? (b.mark "every") cs).map fun r => (true, b.mark "also", r)).toList) ++
-    (((after? (b.mark "some") cs).map fun r => (false, b.mark "topic", r)).toList)
-  let full (cs : List Char) := (b.readCon cs []).filterMap fun (c, r) => if r.isEmpty then some c else none
-  heads.flatMap fun (all, mark, rest) => (List.range rest.length).flatMap fun i =>
-    match after? mark (rest.drop i) with
-    | none => []
-    | some says => b.ends.flatMap fun (n, d, e) =>
-      if !e.isEmpty && e.toList.isSuffixOf says then
-        (full (rest.take i)).flatMap fun (g, ds) =>
-          (full (says.take (says.length - e.length))).map fun (h, es) => .said n all d (.con g ds) (.con h es)
-      else []
-end
+/-- What joins a noun to what is said of it. Written freely, it can be the word that also points. -/
+def Book.link (b : Book) (cs : List Char) (free : Bool) : List (List Char) :=
+  if (b.mark? "which").isEmpty then [cs] else (b.eat (b.mark "which") cs).toList ++ if free then (b.eat (b.mark "that") cs).toList else []
 
 /-- A word and the genera above it. -/
 partial def Book.above (b : Book) (n : Name) : List Name := n :: match b.form? n with
@@ -223,32 +257,203 @@ partial def Book.above (b : Book) (n : Name) : List Name := n :: match b.form? n
   | none => []
 
 mutual
+/-- Which of the things around it "that ..." is: the nearest of that kind outside. In a text it comes before the noun it depends on. -/
+partial def Book.place (b : Book) (out : List Name) : Target → Target
+  | .con g ds => .con g (ds.map (b.placeDif (g :: out)))
+  | .outer _ n => .outer (((out.drop 1).findIdx? fun g => (b.above g).contains n).map (· + 1) |>.getD 0) n
+  | t => t
+partial def Book.placeDif (b : Book) (out : List Name) : Dif → Dif
+  | .mk q r u t => .mk q r u (b.place out t)
+end
+
+/-- How many a text can begin with. -/
+def Book.quants (b : Book) (cs : List Char) : List (Quant × List Char) :=
+  let numbered := [(Quant.least, "least"), (Quant.most, "most"), (Quant.just, "just")].filterMap fun (q, m) => do
+    let q := q (String.ofList ((← b.eat (b.mark m) cs).takeWhile Char.isDigit)).toNat!
+    return (q, ← b.eat (b.join [b.mark m, match q with | .least n | .most n | .just n => b.number n | .no => ""]) cs)
+  [Quant.no, Quant.some].filterMap (fun q => (b.eat (b.quant q) cs).map (q, ·)) ++ numbered
+
+/-- `free`: the text need not be one that would be written here. A concept may stand without its brackets, so that one text can be
+read in several ways. -/
+structure Reading where
+  free : Bool := false
+  /-- Verbs as they are after "must". -/
+  bare : Bool := false
+
+/-- The denial of one differentia, where it is one again. -/
+def Dif.deny : Dif → Option Dif
+  | .mk .no r u t => some (.mk .some r u t)
+  | .mk (.least 0) _ _ _ => none
+  | .mk (.least 1) r u t => some (.mk .no r u t)
+  | .mk (.least n) r u t => some (.mk (.most (n - 1)) r u t)
+  | .mk (.most n) r u t => some (.mk (.least (n + 1)) r u t)
+  | .mk (.just 0) r u t => some (.mk .some r u t)
+  | .mk (.just _) _ _ _ => none
+
+/-- The names pointed at that nothing around stands for. -/
+partial def Target.loose : Target → List Name
+  | .con _ ds => ds.flatMap fun (Dif.mk _ _ _ t) => t.loose
+  | .outer 0 n => [n]
+  | _ => []
+
+/-- "Every state that stands at a byte ... what that byte takes": the byte is spoken of on both sides. Then it is the byte that is
+spoken of: at none such stands a state of which it does not hold. -/
+def Book.lift (b : Book) (n d : Bool) (g : Name) (ds es : List Dif) : List Target :=
+  (List.range ds.length).flatMap fun i => match ds[i]? with
+    | some (Dif.mk (.least 1) r u t) =>
+      match (match t with | .con y ys => some (y, ys) | .word y => some (y, []) | _ => none : Option (Name × List Dif)) with
+      | none => []
+      | some (y, ys) =>
+      let rest := ds.eraseIdx i
+      match es.mapM (fun e : Dif => if d then some e else e.deny) with
+      | some es =>
+        let says := es.map fun e => Dif.mk .no r (!u) (.con g (rest ++ [e]))
+        let says := if d then [Dif.mk .no r (!u) (.con g (rest ++ es))] else says
+        [.said n true false (b.place [] (.con y ys)) (b.place [] (.con ((b.above y).getLast?.getD y) says))]
+      | none => []
+    | _ => []
+
+mutual
+/-- All concepts a text can begin with, each with the rest of the text. -/
+partial def Book.readCon (b : Book) (cs : List Char) (ds : List Dif) (w : Reading := {}) : List ((Name × List Dif) × List Char) :=
+  if b.nounFirst then (b.nouns cs).flatMap fun (n, r) =>
+    ((n, []), r) :: ((b.link r w.free).flatMap (b.readDifs · w)).map fun (ds, r) => ((n, ds), r)
+  else (b.nouns cs).map (fun (n, r) => ((n, ds), r)) ++ (b.readDif cs w).flatMap fun (d, r) => b.readCon r (ds ++ [d]) w
+/-- Differentiae one after the other, joined by "and". -/
+partial def Book.readDifs (b : Book) (cs : List Char) (w : Reading) : List (List Dif × List Char) :=
+  ((b.readDif cs w).map (fun x => ([x.1], x.2)) ++ b.readOnly cs w).flatMap fun (ds, r) =>
+    let next := (b.eat? "and" r).toList.flatMap fun r => b.link r w.free ++ if w.free && b.nounFirst then [r] else []
+    (ds, r) :: next.flatMap fun r => (b.readDifs r w).map fun (es, r) => (ds ++ es, r)
+/-- "Moves only to one that ...": to none of which it does not hold. The word stands inside the verb, or after it. -/
+partial def Book.readOnly (b : Book) (cs : List Char) (w : Reading) : List (List Dif × List Char) :=
+  if !w.free || !b.verbFirst false || (b.mark? "only").isEmpty then [] else
+  let ws := (String.ofList cs).splitOn b.gap
+  [1, 2].flatMap fun i => if ws[i]? != some (b.mark "only") then [] else
+    let cs := (b.gap.intercalate (ws.eraseIdx i)).toList
+    let from' := (b.gap.intercalate ((ws.eraseIdx i).drop i)).length
+    (b.verbs cs w).flatMap fun ((n, u, d), r) => if d || !b.verbFirst u || from' < r.length then [] else (b.things r w).filterMap fun ((q, x), r) => match q, x with
+      | some (.least 1), .con y ys => (ys.mapM Dif.deny).map fun ys => (ys.map fun e => Dif.mk .no n u (.con y [e]), r)
+      | _, _ => none
+partial def Book.nouns (b : Book) (cs : List Char) : List (Name × List Char) :=
+  b.toList.filterMap fun e => match e.text with
+    | some (.noun t) => ((b.eat t cs).or (b.eat (b.many t) cs)).map (e.name, ·)
+    | _ => none
+/-- Verbs: the morphism, whether it is seen from its other end, and whether it is denied. -/
+partial def Book.verbs (b : Book) (cs : List Char) (w : Reading) : List ((Name × Bool × Bool) × List Char) :=
+  let one (y : String) := if w.bare then b.eat ((b.rule "bare" y).getD (b.many y)) cs else (b.eat y cs).or (b.eat (b.many y) cs)
+  b.toList.flatMap fun e => match e.text with
+    | some (.relation y n o) =>
+      let two (u : Bool) (y n : String) := ((one y).map ((e.name, u, false), ·)).toList ++ (if w.bare then [] else ((b.eat n cs).or (b.eat (b.many n) cs)).map ((e.name, u, true), ·) |>.toList)
+      two false y n ++ (match o with
+        | some (y, n) => two true y n
+        | none => if b.verbFirst true != b.verbFirst false then two true y n else [])
+    | _ => []
+/-- What a verb can go to, and how many of them. For what is one by itself, no number is said. -/
+partial def Book.things (b : Book) (cs : List Char) (w : Reading) : List ((Option Quant × Target) × List Char) :=
+  let own := (b.eat (b.mark "self") cs).toList.map fun r => ((none, .itself), r)
+  let digits := cs.takeWhile Char.isDigit
+  let numbers := if digits.isEmpty then [] else ((if b.gap.isEmpty then some (cs.drop digits.length) else b.eat (String.ofList digits) cs)).toList.map fun r =>
+    ((none, .lit (String.ofList digits).toNat!), r)
+  let closed (r : List Char) := b.eat (b.mark "close") r
+  let said := (b.eat (b.mark "open") cs).toList.flatMap fun r => (b.readSaid r).filterMap fun (t, r) => (closed r).map ((none, t), ·)
+  let that := (b.eat (b.mark "that") cs).toList.flatMap fun r => (b.nouns r).map fun (n, r) => ((none, .outer 0 n), r)
+  own ++ that ++ numbers ++ said ++ (b.quants cs).flatMap fun (q, r) =>
+    let plain := if w.free then (b.readCon r [] { w with bare := false }).map fun ((g, ds), r) => (if ds.isEmpty then .word g else .con g ds, r)
+      else (b.nouns r).map fun (n, r) => (.word n, r)
+    let inner := (b.eat (b.mark "open") r).toList.flatMap fun r => (b.readCon r [] { w with bare := false }).filterMap fun ((g, ds), r) => (closed r).map (Target.con g ds, ·)
+    (plain ++ inner).map fun (t, r) => ((some q, t), r)
+partial def Book.readDif (b : Book) (cs : List Char) (w : Reading := {}) : List (Dif × List Char) :=
+  let hasNone := !(b.mark? "none").isEmpty
+  let fit (q : Option Quant) (denied : Bool) : Option Quant := match q with
+    | none => some (if denied then .no else .some)
+    | some q => if hasNone then (if !denied then some q else if w.free && q == .some then some .no else none)
+      else if (q == .no) == denied then some q else none
+  let (f, t) := (b.verbFirst false, b.verbFirst true)
+  let ok (u verbFirst : Bool) := (if u then t else f) == verbFirst
+  let thingFirst := if f && t then [] else (b.things cs w).flatMap fun ((q, x), r) => (b.verbs r w).filterMap fun ((n, u, d), r) => do
+    guard (ok u false); return (Dif.mk (← fit q d) n u x, r)
+  let verbFirst := if !f && !t then [] else (b.verbs cs w).flatMap fun ((n, u, d), r) => if ok u true then (b.things r w).filterMap fun ((q, x), r) => do
+    return (Dif.mk (← fit q d) n u x, r) else []
+  thingFirst ++ verbFirst
+/-- A sentence at the front, with the rest. -/
+partial def Book.readSaid (b : Book) (cs : List Char) (w : Reading := {}) : List (Target × List Char) :=
+  let start : List (Bool × Bool × List Char) := ((b.eat (b.mark "every") cs).map (true, false, ·)).toList ++ ((b.eat (b.mark "some") cs).map (false, false, ·)).toList ++
+    -- "A ..." in front can be any one, or a certain one.
+    (if w.free && !(b.mark? "one").isEmpty then (b.eat (b.mark "one") cs).toList.flatMap fun r => [(true, false, r), (false, false, r)] else [])
+  let whole := start.flatMap fun (all, _, r) =>
+    let found := (b.sentenceOrder.drop 1).foldl (init := [((false, false, (none : Option (Name × List Dif)), (none : Option (Name × List Dif))), r)]) fun l slot => l.flatMap fun ((n, d, s, t), r) => match slot with
+      | "first" => (b.readCon r [] w).map fun (c, r) => ((n, d, some c, t), r)
+      | "second" => (b.readCon r [] w).map fun (c, r) => ((n, d, s, some c), r)
+      | "topic" => (b.eat (b.mark (if all then "also" else "topic")) r).toList.map ((n, d, s, t), ·)
+      | "end" => b.ends.filterMap fun (m, x, e) => (b.eat e r).map ((m, x, s, t), ·)
+      | m => (b.eat (b.mark m) r).toList.map ((n, d, s, t), ·)
+    found.filterMap fun ((n, d, s, t), r) => do
+      let ((g, ds), (h, es)) := (← s, ← t)
+      return (Target.said n all d (b.place [] (.con g ds)) (b.place [] (.con h es)), r)
+  -- Said straight: "every one does", "no one does", "every one must do".
+  let short := if !w.free || !b.nounFirst then [] else
+    let none' := ((b.eat (b.mark? "none") cs).map (true, true, ·)).toList
+    (start ++ none').flatMap fun (all, d, r) => (b.readCon r [] w).flatMap fun ((g, ds), r) =>
+      -- "No one must" can forbid it, or say that it need not be: that is not read. "Every one does not" can be none, or not all.
+      let musts := (r, false, d) :: if d then [] else (b.eat (b.mark "must") r).toList.flatMap fun r => (r, true, d) :: (b.eat (b.mark "not") r).toList.map (·, true, !d)
+      musts.flatMap fun (r, n, d) => (b.readDifs r { w with bare := n }).flatMap fun (es, r') =>
+      let plain := (if all && (b.verbs r { w with bare := n }).any (·.1.2.2) then [all, false] else [all]).map fun all =>
+          (Target.said n all d (b.place [] (.con g ds)) (b.place [] (.con ((b.above g).getLast?.getD g) es)), r')
+      let lifted := if !all || (b.place [] (.con g es)).loose.isEmpty then [] else (b.lift n d g ds es).map (·, r')
+      plain ++ lifted
+  whole ++ short
+partial def Book.hearSaid (b : Book) (cs : List Char) (w : Reading := {}) : List Target :=
+  (b.readSaid cs w).filterMap fun (t, r) => if r.isEmpty then some t else none
+end
+
+mutual
 /-- Do the ends of each morphism fit what it is said of? A reading in which they do not is none: no one means it. -/
-partial def Book.sound (b : Book) : Target → Bool
-  | .con g ds => ds.all (b.soundDif g)
+partial def Book.sound (b : Book) (t : Target) (out : List Name := []) : Bool := match t with
+  | .con g ds => ds.all (b.soundDif g out)
+  | .outer k _ => 0 < k && k ≤ out.length
   | .said _ _ _ s t => b.sound s && b.sound t
   | _ => true
-partial def Book.soundDif (b : Book) (g : Name) : Dif → Bool
+partial def Book.soundDif (b : Book) (g : Name) (out : List Name) : Dif → Bool
   | .mk _ r u t =>
     let ends := (b.find? (·.name == r)).bind (·.ends)
     let fit (want n : Name) := (b.above n).contains want
-    b.sound t && match ends with
+    b.sound t (g :: out) && match ends with
       | none => true
       | some (x, y) =>
         let (x, y) := if u then (y, x) else (x, y)
         fit x g && match t with
           | .word h | .con h _ => fit y h
           | .itself => fit y g
+          | .outer k _ => ((g :: out)[k]?).any (fit y)
           | _ => true
 end
 
+/-- Where the ends of a morphism do not fit: the morphism, its ends, and what it was said of. -/
+partial def Book.misfits (b : Book) (t : Target) (out : List Name := []) : List (Name × (Name × Name) × (Name × Name)) := match t with
+  | .con g ds => ds.flatMap fun (.mk _ r u t) =>
+    let h := match t with
+      | .word h | .con h _ => h
+      | .itself => g
+      | .outer k n => ((g :: out)[k]?).getD n
+      | .lit _ => `integer
+      | .said .. => `sentence
+    let loose := match t with | .outer 0 _ => true | _ => false
+    let here := if loose then [] else match (b.find? (·.name == r)).bind (·.ends) with
+      | some e => if b.soundDif g out (.mk .some r u (match t with | .con h _ => .word h | t => t)) then [] else [(r, e, if u then (h, g) else (g, h))]
+      | none => []
+    here ++ b.misfits t (g :: out)
+  | .said _ _ _ s t => b.misfits s ++ b.misfits t
+  | _ => []
+
 def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
-  (b.readCon s.toList []).filterMap fun (c, r) => if r.isEmpty && b.sound (.con c.1 c.2) then some c else none
+  (b.readCon (b.normal s).toList []).filterMap fun (c, r) => if !r.isEmpty then none else match b.place [] (.con c.1 c.2) with
+    | .con g ds => if b.sound (.con g ds) then some (g, ds) else none
+    | _ => none
 
 /-- The text of a form, if it is read back as this form and as nothing else. -/
 def Book.tell (b : Book) (g : Name) (ds : List Dif) : Except String String := do
   let (g, ds) := b.openCon g ds true
-  let s ← b.tellCon g ds
+  let s := b.surface (← b.tellCon g ds)
   match b.read s with
   | [(h, es)] => if Target.beq (.con g ds) (.con h es) then return s else throw s!"read_differently / text:\"{s}\""
   | l => throw s!"readings / count:{l.length} / text:\"{s}\""
@@ -259,7 +464,7 @@ partial def Book.cuts (b : Book) (s : List Char) : Bool :=
     | some (.noun t) => ((after? t s).map b.cuts).getD false
     | some (.relation y n o) => (y :: n :: (o.map fun (a, c) => [a, c]).getD []).any fun t => ((after? t s).map b.cuts).getD false
     | some (.mark t) => ((after? t s).map b.cuts).getD false
-    | none => false
+    | some (.rule _) | none => false
 
 /-! ## The notation -/
 
@@ -324,14 +529,17 @@ partial def dif : TSyntax `cscl_dif → CommandElabM Dif
   | _ => throwUnsupportedSyntax
 end
 
+def Dif.ofMorphism (b : Book) : Dif → Bool
+  | .mk _ r _ _ => (b.find? (·.name == r)).any (·.ends.isSome)
+
 /-- Sentences spoken of, each once. A proof that is not about what they say need not open them. -/
 initialize saidOnce : SimplePersistentEnvExtension (Target × Name) (Array (Target × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
 mutual
 /-- The statement that `x` falls under the form; `k` gives the bound variables names of their own. -/
-partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) : CommandElabM Term := do
-  ds.foldlM (fun b d => do `($b ∧ $(← difTerm d x k))) (← `($(mkCIdent g) $x))
+partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) (out : List Term := []) : CommandElabM Term := do
+  ds.foldlM (fun b d => do `($b ∧ $(← difTerm d x k out))) (← `($(mkCIdent g) $x))
 /-- What a sentence says, as a proposition. -/
 partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term := do
   let z := mkIdent (.mkSimple s!"z{k}")
@@ -343,20 +551,25 @@ partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term
   let q ← if d then `(¬ $q) else pure q
   let r ← if a then `(∀ $z:ident, $p → $q) else `(∃ $z:ident, $p ∧ $q)
   if n then `(ToHold $r) else return r
-partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
+partial def difTerm (d : Dif) (x : Term) (k : Nat) (out : List Term) : CommandElabM Term := do
   let .mk q r u t := d
-  if let .just n := q then return ← `($(← difTerm (.mk (.least n) r u t) x k) ∧ $(← difTerm (.mk (.most n) r u t) x k))
+  if let .just n := q then return ← `($(← difTerm (.mk (.least n) r u t) x k out) ∧ $(← difTerm (.mk (.most n) r u t) x k out))
   let r := mkCIdent r
   if let .itself := t then return ← if q == .no then `(¬ $r $x $x) else `($r $x $x)
+  if let .outer i _ := t then
+    let some y := (x :: out)[i]? | throwError "[FAIL] code:nothing_there"
+    let e ← if u then `($r $y $x) else `($r $x $y)
+    return ← if q == .no then `(¬ $e) else pure e
   if let .lit n := t then
-    let n := Syntax.mkNumLit (toString n)
+    let n : Term := ⟨Syntax.mkNumLit (toString n)⟩
+    let n ← if d.ofMorphism (entries.getState (← getEnv)) then `(Element.number $n) else pure n
     let e ← if u then `($r $n $x) else `($r $x $n)
     return ← if q == .no then `(¬ $e) else pure e
   let hits (y : Term) : CommandElabM Term := do
     let t ← match t with
       | .lit _ => throwUnsupportedSyntax
       | .word n => `($(mkCIdent n) $y)
-      | .con g ds => conTerm g ds y (k + 1)
+      | .con g ds => conTerm g ds y (k + 1) (x :: out)
       | .said n a d s t => do
         let key := Book.openTarget (entries.getState (← getEnv)) t
         let name ← match (saidOnce.getState (← getEnv)).find? (Target.beq ·.1 key) with
@@ -367,7 +580,7 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
             modifyEnv (saidOnce.addEntry · (key, name))
             pure name
         `(Sentence $y ∧ content $y $(mkCIdent name))
-      | .itself => throwUnsupportedSyntax
+      | .itself | .outer .. => throwUnsupportedSyntax
     if u then `($r $y $x ∧ $t) else `($r $x $y ∧ $t)
   let vars (n : Nat) := (List.range n).map fun i => mkIdent (.mkSimple (if n == 1 then s!"y{k}" else s!"y{k}_{i + 1}"))
   let pairs (l : List Ident) := (l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (a, ·))
@@ -397,6 +610,7 @@ def newText (n : Name) (ts : List String) : CommandElabM Unit := do
 def Text.all : Text → List String
   | .noun t => [t]
   | .mark t => [t]
+  | .rule _ => []
   | .relation y n o => y :: n :: (o.map fun (a, b) => [a, b]).getD []
 
 /-- What a new word with a text does to the words before it: their texts must stay whole and be read in one way. -/
@@ -433,6 +647,261 @@ partial def Book.flat (b : Book) : Target → Name × List Dif
     | none => (n, [])
   | .con g ds => let (r, es) := b.flat (.word g); (r, es ++ ds)
   | _ => (.anonymous, [])
+
+/-- Is it numbers that are of this concept? -/
+def Book.numeric (b : Book) (t : Target) : Bool := (b.find? (·.name == (b.flat t).1)).any (·.number)
+
+/-- The numbers written in it. -/
+partial def Book.numbersIn (b : Book) (t : Target) : List Nat := match t with
+  | .lit n => [n]
+  | .said _ _ _ x y => b.numbersIn x ++ b.numbersIn y
+  | t => (b.flat t).2.flatMap fun (.mk _ _ _ t) => b.numbersIn t
+
+/-- The least and the most that a differentia allows. -/
+def Quant.bounds : Quant → Nat × Option Nat
+  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
+
+/-! ## The least case
+
+A concept told by morphisms can be drawn: one thing, and just the lines that are told of it. Whether a statement holds in such a
+drawing is found by counting. If a word holds there and another does not, no proof can make them one, so none is looked for. -/
+
+inductive Spot where | thing (root : Name) | number (n : Nat)
+  deriving BEq, Inhabited
+
+/-- Things, and for each the lines at it: the morphism, whether the thing is the end the line goes to, and the other thing. `none'`:
+the lines of which it is told that there are none. `steps`: the ways a line was found by, each from a thing to its only neighbour. -/
+structure Drawing where
+  spots : Array Spot := #[]
+  lines : Array (Array (Name × Bool × Nat)) := #[]
+  none' : Array (Nat × Name × Bool) := #[]
+  steps : Array (Name × Bool) := #[]
+
+def Drawing.add (d : Drawing) (s : Spot) : Drawing × Nat := ({ d with spots := d.spots.push s, lines := d.lines.push #[] }, d.spots.size)
+def Drawing.at' (d : Drawing) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
+def Drawing.line (d : Drawing) (r : Name) (i j : Nat) : Drawing :=
+  if (d.at' i).contains (r, false, j) then d
+  else { d with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) }
+def Drawing.number (d : Drawing) (n : Nat) : Drawing × Nat := match d.spots.findIdx? (· == .number n) with
+  | some j => (d, j)
+  | none => d.add (.number n)
+/-- A number that is not drawn: more than all that are. -/
+def Drawing.unused (d : Drawing) : Nat := d.spots.foldl (fun m s => match s with | .number n => max m (n + 1) | .thing _ => m) 5
+def Drawing.never (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Drawing :=
+  if d.none'.contains (i, r, u) then d else { d with none' := d.none'.push (i, r, u) }
+
+def Book.isWord (b : Book) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
+def Book.isNext (b : Book) (r : Name) : Bool := (b.find? (·.name == r)).any (·.successor)
+/-- The number that a successor line at `n` goes to, or comes from. -/
+def beside (n : Nat) (u : Bool) : Option Nat := if u then (if n == 0 then none else some (n - 1)) else some (n + 1)
+
+mutual
+/-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are drawn. -/
+partial def Book.counts (b : Book) (d : Drawing) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
+  let (g, ds) := b.flat t
+  let kind := match d.spots[i]? with | some (.thing r) => r == g | some (.number _) => b.numeric (.word g) | none => false
+  if !kind then return false
+  ds.allM (b.countsDif d · i out sure)
+partial def Book.countsDif (b : Book) (d : Drawing) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
+  let .mk q r u t := dif
+  guard ((b.find? (·.name == r)).any (·.ends.isSome))
+  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) then
+    let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
+    return some' && q.bounds.1 == 0
+  let around ← if b.isNext r then do
+      let some (.number n) := d.spots[i]? | failure
+      match beside n u with
+      | none => return q.bounds.1 == 0
+      | some m => match d.spots.findIdx? (· == .number m) with
+        | some j => pure #[(r, u, j)]
+        -- The number beside it is not drawn: nothing but that it is a number is known of it.
+        | none => if b.isWord t then return q.bounds.1 ≤ 1 && q.bounds.2.all (1 ≤ ·) else if sure then return false else failure
+    else pure (d.at' i)
+  let mut hits := 0
+  for (r', u', j) in around do
+    if r' == r && u' == u then
+      let hit ← match t with
+        | .itself => some (j == i)
+        | .outer k _ => some ((i :: out)[k]? == some j)
+        | .lit n => some (d.spots[j]? == some (.number n))
+        | .said .. => none
+        | t => b.counts d t j (i :: out) sure
+      if hit then hits := hits + 1
+  return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
+end
+
+/-- What it is for a differentia not to hold. -/
+def Dif.denials : Dif → List Dif
+  | .mk q r u t =>
+    let more (n : Nat) := [Dif.mk (.least (n + 1)) r u t]
+    let fewer (n : Nat) := if n ≤ 1 then [Dif.mk .no r u t] else [Dif.mk (.most (n - 1)) r u t]
+    match q with
+    | .no => more 0 | .most n => more n | .least n => fewer n | .just n => more n ++ fewer n
+
+/-- The things that can be `t`, found from what is known already by going along lines. -/
+partial def Book.solve (b : Book) (t : Target) (out : List (Option Nat)) : StateM Drawing (List Nat) := do
+  match t with
+  | .itself => return (out.head?.bind id).toList
+  | .outer k _ => return ((out[k]?).bind id).toList
+  | .lit n => let (d, j) := (← get).number n; set d; return [j]
+  | .said .. => return []
+  | t =>
+    for .mk q r u t' in (b.flat t).2 do
+      if q.bounds.1 == 0 then continue
+      let zs ← b.solve t' (none :: out)
+      let mut ys : List Nat := []
+      for z in zs do
+        if b.isNext r then
+          if let some (.number n) := (← get).spots[z]? then
+            if let some m := beside n (!u) then
+              let (d, j) := (← get).number m
+              set d; ys := j :: ys
+        else ys := ((← get).at' z).toList.filterMap (fun (r', u', y) => if r' == r && u' == !u then some y else none) ++ ys
+      if ys.isEmpty then continue
+      let d ← get
+      let far := out.map (·.getD d.spots.size)
+      let hit := (ys.filter fun y => b.counts d t y far true == some true).eraseDups
+      if hit.isEmpty then continue
+      unless b.isNext r || d.steps.contains (r, !u) do set { d with steps := d.steps.push (r, !u) }
+      return hit
+    return []
+
+/-- Draw the thing `i` with what is told of it. `grown`: this is to be one case of many, so what is there already may be taken for
+what is told of, and a number that is left open may be any. -/
+partial def Book.draw (b : Book) (t : Target) (i : Nat) (out : List Nat) (d : Drawing) (grown fresh : Bool := false) : Option Drawing :=
+  let (plain, told) := (b.flat t).2.partition fun (.mk q _ _ t) => q == .some && b.isWord t
+  (told ++ plain).foldlM (init := d) fun d (.mk q r u t) => do
+    guard ((b.find? (·.name == r)).any (·.ends.isSome))
+    let join (d : Drawing) (j : Nat) := if u then d.line r j i else d.line r i j
+    match q.bounds.1, t with
+    | 0, _ => return if q == .no && b.isWord t then d.never i r u else d
+    | _, .itself => return d.line r i i
+    | _, .outer k _ => return join d (← (i :: out)[k]?)
+    | _, .lit n => let (d, j) := d.number n; return join d j
+    | _, .said .. => none
+    | n, t =>
+      -- What is told as an exact number may be drawn already. A number that is only told of is found when the drawing is filled.
+      if b.numeric t then
+        if !grown || b.isNext r then return d
+        if b.isWord t then let (d, j) := d.number (if fresh then d.unused else 0); return join d j
+        let (d, j) := d.number (if fresh then d.unused else 0)
+        return ← b.draw t j (i :: out) (join d j) grown fresh
+      if grown && n == 1 then
+        let (ys, d') := (b.solve t (some i :: out.map some)).run d
+        if let [y] := ys then return join d' y
+      let here := (d.at' i).filter fun (r', u', _) => r' == r && u' == u
+      if q == .some && b.isWord t && !here.isEmpty then return d
+      guard (n ≤ here.size + 8)
+      -- What is there counts if it may be what is told of; as one case of many, only if it is that already.
+      let there := if q.bounds.2.isSome || b.isWord t then here.size
+        else if grown then (here.filter fun (_, _, j) => b.counts d t j (i :: out) == some true).size else 0
+      (List.range (n - there)).foldlM (init := d) fun d _ => do
+        let (d, j) := d.add (.thing (b.flat t).1)
+        b.draw t j (i :: out) (join d j) grown fresh
+
+/-- Have the differentia hold of `i`, if there is one way only: the thing the line goes to is found, or there is one already, of which what
+the differentia asks is asked in turn. -/
+partial def Book.ask (b : Book) (dif : Dif) (i : Nat) (out : List Nat) : StateM Drawing Unit := do
+  let .mk q r u t := dif
+  let d ← get
+  if q == .no && b.isWord t then set (d.never i r u); return
+  if q.bounds.1 == 0 || b.isNext r then return
+  if b.countsDif d (.mk (.least q.bounds.1) r u t) i out true == some true then return
+  let (ys, d') := (b.solve t (some i :: out.map some)).run d
+  if let [y] := ys then
+    set (if u then d'.line r y i else d'.line r i y)
+    return
+  if let .con .. := t then
+    if let [(_, _, y)] := ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).toList then
+      unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
+      for e in (b.flat t).2 do b.ask e y (i :: out)
+
+/-- Draw what follows by the rules, as far as each time only one thing is left that a line can go to. Nothing new is thought up:
+a thing that is not there yet is not made. -/
+partial def Book.fill (b : Book) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 400) : Drawing := Id.run do
+  let start := d
+  let mut d := d
+  let mut changed := false
+  for (s, ds) in rules do
+    for i in List.range d.spots.size do
+      unless b.counts d s i [] true == some true do continue
+      for dif in ds do d := ((b.ask dif i []).run d).2
+  let size (d : Drawing) := d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
+  changed := size d != size start
+  return if changed && 0 < tries then b.fill rules d (tries - 1) else d
+
+def Book.numericEnd (b : Book) (r : Name) (u : Bool) : Bool :=
+  !u && ((b.find? (·.name == r)).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
+
+/-- Fill a drawing, and where a rule asks for something that nothing tells of, make it up: first by what holds as long as there is no
+more than is drawn, then a new thing, then a number. What comes out is one case of many; it has to be looked at whether the rules hold. -/
+partial def Book.grow (b : Book) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 200) (fresh : Bool := false) : Drawing := Id.run do
+  let d := b.fill rules d
+  if tries == 0 then return d
+  let spots := List.range d.spots.size
+  -- What a rule still asks for, and of what.
+  let open' := rules.flatMap fun (s, ds) => (spots.filter fun i => b.counts d s i [] == some true).flatMap fun i =>
+    (ds.filter fun (.mk q r u t) => 0 < q.bounds.1 && !b.isNext r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false).map (i, ·)
+  let found (numbers : Bool) : Option Drawing := open'.findSome? fun (i, .mk _ r u t) => do
+    guard (b.numericEnd r u == numbers)
+    match (b.solve t [some i]).run d with
+    | ([y], e) => return if u then e.line r y i else e.line r i y
+    | _ => none
+  if let some d := found false then return b.grow rules d (tries - 1) fresh
+  let plain := open'.filter fun (_, .mk _ _ _ t) => b.isWord t
+  for (i, .mk _ r u t) in plain ++ open' do
+    if !b.numeric t && (match t with | .word _ | .con .. => true | _ => false) then
+      if b.isWord t then
+        if let some (_, _, j) := (d.at' i).find? fun (_, _, j) => d.spots[j]? == some (.thing (b.flat t).1) then
+          return b.grow rules (if u then d.line r j i else d.line r i j) (tries - 1) fresh
+      let (d', j) := d.add (.thing (b.flat t).1)
+      if let some d' := b.draw t j [i] (if u then d'.line r j i else d'.line r i j) true then return b.grow rules d' (tries - 1) fresh
+  if let some d := found true then return b.grow rules d (tries - 1) fresh
+  for (i, .mk _ r _ t) in plain do
+    -- A number that another rule settles is left to that rule.
+    if b.numeric t && !open'.any (fun (j, .mk _ r' _ t') => i == j && r == r' && !b.isWord t') then
+      let (d', j) := d.number (if fresh then d.unused else 0)
+      return b.grow rules (d'.line r i j) (tries - 1) fresh
+  -- Last, a number of which more is asked: the one that is there or any, with what is asked of it.
+  for (i, .mk _ r u t) in open' do
+    if b.numericEnd r u && !b.isWord t && (match t with | .con .. => true | _ => false) then
+      let (d', j) := match (d.at' i).find? fun (r', u', _) => r' == r && u' == u with
+        | some (_, _, j) => (d, j)
+        | none => d.number (if fresh then d.unused else 0)
+      if let some d' := b.draw t j [i] (d'.line r i j) true then
+        if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
+  return d
+
+/-- One drawing with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
+between, and by counting each thing falls under its concept. -/
+def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option Drawing := do
+  guard (!ss.any b.numeric)
+  let (d, own) ← ss.foldlM (init := (({} : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
+    let (d, i) := d.add (.thing (b.flat s).1)
+    return (← b.draw s i [] d grown fresh, (s, i) :: own)
+  let d := if grown then b.grow rules d (fresh := fresh) else b.fill rules d
+  -- A number that is not told of stands for all others.
+  let most := d.spots.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
+  let (d, _) := d.add (.number (most + 1))
+  let ends ← (List.range d.spots.size).allM fun i => (d.at' i).toList.allM fun (r, u, j) => do
+    if u then return true
+    let (x, y) ← (← b.find? (·.name == r)).ends
+    return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
+  guard (ends && (← own.allM fun (s, i) => b.counts d s i []))
+  return d
+
+def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option (Drawing × Nat) :=
+  (b.drawingOf [s] rules grown fresh).map (·, 0)
+
+/-- What to draw for a thing that is `s` and not `t`. -/
+def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=
+  if denied then [s] else s :: ((b.flat t).2.flatMap Dif.denials).map fun d => match s with
+    | .word g => .con g [d] | .con g ds => .con g (ds ++ [d]) | t => t
+
+/-- Is there a drawing in which a thing is `s` and not `t`, and what is laid down holds? `true` settles it; `false` says nothing. -/
+def Book.drawnApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Bool :=
+  (if plain then [s] else b.denying s t).any fun x => (if plain then [false] else [false, true]).any fun fresh =>
+    ((b.drawing x rules (grown := true) (fresh := fresh)).bind fun (d, i) => do return !(← b.counts d t i []) && (← laid d)).getD false
 
 def Dif.speaks : Dif → Bool
   | .mk (.least _) _ _ (.said ..) | .mk (.just _) _ _ (.said ..) => true
@@ -474,14 +943,17 @@ A concept: its differentia follows from its genus. A relation: it holds between 
 A word of one place over a type of its own (`number`) is that type, which is what it says; over any type it says nothing. -/
 def saysNothing (e : Entry) : CommandElabM Bool := do
   match e.form with
-  | some (g, _ :: _) => always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
+  | some (g, _ :: _) =>
+    if Book.drawnApart (entries.getState (← getEnv)) (.word g) (.word e.name) then return false
+    always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
   | some (_, []) => return false
   | none =>
     if (← getConstInfo e.name).type.getNumHeadForalls < 2 then return false
     always e fun xs => `(@$(mkCIdent e.name) $xs*)
 
 /-- Does the word hold of nothing at all, as when its differentia go against each other? -/
-def neverHolds (e : Entry) : CommandElabM Bool :=
+def neverHolds (e : Entry) : CommandElabM Bool := do
+  if e.form.isSome && (Book.drawing (entries.getState (← getEnv)) (.word e.name)).isSome then return false
   always e fun xs => `(¬ @$(mkCIdent e.name) $xs*)
 
 /-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/
@@ -540,6 +1012,9 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
   modifyEnv (marksOf.addEntry · (e.name, mine))
   for o in b do
     if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
+      let pairs := [(Target.word e.name, Target.word o.name), (.word o.name, .word e.name)]
+      -- First what is quick, both ways.
+      if [true, false].any fun plain => pairs.any fun (s, t) => b.drawnApart s t (plain := plain) then continue
       let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
       if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
           intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name
@@ -568,6 +1043,7 @@ partial def seenDif (b : Book) (c : Colour) (d : Dif) (k : Colour := {}) : List 
   | .mk q r u t =>
     let t := match t with
       | .itself => 2
+      | .outer k _ => together [8, hash k]
       | .lit n => together [3, hash n]
       | .said n a d s t => together [4, hash n, hash a, hash d, seenCon b c s k, seenCon b c t k]
       | t => together [5, seenCon b c t k]
@@ -600,7 +1076,7 @@ def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
   let env ← getEnv
   let e := if e.text.isNone then { e with text := inLexicon env e.name } else e
   if let some t := e.text then newText e.name (match t with
-    | .noun t => [t] | .mark t => [t] | .relation y n o => [y, n] ++ (o.map fun (a, b) => [a, b]).getD [])
+    | .noun t => [t] | .mark t => [t] | .rule _ => [] | .relation y n o => [y, n] ++ (o.map fun (a, b) => [a, b]).getD [])
   let sofar : Book := entries.getState (← getEnv)
   let e := { e with record := e.form.bind fun (g, ds) => sofar.recordOf g ds }
   let before ← getEnv

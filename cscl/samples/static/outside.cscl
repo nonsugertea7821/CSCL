@@ -1,0 +1,11 @@
+request, human, office = object
+made_by, approved_by = morphism(request, human)
+works_in   = morphism(human, office)
+signed     = morphism(human, request)
+self_made  = request { approved_by(human { made_by(_request, _) }) }
+someones   = request { approved_by(human { made_by(request, _) }) }
+colleague  = human { works_in(office { works_in[2..](human, _) }) }
+proper     = request[all] : request { approved_by[0](human { made_by(_request, _) }), approved_by(human) }
+wrong      = request { approved_by(human { works_in(_office) }) }
+counted    = request { approved_by(human { made_by[2..](_request, _) }) }
+backed     = human { signed(request { approved_by(_human) }) }

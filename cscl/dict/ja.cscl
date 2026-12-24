@@ -1,4 +1,3 @@
--- Words of the grammar.
 mark every "どの"
 mark some "ある"
 mark also "も"
@@ -10,6 +9,7 @@ mark count "つ"
 mark count_many "個"
 mark of "の"
 mark self "自分"
+mark that "その"
 mark open "「"
 mark close "」"
 mark not "ない"
@@ -20,7 +20,11 @@ mark unless "なければ"
 mark become "なら"
 mark being "あって"
 
--- Ends of sentences.
+order concept: own, noun
+order forward: thing, verb
+order turned: thing, verb
+order sentence: start, first, topic, second, end
+
 say is: is
 say is_not: be, not
 say must: be, unless, become, not
@@ -43,4 +47,5 @@ ending ru "る" not "ら" done "った" while "って" passive "られ"
 ending iru "る" not "" done "た" while "て" passive "られ"
 ending suru "する" not "し" done "した" while "して" passive "され"
 ending i "い" not "く" done "かった" while "くて"
+ending bu "ぶ" not "ば" done "んだ" while "んで" passive "ばれ"
 

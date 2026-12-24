@@ -1,0 +1,5 @@
+nop[all] : not(byte { holds(_, 145) })
+nop[all] : byte { holds[0](_, 145) }
+byte[all] : byte { holds(_, 144) }
+start[1..] : program { part_of(byte { stands_at(_, 0), holds(_, 70) }, _) }
+start[all] : program { part_of[2..](byte, _) }

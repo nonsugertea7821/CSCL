@@ -1,4 +1,3 @@
--- The records, the oldest first. Each says a sentence, not claimed here, and what it rests on.
 source, syntax, language, change, processor = object
 written_in = morphism(source, syntax)
 kept_in    = morphism(record, source)
@@ -7,12 +6,193 @@ contains   = morphism(language, record)
 runs_on    = morphism(change, processor)
 formal     = source { written_in(syntax) }
 
--- What is remembered is written in the syntax for states; what was remembered before is left to git.
 only_formal = interpretation { because(purpose), saying(must(record[all] : record { kept_in(formal) })) }
 moved       = report { because(only_formal), saying(record[all] : record { kept_in(formal) }) }
--- The memory uses the language and is no part of it.
 apart       = interpretation { because(only_formal), saying(must(language[all] : language { contains[0](record) })) }
 parted      = report { because(apart), saying(language[all] : language { contains[0](record) }) }
--- What is still to be done: the notation for what changes, and that it runs.
 change_told = aim { because(purpose), saying(must(change[all] : change { told_in(formal) })) }
 change_runs = aim { because(change_told), saying(must(change[all] : change { runs_on(processor) })) }
+
+proposal, me = object
+watched_by   = morphism(proposal, me)
+unwatched    = interpretation { because(purpose), saying(must(proposal[all] : proposal { watched_by[0](me) })) }
+left_alone   = report { because(unwatched), saying(proposal[all] : proposal { watched_by[0](me) }) }
+
+next_change = interpretation { because(change_told), saying(must(change[1..] : change { told_in(formal) })) }
+drafted     = report { because(next_change), saying(change[all] : not(change { told_in(formal) })) }
+
+precedent = object
+rests_on  = morphism(change, precedent)
+shown_by  = morphism(precedent, language)
+by_history   = interpretation { because(next_change), saying(must(change[all] : change { rests_on(precedent) })) }
+with_history = report { because(by_history), saying(change[1..] : change { rests_on(precedent) }) }
+
+reading = object
+carries = morphism(syntax, reading)
+to_be_read = interpretation { because(next_change), saying(must(syntax[all] : syntax { carries(reading) })) }
+was_read   = report { because(to_be_read), saying(syntax[1..] : syntax { carries(reading) }) }
+
+explanation = object
+needs      = morphism(syntax, explanation)
+belongs_to = morphism(reading, language)
+plain_to_read = interpretation { because(to_be_read), saying(must(syntax[all] : syntax { needs[0](explanation) })) }
+not_yet_plain = report { because(plain_to_read), saying(syntax[1..] : syntax { needs(explanation) }) }
+
+example = object
+starts_from = morphism(explanation, example)
+shown_first = interpretation { because(plain_to_read), saying(must(explanation[all] : explanation { starts_from(example) })) }
+was_shown   = report { because(shown_first), saying(explanation[1..] : explanation { starts_from(example) }) }
+
+condition, conflict = object
+proves      = morphism(language, condition)
+finds       = morphism(language, conflict)
+arises_from = morphism(conflict, condition)
+to_prove  = interpretation { because(purpose), saying(must(language[all] : language { proves(condition) })) }
+proved    = report { because(to_prove), saying(language[1..] : language { proves(condition) }) }
+now_found = report { because(to_prove), saying(language[1..] : language { finds(conflict) }) }
+
+shows = morphism(language, example)
+broken_shown = report { because(to_prove), saying(language[1..] : language { shows(example) }) }
+
+mark, picture, dictionary = object
+listed_in = morphism(mark, dictionary)
+drawn_as  = morphism(example, picture)
+made_of   = morphism(syntax, mark)
+marks_told  = interpretation { because(purpose), saying(must(mark[all] : mark { listed_in(dictionary) })) }
+marks_moved = report { because(marks_told), saying(mark[all] : mark { listed_in(dictionary) }) }
+to_draw     = interpretation { because(plain_to_read), saying(must(example[all] : example { drawn_as(picture) })) }
+drawn       = report { because(to_draw), saying(example[1..] : example { drawn_as(picture) }) }
+
+one_example = interpretation { because(shown_first), saying(must(explanation[all] : explanation { starts_from[1](example) })) }
+carried_on  = report { because(one_example), saying(explanation[1..] : explanation { starts_from[1](example) }) }
+
+born_from   = morphism(source, example)
+scene_first = interpretation { because(to_draw), saying(must(source[1..] : source { born_from(example) })) }
+scene_taken = report { because(scene_first), saying(source[1..] : source { born_from(example) }) }
+
+programmer = object
+given_to   = morphism(explanation, programmer)
+for_programmers = interpretation { because(one_example), saying(must(explanation[all] : explanation { given_to(programmer) })) }
+told_so         = report { because(for_programmers), saying(explanation[1..] : explanation { given_to(programmer) }) }
+
+boolean   = object
+speaks_of = morphism(syntax, boolean)
+no_boolean = interpretation { because(purpose), saying(must(syntax[all] : syntax { speaks_of[0](boolean) })) }
+none_there = report { because(no_boolean), saying(syntax[all] : syntax { speaks_of[0](boolean) }) }
+
+program   = object
+taken_for = morphism(syntax, program)
+writes    = morphism(programmer, program)
+no_program = interpretation { because(no_boolean), saying(must(syntax[all] : syntax { taken_for[0](program) })) }
+yet_taken  = report { because(no_program), saying(syntax[1..] : syntax { taken_for(program) }) }
+
+function = object
+leads_to = morphism(function, state)
+one_out     = interpretation { because(change_told), saying(must(function[all] : function { leads_to[1](state) })) }
+told_as_one = report { because(one_out), saying(function[all] : function { leads_to[1](state) }) }
+
+notice, tool = object
+counts    = morphism(tool, record)
+heeds     = morphism(tool, notice)
+all_counted  = interpretation { because(only_formal), saying(must(record[all] : record { counts(tool, _) })) }
+counts_again = report { because(all_counted), saying(tool[all] : tool { counts(record), heeds[0](notice) }) }
+
+command = object
+given_with = morphism(command, processor)
+turns_into = morphism(command, change)
+at_the_bottom = interpretation { because(change_runs), saying(must(command[all] : command { given_with(processor), turns_into[1](change) })) }
+commands_told = report { because(at_the_bottom), saying(command[1..] : command { given_with(processor) }) }
+
+file, byte, value = object
+consists_of  = morphism(file, byte)
+worth        = morphism(byte, value)
+relies_on    = morphism(file, language)
+ground_first = interpretation { because(change_runs), saying(must(file[all] : file { relies_on[1](language) })) }
+file_told    = aim { because(ground_first), saying(must(file[all] : file { consists_of(byte { worth[1](value) }) })) }
+no_ground    = report { because(ground_first), saying(byte[1..] : byte { worth[0](value) }) }
+
+gives_back = morphism(file, value)
+written_as = morphism(command, byte)
+file_runs     = interpretation { because(ground_first), saying(must(file[1..] : file { gives_back(value), relies_on[1](language) })) }
+file_ran      = report { because(file_runs), meeting(file_told), saying(file[1..] : file { gives_back[1](value), consists_of(byte) }) }
+command_bytes = aim { because(file_runs), saying(must(command[all] : command { written_as(byte), turns_into[1](change) })) }
+
+points_to = morphism(syntax, state)
+which_state = report { because(command_bytes), saying(syntax[1..] : syntax { points_to[0](state) }) }
+
+piece, place = object
+counted_by = morphism(place, human)
+laid_from  = morphism(file, piece)
+uncounted    = interpretation { because(file_ran), saying(must(place[all] : place { counted_by[0](human) })) }
+pieces_laid  = report { because(uncounted), saying(file[1..] : file { laid_from(piece), gives_back[1](value) }) }
+from_the_later = report { because(command_bytes), replacing(which_state), saying(syntax[1..] : syntax { points_to(state) }) }
+
+explained_by = morphism(command, explanation)
+told_by_itself = interpretation { because(pieces_laid), saying(must(command[all] : command { explained_by[0](explanation) })) }
+yet_explained  = report { because(told_by_itself), saying(command[1..] : command { explained_by(explanation) }) }
+
+difference = object
+adds = morphism(explanation, difference)
+none_added = interpretation { because(told_by_itself), saying(must(explanation[all] : explanation { adds[0](difference) })) }
+some_added = report { because(none_added), saying(explanation[1..] : explanation { adds(difference) }) }
+
+draws = morphism(programmer, difference)
+worked_out    = interpretation { because(told_by_itself), saying(must(programmer[all] : programmer { draws(difference) })) }
+told_by_doing = report { because(told_by_itself), saying(command[1..] : command { turns_into(change), explained_by[0](explanation) }) }
+
+refuses = morphism(tool, explanation)
+no_escape = interpretation { because(told_by_itself), saying(must(tool[all] : tool { refuses(explanation) })) }
+comments_refused = report { because(no_escape), saying(tool[all] : tool { refuses(explanation) }) }
+known_by = morphism(explanation, dictionary)
+how_far = interpretation { because(told_by_itself), saying(explanation[1..] : explanation { known_by[0](dictionary) }) }
+measured_far = report { because(how_far), saying(explanation[1..] : explanation { known_by(dictionary) }) }
+
+heard_by = morphism(explanation, tool)
+free_text = aim { because(how_far), saying(must(explanation[all] : explanation { heard_by(tool) })) }
+
+text, tongue, order = object
+written_with = morphism(text, tongue)
+fixed_in = morphism(order, tool)
+put_in = morphism(tongue, order)
+any_tongue = interpretation { because(purpose), saying(must(tongue[all] : tongue { written_with(text, _) })) }
+order_fixed = report { because(any_tongue), saying(order[1..] : order { put_in(tongue, _), fixed_in(tool) }) }
+
+taken_in = morphism(text, tool)
+english_first = interpretation { because(any_tongue), saying(must(text[1..] : text { taken_in(tool) })) }
+taken_now     = report { because(english_first), saying(text[1..] : text { taken_in(tool) }) }
+order_free    = report { because(any_tongue), replacing(order_fixed), saying(order[all] : order { fixed_in[0](tool) }) }
+
+writer = object
+settled_by = morphism(text, writer)
+is_by = morphism(writer, human)
+writer_settles = interpretation { because(any_tongue), saying(must(text[all] : text { settled_by[1](_, writer) })) }
+not_only_human = interpretation { because(any_tongue), saying(writer[1..] : writer { is_by[0](human) }) }
+choices_given  = report { because(writer_settles), saying(text[1..] : text { taken_in(tool), settled_by(writer) }) }
+
+offers = morphism(tool, word)
+word_offered = report { because(writer_settles), saying(tool[all] : tool { offers(word) }) }
+
+comes_from   = morphism(statement, text)
+follows_from = morphism(change, text)
+text_first = interpretation { because(writer_settles), saying(must(statement[all] : statement { comes_from(_, text) })) }
+change_from_text = interpretation { because(text_first), saying(must(change[all] : change { follows_from(_, text) })) }
+memory_heard = report { because(text_first), saying(statement[1..] : statement { comes_from(_, text) }) }
+change_heard = report { because(change_from_text), saying(change[1..] : change { follows_from(_, text) }) }
+
+brings = morphism(concept, difference)
+concept_earned = interpretation { because(text_first), saying(must(concept[all] : concept { brings(_, difference) })) }
+likeness_shown = report { because(concept_earned), saying(tool[1..] : tool { offers(_, word { names(_, concept { brings(_, difference) }) }) }) }
+
+design = object
+drafted_by = morphism(design, tool)
+gathers = morphism(proposal, change)
+design_drafted = interpretation { because(change_from_text), saying(must(design[all] : design { drafted_by(_, tool) })) }
+gathered = report { because(likeness_shown), saying(proposal[1..] : proposal { gathers(_, change) }) }
+
+tried_by = morphism(syntax, work)
+syntax_tried = interpretation { because(design_drafted), saying(must(syntax[all] : syntax { tried_by(_, work) })) }
+number_open = report { because(syntax_tried), saying(syntax[1..] : syntax { tried_by[0](_, work) }) }
+
+checked_by = morphism(proposal, tool)
+one_check = interpretation { because(gathered), saying(must(proposal[all] : proposal { checked_by[1](_, tool) })) }
+one_check_runs = report { because(one_check), saying(proposal[all] : proposal { checked_by[1](_, tool) }) }

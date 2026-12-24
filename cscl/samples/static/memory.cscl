@@ -1,4 +1,3 @@
--- Records with norms on them. `second` has its reason in `first`, which `third` replaces; `bare` gives no reason, `vague` names none.
 writer, body, entry, source, lean_text = object
 statement = sentence
 having    = morphism(writer, body)

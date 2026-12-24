@@ -1,4 +1,4 @@
-import Static
+import File
 import Category
 
 /-! A notation told by its marks, not by its words, so that it cannot be taken for a natural language.
@@ -21,30 +21,37 @@ declare_syntax_cat shape_end (behavior := both)
 declare_syntax_cat shape_said (behavior := both)
 declare_syntax_cat shape_stmt (behavior := both)
 
-syntax shapeRange := "[" (num)? (".." (num)?)? "]"
-syntax shapeAll := atomic("[" ident "]")
-syntax ident ("{" shape_dif,+ "}")? : shape_con
+syntax shapeRange := "§open_count" (num)? ("§up_to" (num)?)? "§close_count"
+syntax shapeAll := atomic("§open_count" ident "§close_count")
+syntax ident ("§open_differentia" sepBy1(shape_dif, "§and") "§close_differentia")? : shape_con
 /-- How much of the left side is meant has to be written: `[all]` or `[1..]`. -/
-syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? ":" shape_con : shape_said
-syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? ":" ident "(" shape_con ")" : shape_said
-syntax (name := shapeMust) ident "(" shape_said ")" : shape_said
+syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? "§is" shape_con : shape_said
+syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? "§is" ident "§open_ends" shape_con "§close_ends" : shape_said
+syntax (name := shapeMust) ident "§open_ends" shape_said "§close_ends" : shape_said
 /-- What a morphism is applied to: the thing itself, a number, a concept, or a sentence, which is spoken of and not claimed. -/
-syntax (name := endSelf) "_" : shape_end
+syntax (name := endSelf) "§itself" : shape_end
+/-- The nearest thing of that kind spoken of outside. -/
+syntax (name := endOuter) "§itself" ident : shape_end
 syntax (name := endNum) num : shape_end
 syntax (name := endCon) shape_con : shape_end
 syntax (name := endSaid) shape_said : shape_end
 /-- `f(b)` is short for `f(_, b)`; in `f(b, _)` the thing stands at the other end. -/
-syntax (name := shapeDif) ident (shapeRange)? "(" shape_end,+ ")" : shape_dif
+syntax (name := shapeDif) ident (shapeRange)? "§open_ends" sepBy1(shape_end, "§and") "§close_ends" : shape_dif
 
 /-- Names for a word that is tied to Lean: `a, b = object`. One name for a word of the source is a definition. -/
-syntax (name := shapeNames) (priority := high) ident,+ "=" ident : shape_stmt
+syntax (name := shapeNames) (priority := high) sepBy1(ident, "§and") "§names" ident : shape_stmt
 /-- What is outside Lean is a category of its own: here some of its morphisms are named, with their ends. -/
-syntax (name := shapeMorphism) (priority := high) ident,+ "=" ident "(" ident "," ident ")" : shape_stmt
-syntax (name := shapeClaim) ident "=" shape_said : shape_stmt
-syntax (name := shapeDef) ident "=" shape_con : shape_stmt
+syntax (name := shapeMorphism) (priority := high) sepBy1(ident, "§and") "§names" ident "§open_ends" ident "§and" ident "§close_ends" : shape_stmt
+syntax (name := shapeClaim) ident "§names" shape_said : shape_stmt
+syntax (name := shapeDef) ident "§names" shape_con : shape_stmt
 
 def shapeTokens : Parser.TokenTable :=
-  [",", "(", ")", "{", "}", "[", "]", ":", "=", "..", "_"].foldl (fun t s => t.insert s s) {}
+  ((signRoles.filter (· != "remark")).map ("§" ++ ·)).foldl (fun t s => t.insert s s) {}
+
+/-- Read what is written with the marks of the dictionary. -/
+def readSigned (text path : String) (cat : Name) : CommandElabM (Array (Syntax × Nat)) := do
+  let s ← signed text
+  try readText s path cat shapeTokens catch e => throwError (← unsigned (← e.toMessageData.toString))
 
 /-- The word that is tied to `lean`. -/
 def wordFor (lean : Name) : CommandElabM Name := return (((ties.getState (← getEnv)).find? (·.2 == lean)).map (·.1)).getD lean
@@ -106,12 +113,13 @@ def fitsEnd (stx : Syntax) (link want n : Name) : CommandElabM Unit := do
     throwErrorAt stx "[FAIL] code:wrong_kind / at:{link.getString!} / expected:{want.getString!} / found:{n.getString!}"
 
 mutual
-partial def shapeCon (stx : Syntax) : CommandElabM Target := do
+/-- `out`: what the braces around this one speak of, the nearest first. -/
+partial def shapeCon (stx : Syntax) (out : List Name := []) : CommandElabM Target := do
   let g ← known ⟨stx.getArg 0⟩
   if (stx.getArg 1).getNumArgs == 0 then return .word g
-  let ds ← ((stx.getArg 1).getArg 1).getSepArgs.toList.mapM (shapeDif' g)
+  let ds ← ((stx.getArg 1).getArg 1).getSepArgs.toList.mapM (shapeDif' g out)
   return .con g ds.flatten
-partial def shapeDif' (g : Name) (stx : Syntax) : CommandElabM (List Dif) := do
+partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM (List Dif) := do
   let r ← known ⟨stx.getArg 0⟩
   let qs ← range (stx.getArg 1)
   let args := (stx.getArg 3).getSepArgs
@@ -135,9 +143,20 @@ partial def shapeDif' (g : Name) (stx : Syntax) : CommandElabM (List Dif) := do
     let some (_, b) := ends | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!}"
     unless ← saysSomething b do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Sentence}"
     return qs.map fun q => .mk q r turned (.said s.norm s.all s.denied s.subject s.says)
-  let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0)
+  if t.getKind == ``endOuter then
+    let want ← known ⟨t.getArg 1⟩
+    let book : Book := entries.getState (← getEnv)
+    let some k := out.findIdx? fun g => (book.above g).contains want | throwErrorAt t "[FAIL] code:none_outside / of:{want.getString!}"
+    if let some (_, b) := ends then fitsEnd stx r b out[k]!
+    unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
+    return qs.map fun q => .mk q r turned (.outer (k + 1) want)
+  let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0) (g :: out)
   if let some (_, b) := ends then
     if let some h := genus? t then fitsEnd stx r b h
+    if let .lit _ := t then
+      let book : Book := entries.getState (← getEnv)
+      unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Number}"
+      unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
   return qs.map fun q => .mk q r turned t
 partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   if stx.getKind == ``shapeMust then
@@ -146,10 +165,12 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
     if s.norm then throwErrorAt stx "[FAIL] code:must_twice"
     return { s with norm := true }
   let each ← wordFor ``Every
-  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx m!"[FAIL] code:range_missing / expected:[[{each}], [1..]]"
+  let (open', close, upTo) := (← sign "open_count", ← sign "close_count", ← sign "up_to")
+  let either := s!"{open'}{each}{close}, {open'}1{upTo}{close}"
+  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx m!"[FAIL] code:range_missing / expected:[{either}]"
   let all := ((stx.getArg 1).getArg 0).getKind == ``shapeAll
   if all then need (((stx.getArg 1).getArg 0).getArg 1) ``Every
-  else unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx m!"[FAIL] code:range_here / expected:[[{each}], [1..]]"
+  else unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx m!"[FAIL] code:range_here / expected:[{either}]"
   let denied := stx.getKind == ``shapeNot
   if denied then need (stx.getArg 3) ``Not
   let (a, b) := (← shapeCon (stx.getArg 0), ← shapeCon (stx.getArg (if denied then 5 else 3)))
@@ -164,26 +185,6 @@ end
 Looked for by laying the differentiae side by side and not by a proof: each new record is held against all others, so one look
 has to be cheap. What only a proof would find is missed here; for claims the proof is looked for. -/
 
-/-- The least and the most that a differentia allows. -/
-def Quant.bounds : Quant → Nat × Option Nat
-  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
-
-mutual
-/-- Is all that is `x` also `c`, by what the two are defined by? -/
-partial def Book.under (b : Book) (x c : Target) : Bool :=
-  let ((g, ds), (h, es)) := (b.flat x, b.flat c)
-  match x, c with
-  | .said .., .said .. => Target.beq (b.openTarget x) (b.openTarget c)
-  | .said .., _ | _, .said .. => false
-  | .itself, .itself => true
-  | .lit m, .lit n => m == n
-  | .itself, _ | _, .itself | .lit _, _ | _, .lit _ => false
-  | _, _ => g == h && es.all fun (.mk q f u t) =>
-    let (lo, hi) := q.bounds
-    let some' (p : Nat × Option Nat → Target → Bool) := ds.any fun (.mk q' f' u' t') => f == f' && u == u' && p q'.bounds t'
-    (lo == 0 || some' fun (l, _) t' => lo ≤ l && b.under t' t) &&
-    (hi.all fun n => some' fun (_, m) t' => m.any (· ≤ n) && b.under t t')
-end
 
 /-- One asks for more of them than the other allows. -/
 def Book.clash (b : Book) (ds es : List Dif) : Bool :=
@@ -224,7 +225,10 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   let b : Book := entries.getState env
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
+  let laid (d : Drawing) : Option Bool := facts.toList.allM fun r => b.holdsIn d r.what
+  let rules := facts.toList.map fun r => (r.what.subject, (b.flat r.what.says).2)
   for m in (above b n).tail do
+    if b.drawnApart (.word m) (.word n) laid rules then continue
     let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
     let near ← bearing facts s
     unless near.isEmpty do
@@ -327,21 +331,24 @@ def sameSaid (b : Book) (s t : Target) : Bool :=
 
 mutual
 /-- Does the thing, as far as it is written, fall under the concept? -/
-partial def Model.meets (m : Model) (x c : Target) : Bool :=
+partial def Model.meets (m : Model) (x c : Target) (out : List Target := []) : Bool :=
   if m.isText c then Target.beq x c else
   let (g, ds) := m.book.flat c
   match x with
   | .said .. => ds.isEmpty
-  | _ => (m.book.flat x).1 == g && ds.all (m.meetsDif x)
-partial def Model.meetsDif (m : Model) (x : Target) : Dif → Bool
+  | _ => (m.book.flat x).1 == g && ds.all (m.meetsDif x · out)
+partial def Model.meetsDif (m : Model) (x : Target) (d : Dif) (out : List Target := []) : Bool := match d with
   | .mk q f u t =>
     let hits (e : Edge) : Bool := match t, e.goal with
       | .itself, y => Target.beq y .itself || Target.beq y x
+      | .outer k _, y => ((x :: out)[k]?).any (Target.beq y)
+      | _, .outer .. => false
       | .lit a, .lit b => a == b
       | .said .., .said .. => sameSaid m.book t e.goal
-      | .lit _, _ | .said .., _ | _, .lit _ => false
-      | _, .itself => m.meets x t
-      | _, y => m.meets y t
+      | .lit _, _ | .said .., _ => false
+      | _, .lit _ => m.book.numeric t && (m.book.flat t).2.isEmpty
+      | _, .itself => m.meets x t (x :: out)
+      | _, y => m.meets y t (x :: out)
     let n := ((m.edges x).filter fun e => e.hom == f && e.turned == u && hits e).foldl (· + ·.count) 0
     match q with
     | .no => n == 0
@@ -439,13 +446,21 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         declare i { name := ← fresh i } (← `(@[word] def $i : Element → Prop := object $(← next)))
     | some ``Sentence =>
       for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i } (← `(@[word] def $i : Element → Prop := Sentence))
+    | some ``Number =>
+      for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i, number := true } (← `(@[word] def $i : Element → Prop := Number))
     | some l => throwErrorAt stx "[FAIL] word:{i.getId} / code:not_a_genus / of:{l}"
     | none =>
       if ids.size > 1 then need (stx.getArg 2) ``object
       define (.word (← known ⟨stx.getArg 2⟩))
   else if k == ``shapeMorphism then
-    need (stx.getArg 2) ``morphism
     let ends := (← known ⟨stx.getArg 4⟩, ← known ⟨stx.getArg 6⟩)
+    if (← tied (stx.getArg 2)) == some ``Successor then
+      let b : Book := entries.getState (← getEnv)
+      unless ids.size == 1 && b.isWord (.word ends.1) && b.numeric (.word ends.1) && ends.1 == ends.2 do throwErrorAt stx "[FAIL] word:{i.getId} / code:wrong_kind / expected:number"
+      make { name := ← fresh i, ends := some ends, successor := true } (← `(@[word] def $i : Element → Element → Prop :=
+        fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ Successor x y))
+      return
+    need (stx.getArg 2) ``morphism
     for i in ids do
       let i : Ident := ⟨i⟩
       let name ← fresh i
@@ -453,23 +468,209 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $(← next) x y))
   else throwUnsupportedSyntax
 
+/-- Each word made since `old`: how it reads, from both ends for a morphism, and the least case of it, by the lines there are. -/
+def showWords (old : Environment) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let facts := ((records.getState (← getEnv)).filter (!·.what.norm)).map (·.what)
+  let told : Except String String → String := fun | .ok s => s | .error m => m
+  for e in b do
+    if (entries.getState old).any (·.name == e.name) then continue
+    if let some (x, y) := e.ends then
+      let one (g t : Name) (u : Bool) := told (b.tell g [.mk .some e.name u (.word t)])
+      logInfo m!"[SHOW] word:{e.name.getString!} / reads:[{one x y false}, {one y x true}]"
+    else if let some (g, ds) := e.form then
+      let some' (w : World) := return [Holds.or (← (w.things (.word e.name)).mapM (w.fits (.word e.name)))]
+      let such := match World.find b facts some' (b.morphismsOf (.word e.name)) [.word e.name] with
+        | some (_, ls) => s!" / such_as:[{", ".intercalate ls}]"
+        | none => " / such_as:none_found"
+      logInfo m!"[SHOW] word:{e.name.getString!} / reads:{told (b.tell g ds)}{such}"
+
+/-- What the words that a statement makes say, without its names: to hold a comment against. -/
+def readBack (s : Option Syntax) : CommandElabM String := do
+  let some s := s | return ""
+  let b : Book := entries.getState (← getEnv)
+  let i := if (s.getArg 0).isIdent then s.getArg 0 else (s.getArg 0).getArg 0
+  let has (n : Name) := n.getString! == i.getId.toString
+  let told : Except String String → String := fun | .ok t => s!" / reads:{t}" | .error _ => ""
+  if let some r := (records.getState (← getEnv)).find? (has ·.name) then return s!" / of:{i.getId}{told (b.say r.what)}"
+  let some e := b.find? (has ·.name) | return s!" / of:{i.getId}"
+  return s!" / of:{i.getId}{match e.form with | some (g, ds) => told (b.tell g ds) | none => ""}"
+
+/-- The words of the notation for what a text says. -/
+partial def sourceOf (sign : String → String) (b : Book) (t : Target) : String := match t with
+  | .word n => n.getString!
+  | .itself => sign "itself"
+  | .outer _ n => sign "itself" ++ n.getString!
+  | .lit n => toString n
+  | .con g ds => if ds.isEmpty then g.getString! else
+      s!"{g.getString!} {sign "open_differentia"} {(sign "and" ++ " ").intercalate (ds.map dif)} {sign "close_differentia"}"
+  | .said n a d s t =>
+    let all := sign "open_count" ++ (if a then "all" else "1" ++ sign "up_to") ++ sign "close_count"
+    let t := sourceOf sign b t
+    let r := s!"{sourceOf sign b s}{all} {sign "is"} {if d then "not" ++ sign "open_ends" ++ t ++ sign "close_ends" else t}"
+    if n then "must" ++ sign "open_ends" ++ r ++ sign "close_ends" else r
+where dif : Dif → String
+  | .mk q r u t =>
+    let up := sign "up_to"
+    let count := match q with
+      | .no => some "0" | .least 1 => none | .least n => some (toString n ++ up) | .most n => some (up ++ toString n) | .just n => some (toString n)
+    let t := sourceOf sign b t
+    let two := if u then [t, sign "itself"] else [sign "itself", t]
+    r.getString! ++ ((count.map fun c => sign "open_count" ++ c ++ sign "close_count").getD "") ++ sign "open_ends" ++ (sign "and" ++ " ").intercalate two ++ sign "close_ends"
+
+/-- A word supposed to be there: its entries, what it would be called, and the line of the dictionary for it. `after`: the words after it
+that it takes along. `open'`: nothing is said of what the verb goes to. -/
+structure Supposed where
+  name : Name
+  entries : List Entry
+  line : String
+  verb : Bool := false
+  after : Nat := 0
+  open' : Bool := false
+
+/-- What an unknown word can be, by the endings and prepositions of the dictionary. -/
+def suppose (w : String) (rest : List String) : CommandElabM (List Supposed) := do
+  let ps := pieces.getState (← getEnv)
+  let b : Book := entries.getState (← getEnv)
+  let ends := ps.toList.filterMap fun (k, n, ts) => if k == "ending" && ts.size == 7 && ts[3]!.isEmpty then some (n, ts[0]!, ts[1]!, ts[2]!) else none
+  let before := rest.head?.bind fun p => (ps.find? fun (k, _, ts) => k == "preposition" && ts.back? == some p).map fun (_, n, _) => (n, p)
+  let entry (n : Name) (t : Text) : Entry := { name := n, text := some t }
+  let many (a c : String) : Entry := entry ((Name.mkSimple "many").str a) (.rule c)
+  return ends.flatMap fun (e, one, more, no) =>
+    -- The word can be there as it is said of one, or as it is said of more.
+    let stems := ([one, more].filterMap fun x => if w.endsWith x && x.length < w.length then some (w.dropEnd x.length).toString else none).eraseDups
+    -- For a verb the ending is taken off if there is one, by whatever entry has it.
+    let fitting := fun (sel : (String × String × String × String) → String) => (ends.find? fun x => !x.2.2.2.isEmpty && !(sel x).isEmpty && w.endsWith (sel x)).map (·.1)
+    let first := (fitting (·.2.1)).or (ends.find? (!·.2.2.2.isEmpty) |>.map (·.1))
+    let stems := if no.isEmpty then stems else if first != some e then [] else if !one.isEmpty && w.endsWith one then [(w.dropEnd one.length).toString] else [w]
+    stems.flatMap fun s => if no.isEmpty then
+        [{ name := (s ++ one).toName, entries := [entry (s ++ one).toName (.noun (s ++ one)), many (s ++ one) (s ++ more)], line := "noun " ++ s ++ one ++ " \"" ++ s ++ "\" with " ++ e }]
+      else (none :: (before.map some).toList).flatMap fun p =>
+        let after := (p.map (·.2)).getD ""
+        let yes := b.join [s ++ one, after]
+        let name := (yes.replace " " "_").toName
+        let v : Supposed := {
+          name, verb := true, after := if p.isSome then 1 else 0, line := "verb " ++ name.toString ++ " \"" ++ s ++ "\" " ++ e ++ (p.map fun (n, _) => " before " ++ n).getD "",
+          entries := [entry name (.relation yes (b.join [no, s, after]) none), many yes (b.join [s ++ more, after])] }
+        [v, { v with open' := true }]
+
+/-- From what to what the supposed morphism goes, as the reading has it. -/
+partial def endsIn (b : Book) (r : Name) (t : Target) (out : List Name) : List (String × String) := match t with
+  | .con g ds => ds.flatMap fun (.mk _ h u x) =>
+    let g' := (b.flat (.word g)).1
+    let here := if h != r then [] else
+      let y := match x with
+        | .word n | .con n _ => (b.flat (.word n)).1.getString!
+        | .itself => g'.getString! | .outer k _ => ((g' :: out)[k]?.map (·.getString!)).getD "?" | .lit _ => "integer" | .said .. => "sentence"
+      [if u then (y, g'.getString!) else (g'.getString!, y)]
+    here ++ endsIn b r x (g' :: out)
+  | .said _ _ _ s x => endsIn b r s out ++ endsIn b r x out
+  | _ => []
+
+/-- Up to so many unknown words are tried together. -/
+def supposeLimit : Nat := 3
+
+/-- What would have to be added for the text to be read: each unknown word is taken for a noun, then for a verb, and what can then be read
+is kept. Those are kept that leave the least unsaid. -/
+def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
+  if unknown.isEmpty || supposeLimit < unknown.length then return []
+  let b : Book := entries.getState (← getEnv)
+  let looks := signs.getState (← getEnv)
+  let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r)
+  let all ← unknown.mapM fun w => suppose w ((ws.dropWhile (· != w)).drop 1)
+  let sets := all.foldr (fun (a : List Supposed) l => a.flatMap fun x => l.map (x :: ·)) [[]]
+  let gap := `something
+  let mut found : List (Nat × String) := []
+  for s in sets do
+    let book : Book := b ++ (s.flatMap (·.entries)).toArray ++ (if s.any (·.open') then #[{ name := gap, text := some (.noun "something") }] else #[])
+    -- What a verb goes to, where it is not said, is put in.
+    let ws' := (List.range ws.length).flatMap fun i =>
+      let w := ws[i]!
+      let ends (x : Supposed) (j : Nat) := x.open' && (unknown.zip s).any fun (u, y) => y.name == x.name && ws[j]? == some u
+      let filled := s.any fun x => x.after ≤ i && ends x (i - x.after)
+      w :: if filled then [b.mark "one", "something"] else []
+    let ts := (book.hear (" ".intercalate ws') (free := true)).map fun x => Target.said x.norm x.all x.denied x.subject x.says
+    let ts := ts.foldl (fun (l : List Target) t => if l.any (source book · == source book t) then l else l ++ [t]) []
+    for t in ts do
+      let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
+      let made := s.map fun x => if !x.verb then s!"{x.name} {eq} object" else
+        let e := ((endsIn book x.name t []).head?).getD ("?", "?")
+        s!"{x.name} {eq} morphism({e.1}, {e.2})"
+      -- What is there already between the same two: the new one has to differ from each.
+      let like := (s.filter (·.verb)).flatMap fun x => match (endsIn book x.name t []).head? with
+        | some e => b.toList.filterMap fun y => match y.ends with
+          | some (g, h) => if (g.getString!, h.getString!) == e then some y.name.getString! else none
+          | none => none
+        | none => []
+      let missing := (s.filter (·.open')).length
+      found := found ++ [(missing, s!"\{add:[{", ".intercalate made}] / dictionary:[{", ".intercalate (s.map (·.line))}] / differs_from:[{", ".intercalate like.eraseDups}] / source:\"{source book t}\"}")]
+  let least := (found.map (·.1)).foldl min 9
+  return ((found.filter (·.1 == least)).map (·.2)).eraseDups
+
+/-- What becomes of a text that was written freely: one sentence of the notation; or the several it can be; or, where it is none, the
+words that are not known and what could be read of it. -/
+def hearFreely (s : String) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let looks := signs.getState (← getEnv)
+  let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b
+  let text (st : Statement) := match b.say st with | .ok t => t | .error m => m
+  let whole (st : Statement) := source (.said st.norm st.all st.denied st.subject st.says)
+  let found := (b.hear s (free := true)).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
+  match found with
+  | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
+  | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / choose:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ text x ++ "\"")}] / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"
+  | [] =>
+    -- Read, but some morphism is said of what it does not go from or to: of those readings, the one that is least wrong.
+    let off := ((b.hearSaid (b.normal s true).toList { free := true }).map b.misfits).filter (!·.isEmpty)
+    if let x :: xs := off then
+      let l := xs.foldl (fun m x => if x.length < m.length then x else m) x
+      let last (n : Name) := n.getString!
+      logInfo m!"[OPEN] text:\"{s}\" / code:ends_differ / of:[{", ".intercalate (l.map fun (r, (x, y), (g, h)) => s!"{last r}: is morphism({last x}, {last y}), said of ({last g}, {last h})")}]"
+      return
+    let ws := ((b.normal s true).splitOn " ").filter (!·.isEmpty)
+    let known := b.toList.flatMap fun e => match e.text with
+      | some (.rule _) | none => []
+      | some t => (t.all ++ t.all.map b.many).flatMap (·.splitOn " ")
+    let small := (pieces.getState (← getEnv)).toList.filterMap fun (k, _, ts) => if k == "preposition" then ts.back? else none
+    let unknown := (ws.filter fun w => !known.contains w && !w.isNat && !small.contains w).eraseDups
+    -- What can be read, from the left, each time as much as there is.
+    let mut rest := ws
+    let mut parts : List String := []
+    repeat
+      if rest.isEmpty then break
+      let cs := (" ".intercalate rest).toList
+      let all := ((b.readCon cs [] { free := true }).filterMap fun ((g, ds), r) => if ds.isEmpty then none else some (source (b.place [] (.con g ds)), r.length)) ++
+        (b.readDifs cs { free := true }).map fun (ds, r) => ((source (b.place [] (.con `_ ds))), r.length)
+      match all.foldl (fun (m : Option (String × Nat)) x => if m.any (·.2 ≤ x.2) then m else some x) none with
+      | some (t, n) => parts := parts ++ [t]; rest := ((String.ofList (cs.drop (cs.length - n))).splitOn " ").filter (!·.isEmpty)
+      | none => rest := rest.drop 1
+    let would ← wouldRead ws unknown
+    logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}] / would_read_with:[{", ".intercalate would}]"
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (" list " ident,+)? (" ask " str,+)? : command
+syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[list $ls,*]? $[ask $qs,*]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
     for p in ps.getElems do
-      for (s, l) in ← readFile p.getString `shape_stmt shapeTokens do
-        let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
+      let text ← IO.FS.readFile p.getString
+      let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
+      let stmts ← readSigned text p.getString `shape_stmt
+      for (s, l) in stmts do
         try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+      for n in commentLines (← sign "remark") text do
+        let near := stmts.find? fun (_, l) => n ≤ l
+        logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
-      logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}]"
+      logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
     for (w, code, r) in ← withRef p breaches do
       logErrorAt p m!"[FAIL] word:{w.getString!} / code:{code} / of:{r.getString!}"
+    if shown.isSome then showWords env
     let m ← written
     for l in (ls.map (·.getElems)).getD #[] do
       let c := Target.word (← known l)
@@ -478,10 +679,29 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" list " ident,+)? (" ask 
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.getString!) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
     logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
+    -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
+    let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+    unless facts.isEmpty do
+      let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
+      let b : Book := entries.getState (← getEnv)
+      let found := match World.find b (facts.map (·.what)) there [] with
+        | some (n, _) => s!"yes / size:{n}"
+        | none => if b.drawnTogether facts then "yes" else "unknown"
+      logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
-      for (s, _) in ← readText q.getString "ask" `shape_said shapeTokens do
+      for (s, _) in ← readSigned q.getString "ask" `shape_said do
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
+    for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
+    if let (some w, some ms, some o) := (w, ms, o) then
+      try
+        if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
+        let ms ← ms.mapM known
+        unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
+        let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
+        IO.FS.writeBinFile o.getString bytes
+        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes"
+      catch e => logErrorAt w e.toMessageData
     setEnv env
   | _ => throwUnsupportedSyntax
 

@@ -1,4 +1,3 @@
--- Japanese for the words of the memory: one morpheme each.
 noun concept "概念"
 noun word "語"
 noun form "形"
@@ -24,7 +23,6 @@ verb reads "読" mu after o done turned ni passive
 verb tells "語" ru after o turned ni passive
 verb pursued_by "望" mu after ga
 verb said_by "言" u after ga done turned o
--- Words of the records.
 noun source "原稿"
 noun syntax "構文"
 noun language "言語"
@@ -36,3 +34,83 @@ verb written_in "書" ku after de done
 verb contains "含" mu after o turned ni passive
 verb told_in "現れ" iru after ni
 verb runs_on "動" ku after de
+noun proposal "提案"
+noun me "私"
+verb watched_by "見" iru after ga turned o
+noun precedent "先例"
+verb rests_on "拠" ru after ni
+verb shown_by "示" su after ga done turned o
+noun reading "読み"
+verb carries "伴" u after o turned ga
+noun explanation "説明"
+verb needs "要" suru after o turned ga
+verb belongs_to "属" suru after ni turned ga
+noun example "例"
+verb starts_from "始ま" ru after kara
+noun condition "条件"
+noun conflict "矛盾"
+verb proves "証明" suru after o turned ni passive
+verb finds "見つけ" iru after o turned ni passive
+verb arises_from "生じ" iru after kara
+verb shows "見せ" iru after o turned ni passive
+noun mark "記号"
+noun picture "絵"
+verb drawn_as "描" ku after de done turned o
+verb listed_in "載" ru after ni turned ga
+verb made_of "成" ru after kara
+verb born_from "生まれ" iru after kara turned ga
+noun programmer "プログラマ"
+verb given_to "向け" iru after ni done
+noun boolean "真偽"
+verb speaks_of "触れ" iru after ni
+noun program "プログラム"
+verb taken_for "見え" iru after ni
+verb writes "作" ru after o turned ga
+noun function "関数"
+verb leads_to "導" ku after o turned ni passive
+noun notice "通知"
+noun tool "道具"
+verb counts "数え" iru after o turned ni passive
+verb heeds "従" u after ni
+noun command "命令"
+verb given_with "届" ku after ni
+verb turns_into "応" iru after ni
+noun byte "バイト"
+noun value "値"
+noun file "ファイル"
+verb consists_of "収め" iru after o turned ni passive
+verb worth "当た" ru after ni
+verb relies_on "頼" ru after ni
+verb gives_back "返" su after o turned ga
+verb written_as "記" su after de done
+verb points_to "指" su after o turned ni passive
+noun piece "片"
+noun place "場所"
+verb counted_by "測" ru after de done
+verb laid_from "並べ" iru after o turned ni passive
+verb explained_by "明か" su after de turned o passive
+noun difference "差"
+verb adds "足" su after o turned ni passive
+verb draws "拾" u after o
+verb refuses "拒" mu after o turned ni passive
+verb known_by "映" ru after ni
+verb heard_by "聞" ku after de done turned o
+noun text "文"
+noun tongue "国語"
+noun order "順"
+verb written_with "綴" ru after de done turned o
+verb fixed_in "埋ま" ru after ni
+verb put_in "並" bu after ni turned o
+verb taken_in "通" ru after ni
+noun writer "筆者"
+verb settled_by "定め" iru after ga done turned o
+verb is_by "当て" iru after ni
+verb offers "勧め" iru after o turned ni passive
+verb comes_from "起こ" ru after kara
+verb follows_from "沿" u after ni
+verb brings "もたら" su after o turned ga
+noun design "設計"
+verb drafted_by "練" ru after de done turned o
+verb gathers "集め" iru after o turned ga
+verb tried_by "試" su after de done turned o
+verb checked_by "確かめ" iru after de done turned o

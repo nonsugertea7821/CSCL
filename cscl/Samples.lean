@@ -72,7 +72,7 @@ error: [FAIL] word:Cscl.torn / code:never_holds
 ---
 error: [FAIL] word:Cscl.edge / code:never_holds
 ---
-error: line:12 / Unknown constant `torn`
+error: line:8 / Unknown constant `torn`
 -/
 #guard_msgs in #cscl "samples/refused/never.cscl"
 
@@ -81,12 +81,12 @@ info: [OK] claim:login / of:locked / gives:locked
 ---
 info: [OK] claim:login / as:login_code / code:4C8D461E4C8D490149C7C2000000004839C74C0F45C24D0F45D14883F9034C0F43C24D0F43D14C89C24C89D1
 ---
-error: line:22 / [FAIL] claim:login / as:login_code / code:not_proved
+error: line:19 / [FAIL] claim:login / as:login_code / code:not_proved
 -/
 #guard_msgs in #cscl "samples/x86/login.cscl"
 
 /--
-error: line:20 / [FAIL] claim:login_code / of:held / gives:held / code:not_proved
+error: line:17 / [FAIL] claim:login_code / of:held / gives:held / code:not_proved
 -/
 #guard_msgs in #cscl "samples/x86/round.cscl"
 

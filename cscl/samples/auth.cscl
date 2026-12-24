@@ -1,0 +1,13 @@
+account, password, session, failure = object
+belongs_to  = morphism(session, account)
+used        = morphism(session, password)
+opens       = morphism(password, account)
+happened_on = morphism(failure, account)
+
+one_owner    = session[all] : session { belongs_to[1](_, account) }
+one_password = session[all] : session { used[1](_, password) }
+
+locked = account { happened_on[3..](failure, _) }
+stolen = session { belongs_to(_, account { opens[0](password { used(_session, _) }, _) }) }
+right_password = session[all] : not(stolen)
+cut_off        = locked[all] : account { belongs_to[0](session, _) }

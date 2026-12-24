@@ -6,32 +6,66 @@ cd "$(dirname "$0")"
 . ./lean.sh
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
-export LEAN_PATH="$out"
-for m in Word Category Notation Lexicon Front Dict Static Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+export out
+. ./build.sh
+for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
+  show=""; case "$1" in *outside*) show=" show";; esac
   ask=""; [ -f "$4" ] && ask=" ask $(sed 's/.*/"&"/' "$4" | paste -sd,)"
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s\nend Memory\n' "$3" "$1" "$2" "$ask" > "$5.lean"
-  lean "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
+  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s%s\nend Memory\n' "$3" "$1" "$2" "$show" "$ask" > "$5.lean"
+  lean $load "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
 }
-shapes="shape shape_refused ends memory moved_pair moved_group moved_turn"
+shapes="shape comment shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
 for f in $shapes; do
   notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
 done
+notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
+notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
+(set -f; IFS='
+'; sh hear.sh en samples/auth.cscl samples/auth.en.cscl $(cat samples/auth.en.hear)) > "$out/heard.txt" & pids="$pids $!"
+# What it proposes to add for an unknown word, added, makes the sentence be read.
+(cat samples/auth.cscl; echo 'user = object'; echo 'owns = morphism(user, account)') > "$out/owns.cscl"
+(cat samples/auth.en.cscl; echo 'noun user "user" with plural'; echo 'verb owns "own" s') > "$out/owns.en.cscl"
+sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one account." > "$out/owns.txt" & pids="$pids $!"
+# What an instruction does, said in sentences: the laws of the sample come out of them.
+grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
+(set -f; IFS='
+'; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
+notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
+notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
+# Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
+sed "s/\[132\]/[132..]/" samples/file/exit.cscl > "$out/open.cscl"
+# One instruction and its number more: no other line changes, and the places come out anew.
+sed 's/^code = .*/first = mov_di { before(_, four { given(_, 7), before(_, exit) }) }\ncode = mov_ax { runs(_, _), before(_, four { given(_, 9), before(_, first) }) }/' samples/assembly/exit.cscl > "$out/more.cscl"
+grep -v "^none_loose" samples/assembly/rules.cscl > "$out/loose.cscl"
+rm -f "$out/exit" "$out/open" "$out/laid" "$out/more" "$out/loose"
+bytes="samples/file/exit.ja.cscl"; pieces="samples/assembly/rules.ja.cscl samples/assembly/words.ja.cscl samples/assembly/words.cscl"
+sh write.sh "$out/exit" ends_with_42 "part_of stands_at worth" samples/file/exit.cscl $bytes > "$out/exit.txt" & written="$!"
+sh write.sh "$out/open" ends_with_42 "part_of stands_at worth" "$out/open.cscl" $bytes > "$out/open.txt" & written="$written $!"
+sh write.sh "$out/laid" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces samples/assembly/exit.cscl > "$out/laid.txt" & written="$written $!"
+sh write.sh "$out/more" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces "$out/more.cscl" > "$out/more.txt" & written="$written $!"
+sh write.sh "$out/loose" exit_42 "part_of stands_at worth followed_by" "$out/loose.cscl" $pieces samples/assembly/exit.cscl > "$out/loose.txt" & written="$written $!"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
 sed 's/^tie \([a-z]*\) to \(.*\)/tie \1 to @\2/' dict/lean.cscl | awk -F@ -v f="$out/tie.sed" 'BEGIN{while((getline l < f)>0){split(l,p,"/"); n=p[2]; gsub(/\\b/,"",n); m[n]=p[3]}} /^tie/{split($1,w," "); print "tie " m[w[2]] " to " $2; next} {print}' > "$out/lean.n.cscl"
-for f in shape shape_refused ends memory; do
+# The marks too: each is replaced by another, in the source and in the dictionary.
+cat > "$out/sign.sed" <<'S'
+s/\b_\([a-z]\)/@\1/g; s/\b_\b/@/g
+s/\.\./*/g; s/=/~/g; s/{/</g; s/}/>/g; s/(/%/g; s/)/^/g; s/\[/;/g; s/\]/|/g; s/:/\&/g; s/,/+/g; s/--/!!/g
+S
+sed -i -e '/^sign /{s/"_"/"@"/;s/"\.\."/"*"/;s/"="/"~"/;s/"{"/"<"/;s/"}"/">"/;s/"("/"%"/;s/")"/"^"/;s/"\["/";"/;s/"\]"/"|"/;s/":"/"\&"/;s/","/"+"/;s/"--"/"!!"/}' "$out/lean.n.cscl"
+for f in shape shape_refused ends memory outside; do
   sed -nE '/^--/d; s/^([a-z0-9_, ]+[a-z0-9_]) *=.*/\1/p' samples/static/$f.cscl | tr -d ' ' | tr ',' '\n' | grep -vxF "$(sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl)" | sort -u | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
-  sed -e '/^--/d' -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.cscl > "$out/$f.n.cscl"
+  sed -e '/^--/d' -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.cscl > "$out/$f.n.cscl"
   # In the dictionary only the word an entry is for is a name.
   sed 's,/\\b,/^\\([a-z]* \\),; s,\\b/, /\\1,; s,/g$, /,' "$out/$f.sed" > "$out/$f.ja.sed"
   sed -f "$out/$f.ja.sed" samples/static/shape.ja.cscl > "$out/$f.n.ja.cscl"
-  [ -f samples/static/$f.ask ] && sed -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.ask > "$out/$f.n.ask"
+  [ -f samples/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.ask > "$out/$f.n.ask"
   notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!"
 done
 
@@ -81,12 +115,31 @@ for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/E
 for f in $shapes; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
 done
-for f in shape shape_refused ends memory; do
+if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi
+diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sample_differs / of:auth"; exit 1; }
+diff samples/auth.en.txt "$out/heard.txt" || { echo "[FAIL] check:language / code:sample_differs / of:heard"; exit 1; }
+grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] : user { owns[1](_, account) }"' "$out/owns.txt" || { cat "$out/owns.txt"; echo "[FAIL] check:language / code:proposal_not_read"; exit 1; }
+diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
+diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
+diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }
+for p in $written; do wait "$p" || true; done
+runs() { # file, what it is to give back
+  [ -f "$out/$1" ] || { cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_written / of:$1"; exit 1; }
+  code=0; "$out/$1" || code=$?
+  [ $code = "$2" ] || { echo "[FAIL] check:language / code:ran_otherwise / of:$1 / status:$code"; exit 1; }
+}
+refused() { # file, why
+  if [ -e "$out/$1" ] || ! grep -q "code:$2" "$out/$1.txt"; then cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_refused / of:$1"; exit 1; fi
+}
+runs exit 42; runs laid 42; runs more 7
+cmp "$out/exit" "$out/laid" || { echo "[FAIL] check:language / code:counted_otherwise / of:laid"; exit 1; }
+refused open may_have_more; refused loose may_be_loose
+for f in shape shape_refused ends memory outside; do
   # Lines are not the same: the comments are left out. A label is no name.
-  sed -e "s/line:[0-9]*/line/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
+  sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
   sed "s/line:[0-9]*/line/" "$out/$f.n.txt" | diff "$out/$f.want" - || { echo "[FAIL] check:language / code:depends_on_names / of:$f"; exit 1; }
 done
-! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Instance.lean Static.lean File.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
 # The canon that a session is given is the canon of the memory.
 sed -n '/^```$/,/^```$/p' ../.claude/output-styles/cscl-canon.md | sed '/^```$/d' | diff ../memory/canon.cscl - || { echo "[FAIL] check:language / code:canon_differs / of:output_style"; exit 1; }
 echo "[OK] check:language"

@@ -4,6 +4,7 @@ warning: [WARN] word:answer / code:disagrees / with:[no_quote]
 [OK] record:one_morpheme / どの単位もちょうど1つの形態素からなる単位でなければならない
 [OK] record:round / ある機構はある計算機において動いた機構でない
 [INFO] uses:5 / limit:7 / of:record / reaches:16 / limit:59 / of:no_quote
+[INFO] facts:1 / hold_together:yes / size:1
 [YES] どのある人が書いた「どの原稿もどのLean文も含まない原稿でなければならない」を述べる決定も記録だ / from:[]
 [YES] どのある人が書いた「どの原稿もどのLean文も含まない原稿でなければならない」を述べる決定もある人が書いた項目だ / from:[]
 [UNPROVED] どのある人が書いた「どの原稿もどのLean文も含まない原稿でなければならない」を述べる決定もある私が書いた項目だ

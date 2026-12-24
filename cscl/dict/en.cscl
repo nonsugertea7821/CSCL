@@ -1,0 +1,60 @@
+gap " "
+
+mark every "every"
+mark some "some"
+mark none "no"
+mark one "a"
+mark least "at least"
+mark most "at most"
+mark just "exactly"
+mark self "itself"
+mark only "only"
+mark that "that"
+mark which "which"
+mark and "and"
+mark open "("
+mark close ")"
+mark is "is"
+mark not "not"
+mark must "must"
+mark be "be"
+
+order concept: noun, own
+order forward: verb, thing
+order turned: thing, verb
+order sentence: start, first, end, one, second
+
+say is: is
+say is_not: is, not
+say must: must, be
+say must_not: must, not, be
+
+sound "a" before "aeiou" "an"
+
+same "each" as "every"
+same "any" as "every"
+same "who" as "which"
+same "one" as "1"
+same "two" as "2"
+same "three" as "3"
+
+preposition to "to"
+preposition on "on"
+preposition by "by"
+preposition at "at"
+preposition in "in"
+preposition of "of"
+preposition with "with"
+preposition from "from"
+preposition for "for"
+preposition into "into"
+preposition as "as"
+
+ending plural "" many "s"
+ending s "s" many "" not "does not"
+ending ed "ed" many "ed" not "did not"
+ending d "d" many "d" not "did not"
+ending es "es" many "" not "does not"
+ending ies "ies" many "y" not "does not"
+ending have "s" many "ve" not "does not"
+ending done "" many "" not "is not" with "is" "are" "be"

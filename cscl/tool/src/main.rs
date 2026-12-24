@@ -2,6 +2,7 @@
 //! turn whether the memory was kept and the checks pass.
 mod guard;
 mod line;
+mod scene;
 mod turn;
 use line::line;
 use serde_json::{json, Value};
@@ -134,8 +135,12 @@ fn hook() -> i32 {
             out("SessionStart", t.join("\n"));
         }
         "UserPromptSubmit" => {
+            // A notice that comes while a turn runs begins no turn: what the turn has written so far still counts for it.
+            if turn::notice(&get("prompt")) && load()["open"] == true {
+                return 0;
+            }
             let k = kinds(&root);
-            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0}));
+            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0, "open": true}));
         }
         "PreToolUse" => {
             let c = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
@@ -183,6 +188,8 @@ fn hook() -> i32 {
                 }
                 pass(&passed, &now);
             }
+            st["open"] = json!(false);
+            save(&st);
         }
         _ => {}
     }
@@ -224,8 +231,17 @@ fn main() {
             }
             !bad.is_empty() as i32
         }
+        Some("scene") => {
+            let a: Vec<String> = std::env::args().skip(2).collect();
+            let marks = scene::Marks::read(&read(&root.join("cscl/dict/lean.cscl")));
+            match a.first().map(|f| scene::source(&read(Path::new(f)), a.get(1).map_or("scene", |s| s), &marks)) {
+                Some(Ok(s)) => { print!("{s}"); 0 }
+                Some(Err(e)) => { println!("{e}"); 1 }
+                None => { println!("{}", line("FAIL", &[("command", "scene"), ("usage", "scene file [name]")])); 1 }
+            }
+        }
         _ => {
-            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory check")]));
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory check scene")]));
             1
         }
     };

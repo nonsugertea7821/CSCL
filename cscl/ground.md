@@ -1,0 +1,175 @@
+# 土台: CSCL だけで動くものを作るまで
+
+遷移系の構文（`change.md`）は、ここが済むまで保留する。
+
+## 今どこに立っているか
+
+**CSCL の記述だけで決まるファイルを、OS が直接動かしている。** 42 を返して終わるだけの、132 バイトのプログラム（`samples/file/exit.cscl`）。
+
+```
+sh cscl/write.sh exit42 ends_with_42 "part_of stands_at worth" cscl/samples/file/exit.cscl cscl/samples/file/exit.ja.cscl
+```
+
+- ファイルは状態として書く。「0 番目に、値が 127 のバイトがある」を 132 個並べ、「バイトはちょうど 132 個」で閉じる。
+- 道具は、その通りのファイルを書き出すだけ。中身が 1 つに決まらない記述は拒む: 抜けた番目、同じ番目が 2 つ、255 を超える値、個数を閉じていない、1 つのバイトが値を 2 つ持てる。
+- 1 つに決まる条件が正しいことは、Lean の定理にしてある（`File.lean` の `told_is_all`）。道具がその条件を正しく調べていることは、証明していない。
+
+まだ言えていないこと:
+
+- **なぜ 42 を返すのか。** CSCL が言っているのは「このバイトが並んでいる」までで、バイト列が何をするかは言っていない。
+
+## 1 バイトずつ書かずに済ませる
+
+昔の答えはアセンブラだった。命令に名前を付け、数はあとから渡し、番地は人が数えない。それを CSCL の**規則**として書いた（`samples/assembly/`）。道具には、番地の数え方を何も教えていない。
+
+| ファイル | 中身 |
+|---|---|
+| `rules.cscl` | 片（ひとまとまりのバイト）とその並びの規則 29 個。「後ろのバイトは、前のバイトの次の番目にある」「入口の番地は、最初に動かす片の始まり」「長さは、最後の片の終わり」など |
+| `words.cscl` | 書くための語。`mov_di` `mov_ax` `syscall`、1・2・4・8 バイトの数 |
+| `exit.cscl` | プログラム本体 |
+
+命令の部分は、こう書く。
+
+```
+exit = mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }
+code = mov_di { runs(_, _), before(_, four { given(_, 42), before(_, exit) }) }
+```
+
+```
+sh cscl/write.sh exit42 exit_42 "part_of stands_at worth followed_by" cscl/samples/assembly/rules.cscl cscl/samples/assembly/rules.ja.cscl cscl/samples/assembly/words.ja.cscl cscl/samples/assembly/words.cscl cscl/samples/assembly/exit.cscl
+```
+
+- 出てくるのは、1 バイトずつ書いたものと同じ 132 バイト。
+- 命令と数を 1 組足すと、ほかの行はそのままで、長さ（137）も入口も付いてくる。
+- 規則を 1 つ消す、数を渡し忘れる、最初に動かす片が 2 つある、終わりを閉じない、といった記述は拒む。
+- 道具は、行き先が 1 つしか残っていない所だけを埋める。埋めた所が本当に 1 つかは、規則から確かめる。バイトがほかに無いことの条件は、Lean の定理にしてある（`chain_is_all`）。道具がその条件を正しく調べていることは、証明していない。
+
+まだ足りない所:
+
+- **プログラムの中の命令に、まだ種差が無い。** `mov_di` は「値が 191 の 1 バイト」としか書いておらず、ただの数 191 と区別できない（並べて書くと `same_content` で拒まれる）。命令であることは、名前にしか無い。種差の形は下の 4 で決まった。まだここへつないでいない。
+- 語は使う前に書く必要があるので、プログラムを**後ろから**書く。
+- 渡せる数は 255 まで。それより大きい数を 4 バイトに分ける規則が無い。
+- 読み込む番地（0x400000）は、まだバイトの値として書いている。
+
+## 順番
+
+1. （済）**数を状態の構文で使えるようにする。** 数があれば並びも書ける。「何番目か」を数で持てば、「次に続く」は無くても書ける（番地を数えないで済ませるには要る。上の節）。
+2. （済）**プログラムのファイルを状態として書く。** どの番目にも、値がちょうど 1 つ。ファイルが 1 つに決まる記述なら、道具はそれを書き出すだけになる。1 つに決まらなければ拒む。
+3. （済）**Rust を通さず、OS がそのファイルを直接動かす。** 最初の目標は、決まった数を返して終わるだけのプログラム。
+4. （次）**バイト列が何を意味するか（命令）を書く。** ここで初めて、遷移が要る。
+5. メモリ、入出力、認証へと順に上がる。
+
+### 命令の種差
+
+命令は、**そこにいる状態が、次にどうなるか**で定義する（`samples/processor/move.cscl`）。
+
+```
+loads_di = byte { at[0](state { moves_to(_, state { di[0](_, integer { given(_byte, _) }) }) }, _) }
+law_di   = is_191[all] : loads_di
+```
+
+- `loads_di` は「ここにいる状態が、`di` に渡された数を持たない状態へ移ることは無い」バイト。191 という値は出てこない。
+- 「191 のバイトはそれに当たる」は、このプロセッサの**事実**として別に言う。
+- 道具は、「191 は `ax` に入れる命令だ」「`di` に入れる命令ならいつも 191 だ」「42 を渡して 43 になる」を、どれも成り立たない例を挙げて退ける。
+- **まだ**: 「42 を渡せば `di` は 42 になる」は、反例は出ないが、証明が見つからない。証明探しの力不足。
+
+### 書く手順
+
+コメントは**エラー**になる。本来は構文に書くものを逃がしているだけだから。ただし最初の 1 個では止まらず、全部を並べて出す。
+
+1. コメントと名前を使って、まず最後まで書く。
+2. 道具に掛ける。コメントごとに、その語の種差が実際に言っていることが隣に出る。例: `code:comment / of:mov_di / reads:191を取る壱`。名前だけの違いは `same_content` で拒まれる。
+3. 隣と比べて足りない分を種差に書き、コメントを消す。理由なら記録（`because`）に書く。言い直しなら消すだけ。
+
+### 普通の文から、どこまで組み立てられるか
+
+コメントで逃がす代わりに、普通の文を道具に渡す。英語から始めた。
+
+```
+sh cscl/hear.sh en cscl/samples/auth.cscl cscl/samples/auth.en.cscl "Every session belongs to exactly one account."
+```
+
+| 文 | 結果 |
+|---|---|
+| Every session belongs to exactly one account. | `session[all] : session { belongs_to[1](_, account) }` |
+| No session belongs to an account that at least three failures happened on. | `session[all] : not(session { belongs_to(_, account { happened_on[3..](failure, _) }) })` |
+| A session belongs to an account. | 2 通り（どれも／ある）。選ばずに並べる |
+| No session must belong to an account. | 読まない（してはならない／する必要がない）。読めた部分だけを出す |
+| A user who failed three times cannot log in. | 読めない。辞書に無い語を並べる: user, failed, times, cannot, log, in |
+
+- 言語は道具に入っていない。語順（`order`）、語の区切り（`gap`）、複数形、言い換え（`same`）まで、辞書 `dict/en.cscl` と `dict/ja.cscl` にある。
+- 射の両端に合わない読みは捨てる。that がどちらに掛かるかの一部は、これで決まる。
+- `[OK]` は「1 通りに読めた」こと。元の文と同じ意味かは、読み戻し（`reads`）を見て**筆者**が決める。筆者は人とは限らず、多くは LLM になる。
+- 決めた結果は、答えとして別に残さず、文を書き直して残す。2 通りのときに出す `choose` の文は、どれもそのまま渡せば 1 通りに読める。
+- 筆者が LLM だと、自分の書いたものをそのまま認めてしまうことがある。それを防ぐ仕組みは、まだ無い。
+
+### 辞書に無い語から、足すものの案を出す
+
+無い語を「名詞なら」「動詞なら」と仮に置き、文が実際に読めたものだけを案にする。語の意味は推測しない。
+
+| 文 | 案 |
+|---|---|
+| Every user owns exactly one account. | `user = object`、`owns = morphism(user, account)` |
+| Every session that a user starts belongs to an account. | `user = object`、`starts = morphism(user, session)` |
+| Every session expires. | `expires = morphism(session, something)`。射には 2 つの端が要る。何に対してかを文が言っていないので `something` になる |
+
+- 案をそのまま足すと、同じ文が 1 通りに読める（検査に入れてある）。
+- 1 文に無い語が 4 つ以上あると、案は出さない。文を短くする。
+- 名詞か動詞かと、どの種類の間の射かは文の形から決まる。同じ両端を持つ射がもうあれば `differs_from:[belongs_to]` のように並べる。そのどれとも違うことを種差で書けなければ、足さずに、ある語で書き直す。書けたかどうかは、まだ道具は確かめない。
+
+まだ: 日本語の普通の文（助詞の省略、「必ず」「できない」）。
+
+### 普通の文で遷移を書く
+
+新しい記号は要らない。`moves_to` は普通の射なので、同じ道具で読める。
+
+> Every state that stands at a byte that amounts to 191 moves only to a state that holds a number that that byte takes.
+
+```
+byte { worth(_, 191) }[all] : byte { at[0](state { moves_to(_, state { di[0](_, integer { given(_byte, _) }) }) }, _) }
+```
+
+これは `samples/processor/move.cscl` で手で書いた `law_di` と同じ式になる。読み取りに足したのは 2 つ。
+
+- **`only`**: 「〜にだけ移る」を「そうでないものには移らない」と読む。否定を二重に書く手間は道具が引き受ける。
+- **主語の中のものを、後ろで指す**: `that byte` は主語の中のバイトを指す。そのままでは式にできないので、バイトのほうを主語にして組み直す。
+
+`No state that ... moves to a state that holds no number ...` と書いても、同じ式になる。`and that ...` の掛かり先が 2 通りある文は、選ばずに両方を出す。
+
+射の両端の種類が合わないときは、どこが合わないかを言う（`code:ends_differ / of:[kept_in: is morphism(record, source), said of (statement, record)]`）。
+
+記憶も同じ入口で書く。1 通りに読めて、足しても記憶の検査が通るときだけ入る。
+
+```
+sh cscl/note.sh interpretation text_first writer_settles "Every statement must come from a text."
+```
+
+まだ: 値の増減（`[+1]`）、変わらないものの扱い、ログインの遷移。
+
+### コメントを外して分かった穴
+
+見本にあったコメントのうち、種差に書けていなかったもの。語が辞書のどこにも無いことが多い。
+
+| 所 | コメントにしか無かったこと | 足りない語 |
+|---|---|---|
+| `words.cscl` の `mov_di` `mov_ax` `syscall` | プロセッサの命令である | プロセッサ、レジスタ、呼び出し |
+| `exit.cscl` の 60 | システムに「終わり」を頼む番号 | システム、頼む |
+| `exit.cscl` の `segment` から `steps` | 種類、権利、ファイルのどこから、メモリのどこへ（2 回）、長さ（2 回）、区切り | 権利、メモリ |
+| `exit.cscl` の `version` から `no_table` | 64 ビット、どのプロセッサ向けか、表の大きさと数 | 欄、表 |
+| `samples/file/exit.cscl` | 読み込む先は 0x400000、始まりは 0x400078 | メモリ、番地 |
+
+### 4 を状態の構文だけで書けるか
+
+`mov`（バイト 191 の次の値をレジスタに入れる）を、状態から状態への射 `moves_to` で書いてみた。
+
+| 書きたいこと | 状態の構文では |
+|---|---|
+| **前**の状態の値を、**後**の状態が引き継ぐ | 書ける。ただし**後の状態の側から**書く: `after_mov[all] : state { ax(_, integer { ax(state { moves_to(_, _state) }, _) }) }`。前の状態の側から `_state` と書くと、拒まれずに「後の状態が、後の状態自身の値を持つ」という別の意味になる |
+| 今いる位置の**次の**位置 | 書ける。`next = successor(integer, integer)` を足した |
+| 書かなかったレジスタは**変わらない** | 1 つずつ書く以外に無い。レジスタの数だけ増える |
+
+前は、1 つ目を「書けない」としていた。誤りだった。遷移に別の構文が要るかどうかは、残る 2 点、つまり「変わらないこと」の量と、1 つ目の書き間違いやすさで決めることになる。
+`mov` 1 つの文で語を 10 個使い、規範の上限の 7 個を超える点は、文を分ければ済む。
+
+道具（ファイルを書き出すもの）と検査は Rust や Lean のままでよい。無くすのは、動くときに Rust が間に立つこと。
+

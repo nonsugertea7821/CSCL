@@ -1,0 +1,8 @@
+account, password, attempt, session = object
+failed     = morphism(attempt, account)
+belongs_to = morphism(session, account)
+tried      = morphism(attempt, password)
+locked     = account { failed[3..](attempt, _) }
+owned      = locked[all] : account { belongs_to[0](session, _) }
+bound      = session[all] : session { belongs_to[1](account) }
+hole       = session[1..] : session { belongs_to(locked) }

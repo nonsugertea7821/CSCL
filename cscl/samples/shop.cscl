@@ -1,4 +1,3 @@
--- A thing made of another thing, and what may run at one time.
 thing account "口座" has password "合言葉" text, failures "失敗" number, limit "期限" number
 concept locked is account with failures (number with at_least 3)
 concept barred is locked with limit (number with at_least 9)
@@ -13,10 +12,8 @@ thing shop "店" has owner "主" account, sales "売上" number
 change open of shop by text at number when sales at_least 0 then owner login by at
 change sell of shop when sales at_least 0 then sales + 1
 
--- What holds of the wider concept is there for the narrower one.
 claim login of barred gives locked
 
--- Either order gives the same, so the two may run at one time.
 claim note beside note of account
 claim note beside clear of account
 claim sell beside open of shop

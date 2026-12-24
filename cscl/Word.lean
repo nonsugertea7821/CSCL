@@ -23,10 +23,20 @@ initialize words : SimplePersistentEnvExtension Name (Array Name) ←
 
 /-! What is outside Lean: people, documents, events. Nothing is known of such a thing but what is said of it in CSCL, so
 the `n`th kind and the `n`th link are left open. What is proved of them holds whatever they are. -/
-opaque Element : Type
-/-- Each thing outside is of one kind, so what is of one kind is of no other. -/
-opaque objectOf : Element → Nat
-def object (n : Nat) (x : Element) : Prop := objectOf x = n
+opaque Outside : Type
+opaque kindOf : Outside → Nat
+/-- What can be spoken of: a thing outside, or a number, of which Lean knows all. -/
+inductive Element where
+  | outside (x : Outside)
+  | number (n : Nat)
+/-- Each thing outside is of one kind, so what is of one kind is of no other; a number is of none of them. -/
+def objectOf : Element → Option Nat
+  | .outside x => some (kindOf x)
+  | .number _ => none
+def object (n : Nat) (x : Element) : Prop := objectOf x = some n
+def Number (x : Element) : Prop := objectOf x = none
+/-- `y` is the number that comes next after `x`. -/
+def Successor (x y : Element) : Prop := ∃ n, x = .number n ∧ y = .number (n + 1)
 opaque morphism : Nat → Element → Element → Prop
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
 def Sentence (x : Element) : Prop := object 0 x
@@ -40,7 +50,7 @@ opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Element, ``objectOf, ``object, ``morphism, ``ToHold, ``Sentence, ``content, ``Many].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``morphism, ``ToHold, ``Sentence, ``content, ``Many].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 

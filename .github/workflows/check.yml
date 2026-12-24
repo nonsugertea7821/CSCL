@@ -1,8 +1,10 @@
 name: check
 on:
+  # 1 つのコミットに検査は 1 本。ブランチは PR で、main はマージの後で確かめる
   push:
+    branches: [main]
   pull_request:
-# 同じブランチの push と pull_request の二重起動は、あとの 1 本だけ残す
+# 新しいコミットが来たら、古いコミットの検査はやめる
 concurrency:
   group: check-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true

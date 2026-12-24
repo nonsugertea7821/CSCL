@@ -1,0 +1,3 @@
+error: [FAIL] line:1 / code:comment / of:human
+error: [FAIL] line:5 / code:comment / of:signed / reads:ある人が書いた発言
+[INFO] uses:3 / limit:7 / of:signed / reaches:3 / limit:59 / of:signed

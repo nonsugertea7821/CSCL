@@ -28,15 +28,109 @@ syntax (name := adjectiveEntry) &"adjective " ident ppSpace str ident &" after "
 syntax (name := degreeEntry) &"degree " ident ppSpace str : cscl_entry
 syntax (name := sayEntry) &"say " ident ":" ident,+ : cscl_entry
 
+/-- What comes after what. -/
+syntax (name := orderEntry) &"order " ident ":" ident,+ : cscl_entry
+/-- What stands between two words. -/
+syntax (name := gapEntry) &"gap " str : cscl_entry
+/-- The form a word takes before certain letters. -/
+syntax (name := soundEntry) &"sound " str &" before " str str : cscl_entry
+/-- A word that is only another way to say one that is there. It is read, and never written. -/
+syntax (name := sameEntry) &"same " str &" as " str : cscl_entry
+/-- Endings that tell one from more than one, and what stands before the verb when it is denied. `with`: the verb that helps,
+said of one, of more, and after "must". -/
+syntax (name := numberEntry) &"ending " ident ppSpace str &" many " str (&" not " str)? (&" with " str str str)? : cscl_entry
+syntax (name := prepositionEntry) &"preposition " ident ppSpace str : cscl_entry
+syntax (name := nounNumberEntry) &"noun " ident ppSpace str &" with " ident : cscl_entry
+syntax (name := verbNumberEntry) &"verb " ident ppSpace str ident (&" before " ident)? : cscl_entry
+
 /-- One word of CSCL for one word of Lean. The notation has no words of its own: the marks do the joining, and what a word between
 them does is what the Lean word it is tied to does. -/
 syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
+/-- What the mark that plays a part looks like. -/
+syntax (name := signEntry) &"sign " ident ppSpace str : cscl_entry
 initialize ties : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 /-- What a word is tied to. -/
 def tied (i : Syntax) : CommandElabM (Option Name) := return ((ties.getState (← getEnv)).find? (·.1 == i.getId.eraseMacroScopes)).map (·.2)
 
+/-! ## Marks
+
+The notation is told by its marks, and what they look like is told by the dictionary. The syntax in Lean has a token for each part
+a mark plays, `§is` and so on; a source is brought to these tokens before it is read. -/
+
+def signRoles : List String := ["names", "open_differentia", "close_differentia", "open_ends", "close_ends", "open_count", "close_count",
+  "up_to", "is", "itself", "and", "remark"]
+initialize signs : SimplePersistentEnvExtension (String × String) (Array (String × String)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+def nameChar (c : Char) : Bool := c.isAlphanum || c == '_'
+
+def newSign (role look : String) : CommandElabM Unit := do
+  let all := signs.getState (← getEnv)
+  unless signRoles.contains role do throwError "[FAIL] entry:{role} / code:no_such_part"
+  if look.isEmpty || look.toList.any fun c => c.isAlphanum || c.isWhitespace || c == '§' then throwError "[FAIL] entry:{role} / code:not_a_mark / text:\"{look}\""
+  if let some (r, _) := all.find? fun (r, l) => r == role || l == look then throwError "[FAIL] entry:{role} / code:entry_twice / as:{r}"
+  modifyEnv (signs.addEntry · (role, look))
+
+/-- What a mark looks like. -/
+def sign (role : String) : CommandElabM String :=
+  return (((signs.getState (← getEnv)).find? (·.1 == role)).map (·.2)).getD s!"<{role}>"
+
+/-- The lines on which a comment begins, those that follow one another as one. What a comment says is not in the source: it is either a
+differentia that is not told, or a reason that is not recorded, or it says again what is there. So there is none. -/
+def commentLines (look s : String) : List Nat := Id.run do
+  let mark := look.toList
+  let mut hit : List Nat := []
+  let mut last := 0
+  for (line, n) in (s.splitOn "\n").zipIdx 1 do
+    let mut cs := line.toList
+    let mut quoted := false
+    repeat
+      let c :: rest := cs | break
+      if !quoted && mark.isPrefixOf cs then
+        if last + 1 != n || hit.isEmpty then hit := hit ++ [n]
+        last := n
+        break
+      if c == '"' then quoted := !quoted
+      cs := rest
+  return hit
+
+def refuseComments (path s : String) : CommandElabM Unit := do
+  let ls := commentLines "--" s
+  unless ls.isEmpty do logError m!"[FAIL] file:{path} / code:comment / lines:{ls}"
+
+/-- A source with its marks replaced by the tokens for their parts, line for line. Of two marks that fit, the longer one is meant. -/
+def signed (s : String) : CommandElabM String := do
+  let all := ((signs.getState (← getEnv)).map fun (r, l) => (r, l.toList)).qsort fun a b => a.2.length > b.2.length
+  let mut out := ""
+  let mut cs := s.toList
+  repeat
+    let c :: rest := cs | break
+    if c == '§' then throwError "[FAIL] code:not_cscl / text:\"{c}\""
+    if c.isAlphanum then
+      out := out ++ String.ofList (cs.takeWhile nameChar)
+      cs := cs.dropWhile nameChar
+    else if let some (role, look) := all.find? (·.2.isPrefixOf cs) then
+      if role == "remark" then cs := cs.dropWhile (· != '\n')
+      else
+        out := out ++ s!" §{role} "
+        cs := cs.drop look.length
+    else
+      out := out.push c
+      cs := rest
+  return out
+
+/-- A message in which the parts are the marks again. -/
+def unsigned (s : String) : CommandElabM String := do
+  let all := (signs.getState (← getEnv)).qsort fun a b => a.1.length > b.1.length
+  return all.foldl (fun s (r, l) => s.replace s!"§{r}" l) s
+
 def entryTokens : Parser.TokenTable := [":", ","].foldl (fun t s => t.insert s s) {}
+
+def newRule (kind key text : String) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  if (b.rule kind key).isSome then throwError "[FAIL] entry:{key} / code:entry_twice / kind:{kind}"
+  modifyEnv (entries.addEntry · { name := (Name.mkSimple kind).str key, text := some (.rule text) })
 
 def entry (stx : Syntax) : CommandElabM Unit := do
   let env ← getEnv
@@ -53,14 +147,16 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     return ts[0]!
   -- One text, one entry; one entry, one morpheme: a text that other entries make up is refused.
   let own (kind : String) (ts : Array String) (whole : String) : CommandElabM Unit := do
-    if all.any fun (k, n, _) => n == key && (k == kind || !["particle", "ending", "mark"].contains k) then
+    if all.any fun (k, n, _) => n == key && (k == kind || !["particle", "preposition", "ending", "mark"].contains k) then
       throwError "[FAIL] entry:{key} / code:entry_twice"
     if kind != "ending" then
       let words : Array (String × String) := all.filterMap fun (k, n, ts) => if k == "ending" then none else some (n, ts.back!)
       if let some (n, _) := words.find? (·.2 == whole) then
         throwError "[FAIL] entry:{key} / code:same_text / as:{n} / text:\"{whole}\""
       let b : Book := words.map fun (n, t) => { name := n.toName, text := some (.noun t) }
-      if b.cuts whole.toList then throwError "[FAIL] entry:{key} / code:more_than_one_word / text:\"{whole}\""
+      -- Where words are set apart, one that is written as one is one.
+      let gap := Book.gap (entries.getState env)
+      if (if gap.isEmpty then b.cuts whole.toList else ["noun", "particle"].contains kind && (whole.splitOn gap).length > 1) then throwError "[FAIL] entry:{key} / code:more_than_one_word / text:\"{whole}\""
     modifyEnv (pieces.addEntry · (kind, key, ts.push whole))
   let word (t : Text) : CommandElabM Unit := modifyEnv (lexicon.addEntry · (name, t))
   match stx.getKind with
@@ -72,6 +168,7 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     if let some (w, l) := (ties.getState env).find? fun (w, l) => w == name || l == lean then
       throwError "[FAIL] entry:{key} / code:tied_twice / as:{w} / to:{l}"
     modifyEnv (ties.addEntry · (name, lean))
+  | ``signEntry => newSign key (text 2)
   | ``nounEntry => own "noun" #[] (text 2); word (.noun (text 2))
   | ``particleEntry => own "particle" #[text 4] (text 2)
   | ``endingEntry => own "ending" #[text 2, text 4, text 6, text 8, if (stx.getArg 9).getNumArgs > 1 then (⟨(stx.getArg 9).getArg 1⟩ : TSyntax `str).getString else ""] ""
@@ -108,8 +205,39 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     word (.relation (text 2 ++ of) (text 2 ++ be ++ no) none)
   | ``sayEntry =>
     let ms := (stx.getArg 3).getSepArgs.map (·.getId.toString)
-    let text := String.join (← ms.toList.mapM mark)
+    let b : Book := entries.getState env
+    let text := b.join (← ms.toList.mapM mark)
     modifyEnv (entries.addEntry · { name := `Mark ++ ("end_" ++ key).toName, text := some (.mark text) })
+  | ``orderEntry =>
+    let ms := (stx.getArg 3).getSepArgs.map (·.getId.toString)
+    newRule "order" key (" ".intercalate ms.toList)
+  | ``gapEntry => newRule "gap" "words" (text 1)
+  | ``soundEntry => newRule "sound" (text 1) s!"{text 3} {text 4}"
+  | ``sameEntry => newRule "same" (text 1) (text 3)
+  | ``numberEntry =>
+    let no := if (stx.getArg 5).getNumArgs > 1 then (⟨(stx.getArg 5).getArg 1⟩ : TSyntax `str).getString else ""
+    let help (i : Nat) := if (stx.getArg 6).getNumArgs > 1 then (⟨(stx.getArg 6).getArg i⟩ : TSyntax `str).getString else ""
+    own "ending" #[text 2, text 4, no, help 1, help 2, help 3] ""
+  | ``prepositionEntry => own "preposition" #[] (text 2)
+  | ``nounNumberEntry =>
+    let e ← piece "ending" 4
+    own "noun" #[] (text 2 ++ e[0]!)
+    newRule "many" (text 2 ++ e[0]!) (text 2 ++ e[1]!)
+    word (.noun (text 2 ++ e[0]!))
+  | ``verbNumberEntry =>
+    let e ← piece "ending" 3
+    let b : Book := entries.getState env
+    let after ← if (stx.getArg 4).getNumArgs == 0 then pure "" else do
+      let n := ((stx.getArg 4).getArg 1).getId.toString
+      let some (_, _, ts) := all.find? fun (k, m, _) => k == "preposition" && m == n | throwError "[FAIL] entry:{key} / code:no_preposition / name:{n}"
+      pure ts[0]!
+    let yes := b.join [e[3]!, text 2 ++ e[0]!, after]
+    own "verb" #[] yes
+    -- After "must" and "not" a verb is without its ending, or as it is said of more.
+    let bare := text 2 ++ (if e[0]! == e[1]! then "" else e[1]!)
+    newRule "many" yes (b.join [e[4]!, text 2 ++ e[1]!, after])
+    newRule "bare" yes (b.join [e[5]!, bare, after])
+    word (.relation yes (b.join [e[2]!, bare, after]) none)
   | _ => throwUnsupportedSyntax
 
 /-- The two texts for "has it as its part named so", from the pieces of the dictionary. -/
@@ -137,6 +265,7 @@ def readFile (path : String) (cat : Name) (tokens : Parser.TokenTable) : Command
   readText (← IO.FS.readFile path) path cat tokens
 
 def dictionary (path : String) : CommandElabM Unit := do
+  refuseComments path (← IO.FS.readFile path)
   for (s, l) in ← readFile path `cscl_entry entryTokens do
     try entry s catch e => logError m!"line:{l} / {e.toMessageData}"
 

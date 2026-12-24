@@ -1,10 +1,11 @@
 error: [FAIL] word:Memory.long_form / code:same_content / as:Memory.full
-error: line:10 / [FAIL] code:wrong_kind / at:seen_by / expected:human / found:push
-error: line:11 / [FAIL] code:itself_missing / at:seen_by
-error: line:12 / [FAIL] code:end_missing / at:seen_by
-error: line:13 / [FAIL] record:always / code:same_by_claim / words:[push, seen] / from:[always]
-error: line:14 / [FAIL] record:all_seen / code:same_by_claim / words:[push, seen] / from:[all_seen]
+error: line:9 / [FAIL] code:wrong_kind / at:seen_by / expected:human / found:push
+error: line:10 / [FAIL] code:itself_missing / at:seen_by
+error: line:11 / [FAIL] code:end_missing / at:seen_by
+error: line:12 / [FAIL] record:always / code:same_by_claim / words:[push, seen] / from:[always]
+error: line:13 / [FAIL] record:all_seen / code:same_by_claim / words:[push, seen] / from:[all_seen]
 [OK] record:part / ある原稿はあるLean文を含む原稿だ
-error: line:17 / [FAIL] word:must / code:word_of_lean
-error: line:18 / [FAIL] word:seen / code:already_named
+error: line:16 / [FAIL] word:must / code:word_of_lean
+error: line:17 / [FAIL] word:seen / code:already_named
 [INFO] uses:3 / limit:7 / of:seen / reaches:4 / limit:59 / of:part
+[INFO] facts:1 / hold_together:yes / size:1

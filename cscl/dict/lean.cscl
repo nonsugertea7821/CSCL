@@ -1,7 +1,20 @@
--- Words of CSCL, each for one word of Lean.
 tie object to Cscl.object
 tie morphism to Cscl.morphism
 tie sentence to Cscl.Sentence
+tie number to Cscl.Number
+tie successor to Cscl.Successor
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold
+sign names "="
+sign open_differentia "{"
+sign close_differentia "}"
+sign open_ends "("
+sign close_ends ")"
+sign open_count "["
+sign close_count "]"
+sign up_to ".."
+sign is ":"
+sign itself "_"
+sign and ","
+sign remark "--"

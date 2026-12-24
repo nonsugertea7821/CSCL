@@ -1,4 +1,3 @@
--- A definition is short for what it is defined by, so `plain` tells nothing apart; a claim would.
 source, lean_text, program, processor = object
 contains = morphism(source, lean_text)
 runs_on  = morphism(program, processor)
