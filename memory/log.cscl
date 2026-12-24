@@ -90,3 +90,9 @@ programmer = object
 given_to   = morphism(explanation, programmer)
 for_programmers = interpretation { because(one_example), saying(must(explanation[all] : explanation { given_to(programmer) })) }
 told_so         = report { because(for_programmers), saying(explanation[1..] : explanation { given_to(programmer) }) }
+
+-- A morphism is what holds or not, to be proved; it is no function that gives back a truth value, and is not to be told as one.
+boolean   = object
+speaks_of = morphism(syntax, boolean)
+no_boolean = interpretation { because(purpose), saying(must(syntax[all] : syntax { speaks_of[0](boolean) })) }
+none_there = report { because(no_boolean), saying(syntax[all] : syntax { speaks_of[0](boolean) }) }

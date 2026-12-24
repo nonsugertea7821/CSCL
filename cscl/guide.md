@@ -8,11 +8,12 @@ CSCL でまず書くのは、処理ではなく**仕様**です。データモ�
 | CSCL | SQL なら | 型で言えば |
 |---|---|---|
 | `account = object` | テーブル | 型（中身は空） |
-| `belongs_to = morphism(session, account)` | 中間テーブル（多対多） | `(s: Session, a: Account) => boolean` |
+| `belongs_to = morphism(session, account)` | 中間テーブル（多対多） | 組の集合 `Set<[Session, Account]>` |
 | `session { belongs_to(_, account) }` | `WHERE EXISTS (...)` で絞ったビュー | 絞り込んだ型 |
 | `session[all] : session { belongs_to[1](_, account) }` | `NOT NULL` の外部キー列 `account_id` | フィールド `account: Account` |
 
 列や `NULL` はありません。関係は全部 `morphism` で、多対多から始まり、制約を足して狭めます。
+`true` と `false` もありません。`belongs_to` は、呼ぶと真偽を返す関数ではなく、「属する」という関係そのものです。成り立つかどうかは、書いた前提から証明します。
 
 ## 1. データモデルを書く
 

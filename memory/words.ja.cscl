@@ -63,3 +63,5 @@ verb made_of "成" ru after kara
 verb born_from "生まれ" iru after kara turned ga
 noun programmer "プログラマ"
 verb given_to "向け" iru after ni done
+noun boolean "真偽"
+verb speaks_of "触れ" iru after ni
