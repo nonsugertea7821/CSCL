@@ -1,0 +1,52 @@
+integer = number
+next    = successor(integer, integer)
+step, cell = object
+kind    = morphism(step, integer)
+after   = morphism(step, step)
+writes, reads, given = morphism(step, integer)
+left_by = morphism(cell, step)
+placed, holds = morphism(cell, integer)
+renews  = morphism(cell, cell)
+meets   = morphism(step, cell)
+
+one_step = step[all] : step { kind[1](_, integer), after[..1](_, step), after[..1](step, _), given[..1](_, integer), reads[..1](_, integer) }
+one_cell = cell[all] : cell { left_by[1](_, step), placed[1](_, integer), holds[1](_, integer), renews[..1](_, cell) }
+one_met  = step[all] : step { meets[..1](_, cell) }
+cells_a  = step[all] : step { left_by(cell { placed(_, 1) }, _), left_by(cell { placed(_, 2) }, _), left_by(cell { placed(_, 3) }, _) }
+cells_b  = step[all] : step { left_by(cell { placed(_, 4) }, _), left_by(cell { placed(_, 7) }, _), left_by(cell { placed(_, 16) }, _) }
+
+later    = cell { left_by(_, step { after(_, step) }) }
+renewed  = later[all] : later { renews(_, cell { left_by(_, step { after(step { left_by(_later, _) }, _) }) }) }
+in_place = later[all] : later { renews(_, cell { placed(_, integer { placed(_later, _) }) }) }
+untouched = later { left_by(_, step { writes[0](_, integer { placed(_later, _) }) }) }
+stays    = untouched[all] : untouched { holds(_, integer { holds(cell { renews(_untouched, _) }, _) }) }
+
+written  = later { left_by(_, step { writes(_, integer { placed(_later, _) }) }) }
+reader   = step { reads(_, integer) }
+met      = reader[all] : reader { meets(_, cell { left_by(_, step { after(_reader, _) }) }) }
+met_at   = reader[all] : reader { meets(_, cell { placed(_, integer { reads(_reader, _) }) }) }
+
+loaded = written { left_by(_, step { kind(_, 1) }) }
+loads  = loaded[all] : loaded { holds(_, integer { given(step { left_by(_loaded, _) }, _) }) }
+copied = written { left_by(_, step { kind(_, 2) }) }
+copies = copied[all] : copied { holds(_, integer { holds(cell { meets(step { left_by(_copied, _) }, _) }, _) }) }
+turning = step { kind(_, 3), after(_, step { left_by(cell { placed(_, 16), holds(_, 1) }, _) }) }
+turned  = written { left_by(_, turning) }
+turns   = turned[all] : turned { holds(_, integer { holds(cell { meets(step { left_by(_turned, _) }, _) }, _) }) }
+resting = step { kind(_, 3), after(_, step { left_by(cell { placed(_, 16), holds(_, 0) }, _) }) }
+kept    = written { left_by(_, resting) }
+keeps   = kept[all] : kept { holds(_, integer { holds(cell { renews(_kept, _) }, _) }) }
+comparing = step { kind(_, 4) }
+even    = comparing { meets(_, cell { holds(_, integer { given(_comparing, _) }) }) }
+uneven  = comparing { meets[0](_, cell { holds(_, integer { given(_comparing, _) }) }) }
+matched = written { left_by(_, even) }
+matches = matched[all] : matched { holds(_, 1) }
+missed  = written { left_by(_, uneven) }
+misses  = missed[all] : missed { holds(_, 0) }
+lowered = written { placed(_, 3), left_by(_, step { kind(_, 5) }) }
+lowers  = lowered[all] : lowered { holds(_, integer { next(_, integer { holds(cell { renews(_lowered, _) }, _) }) }) }
+raising = step { kind(_, 6) }
+raised  = written { left_by(_, raising) }
+raises  = raised[all] : raised { holds(_, integer { next(integer { holds(cell { left_by(_, step { after(step { left_by(_raised, _) }, _) }) }, _) }, _) }) }
+taken   = written { placed(_, 4), left_by(_, step { kind(_, 8) }) }
+takes   = taken[all] : taken { holds(_, integer { given(step { left_by(_taken, _) }, _) }) }

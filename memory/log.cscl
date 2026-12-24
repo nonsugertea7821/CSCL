@@ -216,3 +216,4 @@ readings_kept = interpretation { because(observation_fixed), saying(must(stateme
 readings_counted = report { because(readings_kept), saying(observation[1..] : observation { stands_for[1](_, state) }) }
 reading_written = report { because(readings_kept), saying(statement { contradicts[0](_, statement) }[1..] : statement { comes_from(_, text) }) }
 check_runs_on = report { because(reading_written), saying(change { follows_from(_, text) }[1..] : change { runs_on(_, processor) }) }
+command_told_whole = report { because(readings_kept), saying(command { given_with(_, processor) }[1..] : command { turns_into[1](_, change) }) }

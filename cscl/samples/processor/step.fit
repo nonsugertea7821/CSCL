@@ -1,0 +1,3 @@
+lowering[1..] : step { after(_, step { left_by(cell { placed(_, 3), holds(_, 5) }, _), left_by(cell { placed(_, 1), holds(_, 9) }, _) }), left_by(cell { placed(_, 3), holds(_, 4) }, _), left_by(cell { placed(_, 1), holds(_, 9) }, _) }
+lowering[1..] : step { after(_, step { left_by(cell { placed(_, 3), holds(_, 5) }, _), left_by(cell { placed(_, 1), holds(_, 9) }, _) }), left_by(cell { placed(_, 3), holds(_, 5) }, _) }
+lowering[1..] : step { after(_, step { left_by(cell { placed(_, 3), holds(_, 5) }, _), left_by(cell { placed(_, 1), holds(_, 9) }, _) }), left_by(cell { placed(_, 1), holds(_, 8) }, _) }

@@ -1,0 +1,16 @@
+noun step "step" with plural
+noun cell "cell" with plural
+noun integer "number" with plural
+verb next "precede" s
+verb runs "run" s
+verb after "follow" s
+verb left_by "left" done before by
+verb placed "placed" done before at
+verb holds "hold" s
+verb renews "renew" s
+verb writes "write" s
+verb kind "amount" s before to
+noun later "later" of cell
+noun untouched "untouched" of cell
+noun lowered "lowered" of cell
+noun lowering "lowering" of step

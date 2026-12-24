@@ -1,0 +1,26 @@
+integer = number
+next    = successor(integer, integer)
+step, cell = object
+kind    = morphism(step, integer)
+after   = morphism(step, step)
+writes  = morphism(step, integer)
+left_by = morphism(cell, step)
+placed  = morphism(cell, integer)
+holds   = morphism(cell, integer)
+renews  = morphism(cell, cell)
+
+one_step = step[all] : step { kind[1](_, integer), after[..1](_, step), after[..1](step, _) }
+one_cell = cell[all] : cell { left_by[1](_, step), placed[1](_, integer), holds[1](_, integer), renews[..1](_, cell) }
+cells    = step[all] : step { left_by(cell { placed(_, 3) }, _), left_by(cell { placed(_, 1) }, _) }
+
+later   = cell { left_by(_, step { after(_, step) }) }
+renewed = later[all] : later { renews(_, cell { left_by(_, step { after(step { left_by(_later, _) }, _) }) }) }
+in_place = later[all] : later { renews(_, cell { placed(_, integer { placed(_later, _) }) }) }
+
+untouched = later { left_by(_, step { writes[0](_, integer { placed(_later, _) }) }) }
+stays     = untouched[all] : untouched { holds(_, integer { holds(cell { renews(_untouched, _) }, _) }) }
+
+lowering = step { kind(_, 1) }
+lowers   = lowering[all] : step { writes[1](_, integer), writes(_, 3) }
+lowered  = later { placed(_, 3), left_by(_, lowering) }
+falls    = lowered[all] : lowered { holds(_, integer { next(_, integer { holds(cell { renews(_lowered, _) }, _) }) }) }

@@ -52,6 +52,9 @@ grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
+# What one command does to what is kept in each place, and that what it does not write stays: one outcome that is so and two that are not.
+printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/step.cscl" in "samples/processor/step.en.cscl" fit %s\nend Memory\n' "$(sed 's/.*/"&"/' samples/processor/step.fit | paste -sd,)" > "$out/step.lean"
+{ lean $load "$out/step.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/step.txt" || true; } & pids="$pids $!"
 # Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
 sed "s/\[132\]/[132..]/" samples/file/exit.cscl > "$out/open.cscl"
 # One instruction and its number more: no other line changes, and the places come out anew.
@@ -142,6 +145,7 @@ grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/logi
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }
+diff samples/processor/step.txt "$out/step.txt" || { echo "[FAIL] check:language / code:sample_differs / of:step"; exit 1; }
 for p in $written; do wait "$p" || true; done
 runs() { # file, what it is to give back
   [ -f "$out/$1" ] || { cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_written / of:$1"; exit 1; }

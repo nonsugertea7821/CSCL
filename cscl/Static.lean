@@ -102,7 +102,16 @@ def names (rs : Array Record) : String := "[" ++ ", ".intercalate (rs.toList.map
 /-! ## A drawing in which all that is laid down holds -/
 
 def Book.rules (rs : Array Record) (b : Book) : List (Target × List Dif) :=
-  (rs.toList.filter fun r => r.what.all && !r.what.denied).map fun r => (r.what.subject, (b.flat r.what.says).2)
+  let all := (rs.toList.filter fun r => r.what.all && !r.what.denied).map fun r => (r.what.subject, (b.flat r.what.says).2)
+  -- Where there is at most one thing to go to, all that is told of it is told of the same: it is looked for by all of it together.
+  let one (r : Name) (u : Bool) := all.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
+  let joined := all.map fun (s, ds) => (s, ds.map fun
+    | .mk .some r u (.con g es) => if !one r u then .mk .some r u (.con g es) else
+      .mk .some r u (.con g (all.flatMap fun (s', ds') => if !s.beq s' then [] else ds'.flatMap fun
+        | .mk .some r' u' (.con g' es') => if r == r' && u == u' && (b.flat (.word g)).1 == (b.flat (.word g')).1 then (b.flat (.con g' es')).2 else []
+        | _ => []))
+    | d => d)
+  joined
 
 /-- Does the statement hold in the drawing? -/
 def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool := do

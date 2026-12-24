@@ -1,0 +1,13 @@
+[OK] record:one_step / every step is a step which amounts to exactly 1 number and which follows at most 1 step and which at most 1 step follows
+[OK] record:one_cell / every cell is a cell which is left by exactly 1 step and which is placed at exactly 1 number and which holds exactly 1 number and which renews at most 1 cell
+[OK] record:cells / every step is a step which a (cell which is placed at 3) is left by and which a (cell which is placed at 1) is left by
+[OK] record:renewed / every later cell is a later cell which renews a (cell which is left by a (step which a (step which that later cell is left by) follows))
+[OK] record:in_place / every later cell is a later cell which renews a (cell which is placed at a (number which that later cell is placed at))
+[OK] record:stays / every untouched cell is an untouched cell which holds a (number which a (cell which that untouched cell renews) holds)
+[OK] record:lowers / every lowering step is a step which writes exactly 1 number and which writes 3
+[OK] record:falls / every lowered cell is a lowered cell which holds a (number which precedes a (number which a (cell which that lowered cell renews) holds))
+[INFO] uses:7 / limit:7 / of:one_cell / reaches:13 / limit:59 / of:falls
+[INFO] facts:8 / hold_together:unknown / no_case_of:[falls]
+[OK] fits:"some lowering step is a step which follows a (step which a (cell which is placed at 3 and which holds 5) is left by and which a (cell which is placed at 1 and which holds 9) is left by) and which a (cell which is placed at 3 and which holds 4) is left by and which a (cell which is placed at 1 and which holds 9) is left by"
+error: [FAIL] fits:"some lowering step is a step which follows a (step which a (cell which is placed at 3 and which holds 5) is left by and which a (cell which is placed at 1 and which holds 9) is left by) and which a (cell which is placed at 3 and which holds 5) is left by" / code:no_case / against:[falls]
+error: [FAIL] fits:"some lowering step is a step which follows a (step which a (cell which is placed at 3 and which holds 5) is left by and which a (cell which is placed at 1 and which holds 9) is left by) and which a (cell which is placed at 1 and which holds 8) is left by" / code:no_case / against:[one_cell]

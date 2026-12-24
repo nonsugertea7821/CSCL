@@ -236,6 +236,19 @@ checking = cmp_at_sp { before(_, one { given(_, 42), before(_, same_cx_dx { befo
 
 命令の名前（`matching` `clearing` など）は、まだバイトの並びに付けた名前でしかない。名前どおりに働くことは、動かして確かめているだけである。
 
+### 書かないものは変わらない
+
+命令ごとに「ほかのレジスタはそのまま」と書くと、命令の数 × レジスタの数だけ文が要る。そこで「あるステップの後の、ある場所の中身」を 1 つの物（`cell`）として立てる（`samples/processor/step.cscl`）。
+
+```
+untouched = later { left_by(_, step { writes[0](_, integer { placed(_later, _) }) }) }
+stays     = untouched[all] : untouched { holds(_, integer { holds(cell { renews(_untouched, _) }, _) }) }
+```
+
+- 「変わらない」は、この 1 文だけで、全部の場所と全部の命令に効く。命令には、どこに書くか（`writes`）と、書く値だけを書く。
+- 見本は、場所 3 を 1 減らす命令 1 つ。5 → 4 は通り、5 → 5 は `falls` と、ほかの場所の 9 → 8 は `one_cell` とぶつかる。
+- ログインの 16 命令全部を追うのは、まだできていない。場面を作る所が遅い（2 ステップで 1 分を超える）。全命令の下書きは `samples/login/effects.draft.cscl` にある。検査には入っておらず、`raises` は語の数の上限を超えて拒否される。
+
 まだ: 命令を、働き（次の状態）で選ぶこと。ほかの変わらないものの扱い、起きる順番、命令の意味から要求を証明すること。
 
 ### コメントを外して分かった穴
