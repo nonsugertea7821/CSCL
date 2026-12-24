@@ -1,0 +1,11 @@
+human, source, lean_text, push = outside
+contains = outside(source, lean_text)
+seen_by  = outside(push, human)
+plain    = source { contains[0](lean_text) }
+wrong    = must(push : plain)
+turned   = lean_text { contains(source) }
+nothing  = source { contains[0..](lean_text) }
+empty    = source { contains[3..1](lean_text) }
+rule     = must(source : plain)
+again    = must(source : source { contains[0](lean_text) })
+other    = must(source : source { contains[1..](lean_text) })

@@ -1,0 +1,27 @@
+human, me, entry, statement, processor, source, lean_text, push, force, program, proof, morpheme = outside
+by        = outside(entry, human)
+saying    = outside(entry, statement)
+wanted_by = outside(statement, human)
+contains  = outside(source, lean_text)
+using     = outside(push, force)
+seen_by   = outside(push, human)
+runs_on   = outside(program, processor)
+made_of   = outside(entry, morpheme)
+
+norm      = statement { wanted_by(human) }
+record    = entry  { by(human), saying(statement) }
+decision  = record { saying(norm) }
+mine      = decision { by(me) }
+
+plain     = source { contains[0](lean_text) }
+run       = program { runs_on(processor) }
+
+plain_source = must(source : plain)
+review       = must(push { using(force) } : push { seen_by(human) })
+one_morpheme = must(entry : entry { made_of[1](morpheme) })
+round        = program[1..] : not(run)
+
+? mine : record
+? must(source[1..] : source { contains(lean_text) })
+? program : run
+? must(entry : entry { made_of[..3](morpheme) })

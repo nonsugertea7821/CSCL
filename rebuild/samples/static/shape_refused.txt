@@ -1,0 +1,7 @@
+error: line:5 / [FAIL] code:different_kinds / left:push / right:source
+error: line:6 / [FAIL] code:wrong_kind / at:contains / expected:source / found:lean_text
+error: line:7 / [FAIL] code:range_says_nothing
+error: line:8 / [FAIL] code:range_empty
+[OK] record:rule / どの原稿もどのLean文も含まない原稿でなければならない
+error: [FAIL] word:Memory.again / code:same_content / as:Memory.rule
+error: line:11 / [FAIL] record:other / code:contradicts / of:[rule]

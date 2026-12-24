@@ -24,7 +24,7 @@ structure Statement where
 What tells them apart is written: `norm` of the statement, `seen`, `claimed`. -/
 structure Record where
   name : Name
-  who : Name
+  who : Option Name
   /-- What it was seen with. Without it, nobody looked. -/
   seen : Option Name
   /-- Is it claimed, or only asked? -/
@@ -157,21 +157,9 @@ def Statement.there (s : Statement) : CommandElabM Term := do
 
 def idents (stx : Syntax) : Array Ident := ((stx.getArg 0).getArg 1).getSepArgs.map (⟨·⟩)
 
-def record (stx : Syntax) : CommandElabM Unit := do
-  let i : Ident := ⟨stx.getArg 1⟩
-  let name ← fresh i
-  let who ← known ⟨stx.getArg 3⟩
-  let opt (k : Nat) := (stx.getArg k).getNumArgs > 0 || (stx.getArg k).isAtom
-  let seen ← if opt 4 then some <$> known ⟨(stx.getArg 4).getArg 1⟩ else pure none
-  let claimed := !opt 6
-  let what ← said ⟨stx.getArg 7⟩
-  let find (j : Ident) : CommandElabM Name := do
-    let n ← fresh j
-    unless (records.getState (← getEnv)).any (·.name == n) do throwErrorAt j "[FAIL] code:no_record / name:{j.getId}"
-    return n
-  let because ← (idents (stx.getArg 8)).mapM find
-  let replaces ← (idents (stx.getArg 9)).mapM find
-  let answers ← (idents (stx.getArg 10)).mapM find
+/-- Take a record in: its content must be new, and must not disagree with those in force. -/
+def enter (i : Ident) (new : Record) : CommandElabM Unit := do
+  let { name, who := _, seen, claimed, what, because, replaces, answers } := new
   let live ← inForce
   for b in because do
     unless live.any (·.name == b) do throwError "[FAIL] record:{i.getId} / code:reason_replaced / of:{b.getString!}"
@@ -189,7 +177,6 @@ def record (stx : Syntax) : CommandElabM Unit := do
   unless (words.getState (← getEnv)).contains name do
     setEnv before
     return
-  let new : Record := { name, who, seen, claimed, what, because, replaces, answers }
   let live := live.filter fun r => !replaces.contains r.name
   let settled := live.filter (·.claimed)
   let same := settled.filter (·.what.norm == what.norm)
@@ -221,12 +208,28 @@ def record (stx : Syntax) : CommandElabM Unit := do
       throwError "[FAIL] record:{i.getId} / code:does_not_answer / of:{a.getString!}"
   logInfo m!"[OK] record:{i.getId} / {text}"
 
+def record (stx : Syntax) : CommandElabM Unit := do
+  let i : Ident := ⟨stx.getArg 1⟩
+  let who ← known ⟨stx.getArg 3⟩
+  let opt (k : Nat) := (stx.getArg k).getNumArgs > 0 || (stx.getArg k).isAtom
+  let seen ← if opt 4 then some <$> known ⟨(stx.getArg 4).getArg 1⟩ else pure none
+  let claimed := !opt 6
+  let what ← said ⟨stx.getArg 7⟩
+  let find (j : Ident) : CommandElabM Name := do
+    let n ← fresh j
+    unless (records.getState (← getEnv)).any (·.name == n) do throwErrorAt j "[FAIL] code:no_record / name:{j.getId}"
+    return n
+  let because ← (idents (stx.getArg 8)).mapM find
+  let replaces ← (idents (stx.getArg 9)).mapM find
+  let answers ← (idents (stx.getArg 10)).mapM find
+  enter i { name := ← fresh i, who := some who, seen, claimed, what, because, replaces, answers }
+
 def question (s : Statement) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   let text ← match b.say (ends (← getEnv)) s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
   let live := (← inForce).filter fun r => r.claimed && r.what.norm == s.norm
   let t ← s.term
-  let why (g : Array Record) := names g ++ " / by:[" ++ ", ".intercalate (g.toList.map fun r => r.who.getString! ++ ((r.seen.map fun s => " from " ++ s.getString!).getD "")).eraseDups ++ "]"
+  let why (g : Array Record) := names g ++ " / by:[" ++ ", ".intercalate (g.toList.map fun r => (r.who.map (·.getString!)).getD "" ++ ((r.seen.map fun s => " from " ++ s.getString!).getD "")).eraseDups ++ "]"
   if let some g ← grounds live t then logInfo m!"[YES] {text} / from:{why g}"
   else if let some g ← grounds live (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{why g}"
   else logInfo m!"[OPEN] {text}"

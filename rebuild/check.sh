@@ -7,7 +7,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export LEAN_PATH="$out"
-for m in Word Notation Lexicon Front Dict Static; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+for m in Word Notation Lexicon Front Dict Static Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
@@ -25,6 +25,11 @@ $(cat "$out/$f.sed")
   sed -f "$out/$f.sed" samples/static/words.ja.cscl > "$out/$f.n.ja.cscl"
   records samples/static/$f.cscl samples/static/words.ja.cscl "$out/$f" & pids="$pids $!"
   records "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/$f.n" & pids="$pids $!"
+done
+
+for f in shape shape_refused; do
+  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#shape "%s" in "samples/static/shape.ja.cscl"\nend Memory\n' "samples/static/$f.cscl" > "$out/$f.lean"
+  { lean "$out/$f.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/$f.txt" || true; } & pids="$pids $!"
 done
 
 # The Lean that comes out of the CSCL sources, and from it what each code should do.
@@ -74,5 +79,8 @@ for f in memory refused; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:rebuild / code:records_differ / of:$f"; exit 1; }
   sed -f "$out/$f.sed" "$out/$f.txt" | diff - "$out/$f.n.txt" || { echo "[FAIL] check:rebuild / code:depends_on_names / of:$f"; exit 1; }
 done
-! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean || { echo "[FAIL] check:rebuild / code:language_in_lean"; exit 1; }
+for f in shape shape_refused; do
+  diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:rebuild / code:shape_differs / of:$f"; exit 1; }
+done
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean Shape.lean || { echo "[FAIL] check:rebuild / code:language_in_lean"; exit 1; }
 echo "[OK] check:rebuild"
