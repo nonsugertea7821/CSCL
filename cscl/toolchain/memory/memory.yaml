@@ -840,6 +840,8 @@ individuals:
   mem_m_output_done: {is: m_measure}
   mem_q_roles: {is: m_interp}
   mem_m_roles: {is: m_measure}
+  mem_m_law_schema: {is: m_measure}
+  mem_m_goal_check: {is: m_measure}
   mem_o_core_shape: {is: m_open, val: {order: 0.00034}}
   mem_o_tc_message: {is: m_open, val: {order: 0.00044}}
   mem_o_verb_definition: {is: m_open, val: {order: 0.00035}}
@@ -4322,6 +4324,20 @@ facts:
   - {is: v_refer, from: mem_o_core_shape, to: mem_o_primitive_choice}
   - {is: v_refer, from: mem_o_core_shape, to: syntax}
   - {is: v_design, from: mem_o_core_shape, to: syntax}
+  - {is: v_refer, from: mem_m_law_schema, to: mem_o_law_schema}
+  - {is: v_refer, from: mem_m_law_schema, to: mem_m_laws_in_lean}
+  - {is: v_refer, from: mem_m_law_schema, to: theorem_law}
+  - {is: v_refer, from: mem_m_law_schema, to: org_me}
+  - {is: v_measure, from: mem_m_law_schema, to: law_rule}
+  - {is: v_close, from: mem_m_law_schema, to: mem_o_law_schema}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_law_schema}
+  - {is: v_refer, from: mem_m_goal_check, to: mem_o_step_fixed_goal}
+  - {is: v_refer, from: mem_m_goal_check, to: theorem_law}
+  - {is: v_refer, from: mem_m_goal_check, to: exp_exit_check}
+  - {is: v_refer, from: mem_m_goal_check, to: mem_d_minimal_unit}
+  - {is: v_refer, from: mem_m_goal_check, to: org_me}
+  - {is: v_measure, from: mem_m_goal_check, to: theorem_law}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_goal_check}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4698,8 +4714,10 @@ facts:
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_library_in_core}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_output_done}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_roles}
-  - {is: v_fold, from: mem_f_measure_14, to: mem_m_output_first_part}
-  - {is: v_fold, from: mem_f_measure_14, to: mem_m_stdin_hang}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_law_schema}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_goal_check}
+  - {is: v_fold, from: mem_f_measure_15, to: mem_m_output_first_part}
+  - {is: v_fold, from: mem_f_measure_15, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_15, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_15, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_0}

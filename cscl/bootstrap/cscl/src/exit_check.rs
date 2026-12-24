@@ -5,7 +5,7 @@
 //!   目的 C1.1 型検査器が成功 / C1.2 辞書の字面の一意性に、base から増えた違反が 0 件 / C1.3 ノードの式の類の数 = ノードの数 / C1.4 実行の検査（世界の対称性）が成功
 //!   規範 C2.1 理解の範囲（参照の閉包）の最大が、base 以下 / C2.2 閉包の総和 T の傾き（log T / log N）が 2 より小さい / C2.3 展開した式の最大が、base 以下 / C2.4 ADR の参照の推移的な閉包の最大が、base 以下 / C2.5 毎回読む文
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
-//!   カノン C4.1〜C4.9、参照 C5.1〜C5.3、分類 C6.1
+//!   カノン C4.1〜C4.9、参照 C5.1〜C5.3、分類 C6.1、核の命題 C7.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
 use crate::report::{bare, body, complain, cut, line, list, one, value, State, Value};
 use crate::canon::tree_hash;
@@ -581,6 +581,9 @@ pub fn run(args: Vec<String>) -> i32 {
         // C6.1: ライブラリのすべての領域が、目的・規範・記憶のどれか 1 つの柱に割り当てられている（ADR 0017 の全域性。未割り当ての領域を足すと検出する変異検査つき）
         row("C6.1", un.is_empty() && tc.0 == 0, vec![("test_exit", one(tc.0)), ("unmapped", list(un.iter().map(|x| x.disp()))), ("purpose", one(nodes("目的"))), ("norm", one(nodes("規範"))), ("memory", one(nodes("記憶")))]);
     }
+    // C7.1: 核が満たす命題と、それが使う定義が、base にある指紋のまま残り、すべて証明されている（人が base を変えるまで、私が単独で変えると落ちる）
+    let (g_ok, g_fields) = crate::goals::check(&head, &base);
+    row("C7.1", g_ok, g_fields);
     // 表の並びは、検査の番号でなく、書いた順
     for x in &rows {
         let state = if x.ok { State::Ok } else { State::Fail };

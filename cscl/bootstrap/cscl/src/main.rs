@@ -2,7 +2,7 @@
 use cscl::{canon, eval, find, hooks, limits, refs, tc_build, tc_run, tc_sig, canon2};
 use cscl::report::{complain, list, one};
 
-const COMMANDS: [&str; 35] = [
+const COMMANDS: [&str; 39] = [
     "eval",
     "run-check",
     "gen-sig-class",
@@ -38,6 +38,10 @@ const COMMANDS: [&str; 35] = [
     "procedures",
     "lean-warn",
     "adr-warn",
+    "core-survey",
+    "roles-survey",
+    "gen-lean-laws",
+    "goals-check",
 ];
 
 fn main() {
@@ -84,6 +88,7 @@ fn main() {
         Some("reread") => std::process::exit(canon::run_reread(rest)),
         Some("shared-write-guard") => std::process::exit(hooks::shared_write_guard()),
         Some("procedures") => print!("{}", hooks::procedures_text(&cscl::tc::root())),
+        Some("goals-check") => std::process::exit(cscl::goals::run(rest)),
         Some("gen-lean-laws") => std::process::exit(cscl::lean_laws::run(rest)),
         Some("lean-warn") => std::process::exit(hooks::lean_warn()),
         Some("adr-warn") => std::process::exit(hooks::adr_warn()),
