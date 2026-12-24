@@ -229,7 +229,7 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 | `wrong_side` | 状態の側と遷移の側の取り違え |
 | `not_cscl` | CSCL の文でない（Lean の直書きを含む） |
 | `not_proved` | `claim` の証明が見つからない |
-| `readings` | 作った文の読みが 1 通りにならない |
+| `readings` | 作った文の読みが 0 通りか、2 通り以上ある |
 
 ## 限界
 
