@@ -24,6 +24,7 @@ mutual
 inductive Target where
   | word (n : Name)
   | itself
+  | lit (n : Nat)
   | con (genus : Name) (ds : List Dif)
 inductive Dif where
   | mk (q : Quant) (rel : Name) (turned : Bool) (t : Target)
@@ -35,6 +36,7 @@ mutual
 partial def Target.beq : Target → Target → Bool
   | .word a, .word b => a == b
   | .itself, .itself => true
+  | .lit a, .lit b => a == b
   | .con g ds, .con h es => g == h && ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
   | _, _ => false
 partial def Dif.beq : Dif → Dif → Bool
@@ -76,6 +78,7 @@ partial def Book.openTarget (b : Book) : Target → Target
     | _, _ => .word n
   | .con g ds => let (g, ds) := b.openCon g ds; .con g ds
   | .itself => .itself
+  | .lit n => .lit n
 end
 
 def Quant.text : Quant → String
@@ -99,6 +102,7 @@ partial def Book.tellDif (b : Book) : Dif → Except String String
     let e := if q == .no then n else y
     match t with
     | .itself => return "自分" ++ e
+    | .lit n => return toString n ++ e
     | .word w => do
       let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
       return q.text ++ t ++ e
@@ -127,7 +131,10 @@ partial def Book.readDif (b : Book) (cs : List Char) : List (Dif × List Char) :
     | some r => [Quant.some, .no].flatMap fun q =>
         (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u .itself, r)
     | none => []
-  own ++ Quant.all.flatMap fun q => match after? q.text cs with
+  let digits := cs.takeWhile Char.isDigit
+  let numbers := if digits.isEmpty then [] else [Quant.some, .no].flatMap fun q =>
+    (b.rels (cs.drop digits.length) (q == .no)).map fun ((n, u), r) => (Dif.mk q n u (.lit (String.ofList digits).toNat!), r)
+  own ++ numbers ++ Quant.all.flatMap fun q => match after? q.text cs with
     | none => []
     | some r =>
       let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? "「" r with
@@ -163,6 +170,7 @@ declare_syntax_cat cscl_line
 declare_syntax_cat cscl_quant (behavior := both)
 
 syntax ident : cscl_target
+syntax num : cscl_target
 syntax "(" ident &" with " cscl_dif,+ ")" : cscl_target
 syntax &"no" : cscl_quant
 syntax &"least " num : cscl_quant
@@ -177,14 +185,19 @@ syntax (&"no ")? ident (ppSpace cscl_end)+ : cscl_line
 
 syntax (name := givenCmd) "given " ident (ppSpace str)* (&" turned " str str)? (" : " term)? " := " term : command
 syntax (name := conceptCmd) "concept " ident (ppSpace str)? " is " ident (" with " cscl_dif,+)? : command
-syntax (name := relationCmd) "relation " ident " from " ident " to " ident " with " cscl_line,+ : command
-syntax (name := changeCmd) "change " ident " from " ident " to " ident " pre " cscl_line,+ " post " cscl_line,+ : command
+syntax (name := relationCmd) "relation " ident (ppSpace str)* (&" turned " str str)? " from " ident " to " ident " with " cscl_line,+ : command
 syntax (name := tellCmd) "#tell " ident : command
 syntax (name := readCmd) "#read " str : command
 
 def known (i : Ident) : CommandElabM Name := do
   let n ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo i
   unless (words.getState (← getEnv)).contains n do throwErrorAt i "[FAIL] code:not_a_word / name:{n}"
+  return n
+
+/-- A word of the state side: it says what holds. A word that makes one thing from another is of the other side. -/
+def stateWord (i : Ident) : CommandElabM Name := do
+  let n ← known i
+  unless (← getConstInfo n).type.getForallBody.isProp do throwErrorAt i "[FAIL] code:wrong_side / name:{n} / expected:state"
   return n
 
 def quant : Option (TSyntax `cscl_quant) → CommandElabM Quant
@@ -200,13 +213,14 @@ def quant : Option (TSyntax `cscl_quant) → CommandElabM Quant
 
 mutual
 partial def target : TSyntax `cscl_target → CommandElabM Target
-  | `(cscl_target| $i:ident) => return .word (← known i)
-  | `(cscl_target| ($g:ident with $ds,*)) => return .con (← known g) (← ds.getElems.toList.mapM dif)
+  | `(cscl_target| $i:ident) => return .word (← stateWord i)
+  | `(cscl_target| $n:num) => return .lit n.getNat
+  | `(cscl_target| ($g:ident with $ds,*)) => return .con (← stateWord g) (← ds.getElems.toList.mapM dif)
   | _ => throwUnsupportedSyntax
 partial def dif : TSyntax `cscl_dif → CommandElabM Dif
-  | `(cscl_dif| $[$q]? $r:ident itself) => return .mk (← quant q) (← known r) false .itself
-  | `(cscl_dif| $[$q]? $r:ident $t:cscl_target) => return .mk (← quant q) (← known r) false (← target t)
-  | `(cscl_dif| $[$q]? $t:cscl_target $r:ident it) => return .mk (← quant q) (← known r) true (← target t)
+  | `(cscl_dif| $[$q]? $r:ident itself) => return .mk (← quant q) (← stateWord r) false .itself
+  | `(cscl_dif| $[$q]? $r:ident $t:cscl_target) => return .mk (← quant q) (← stateWord r) false (← target t)
+  | `(cscl_dif| $[$q]? $t:cscl_target $r:ident it) => return .mk (← quant q) (← stateWord r) true (← target t)
   | _ => throwUnsupportedSyntax
 end
 
@@ -218,8 +232,13 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
   let .mk q r u t := d
   let r := mkCIdent r
   if let .itself := t then return ← if q == .no then `(¬ $r $x $x) else `($r $x $x)
+  if let .lit n := t then
+    let n := Syntax.mkNumLit (toString n)
+    let e ← if u then `($r $n $x) else `($r $x $n)
+    return ← if q == .no then `(¬ $e) else pure e
   let hits (y : Term) : CommandElabM Term := do
     let t ← match t with
+      | .lit _ => throwUnsupportedSyntax
       | .word n => `($(mkCIdent n) $y)
       | .con g ds => conTerm g ds y (k + 1)
       | .itself => throwUnsupportedSyntax
@@ -247,34 +266,52 @@ def newText (n : Name) (ts : List String) : CommandElabM Unit := do
   for t in ts do
     if b.cuts t.toList then throwError "[FAIL] word:{n} / code:text_made_of_other_texts / text:\"{t}\""
 
+def Text.all : Text → List String
+  | .noun t => [t]
+  | .relation y n o => y :: n :: (o.map fun (a, b) => [a, b]).getD []
+
+/-- What a new word with a text does to the words before it: their texts must stay whole and be read in one way. -/
+def Book.broken (b : Book) : Option (Name × String) :=
+  b.findSome? fun e =>
+    let others : Book := b.filter (·.name != e.name)
+    match ((e.text.map Text.all).getD []).find? fun t => others.cuts t.toList with
+    | some t => some (e.name, s!"text_made_of_other_texts / text:\"{t}\"")
+    | none => e.form.bind fun (g, ds) => match b.tell g ds with
+      | .ok _ => none
+      | .error m => some (e.name, m)
+
 /-- Make the word; an error leaves the environment as it was. -/
 def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
   let before ← getEnv
   let errors := (← get).messages.hasErrors
-  modify fun s => { s with messages := s.messages }
   elabCommand cmd
   if (words.getState (← getEnv)).contains e.name then
     modifyEnv (entries.addEntry · e)
+    let b : Book := entries.getState (← getEnv)
     if let some (g, ds) := e.form then
-      let b : Book := entries.getState (← getEnv)
-      match b.tell g ds with
-      | .ok _ => pure ()
-      | .error m => setEnv before; throwError "[FAIL] word:{e.name} / code:{m}"
+      if let .error m := b.tell g ds then setEnv before; throwError "[FAIL] word:{e.name} / code:{m}"
+    if e.text.isSome then
+      if let some (n, m) := b.broken then
+        setEnv before; throwError "[FAIL] word:{e.name} / code:breaks_earlier_word / of:{n} / code_there:{m}"
   else unless errors do setEnv before
 
 def fresh (i : Ident) : CommandElabM Name := return (← getCurrNamespace) ++ i.getId
 
+/-- The text of a word from what is written after its name. -/
+def textOf (n : Name) (ts : Array (TSyntax `str)) (a b : Option (TSyntax `str)) : CommandElabM (Option Text) := do
+  let ts := ts.toList.map (·.getString)
+  let flip := match a, b with | some a, some b => some (a.getString, b.getString) | _, _ => none
+  newText n (ts ++ (flip.map fun (a, b) => [a, b]).getD [])
+  match ts, flip with
+  | [], none => return none
+  | [t], none => return some (.noun t)
+  | [y, m], o => return some (.relation y m o)
+  | _, _ => throwError "[FAIL] word:{n} / code:text_malformed"
+
 @[command_elab givenCmd] def elabGiven : CommandElab
   | `(given $n:ident $ts:str* $[turned $a:str $b:str]? $[: $ty]? := $v) => do
     let name ← fresh n
-    let ts := ts.toList.map (·.getString)
-    let flip := match a, b with | some a, some b => some (a.getString, b.getString) | _, _ => none
-    newText name (ts ++ (flip.map fun (a, b) => [a, b]).getD [])
-    let text ← match ts, flip with
-      | [], none => pure none
-      | [t], none => pure (some (Text.noun t))
-      | [y, m], o => pure (some (Text.relation y m o))
-      | _, _ => throwError "[FAIL] word:{name} / code:text_malformed"
+    let text ← textOf name ts a b
     let before ← getEnv
     make { name, text } (← match ty with
       | some ty => `(@[word] def $n : $ty := $v)
@@ -320,20 +357,11 @@ def withOther (ends : List Term) (ls : List Term × List Term) : CommandElabM Te
   if ls.2.isEmpty then conj (ends ++ ls.1) else conj (ends ++ ls.1 ++ [← `(∃ o, $(← conj ls.2))])
 
 @[command_elab relationCmd] def elabRelation : CommandElab
-  | `(relation $n:ident from $a:ident to $b:ident with $ls,*) => do
+  | `(relation $n:ident $ts:str* $[turned $y:str $m:str]? from $a:ident to $b:ident with $ls,*) => do
+    let text ← textOf (← fresh n) ts y m
     let (a, b) := (mkCIdent (← known a), mkCIdent (← known b))
     let body ← withOther [← `($a a), ← `($b b)] (← linesTerm none ls.getElems)
-    make { name := ← fresh n } (← `(@[word] def $n := fun a b => $body))
-  | _ => throwUnsupportedSyntax
-
-@[command_elab changeCmd] def elabChange : CommandElab
-  | `(change $n:ident from $a:ident to $b:ident pre $ps,* post $qs,*) => do
-    let (a, b) := (mkCIdent (← known a), mkCIdent (← known b))
-    let s ← `(s); let t ← `(t)
-    let (p1, p2) ← linesTerm (some s) ps.getElems
-    let (q1, q2) ← linesTerm (some t) qs.getElems
-    let body ← withOther [← `($a a), ← `($b b)] (p1 ++ q1, p2 ++ q2)
-    make { name := ← fresh n } (← `(@[word] def $n := fun s t a b => $body))
+    make { name := ← fresh n, text } (← `(@[word] def $n := fun a b => $body))
   | _ => throwUnsupportedSyntax
 
 @[command_elab tellCmd] def elabTell : CommandElab

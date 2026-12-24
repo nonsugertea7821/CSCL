@@ -9,7 +9,6 @@ namespace Cscl.Trial
 given number "数" : Nat → Prop := fun _ => True
 given after "より後の" "より後でもない" turned "より前の" "より前でもない" : Nat → Nat → Prop := fun a b => a > b
 given divide "を割り切る" "を割り切らない" turned "で割り切れる" "で割り切れない" : Nat → Nat → Prop := fun a b => a ∣ b
-given present : (Nat → Prop) → Nat → Prop := fun s x => s x
 
 concept first is number with no after number
 concept later "後続" is number with after number
@@ -24,7 +23,6 @@ concept self_after is number with after itself
 
 relation next from number to number with after from to, no after to from
 relation share from later to later with divide other from, divide other to
-change create from number to number pre present from, no present to post present to
 
 /-- info: どの数より後でもない数 -/
 #guard_msgs in #tell first

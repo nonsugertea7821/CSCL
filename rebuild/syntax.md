@@ -1,28 +1,126 @@
 # 記法の案（レビュー用）
 
-`rebuild/Notation.lean` が実装、`rebuild/Examples.lean` が実例、`rebuild/Trial.lean` が数を題材にした追加の例。
+原稿（`.cscl`）は CSCL だけで書く。`Front.lean` が原稿を読み、Lean に直し、検査して動かす。
+原稿に Lean は書けない。一意性の要請が効く保証が無いため。Lean に結ぶ語は、バックエンドの辞書 `Dict.lean` だけに置く。
+
+実例は `samples/`、その出力の検査は `Samples.lean`。
+
+## ログインの例
+
+`samples/login.cscl` の全文。
+
+```
+-- What there is.
+thing account "口座" has password "合言葉" text, failures "失敗" number, limit "期限" number
+
+-- What can hold (state side).
+concept locked is account with failures (number with at_least 3)
+ask inside of account at number when limit more at
+
+-- What can happen (transition side). What is not named stays as it was.
+change login of account by text at number
+  when password equal by, no failures at_least 3
+  then failures 0, limit at + 30
+  else failures + 1
+
+-- What must follow from the above, for every account, word and time.
+claim login of locked gives locked
+
+run account with password "himitsu", failures 0, limit 0 do
+  inside at 0,
+  login "aaa" at 0,
+  login "himitsu" at 0,
+  inside at 29,
+  inside at 30,
+  login "a" at 30, login "b" at 30, login "c" at 30,
+  login "himitsu" at 30,
+  inside at 30
+```
+
+動かした結果（一部）。
+
+```
+[OK] claim:login / of:locked / gives:locked
+[STEP] step:login / by:"himitsu" / at:0 / password:himitsu / failures:0 / limit:30 / locked:false
+[OK] step:inside / at:29
+[NO] step:inside / at:30
+[STEP] step:login / by:"c" / at:30 / password:himitsu / failures:3 / limit:30 / locked:true
+[STEP] step:login / by:"himitsu" / at:30 / password:himitsu / failures:4 / limit:30 / locked:true
+```
+
+`claim` の行は、すべての口座、合言葉、時刻についての証明。失敗の回数を見る条件を消した原稿では `not_proved` になる（`samples/refused/no_lock.cscl`）。
 
 ## 文法（EBNF）
 
 ```
-statement = given | concept | relation | change ;
-given     = "given" name { text } [ "turned" text text ] [ ":" lean_type ] ":=" lean_term ;
+source    = { thing | concept | relation | ask | change | claim | run } ;
+
+(* 状態の側: 何が成り立つか *)
+thing     = "thing" name text "has" name text name { "," name text name } ;
 concept   = "concept" name [ text ] "is" name [ "with" diff { "," diff } ] ;
 diff      = [ count ] name target | [ count ] target name "it" | [ "no" ] name "itself" ;
 count     = "no" | "least" number | "most" number ;
-target    = name | "(" name "with" diff { "," diff } ")" ;
-relation  = "relation" name "from" name "to" name "with" line { "," line } ;
-change    = "change" name "from" name "to" name "pre" line { "," line } "post" line { "," line } ;
+target    = name | number | "(" name "with" diff { "," diff } ")" ;
+relation  = "relation" name { text } [ "turned" text text ] "from" name "to" name "with" line { "," line } ;
 line      = [ "no" ] name end { end } ;
 end       = "from" | "to" | "other" ;
+ask       = "ask" name places "when" cond { "," cond } ;
+
+(* 遷移の側: 何が何になるか *)
+change    = "change" name places "when" cond { "," cond }
+            "then" put { "," put } [ "else" put { "," put } ] ;
+put       = name value | name "+" number | name name { value } ;
+
+(* 二つの側をつなぐ *)
+claim     = "claim" name "of" name "gives" [ "no" ] name | "claim" name "beside" name "of" name ;
+run       = "run" name "with" name literal { "," name literal } "do" step { "," step } ;
+
+places    = "of" name [ "by" name ] [ "at" name ] ;
+cond      = [ "no" ] name [ name ] [ value ] ;
+value     = number | "by" | "at" [ "+" number ] ;
+step      = name [ string ] [ "at" number ] ;
+literal   = number | string ;
 text      = 二重引用符で囲んだ日本語 ;
 ```
+
+## 状態の側と遷移の側
+
+| | 状態の側 | 遷移の側 |
+|---|---|---|
+| 文 | `thing` `concept` `relation` `ask` | `change` |
+| Lean での形 | 命題（成り立つかどうか） | 関数（前のものから後のもの） |
+| 書かなかったこと | 何も言わない | 元のまま |
+| 種差 | 類を狭める条件 | 変わる部分とその条件 |
+
+側を取り違えると `code:wrong_side`（`samples/refused/side.cscl`）。
+
+## 構造の評価
+
+| 観点 | 結果 | 根拠 |
+|---|---|---|
+| 継承（概念） | できる | 広い概念で成り立つ `claim` が、狭い概念でも通る（`shop.cscl` の `barred`） |
+| 継承（もの） | できない | `thing` に部分を足した別の `thing` は、元の `change` を受け取らない。部分として持たせる |
+| 合成 | できる | `shop` が `account` を部分に持ち、`owner login by at` で部分の変化を使う |
+| 同時実行の判定 | できる | `claim f beside g` は、どちらの順でも結果が同じことの証明 |
+| 競合の検出 | できる | `login` と `login` は `not_proved`（`samples/refused/race.cscl`） |
+| 読んでから書くまでの割り込み | 書けない | `change` は 1 回で前から後へ移る。途中の状態を表す記法が無い |
+| 実際の並列実行、待ち合わせ、通信 | 無い | `run` は 1 つずつ動かす |
+| 語数の増加 | 語数の 2 乗に近い | 50 語 0.8 秒、100 語 1.3 秒、200 語 3.0 秒。新しい語を全部の語と比べるため |
+
+`not_proved` は「順序で結果が変わる」ことの証明ではなく、証明が見つからなかったという意味。
+
+長期で効くのは次の 3 つ。
+
+1. 変わる部分が `change` に名前で書かれているので、並べて動かせる組を原稿から判定できる。後から足すのは難しい性質。
+2. 1 つの `change` が触れるのは 1 つのものだけ。口座から口座への移動は、2 つを部分に持つものを作って書く。
+3. 語の比較は、類が同じ語に絞らないと、1000 語の規模で重くなる。
+
+まだ無いもの: 繰り返し、ものの集まり、原稿から別の原稿を使うこと、`change` と `ask` の日本語。
 
 ## 意味
 
 | 記法 | Lean での中身 |
 |---|---|
-| `given n := t` | `t` そのもの。使えるのは Lean の核にあるものだけ |
 | `is g` | `g x ∧ …` |
 | `r t` | `∃ y, r x y ∧ t y` |
 | `t r it` | `∃ y, r y x ∧ t y` |
@@ -31,11 +129,10 @@ text      = 二重引用符で囲んだ日本語 ;
 | `least 2 r t` | 異なる 2 つの `y` がある |
 | `most 1 r t` | 2 つあれば等しい |
 | `relation` の `from`、`to`、`other` | 1 つ目の項、2 つ目の項、間にある 1 つのもの |
-| `change` の `pre`、`post` | 前の状態で成り立つこと、後の状態で成り立つこと |
 
-## 実例
+## 概念の例
 
-題材は文字の並び。すべて `rebuild/Examples.lean` で動かし、出力も検査している。
+題材は文字の並び。ここの `given` は、辞書の側で使う形。すべて `rebuild/Examples.lean` で動かし、出力も検査している。
 
 ### 語を Lean に結ぶ `given`
 
@@ -50,7 +147,6 @@ given longer "より長い" "より長くもない" turned "より短い" "よ�
   : List Char → List Char → Prop := fun a b => a.length > b.length
 given reverse "を逆に読んだ" "を逆に読んでもいない"
   : List Char → List Char → Prop := fun a b => a = b.reverse
-given present : (List Char → Prop) → List Char → Prop := fun state s => state s
 ```
 
 関係には、肯定の形と否定の形を書く。`turned` の後の 2 つは、反対の端から見た形。
@@ -91,18 +187,6 @@ relation apart from piece to piece with no part from to, no part to from
 together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o) ∧ part b o
 ```
 
-### 遷移の側の概念 `change`
-
-```
-change design from string to string pre present from, no present to post present to
-```
-
-前の状態に `from` があり `to` が無い。後の状態に `to` がある。`s` が前の状態、`t` が後の状態。
-
-```
-design = fun s t a b => (((string a ∧ string b) ∧ present s a) ∧ ¬ present s b) ∧ present t b
-```
-
 ### 日本語から戻す
 
 ```
@@ -131,7 +215,6 @@ design = fun s t a b => (((string a ∧ string b) ∧ present s a) ∧ ¬ presen
 | `mod: {of: [v, from], with: x, neg: true}` | `… with no v x` |
 | `mod: {of: [v, from], with: x, at: {count: {gt: 1}}}` | `… with least 2 v x` |
 | `v_agree: {…, holds: [{is: refer, from: from, to: new}, {is: refer, from: to, to: new}]}` | `relation agree from … to … with refer from other, refer to other` |
-| `v_design: {…, pre: [{is: exists, from: to, neg: true}], post: [{is: exists, from: to}]}` | `change design from … to … pre no present to post present to` |
 
 ## 拒むもの
 
@@ -142,11 +225,13 @@ design = fun s t a b => (((string a ∧ string b) ∧ present s a) ∧ ¬ presen
 | `not_given`、`given_uses_words` | Lean の核にも語にも無い。`given` に語が混ざる |
 | `uses_too_many`、`reaches_too_many` | 直に使う語が 8 個以上、たどって着く語が 60 個以上 |
 | `text_made_of_other_texts` | 日本語の語が、他の語をつないだものになる |
+| `breaks_earlier_word` | 後から足した語が、前の語の文の読みを 2 通りにする |
+| `wrong_side` | 状態の側と遷移の側の取り違え |
+| `not_cscl` | CSCL の文でない（Lean の直書きを含む） |
+| `not_proved` | `claim` の証明が見つからない |
 | `readings` | 作った文の読みが 1 通りにならない |
 
 ## 限界
 
-- `relation` と `change` には、まだ日本語の文が無い。
-- `change` は、書かなかったことが変わらないとは言わない。
-- 辞書に後から語を足したとき、前に作った文の読みを調べ直す処理が無い。
+- 日本語の文を作れるのは `concept`。`relation` には自分で文を書く。`ask` と `change` にはまだ無い。
 - `given` の中の数や型の意味は、Lean の側に任せる。

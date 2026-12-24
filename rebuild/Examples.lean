@@ -13,7 +13,6 @@ given space "空白" : List Char → Prop := fun s => s = [' ']
 given part "の中にある" "の中にもない" turned "を含む" "も含まない" : List Char → List Char → Prop := fun a b => a <:+: b
 given longer "より長い" "より長くもない" turned "より短い" "より短くもない" : List Char → List Char → Prop := fun a b => a.length > b.length
 given reverse "を逆に読んだ" "を逆に読んでもいない" : List Char → List Char → Prop := fun a b => a = b.reverse
-given present : (List Char → Prop) → List Char → Prop := fun state s => state s
 
 concept piece "断片" is string with part sentence, no space part it
 concept unused is string with no part sentence
@@ -25,7 +24,6 @@ concept long is string with longer (sentence with no space part it)
 
 relation together from piece to piece with sentence other, part from other, part to other
 relation apart from piece to piece with no part from to, no part to from
-change design from string to string pre present from, no present to post present to
 
 /-- info: ある文の中にあるどの空白も含まない文字列 -/
 #guard_msgs in #tell piece
@@ -49,8 +47,6 @@ example : varied = fun x => string x ∧ ∃ y z, ((part y x ∧ letter y) ∧ p
 example : uniform = fun x => string x ∧ ∀ y z, part y x ∧ letter y → part z x ∧ letter z → y = z := rfl
 example : palindrome = fun x => string x ∧ reverse x x := rfl
 example : together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o) ∧ part b o := rfl
-example : design = fun s t a b =>
-  (((string a ∧ string b) ∧ present s a) ∧ ¬ present s b) ∧ present t b := rfl
 
 /-! Things that fall under a concept, proved. -/
 
@@ -72,5 +68,14 @@ example : ¬ palindrome "しんぶん".toList := by unfold palindrome string rev
 #guard_msgs in given mixed : List Char → Prop := fun s => piece s ∧ s = ['a']
 /-- error: [FAIL] word:Cscl.Examples.piece_sentence / code:text_made_of_other_texts / text:"断片文" -/
 #guard_msgs in concept piece_sentence "断片文" is sentence with piece part it
+
+
+/-! A later word must not give an earlier text a second reading. The first of the two is harmless alone. -/
+
+given inside "文の中" : List Char → Prop := fun s => s = ['中']
+/-- error: [FAIL] word:Cscl.Examples.located / code:breaks_earlier_word / of:Cscl.Examples.piece / code_there:readings / count:2 / text:"ある文の中にあるどの空白も含まない文字列" -/
+#guard_msgs in given located "にある" "にもない" : List Char → List Char → Prop := fun a b => a.length = b.length
+/-- error: [FAIL] word:Cscl.Examples.tail / code:breaks_earlier_word / of:Cscl.Examples.string / code_there:text_made_of_other_texts / text:"文字列" -/
+#guard_msgs in given tail "字列" : List Char → Prop := fun s => s = ['列']
 
 end Cscl.Examples

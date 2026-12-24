@@ -164,7 +164,10 @@ initialize registerBuiltinAttribute {
     unless d.safety == .safe do throwError "[FAIL] word:{n} / code:not_safe"
     let ws := words.getState env
     for c in d.type.getUsedConstants ++ d.value.getUsedConstants do
-      unless given env c || ws.contains c do throwError "[FAIL] word:{n} / code:not_given / used:{c}"
+      if given env c || ws.contains c then continue
+      -- How to decide a statement has no part in what it says: `Decidable p` has at most one element.
+      if (← getConstInfo c).type.getForallBody.isAppOfArity ``Decidable 1 then continue
+      throwError "[FAIL] word:{n} / code:not_given / used:{c}"
     let u := (uses env ws n).size
     if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
     let r := (reach env ws n).size
