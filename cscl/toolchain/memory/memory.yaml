@@ -837,6 +837,8 @@ individuals:
   mem_m_transition_proof: {is: m_measure}
   mem_m_laws_in_lean: {is: m_measure}
   mem_m_library_in_core: {is: m_measure}
+  mem_m_output_done: {is: m_measure}
+  mem_o_tc_message: {is: m_open, val: {order: 0.00044}}
   mem_o_verb_definition: {is: m_open, val: {order: 0.00035}}
   mem_o_library_cycles: {is: m_open, val: {order: 0.00036}}
   mem_o_law_schema: {is: m_open, val: {order: 0.00043}}
@@ -903,6 +905,7 @@ individuals:
   mem_f_measure_14: {is: m_record}
   mem_f_measure_15: {is: m_record}
   mem_f_measure_16: {is: m_record}
+  mem_f_measure_17: {is: m_record}
   mem_f_decision_0: {is: m_record}
   mem_f_decision_1: {is: m_record}
   mem_f_decision_2: {is: m_record}
@@ -4284,6 +4287,18 @@ facts:
   - {is: v_refer, from: mem_o_library_cycles, to: definition}
   - {is: v_refer, from: mem_o_library_cycles, to: mem_o_rebuild}
   - {is: v_design, from: mem_o_library_cycles, to: definition}
+  - {is: v_refer, from: mem_m_output_done, to: mem_o_structured_output}
+  - {is: v_refer, from: mem_m_output_done, to: mem_m_output_first_part}
+  - {is: v_refer, from: mem_m_output_done, to: runtime}
+  - {is: v_refer, from: mem_m_output_done, to: org_me}
+  - {is: v_measure, from: mem_m_output_done, to: runtime}
+  - {is: v_close, from: mem_m_output_done, to: mem_o_structured_output}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_output_done}
+  - {is: v_refer, from: mem_o_tc_message, to: mem_m_output_done}
+  - {is: v_refer, from: mem_o_tc_message, to: mem_d_structured_output}
+  - {is: v_refer, from: mem_o_tc_message, to: ja_dict}
+  - {is: v_refer, from: mem_o_tc_message, to: cscl}
+  - {is: v_design, from: mem_o_tc_message, to: runtime}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4515,7 +4530,8 @@ facts:
   - {is: v_fold, from: mem_f_open_16, to: mem_o_step_fixed_goal}
   - {is: v_fold, from: mem_f_open_16, to: mem_o_step_replace_checker}
   - {is: v_fold, from: mem_f_open_16, to: mem_o_structured_output}
-  - {is: v_fold, from: mem_f_open_16, to: mem_o_verb_definition}
+  - {is: v_fold, from: mem_f_open_16, to: mem_o_tc_message}
+  - {is: v_fold, from: mem_f_open_17, to: mem_o_verb_definition}
   - {is: v_fold, from: mem_f_open_17, to: mem_o_library_cycles}
   - {is: v_fold, from: mem_f_open_17, to: mem_o_law_schema}
   - {is: v_fold, from: mem_f_open_17, to: mem_o_relation_identity}
@@ -4655,25 +4671,27 @@ facts:
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_transition_proof}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_laws_in_lean}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_library_in_core}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_output_done}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_14, to: mem_t_canon_style}
-  - {is: v_fold, from: mem_f_measure_14, to: mem_t_term_cost}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_0}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_1}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_2}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_3}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_4}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_5}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_6}
-  - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_7}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_8}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_9}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_10}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_11}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_12}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_13}
-  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_14}
+  - {is: v_fold, from: mem_f_measure_15, to: mem_t_term_cost}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_0}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_1}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_2}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_3}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_4}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_5}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_6}
+  - {is: v_fold, from: mem_f_measure_16, to: mem_f_measure_7}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_8}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_9}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_10}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_11}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_12}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_13}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_14}
+  - {is: v_fold, from: mem_f_measure_17, to: mem_f_measure_15}
   - {is: v_fold, from: mem_f_decision_0, to: mem_d_mem}
   - {is: v_fold, from: mem_f_decision_0, to: mem_d_pillars}
   - {is: v_fold, from: mem_f_decision_0, to: mem_d_keep_scope}

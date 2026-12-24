@@ -1,5 +1,6 @@
 //! 法則（law_rule）を Lean のデータに書き出す（rebuild/Laws.lean・rebuild/ExecCheck.lean）。
 //! 使い方: cscl gen-lean-laws [--check | --survey]。--check は、今の書き出しとファイルが同じかを確かめる。
+use crate::report::{one, say, State};
 use crate::tc::*;
 use crate::tc_build::build;
 use crate::tc_o::*;
@@ -324,7 +325,9 @@ pub fn run(a: Vec<String>) -> i32 {
     let t = build().t;
     let bad = dropped(&laws(&t));
     if !bad.is_empty() {
-        eprintln!("laws differ from the YAML:\n{}", bad.join("\n"));
+        for b in &bad {
+            crate::report::complain(&[("command", one("gen-lean-laws")), ("error", one("law_dropped")), ("law", one(b))]);
+        }
         return 1;
     }
     if a.iter().any(|x| x == "--survey") {
@@ -336,14 +339,14 @@ pub fn run(a: Vec<String>) -> i32 {
         let p = root().join(name);
         if a.iter().any(|x| x == "--check") {
             if std::fs::read_to_string(&p).ok().as_deref() != Some(text.as_str()) {
-                eprintln!("{name}: differs from the YAML; run cscl gen-lean-laws");
+                crate::report::complain(&[("command", one("gen-lean-laws")), ("error", one("differs_from_yaml")), ("file", one(name)), ("fix", one("cscl gen-lean-laws"))]);
                 code = 1;
             }
         } else {
             std::fs::write(&p, text).expect("write");
-            println!("{name}");
+            say(State::Info, &[("command", one("gen-lean-laws")), ("written", one(name))]);
         }
     }
-    println!("laws={}", laws(&t).len());
+    say(State::of(code == 0), &[("command", one("gen-lean-laws")), ("laws", one(laws(&t).len()))]);
     code
 }
