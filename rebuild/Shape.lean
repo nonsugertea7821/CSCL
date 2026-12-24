@@ -131,7 +131,7 @@ def compare (i : Ident) (ds : List Dif) : CommandElabM Unit := do
     let s : Statement := { norm, all, denied, subject, says }
     let mut against := #[]
     for (n, t) in spoken.getState (← getEnv) do
-      if t.norm == norm then
+      if t.norm == norm && !(← bearing #[as n t] s).isEmpty then
         let two := #[as n t, as name s]
         if ← follows two (← `(False)) (← two.mapM (·.what.there)) then against := against.push (as n t)
     unless against.isEmpty do logWarning m!"[WARN] word:{i.getId} / code:disagrees / with:{names against}"
@@ -154,12 +154,12 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
   else if k == ``shapeOutside then
     for i in (stx.getArg 0).getSepArgs do
       let i : Ident := ⟨i⟩
-      let n := Syntax.mkNumLit (toString (words.getState (← getEnv)).size)
+      let n := Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))
       if (stx.getArg 3).getNumArgs == 0 then make { name := ← fresh i } (← `(@[word] def $i : Outside → Prop := kind $n))
       else
         let e := stx.getArg 3
         let ends := (← known ⟨e.getArg 1⟩, ← known ⟨e.getArg 3⟩)
-        make { name := ← fresh i } (← `(@[word] def $i : Outside → Outside → Prop := link $n))
+        make { name := ← fresh i } (← `(@[word] def $i : Outside → Outside → Prop := fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ link $n x y))
         let name ← fresh i
         modifyEnv (linkEnds.addEntry · (name, ends))
   else throwUnsupportedSyntax

@@ -117,10 +117,38 @@ def said : TSyntax `cscl_said → CommandElabM Statement := fun stx => do
 def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : CommandElabM Bool := do
   let env ← getEnv
   let ws := (words.getState env).filter fun w => (env.find? w).any fun i => i.type.isForall && i.type.getForallBody.isProp
-  let ids := ws.map (mkCIdent ·)
+  let ids := (ws ++ #[``kind, ``Sentence]).map (mkCIdent ·)
   let hyps := (← rs.mapM (·.what.term)) ++ more
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
   attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind))
+
+mutual
+/-- The links a target speaks with, the words in it written out. -/
+partial def Book.linksOf (b : Book) : Target → List Name
+  | .word n => match b.form? n with
+    | some (g, ds) => b.linksOf (.word g) ++ ds.flatMap b.linksIn
+    | none => []
+  | .con g ds => b.linksOf (.word g) ++ ds.flatMap b.linksIn
+  | .said _ _ _ s t => b.linksOf s ++ b.linksOf t
+  | _ => []
+partial def Book.linksIn (b : Book) : Dif → List Name
+  | .mk _ r _ t => r :: b.linksOf t
+end
+
+/-- The records that can bear on a statement: those that share a link with it, or with one that does. Without a link in
+common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
+def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) := do
+  let b : Book := entries.getState (← getEnv)
+  let links (s : Statement) := b.linksOf s.subject ++ b.linksOf s.says
+  let all := rs.map fun r => (r, links r.what)
+  let mut seen := links s
+  let mut hit : Array Name := #[]
+  for _ in rs do
+    let new := all.filter fun (r, l) => !hit.contains r.name && l.any seen.contains
+    if new.isEmpty then break
+    hit := hit ++ new.map (·.1.name)
+    seen := seen ++ new.toList.flatMap (·.2)
+  return rs.filter fun r => hit.contains r.name
 
 /-- The records still in force: not replaced by a later one. -/
 def inForce : CommandElabM (Array Record) := do
@@ -167,6 +195,7 @@ def enter (i : Ident) (new : Record) : CommandElabM Unit := do
     return
   let live := live.filter fun r => !replaces.contains r.name
   let settled := live.filter (·.claimed)
+  let settled ← bearing settled what
   let same := settled.filter (·.what.norm == what.norm)
   let rules := settled.filter (·.what.norm)
   let no ← `(False)
@@ -191,6 +220,7 @@ def enter (i : Ident) (new : Record) : CommandElabM Unit := do
     let some q := (records.getState (← getEnv)).find? (·.name == a) | continue
     let g ← q.what.term
     let rs := (← inForce).filter fun r => r.claimed && r.what.norm == q.what.norm
+    let rs ← bearing rs q.what
     unless (← follows rs g) || (← follows rs (← `(¬ $g))) do
       setEnv before
       throwError "[FAIL] record:{i.getId} / code:does_not_answer / of:{a.getString!}"
@@ -216,6 +246,7 @@ def question (s : Statement) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
   let live := (← inForce).filter fun r => r.claimed && r.what.norm == s.norm
+  let live ← bearing live s
   let t ← s.term
   let why (g : Array Record) := names g ++ " / by:[" ++ ", ".intercalate (g.toList.map fun r => (r.who.map (·.getString!)).getD "" ++ ((r.seen.map fun s => " from " ++ s.getString!).getD "")).eraseDups ++ "]"
   if let some g ← grounds live t then logInfo m!"[YES] {text} / from:{why g}"
@@ -232,7 +263,7 @@ def static (stx : Syntax) : CommandElabM Unit := do
     for i in (stx.getArg 2).getSepArgs do
       let i : Ident := ⟨i⟩
       -- Each outside word is the next kind or link that nothing has been said of.
-      let n := Syntax.mkNumLit (toString (words.getState (← getEnv)).size)
+      let n := Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))
       make { name := ← fresh i } (← if link' then `(@[word] def $i : Outside → Outside → Prop := link $n)
         else `(@[word] def $i : Outside → Prop := kind $n))
   else throwUnsupportedSyntax

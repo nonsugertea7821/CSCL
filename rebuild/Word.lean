@@ -24,17 +24,19 @@ initialize words : SimplePersistentEnvExtension Name (Array Name) ←
 /-! What is outside Lean: people, documents, events. Nothing is known of such a thing but what is said of it in CSCL, so
 the `n`th kind and the `n`th link are left open. What is proved of them holds whatever they are. -/
 opaque Outside : Type
-opaque kind : Nat → Outside → Prop
+/-- Each thing outside is of one kind, so what is of one kind is of no other. -/
+opaque kindOf : Outside → Nat
+def kind (n : Nat) (x : Outside) : Prop := kindOf x = n
 opaque link : Nat → Outside → Outside → Prop
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
-opaque Sentence : Outside → Prop
+def Sentence (x : Outside) : Prop := kind 0 x
 opaque content : Outside → Prop → Prop
 /-- What someone wants to hold. Nothing follows from it about what holds. -/
 opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Outside, ``kind, ``link, ``ToHold, ``Sentence, ``content].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Outside, ``kindOf, ``kind, ``link, ``ToHold, ``Sentence, ``content].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 
