@@ -38,8 +38,10 @@ grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/
 # What a login has to do, said in sentences: the source comes out of them, and where two of them leave no case, that is said.
 # The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
 { sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
-  echo "Some failing change that starts at a state that counts 1 ends at a state that counts 3." >> "$out/seen.hear" &&
-  sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/need.hear "$out/need" "$out/seen.hear" > "$out/need.txt" || true; } & pids="$pids $!"
+  echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
+  sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; } & pids="$pids $!"
+# A new way to read what is seen, which goes against the one that is kept.
+{ sh fit.sh "$out/reread" - samples/login/reading.conflict.hear > "$out/reread.txt" || true; } & pids="$pids $!"
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
@@ -129,6 +131,7 @@ diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:lang
 diff samples/login/need.cscl "$out/need.cscl" || { cat "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:need"; exit 1; }
 grep '^[a-z]* = ' "$out/login.txt" | diff samples/login/program.cscl - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:program"; exit 1; }
 grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/login.txt" "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:seen"; exit 1; }
+[ "$(tail -n 1 "$out/reread.txt")" = '[OPEN] of:need_12 / code:no_case / text:"Every state that is shown as 1 counts 2."' ] || { cat "$out/reread.txt"; echo "[FAIL] check:language / code:reading_not_refused"; exit 1; }
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }

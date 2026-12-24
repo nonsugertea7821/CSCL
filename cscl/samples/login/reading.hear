@@ -1,0 +1,3 @@
+Every state that is shown as a number counts that number.
+Every change that is fed 42 is passing.
+Every change that is fed 120 is failing.

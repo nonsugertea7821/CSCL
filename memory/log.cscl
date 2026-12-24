@@ -214,3 +214,4 @@ observation_tried = report { because(observation_fixed), saying(observation { ta
 contradicts = morphism(statement, statement)
 readings_kept = interpretation { because(observation_fixed), saying(must(statement[all] : statement { contradicts[0](_, statement) })) }
 readings_counted = report { because(readings_kept), saying(observation[1..] : observation { stands_for[1](_, state) }) }
+reading_written = report { because(readings_kept), saying(statement { contradicts[0](_, statement) }[1..] : statement { comes_from(_, text) }) }

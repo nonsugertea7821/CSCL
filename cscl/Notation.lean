@@ -845,6 +845,14 @@ partial def Book.ask (b : Book) (dif : Dif) (i : Nat) (out : List Nat) (rules : 
   let .mk q r u t := dif
   let d ← get
   if q == .no && b.isWord t then set (d.never i r u); return
+  -- "No state that does not count it is shown as it": of each that is there, what it would have to lack is asked.
+  if q == .no then
+    for (r', u', y) in d.at' i do
+      if r' == r && u' == u then
+        let open' := (b.flat t).2.filter fun e => b.countsDif d e y (i :: out) true != some true
+        if let [.mk .no r2 u2 t2] := open' then b.ask (.mk .some r2 u2 t2) y (i :: out) rules
+        else if open'.isEmpty then
+          if let [.mk .no r2 u2 t2] := (b.flat t).2.filter fun (.mk q ..) => q == .no then b.ask (.mk .some r2 u2 t2) y (i :: out) rules
   if q.bounds.1 == 0 || b.isNext r then return
   if b.countsDif d (.mk (.least q.bounds.1) r u t) i out true == some true then return
   let (ys, d') := if b.fullAt rules d i r u then ([], d) else (b.solve t (some i :: out.map some)).run d
@@ -927,6 +935,11 @@ def Book.bare (b : Book) : Book := b.filter fun e => e.form.isSome || e.ends.isS
 between, and by counting each thing falls under its concept. -/
 def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option Drawing := do
   guard (!ss.any b.numeric)
+  -- What is told to be lacking works like a rule for that one thing.
+  let rules := rules ++ ss.filterMap fun s =>
+    let (g, ds) := b.flat s
+    let (lack, has) := ds.partition fun (.mk q _ _ t) => q == .no && !b.isWord t
+    if lack.isEmpty then none else some (.con g has, lack)
   let (d, own) ← ss.foldlM (init := (({} : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.draw s i [] d grown fresh, (s, i) :: own)

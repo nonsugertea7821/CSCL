@@ -712,7 +712,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         | some (n, _) => s!"yes / size:{n}"
         | none => if b.drawnTogether facts then "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
-          let none' := facts.filter fun r => ![false, true].any fun fresh => b.drawnWith facts r.what.subject (fresh := fresh)
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && ![false, true].any fun fresh => b.drawnWith facts r.what.subject (fresh := fresh)
           s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
@@ -727,8 +727,15 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
           let s ← shapeSaid s
           let b : Book := entries.getState (← getEnv)
           let text := match b.say s with | .ok t => t | .error m => m
-          if [false, true].any fun fresh => b.drawnWith facts s.subject (fresh := fresh) fun d => b.holdsIn d s then logInfo m!"[OK] fits:\"{text}\""
-          else logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case"
+          -- Of "some a is b", one thing that is both.
+          let whole : Target := if s.all || s.denied then s.subject else let (g, ds) := b.flat s.subject; .con g (ds ++ (b.flat s.says).2)
+          if [false, true].any fun fresh => b.drawnWith facts whole (fresh := fresh) fun d => b.holdsIn d s then logInfo m!"[OK] fits:\"{text}\""
+          else
+            let against := match b.breaks facts whole s with
+              | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.getString!)}]"
+              | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.getString!) ++ ["itself"])}]"
+              | none => ""
+            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
         catch e => logErrorAt f e.toMessageData
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
     if let (some w, some ms, some o) := (w, ms, o) then

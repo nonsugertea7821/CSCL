@@ -184,7 +184,7 @@ sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl
 ```
 sh cscl/login.sh login
 sh cscl/observe.sh login > seen
-sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl cscl/samples/login/need.hear out seen
+sh cscl/fit.sh out seen
 ```
 
 `observe.sh` は 8 通り（合言葉 2 × 始まり 4）を全部動かし、見たことを文にする。道具は、その 1 つずつについて、**要求を全部満たす場面として成り立つか**を見る。
@@ -197,9 +197,19 @@ sh cscl/design.sh cscl/samples/login/words.cscl cscl/samples/login/words.en.cscl
 
 ### 見たことの読み替え
 
-「終了コード 2」を「2 を数える状態で終わる」と読む読み替えは、`observe.sh` に書いてある。**CSCL の外にあり、道具は確かめていない。** 読み替えごと取り違えると、違うプログラムも合ってしまう。
+機械で見えるのは、入れたバイトと、引数の個数・終了コードの数だけである。それを要求の語にどう読み替えるかは、`samples/login/reading.hear` に書く。
 
-正しい表（合言葉 2 × 始まり 4）について、読み替えを入れ替えて数えた。
+> Every state that is shown as a number counts that number.
+> Every change that is fed 42 is passing.
+> Every change that is fed 120 is failing.
+
+- **始まりと終わりは、同じ読み方になる。** 読み方は変化ではなく状態に付けるので、分けて書く場所が無い。
+- **前の読み方と矛盾する読み方は、拒否される。** `Every state that is shown as 1 counts 2.` を足すと、その文が `no_case` になる。
+- 合わないときは、ぶつかる要求の名前が出る（`against:[need_7]`）。42 と 120 を逆に読むと、`need_7` と `need_8` にぶつかる。
+
+始まりは引数の個数、終わりは終了コードに「表れる」（`shown_as`）とすることは、`observe.sh` に残っている。最初の読み方が、書いた者の考えと合っているかは、道具には分からない。
+
+読み方を保存しないと何が通ってしまうかを、正しい表（合言葉 2 × 始まり 4）について、読み替えを入れ替えて数えた。
 
 | 条件 | 合ってしまう表 |
 |---|---|

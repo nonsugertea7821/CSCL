@@ -1,0 +1,2 @@
+shown_as = morphism(state, integer)
+fed      = morphism(change, integer)

@@ -116,6 +116,13 @@ def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing �
   let b := b.bare
   ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← rs.allM fun r => b.holdsIn d r.what) && (← more d)).getD false
 
+/-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be drawn. -/
+def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × Drawing) :=
+  let b := b.bare
+  let found := [false, true].filterMap fun fresh => (b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).map fun (d, _) =>
+    ((rs.toList.filter fun r => b.holdsIn d r.what != some true).map (·.name), b.holdsIn d also != some true, d)
+  found.foldl (fun least x => match least with | some y => if x.1.length < y.1.length then some x else least | none => some x) none
+
 def Statement.there (s : Statement) : CommandElabM Term := do
   let x := mkIdent `x; `(∃ $x:ident, $(← fits s.subject x))
 
@@ -123,11 +130,14 @@ def Statement.there (s : Statement) : CommandElabM Term := do
 def Book.drawnAgainst (b : Book) (rs : Array Record) (s : Statement) : Bool :=
   s.all && (b.denying s.subject s.says s.denied).any fun x => [false, true].any fun fresh => b.drawnWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
 
+/-- "Every number": there are numbers in every drawing, so none has to be made for it. -/
+def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2.isEmpty
+
 /-- One drawing in which all of them hold, and each is about something. -/
 def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
   let b := b.bare
   [false, true].any fun fresh =>
-    ((b.drawingOf (rs.toList.map (·.what.subject)) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
+    ((b.drawingOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do
