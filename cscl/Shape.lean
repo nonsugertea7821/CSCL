@@ -518,6 +518,87 @@ where dif : Dif → String
     let two := if u then [t, sign "itself"] else [sign "itself", t]
     r.getString! ++ ((count.map fun c => sign "open_count" ++ c ++ sign "close_count").getD "") ++ sign "open_ends" ++ (sign "and" ++ " ").intercalate two ++ sign "close_ends"
 
+/-- A word supposed to be there: its entries, what it would be called, and the line of the dictionary for it. `after`: the words after it
+that it takes along. `open'`: nothing is said of what the verb goes to. -/
+structure Supposed where
+  name : Name
+  entries : List Entry
+  line : String
+  verb : Bool := false
+  after : Nat := 0
+  open' : Bool := false
+
+/-- What an unknown word can be, by the endings and prepositions of the dictionary. -/
+def suppose (w : String) (rest : List String) : CommandElabM (List Supposed) := do
+  let ps := pieces.getState (← getEnv)
+  let b : Book := entries.getState (← getEnv)
+  let ends := ps.toList.filterMap fun (k, n, ts) => if k == "ending" && ts.size == 4 then some (n, ts[0]!, ts[1]!, ts[2]!) else none
+  let before := rest.head?.bind fun p => (ps.find? fun (k, _, ts) => k == "preposition" && ts.back? == some p).map fun (_, n, _) => (n, p)
+  let entry (n : Name) (t : Text) : Entry := { name := n, text := some t }
+  let many (a c : String) : Entry := entry ((Name.mkSimple "many").str a) (.rule c)
+  return ends.flatMap fun (e, one, more, no) =>
+    -- The word can be there as it is said of one, or as it is said of more.
+    let stems := ([one, more].filterMap fun x => if w.endsWith x && x.length < w.length then some (w.dropEnd x.length).toString else none).eraseDups
+    -- For a verb the ending is taken off if there is one.
+    let stems := if no.isEmpty then stems else (stems.foldl (fun (m : Option String) x => if m.any (·.length ≤ x.length) then m else some x) none).toList
+    stems.flatMap fun s => if no.isEmpty then
+        [{ name := (s ++ one).toName, entries := [entry (s ++ one).toName (.noun (s ++ one)), many (s ++ one) (s ++ more)], line := "noun " ++ s ++ one ++ " \"" ++ s ++ "\" with " ++ e }]
+      else (none :: (before.map some).toList).flatMap fun p =>
+        let after := (p.map (·.2)).getD ""
+        let yes := b.join [s ++ one, after]
+        let name := (yes.replace " " "_").toName
+        let v : Supposed := {
+          name, verb := true, after := if p.isSome then 1 else 0, line := "verb " ++ name.toString ++ " \"" ++ s ++ "\" " ++ e ++ (p.map fun (n, _) => " before " ++ n).getD "",
+          entries := [entry name (.relation yes (b.join [no, s, after]) none), many yes (b.join [s ++ more, after])] }
+        [v, { v with open' := true }]
+
+/-- From what to what the supposed morphism goes, as the reading has it. -/
+partial def endsIn (b : Book) (r : Name) (t : Target) (out : List Name) : List (String × String) := match t with
+  | .con g ds => ds.flatMap fun (.mk _ h u x) =>
+    let g' := (b.flat (.word g)).1
+    let here := if h != r then [] else
+      let y := match x with
+        | .word n | .con n _ => (b.flat (.word n)).1.getString!
+        | .itself => g'.getString! | .outer k _ => ((g' :: out)[k]?.map (·.getString!)).getD "?" | .lit _ => "integer" | .said .. => "sentence"
+      [if u then (y, g'.getString!) else (g'.getString!, y)]
+    here ++ endsIn b r x (g' :: out)
+  | .said _ _ _ s x => endsIn b r s out ++ endsIn b r x out
+  | _ => []
+
+/-- Up to so many unknown words are tried together. -/
+def supposeLimit : Nat := 3
+
+/-- What would have to be added for the text to be read: each unknown word is taken for a noun, then for a verb, and what can then be read
+is kept. Those are kept that leave the least unsaid. -/
+def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
+  if unknown.isEmpty || supposeLimit < unknown.length then return []
+  let b : Book := entries.getState (← getEnv)
+  let looks := signs.getState (← getEnv)
+  let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r)
+  let all ← unknown.mapM fun w => suppose w ((ws.dropWhile (· != w)).drop 1)
+  let sets := all.foldr (fun (a : List Supposed) l => a.flatMap fun x => l.map (x :: ·)) [[]]
+  let gap := `something
+  let mut found : List (Nat × String) := []
+  for s in sets do
+    let book : Book := b ++ (s.flatMap (·.entries)).toArray ++ (if s.any (·.open') then #[{ name := gap, text := some (.noun "something") }] else #[])
+    -- What a verb goes to, where it is not said, is put in.
+    let ws' := (List.range ws.length).flatMap fun i =>
+      let w := ws[i]!
+      let ends (x : Supposed) (j : Nat) := x.open' && (unknown.zip s).any fun (u, y) => y.name == x.name && ws[j]? == some u
+      let filled := s.any fun x => x.after ≤ i && ends x (i - x.after)
+      w :: if filled then [b.mark "one", "something"] else []
+    let ts := (book.hear (" ".intercalate ws') (free := true)).map fun x => Target.said x.norm x.all x.denied x.subject x.says
+    let ts := ts.foldl (fun (l : List Target) t => if l.any (source book · == source book t) then l else l ++ [t]) []
+    for t in ts do
+      let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
+      let made := s.map fun x => if !x.verb then s!"{x.name} {eq} object" else
+        let e := ((endsIn book x.name t []).head?).getD ("?", "?")
+        s!"{x.name} {eq} morphism({e.1}, {e.2})"
+      let missing := (s.filter (·.open')).length
+      found := found ++ [(missing, s!"\{add:[{", ".intercalate made}] / dictionary:[{", ".intercalate (s.map (·.line))}] / source:\"{source book t}\"}")]
+  let least := (found.map (·.1)).foldl min 9
+  return ((found.filter (·.1 == least)).map (·.2)).eraseDups
+
 /-- What becomes of a text that was written freely: one sentence of the notation; or the several it can be; or, where it is none, the
 words that are not known and what could be read of it. -/
 def hearFreely (s : String) : CommandElabM Unit := do
@@ -535,7 +616,8 @@ def hearFreely (s : String) : CommandElabM Unit := do
     let known := b.toList.flatMap fun e => match e.text with
       | some (.rule _) | none => []
       | some t => (t.all ++ t.all.map b.many).flatMap (·.splitOn " ")
-    let unknown := (ws.filter fun w => !known.contains w && !w.isNat).eraseDups
+    let small := (pieces.getState (← getEnv)).toList.filterMap fun (k, _, ts) => if k == "preposition" then ts.back? else none
+    let unknown := (ws.filter fun w => !known.contains w && !w.isNat && !small.contains w).eraseDups
     -- What can be read, from the left, each time as much as there is.
     let mut rest := ws
     let mut parts : List String := []
@@ -547,7 +629,8 @@ def hearFreely (s : String) : CommandElabM Unit := do
       match all.foldl (fun (m : Option (String × Nat)) x => if m.any (·.2 ≤ x.2) then m else some x) none with
       | some (t, n) => parts := parts ++ [t]; rest := ((String.ofList (cs.drop (cs.length - n))).splitOn " ").filter (!·.isEmpty)
       | none => rest := rest.drop 1
-    logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}]"
+    let would ← wouldRead ws unknown
+    logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}] / would_read_with:[{", ".intercalate would}]"
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?

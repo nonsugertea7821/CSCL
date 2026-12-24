@@ -103,7 +103,21 @@ sh cscl/hear.sh en cscl/samples/auth.cscl cscl/samples/auth.en.cscl "Every sessi
 - 決めた結果は、答えとして別に残さず、文を書き直して残す。2 通りのときに出す `choose` の文は、どれもそのまま渡せば 1 通りに読める。
 - 筆者が LLM だと、自分の書いたものをそのまま認めてしまうことがある。それを防ぐ仕組みは、まだ無い。
 
-まだ: 辞書に無い語から射や対象を作る案を出すこと。日本語の普通の文（助詞の省略、「必ず」「できない」）。
+### 辞書に無い語から、足すものの案を出す
+
+無い語を「名詞なら」「動詞なら」と仮に置き、文が実際に読めたものだけを案にする。語の意味は推測しない。
+
+| 文 | 案 |
+|---|---|
+| Every user owns exactly one account. | `user = object`、`owns = morphism(user, account)` |
+| Every session that a user starts belongs to an account. | `user = object`、`starts = morphism(user, session)` |
+| Every session expires. | `expires = morphism(session, something)`。射には 2 つの端が要る。何に対してかを文が言っていないので `something` になる |
+
+- 案をそのまま足すと、同じ文が 1 通りに読める（検査に入れてある）。
+- 1 文に無い語が 4 つ以上あると、案は出さない。文を短くする。
+- 名詞か動詞かと、どの種類の間の射かは文の形から決まる。似た意味の語がもうあるかどうかは見ていない。
+
+まだ: 日本語の普通の文（助詞の省略、「必ず」「できない」）。
 
 ### コメントを外して分かった穴
 

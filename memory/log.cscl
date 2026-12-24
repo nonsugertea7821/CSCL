@@ -168,3 +168,6 @@ is_by = morphism(writer, human)
 writer_settles = interpretation { because(any_tongue), saying(must(text[all] : text { settled_by[1](_, writer) })) }
 not_only_human = interpretation { because(any_tongue), saying(writer[1..] : writer { is_by[0](human) }) }
 choices_given  = report { because(writer_settles), saying(text[1..] : text { taken_in(tool), settled_by(writer) }) }
+
+offers = morphism(tool, word)
+word_offered = report { because(writer_settles), saying(tool[all] : tool { offers(word) }) }
