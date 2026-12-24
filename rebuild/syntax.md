@@ -105,7 +105,7 @@ text      = 二重引用符で囲んだ日本語 ;
 | 競合の検出 | できる | `login` と `login` は `not_proved`（`samples/refused/race.cscl`） |
 | 読んでから書くまでの割り込み | 書けない | `change` は 1 回で前から後へ移る。途中の状態を表す記法が無い |
 | 実際の並列実行、待ち合わせ、通信 | 無い | `run` は 1 つずつ動かす |
-| 語数の増加 | 語数の 2 乗に近い | 50 語 0.8 秒、100 語 1.3 秒、200 語 3.0 秒。新しい語を全部の語と比べるため |
+| 語数の増加 | 語数の 2 乗に近い | 50 語 1.6 秒、100 語 2.8 秒、200 語 6.6 秒。新しい語を全部の語と比べ、空かどうかも調べるため |
 
 `not_proved` は「順序で結果が変わる」ことの証明ではなく、証明が見つからなかったという意味。
 
@@ -216,14 +216,15 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 | `mod: {of: [v, from], with: x, at: {count: {gt: 1}}}` | `… with least 2 v x` |
 | `v_agree: {…, holds: [{is: refer, from: from, to: new}, {is: refer, from: to, to: new}]}` | `relation agree from … to … with refer from other, refer to other` |
 
-## 何も言っていない語への警告
+## 区別の役に立たない語への警告
 
-語の中身が、当てはめられるもの全部でいつも成り立つなら、その語は何も言っていない。宣言は要らず、語を作るときに Lean の証明で見つける。
+いつも成り立つ語と、決して成り立たない語は、何かを区別する役に立たない。宣言は要らず、語を作るときに Lean の証明で見つける。
 
 | 語 | いつも成り立つとは | 警告 |
 |---|---|---|
 | 関係 | どの 2 つの間でも成り立つ | `says_nothing` |
 | 概念 | 類に当てはまれば必ず当てはまる（種差が空） | `says_nothing` |
+| 語 | 何にも当てはまらない（種差が互いに矛盾する） | `never_holds` |
 | 型を決めた 1 項の語（`number`、`thing`） | 型がそのまま中身になる | なし |
 | 上の警告が出た語を使った語 | | `built_on_empty` |
 
@@ -234,7 +235,14 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 | `concept ordered is decision with order number` | `says_nothing`（どの決定にも順番がある） |
 | `concept third is decision with order (number with at_least 3)` | 警告なし |
 
-証明が見つからなかった空の語には、警告が出ない。
+| `samples/warned/never.cscl` | 出力 |
+|---|---|
+| `concept torn is locked with no failures (number with at_least 2)` | `never_holds`（3 回以上で、2 回以上でない） |
+| `concept edge is number with more 5, no at_least 6` | `never_holds` |
+| `concept near is locked with no failures (number with at_least 4)` | 警告なし（ちょうど 3 回） |
+| `claim clear of torn gives near` | `holds_of_nothing`（矛盾した概念については何でも証明できる） |
+
+警告は、証明が見つかった語に出る。
 
 ## 拒むもの
 

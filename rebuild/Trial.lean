@@ -19,7 +19,8 @@ concept even is number with two divide it
 concept small is number with most 1 after number
 concept third is number with least 2 after number
 concept early is number with most 2 after number
-concept self_after is number with after itself
+/-- warning: [WARN] word:Cscl.Trial.self_after / code:never_holds -/
+#guard_msgs in concept self_after is number with after itself
 
 relation next from number to number with after from to, no after to from
 relation share from later to later with divide other from, divide other to
