@@ -328,3 +328,17 @@ ask some source must be (source with contains lean_text)
 - 任意で `because`（理由）、`replaces`（置き換え）、`answers`（答え）を続ける。
 
 日本語は、文法の語も含めて `dict/ja.cscl` と記録ごとの辞書にあり、1項目が1形態素。`check.sh` は、名前をすべて無意味な文字列に替えた版でも判定が同じになることを確かめる。
+
+### 記録の次の案（レビュー待ち・未実装）
+
+```
+outside link containing: source to lean_text
+record plain_source by human: every source must be containing no lean_text
+record review by human: every (push using force) must be seen_by human
+record one_morpheme by human: every entry must be made_of most 1 morpheme
+```
+
+- `is` / `must be` の後に、語のほか、つながり（`outside link`）を直接書く。類の繰り返しを省く。
+- 数と打ち消しは、つながりの後、相手の前に置く。
+- つながりには両端の類を書く。補完の候補と、類の取り違えの検出に使う。
+- 試しで見つけた穴: 「どの送信も（原稿の一種）でなければならない」が通る。理由の記録が置き換えられても、それを理由とする記録に知らせが出ない。
