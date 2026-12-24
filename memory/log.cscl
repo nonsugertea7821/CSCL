@@ -161,3 +161,10 @@ taken_in = morphism(text, tool)
 english_first = interpretation { because(any_tongue), saying(must(text[1..] : text { taken_in(tool) })) }
 taken_now     = report { because(english_first), saying(text[1..] : text { taken_in(tool) }) }
 order_free    = report { because(any_tongue), replacing(order_fixed), saying(order[all] : order { fixed_in[0](tool) }) }
+
+writer = object
+settled_by = morphism(text, writer)
+is_by = morphism(writer, human)
+writer_settles = interpretation { because(any_tongue), saying(must(text[all] : text { settled_by[1](_, writer) })) }
+not_only_human = interpretation { because(any_tongue), saying(writer[1..] : writer { is_by[0](human) }) }
+choices_given  = report { because(writer_settles), saying(text[1..] : text { taken_in(tool), settled_by(writer) }) }

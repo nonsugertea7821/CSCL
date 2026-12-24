@@ -529,7 +529,7 @@ def hearFreely (s : String) : CommandElabM Unit := do
   let found := (b.hear s (free := true)).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
   match found with
   | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
-  | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"
+  | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / choose:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ text x ++ "\"")}] / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"
   | [] =>
     let ws := ((b.normal s true).splitOn " ").filter (!·.isEmpty)
     let known := b.toList.flatMap fun e => match e.text with

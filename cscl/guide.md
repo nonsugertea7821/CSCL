@@ -79,7 +79,7 @@ sh cscl/try.sh auth.cscl 辞書 'locked[all] : account { belongs_to[0](session, 
 cut_off = locked[all] : account { belongs_to[0](session, _) }
 ```
 
-切らないと決めたなら、この保証のほうが間違いです。どちらにするかは人が決めます。
+切らないと決めたなら、この保証のほうが間違いです。どちらにするかは、書く側が決めます。
 
 ## 4. 起きてはならない状態を書く
 
