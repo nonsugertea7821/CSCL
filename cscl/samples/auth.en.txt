@@ -1,0 +1,15 @@
+[OK] record:one_owner / every session is a session which belongs to exactly 1 account
+[OK] record:one_password / every session is a session which used exactly 1 password
+[OK] record:right_password / every session is not a session which belongs to an (account which no (password which that session used) opens)
+[OK] record:cut_off / every account which at least 3 failures happened on is an account which no session belongs to
+[INFO] uses:6 / limit:7 / of:stolen / reaches:7 / limit:59 / of:right_password
+[INFO] facts:4 / hold_together:yes / size:3
+[OK] text:"Every session belongs to exactly one account." / source:"session[all] : session { belongs_to[1](_, account) }" / reads:"every session is a session which belongs to exactly 1 account"
+[OK] text:"Every session must belong to exactly 1 account." / source:"must(session[all] : session { belongs_to[1](_, account) })" / reads:"every session must be a session which belongs to exactly 1 account"
+[OK] text:"No session belongs to an account that at least three failures happened on." / source:"session[all] : not(session { belongs_to(_, account { happened_on[3..](failure, _) }) })" / reads:"every session is not a session which belongs to an (account which at least 3 failures happened on)"
+[OK] text:"No session belongs to an account that no password that that session used opens." / source:"session[all] : not(session { belongs_to(_, account { opens[0](password { used(_session, _) }, _) }) })" / reads:"every session is not a session which belongs to an (account which no (password which that session used) opens)"
+[OK] text:"No session belongs to an account that a password opens and that at least 3 failures happened on." / source:"session[all] : not(session { belongs_to(_, account { opens(password, _), happened_on[3..](failure, _) }) })" / reads:"every session is not a session which belongs to an (account which a password opens and which at least 3 failures happened on)"
+[OPEN] text:"A session belongs to an account." / code:read_in_2_ways / sources:["session[all] : session { belongs_to(_, account) }", "session[1..] : session { belongs_to(_, account) }"]
+[OPEN] text:"Every session does not belong to an account." / code:read_in_2_ways / sources:["session[all] : session { belongs_to[0](_, account) }", "session[1..] : session { belongs_to[0](_, account) }"]
+[OPEN] text:"No session must belong to an account." / code:not_read / unknown:[] / understood:[_ { belongs_to(_, account) }]
+[OPEN] text:"A user who failed three times cannot log in." / code:not_read / unknown:[user, failed, times, cannot, log, in] / understood:[]

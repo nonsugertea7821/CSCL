@@ -156,3 +156,8 @@ fixed_in = morphism(order, tool)
 put_in = morphism(tongue, order)
 any_tongue = interpretation { because(purpose), saying(must(tongue[all] : tongue { written_with(text, _) })) }
 order_fixed = report { because(any_tongue), saying(order[1..] : order { put_in(tongue, _), fixed_in(tool) }) }
+
+taken_in = morphism(text, tool)
+english_first = interpretation { because(any_tongue), saying(must(text[1..] : text { taken_in(tool) })) }
+taken_now     = report { because(english_first), saying(text[1..] : text { taken_in(tool) }) }
+order_free    = report { because(any_tongue), replacing(order_fixed), saying(order[all] : order { fixed_in[0](tool) }) }

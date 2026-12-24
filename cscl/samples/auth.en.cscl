@@ -1,0 +1,8 @@
+noun account "account" with plural
+noun password "password" with plural
+noun session "session" with plural
+noun failure "failure" with plural
+verb belongs_to "belong" s before to
+verb used "use" d
+verb opens "open" s
+verb happened_on "happen" ed before on

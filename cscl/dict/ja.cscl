@@ -20,6 +20,11 @@ mark unless "なければ"
 mark become "なら"
 mark being "あって"
 
+order concept: own, noun
+order forward: thing, verb
+order turned: thing, verb
+order sentence: start, first, topic, second, end
+
 say is: is
 say is_not: be, not
 say must: be, unless, become, not

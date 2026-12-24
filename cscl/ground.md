@@ -81,17 +81,27 @@ law_di   = is_191[all] : loads_di
 2. 道具に掛ける。コメントごとに、その語の種差が実際に言っていることが隣に出る。例: `code:comment / of:mov_di / reads:191を取る壱`。名前だけの違いは `same_content` で拒まれる。
 3. 隣と比べて足りない分を種差に書き、コメントを消す。理由なら記録（`because`）に書く。言い直しなら消すだけ。
 
-### 次の道具: 普通の文から、どこまで組み立てられるか
+### 普通の文から、どこまで組み立てられるか
 
-コメントで逃がす代わりに、普通の文を道具に渡し、組み立てられた分と残りを出す。今あるのは、決まった形の文を読む部品だけ（認証の例の語で試した）。
+コメントで逃がす代わりに、普通の文を道具に渡す。英語から始めた。
 
-| 文 | 読み |
+```
+sh cscl/hear.sh en cscl/samples/auth.cscl cscl/samples/auth.en.cscl "Every session belongs to exactly one account."
+```
+
+| 文 | 結果 |
 |---|---|
-| どのセッションもちょうど1つのアカウントに属するセッションだ | 1 つ |
-| セッションは必ず1つのアカウントに属する | 読めない |
-| 3回以上失敗したアカウントにはログインできない | 読めない |
+| Every session belongs to exactly one account. | `session[all] : session { belongs_to[1](_, account) }` |
+| No session belongs to an account that at least three failures happened on. | `session[all] : not(session { belongs_to(_, account { happened_on[3..](failure, _) }) })` |
+| A session belongs to an account. | 2 通り（どれも／ある）。選ばずに並べる |
+| No session must belong to an account. | 読まない（してはならない／する必要がない）。読めた部分だけを出す |
+| A user who failed three times cannot log in. | 読めない。辞書に無い語を並べる: user, failed, times, cannot, log, in |
 
-足すもの: 読めた部分・辞書に無い語・2 通りに読めた所を分けて出すこと。組み立てたものは文に読み戻し、人が元の文と比べて決める。
+- 言語は道具に入っていない。語順（`order`）、語の区切り（`gap`）、複数形、言い換え（`same`）まで、辞書 `dict/en.cscl` と `dict/ja.cscl` にある。
+- 射の両端に合わない読みは捨てる。that がどちらに掛かるかの一部は、これで決まる。
+- `[OK]` は「1 通りに読めた」こと。元の文と同じ意味かは、読み戻し（`reads`）を人が見て決める。
+
+まだ: 辞書に無い語から射や対象を作る案を出すこと。日本語の普通の文（助詞の省略、「必ず」「できない」）。
 
 ### コメントを外して分かった穴
 

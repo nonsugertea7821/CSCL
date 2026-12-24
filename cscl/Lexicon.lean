@@ -28,6 +28,20 @@ syntax (name := adjectiveEntry) &"adjective " ident ppSpace str ident &" after "
 syntax (name := degreeEntry) &"degree " ident ppSpace str : cscl_entry
 syntax (name := sayEntry) &"say " ident ":" ident,+ : cscl_entry
 
+/-- What comes after what. -/
+syntax (name := orderEntry) &"order " ident ":" ident,+ : cscl_entry
+/-- What stands between two words. -/
+syntax (name := gapEntry) &"gap " str : cscl_entry
+/-- The form a word takes before certain letters. -/
+syntax (name := soundEntry) &"sound " str &" before " str str : cscl_entry
+/-- A word that is only another way to say one that is there. It is read, and never written. -/
+syntax (name := sameEntry) &"same " str &" as " str : cscl_entry
+/-- Endings that tell one from more than one, and what stands before the verb when it is denied. -/
+syntax (name := numberEntry) &"ending " ident ppSpace str &" many " str (&" not " str)? : cscl_entry
+syntax (name := prepositionEntry) &"preposition " ident ppSpace str : cscl_entry
+syntax (name := nounNumberEntry) &"noun " ident ppSpace str &" with " ident : cscl_entry
+syntax (name := verbNumberEntry) &"verb " ident ppSpace str ident (&" before " ident)? : cscl_entry
+
 /-- One word of CSCL for one word of Lean. The notation has no words of its own: the marks do the joining, and what a word between
 them does is what the Lean word it is tied to does. -/
 syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
@@ -112,6 +126,11 @@ def unsigned (s : String) : CommandElabM String := do
 
 def entryTokens : Parser.TokenTable := [":", ","].foldl (fun t s => t.insert s s) {}
 
+def newRule (kind key text : String) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  if (b.rule kind key).isSome then throwError "[FAIL] entry:{key} / code:entry_twice / kind:{kind}"
+  modifyEnv (entries.addEntry · { name := (Name.mkSimple kind).str key, text := some (.rule text) })
+
 def entry (stx : Syntax) : CommandElabM Unit := do
   let env ← getEnv
   let all := pieces.getState env
@@ -183,8 +202,35 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     word (.relation (text 2 ++ of) (text 2 ++ be ++ no) none)
   | ``sayEntry =>
     let ms := (stx.getArg 3).getSepArgs.map (·.getId.toString)
-    let text := String.join (← ms.toList.mapM mark)
+    let b : Book := entries.getState env
+    let text := b.join (← ms.toList.mapM mark)
     modifyEnv (entries.addEntry · { name := `Mark ++ ("end_" ++ key).toName, text := some (.mark text) })
+  | ``orderEntry =>
+    let ms := (stx.getArg 3).getSepArgs.map (·.getId.toString)
+    newRule "order" key (" ".intercalate ms.toList)
+  | ``gapEntry => newRule "gap" "words" (text 1)
+  | ``soundEntry => newRule "sound" (text 1) s!"{text 3} {text 4}"
+  | ``sameEntry => newRule "same" (text 1) (text 3)
+  | ``numberEntry =>
+    let no := if (stx.getArg 5).getNumArgs > 1 then (⟨(stx.getArg 5).getArg 1⟩ : TSyntax `str).getString else ""
+    own "ending" #[text 2, text 4, no] ""
+  | ``prepositionEntry => own "preposition" #[] (text 2)
+  | ``nounNumberEntry =>
+    let e ← piece "ending" 4
+    own "noun" #[] (text 2 ++ e[0]!)
+    newRule "many" (text 2 ++ e[0]!) (text 2 ++ e[1]!)
+    word (.noun (text 2 ++ e[0]!))
+  | ``verbNumberEntry =>
+    let e ← piece "ending" 3
+    own "verb" #[] (text 2 ++ e[0]!)
+    let b : Book := entries.getState env
+    let after ← if (stx.getArg 4).getNumArgs == 0 then pure "" else do
+      let n := ((stx.getArg 4).getArg 1).getId.toString
+      let some (_, _, ts) := all.find? fun (k, m, _) => k == "preposition" && m == n | throwError "[FAIL] entry:{key} / code:no_preposition / name:{n}"
+      pure ts[0]!
+    let yes := b.join [text 2 ++ e[0]!, after]
+    newRule "many" yes (b.join [text 2 ++ (if e[1]!.isEmpty then "" else e[1]!), after])
+    word (.relation yes (b.join [e[2]!, text 2, after]) none)
   | _ => throwUnsupportedSyntax
 
 /-- The two texts for "has it as its part named so", from the pieces of the dictionary. -/

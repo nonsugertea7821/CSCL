@@ -21,8 +21,8 @@ initialize records : SimplePersistentEnvExtension Record (Array Record) ←
 /-! ## Texts -/
 
 /-- All statements a text can be. -/
-def Book.hear (b : Book) (s : String) : List Statement :=
-  ((b.hearSaid s.toList).filter b.sound).filterMap fun t => match t with
+def Book.hear (b : Book) (s : String) (free : Bool := false) : List Statement :=
+  ((b.hearSaid (b.normal s free).toList { free }).filter b.sound).filterMap fun t => match t with
     | .said norm all denied subject says => some { norm, all, denied, subject, says }
     | _ => none
 
@@ -32,7 +32,7 @@ def Target.whole (b : Book) (t : Target) : Target := match b.openTarget t with
 
 /-- The text of a statement, if it is read back as this statement and as nothing else. -/
 def Book.say (b : Book) (s : Statement) : Except String String := do
-  let t ← b.tellSaid s.norm s.all s.denied s.subject s.says
+  let t := b.surface (← b.tellSaid s.norm s.all s.denied s.subject s.says)
   let same (r : Statement) := r.norm == s.norm && r.all == s.all && r.denied == s.denied &&
     Target.beq r.subject (s.subject.whole b) && Target.beq r.says (s.says.whole b)
   match b.hear t with

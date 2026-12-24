@@ -496,12 +496,65 @@ def readBack (s : Option Syntax) : CommandElabM String := do
   let some e := b.find? (has ·.name) | return s!" / of:{i.getId}"
   return s!" / of:{i.getId}{match e.form with | some (g, ds) => told (b.tell g ds) | none => ""}"
 
+/-- The words of the notation for what a text says. -/
+partial def sourceOf (sign : String → String) (b : Book) (t : Target) : String := match t with
+  | .word n => n.getString!
+  | .itself => sign "itself"
+  | .outer _ n => sign "itself" ++ n.getString!
+  | .lit n => toString n
+  | .con g ds => if ds.isEmpty then g.getString! else
+      s!"{g.getString!} {sign "open_differentia"} {(sign "and" ++ " ").intercalate (ds.map dif)} {sign "close_differentia"}"
+  | .said n a d s t =>
+    let all := sign "open_count" ++ (if a then "all" else "1" ++ sign "up_to") ++ sign "close_count"
+    let t := sourceOf sign b t
+    let r := s!"{sourceOf sign b s}{all} {sign "is"} {if d then "not" ++ sign "open_ends" ++ t ++ sign "close_ends" else t}"
+    if n then "must" ++ sign "open_ends" ++ r ++ sign "close_ends" else r
+where dif : Dif → String
+  | .mk q r u t =>
+    let up := sign "up_to"
+    let count := match q with
+      | .no => some "0" | .least 1 => none | .least n => some (toString n ++ up) | .most n => some (up ++ toString n) | .just n => some (toString n)
+    let t := sourceOf sign b t
+    let two := if u then [t, sign "itself"] else [sign "itself", t]
+    r.getString! ++ ((count.map fun c => sign "open_count" ++ c ++ sign "close_count").getD "") ++ sign "open_ends" ++ (sign "and" ++ " ").intercalate two ++ sign "close_ends"
+
+/-- What becomes of a text that was written freely: one sentence of the notation; or the several it can be; or, where it is none, the
+words that are not known and what could be read of it. -/
+def hearFreely (s : String) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let looks := signs.getState (← getEnv)
+  let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b
+  let text (st : Statement) := match b.say st with | .ok t => t | .error m => m
+  let whole (st : Statement) := source (.said st.norm st.all st.denied st.subject st.says)
+  let found := (b.hear s (free := true)).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
+  match found with
+  | [x] => logInfo m!"[OK] text:\"{s}\" / source:\"{whole x}\" / reads:\"{text x}\""
+  | x :: xs => logInfo m!"[OPEN] text:\"{s}\" / code:read_in_{xs.length + 1}_ways / sources:[{", ".intercalate ((x :: xs).map fun x => "\"" ++ whole x ++ "\"")}]"
+  | [] =>
+    let ws := ((b.normal s true).splitOn " ").filter (!·.isEmpty)
+    let known := b.toList.flatMap fun e => match e.text with
+      | some (.rule _) | none => []
+      | some t => (t.all ++ t.all.map b.many).flatMap (·.splitOn " ")
+    let unknown := (ws.filter fun w => !known.contains w && !w.isNat).eraseDups
+    -- What can be read, from the left, each time as much as there is.
+    let mut rest := ws
+    let mut parts : List String := []
+    repeat
+      if rest.isEmpty then break
+      let cs := (" ".intercalate rest).toList
+      let all := ((b.readCon cs [] { free := true }).filterMap fun ((g, ds), r) => if ds.isEmpty then none else some (source (b.place [] (.con g ds)), r.length)) ++
+        (b.readDifs cs { free := true }).map fun (ds, r) => ((source (b.place [] (.con `_ ds))), r.length)
+      match all.foldl (fun (m : Option (String × Nat)) x => if m.any (·.2 ≤ x.2) then m else some x) none with
+      | some (t, n) => parts := parts ++ [t]; rest := ((String.ofList (cs.drop (cs.length - n))).splitOn " ").filter (!·.isEmpty)
+      | none => rest := rest.drop 1
+    logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}]"
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?
-  (" write " ident " by " ident+ " to " str)? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
@@ -541,6 +594,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     for q in asked do
       for (s, _) in ← readSigned q.getString "ask" `shape_said do
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
+    for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
     if let (some w, some ms, some o) := (w, ms, o) then
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
