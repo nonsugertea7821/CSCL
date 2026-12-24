@@ -810,6 +810,8 @@ individuals:
   mem_q_recall_task: {is: m_interp}
   mem_m_recall_task: {is: m_measure}
   mem_turn_71: {is: m_turn}
+  mem_d_minimal_unit: {is: m_decision}
+  mem_turn_72: {is: m_turn}
   mem_turn_63: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
@@ -4016,6 +4018,19 @@ facts:
   - {is: v_refer, from: mem_turn_71, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_71, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_71, to: mem_k_index}
+  - {is: v_refer, from: mem_d_minimal_unit, to: mem_r_root}
+  - {is: v_refer, from: mem_d_minimal_unit, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_d_minimal_unit, to: mem_q_operator_system}
+  - {is: v_refer, from: mem_d_minimal_unit, to: mem_o_primitive_choice}
+  - {is: v_refer, from: mem_d_minimal_unit, to: definition}
+  - {is: v_refer, from: mem_d_minimal_unit, to: concept_expression}
+  - {is: v_refer, from: mem_d_minimal_unit, to: org_human}
+  - {is: v_refer, from: mem_d_minimal_unit, to: org_me}
+  - {is: v_design, from: mem_d_minimal_unit, to: concept_expression}
+  - {is: v_refer, from: mem_turn_72, to: mem_d_minimal_unit}
+  - {is: v_refer, from: mem_turn_72, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_72, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_72, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4433,6 +4448,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_contradiction_law}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_rebuild}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_primitive_align}
+  - {is: v_fold, from: mem_f_decision_7, to: mem_d_minimal_unit}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_canon_style}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_term_nodes_2}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_term_nodes_3}
@@ -4505,6 +4521,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_69}
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_70}
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_71}
+  - {is: v_fold, from: mem_f_turn_8, to: mem_turn_72}
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_9, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_9, to: mem_f_turn_1}
