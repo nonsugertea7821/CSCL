@@ -1,0 +1,8 @@
+[OK] record:plain_source / どの原稿もどのLean文も含まない原稿でなければならない
+error: [FAIL] word:Memory.no_lean / code:same_content / as:Memory.plain_source
+error: line:12 / [FAIL] record:mixed / code:contradicts / of:[plain_source]
+warning: [WARN] record:slip / code:breaks / of:[plain_source]
+[OK] record:slip / ある原稿はあるLean文を含む原稿だ
+[OK] record:free / ある原稿はどのLean文も含まない原稿であってはならない
+error: line:17 / [FAIL] record:later / code:reason_replaced / of:plain_source
+[NO] どの原稿もどのLean文も含まない原稿だ / from:[slip] / by:[me from processor]

@@ -1,0 +1,51 @@
+-- Words for what is outside Lean: people, documents, events. Only what is said below is known of them.
+outside kind human
+outside kind me
+outside kind source
+outside kind lean_text
+outside kind utterance
+outside kind file
+outside kind push
+outside kind force
+outside kind syntax_change
+outside kind program
+outside kind processor
+outside kind proof
+outside kind entry
+outside kind morpheme
+outside kind meaning
+outside link contains
+outside link with_help_of
+outside link seen_by
+outside link runs_on
+outside link made_of
+outside link named_by
+
+concept plain is source with no contains lean_text
+concept run is program with runs_on processor
+concept shown is program with with_help_of proof
+
+-- What was decided.
+record plain_source by human: every source must be plain
+record no_quote by human: every file must be (file with no contains utterance)
+record no_force by human: every push must be (push with no with_help_of force)
+record review by human: every syntax_change must be (syntax_change with seen_by human)
+record one_morpheme by human: every entry must be (entry with most 1 made_of morpheme)
+record one_word by human: every meaning must be (meaning with most 1 named_by entry)
+
+-- What was held to be enough, and why it is not.
+record proof_is_enough by me: every shown is run
+record round by me from processor: some shown is not run replaces proof_is_enough
+record works by human: every program must be run because round
+
+-- What is not settled, and what was found.
+record long_entry by me: whether some entry is not (entry with most 1 made_of morpheme)
+
+-- Asking.
+ask some source must be (source with contains lean_text)
+ask some source is (source with contains lean_text)
+ask some push must be (push with with_help_of force)
+ask every shown is run
+ask every shown must be run
+ask some entry must be (entry with least 2 made_of morpheme)
+ask every file must be (file with seen_by human)

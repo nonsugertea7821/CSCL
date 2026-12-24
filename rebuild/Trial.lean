@@ -1,10 +1,12 @@
-import Notation
+import Lexicon
 
 /-! The draft notation at work. The messages below are checked: a change of any of them is an error. -/
 
 set_option autoImplicit false
 
 namespace Cscl.Trial
+
+#dictionary "dict/ja.cscl"
 
 given number "数" : Nat → Prop := fun _ => True
 given after "より後の" "より後でもない" turned "より前の" "より前でもない" : Nat → Nat → Prop := fun a b => a > b

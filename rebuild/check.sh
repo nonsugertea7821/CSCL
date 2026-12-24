@@ -7,9 +7,25 @@ export PATH="$HOME/.elan/bin:$PATH"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export LEAN_PATH="$out"
-for m in Word Notation Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+for m in Word Notation Lexicon Front Dict Static; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
+
+# The records, then the same records with every name replaced by one that means nothing in any language: the outcome has to be
+# the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
+records() { # source, words
+  printf 'import Static\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#static "%s" in "%s"\nend Memory\n' "$1" "$2" > "$3.lean"
+  lean "$3.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$3.txt" || true
+}
+for f in memory refused; do
+  sed -nE 's/^outside (kind|link) ([a-z_]+)$/\2/p; s/^(concept|record) ([a-z_]+) .*/\2/p' samples/static/$f.cscl | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
+  sed "/^--/!{
+$(cat "$out/$f.sed")
+}" samples/static/$f.cscl > "$out/$f.n.cscl"
+  sed -f "$out/$f.sed" samples/static/words.ja.cscl > "$out/$f.n.ja.cscl"
+  records samples/static/$f.cscl samples/static/words.ja.cscl "$out/$f" & pids="$pids $!"
+  records "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/$f.n" & pids="$pids $!"
+done
 
 # The Lean that comes out of the CSCL sources, and from it what each code should do.
 printf 'import Dict\nnamespace Cscl\n#cscl "samples/x86/login.cscl" to "%s/X86Out.lean"\nend Cscl\n' "$out" > "$out/x86.lean"
@@ -54,4 +70,9 @@ rustc -O -o "$out/run" samples/x86/run.rs
 lean --run "$out/vectors.lean" > "$out/vectors.txt"
 "$out/run" < "$out/vectors.txt"
 for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt; exit 1; }; done
+for f in memory refused; do
+  diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:rebuild / code:records_differ / of:$f"; exit 1; }
+  sed -f "$out/$f.sed" "$out/$f.txt" | diff - "$out/$f.n.txt" || { echo "[FAIL] check:rebuild / code:depends_on_names / of:$f"; exit 1; }
+done
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean || { echo "[FAIL] check:rebuild / code:language_in_lean"; exit 1; }
 echo "[OK] check:rebuild"

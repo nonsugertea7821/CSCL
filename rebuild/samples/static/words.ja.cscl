@@ -1,0 +1,21 @@
+noun human "人"
+noun me "私"
+noun source "原稿"
+noun lean_text "Lean文"
+noun utterance "発言"
+noun file "書類"
+noun push "送信"
+noun force "強制"
+noun syntax_change "変更"
+noun program "機構"
+noun processor "計算機"
+noun proof "証明"
+noun entry "項目"
+noun morpheme "形態素"
+noun meaning "意味"
+verb contains "含" mu after o
+verb with_help_of "使" u after o done
+verb seen_by "見" iru after ga done
+verb runs_on "動" ku after de done
+verb made_of "な" ru after kara
+verb named_by "指" su after ga

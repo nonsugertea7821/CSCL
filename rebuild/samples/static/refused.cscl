@@ -1,0 +1,18 @@
+outside kind human
+outside kind me
+outside kind source
+outside kind lean_text
+outside kind processor
+outside link contains
+concept plain is source with no contains lean_text
+record plain_source by human: every source must be plain
+-- The same content under another name.
+record no_lean by human: every source must be (source with no contains lean_text)
+-- Against a decision in force.
+record mixed by human: every source must be (source with contains lean_text)
+-- A measurement that a decision is not kept.
+record slip by me from processor: some source is (source with contains lean_text)
+-- Taking a decision back, and a reason that is no longer in force.
+record free by human: some source must not be plain replaces plain_source
+record later by human: every source must be source because plain_source
+ask every source is plain

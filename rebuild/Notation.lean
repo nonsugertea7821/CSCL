@@ -47,6 +47,8 @@ end
 inductive Text where
   | noun (t : String)
   | relation (yes no : String) (turned : Option (String × String))
+  /-- A word of the grammar: it joins the others and names nothing. -/
+  | mark (t : String)
   deriving Inhabited
 
 structure Entry where
@@ -58,12 +60,26 @@ structure Entry where
 initialize entries : SimplePersistentEnvExtension Entry (Array Entry) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
+/-- Texts by the name of a word, from a dictionary. A word takes its text when it is made. -/
+initialize lexicon : SimplePersistentEnvExtension (Name × Text) (Array (Name × Text)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- The entry of a word: the longest name in the dictionary that ends the name of the word. -/
+def inLexicon (env : Environment) (n : Name) : Option Text :=
+  ((lexicon.getState env).filter (·.1.isSuffixOf n)).foldl (init := none) (fun best e => match best with
+    | some (m, _) => if m.components.length < e.1.components.length then some e else best
+    | none => some e) |>.map (·.2)
+
 /-! ## Writing and reading Japanese -/
 
 abbrev Book := Array Entry
 
 def Book.text? (b : Book) (n : Name) : Option Text := (b.find? (·.name == n)).bind (·.text)
 def Book.form? (b : Book) (n : Name) : Option (Name × List Dif) := (b.find? (·.name == n)).bind (·.form)
+/-- The text of a word of the grammar. Lean has none of its own: all come from the dictionary. -/
+def Book.mark (b : Book) (m : String) : String := match b.text? (`Mark ++ m.toName) with
+  | some (.mark t) => t
+  | _ => s!"<{m}>"
 
 mutual
 /-- Words without a text are written out. -/
@@ -81,8 +97,10 @@ partial def Book.openTarget (b : Book) : Target → Target
   | .lit n => .lit n
 end
 
-def Quant.text : Quant → String
-  | .no => "どの" | .least 1 => "ある" | .least n => s!"少なくとも{n}つの" | .most n => s!"高々{n}つの"
+def Book.quant (b : Book) : Quant → String
+  | .no => b.mark "every" | .least 1 => b.mark "some"
+  | .least n => b.mark "least" ++ toString n ++ b.mark "count" ++ b.mark "of"
+  | .most n => b.mark "most" ++ toString n ++ b.mark "count" ++ b.mark "of"
 
 /-- The bound on the numbers: contents are compared by trying the orders of the variables. -/
 def countLimit : Nat := 5
@@ -101,12 +119,12 @@ partial def Book.tellDif (b : Book) : Dif → Except String String
       | true, none => throw s!"no_turned_text / of:{r}"
     let e := if q == .no then n else y
     match t with
-    | .itself => return "自分" ++ e
+    | .itself => return b.mark "self" ++ e
     | .lit n => return toString n ++ e
     | .word w => do
       let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
-      return q.text ++ t ++ e
-    | .con g ds => return q.text ++ "「" ++ (← b.tellCon g ds) ++ "」" ++ e
+      return b.quant q ++ t ++ e
+    | .con g ds => return b.quant q ++ b.mark "open" ++ (← b.tellCon g ds) ++ b.mark "close" ++ e
 end
 
 def after? (p : String) (cs : List Char) : Option (List Char) :=
@@ -127,18 +145,18 @@ partial def Book.rels (b : Book) (cs : List Char) (denied : Bool) : List ((Name 
         (o.bind fun (y, n) => (after? (if denied then n else y) cs).map ((e.name, true), ·)).toList
     | _ => []
 partial def Book.readDif (b : Book) (cs : List Char) : List (Dif × List Char) :=
-  let own := match after? "自分" cs with
+  let own := match after? (b.mark "self") cs with
     | some r => [Quant.some, .no].flatMap fun q =>
         (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u .itself, r)
     | none => []
   let digits := cs.takeWhile Char.isDigit
   let numbers := if digits.isEmpty then [] else [Quant.some, .no].flatMap fun q =>
     (b.rels (cs.drop digits.length) (q == .no)).map fun ((n, u), r) => (Dif.mk q n u (.lit (String.ofList digits).toNat!), r)
-  own ++ numbers ++ Quant.all.flatMap fun q => match after? q.text cs with
+  own ++ numbers ++ Quant.all.flatMap fun q => match after? (b.quant q) cs with
     | none => []
     | some r =>
-      let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? "「" r with
-        | some r => (b.readCon r []).filterMap fun ((g, ds), r) => (after? "」" r).map (Target.con g ds, ·)
+      let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? (b.mark "open") r with
+        | some r => (b.readCon r []).filterMap fun ((g, ds), r) => (after? (b.mark "close") r).map (Target.con g ds, ·)
         | none => []
       ts.flatMap fun (t, r) => (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
 end
@@ -159,6 +177,7 @@ partial def Book.cuts (b : Book) (s : List Char) : Bool :=
   s.isEmpty || b.any fun e => match e.text with
     | some (.noun t) => ((after? t s).map b.cuts).getD false
     | some (.relation y n o) => (y :: n :: (o.map fun (a, c) => [a, c]).getD []).any fun t => ((after? t s).map b.cuts).getD false
+    | some (.mark t) => ((after? t s).map b.cuts).getD false
     | none => false
 
 /-! ## The notation -/
@@ -268,6 +287,7 @@ def newText (n : Name) (ts : List String) : CommandElabM Unit := do
 
 def Text.all : Text → List String
   | .noun t => [t]
+  | .mark t => [t]
   | .relation y n o => y :: n :: (o.map fun (a, b) => [a, b]).getD []
 
 /-- What a new word with a text does to the words before it: their texts must stay whole and be read in one way. -/
@@ -335,6 +355,10 @@ def warnEmpty (e : Entry) : CommandElabM Unit := do
 
 /-- Make the word; an error leaves the environment as it was. -/
 def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
+  let env ← getEnv
+  let e := if e.text.isNone then { e with text := inLexicon env e.name } else e
+  if let some t := e.text then newText e.name (match t with
+    | .noun t => [t] | .mark t => [t] | .relation y n o => [y, n] ++ (o.map fun (a, b) => [a, b]).getD [])
   let before ← getEnv
   let errors := (← get).messages.hasErrors
   elabCommand cmd

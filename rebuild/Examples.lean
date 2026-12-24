@@ -1,10 +1,12 @@
-import Notation
+import Lexicon
 
 /-! The examples of `syntax.md`. Every output shown there is checked here. -/
 
 set_option autoImplicit false
 
 namespace Cscl.Examples
+
+#dictionary "dict/ja.cscl"
 
 given string "文字列" : List Char → Prop := fun _ => True
 given sentence "文" : List Char → Prop := fun s => ∃ t, s = t ++ ['。']

@@ -305,3 +305,26 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 
 - 日本語の文を作るのは `concept`。`relation` には自分で文を書き、`ask` と `change` は記法のまま読む。
 - `given` の中の数や型の意味は、Lean の側に任せる。
+
+## 記録（静的な記述）
+
+記録は、語の列に代えて、文を持つ。文は中身を持つので、同じ中身の記録・食い違う記録・もう従っている記録を、Lean の証明で見つける。
+
+```
+outside kind source, lean_text
+outside link contains
+concept plain is source with no contains lean_text
+
+record plain_source by human: every source must be plain
+record round by me from processor: some shown is not run
+record long_entry by me: whether some entry is not (entry with most 1 made_of morpheme)
+ask some source must be (source with contains lean_text)
+```
+
+- `outside` は Lean の外にあるもの（人・書類・出来事）。知られているのは、CSCL で言ったことだけ。
+- `must be` は規範、`is` は事実。二つは別々に扱う。規範に合わない事実は `code:breaks` の警告になる。
+- `from` は何で見たか。`whether` は、主張を伴わない問い。
+- 記録の種類は、上の形の違いだけで分ける。名前だけの区別は、自然言語の語感に頼るため。
+- 任意で `because`（理由）、`replaces`（置き換え）、`answers`（答え）を続ける。
+
+日本語は、文法の語も含めて `dict/ja.cscl` と記録ごとの辞書にあり、1項目が1形態素。`check.sh` は、名前をすべて無意味な文字列に替えた版でも判定が同じになることを確かめる。

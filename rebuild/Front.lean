@@ -1,4 +1,4 @@
-import Notation
+import Lexicon
 
 /-! The entrance for sources written in CSCL alone. A source is parsed by the grammar `cscl_stmt`, which has no
 place for a term or a command of Lean; each statement is then turned into Lean, checked, and written to a file.
@@ -260,7 +260,7 @@ partial def stmt (stx : TSyntax `cscl_stmt) : CommandElabM Unit := do
     newText name [s.getString]
     made { name, text := some (.noun s.getString) } (← `(@[word] def $n : $ty → Prop := fun $x => $body))
     for ((f, s, _), i) in decl.zipIdx do
-      let holds := s!"を{s}とする"; let fails := s!"も{s}としない"
+      let (holds, fails) ← partText s
       newText (← fresh f) [holds, fails]
       let y := mkIdent `v
       made { name := ← fresh f, text := some (.relation holds fails none) }
