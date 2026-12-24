@@ -794,6 +794,9 @@ individuals:
   mem_m_self_grammar: {is: m_measure}
   mem_o_self_grammar: {is: m_open, val: {order: 0.0013}}
   mem_turn_66: {is: m_turn}
+  mem_q_operators: {is: m_interp}
+  mem_m_operators: {is: m_measure}
+  mem_turn_67: {is: m_turn}
   mem_turn_63: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
@@ -3908,6 +3911,23 @@ facts:
   - {is: v_refer, from: mem_turn_66, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_66, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_66, to: mem_k_index}
+  - {is: v_refer, from: mem_q_operators, to: mem_q_self_grammar}
+  - {is: v_refer, from: mem_q_operators, to: mem_o_self_grammar}
+  - {is: v_refer, from: mem_q_operators, to: syntax}
+  - {is: v_refer, from: mem_q_operators, to: concept_expression}
+  - {is: v_refer, from: mem_q_operators, to: org_human}
+  - {is: v_express, from: mem_q_operators, to: syntax}
+  - {is: v_refer, from: mem_m_operators, to: mem_q_operators}
+  - {is: v_refer, from: mem_m_operators, to: mem_o_self_grammar}
+  - {is: v_refer, from: mem_m_operators, to: syntax}
+  - {is: v_refer, from: mem_m_operators, to: law_given}
+  - {is: v_refer, from: mem_m_operators, to: org_me}
+  - {is: v_measure, from: mem_m_operators, to: syntax}
+  - {is: v_refer, from: mem_turn_67, to: mem_q_operators}
+  - {is: v_refer, from: mem_turn_67, to: mem_m_operators}
+  - {is: v_refer, from: mem_turn_67, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_67, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_67, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3987,6 +4007,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_9, to: mem_q_logic_level}
   - {is: v_fold, from: mem_f_interp_9, to: mem_q_first_order}
   - {is: v_fold, from: mem_f_interp_9, to: mem_q_self_grammar}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_q_operators}
   - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_2}
@@ -4239,6 +4260,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_12, to: mem_m_logic_level}
   - {is: v_fold, from: mem_f_measure_12, to: mem_m_first_order}
   - {is: v_fold, from: mem_f_measure_12, to: mem_m_self_grammar}
+  - {is: v_fold, from: mem_f_measure_12, to: mem_m_operators}
   - {is: v_fold, from: mem_f_measure_12, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_12, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_13, to: mem_f_measure_0}
@@ -4379,6 +4401,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_7, to: mem_turn_64}
   - {is: v_fold, from: mem_f_turn_7, to: mem_turn_65}
   - {is: v_fold, from: mem_f_turn_7, to: mem_turn_66}
+  - {is: v_fold, from: mem_f_turn_8, to: mem_turn_67}
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_9, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_9, to: mem_f_turn_1}
