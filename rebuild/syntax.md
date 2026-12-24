@@ -233,5 +233,5 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 
 ## 限界
 
-- 日本語の文を作れるのは `concept`。`relation` には自分で文を書く。`ask` と `change` にはまだ無い。
+- 日本語の文を作るのは `concept`。`relation` には自分で文を書き、`ask` と `change` は記法のまま読む。
 - `given` の中の数や型の意味は、Lean の側に任せる。
