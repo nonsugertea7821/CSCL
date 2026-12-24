@@ -181,3 +181,4 @@ change_heard = report { because(change_from_text), saying(change[1..] : change {
 
 brings = morphism(concept, difference)
 concept_earned = interpretation { because(text_first), saying(must(concept[all] : concept { brings(_, difference) })) }
+likeness_shown = report { because(concept_earned), saying(tool[1..] : tool { offers(_, word { names(_, concept { brings(_, difference) }) }) }) }

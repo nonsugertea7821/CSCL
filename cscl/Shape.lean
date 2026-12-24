@@ -596,8 +596,14 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
       let made := s.map fun x => if !x.verb then s!"{x.name} {eq} object" else
         let e := ((endsIn book x.name t []).head?).getD ("?", "?")
         s!"{x.name} {eq} morphism({e.1}, {e.2})"
+      -- What is there already between the same two: the new one has to differ from each.
+      let like := (s.filter (·.verb)).flatMap fun x => match (endsIn book x.name t []).head? with
+        | some e => b.toList.filterMap fun y => match y.ends with
+          | some (g, h) => if (g.getString!, h.getString!) == e then some y.name.getString! else none
+          | none => none
+        | none => []
       let missing := (s.filter (·.open')).length
-      found := found ++ [(missing, s!"\{add:[{", ".intercalate made}] / dictionary:[{", ".intercalate (s.map (·.line))}] / source:\"{source book t}\"}")]
+      found := found ++ [(missing, s!"\{add:[{", ".intercalate made}] / dictionary:[{", ".intercalate (s.map (·.line))}] / differs_from:[{", ".intercalate like.eraseDups}] / source:\"{source book t}\"}")]
   let least := (found.map (·.1)).foldl min 9
   return ((found.filter (·.1 == least)).map (·.2)).eraseDups
 
