@@ -106,7 +106,8 @@ fn walk(d: &Path, out: &mut Vec<PathBuf>) {
             let p = e.path();
             let n = e.file_name().to_string_lossy().to_string();
             if p.is_dir() {
-                if !matches!(n.as_str(), "target" | ".git" | "archive") {
+                // 入れ子の作業ツリー（.git を持つディレクトリ）は、別の checkout なので数えない
+                if !matches!(n.as_str(), "target" | ".git" | "archive") && !p.join(".git").exists() {
                     walk(&p, out);
                 }
             } else {

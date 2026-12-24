@@ -2,3 +2,5 @@
 __pycache__/
 # 人の発言の原文を残す、この環境の記憶の追記ファイル。リポジトリは公開なので、git に入れない（Exit Check C4.6）。#295
 cscl/toolchain/memory/archive/
+# サブエージェントの作業ツリー
+.claude/worktrees/

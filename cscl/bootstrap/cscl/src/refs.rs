@@ -21,7 +21,8 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     for p in es {
         let name = p.file_name().unwrap().to_string_lossy().to_string();
         if p.is_dir() {
-            if !SKIP_DIRS.contains(&name.as_str()) {
+            // .git を持つディレクトリは、別の checkout
+            if !SKIP_DIRS.contains(&name.as_str()) && !p.join(".git").exists() {
                 walk(&p, out);
             }
         } else if EXT.iter().any(|e| name.ends_with(e)) && !SKIP_FILES.contains(&name.as_str()) && !name.starts_with("test_") {
