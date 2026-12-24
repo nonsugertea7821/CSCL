@@ -227,7 +227,7 @@ sh cscl/fit.sh out seen
 > A checking piece is a matching piece that precedes a narrow piece that holds 42 and that precedes a clearing piece that precedes a bounding piece.
 
 ```
-checking = cmp_at_sp { before(_, one { given(_, 42), before(_, same_cx_dx { before(_, bounding) }) }) }
+checking = matching { before(_, one { given(_, 42), before(_, clearing { before(_, bounding) }) }) }
 ```
 
 - `bounding piece` はこの後の文で決めてよい。読めるものから原稿に入れ、残りをもう一度読む、を道具が繰り返す。
@@ -259,10 +259,12 @@ sh cscl/design.sh cscl/samples/processor/words.cscl cscl/samples/processor/words
 最後の `-` は、作るだけで、全部が成り立つかは見ない（`follow.sh` が見る）。
 
 - 「that cell」が指しうる物が 2 つ以上あると、`more_than_one_meant` で聞き返す。主語を指すなら、主語と同じ呼び方で「that written cell」と書く。
+- 働きの文には、書く場所の数も言う（`writes exactly one number and that writes 0`）。「0 に書く」だけでは、ほかにも書いた場合が残る。「書いていない場所は変わらない」は、`effects.hear` の 1 文（untouched cell）が言う。Lean には直に書いていない。
+- 1 つの物の数は 1 つ、のように規則で決まっていることに反する読みは捨てる。2 通りに読めても、残りが 1 つなら聞き返さない。
 - 「A ... is left by every step」は読まない。どのステップにも同じ 1 つ、とも読めるため。「Every step is a step that a ... is left by」と書く。
 - `.cscl` に直接書いた `_cell` は、いちばん近い物を指す。候補が 2 つあっても止まらない。
 
-どの命令がどの働きかは `samples/login/effects.txt` にある。
+どの命令がどの働きかは `samples/login/does.hear` に、命令のバイトは `commands.hear` に、どちらも文で書く。`sh cscl/does.sh place` が、そこから `commands.cscl` と `does.txt` を作る。
 
 ```
 sh cscl/follow.sh seen
@@ -273,7 +275,7 @@ sh cscl/follow.sh seen
 - 見た 8 通りは全部合う。1 回失敗の次が 3 という違う結果は `no_case` になる。
 - 始まり 4 × 文字 2 × 終わり 5 の 40 通りを全部試すと、合うのはその 8 通りだけだった。
 - 最後の 2 命令（終わりの準備と終わり）は追わない。その前の、場所 7 の中身を終わりの数とする。
-- 比べる命令が、増減で変わる印（`dec` の後の印など）は、何かの数とだけ言う。入力を書く先が正しいこと（`mov_si_sp`）も、それだけでは確かめていない。
+- 比べる命令が、増減で変わる印（`dec` の後の印など）は、何かの数とだけ言う。入力を書く先が正しいこと（`pointing`）も、それだけでは確かめていない。
 
 ### 命令を 1 つずつ、書いた働きと比べる
 

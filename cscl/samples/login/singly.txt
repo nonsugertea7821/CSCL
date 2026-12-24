@@ -1,26 +1,26 @@
-[OK] command:pop_bx / cases:5 / as_told:5
-[OK] command:dec_bx / cases:5 / as_told:5
+[OK] command:popping / cases:5 / as_told:5
+[OK] command:lowering / cases:5 / as_told:5
 [OK] command:mov_ax / cases:10 / as_told:10
 [OK] command:mov_di / cases:5 / as_told:5
-[OK] command:mov_dx / cases:10 / as_told:10
-[OK] command:mov_si_sp / cases:5 / as_told:5
+[OK] command:preparing / cases:10 / as_told:10
+[OK] command:pointing / cases:5 / as_told:5
 [OK] command:syscall / cases:1 / as_told:1
-[OK] command:lea_cx_bx / cases:5 / as_told:5
-[OK] command:cmp_at_sp / cases:5 / as_told:5
-[OK] command:same_cx_dx / cases:5 / as_told:5
-[OK] command:cmp_bx / cases:5 / as_told:5
-[OK] command:same_cx_bx / cases:5 / as_told:5
-[OK] command:mov_di_cx / cases:5 / as_told:5
-[INFO] off_by_one:yes / command:pop_bx / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:dec_bx / cases:1 / as_told:0
+[OK] command:raising / cases:5 / as_told:5
+[OK] command:matching / cases:5 / as_told:5
+[OK] command:clearing / cases:5 / as_told:5
+[OK] command:limiting / cases:5 / as_told:5
+[OK] command:keeping / cases:5 / as_told:5
+[OK] command:answering / cases:5 / as_told:5
+[INFO] off_by_one:yes / command:popping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:lowering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:mov_di / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:mov_dx / cases:2 / as_told:0
-[INFO] off_by_one:yes / command:mov_si_sp / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:pointing / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:lea_cx_bx / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:cmp_at_sp / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:same_cx_dx / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:cmp_bx / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:same_cx_bx / cases:1 / as_told:0
-[INFO] off_by_one:yes / command:mov_di_cx / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:raising / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:matching / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:clearing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:limiting / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:keeping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:answering / cases:1 / as_told:0

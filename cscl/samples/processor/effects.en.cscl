@@ -1,28 +1,34 @@
 noun step "step" with plural
 noun cell "cell" with plural
 noun integer "number" with plural
-verb next "precede" s
+verb next "lead" s before to
 verb after "follow" s
 verb left_by "left" done before by
 verb placed "placed" done before at
-verb holds "hold" s
+verb holds "contain" s
 verb renews "renew" s
 verb meets "meet" s
 verb writes "write" s
 verb reads "read" s
-verb given "take" s
-verb kind "amount" s before to
+verb fed "take" s
+verb kind "count" s before as
 verb gets "get" s
+noun loading "loading" of step
+noun copying "copying" of step
+noun choosing "choosing" of step
+noun comparing "comparing" of step
+noun decreasing "decreasing" of step
+noun fetching "fetching" of step
+noun addressing "addressing" of step
 noun later "later" of cell
 noun reading "reading" of step
-noun turning "turning" of step
-noun resting "resting" of step
-noun comparing "comparing" of step
+noun increasing "increasing" of step
 noun untouched "untouched" of cell
 noun written "written" of cell
+noun turning "turning" of step
+noun resting "resting" of step
 noun even "even" of step
 noun uneven "uneven" of step
-noun raising "raising" of step
 noun loaded "loaded" of cell
 noun copied "copied" of cell
 noun turned "turned" of cell

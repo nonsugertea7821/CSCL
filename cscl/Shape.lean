@@ -632,6 +632,10 @@ def hearFreely (s : String) : CommandElabM Unit := do
   let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b
   let text (st : Statement) := match b.say st with | .ok t => t | .error m => m
   let whole (st : Statement) := source (.said st.norm st.all st.denied st.subject st.says)
+  -- What is laid down of every thing of a kind can leave only one of the readings.
+  let laid := (records.getState (← getEnv)).filter fun r => r.what.all && !r.what.denied && !r.what.norm && b.isWord r.what.subject
+  let one (r : Name) (u : Bool) := laid.any fun l => (b.flat l.what.says).2.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
+  let possible {α : Type} (f : α → Target) (l : List α) : List α := match l.filter fun x => !(f x).twoNumbers one with | [] => l | l => l
   -- "A failing change is a change that ...": a new word, and what sets it apart.
   if let m1 :: w :: n :: m2 :: m3 :: rest := ((b.normal s true).splitOn b.gap).filter (!·.isEmpty) then
     if b.nounFirst && m1 == b.mark "one" && m3 == m1 && m2 == b.mark "is" then
@@ -639,7 +643,7 @@ def hearFreely (s : String) : CommandElabM Unit := do
         let read : List Target := (b.readCon (b.gap.intercalate rest).toList [] { free := true }).filterMap fun ((g, ds), r) =>
           let t := b.place [] (.con g ds)
           if r.isEmpty && !ds.isEmpty && (b.above g).contains k.name && t.loose.isEmpty && b.sound t then some t else none
-        let read := onceTold id read
+        let read := possible id (onceTold id read)
         if let [(n, l)] := (read.flatMap (b.vague ·)).take 1 then
           logInfo m!"[OPEN] text:\"{s}\" / code:more_than_one_meant / by:\"{b.join [b.mark "that", (b.nameOf n)]}\" / can_be:[{", ".intercalate (l.map b.nameOf)}]"
           return
@@ -648,7 +652,8 @@ def hearFreely (s : String) : CommandElabM Unit := do
           let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
           logInfo m!"[OK] text:\"{s}\" / define:\"{w} {eq} {x}\" / dictionary:\"noun {w} '{w}' of {k.name.getString!}\""
           return
-  let found := (onceTold (fun st => .said st.norm st.all st.denied st.subject st.says) (b.hear s (free := true))).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
+  let told (st : Statement) : Target := .said st.norm st.all st.denied st.subject st.says
+  let found := (possible told (onceTold told (b.hear s (free := true)))).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
   match found with
   | [x] =>
     if let (n, l) :: _ := b.vague (.said x.norm x.all x.denied x.subject x.says) then

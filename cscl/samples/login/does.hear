@@ -1,0 +1,13 @@
+Every popping piece makes a copying step that writes exactly two numbers and that writes 3 and that writes 4 and that reads 4.
+Every lowering piece makes a decreasing step that writes exactly two numbers and that writes 3 and that writes 16.
+Every calling piece makes a loading step that writes exactly one number and that writes 0.
+Every handing piece makes a loading step that writes exactly one number and that writes 7.
+Every preparing piece makes a loading step that writes exactly one number and that writes 2.
+Every pointing piece makes an addressing step that writes exactly one number and that writes 6.
+Every asking piece makes a fetching step that writes exactly three numbers and that writes 0 and that writes 1 and that writes 4.
+Every raising piece makes an increasing step that writes exactly one number and that writes 1 and that reads 3.
+Every matching piece makes a comparing step that writes exactly one number and that writes 16 and that reads 4.
+Every clearing piece makes a choosing step that writes exactly one number and that writes 1 and that reads 2.
+Every limiting piece makes a comparing step that writes exactly one number and that writes 16 and that reads 3.
+Every keeping piece makes a choosing step that writes exactly one number and that writes 1 and that reads 3.
+Every answering piece makes a copying step that writes exactly one number and that writes 7 and that reads 1.

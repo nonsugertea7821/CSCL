@@ -19,14 +19,14 @@ steps=$(awk '
   }
   FNR == NR { does[$1] = 1; next }
   { w = $1; sub(/^[a-z_]* *= */, ""); body[w] = $0 }
-  END { open(body["code"]); for (i = 1; i <= n; i++) print line[i] }' samples/login/effects.txt samples/login/program.cscl)
+  END { open(body["code"]); for (i = 1; i <= n; i++) print line[i] }' samples/login/does.txt samples/login/program.cscl)
 [ "$(echo "$steps" | wc -l)" = 16 ] && [ "$(echo "$steps" | grep -c "[0-9]")" = 8 ] || { echo "[FAIL] command:follow / code:commands_not_read / steps:[$(echo "$steps" | paste -sd,)]"; exit 1; }
 fit=$(sed -n 's/.*fed \([0-9]*\) .* shown as \([0-9]*\) ends .* shown as \([0-9]*\)\.$/\1 \2 \3/p' "$seen" | while read -r fed from to; do
   told="step { left_by(cell { placed(_, 4), holds(_, $((from + 1))) }, _) }"
   # The last two set up the end and end it: what is given back is what is left before them.
   told=$(echo "$steps" | head -n 14 | (while read -r word given; do
     [ "$word" = syscall ] && given=$fed
-    told="step { $(sed -n "s/^$word //p" samples/login/effects.txt)${given:+, given(_, $given)}, after(_, $told) }"
+    told="$(sed -n "s/^$word \(.*\) }\$/\1/p" samples/login/does.txt)${given:+, fed(_, $given)}, after(_, $told) }"
   done; echo "$told"))
   echo "\"step { left_by(cell { placed(_, 7), holds(_, $to) }, _) }[1..] : $told\""
 done | paste -sd,)

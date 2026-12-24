@@ -1,9 +1,9 @@
 #!/bin/sh
 # Holds what single commands did on the processor against what they are said to do. A command is known by its bytes, as they are told in
-# the source. Usage: cscl/each.sh watched fed [effects]   `watched`: the lines of samples/processor/watch.rs, `fed`: the byte the program was fed.
+# the source. Usage: cscl/each.sh watched fed [does]   `watched`: the lines of samples/processor/watch.rs, `fed`: the byte the program was fed.
 # A line that ends in `| word` is counted apart, under that word.
 set -eu
-watched=$(realpath "$1"); fed=$2; effects=$(realpath "${3:-$(dirname "$0")/samples/login/effects.txt}"); cd "$(dirname "$0")"
+watched=$(realpath "$1"); fed=$2; effects=$(realpath "${3:-$(dirname "$0")/samples/login/does.txt}"); cd "$(dirname "$0")"
 . ./lean.sh
 . ./build.sh
 file=$(mktemp --suffix=.lean)
@@ -15,7 +15,7 @@ cat samples/assembly/words.cscl samples/login/commands.cscl | awk -v fed="$fed" 
     while (match(s, /(worth|given)\(_, [0-9]+/)) { n = substr(s, RSTART, RLENGTH); sub(/.* /, "", n); bytes = bytes (bytes == "" ? "" : " ") n; s = substr(s, RSTART + RLENGTH) }
     if (bytes != "") known[bytes] = name; next
   }
-  FILENAME == effects { w = $1; sub(/^[^ ]* /, ""); does[w] = $0; next }
+  FILENAME == effects { w = $1; sub(/^[^ ]* /, ""); sub(/ }$/, ""); does[w] = $0; next }
   !seen[$0]++ {
     split($0, p, / \| /); best = ""
     for (b in known) if (known[b] in does && index(p[1] " ", b " ") == 1 && length(b) > length(best)) best = b
@@ -28,7 +28,7 @@ cat samples/assembly/words.cscl samples/login/commands.cscl | awk -v fed="$fed" 
       b2 = b2 (i > 1 ? ", " : "") "left_by(cell { placed(_, " place[i] "), holds(_, " x[i] ") }, _)"
       a = a ", left_by(cell { placed(_, " place[i] "), holds(_, " y[i] ") }, _)"
     }
-    print (p[4] == "" ? "" : p[4] ":") known[best] " / before:[" p[2] "] / after:[" p[3] "]\t\"step { " does[known[best]] (k ? ", given(_, " given ")" : "") a " }[1..] : step { after(_, step { " b2 " }) }\""
+    print (p[4] == "" ? "" : p[4] ":") known[best] " / before:[" p[2] "] / after:[" p[3] "]\t\"" does[known[best]] (k ? ", fed(_, " given ")" : "") a " }[1..] : step { after(_, step { " b2 " }) }\""
   }' - "$effects" "$watched" > "$file.told"
 if grep '^?' "$file.told"; then echo "[FAIL] command:each / code:not_known"; exit 1; fi
 printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/effects.cscl" in "samples/processor/effects.en.cscl" fit %s\nend Memory\n' "$(cut -f2 "$file.told" | paste -sd,)" > "$file"

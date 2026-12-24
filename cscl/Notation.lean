@@ -317,6 +317,14 @@ partial def Target.twice : Target → Bool
     told.eraseDups.length < told.length || ds.any fun (Dif.mk _ _ _ t) => t.twice
   | .said _ _ _ s t => s.twice || t.twice
   | _ => false
+/-- Does it tell two numbers of a line of which there is at most one? -/
+partial def Target.twoNumbers (one : Name → Bool → Bool) : Target → Bool
+  | .con _ ds =>
+    let told := ds.filterMap fun (Dif.mk q r u t) => match q, t with | .least 1, .lit n => if one r u then some (r, u, n) else none | _, _ => none
+    let told := told.eraseDups
+    (told.map fun (r, u, _) => (r, u)).eraseDups.length < told.length || ds.any fun (Dif.mk _ _ _ t) => t.twoNumbers one
+  | .said _ _ _ s t => s.twoNumbers one || t.twoNumbers one
+  | _ => false
 /-- Of several readings, those in which nothing is told twice, if there are any. -/
 def onceTold {α : Type} (f : α → Target) (l : List α) : List α := match l.filter fun x => !(f x).twice with | [] => l | l => l
 
@@ -992,7 +1000,20 @@ partial def Book.deepDif (b : Book) : Dif → Dif
 end
 /-- What is told in several places of a line of which there is at most one is told of one thing. -/
 partial def Target.joined (one : Name → Bool → Bool) : Target → Target
-  | .con g ds => .con g (ds.foldl (init := []) fun l d => match d with
+  | .con g ds =>
+    -- "Exactly two numbers" and "3" and "4" of the same line: those are the two. What is left to say is that there are no more.
+    let ds : List Dif := ds.map fun d => match d with
+      | .mk (.just n) r u (.word w) =>
+        let told := (ds.filterMap fun (d : Dif) => match d with | .mk .some r' u' (.lit m) => if r == r' && u == u' then some m else none | _ => none).eraseDups
+        if 0 < n && n ≤ told.length then .mk (.most n) r u (.word w) else d
+      | d => d
+    -- "Some number" and "3" of the same line: that number is 3.
+    let ds := ds.filter fun d => match d with
+      | .mk .some r u (.word _) | .mk .some r u (.con _ []) => !(one r u && ds.any fun
+        | .mk .some r' u' (.lit _) | .mk .some r' u' (.con _ (_ :: _)) => r == r' && u == u'
+        | _ => false)
+      | _ => true
+    .con g (ds.foldl (init := []) fun l d => match d with
     | .mk .some r u (.con h es) =>
       let same : Dif → Bool := fun | .mk .some r' u' (.con h' _) => r == r' && u == u' && h == h' | _ => false
       let into : Dif → Dif := fun

@@ -1,15 +1,15 @@
 noun step "step" with plural
 noun cell "cell" with plural
 noun integer "number" with plural
-verb next "precede" s
+verb next "lead" s before to
 verb after "follow" s
 verb left_by "left" done before by
 verb placed "placed" done before at
-verb holds "hold" s
+verb holds "contain" s
 verb renews "renew" s
 verb meets "meet" s
 verb writes "write" s
 verb reads "read" s
-verb given "take" s
-verb kind "amount" s before to
+verb fed "take" s
+verb kind "count" s before as
 verb gets "get" s
