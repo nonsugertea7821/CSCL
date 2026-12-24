@@ -1,5 +1,5 @@
 import Lean
-import Roles
+import Order
 import Law
 import Transition
 
@@ -24,6 +24,14 @@ def concept_is_its_differentiae : Prop :=
 def content_fixes_meaning : Prop :=
   ∀ (S : Type) [Roles.Alphabet S] [DecidableEq S] (c d : Roles.Term S), Roles.Term.Same c d →
     ∀ (M : Roles.Model S) (x : M.Dom), c.Holds M x ↔ d.Holds M x
+
+/-- A narrower concept has only instances of the wider one. -/
+def narrower_has_fewer : Prop :=
+  ∀ (S : Type) (c d : Roles.Term S), Roles.Term.Under c d → ∀ (M : Roles.Model S) (x : M.Dom), c.Holds M x → d.Holds M x
+
+/-- A concept that contradicts itself has no instance. -/
+def contradiction_is_empty : Prop :=
+  ∀ (S : Type) (c : Roles.Term S), Roles.Term.Contra c → ∀ (M : Roles.Model S) (x : M.Dom), ¬ c.Holds M x
 
 /-- The evaluator gives exactly the facts that the laws make true. -/
 def evaluator_is_exact : Prop :=
@@ -51,6 +59,8 @@ namespace Cscl.Proved
 theorem one_content_one_concept : Goal.one_content_one_concept := fun _ _ _ => Roles.Concept.ofTerm_eq_iff
 theorem concept_is_its_differentiae : Goal.concept_is_its_differentiae := fun _ _ _ _ _ => Roles.Concept.ext
 theorem content_fixes_meaning : Goal.content_fixes_meaning := fun _ _ _ _ _ h M x => Roles.Term.same_holds h M x
+theorem narrower_has_fewer : Goal.narrower_has_fewer := fun _ _ _ h M x => Roles.Term.under_holds h M x
+theorem contradiction_is_empty : Goal.contradiction_is_empty := fun _ _ h M x => Roles.Term.contra_empty h M x
 theorem evaluator_is_exact : Goal.evaluator_is_exact := fun Ps L h => Law.eval_iff Ps L h
 theorem checker_is_exact : Goal.checker_is_exact := fun _ _ h => Law.violations_iff h
 theorem running_composes : Goal.running_composes := fun _ => Transition.run_append

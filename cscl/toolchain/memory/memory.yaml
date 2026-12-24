@@ -842,6 +842,7 @@ individuals:
   mem_m_roles: {is: m_measure}
   mem_m_law_schema: {is: m_measure}
   mem_m_goal_check: {is: m_measure}
+  mem_m_contradiction_empty: {is: m_measure}
   mem_m_tc_message: {is: m_measure}
   mem_m_stale_mutant: {is: m_measure}
   mem_o_core_shape: {is: m_open, val: {order: 0.00034}}
@@ -4353,6 +4354,14 @@ facts:
   - {is: v_refer, from: mem_m_stale_mutant, to: org_me}
   - {is: v_measure, from: mem_m_stale_mutant, to: mem_turn_refs_canon}
   - {is: v_refer, from: mem_turn_76, to: mem_m_stale_mutant}
+  - {is: v_refer, from: mem_m_contradiction_empty, to: mem_m_goal_check}
+  - {is: v_refer, from: mem_m_contradiction_empty, to: mem_o_step_fixed_goal}
+  - {is: v_refer, from: mem_m_contradiction_empty, to: theorem_law}
+  - {is: v_refer, from: mem_m_contradiction_empty, to: concept_expression}
+  - {is: v_refer, from: mem_m_contradiction_empty, to: heartbeat}
+  - {is: v_refer, from: mem_m_contradiction_empty, to: org_me}
+  - {is: v_measure, from: mem_m_contradiction_empty, to: concept_expression}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_contradiction_empty}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4731,6 +4740,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_roles}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_law_schema}
   - {is: v_fold, from: mem_f_measure_14, to: mem_m_goal_check}
+  - {is: v_fold, from: mem_f_measure_15, to: mem_m_contradiction_empty}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_tc_message}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_stale_mutant}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_output_first_part}

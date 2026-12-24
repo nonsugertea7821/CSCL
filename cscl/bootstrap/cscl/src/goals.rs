@@ -6,7 +6,7 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const LIBS: [&str; 4] = ["Core", "Law", "Transition", "Roles"];
+const LIBS: [&str; 5] = ["Core", "Law", "Transition", "Roles", "Order"];
 
 fn text(p: PathBuf) -> String {
     std::fs::read_to_string(p).unwrap_or_default()
