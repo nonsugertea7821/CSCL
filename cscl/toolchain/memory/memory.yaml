@@ -5419,7 +5419,7 @@ facts:
   - {is: v_refer, from: mem_q_ask_transition, to: mem_m_asking_moved}
   - {is: v_refer, from: mem_q_ask_transition, to: occurrent}
   - {is: v_refer, from: mem_q_ask_transition, to: org_human}
-  - {is: v_express, from: mem_q_ask_transition, to: occurrent}
+  - {is: v_design, from: mem_q_ask_transition, to: syntax}
   - {is: v_refer, from: mem_m_ask_transition, to: mem_q_ask_transition}
   - {is: v_refer, from: mem_m_ask_transition, to: mem_m_asking_moved}
   - {is: v_refer, from: mem_m_ask_transition, to: org_me}

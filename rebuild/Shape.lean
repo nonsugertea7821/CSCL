@@ -5,6 +5,7 @@ Each mark has one part to play:
 `=` gives a name; `{ }` holds differentiae, all of which hold; `( )` holds what a word is applied to;
 `[ ]` holds how many; `:` says that what is on its left is what is on its right.
 Asking is no part of it: it is a transition, from a question to an answer with its proof. `ask` below holds its place until
+the notation of transitions is there. A draft. -/
 
 set_option autoImplicit false
 
