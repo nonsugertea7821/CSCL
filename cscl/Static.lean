@@ -115,6 +115,8 @@ def Book.rules (rs : Array Record) (b : Book) : List (Target × List Dif) :=
 
 /-- Does the statement hold in the drawing? -/
 def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool := do
+  let s := { s with subject := b.deep s.subject, says := b.deep s.says }
+  let b := b.sight
   let each ← (List.range d.spots.size).mapM fun i => do
     if !(← b.counts d s.subject i []) then return s.all
     return (← b.counts d s.says i []) != s.denied
@@ -148,11 +150,35 @@ def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
   [false, true].any fun fresh =>
     ((b.drawingOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
 
+mutual
+/-- Does what is told of the things themselves stay as it is, when another drawing that shares nothing but the numbers is laid beside it?
+A number then has more lines than before: nothing may be said of how few it has, and what is asked for along them has to be tied, thing
+by thing, to one that is spoken of already. -/
+partial def Book.alone (b : Book) (t : Target) : Bool := match t with
+  | .con .. => (b.flat t).2.all fun d => b.aloneDif d
+  | .word _ => (b.flat t).2.all fun d => b.aloneDif d
+  | .said .. => false
+  | _ => true
+partial def Book.aloneDif (b : Book) : Dif → Bool
+  | .mk q r u t =>
+    let ofNumber := u && ((b.find? (·.name == r)).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
+    b.alone t && (!ofNumber || b.isNext r || (q.bounds.2.isNone && b.tied t))
+partial def Book.tied (b : Book) (t : Target) : Bool := match t with
+  | .outer _ n => n != .anonymous && !b.numeric (.word n)
+  | .con .. => !b.numeric t && (b.flat t).2.any fun (.mk q _ _ t) => 0 < q.bounds.1 && b.tied t
+  | _ => false
+end
+
+/-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
+def Book.drawnBeside (b : Book) (rs : Array Record) : Bool :=
+  rs.all (fun r => r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) &&
+  rs.all fun r => [false, true].any fun fresh => b.drawnWith rs r.what.subject (fresh := fresh)
+
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
-  if b.drawnTogether rs then return true
+  if b.drawnTogether rs || b.drawnBeside rs then return true
   return (World.find b (rs.map (·.what)) there []).isSome
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/

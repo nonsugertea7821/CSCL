@@ -708,6 +708,8 @@ structure Drawing where
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Array (Nat × Name × Bool) := #[]
   steps : Array (Name × Bool) := #[]
+  /-- Of which rule and which thing nothing is left to be asked, whatever more is drawn. -/
+  done : Std.HashSet (Nat × Nat) := {}
 
 def Drawing.add (d : Drawing) (s : Spot) : Drawing × Nat := ({ d with spots := d.spots.push s, lines := d.lines.push #[] }, d.spots.size)
 def Drawing.at' (d : Drawing) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
@@ -722,21 +724,41 @@ def Drawing.unused (d : Drawing) : Nat := d.spots.foldl (fun m s => match s with
 def Drawing.never (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Drawing :=
   if d.none'.contains (i, r, u) then d else { d with none' := d.none'.push (i, r, u) }
 
-def Book.isWord (b : Book) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
-def Book.isNext (b : Book) (r : Name) : Bool := (b.find? (·.name == r)).any (·.successor)
+/-- What a drawing looks up of the words, laid out so that it is found at once: the forms, what is a number, what goes to the next one, and
+the ends of the morphisms. -/
+structure Sight where
+  forms : Std.HashMap Name (Name × List Dif) := {}
+  numbers : Std.HashSet Name := {}
+  nexts : Std.HashSet Name := {}
+  ends : Std.HashMap Name (Name × Name) := {}
+
+def Book.sight (b : Book) : Sight := b.foldl (init := {}) fun s e =>
+  let s := if e.form.isSome then { s with forms := s.forms.insert e.name (b.flat (.word e.name)) } else s
+  let s := if e.number then { s with numbers := s.numbers.insert e.name } else s
+  let s := if e.successor then { s with nexts := s.nexts.insert e.name } else s
+  match e.ends with | some x => { s with ends := s.ends.insert e.name x } | none => s
+
+def Sight.flat (b : Sight) : Target → Name × List Dif
+  | .word n => (b.forms[n]?).getD (n, [])
+  | .con g ds => match b.forms[g]? with | some (r, es) => (r, es ++ ds) | none => (g, ds)
+  | _ => (.anonymous, [])
+def Sight.numeric (b : Sight) (t : Target) : Bool := b.numbers.contains (b.flat t).1
+
+def Sight.isWord (b : Sight) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
+def Sight.isNext (b : Sight) (r : Name) : Bool := b.nexts.contains r
 /-- The number that a successor line at `n` goes to, or comes from. -/
 def beside (n : Nat) (u : Bool) : Option Nat := if u then (if n == 0 then none else some (n - 1)) else some (n + 1)
 
 mutual
 /-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are drawn. -/
-partial def Book.counts (b : Book) (d : Drawing) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
+partial def Sight.counts (b : Sight) (d : Drawing) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
   let (g, ds) := b.flat t
   let kind := match d.spots[i]? with | some (.thing r) => r == g | some (.number _) => b.numeric (.word g) | none => false
   if !kind then return false
   ds.allM (b.countsDif d · i out sure)
-partial def Book.countsDif (b : Book) (d : Drawing) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
+partial def Sight.countsDif (b : Sight) (d : Drawing) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
   let .mk q r u t := dif
-  guard ((b.find? (·.name == r)).any (·.ends.isSome))
+  guard (b.ends.contains r)
   if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
@@ -773,7 +795,7 @@ def Dif.denials : Dif → List Dif
     | .no => more 0 | .most n => more n | .least n => fewer n | .just n => more n ++ fewer n
 
 /-- The things that can be `t`, found from what is known already by going along lines. -/
-partial def Book.solve (b : Book) (t : Target) (out : List (Option Nat)) : StateM Drawing (List Nat) := do
+partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : StateM Drawing (List Nat) := do
   match t with
   | .itself => return (out.head?.bind id).toList
   | .outer k _ => return ((out[k]?).bind id).toList
@@ -801,17 +823,19 @@ partial def Book.solve (b : Book) (t : Target) (out : List (Option Nat)) : State
     return []
 
 /-- Are as many lines there as the rules allow? Then what is asked is asked of the one that is there, and no line is added. -/
-def Book.fullAt (b : Book) (rules : List (Target × List Dif)) (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Bool :=
+def Sight.fullAt (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Bool :=
   let here := ((d.at' i).filter fun (x, y, _) => x == r && y == u).size
   0 < here && rules.any fun (s, ds) => b.counts d s i [] == some true && ds.any fun (.mk q r' u' t) =>
     r' == r && u' == u && b.isWord t && q.bounds.2.any (· ≤ here)
 
 /-- Draw the thing `i` with what is told of it. `grown`: this is to be one case of many, so what is there already may be taken for
 what is told of, and a number that is left open may be any. -/
-partial def Book.draw (b : Book) (t : Target) (i : Nat) (out : List Nat) (d : Drawing) (grown fresh : Bool := false) (rules : List (Target × List Dif) := []) : Option Drawing :=
+partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : Drawing) (grown fresh : Bool := false) (rules : List (Target × List Dif) := []) : Option Drawing :=
   let (plain, told) := (b.flat t).2.partition fun (.mk q _ _ t) => q == .some && b.isWord t
-  (told ++ plain).foldlM (init := d) fun d (.mk q r u t) => do
-    guard ((b.find? (·.name == r)).any (·.ends.isSome))
+  -- Numbers that are told outright come first: the rest can speak of them.
+  let (exact, told) := told.partition fun | .mk _ _ _ (.lit _) => true | _ => false
+  (exact ++ told ++ plain).foldlM (init := d) fun d (.mk q r u t) => do
+    guard (b.ends.contains r)
     let join (d : Drawing) (j : Nat) := if u then d.line r j i else d.line r i j
     match q.bounds.1, t with
     | 0, _ => return if q == .no && b.isWord t then d.never i r u else d
@@ -824,6 +848,7 @@ partial def Book.draw (b : Book) (t : Target) (i : Nat) (out : List Nat) (d : Dr
       if b.numeric t then
         if !grown || b.isNext r then return d
         if b.isWord t then let (d, j) := d.number (if fresh then d.unused else 0); return join d j
+        if let ([y], d') := (b.solve t (some i :: out.map some)).run d then return join d' y
         let (d, j) := d.number (if fresh then d.unused else 0)
         return ← b.draw t j (i :: out) (join d j) grown fresh rules
       if grown && n == 1 then
@@ -842,7 +867,7 @@ partial def Book.draw (b : Book) (t : Target) (i : Nat) (out : List Nat) (d : Dr
 
 /-- Have the differentia hold of `i`, if there is one way only: the thing the line goes to is found, or there is one already, of which what
 the differentia asks is asked in turn. -/
-partial def Book.ask (b : Book) (dif : Dif) (i : Nat) (out : List Nat) (rules : List (Target × List Dif) := []) : StateM Drawing Unit := do
+partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules : List (Target × List Dif) := []) : StateM Drawing Unit := do
   let .mk q r u t := dif
   let d ← get
   if q == .no && b.isWord t then set (d.never i r u); return
@@ -860,36 +885,40 @@ partial def Book.ask (b : Book) (dif : Dif) (i : Nat) (out : List Nat) (rules : 
   if let [y] := ys then if !b.fullAt rules d y r !u then
     set (if u then d'.line r y i else d'.line r i y)
     return
-  if (match t with | .word _ | .con .. => !b.isWord t | _ => false) then
+  -- The one that is there is the one asked for only where the rules allow no other.
+  if (match t with | .word _ | .con .. => !b.isWord t | _ => false) && b.fullAt rules d i r u then
     if let [(_, _, y)] := ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).toList then
       unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
       for e in (b.flat t).2 do b.ask e y (i :: out) rules
 
 /-- Draw what follows by the rules, as far as each time only one thing is left that a line can go to. Nothing new is thought up:
 a thing that is not there yet is not made. -/
-partial def Book.fill (b : Book) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 400) : Drawing := Id.run do
+partial def Sight.fill (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 400) : Drawing := Id.run do
   let start := d
   let mut d := d
   let mut changed := false
-  for (s, ds) in rules do
+  for ((s, ds), k) in rules.zipIdx do
     for i in List.range d.spots.size do
+      if d.done.contains (k, i) then continue
       unless b.counts d s i [] true == some true do continue
       for dif in ds do d := ((b.ask dif i [] rules).run d).2
+      if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then q != .no || (b.isWord t && d.none'.contains (i, r, u))
+        else b.isNext r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
   let size (d : Drawing) := d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
   return if changed && 0 < tries then b.fill rules d (tries - 1) else d
 
-def Book.numericEnd (b : Book) (r : Name) (u : Bool) : Bool :=
-  !u && ((b.find? (·.name == r)).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
+def Sight.numericEnd (b : Sight) (r : Name) (u : Bool) : Bool :=
+  !u && (b.ends[r]?).any fun (_, y) => b.numeric (.word y)
 
 /-- Fill a drawing, and where a rule asks for something that nothing tells of, make it up: first by what holds as long as there is no
 more than is drawn, then a new thing, then a number. What comes out is one case of many; it has to be looked at whether the rules hold. -/
-partial def Book.grow (b : Book) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 200) (fresh : Bool := false) : Drawing := Id.run do
+partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 200) (fresh : Bool := false) : Drawing := Id.run do
   let d := b.fill rules d
   if tries == 0 then return d
   let spots := List.range d.spots.size
   -- What a rule still asks for, and of what.
-  let open' := rules.flatMap fun (s, ds) => (spots.filter fun i => b.counts d s i [] == some true).flatMap fun i =>
+  let open' := rules.zipIdx.flatMap fun ((s, ds), k) => (spots.filter fun i => !d.done.contains (k, i) && b.counts d s i [] == some true).flatMap fun i =>
     (ds.filter fun (.mk q r u t) => 0 < q.bounds.1 && !b.isNext r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false).map (i, ·)
   let found (numbers : Bool) : Option Drawing := open'.findSome? fun (i, .mk _ r u t) => do
     guard (b.numericEnd r u == numbers && !b.fullAt rules d i r u)
@@ -932,6 +961,9 @@ partial def Book.grow (b : Book) (rules : List (Target × List Dif)) (d : Drawin
 /-- The entries that say what a word is, without the texts and the rules of the grammar: all that a drawing asks for. -/
 def Book.bare (b : Book) : Book := b.filter fun e => e.form.isSome || e.ends.isSome || e.number || e.successor
 
+def Book.isWord (b : Book) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
+def Book.isNext (b : Book) (r : Name) : Bool := (b.find? (·.name == r)).any (·.successor)
+
 mutual
 /-- Every word that has a form is put in the place of what it stands for, all the way down. -/
 partial def Book.deep (b : Book) : Target → Target
@@ -941,6 +973,19 @@ partial def Book.deep (b : Book) : Target → Target
 partial def Book.deepDif (b : Book) : Dif → Dif
   | .mk q r u t => .mk q r u (b.deep t)
 end
+/-- What is told in several places of a line of which there is at most one is told of one thing. -/
+partial def Target.joined (one : Name → Bool → Bool) : Target → Target
+  | .con g ds => .con g (ds.foldl (init := []) fun l d => match d with
+    | .mk .some r u (.con h es) =>
+      let same : Dif → Bool := fun | .mk .some r' u' (.con h' _) => r == r' && u == u' && h == h' | _ => false
+      let into : Dif → Dif := fun
+        | .mk q r u (.con h es') => .mk q r u (Target.joined one (.con h (es' ++ es)))
+        | d => d
+      if one r u && l.any same then l.map fun d => if same d then into d else d
+      else l ++ [.mk .some r u (Target.joined one (.con h es))]
+    | d => l ++ [d])
+  | t => t
+
 /-- What is still looked up once all is put in: morphisms, numbers, and the forms at the ends of morphisms. -/
 def Book.roots (b : Book) : Book :=
   let ends := b.flatMap fun e => match e.ends with | some (x, y) => #[x, y] | none => #[]
@@ -953,7 +998,9 @@ def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List D
   -- Looked up once, not at every turn.
   let ss := ss.map b.deep
   let rules := rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)
-  let b := b.roots
+  let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
+  let ss := ss.map (Target.joined one)
+  let b := b.roots.sight
   -- What is told to be lacking works like a rule for that one thing.
   let rules := rules ++ ss.filterMap fun s =>
     let (g, ds) := b.flat s
@@ -968,7 +1015,7 @@ def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List D
   let (d, _) := d.add (.number (most + 1))
   let ends ← (List.range d.spots.size).allM fun i => (d.at' i).toList.allM fun (r, u, j) => do
     if u then return true
-    let (x, y) ← (← b.find? (·.name == r)).ends
+    let (x, y) ← b.ends[r]?
     return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
   guard (ends && (← own.allM fun (s, i) => b.counts d s i []))
   return d
@@ -985,7 +1032,7 @@ def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Targe
 def Book.drawnApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Bool :=
   let b := b.bare
   (if plain then [s] else b.denying s t).any fun x => (if plain then [false] else [false, true]).any fun fresh =>
-    ((b.drawing x rules (grown := true) (fresh := fresh)).bind fun (d, i) => do return !(← b.counts d t i []) && (← laid d)).getD false
+    ((b.drawing x rules (grown := true) (fresh := fresh)).bind fun (d, i) => do return !(← b.sight.counts d t i []) && (← laid d)).getD false
 
 def Dif.speaks : Dif → Bool
   | .mk (.least _) _ _ (.said ..) | .mk (.just _) _ _ (.said ..) => true

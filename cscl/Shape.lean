@@ -226,7 +226,7 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
   let laid (d : Drawing) : Option Bool := facts.toList.allM fun r => b.holdsIn d r.what
-  let rules := facts.toList.map fun r => (r.what.subject, (b.flat r.what.says).2)
+  let rules := Book.rules facts b
   for m in (above b n).tail do
     if b.drawnApart (.word m) (.word n) laid rules then continue
     let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
@@ -710,7 +710,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
       let b : Book := entries.getState (← getEnv)
       let found := match World.find b (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
-        | none => if b.drawnTogether facts then "yes" else
+        | none => if b.drawnTogether facts || b.drawnBeside facts then "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
           let none' := facts.filter fun r => !b.anyNumber r.what.subject && ![false, true].any fun fresh => b.drawnWith facts r.what.subject (fresh := fresh)
           s!"unknown / no_case_of:{names none'}"

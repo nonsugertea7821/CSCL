@@ -18,7 +18,7 @@ pids=""
 # The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
 { sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
   echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
-  sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; } & pids="$pids $!"
+  { sh follow.sh "$out/seen.hear" > "$out/follow.txt" & sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; wait; }; } & pids="$pids $!"
 # That one is the longest, each step waiting for the last: what is started from here on gives way to it.
 renice -n 10 -p $$ > /dev/null 2>&1 || true
 for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
@@ -140,6 +140,8 @@ grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] :
 diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
 diff samples/login/need.cscl "$out/need.cscl" || { cat "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:need"; exit 1; }
 grep '^[a-z]* = ' "$out/login.txt" | diff samples/login/program.cscl - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:program"; exit 1; }
+# The same comes out when each command is followed by what it does.
+diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }
 grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/login.txt" "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:seen"; exit 1; }
 [ "$(tail -n 1 "$out/reread.txt")" = '[OPEN] of:need_12 / code:no_case / text:"Every state that is shown as 1 counts 2."' ] || { cat "$out/reread.txt"; echo "[FAIL] check:language / code:reading_not_refused"; exit 1; }
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }

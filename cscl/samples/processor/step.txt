@@ -7,7 +7,7 @@
 [OK] record:lowers / every lowering step is a step which writes exactly 1 number and which writes 3
 [OK] record:falls / every lowered cell is a lowered cell which holds a (number which precedes a (number which a (cell which that lowered cell renews) holds))
 [INFO] uses:7 / limit:7 / of:one_cell / reaches:13 / limit:59 / of:falls
-[INFO] facts:8 / hold_together:unknown / no_case_of:[falls]
+[INFO] facts:8 / hold_together:yes
 [OK] fits:"some lowering step is a step which follows a (step which a (cell which is placed at 3 and which holds 5) is left by and which a (cell which is placed at 1 and which holds 9) is left by) and which a (cell which is placed at 3 and which holds 4) is left by and which a (cell which is placed at 1 and which holds 9) is left by"
 error: [FAIL] fits:"some lowering step is a step which follows a (step which a (cell which is placed at 3 and which holds 5) is left by and which a (cell which is placed at 1 and which holds 9) is left by) and which a (cell which is placed at 3 and which holds 5) is left by" / code:no_case / against:[falls]
 error: [FAIL] fits:"some lowering step is a step which follows a (step which a (cell which is placed at 3 and which holds 5) is left by and which a (cell which is placed at 1 and which holds 9) is left by) and which a (cell which is placed at 1 and which holds 8) is left by" / code:no_case / against:[one_cell]
