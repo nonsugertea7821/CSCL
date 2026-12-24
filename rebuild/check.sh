@@ -28,7 +28,9 @@ $(cat "$out/$f.sed")
 done
 
 for f in shape shape_refused; do
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#shape "%s" in "samples/static/shape.ja.cscl"\nend Memory\n' "samples/static/$f.cscl" > "$out/$f.lean"
+  # The sentences to ask, one on a line, are no part of the source.
+  ask=""; [ -f samples/static/$f.ask ] && ask=" ask $(sed 's/.*/"&"/' samples/static/$f.ask | paste -sd,)"
+  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#shape "%s" in "samples/static/shape.ja.cscl"%s\nend Memory\n' "samples/static/$f.cscl" "$ask" > "$out/$f.lean"
   { lean "$out/$f.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/$f.txt" || true; } & pids="$pids $!"
 done
 

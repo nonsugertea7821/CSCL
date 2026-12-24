@@ -1,0 +1,4 @@
+mine[all] : record
+must(source[1..] : source { contains(lean_text) })
+program[all] : run
+must(entry[all] : entry { made_of[..3](morpheme) })

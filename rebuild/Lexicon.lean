@@ -100,8 +100,7 @@ def partText (s : String) : CommandElabM (String × String) := do
   return (o ++ s ++ to_ ++ does, denied ++ s ++ to_ ++ not1 ++ (← piece "mark" "not" 0))
 
 /-- Read a file by a category, statement by statement, with the line of each. -/
-def readFile (path : String) (cat : Name) (tokens : Parser.TokenTable) : CommandElabM (Array (Syntax × Nat)) := do
-  let text ← IO.FS.readFile path
+def readText (text path : String) (cat : Name) (tokens : Parser.TokenTable) : CommandElabM (Array (Syntax × Nat)) := do
   let ictx := Parser.mkInputContext text path
   let fn := Parser.andthenFn Parser.whitespace (Parser.manyFn (Parser.categoryParserFn cat))
   let st := fn.run ictx { env := ← getEnv, options := {} } tokens (Parser.mkParserState text)
@@ -109,6 +108,9 @@ def readFile (path : String) (cat : Name) (tokens : Parser.TokenTable) : Command
   if st.hasError then throwError "[FAIL] code:not_cscl / {st.toErrorMsg ictx}"
   unless ictx.atEnd st.pos do throwError "[FAIL] code:not_cscl / line:{line st.pos}"
   return st.stxStack.back.getArgs.map fun s => (s, line (s.getPos?.getD 0))
+
+def readFile (path : String) (cat : Name) (tokens : Parser.TokenTable) : CommandElabM (Array (Syntax × Nat)) := do
+  readText (← IO.FS.readFile path) path cat tokens
 
 def dictionary (path : String) : CommandElabM Unit := do
   for (s, l) in ← readFile path `cscl_entry entryTokens do

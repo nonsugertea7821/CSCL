@@ -3,7 +3,8 @@ import Static
 /-! A notation told by its marks, not by its words, so that it cannot be taken for a natural language.
 Each mark has one part to play:
 `=` gives a name; `{ }` holds differentiae, all of which hold; `( )` holds what a word is applied to;
-`[ ]` holds how many; `:` says that what is on its left is what is on its right; `?` asks. A draft. -/
+`[ ]` holds how many; `:` says that what is on its left is what is on its right.
+Asking is no part of it: a source says what is, and looking for a proof is something done with a source. A draft. -/
 
 set_option autoImplicit false
 
@@ -28,10 +29,9 @@ syntax (name := shapeMust) &"must" "(" shape_said ")" : shape_said
 syntax (name := shapeOutside) ident,+ "=" &"outside" ("(" ident "," ident ")")? : shape_stmt
 syntax (name := shapeClaim) ident "=" shape_said : shape_stmt
 syntax (name := shapeDef) ident "=" shape_con : shape_stmt
-syntax (name := shapeAsk) "?" shape_said : shape_stmt
 
 def shapeTokens : Parser.TokenTable :=
-  [",", "(", ")", "{", "}", "[", "]", ":", "=", "..", "?"].foldl (fun t s => t.insert s s) {}
+  [",", "(", ")", "{", "}", "[", "]", ":", "=", ".."].foldl (fun t s => t.insert s s) {}
 
 /-- How many: the bounds that are written. -/
 def range (stx : Syntax) : CommandElabM (List Quant) := do
@@ -106,8 +106,7 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
 def shape' (stx : Syntax) : CommandElabM Unit := do
   let k := stx.getKind
   let i : Ident := ⟨stx.getArg 0⟩
-  if k == ``shapeAsk then question (← shapeSaid (stx.getArg 1))
-  else if k == ``shapeClaim then
+  if k == ``shapeClaim then
     enter i { name := ← fresh i, who := none, seen := none, claimed := true, what := ← shapeSaid (stx.getArg 2),
               because := #[], replaces := #[], answers := #[] }
   else if k == ``shapeDef then
@@ -129,14 +128,19 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         modifyEnv (linkEnds.addEntry · (name, ends))
   else throwUnsupportedSyntax
 
-syntax (name := shapeCmd) "#shape " str " in " str : command
+/-- Read a source; then look for a proof of each sentence asked, or of its denial. -/
+syntax (name := shapeCmd) "#shape " str " in " str (" ask " str,+)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $p:str in $d:str) => do
+  | `(#shape $p:str in $d:str $[ask $qs,*]?) => do
     let env ← getEnv
     dictionary d.getString
     for (s, l) in ← readFile p.getString `shape_stmt shapeTokens do
       try withRef p <| shape' s catch e => logErrorAt p m!"line:{l} / {e.toMessageData}"
+    let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
+    for q in asked do
+      for (s, _) in ← readText q.getString "ask" `shape_said shapeTokens do
+        try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
     setEnv env
   | _ => throwUnsupportedSyntax
 
