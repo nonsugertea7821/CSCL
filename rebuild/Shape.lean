@@ -1,11 +1,13 @@
 import Static
+import Category
 
 /-! A notation told by its marks, not by its words, so that it cannot be taken for a natural language.
 Each mark has one part to play:
-`=` gives a name; `{ }` holds differentiae, all of which hold; `( )` holds what a word is applied to;
-`[ ]` holds how many; `:` says that what is on its left is what is on its right.
+`=` gives a name; `{ }` holds differentiae, all of which hold; `( )` holds what a word is applied to, `_` there is the thing
+itself; `[ ]` holds how many; `:` says that what is on its left is what is on its right.
+There are no reserved words: `must`, `not`, `all` and the others are tied to words of Lean by the dictionary.
 Asking is no part of it: it is a transition, from a question to an answer with its proof. `ask` below holds its place until
-the notation of transitions is there. A draft. -/
+the notation of transitions is there. -/
 
 set_option autoImplicit false
 
@@ -15,30 +17,42 @@ namespace Cscl
 
 declare_syntax_cat shape_con (behavior := both)
 declare_syntax_cat shape_dif (behavior := both)
+declare_syntax_cat shape_end (behavior := both)
 declare_syntax_cat shape_said (behavior := both)
 declare_syntax_cat shape_stmt (behavior := both)
 
 syntax shapeRange := "[" (num)? (".." (num)?)? "]"
-syntax shapeAll := atomic("[" &"all") "]"
+syntax shapeAll := atomic("[" ident "]")
 syntax ident ("{" shape_dif,+ "}")? : shape_con
-syntax (name := shapeDif) ident (shapeRange)? "(" (num <|> shape_con) ")" : shape_dif
-/-- In a differentia a sentence is spoken of, not claimed. -/
-syntax (name := shapeSay) ident (shapeRange)? "(" shape_said ")" : shape_dif
 /-- How much of the left side is meant has to be written: `[all]` or `[1..]`. -/
 syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? ":" shape_con : shape_said
-syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? ":" &"not" "(" shape_con ")" : shape_said
-syntax (name := shapeMust) &"must" "(" shape_said ")" : shape_said
+syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? ":" ident "(" shape_con ")" : shape_said
+syntax (name := shapeMust) ident "(" shape_said ")" : shape_said
+/-- What a morphism is applied to: the thing itself, a number, a concept, or a sentence, which is spoken of and not claimed. -/
+syntax (name := endSelf) "_" : shape_end
+syntax (name := endNum) num : shape_end
+syntax (name := endCon) shape_con : shape_end
+syntax (name := endSaid) shape_said : shape_end
+/-- `f(b)` is short for `f(_, b)`; in `f(b, _)` the thing stands at the other end. -/
+syntax (name := shapeDif) ident (shapeRange)? "(" shape_end,+ ")" : shape_dif
 
-/-- What is outside Lean is a category of its own: here some of its objects and morphisms are named. -/
-syntax (name := shapeObject) (priority := high) ident,+ "=" &"object" : shape_stmt
-syntax (name := shapeMorphism) (priority := high) ident,+ "=" &"morphism" "(" ident "," ident ")" : shape_stmt
-/-- The word for the things that say something. -/
-syntax (name := shapeSentence) (priority := high) ident "=" &"sentence" : shape_stmt
+/-- Names for a word that is tied to Lean: `a, b = object`. One name for a word of the source is a definition. -/
+syntax (name := shapeNames) (priority := high) ident,+ "=" ident : shape_stmt
+/-- What is outside Lean is a category of its own: here some of its morphisms are named, with their ends. -/
+syntax (name := shapeMorphism) (priority := high) ident,+ "=" ident "(" ident "," ident ")" : shape_stmt
 syntax (name := shapeClaim) ident "=" shape_said : shape_stmt
 syntax (name := shapeDef) ident "=" shape_con : shape_stmt
 
 def shapeTokens : Parser.TokenTable :=
-  [",", "(", ")", "{", "}", "[", "]", ":", "=", ".."].foldl (fun t s => t.insert s s) {}
+  [",", "(", ")", "{", "}", "[", "]", ":", "=", "..", "_"].foldl (fun t s => t.insert s s) {}
+
+/-- The word that is tied to `lean`. -/
+def wordFor (lean : Name) : CommandElabM Name := return (((ties.getState (← getEnv)).find? (·.2 == lean)).map (·.1)).getD lean
+
+/-- The word has to be the one tied to `lean`. -/
+def need (i : Syntax) (lean : Name) : CommandElabM Unit := do
+  unless (← tied i) == some lean do
+    throwErrorAt i m!"[FAIL] code:unknown_word / name:{i.getId} / expected:{← wordFor lean}"
 
 /-- How many: the bounds that are written. -/
 def range (stx : Syntax) : CommandElabM (List Quant) := do
@@ -48,16 +62,16 @@ def range (stx : Syntax) : CommandElabM (List Quant) := do
   let lo := n (r.getArg 1)
   let dots := (r.getArg 2).getNumArgs > 0
   let hi := if dots then n ((r.getArg 2).getArg 1) else lo
+  for k in lo.toList ++ hi.toList do
+    if k > countLimit then throwErrorAt r "[FAIL] code:count_out_of_bounds / count:{k} / limit:{countLimit}"
   let least := match lo with | some n => if n == 0 then [] else [Quant.least n] | none => []
   let most := match hi with | some 0 => [Quant.no] | some n => [Quant.most n] | none => []
   match lo, hi with
   | none, none => throwErrorAt r "[FAIL] code:range_empty"
-  | some a, some b => if b < a then throwErrorAt r "[FAIL] code:range_empty" else return least ++ most
+  | some a, some b =>
+    if b < a then throwErrorAt r "[FAIL] code:range_empty"
+    else if a == b && a != 0 then return [.just a] else return least ++ most
   | _, _ => if least.isEmpty && most.isEmpty then throwErrorAt r "[FAIL] code:range_says_nothing" else return least ++ most
-
-/-- What a link goes from and to. -/
-initialize homs : SimplePersistentEnvExtension (Name × Name × Name) (Array (Name × Name × Name)) ←
-  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
 /-- The objects and morphisms declared. -/
 initialize declared : SimplePersistentEnvExtension Name (Array Name) ←
@@ -99,28 +113,45 @@ partial def shapeCon (stx : Syntax) : CommandElabM Target := do
   return .con g ds.flatten
 partial def shapeDif' (g : Name) (stx : Syntax) : CommandElabM (List Dif) := do
   let r ← known ⟨stx.getArg 0⟩
-  let t := stx.getArg 3
-  if stx.getKind == ``shapeSay then
-    let s ← shapeSaid t
-    let some (_, a, b) := (homs.getState (← getEnv)).find? (·.1 == r) | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!}"
-    fitsEnd stx r a g
-    unless ← saysSomething b do throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:sentence"
-    return (← range (stx.getArg 1)).map fun q => .mk q r false (.said s.norm s.all s.denied s.subject s.says)
-  let t ← match t.isNatLit? with | some n => pure (.lit n) | none => shapeCon t
-  if let some (_, a, b) := (homs.getState (← getEnv)).find? (·.1 == r) then
-    fitsEnd stx r a g
+  let qs ← range (stx.getArg 1)
+  let args := (stx.getArg 3).getSepArgs
+  let self (a : Syntax) := a.getKind == ``endSelf
+  let (turned, t) ← match args.toList with
+    | [a] => if self a then throwErrorAt stx "[FAIL] code:end_missing / at:{r.getString!}" else pure (false, some a)
+    | [a, b] => match self a, self b with
+      | true, true => pure (false, none)
+      | true, false => pure (false, some b)
+      | false, true => pure (true, some a)
+      | false, false => throwErrorAt stx "[FAIL] code:itself_missing / at:{r.getString!}"
+    | _ => throwErrorAt stx "[FAIL] code:too_many_ends / at:{r.getString!}"
+  let ends := ((entries.getState (← getEnv)).find? (·.name == r)).bind (·.ends)
+  let ends := if turned then ends.map fun (a, b) => (b, a) else ends
+  if let some (a, _) := ends then fitsEnd stx r a g
+  let some t := t | do
+    if let some (_, b) := ends then fitsEnd stx r b g
+    return qs.map fun q => .mk q r false .itself
+  if t.getKind == ``endSaid then
+    let s ← shapeSaid (t.getArg 0)
+    let some (_, b) := ends | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!}"
+    unless ← saysSomething b do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Sentence}"
+    return qs.map fun q => .mk q r turned (.said s.norm s.all s.denied s.subject s.says)
+  let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0)
+  if let some (_, b) := ends then
     if let some h := genus? t then fitsEnd stx r b h
-  return (← range (stx.getArg 1)).map fun q => .mk q r false t
+  return qs.map fun q => .mk q r turned t
 partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   if stx.getKind == ``shapeMust then
+    need (stx.getArg 0) ``ToHold
     let s ← shapeSaid (stx.getArg 2)
     if s.norm then throwErrorAt stx "[FAIL] code:must_twice"
     return { s with norm := true }
-  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx "[FAIL] code:range_missing / expected:[[all], [1..]]"
+  let each ← wordFor ``Every
+  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx m!"[FAIL] code:range_missing / expected:[[{each}], [1..]]"
   let all := ((stx.getArg 1).getArg 0).getKind == ``shapeAll
-  unless all do
-    unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx "[FAIL] code:range_here / expected:[[all], [1..]]"
+  if all then need (((stx.getArg 1).getArg 0).getArg 1) ``Every
+  else unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx m!"[FAIL] code:range_here / expected:[[{each}], [1..]]"
   let denied := stx.getKind == ``shapeNot
+  if denied then need (stx.getArg 3) ``Not
   let (a, b) := (← shapeCon (stx.getArg 0), ← shapeCon (stx.getArg (if denied then 5 else 3)))
   -- Things of different kinds are never one another: such a claim is a slip.
   let (x, y) := (← root a, ← root b)
@@ -131,47 +162,35 @@ end
 /-- Two who say what cannot hold together: neither is claimed here, so it is told and not refused. -/
 def compare (i : Ident) (ds : List Dif) : CommandElabM Unit := do
   let name ← fresh i
-  let as (n : Name) (what : Statement) : Record := { name := n, who := none, seen := none, claimed := false, what, because := #[], replaces := #[], answers := #[] }
   for d in ds do
     let .mk (.least _) _ _ (.said norm all denied subject says) := d | continue
     let s : Statement := { norm, all, denied, subject, says }
     let mut against := #[]
     for (n, t) in spoken.getState (← getEnv) do
-      if t.norm == norm && !(← bearing #[as n t] s).isEmpty then
-        let two := #[as n t, as name s]
-        if ← follows two (← `(False)) (← two.mapM (·.what.there)) then against := against.push (as n t)
+      if t.norm == norm && !(← bearing #[⟨n, t⟩] s).isEmpty then
+        let two : Array Record := #[⟨n, t⟩, ⟨name, s⟩]
+        if ← follows two (← `(False)) (← two.mapM (·.what.there)) then against := against.push ⟨n, t⟩
     unless against.isEmpty do logWarning m!"[WARN] word:{i.getId} / code:disagrees / with:{names against}"
     modifyEnv (spoken.addEntry · (name, s))
 
-def shape' (stx : Syntax) : CommandElabM Unit := do
-  let k := stx.getKind
-  let i : Ident := ⟨stx.getArg 0⟩
-  if k == ``shapeClaim then
-    enter i { name := ← fresh i, who := none, seen := none, claimed := true, what := ← shapeSaid (stx.getArg 2),
-              because := #[], replaces := #[], answers := #[] }
-  else if k == ``shapeDef then
-    let (g, ds) ← match ← shapeCon (stx.getArg 2) with
-      | .con g ds => pure (g, ds)
-      | .word g => pure (g, [])
-      | _ => throwUnsupportedSyntax
-    make { name := ← fresh i, form := some (g, ds) } (← `(@[word] def $i := fun x => $(← conTerm g ds (← `(x)) 1)))
-    if (words.getState (← getEnv)).contains (← fresh i) then compare i ds
-  else if k == ``shapeSentence then make { name := ← fresh i } (← `(@[word] def $i : Element → Prop := Sentence))
-  else if k == ``shapeObject || k == ``shapeMorphism then
-    for i in (stx.getArg 0).getSepArgs do
-      let i : Ident := ⟨i⟩
-      -- It cannot be written out with other words, so it needs a text of its own.
-      if (inLexicon (← getEnv) (← fresh i)).isNone then throwErrorAt i "[FAIL] word:{i.getId} / code:no_text"
-      let n := Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))
-      if k == ``shapeObject then make { name := ← fresh i } (← `(@[word] def $i : Element → Prop := object $n))
-      else
-        let ends := (← known ⟨stx.getArg 4⟩, ← known ⟨stx.getArg 6⟩)
-        make { name := ← fresh i } (← `(@[word] def $i : Element → Element → Prop := fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $n x y))
-        let name ← fresh i
-        modifyEnv (homs.addEntry · (name, ends))
-      let name ← fresh i
-      if (words.getState (← getEnv)).contains name then modifyEnv (declared.addEntry · name)
-  else throwUnsupportedSyntax
+/-! ## Two words for one concept
+
+By its definition a word is narrower than its genus. If what is laid down says that all of the genus is of the word, the two
+are one concept with two names. This is not what an isomorphism is: a morphism that pairs the things of two objects one to one
+leaves them two objects, and what it says can be true and worth saying. -/
+
+/-- A word above `n` that is the same by what is laid down. -/
+def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
+  if facts.isEmpty then return none
+  for m in (above b n).tail do
+    let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
+    let near ← bearing facts s
+    unless near.isEmpty do
+      if let some g ← grounds near (← s.term) then return some (m, g)
+  return none
 
 /-! ## Automorphisms
 
@@ -198,7 +217,7 @@ where flat : Target → Name × List UInt64
   | _ => (.anonymous, [])
 partial def seenDif (b : Book) (c : Colour) : Dif → UInt64
   | .mk q r u t =>
-    let q := match q with | .no => 0 | .least n => 2 * n + 1 | .most n => 2 * n + 2
+    let q := match q with | .no => 0 | .least n => 2 * n + 1 | .most n => 2 * n + 2 | .just n => 1000 + n
     let t := match t with
       | .itself => 2
       | .lit n => together [3, hash n]
@@ -257,7 +276,7 @@ partial def carries (laid : Array Laid) (ns : Array Name) (c d : Colour) : Optio
 def automorphism : CommandElabM (Option (Array (Name × Name))) := do
   let env ← getEnv
   let ns := declared.getState env
-  let ends := (homs.getState env).filter fun (f, _) => ns.contains f
+  let ends := (entries.getState env).filterMap fun e => if ns.contains e.name then e.ends.map (e.name, ·) else none
   let b : Book := entries.getState env
   let laid := laidDown b ends (records.getState env)
   let c : Colour := ns.foldl (fun m n => m.insert n (if ends.any (·.1 == n) then 21 else 20)) {}
@@ -267,6 +286,155 @@ def automorphism : CommandElabM (Option (Array (Name × Name))) := do
       if n != m && c.getD n 1 == c.getD m 1 then
         if let some p := carries laid ns (c.insert n 17) (c.insert m 17) then return some (p.filter fun (a, b) => a != b)
   return none
+
+/-! ## Norms on what is written here
+
+A word that speaks a certain sentence is a record: the text that stands here is the thing itself. The records are finitely
+many, and what they do not say of themselves they lack. So they are a model, the least one in which all that is written holds,
+and a norm is held against it by looking, without a search for a proof. Of things elsewhere, a push or a person, a norm says
+nothing here: they are not at hand, and a breach has to be describable. -/
+
+/-- From a thing by a morphism, `turned` or not, to `n` things of a sort. -/
+structure Edge where
+  hom : Name
+  turned : Bool
+  goal : Target
+  count : Nat
+
+structure Model where
+  book : Book
+  texts : Array Name
+
+def Model.isText (m : Model) : Target → Bool
+  | .word n => m.texts.contains n
+  | _ => false
+
+def sameSaid (b : Book) (s t : Target) : Bool :=
+  let c : Colour := b.foldl (fun c e => c.insert e.name (hash e.name)) {}
+  let look (t : Target) := seenDif b c (.mk .some `at false t)
+  look s == look t
+
+mutual
+/-- Does the thing, as far as it is written, fall under the concept? -/
+partial def Model.meets (m : Model) (x c : Target) : Bool :=
+  if m.isText c then Target.beq x c else
+  let (g, ds) := m.book.flat c
+  match x with
+  | .said .. => ds.isEmpty
+  | _ => (m.book.flat x).1 == g && ds.all (m.meetsDif x)
+partial def Model.meetsDif (m : Model) (x : Target) : Dif → Bool
+  | .mk q f u t =>
+    let hits (e : Edge) : Bool := match t, e.goal with
+      | .itself, y => Target.beq y .itself || Target.beq y x
+      | .lit a, .lit b => a == b
+      | .said .., .said .. => sameSaid m.book t e.goal
+      | .lit _, _ | .said .., _ | _, .lit _ => false
+      | _, .itself => m.meets x t
+      | _, y => m.meets y t
+    let n := ((m.edges x).filter fun e => e.hom == f && e.turned == u && hits e).foldl (· + ·.count) 0
+    match q with
+    | .no => n == 0
+    | .least k => k ≤ n
+    | .most k => n ≤ k
+    | .just k => n == k
+/-- What is written of the thing, and of a record also what the others write of it. What is said twice, once more closely,
+counts once. -/
+partial def Model.edges (m : Model) (x : Target) : List Edge :=
+  let own := (m.book.flat x).2.filterMap fun (.mk q f u t) => match q with
+    | .least n | .just n => some { hom := f, turned := u, goal := t, count := n }
+    | _ => none
+  let back := if m.isText x then m.texts.toList.flatMap fun w => (m.book.flat (.word w)).2.filterMap fun (.mk q f u t) => match q with
+      | .least _ | .just _ => if Target.beq t x then some { hom := f, turned := !u, goal := .word w, count := 1 } else none
+      | _ => none
+    else []
+  let closer (e d : Edge) : Bool := e.hom == d.hom && e.turned == d.turned && d.count ≤ e.count && match d.goal, e.goal with
+    | .word _, .word _ | .word _, .con .. | .con .., .word _ | .con .., .con .. | .word _, .said .. | .con .., .said .. =>
+      if m.isText d.goal then Target.beq d.goal e.goal else m.meets e.goal d.goal
+    | a, b => Target.beq a b || (match a, b with | .said .., .said .. => sameSaid m.book a b | _, _ => false)
+  let all := (own ++ back).zipIdx
+  all.filterMap fun (d, i) => if all.any fun (e, j) => i != j && closer e d && (!closer d e || j < i) then none else some d
+end
+
+/-- The records and norms that do not go together, each with a code. -/
+def breaches : CommandElabM (Array (Name × String × Name)) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let m : Model := { book := b, texts := (b.filter fun e => e.form.isSome && b.written e.name).map (·.name) }
+  let mut out := #[]
+  for r in records.getState env do
+    unless r.what.norm && r.what.all do continue
+    let (top, _) := b.flat r.what.subject
+    for w in m.texts do
+      let x := Target.word w
+      unless m.meets x r.what.subject do continue
+      if r.what.denied then
+        if m.meets x r.what.says then out := out.push (w, "norm_broken", r.name)
+        continue
+      for d in (b.flat r.what.says).2 do
+        let .mk q f u t := d
+        if !m.meetsDif x d then
+          out := out.push (w, (match q with | .no | .most _ => "norm_broken" | _ => "norm_not_met"), r.name)
+        -- A record that has to be pointed at has to be one that is there.
+        else if q != .no && (b.flat t).1 == top && !(m.edges x).any (fun e => e.hom == f && e.turned == u && m.isText e.goal) then
+          out := out.push (w, "points_at_none", r.name)
+  return out
+
+def shape' (stx : Syntax) : CommandElabM Unit := do
+  let k := stx.getKind
+  let ids := if k == ``shapeNames || k == ``shapeMorphism then (stx.getArg 0).getSepArgs else #[stx.getArg 0]
+  for i in ids do if (← tied i).isSome then throwErrorAt i "[FAIL] word:{i.getId} / code:word_of_lean"
+  let i : Ident := ⟨ids[0]!⟩
+  let define (t : Target) : CommandElabM Unit := do
+    let (g, ds) ← match t with
+      | .con g ds => pure (g, ds)
+      | .word g => pure (g, [])
+      | _ => throwUnsupportedSyntax
+    let name ← fresh i
+    let before ← getEnv
+    make { name, form := some (g, ds) } (← `(@[word] def $i := fun x => $(← conTerm g ds (← `(x)) 1)))
+    if (words.getState (← getEnv)).contains name then
+      if let some (m, g) ← sameAsAbove name then
+        setEnv before
+        throwError "[FAIL] word:{i.getId} / code:same_by_claim / as:{m.getString!} / from:{names g}"
+      compare i ds
+  let declare (i : Ident) (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
+    -- It cannot be written out with other words, so it needs a text of its own.
+    if (inLexicon (← getEnv) e.name).isNone then throwErrorAt i "[FAIL] word:{i.getId} / code:no_text"
+    make e cmd
+    if (words.getState (← getEnv)).contains e.name then modifyEnv (declared.addEntry · e.name)
+  let next : CommandElabM Term := return ⟨Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))⟩
+  if k == ``shapeClaim then
+    let what ← shapeSaid (stx.getArg 2)
+    let before ← getEnv
+    let some text ← enter i what | return
+    if !what.norm && what.all && !what.denied then
+      for e in entries.getState (← getEnv) do
+        if e.form.isSome then
+          if let some (m, g) ← sameAsAbove e.name then
+            setEnv before
+            throwError "[FAIL] record:{i.getId} / code:same_by_claim / words:[{m.getString!}, {e.name.getString!}] / from:{names g}"
+    logInfo m!"[OK] record:{i.getId} / {text}"
+  else if k == ``shapeDef then define (← shapeCon (stx.getArg 2))
+  else if k == ``shapeNames then
+    match ← tied (stx.getArg 2) with
+    | some ``object => for i in ids do
+        let i : Ident := ⟨i⟩
+        declare i { name := ← fresh i } (← `(@[word] def $i : Element → Prop := object $(← next)))
+    | some ``Sentence =>
+      for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i } (← `(@[word] def $i : Element → Prop := Sentence))
+    | some l => throwErrorAt stx "[FAIL] word:{i.getId} / code:not_a_genus / of:{l}"
+    | none =>
+      if ids.size > 1 then need (stx.getArg 2) ``object
+      define (.word (← known ⟨stx.getArg 2⟩))
+  else if k == ``shapeMorphism then
+    need (stx.getArg 2) ``morphism
+    let ends := (← known ⟨stx.getArg 4⟩, ← known ⟨stx.getArg 6⟩)
+    for i in ids do
+      let i : Ident := ⟨i⟩
+      let name ← fresh i
+      declare i { name, ends := some ends } (← `(@[word] def $i : Element → Element → Prop :=
+        fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $(← next) x y))
+  else throwUnsupportedSyntax
 
 /-- Read a source; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str " in " str (" ask " str,+)? : command
@@ -280,6 +448,12 @@ syntax (name := shapeCmd) "#shape " str " in " str (" ask " str,+)? : command
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}]"
+    for (w, code, r) in ← withRef p breaches do
+      logErrorAt p m!"[FAIL] word:{w.getString!} / code:{code} / of:{r.getString!}"
+    let (e, ws) := (← getEnv, words.getState (← getEnv))
+    let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.getString!) else m) (0, "")
+    let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
+    logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
       for (s, _) in ← readText q.getString "ask" `shape_said shapeTokens do

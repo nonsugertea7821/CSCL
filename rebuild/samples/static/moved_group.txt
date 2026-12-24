@@ -1,1 +1,2 @@
 error: [FAIL] code:automorphism / moves:[source->program, lean_text->processor, program->source, processor->lean_text, contains->runs_on, runs_on->contains]
+[INFO] uses:3 / limit:7 / of:plain / reaches:3 / limit:59 / of:plain

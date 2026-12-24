@@ -1,4 +1,4 @@
-writer, body, entry, processor, source, lean_text, push, force, program, proof, morpheme = object
+writer, body, entry, item, processor, source, lean_text, push, force, program, proof, morpheme = object
 statement = sentence
 having    = morphism(writer, body)
 human     = writer { having(body) }
@@ -10,7 +10,7 @@ contains  = morphism(source, lean_text)
 using     = morphism(push, force)
 seen_by   = morphism(push, human)
 runs_on   = morphism(program, processor)
-made_of   = morphism(entry, morpheme)
+made_of   = morphism(item, morpheme)
 
 norm      = statement { wanted_by(human) }
 record    = entry { by(writer), saying(statement) }
@@ -24,5 +24,5 @@ answer    = decision { by(me), saying(must(source[1..] : source { contains(lean_
 
 plain_source = must(source[all] : plain)
 review       = must(push { using(force) }[all] : push { seen_by(human) })
-one_morpheme = must(entry[all] : entry { made_of[1](morpheme) })
+one_morpheme = must(item[all] : item { made_of[1](morpheme) })
 round        = program[1..] : not(run)

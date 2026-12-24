@@ -31,6 +31,8 @@ opaque morphism : Nat → Element → Element → Prop
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
 def Sentence (x : Element) : Prop := object 0 x
 opaque content : Element → Prop → Prop
+/-- Every one of these is one of those. -/
+def Every {α : Type} (a b : α → Prop) : Prop := ∀ x, a x → b x
 /-- What someone wants to hold. Nothing follows from it about what holds. -/
 opaque ToHold : Prop → Prop
 
@@ -160,14 +162,26 @@ def sameWord (ws : Array Name) (a b : Name) : MetaM (Option Bool) := do
 /-! ## The norm: how much one must know -/
 
 /-- Earlier words a word is written with. -/
-def uses (env : Environment) (ws : Array Name) (n : Name) : Array Name :=
+partial def uses (env : Environment) (ws : Array Name) (n : Name) : Array Name :=
   match env.find? n with
-  | some i => (i.type.getUsedConstants ++ (i.value?.map (·.getUsedConstants)).getD #[]).foldl
-      (fun a c => if ws.contains c && c != n && !a.contains c then a.push c else a) #[]
+  | some i => (written i).foldl (fun a c => if ws.contains c && c != n && !a.contains c then a.push c else a) #[]
   | none => #[]
+where
+  /-- The constants in it. A sentence spoken of is folded in one: to understand the word its words have to be known too. -/
+  written (i : ConstantInfo) : Array Name :=
+    let (folded, plain) := (i.type.getUsedConstants ++ (i.value?.map (·.getUsedConstants)).getD #[]).partition (·.getPrefix == `Cscl.Said)
+    folded.foldl (fun a c => match env.find? c with | some j => a ++ written j | none => a) plain
 
 partial def reach (env : Environment) (ws : Array Name) (n : Name) (seen : NameSet := {}) : NameSet :=
   (uses env ws n).foldl (fun s c => if s.contains c then s else reach env ws c (s.insert c)) seen
+
+/-- What has to be taken in at once to read a word: the words in it, and each sentence spoken of as one. What such a sentence
+is made of is counted for the sentence. -/
+def atOnce (env : Environment) (ws : Array Name) (n : Name) : Array Name :=
+  match env.find? n with
+  | some i => (i.type.getUsedConstants ++ (i.value?.map (·.getUsedConstants)).getD #[]).foldl
+      (fun a c => if (ws.contains c || c.getPrefix == `Cscl.Said) && c != n && !a.contains c then a.push c else a) #[]
+  | none => #[]
 
 /-- The bounds of the norm in canon: fewer than 8 words used, fewer than 60 reached. -/
 def usesLimit : Nat := 7
@@ -234,8 +248,9 @@ initialize registerBuiltinAttribute {
       -- How to decide a statement has no part in what it says: `Decidable p` has at most one element.
       if (← getConstInfo c).type.getForallBody.isAppOfArity ``Decidable 1 then continue
       throwError "[FAIL] word:{n} / code:not_given / used:{c}"
-    let u := (uses env ws n).size
-    if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
+    for c in #[n] ++ folded do
+      let u := (atOnce env ws c).size
+      if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
     let mine := openWords env n

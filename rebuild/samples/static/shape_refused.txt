@@ -14,3 +14,4 @@ error: line:20 / [FAIL] word:unwritten / code:no_text
 error: line:22 / [FAIL] word:Memory.gone / code:never_holds
 error: [FAIL] word:Memory.idle / code:same_content / as:Memory.seen
 error: line:25 / [FAIL] word:Memory.fewer / code:same_by_proof / as:Memory.few
+[INFO] uses:3 / limit:7 / of:plain / reaches:7 / limit:59 / of:one

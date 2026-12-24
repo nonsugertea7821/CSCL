@@ -4,4 +4,4 @@ no_quote[all] : entry { by(me) }
 no_quote[all] : record { saying(must(source[all] : plain)) }
 must(source[1..] : source { contains(lean_text) })
 program[all] : run
-must(entry[all] : entry { made_of[..3](morpheme) })
+must(item[all] : item { made_of[..3](morpheme) })

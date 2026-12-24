@@ -1,1 +1,2 @@
 error: [FAIL] code:automorphism / moves:[source->push, push->program, program->source, contains->using, using->runs_on, runs_on->contains]
+[INFO] uses:2 / limit:7 / of:contains / reaches:2 / limit:59 / of:contains

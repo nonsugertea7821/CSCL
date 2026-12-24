@@ -1,17 +1,8 @@
-[OK] record:plain_source / どの原稿もどのLean文も含まない原稿でなければならない
-[OK] record:no_quote / どの書類もどの発言も含まない書類でなければならない
-[OK] record:no_force / どの送信もどの強制も使っていない送信でなければならない
-[OK] record:review / どの変更もある人が見た変更でなければならない
-[OK] record:one_morpheme / どの項目も高々1つの形態素からなる項目でなければならない
-[OK] record:one_word / どの意味も高々1つの項目が指す意味でなければならない
-[OK] record:proof_is_enough / どのある証明を使った機構もある計算機において動いた機構だ
-[OK] record:round / あるある証明を使った機構はある計算機において動いた機構でない
-[OK] record:works / どの機構もある計算機において動いた機構でなければならない
-[OK] record:long_entry / ある項目は高々1つの形態素からなる項目でない
-[NO] ある原稿はあるLean文を含む原稿でなければならない / from:[plain_source] / by:[human]
-[OPEN] ある原稿はあるLean文を含む原稿だ
-[NO] ある送信はある強制を使った送信でなければならない / from:[no_force] / by:[human]
-[NO] どのある証明を使った機構もある計算機において動いた機構だ / from:[round] / by:[me from processor]
-[YES] どのある証明を使った機構もある計算機において動いた機構でなければならない / from:[works] / by:[human]
-[NO] ある項目は少なくとも2つの形態素からなる項目でなければならない / from:[one_morpheme] / by:[human]
-[OPEN] どの書類もある人が見た書類でなければならない
+[OK] record:grounded / どの決定もある記録に基づく決定でなければならない
+[OK] record:fresh / どの記録もどの旧記録にも基づかない記録でなければならない
+warning: [WARN] word:second / code:disagrees / with:[purpose]
+warning: [WARN] word:third / code:disagrees / with:[purpose, first, second]
+error: [FAIL] word:bare / code:norm_not_met / of:grounded
+error: [FAIL] word:vague / code:points_at_none / of:grounded
+error: [FAIL] word:second / code:norm_broken / of:fresh
+[INFO] uses:7 / limit:7 / of:third / reaches:17 / limit:59 / of:third

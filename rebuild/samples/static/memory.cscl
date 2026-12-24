@@ -1,51 +1,24 @@
--- Words for what is outside Lean: people, documents, events. Only what is said below is known of them.
-object human
-object me
-object source
-object lean_text
-object utterance
-object file
-object push
-object force
-object syntax_change
-object program
-object processor
-object proof
-object entry
-object morpheme
-object meaning
-morphism contains
-morphism with_help_of
-morphism seen_by
-morphism runs_on
-morphism made_of
-morphism named_by
+-- Records with norms on them. `second` has its reason in `first`, which `third` replaces; `bare` gives no reason, `vague` names none.
+writer, body, entry, source, lean_text = object
+statement = sentence
+having    = morphism(writer, body)
+human     = writer { having(body) }
+by        = morphism(entry, writer)
+saying    = morphism(entry, statement)
+contains  = morphism(source, lean_text)
+because   = morphism(entry, entry)
+replacing = morphism(entry, entry)
+record    = entry { by(writer), saying(statement) }
+decision  = record { by(human) }
+replaced  = record { replacing(record, _) }
+held      = lean_text { contains(source, _) }
 
-concept plain is source with no contains lean_text
-concept run is program with runs_on processor
-concept shown is program with with_help_of proof
+grounded  = must(decision[all] : decision { because(record) })
+fresh     = must(record[all] : record { because[0](replaced) })
 
--- What was decided.
-record plain_source by human: every source must be plain
-record no_quote by human: every file must be (file with no contains utterance)
-record no_force by human: every push must be (push with no with_help_of force)
-record review by human: every syntax_change must be (syntax_change with seen_by human)
-record one_morpheme by human: every entry must be (entry with most 1 made_of morpheme)
-record one_word by human: every meaning must be (meaning with most 1 named_by entry)
-
--- What was held to be enough, and why it is not.
-record proof_is_enough by me: every shown is run
-record round by me from processor: some shown is not run replaces proof_is_enough
-record works by human: every program must be run because round
-
--- What is not settled, and what was found.
-record long_entry by me: whether some entry is not (entry with most 1 made_of morpheme)
-
--- Asking.
-ask some source must be (source with contains lean_text)
-ask some source is (source with contains lean_text)
-ask some push must be (push with with_help_of force)
-ask every shown is run
-ask every shown must be run
-ask some entry must be (entry with least 2 made_of morpheme)
-ask every file must be (file with seen_by human)
+purpose   = record { saying(must(source[all] : source { contains[0](lean_text) })) }
+first     = decision { because(purpose), saying(must(source[all] : source { contains[..1](lean_text) })) }
+second    = decision { because(first), saying(must(source[all] : source { contains[1](lean_text) })) }
+third     = decision { because(purpose), replacing(first), saying(must(source[all] : source { contains[2..](lean_text) })) }
+bare      = decision { saying(must(source[all] : source { contains[..4](lean_text) })) }
+vague     = decision { because(record), saying(must(source[all] : source { contains[..3](lean_text) })) }

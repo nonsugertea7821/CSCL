@@ -19,12 +19,22 @@ syntax (name := nounEntry) &"noun " ident ppSpace str : cscl_entry
 /-- A particle, and what stands for it when the word after it is denied. -/
 syntax (name := particleEntry) &"particle " ident ppSpace str &" denied " str : cscl_entry
 /-- The endings of a class of verbs: plain, before "not", done, and going on. -/
-syntax (name := endingEntry) &"ending " ident ppSpace str &" not " str &" done " str &" while " str : cscl_entry
-syntax (name := verbEntry) &"verb " ident ppSpace str ident &" after " ident (&" done")? : cscl_entry
+syntax (name := endingEntry) &"ending " ident ppSpace str &" not " str &" done " str &" while " str (&" passive " str)? : cscl_entry
+/-- The same said of the thing at the other end: "holds" of the one, "is held by" of the other. -/
+syntax verbTurned := &" turned " ident (&" passive")?
+syntax (name := verbEntry) &"verb " ident ppSpace str ident &" after " ident (&" done")? (verbTurned)? : cscl_entry
 syntax (name := adjectiveEntry) &"adjective " ident ppSpace str ident &" after " ident : cscl_entry
 /-- A noun of degree, said right after a number. -/
 syntax (name := degreeEntry) &"degree " ident ppSpace str : cscl_entry
 syntax (name := sayEntry) &"say " ident ":" ident,+ : cscl_entry
+
+/-- One word of CSCL for one word of Lean. The notation has no words of its own: the marks do the joining, and what a word between
+them does is what the Lean word it is tied to does. -/
+syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
+initialize ties : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+/-- What a word is tied to. -/
+def tied (i : Syntax) : CommandElabM (Option Name) := return ((ties.getState (← getEnv)).find? (·.1 == i.getId.eraseMacroScopes)).map (·.2)
 
 def entryTokens : Parser.TokenTable := [":", ","].foldl (fun t s => t.insert s s) {}
 
@@ -57,9 +67,14 @@ def entry (stx : Syntax) : CommandElabM Unit := do
   | ``markEntry =>
     own "mark" #[] (text 2)
     modifyEnv (entries.addEntry · { name := `Mark ++ name, text := some (.mark (text 2)) })
+  | ``tieEntry =>
+    let lean ← liftCoreM <| realizeGlobalConstNoOverload (stx.getArg 3)
+    if let some (w, l) := (ties.getState env).find? fun (w, l) => w == name || l == lean then
+      throwError "[FAIL] entry:{key} / code:tied_twice / as:{w} / to:{l}"
+    modifyEnv (ties.addEntry · (name, lean))
   | ``nounEntry => own "noun" #[] (text 2); word (.noun (text 2))
   | ``particleEntry => own "particle" #[text 4] (text 2)
-  | ``endingEntry => own "ending" #[text 2, text 4, text 6, text 8] ""
+  | ``endingEntry => own "ending" #[text 2, text 4, text 6, text 8, if (stx.getArg 9).getNumArgs > 1 then (⟨(stx.getArg 9).getArg 1⟩ : TSyntax `str).getString else ""] ""
   | ``verbEntry =>
     let e ← piece "ending" 3
     let p ← piece "particle" 5
@@ -67,8 +82,20 @@ def entry (stx : Syntax) : CommandElabM Unit := do
     let done := (stx.getArg 6).getNumArgs > 0 || (stx.getArg 6).isAtom
     let not' ← mark "not"
     let stay ← mark "stay"
-    word (if done then .relation (p[1]! ++ text 2 ++ e[2]!) (p[0]! ++ text 2 ++ e[3]! ++ stay ++ not') none
-      else .relation (p[1]! ++ text 2 ++ e[0]!) (p[0]! ++ text 2 ++ e[1]! ++ not') none)
+    let say (p e : Array String) (stem : String) : String × String :=
+      if done then (p[1]! ++ stem ++ e[2]!, p[0]! ++ stem ++ e[3]! ++ stay ++ not') else (p[1]! ++ stem ++ e[0]!, p[0]! ++ stem ++ e[1]! ++ not')
+    let (yes, no) := say p e (text 2)
+    let t := stx.getArg 7
+    let find (kind n : String) : CommandElabM (Array String) := do
+      let some (_, _, ts) := all.find? fun (k, m, _) => k == kind && m == n | throwError "[FAIL] entry:{key} / code:no_{kind} / name:{n}"
+      return ts
+    let other ← if t.getNumArgs == 0 then pure none else do
+      let t := if t.getKind == ``verbTurned then t else t.getArg 0
+      let q ← find "particle" (t.getArg 1).getId.toString
+      -- A passive is conjugated like a verb in "iru".
+      if (t.getArg 2).getNumArgs > 0 || (t.getArg 2).isAtom then pure (some (say q (← find "ending" "iru") (text 2 ++ e[4]!)))
+      else pure (some (say q e (text 2)))
+    word (.relation yes no other)
   | ``adjectiveEntry =>
     let e ← piece "ending" 3
     let p ← piece "particle" 5

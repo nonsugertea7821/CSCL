@@ -12,8 +12,8 @@ namespace Cscl
 
 /-! ## The form of a concept -/
 
-/-- How many targets there are: none, at least `n`, at most `n`. -/
-inductive Quant where | no | least (n : Nat) | most (n : Nat)
+/-- How many targets there are: none, at least `n`, at most `n`, exactly `n`. -/
+inductive Quant where | no | least (n : Nat) | most (n : Nat) | just (n : Nat)
   deriving BEq, Repr
 
 instance : Inhabited Quant := ⟨.no⟩
@@ -58,6 +58,8 @@ structure Entry where
   name : Name
   text : Option Text := none
   form : Option (Name × List Dif) := none
+  /-- What a morphism goes from and to. -/
+  ends : Option (Name × Name) := none
   deriving Inhabited
 
 initialize entries : SimplePersistentEnvExtension Entry (Array Entry) ←
@@ -107,10 +109,11 @@ def Book.quant (b : Book) : Quant → String
   | .no => b.mark "every" | .least 1 => b.mark "some"
   | .least n => b.mark "least" ++ toString n ++ b.mark "count" ++ b.mark "of"
   | .most n => b.mark "most" ++ toString n ++ b.mark "count" ++ b.mark "of"
+  | .just n => b.mark "just" ++ toString n ++ b.mark "count" ++ b.mark "of"
 
 /-- The bound on the numbers: contents are compared by trying the orders of the variables. -/
 def countLimit : Nat := 5
-def Quant.all : List Quant := .no :: (List.range countLimit).flatMap fun n => [.least (n + 1), .most (n + 1)]
+def Quant.all : List Quant := .no :: (List.range countLimit).flatMap fun n => [.least (n + 1), .most (n + 1), .just (n + 1)]
 
 /-- The ends of a sentence, each with "must be" and "not". They are put together from the marks of the dictionary. -/
 def Book.ends (b : Book) : List (Bool × Bool × String) :=
@@ -197,8 +200,33 @@ partial def Book.hearSaid (b : Book) (cs : List Char) : List Target :=
       else []
 end
 
+/-- A word and the genera above it. -/
+partial def Book.above (b : Book) (n : Name) : List Name := n :: match b.form? n with
+  | some (g, _) => b.above g
+  | none => []
+
+mutual
+/-- Do the ends of each morphism fit what it is said of? A reading in which they do not is none: no one means it. -/
+partial def Book.sound (b : Book) : Target → Bool
+  | .con g ds => ds.all (b.soundDif g)
+  | .said _ _ _ s t => b.sound s && b.sound t
+  | _ => true
+partial def Book.soundDif (b : Book) (g : Name) : Dif → Bool
+  | .mk _ r u t =>
+    let ends := (b.find? (·.name == r)).bind (·.ends)
+    let fit (want n : Name) := (b.above n).contains want
+    b.sound t && match ends with
+      | none => true
+      | some (x, y) =>
+        let (x, y) := if u then (y, x) else (x, y)
+        fit x g && match t with
+          | .word h | .con h _ => fit y h
+          | .itself => fit y g
+          | _ => true
+end
+
 def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
-  (b.readCon s.toList []).filterMap fun (c, r) => if r.isEmpty then some c else none
+  (b.readCon s.toList []).filterMap fun (c, r) => if r.isEmpty && b.sound (.con c.1 c.2) then some c else none
 
 /-- The text of a form, if it is read back as this form and as nothing else. -/
 def Book.tell (b : Book) (g : Name) (ds : List Dif) : Except String String := do
@@ -300,6 +328,7 @@ partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term
   if n then `(ToHold $r) else return r
 partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
   let .mk q r u t := d
+  if let .just n := q then return ← `($(← difTerm (.mk (.least n) r u t) x k) ∧ $(← difTerm (.mk (.most n) r u t) x k))
   let r := mkCIdent r
   if let .itself := t then return ← if q == .no then `(¬ $r $x $x) else `($r $x $x)
   if let .lit n := t then
@@ -339,6 +368,7 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
     let one ← eqs.tail.foldlM (fun a b => `($a ∨ $b)) eqs.head!
     let body ← (← ys.mapM fun y => hits ⟨y.raw⟩).foldrM (fun h b => `($h → $b)) one
     ys.foldrM (fun y b => `(∀ $y:ident, $b)) body
+  | .just _ => throwUnsupportedSyntax
 end
 
 def newText (n : Name) (ts : List String) : CommandElabM Unit := do
@@ -378,10 +408,33 @@ def attempt (stx : TSyntax `command) : CommandElabM Bool := do
   unless ok do setEnv env
   return ok
 
+/-- A concept with the words it is defined by written out: its first genus, and all its differentiae. -/
+partial def Book.flat (b : Book) : Target → Name × List Dif
+  | .word n => match b.form? n with
+    | some (g, ds) => let (r, es) := b.flat (.word g); (r, es ++ ds)
+    | none => (n, [])
+  | .con g ds => let (r, es) := b.flat (.word g); (r, es ++ ds)
+  | _ => (.anonymous, [])
+
+def Dif.speaks : Dif → Bool
+  | .mk (.least _) _ _ (.said ..) | .mk (.just _) _ _ (.said ..) => true
+  | _ => false
+
+/-- A word that speaks a certain sentence is a record: the text that stands here is the thing itself. -/
+def Book.written (b : Book) (n : Name) : Bool := (b.flat (.word n)).2.any Dif.speaks
+
+/-- The words to write out in a proof about `n`. A record that it only points at stays folded: it was looked at when it was made. -/
+def opened (n : Name) : CommandElabM (Array Name) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let ws := words.getState env
+  let own := b.above n
+  let texts := (b.filter fun e => !own.contains e.name && e.form.isSome && b.written e.name).map (·.name)
+  return ((reach env (ws.filter fun w => !texts.contains w) n).toArray).push n
+
 /-- Is `goal` provable for all things, by what the word and the words it reaches are? -/
 def always (e : Entry) (goal : Array Ident → CommandElabM Term) : CommandElabM Bool := do
-  let env ← getEnv
-  let ws := (reach env (words.getState env) e.name).toArray.push e.name |>.map (mkCIdent ·)
+  let ws := (← opened e.name).map (mkCIdent ·)
   let k := (← getConstInfo e.name).type.getNumHeadForalls
   let xs := (List.range k).toArray.map fun i => mkIdent (.mkSimple s!"x{i}")
   let all ← xs.foldrM (fun x b => `(∀ $x:ident, $b)) (← goal xs)
@@ -450,7 +503,7 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
   let mine := of e.name
   for o in b do
     if o.name != e.name && o.form.isSome && b.root o.name == b.root e.name && of o.name == mine then
-      let ids := ((reach env ws e.name).toArray ++ (reach env ws o.name).toArray ++ #[e.name, o.name]).toList.eraseDups.toArray.map (mkCIdent ·)
+      let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
       if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
           intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name
   return none
