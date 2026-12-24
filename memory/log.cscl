@@ -116,3 +116,10 @@ counts    = morphism(tool, record)
 heeds     = morphism(tool, notice)
 all_counted  = interpretation { because(only_formal), saying(must(record[all] : record { counts(tool, _) })) }
 counts_again = report { because(all_counted), saying(tool[all] : tool { counts(record), heeds[0](notice) }) }
+
+-- There are commands: at the bottom, where each is a change of the processor with its bytes. How the lines of a state are to stand in registers is open.
+command = object
+given_with = morphism(command, processor)
+turns_into = morphism(command, change)
+at_the_bottom = interpretation { because(change_runs), saying(must(command[all] : command { given_with(processor), turns_into[1](change) })) }
+commands_told = report { because(at_the_bottom), saying(command[1..] : command { given_with(processor) }) }

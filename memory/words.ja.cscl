@@ -74,3 +74,6 @@ noun notice "通知"
 noun tool "道具"
 verb counts "数え" iru after o turned ni passive
 verb heeds "従" u after ni
+noun command "命令"
+verb given_with "届" ku after ni
+verb turns_into "応" iru after ni
