@@ -764,6 +764,10 @@ individuals:
   mem_q_primitive_history: {is: m_interp}
   mem_m_primitive_history: {is: m_measure}
   mem_turn_57: {is: m_turn}
+  mem_d_primitive_align: {is: m_decision}
+  mem_m_primitive_independence: {is: m_measure}
+  mem_o_primitive_choice: {is: m_open, val: {order: 0.0012}}
+  mem_turn_58: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -827,6 +831,7 @@ individuals:
   mem_f_turn_4: {is: m_record}
   mem_f_turn_5: {is: m_record}
   mem_f_turn_6: {is: m_record}
+  mem_f_turn_7: {is: m_record}
   mem_f_term_0: {is: m_record}
   mem_f_term_1: {is: m_record}
   mem_f_term_2: {is: m_record}
@@ -3695,6 +3700,31 @@ facts:
   - {is: v_refer, from: mem_turn_57, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_57, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_57, to: mem_k_index}
+  - {is: v_refer, from: mem_d_primitive_align, to: mem_r_root}
+  - {is: v_refer, from: mem_d_primitive_align, to: mem_o_atomicity}
+  - {is: v_refer, from: mem_d_primitive_align, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_d_primitive_align, to: theorem_law}
+  - {is: v_refer, from: mem_d_primitive_align, to: org_human}
+  - {is: v_design, from: mem_d_primitive_align, to: law_given}
+  - {is: v_refer, from: mem_m_primitive_independence, to: mem_o_atomicity}
+  - {is: v_refer, from: mem_m_primitive_independence, to: mem_d_primitive_align}
+  - {is: v_refer, from: mem_m_primitive_independence, to: axiom_law}
+  - {is: v_refer, from: mem_m_primitive_independence, to: theorem_law}
+  - {is: v_refer, from: mem_m_primitive_independence, to: continuant}
+  - {is: v_refer, from: mem_m_primitive_independence, to: org_me}
+  - {is: v_refer, from: mem_m_primitive_independence, to: org_tool}
+  - {is: v_measure, from: mem_m_primitive_independence, to: axiom_law}
+  - {is: v_refer, from: mem_o_primitive_choice, to: mem_d_primitive_align}
+  - {is: v_refer, from: mem_o_primitive_choice, to: mem_m_primitive_independence}
+  - {is: v_refer, from: mem_o_primitive_choice, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_o_primitive_choice, to: law_given}
+  - {is: v_refer, from: mem_o_primitive_choice, to: mem_q_norm}
+  - {is: v_design, from: mem_o_primitive_choice, to: law_given}
+  - {is: v_refer, from: mem_turn_58, to: mem_d_primitive_align}
+  - {is: v_refer, from: mem_turn_58, to: mem_m_primitive_independence}
+  - {is: v_refer, from: mem_turn_58, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_58, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_58, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3898,6 +3928,7 @@ facts:
   - {is: v_fold, from: mem_f_open_15, to: mem_o_rebuild}
   - {is: v_fold, from: mem_f_open_15, to: mem_o_axis}
   - {is: v_fold, from: mem_f_open_15, to: mem_o_atomicity}
+  - {is: v_fold, from: mem_f_open_15, to: mem_o_primitive_choice}
   - {is: v_fold, from: mem_f_open_16, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_16, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_16, to: mem_f_open_2}
@@ -4004,6 +4035,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_10, to: mem_m_dimension}
   - {is: v_fold, from: mem_f_measure_11, to: mem_m_primitive_axiom}
   - {is: v_fold, from: mem_f_measure_11, to: mem_m_primitive_history}
+  - {is: v_fold, from: mem_f_measure_11, to: mem_m_primitive_independence}
   - {is: v_fold, from: mem_f_measure_11, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_11, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_12, to: mem_f_measure_0}
@@ -4075,6 +4107,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_history_kept}
   - {is: v_fold, from: mem_f_decision_6, to: mem_d_contradiction_law}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_rebuild}
+  - {is: v_fold, from: mem_f_decision_7, to: mem_d_primitive_align}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_canon_style}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_term_nodes_2}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_term_nodes_3}
@@ -4134,6 +4167,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_55}
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_56}
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_57}
+  - {is: v_fold, from: mem_f_turn_7, to: mem_turn_58}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
