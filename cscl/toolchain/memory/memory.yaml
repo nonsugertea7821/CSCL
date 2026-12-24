@@ -821,6 +821,7 @@ individuals:
   mem_o_step_fixed_goal: {is: m_open, val: {order: 0.0006}}
   mem_o_step_replace_checker: {is: m_open, val: {order: 0.0007}}
   mem_turn_73: {is: m_turn}
+  mem_m_step_plan: {is: m_measure}
   mem_turn_63: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
@@ -4096,6 +4097,14 @@ facts:
   - {is: v_refer, from: mem_turn_73, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_73, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_73, to: mem_k_index}
+  - {is: v_refer, from: mem_m_step_plan, to: mem_d_heartbeat_resume}
+  - {is: v_refer, from: mem_m_step_plan, to: mem_o_step_unordered_differentia}
+  - {is: v_refer, from: mem_m_step_plan, to: mem_o_step_replace_checker}
+  - {is: v_refer, from: mem_m_step_plan, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_m_step_plan, to: heartbeat}
+  - {is: v_refer, from: mem_m_step_plan, to: org_me}
+  - {is: v_measure, from: mem_m_step_plan, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_turn_73, to: mem_m_step_plan}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4447,6 +4456,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_12, to: mem_m_operator_system}
   - {is: v_fold, from: mem_f_measure_12, to: mem_m_purpose_drift}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_recall_task}
+  - {is: v_fold, from: mem_f_measure_13, to: mem_m_step_plan}
   - {is: v_fold, from: mem_f_measure_13, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_13, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_14, to: mem_f_measure_0}
