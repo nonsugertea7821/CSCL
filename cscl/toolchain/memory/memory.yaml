@@ -739,6 +739,9 @@ individuals:
   mem_q_lean_notation: {is: m_interp}
   mem_turn_50: {is: m_turn}
   mem_m_lean_notation_advice: {is: m_measure}
+  mem_q_ebnf: {is: m_interp}
+  mem_m_notation_inventory: {is: m_measure}
+  mem_turn_51: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
   mem_d_term_nodes_2: {is: m_decision}
@@ -752,6 +755,9 @@ individuals:
   mem_f_interp_5: {is: m_record}
   mem_f_interp_6: {is: m_record}
   mem_f_interp_7: {is: m_record}
+  mem_f_interp_8: {is: m_record}
+  mem_f_interp_9: {is: m_record}
+  mem_f_interp_10: {is: m_record}
   mem_f_open_0: {is: m_record}
   mem_f_open_1: {is: m_record}
   mem_f_open_2: {is: m_record}
@@ -3518,6 +3524,26 @@ facts:
   - {is: v_refer, from: mem_m_lean_notation_advice, to: org_me}
   - {is: v_measure, from: mem_m_lean_notation_advice, to: concept_expression}
   - {is: v_refer, from: mem_turn_50, to: mem_m_lean_notation_advice}
+  - {is: v_refer, from: mem_q_ebnf, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_q_ebnf, to: mem_q_lean_notation}
+  - {is: v_refer, from: mem_q_ebnf, to: syntax}
+  - {is: v_refer, from: mem_q_ebnf, to: concept_expression}
+  - {is: v_refer, from: mem_q_ebnf, to: individuals}
+  - {is: v_refer, from: mem_q_ebnf, to: org_human}
+  - {is: v_design, from: mem_q_ebnf, to: syntax}
+  - {is: v_refer, from: mem_m_notation_inventory, to: mem_q_ebnf}
+  - {is: v_refer, from: mem_m_notation_inventory, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_m_notation_inventory, to: syntax}
+  - {is: v_refer, from: mem_m_notation_inventory, to: individuals}
+  - {is: v_refer, from: mem_m_notation_inventory, to: laws}
+  - {is: v_refer, from: mem_m_notation_inventory, to: definition}
+  - {is: v_refer, from: mem_m_notation_inventory, to: org_me}
+  - {is: v_measure, from: mem_m_notation_inventory, to: syntax}
+  - {is: v_refer, from: mem_turn_51, to: mem_q_ebnf}
+  - {is: v_refer, from: mem_turn_51, to: mem_m_notation_inventory}
+  - {is: v_refer, from: mem_turn_51, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_51, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_51, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -3582,6 +3608,16 @@ facts:
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_abstraction}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_lean_all}
   - {is: v_fold, from: mem_f_interp_7, to: mem_q_lean_notation}
+  - {is: v_fold, from: mem_f_interp_8, to: mem_q_ebnf}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_0}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_1}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_2}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_3}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_4}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_5}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_6}
+  - {is: v_fold, from: mem_f_interp_9, to: mem_f_interp_7}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_f_interp_8}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_scope}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_ref_detect}
   - {is: v_fold, from: mem_f_open_0, to: mem_o_trichotomy}
@@ -3800,6 +3836,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_rebuild_core}
   - {is: v_fold, from: mem_f_measure_9, to: mem_m_yaml_parser}
   - {is: v_fold, from: mem_f_measure_10, to: mem_m_lean_notation_advice}
+  - {is: v_fold, from: mem_f_measure_10, to: mem_m_notation_inventory}
   - {is: v_fold, from: mem_f_measure_10, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_10, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_11, to: mem_f_measure_0}
@@ -3922,6 +3959,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_48}
   - {is: v_fold, from: mem_f_turn_5, to: mem_turn_49}
   - {is: v_fold, from: mem_f_turn_6, to: mem_turn_50}
+  - {is: v_fold, from: mem_f_turn_6, to: mem_turn_51}
   - {is: v_fold, from: mem_f_term_0, to: p_new_word}
   - {is: v_fold, from: mem_f_term_0, to: p_calque}
   - {is: v_fold, from: mem_f_term_0, to: p_technical_term}
