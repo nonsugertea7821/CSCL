@@ -854,6 +854,9 @@ individuals:
   mem_o_library_in_core: {is: m_open, val: {order: 0.00031}}
   mem_o_continuant_created: {is: m_open, val: {order: 0.00042}}
   mem_turn_76: {is: m_turn}
+  mem_q_what_is_core: {is: m_interp}
+  mem_m_what_is_core: {is: m_measure}
+  mem_turn_77: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -4362,6 +4365,22 @@ facts:
   - {is: v_refer, from: mem_m_contradiction_empty, to: org_me}
   - {is: v_measure, from: mem_m_contradiction_empty, to: concept_expression}
   - {is: v_refer, from: mem_turn_76, to: mem_m_contradiction_empty}
+  - {is: v_refer, from: mem_q_what_is_core, to: mem_o_core_shape}
+  - {is: v_refer, from: mem_q_what_is_core, to: mem_d_minimal_unit}
+  - {is: v_refer, from: mem_q_what_is_core, to: concept_expression}
+  - {is: v_refer, from: mem_q_what_is_core, to: org_human}
+  - {is: v_express, from: mem_q_what_is_core, to: concept_expression}
+  - {is: v_refer, from: mem_m_what_is_core, to: mem_q_what_is_core}
+  - {is: v_refer, from: mem_m_what_is_core, to: mem_m_roles}
+  - {is: v_refer, from: mem_m_what_is_core, to: mem_m_primitive_independence}
+  - {is: v_refer, from: mem_m_what_is_core, to: mem_o_core_shape}
+  - {is: v_refer, from: mem_m_what_is_core, to: org_me}
+  - {is: v_measure, from: mem_m_what_is_core, to: concept_expression}
+  - {is: v_refer, from: mem_turn_77, to: mem_q_what_is_core}
+  - {is: v_refer, from: mem_turn_77, to: mem_m_what_is_core}
+  - {is: v_refer, from: mem_turn_77, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_77, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_77, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4448,6 +4467,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_10, to: mem_q_recall_task}
   - {is: v_fold, from: mem_f_interp_10, to: mem_q_output_shape}
   - {is: v_fold, from: mem_f_interp_10, to: mem_q_roles}
+  - {is: v_fold, from: mem_f_interp_10, to: mem_q_what_is_core}
   - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_11, to: mem_f_interp_2}
@@ -4743,6 +4763,7 @@ facts:
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_contradiction_empty}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_tc_message}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_stale_mutant}
+  - {is: v_fold, from: mem_f_measure_15, to: mem_m_what_is_core}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_measure_15, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_15, to: mem_t_canon_style}
@@ -4901,6 +4922,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_8, to: mem_turn_74}
   - {is: v_fold, from: mem_f_turn_9, to: mem_turn_75}
   - {is: v_fold, from: mem_f_turn_9, to: mem_turn_76}
+  - {is: v_fold, from: mem_f_turn_9, to: mem_turn_77}
   - {is: v_fold, from: mem_f_turn_9, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_10, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_10, to: mem_f_turn_1}
