@@ -1,0 +1,6 @@
+noun byte "バイト"
+noun program "プログラム"
+noun integer "数"
+verb part_of "属" suru after ni turned ga
+verb stands_at "位置" suru after ni turned ga
+verb holds "持" tsu after o turned ga

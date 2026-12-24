@@ -2,6 +2,7 @@
 tie object to Cscl.object
 tie morphism to Cscl.morphism
 tie sentence to Cscl.Sentence
+tie number to Cscl.Number
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold

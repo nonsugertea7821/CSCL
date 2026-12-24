@@ -109,6 +109,6 @@ theorem nested {a b c : Element → Prop} (f : outside.Hom a b) (g : outside.Hom
 
 /-- Two objects by different names have no element in common. -/
 theorem objects_apart {n m : Nat} (h : n ≠ m) (x : Element) : object n x → ¬ object m x :=
-  fun hn hm => h (hn.symm.trans hm)
+  fun hn hm => h (Option.some.inj (hn.symm.trans hm))
 
 end Cscl

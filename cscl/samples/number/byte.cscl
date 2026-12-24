@@ -1,0 +1,13 @@
+integer = number
+program, byte = object
+part_of   = morphism(byte, program)
+stands_at = morphism(byte, integer)
+holds     = morphism(byte, integer)
+one_place = byte[all] : byte { part_of[1](_, program), stands_at[1](_, integer), holds[1](_, integer) }
+-- Numbers are things that Lean knows: 144 is not 145, whatever is said of bytes.
+nop   = byte { holds(_, 144) }
+first = byte { stands_at(_, 0) }
+start = program { part_of(byte { stands_at(_, 0), holds(_, 127) }, _), part_of(byte { stands_at(_, 1), holds(_, 69) }, _) }
+one_byte = program[all] : program { part_of[..1](byte { stands_at(_, 0) }, _) }
+twice   = byte { holds[2](_, 144) }
+no_such = byte { part_of(_, 144) }

@@ -21,10 +21,6 @@ structure Statement where
   deriving Inhabited
 
 
-/-- The least and the most that a differentia allows. -/
-def Quant.bounds : Quant → Nat × Option Nat
-  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
-
 /-- That a morphism goes from one thing to another, by the number of the pair; or how many of some hold. -/
 inductive Holds where
   | link (v : Nat)
@@ -88,16 +84,20 @@ partial def search (fs : List Holds) (a : Settled) : StateM Nat (Option Settled)
     if let some r ← search fs (a.set! v (some true)) then return some r
     search fs (a.set! v (some false))
 
-/-- `size` things of each object, and the pairs of each morphism. -/
+/-- `size` things of each object, some numbers, and the pairs of each morphism. The numbers are those that are written, and as many
+others as there are things: of a number that is not written, nothing is said but that it is another. -/
 structure World where
   book : Book
   size : Nat
+  numbers : Array Nat := #[]
   homs : Array (Name × Name × Name)
 
-def World.pair (w : World) (h i j : Nat) : Nat := (h * w.size + i) * w.size + j
+def World.wide (w : World) : Nat := max w.size w.numbers.size
+def World.pair (w : World) (h i j : Nat) : Nat := (h * w.wide + i) * w.wide + j
+def World.things (w : World) (t : Target) : List Nat := List.range (if w.book.numeric t then w.numbers.size else w.size)
 
 mutual
-/-- That the `i`th thing falls under the concept. `none`: it speaks of numbers or of sentences, which are not looked at here. -/
+/-- That the `i`th thing falls under the concept. `none`: it speaks of sentences, which are not looked at here. -/
 partial def World.fits (w : World) (t : Target) (i : Nat) (out : List Nat := []) : Option Holds := do
   return .and (← (w.book.flat t).2.mapM (w.fitsDif (w.book.flat t).1 · i out))
 partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) (out : List Nat) : Option Holds := do
@@ -111,12 +111,13 @@ partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) (out : Li
     guard ((w.book.flat (.word x)).1 == own && (w.book.flat (.word y)).1 == own)
     return .count lo hi [line i]
   | .outer k _ => return .count lo hi [line (← (i :: out)[k]?)]
-  | .lit _ | .said .. => none
-  | t => return .count lo hi (← (List.range w.size).mapM fun j => return .and [line j, ← w.fits t j (i :: out)])
+  | .lit n => return .count lo hi [line (← w.numbers.findIdx? (· == n))]
+  | .said .. => none
+  | t => return .count lo hi (← (w.things t).mapM fun j => return .and [line j, ← w.fits t j (i :: out)])
 end
 
 def World.says (w : World) (s : Statement) : Option Holds := do
-  let each ← (List.range w.size).mapM fun i => do
+  let each ← (w.things s.subject).mapM fun i => do
     let (a, b) := (← w.fits s.subject i, ← w.fits s.says i)
     let b := if s.denied then .not b else b
     return if s.all then Holds.or [.not a, b] else .and [a, b]
@@ -126,27 +127,28 @@ def sizeLimit : Nat := 4
 def tryLimit : Nat := 400
 
 /-- The least number of things of each object with which the premises hold and `more` too, and the pairs there. -/
-def World.find (b : Book) (premises : Array Statement) (more : World → Option (List Holds)) (about : List Name) : Option (Nat × List String) := do
+def World.find (b : Book) (premises : Array Statement) (more : World → Option (List Holds)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
   let grow (hs : List Name) := (hs ++ hs.flatMap fun h => match (b.find? (·.name == h)).bind (·.ends) with
     | some (x, y) => b.morphismsOf (.word x) ++ b.morphismsOf (.word y)
     | none => []).eraseDups
   let names := (List.range 5).foldl (fun hs _ => grow hs) (about ++ premises.toList.flatMap fun s => b.morphismsOf s.subject ++ b.morphismsOf s.says).eraseDups
   let homs ← names.mapM fun h => do let (x, y) ← (← b.find? (·.name == h)).ends; return (h, x, y)
+  let written := (told ++ premises.toList.flatMap fun s => [s.subject, s.says]).flatMap b.numbersIn |>.eraseDups
   ((List.range sizeLimit).map (· + 1)).findSome? fun size => do
-    let w : World := { book := b, size, homs := homs.toArray }
-    let things := List.range size
+    let others := ((List.range (written.length + size)).filter (!written.contains ·)).take size
+    let w : World := { book := b, size, numbers := if homs.any fun (_, x, y) => b.numeric (.word x) || b.numeric (.word y) then (written ++ others).toArray else #[], homs := homs.toArray }
     -- What a morphism goes from and to may be a defined concept.
-    let ends ← homs.zipIdx.flatMapM fun ((_, x, y), h) => things.flatMapM fun i => things.mapM fun j => do
+    let ends ← homs.zipIdx.flatMapM fun ((_, x, y), h) => (w.things (.word x)).flatMapM fun i => (w.things (.word y)).mapM fun j => do
       return Holds.or [.not (.link (w.pair h i j)), .and [← w.fits (.word x) i, ← w.fits (.word y) j]]
     let all := (← more w) ++ (← premises.toList.mapM w.says) ++ ends
-    let a ← ((search all (Array.replicate (homs.length * size * size) none)).run tryLimit).1
+    let a ← ((search all (Array.replicate (homs.length * w.wide * w.wide) none)).run tryLimit).1
     -- What is left open does not matter; without it, all has to hold still.
     let a := a.map fun v => some (v.getD false)
     guard (all.all (·.known a == some true))
     -- No line that the case can do without.
     let a := (List.range a.size).foldl (fun a v => if a[v]! == some true && all.all (·.known (a.set! v (some false)) == some true) then a.set! v (some false) else a) a
-    let root (n : Name) := (b.flat (.word n)).1.getString!
-    return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => things.flatMap fun i => things.filterMap fun j =>
-      if a[w.pair h i j]! == some true then some s!"{f.getString!}({root x}.{i + 1}, {root y}.{j + 1})" else none)
+    let thing (n : Name) (i : Nat) := if b.numeric (.word n) then toString w.numbers[i]! else s!"{(b.flat (.word n)).1.getString!}.{i + 1}"
+    return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => (w.things (.word x)).flatMap fun i => (w.things (.word y)).filterMap fun j =>
+      if a[w.pair h i j]! == some true then some s!"{f.getString!}({thing x i}, {thing y j})" else none)
 
 end Cscl

@@ -25,6 +25,8 @@ session ──of──▶ account
 source, lean_text, human = object                # 対象: 外の圏にあるもの
 contains  = morphism(source, lean_text)          # 射: 両端の間の関係
 statement = sentence                             # 何かを述べるもの
+integer   = number                               # 数。ほかの数と違うことは、宣言しなくても決まっている
+nop       = byte { worth(_, 144) }               # `( )` の中には、数をそのまま書ける
 plain     = source { contains[0](lean_text) }    # 類と種差。書いた語はそのまま次の類になる
 rule      = must(source[all] : plain)            # 規範: そうであるべき
 fact      = source[1..] : not(plain)             # 事実: そうである
@@ -49,7 +51,7 @@ seer = human { seen_by(push, _) }   # 送信を見た人
 
 ## 予約語は無い
 
-`object` `morphism` `sentence` `all` `not` `must` は、`dict/lean.cscl` で Lean の語に 1 対 1 で結んだ辞書の語である。
+`object` `morphism` `sentence` `number` `all` `not` `must` は、`dict/lean.cscl` で Lean の語に 1 対 1 で結んだ辞書の語である。
 記号の見た目（`=` `{ }` `( )` `[ ]` `..` `:` `_` `,` `--`）も、同じ辞書の `sign` で決める。Lean の側にあるのは、それぞれの役目だけである。
 検査は、見本の名前と、これらの語と記号を全部別のものに替えても、同じ結果になることを毎回確かめる。
 辞書そのものを読むための書き方（`tie` `sign` `noun` など）は、辞書を読む前に要るので Lean の側にある。

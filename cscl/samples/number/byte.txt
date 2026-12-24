@@ -1,0 +1,11 @@
+[OK] record:one_place / どのバイトもちょうど1つのプログラムに属するちょうど1つの数に位置するちょうど1つの数を持つバイトだ
+[OK] record:one_byte / どのプログラムも高々1つの「0に位置するバイト」が属するプログラムだ
+error: line:12 / [FAIL] code:range_of_one / at:holds
+error: line:13 / [FAIL] code:wrong_kind / at:part_of / expected:program / found:number
+[INFO] uses:6 / limit:7 / of:one_place / reaches:6 / limit:59 / of:one_place
+[INFO] facts:2 / hold_together:yes / size:1
+[YES] どの144を持つバイトも145を持つバイトでない / from:[one_place]
+[YES] どの144を持つバイトも145も持たないバイトだ / from:[one_place]
+[UNPROVED] どのバイトも144を持つバイトだ / fails_when:[holds(byte.1, 0), part_of(byte.1, program.1), stands_at(byte.1, 144)]
+[UNPROVED] あるある「0に位置する127を持つバイト」が属するある「1に位置する69を持つバイト」が属するプログラムはある「0に位置する70を持つバイト」が属するプログラムだ / fails_when:[part_of(byte.1, program.1), stands_at(byte.1, 0), holds(byte.1, 0)]
+[UNPROVED] どのある「0に位置する127を持つバイト」が属するある「1に位置する69を持つバイト」が属するプログラムも少なくとも2つのバイトが属するプログラムだ

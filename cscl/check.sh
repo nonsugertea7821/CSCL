@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export LEAN_PATH="$out"
-for m in Word Category Notation Lexicon Front Dict Instance Static Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+for m in Word Category Notation Lexicon Front Dict Instance Static File Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
@@ -24,6 +24,16 @@ for f in $shapes; do
 done
 notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
 notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
+notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
+# A program told as a file: written out, the system itself runs it. With "at least" in place of "exactly" it is not one file.
+write() { # source, output
+  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "samples/file/exit.ja.cscl" write ends_with_42 by part_of stands_at worth to "%s"\nend Memory\n' "$1" "$2" > "$2.lean"
+  lean "$2.lean" > "$2.txt" 2>&1 || true
+}
+sed "s/\[132\]/[132..]/" samples/file/exit.cscl > "$out/open.cscl"
+rm -f "$out/exit" "$out/open"
+write samples/file/exit.cscl "$out/exit" & pids="$pids $!"
+write "$out/open.cscl" "$out/open" & pids="$pids $!"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
@@ -92,12 +102,18 @@ for f in $shapes; do
 done
 if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi
 diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sample_differs / of:auth"; exit 1; }
+diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
+[ -f "$out/exit" ] || { cat "$out/exit.txt"; echo "[FAIL] check:language / code:not_written / of:exit"; exit 1; }
+chmod +x "$out/exit"
+code=0; "$out/exit" || code=$?
+[ $code = 42 ] || { echo "[FAIL] check:language / code:ran_otherwise / of:exit / status:$code"; exit 1; }
+if [ -e "$out/open" ] || ! grep -q "code:may_have_more" "$out/open.txt"; then echo "[FAIL] check:language / code:not_refused / of:open"; exit 1; fi
 for f in shape shape_refused ends memory outside; do
   # Lines are not the same: the comments are left out. A label is no name.
   sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
   sed "s/line:[0-9]*/line/" "$out/$f.n.txt" | diff "$out/$f.want" - || { echo "[FAIL] check:language / code:depends_on_names / of:$f"; exit 1; }
 done
-! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Instance.lean Static.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Instance.lean Static.lean File.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
 # The canon that a session is given is the canon of the memory.
 sed -n '/^```$/,/^```$/p' ../.claude/output-styles/cscl-canon.md | sed '/^```$/d' | diff ../memory/canon.cscl - || { echo "[FAIL] check:language / code:canon_differs / of:output_style"; exit 1; }
 echo "[OK] check:language"

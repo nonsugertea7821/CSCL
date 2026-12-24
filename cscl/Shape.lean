@@ -1,4 +1,4 @@
-import Static
+import File
 import Category
 
 /-! A notation told by its marks, not by its words, so that it cannot be taken for a natural language.
@@ -153,6 +153,10 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
   let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0) (g :: out)
   if let some (_, b) := ends then
     if let some h := genus? t then fitsEnd stx r b h
+    if let .lit _ := t then
+      let book : Book := entries.getState (← getEnv)
+      unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Number}"
+      unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
   return qs.map fun q => .mk q r turned t
 partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   if stx.getKind == ``shapeMust then
@@ -192,6 +196,7 @@ partial def Book.under (b : Book) (x c : Target) : Bool :=
   | .itself, .itself => true
   | .outer a _, .outer b _ => a == b
   | .lit m, .lit n => m == n
+  | .lit _, .word _ | .lit _, .con .. => b.numeric c && es.isEmpty
   | .itself, _ | _, .itself | .lit _, _ | _, .lit _ | .outer .., _ | _, .outer .. => false
   | _, _ => g == h && es.all fun (.mk q f u t) =>
     let (lo, hi) := q.bounds
@@ -239,7 +244,10 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   let b : Book := entries.getState env
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
+  let laid (d : Drawing) : Option Bool := facts.toList.allM fun r => (List.range d.spots.size).allM fun i => do
+    return !(← b.counts d r.what.subject i []) || (← b.counts d r.what.says i [])
   for m in (above b n).tail do
+    if b.drawnApart (.word m) (.word n) laid then continue
     let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
     let near ← bearing facts s
     unless near.isEmpty do
@@ -356,7 +364,8 @@ partial def Model.meetsDif (m : Model) (x : Target) (d : Dif) (out : List Target
       | _, .outer .. => false
       | .lit a, .lit b => a == b
       | .said .., .said .. => sameSaid m.book t e.goal
-      | .lit _, _ | .said .., _ | _, .lit _ => false
+      | .lit _, _ | .said .., _ => false
+      | _, .lit _ => m.book.numeric t && (m.book.flat t).2.isEmpty
       | _, .itself => m.meets x t (x :: out)
       | _, y => m.meets y t (x :: out)
     let n := ((m.edges x).filter fun e => e.hom == f && e.turned == u && hits e).foldl (· + ·.count) 0
@@ -456,6 +465,8 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         declare i { name := ← fresh i } (← `(@[word] def $i : Element → Prop := object $(← next)))
     | some ``Sentence =>
       for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i } (← `(@[word] def $i : Element → Prop := Sentence))
+    | some ``Number =>
+      for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i, number := true } (← `(@[word] def $i : Element → Prop := Number))
     | some l => throwErrorAt stx "[FAIL] word:{i.getId} / code:not_a_genus / of:{l}"
     | none =>
       if ids.size > 1 then need (stx.getArg 2) ``object
@@ -481,17 +492,18 @@ def showWords (old : Environment) : CommandElabM Unit := do
       let one (g t : Name) (u : Bool) := told (b.tell g [.mk .some e.name u (.word t)])
       logInfo m!"[SHOW] word:{e.name.getString!} / reads:[{one x y false}, {one y x true}]"
     else if let some (g, ds) := e.form then
-      let some' (w : World) := return [Holds.or (← (List.range w.size).mapM (w.fits (.word e.name)))]
-      let such := match World.find b facts some' (b.morphismsOf (.word e.name)) with
+      let some' (w : World) := return [Holds.or (← (w.things (.word e.name)).mapM (w.fits (.word e.name)))]
+      let such := match World.find b facts some' (b.morphismsOf (.word e.name)) [.word e.name] with
         | some (_, ls) => s!" / such_as:[{", ".intercalate ls}]"
         | none => " / such_as:none_found"
       logInfo m!"[SHOW] word:{e.name.getString!} / reads:{told (b.tell g ds)}{such}"
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? : command
+syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)?
+  (" write " ident " by " ident ppSpace ident ppSpace ident " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[write $w by $h $a $v to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
@@ -516,7 +528,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
     unless facts.isEmpty do
-      let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (List.range w.size).mapM (w.fits r.what.subject))
+      let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
       let found := match World.find (entries.getState (← getEnv)) (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
         | none => "unknown"
@@ -525,6 +537,12 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     for q in asked do
       for (s, _) in ← readSigned q.getString "ask" `shape_said do
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
+    if let (some w, some h, some a, some v, some o) := (w, h, a, v, o) then
+      try
+        let bytes ← bytesOf (← known w) (← known h) (← known a) (← known v)
+        IO.FS.writeBinFile o.getString bytes
+        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes"
+      catch e => logErrorAt w e.toMessageData
     setEnv env
   | _ => throwUnsupportedSyntax
 

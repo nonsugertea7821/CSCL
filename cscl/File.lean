@@ -1,0 +1,84 @@
+import Static
+
+/-! Writing a file out. A file that has not run is a state, so it is described like any other: which bytes it has, where each stands
+and what it is worth. If the description leaves one file only, writing it takes no choice; if it leaves more, it is refused. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- Why the conditions below leave one file only. `d` are the places and values that are told, `p` says of a byte that it is in the
+file. If no place is told twice, each told byte is there, a byte has one place and one value, and there are no more bytes than told,
+then every byte of the file is one that is told. -/
+theorem told_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Prop)
+    (onePlace : ∀ x, p x → ∀ i j, place x i → place x j → i = j) (oneWorth : ∀ x, p x → ∀ i j, worth x i → worth x j → i = j)
+    (d : List (Nat × Nat)) (apart : (d.map (·.1)).Nodup) (told : ∀ t ∈ d, ∃ x, p x ∧ place x t.1 ∧ worth x t.2)
+    (most : ¬ ∃ l : List A, l.length = d.length + 1 ∧ l.Nodup ∧ ∀ x ∈ l, p x) :
+    ∀ x, p x → ∀ i v, place x i → worth x v → (i, v) ∈ d := by
+  have pick : ∀ d : List (Nat × Nat), (d.map (·.1)).Nodup → (∀ t ∈ d, ∃ x, p x ∧ place x t.1 ∧ worth x t.2) →
+      ∃ l : List A, l.length = d.length ∧ l.Nodup ∧ ∀ x ∈ l, p x ∧ ∃ t ∈ d, place x t.1 ∧ worth x t.2 := by
+    intro d
+    induction d with
+    | nil => intro _ _; exact ⟨[], rfl, List.nodup_nil, fun x h => absurd h (List.not_mem_nil)⟩
+    | cons t d ih =>
+      intro ha ht
+      rw [List.map_cons, List.nodup_cons] at ha
+      obtain ⟨l, hn, hd, hl⟩ := ih ha.2 fun t h => ht t (List.mem_cons_of_mem _ h)
+      obtain ⟨x, hx, hp, hw⟩ := ht t List.mem_cons_self
+      refine ⟨x :: l, by simp [hn], List.nodup_cons.mpr ⟨fun hm => ?_, hd⟩, fun y hy => ?_⟩
+      · obtain ⟨_, u, hu, hq, _⟩ := hl x hm
+        exact ha.1 (List.mem_map.mpr ⟨u, hu, (onePlace x hx _ _ hq hp)⟩)
+      · cases List.mem_cons.mp hy with
+        | inl h => subst h; exact ⟨hx, t, List.mem_cons_self, hp, hw⟩
+        | inr h => obtain ⟨a, u, hu, b⟩ := hl y h; exact ⟨a, u, List.mem_cons_of_mem _ hu, b⟩
+  obtain ⟨l, hn, hd, hl⟩ := pick d apart told
+  intro x hx i v hi hv
+  by_cases h : x ∈ l
+  · obtain ⟨_, t, ht, hp, hw⟩ := hl x h
+    have e : (i, v) = t := Prod.ext (onePlace x hx _ _ hi hp) (oneWorth x hx _ _ hv hw)
+    exact e ▸ ht
+  · exact absurd ⟨x :: l, by simp [hn], List.nodup_cons.mpr ⟨h, hd⟩, fun y hy =>
+      (List.mem_cons.mp hy).elim (fun e => e ▸ hx) fun h => (hl y h).1⟩ most
+
+/-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
+place and to its value. -/
+def bytesOf (w has at' worth : Name) : CommandElabM ByteArray := do
+  let b : Book := entries.getState (← getEnv)
+  let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.getString!} / {m}"
+  let ends (r : Name) : CommandElabM (Name × Name) := do
+    let some e := (b.find? (·.name == r)).bind (·.ends) | fail s!"code:not_a_morphism / of:{r.getString!}"
+    return e
+  let ((byte, file), (byte', place), (byte'', value)) := (← ends has, ← ends at', ← ends worth)
+  let root (n : Name) := (b.flat (.word n)).1
+  unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
+    fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
+  let ds := (b.flat (.word w)).2.filter fun (.mk _ r turned _) => r == has && turned
+  -- What is told of each byte: one place and one value, as numbers.
+  let mut told : Array (Nat × Nat) := #[]
+  for .mk q _ _ t in ds do
+    unless q == .some do continue
+    let es := (b.flat t).2
+    let number (r : Name) := es.findSome? fun | .mk (.least 1) r' false (.lit n) => if r == r' then some n else none | _ => none
+    match number at', number worth with
+    | some i, some v => told := told.push (i, v)
+    | _, _ => continue
+  told := told.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2)
+  if told.isEmpty then fail "code:no_bytes"
+  for ((i, v), n) in told.zipIdx do
+    if n < i then fail s!"code:not_told / place:{n}"
+    if i < n then fail s!"code:told_twice / place:{i}"
+    if v > 255 then fail s!"code:not_a_byte / place:{i} / value:{v}"
+  -- No more bytes than are told; what is not written is not known to be absent.
+  unless ds.any fun (.mk q _ _ t) => (match q with | .just n | .most n => n == told.size | _ => false) &&
+      (match t with | .word n => n == root byte | _ => false) do
+    fail s!"code:may_have_more / expected:\"exactly {told.size} bytes\""
+  -- A byte has one place and one value, by what is laid down.
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  for (r, n) in [(at', place), (worth, value)] do
+    let s : Statement := { norm := false, all := true, denied := false, subject := .word (root byte), says := .con (root byte) [.mk (.most 1) r false (.word n)] }
+    if (← grounds (← bearing facts s) (← s.term)).isNone then fail s!"code:may_have_two / of:{r.getString!}"
+  return ⟨told.map fun (_, v) => v.toUInt8⟩
+
+end Cscl

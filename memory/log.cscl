@@ -132,3 +132,10 @@ relies_on    = morphism(file, language)
 ground_first = interpretation { because(change_runs), saying(must(file[all] : file { relies_on[1](language) })) }
 file_told    = aim { because(ground_first), saying(must(file[all] : file { consists_of(byte { worth[1](value) }) })) }
 no_ground    = report { because(ground_first), saying(byte[1..] : byte { worth[0](value) }) }
+
+-- Numbers are in the notation, and the file of a program is told as a state: written out, it runs with no other language between.
+gives_back = morphism(file, value)
+written_as = morphism(command, byte)
+file_runs     = interpretation { because(ground_first), saying(must(file[1..] : file { gives_back(value), relies_on[1](language) })) }
+file_ran      = report { because(file_runs), meeting(file_told), saying(file[1..] : file { gives_back[1](value), consists_of(byte) }) }
+command_bytes = aim { because(file_runs), saying(must(command[all] : command { written_as(byte), turns_into[1](change) })) }

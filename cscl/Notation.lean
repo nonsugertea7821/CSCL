@@ -65,6 +65,8 @@ structure Entry where
   ends : Option (Name × Name) := none
   /-- For a record, a word that speaks a certain sentence: its genus and the sentence, by which others speak of it. -/
   record : Option (Name × List Dif) := none
+  /-- Is it the word for numbers? -/
+  number : Bool := false
   deriving Inhabited
 
 initialize entries : SimplePersistentEnvExtension Entry (Array Entry) ←
@@ -129,7 +131,7 @@ def Book.quant (b : Book) : Quant → String
 
 /-- Up to this number each one is named, and contents are compared by trying the orders of the names. More are taken as a list. -/
 def namedLimit : Nat := 5
-def countLimit : Nat := 99
+def countLimit : Nat := 65535
 
 /-- The ends of a sentence, each with "must be" and "not". They are put together from the marks of the dictionary. -/
 def Book.ends (b : Book) : List (Bool × Bool × String) :=
@@ -350,6 +352,9 @@ partial def dif : TSyntax `cscl_dif → CommandElabM Dif
   | _ => throwUnsupportedSyntax
 end
 
+def Dif.ofMorphism (b : Book) : Dif → Bool
+  | .mk _ r _ _ => (b.find? (·.name == r)).any (·.ends.isSome)
+
 /-- Sentences spoken of, each once. A proof that is not about what they say need not open them. -/
 initialize saidOnce : SimplePersistentEnvExtension (Target × Name) (Array (Target × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
@@ -379,7 +384,8 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) (out : List Term) : CommandEl
     let e ← if u then `($r $y $x) else `($r $x $y)
     return ← if q == .no then `(¬ $e) else pure e
   if let .lit n := t then
-    let n := Syntax.mkNumLit (toString n)
+    let n : Term := ⟨Syntax.mkNumLit (toString n)⟩
+    let n ← if d.ofMorphism (entries.getState (← getEnv)) then `(Element.number $n) else pure n
     let e ← if u then `($r $n $x) else `($r $x $n)
     return ← if q == .no then `(¬ $e) else pure e
   let hits (y : Term) : CommandElabM Term := do
@@ -464,6 +470,98 @@ partial def Book.flat (b : Book) : Target → Name × List Dif
   | .con g ds => let (r, es) := b.flat (.word g); (r, es ++ ds)
   | _ => (.anonymous, [])
 
+/-- Is it numbers that are of this concept? -/
+def Book.numeric (b : Book) (t : Target) : Bool := (b.find? (·.name == (b.flat t).1)).any (·.number)
+
+/-- The numbers written in it. -/
+partial def Book.numbersIn (b : Book) (t : Target) : List Nat := match t with
+  | .lit n => [n]
+  | .said _ _ _ x y => b.numbersIn x ++ b.numbersIn y
+  | t => (b.flat t).2.flatMap fun (.mk _ _ _ t) => b.numbersIn t
+
+/-- The least and the most that a differentia allows. -/
+def Quant.bounds : Quant → Nat × Option Nat
+  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
+
+/-! ## The least case
+
+A concept told by morphisms can be drawn: one thing, and just the lines that are told of it. Whether a statement holds in such a
+drawing is found by counting. If a word holds there and another does not, no proof can make them one, so none is looked for. -/
+
+inductive Spot where | thing (root : Name) | number (n : Nat)
+  deriving BEq, Inhabited
+
+/-- Things, and for each the lines at it: the morphism, whether the thing is the end the line goes to, and the other thing. -/
+structure Drawing where
+  spots : Array Spot := #[]
+  lines : Array (Array (Name × Bool × Nat)) := #[]
+
+def Drawing.add (d : Drawing) (s : Spot) : Drawing × Nat := ({ spots := d.spots.push s, lines := d.lines.push #[] }, d.spots.size)
+def Drawing.line (d : Drawing) (r : Name) (i j : Nat) : Drawing :=
+  if d.lines[i]!.contains (r, false, j) then d
+  else { d with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) }
+
+/-- Draw the thing `i` with what is told of it. -/
+partial def Book.draw (b : Book) (t : Target) (i : Nat) (out : List Nat) (d : Drawing) : Option Drawing :=
+  (b.flat t).2.foldlM (init := d) fun d (.mk q r u t) => do
+    guard ((b.find? (·.name == r)).any (·.ends.isSome))
+    let join (d : Drawing) (j : Nat) := if u then d.line r j i else d.line r i j
+    match q.bounds.1, t with
+    | 0, _ => return d
+    | _, .itself => return d.line r i i
+    | _, .outer k _ => return join d (← (i :: out)[k]?)
+    | _, .lit n => match d.spots.findIdx? (· == .number n) with
+      | some j => return join d j
+      | none => let (d, j) := d.add (.number n); return join d j
+    | _, .said .. => none
+    | n, t =>
+      -- What is told as an exact number may be drawn already.
+      let here := d.lines[i]!.filter fun (r', u', _) => r' == r && u' == u
+      guard (n ≤ here.size + 8)
+      (List.range (n - (if q.bounds.2.isSome then here.size else 0))).foldlM (init := d) fun d _ => do
+        guard (!b.numeric t)
+        let (d, j) := d.add (.thing (b.flat t).1)
+        b.draw t j (i :: out) (join d j)
+
+/-- Does the thing `i` fall under it? `none`: it speaks of more than lines. -/
+partial def Book.counts (b : Book) (d : Drawing) (t : Target) (i : Nat) (out : List Nat) : Option Bool := do
+  let (g, ds) := b.flat t
+  let kind := match d.spots[i]! with | .thing r => r == g | .number _ => b.numeric (.word g)
+  if !kind then return false
+  ds.allM fun (.mk q r u t) => do
+    guard ((b.find? (·.name == r)).any (·.ends.isSome))
+    let mut hits := 0
+    for (r', u', j) in d.lines[i]! do
+      if r' == r && u' == u then
+        let hit ← match t with
+          | .itself => some (j == i)
+          | .outer k _ => (i :: out)[k]?.map (· == j)
+          | .lit n => some (d.spots[j]! == .number n)
+          | .said .. => none
+          | t => b.counts d t j (i :: out)
+        if hit then hits := hits + 1
+    return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
+
+/-- The drawing of a concept, with the thing that is it: the ends of each line are of the concepts the morphism goes between, and by
+counting it falls under the concept. -/
+def Book.drawing (b : Book) (s : Target) : Option (Drawing × Nat) := do
+  guard (!b.numeric s)
+  let (d, i) := ({} : Drawing).add (.thing (b.flat s).1)
+  let d ← b.draw s i [] d
+  -- A number that is not told of stands for all others.
+  let most := d.spots.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
+  let (d, _) := d.add (.number (most + 1))
+  let ends ← (List.range d.spots.size).allM fun i => (d.lines.getD i #[]).toList.allM fun (r, u, j) => do
+    if u then return true
+    let (x, y) ← (← b.find? (·.name == r)).ends
+    return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
+  guard (ends && (← b.counts d s i []))
+  return (d, i)
+
+/-- Is there a drawing in which a thing is `s` and not `t`, and what is laid down holds? `true` settles it; `false` says nothing. -/
+def Book.drawnApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) : Bool :=
+  ((b.drawing s).bind fun (d, i) => do return !(← b.counts d t i []) && (← laid d)).getD false
+
 def Dif.speaks : Dif → Bool
   | .mk (.least _) _ _ (.said ..) | .mk (.just _) _ _ (.said ..) => true
   | _ => false
@@ -504,14 +602,17 @@ A concept: its differentia follows from its genus. A relation: it holds between 
 A word of one place over a type of its own (`number`) is that type, which is what it says; over any type it says nothing. -/
 def saysNothing (e : Entry) : CommandElabM Bool := do
   match e.form with
-  | some (g, _ :: _) => always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
+  | some (g, _ :: _) =>
+    if Book.drawnApart (entries.getState (← getEnv)) (.word g) (.word e.name) then return false
+    always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
   | some (_, []) => return false
   | none =>
     if (← getConstInfo e.name).type.getNumHeadForalls < 2 then return false
     always e fun xs => `(@$(mkCIdent e.name) $xs*)
 
 /-- Does the word hold of nothing at all, as when its differentia go against each other? -/
-def neverHolds (e : Entry) : CommandElabM Bool :=
+def neverHolds (e : Entry) : CommandElabM Bool := do
+  if e.form.isSome && (Book.drawing (entries.getState (← getEnv)) (.word e.name)).isSome then return false
   always e fun xs => `(¬ @$(mkCIdent e.name) $xs*)
 
 /-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/
@@ -570,6 +671,7 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
   modifyEnv (marksOf.addEntry · (e.name, mine))
   for o in b do
     if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
+      if b.drawnApart (.word e.name) (.word o.name) || b.drawnApart (.word o.name) (.word e.name) then continue
       let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
       if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
           intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name

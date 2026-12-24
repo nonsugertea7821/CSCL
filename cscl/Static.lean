@@ -59,10 +59,10 @@ its reason in a record" go on for ever. -/
 def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : CommandElabM Bool := do
   let env ← getEnv
   let ws := (words.getState env).filter fun w => (env.find? w).any fun i => i.type.isForall && i.type.getForallBody.isProp
-  let ids := (ws ++ #[``object, ``Sentence]).map (mkCIdent ·)
+  let ids := (ws ++ #[``object, ``Number, ``Sentence]).map (mkCIdent ·)
   let hyps := (← rs.mapM (·.what.term)) ++ more
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
-  attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300)))
+  attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300) [objectOf]))
 
 /-- The statements that can bear on another: those that share a morphism with it, or with one that does. Without a morphism in
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
@@ -105,7 +105,7 @@ def Statement.there (s : Statement) : CommandElabM Term := do
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
-  let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (List.range w.size).mapM (w.fits r.what.subject))
+  let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
   return (World.find b (rs.map (·.what)) there []).isSome
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
@@ -151,7 +151,7 @@ def Statement.homs (b : Book) (s : Statement) : List Name := b.morphismsOf s.sub
 /-- A case in which the premises hold, and `s` does (`holds`) or does not. Where there is one, no proof of the opposite can be. -/
 def case (rs : Array Record) (s : Statement) (holds : Bool) : CommandElabM (Option (Nat × List String)) := do
   let b : Book := entries.getState (← getEnv)
-  return World.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b)
+  return World.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b) [s.subject, s.says]
 
 /-- Look for a case against the statement and for one of it; a proof is looked for only where there is none.
 `UNPROVED`: no proof was found, which does not say that there is none, unless there is a case in which it fails. -/
