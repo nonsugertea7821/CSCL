@@ -1,0 +1,746 @@
+import Word
+
+/-! A draft of the notation, for review. Two layers:
+`given` ties a word to what Lean has; every other word is written with earlier words only.
+Each word with a genus has a Japanese text read off its form, and the text is read back when the word is made. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-! ## The form of a concept -/
+
+/-- How many targets there are: none, at least `n`, at most `n`, exactly `n`. -/
+inductive Quant where | no | least (n : Nat) | most (n : Nat) | just (n : Nat)
+  deriving BEq, Repr
+
+instance : Inhabited Quant := ⟨.no⟩
+
+abbrev Quant.some : Quant := .least 1
+
+mutual
+inductive Target where
+  | word (n : Name)
+  | itself
+  | lit (n : Nat)
+  | con (genus : Name) (ds : List Dif)
+  /-- A sentence, spoken of and not claimed: `norm` "must be", `all` or some, `denied` "not". -/
+  | said (norm all denied : Bool) (subject says : Target)
+inductive Dif where
+  | mk (q : Quant) (rel : Name) (turned : Bool) (t : Target)
+end
+
+instance : Inhabited Target := ⟨.itself⟩
+
+mutual
+partial def Target.beq : Target → Target → Bool
+  | .word a, .word b => a == b
+  | .itself, .itself => true
+  | .lit a, .lit b => a == b
+  | .con g ds, .con h es => g == h && ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
+  | .said n a d s t, .said n' a' d' s' t' => n == n' && a == a' && d == d' && Target.beq s s' && Target.beq t t'
+  | _, _ => false
+partial def Dif.beq : Dif → Dif → Bool
+  | .mk q r u t, .mk q' r' u' t' => q == q' && r == r' && u == u' && Target.beq t t'
+end
+
+/-- A noun, or a relation: affirmed, denied, and the same two seen from its other end. -/
+inductive Text where
+  | noun (t : String)
+  | relation (yes no : String) (turned : Option (String × String))
+  /-- A word of the grammar: it joins the others and names nothing. -/
+  | mark (t : String)
+  deriving Inhabited
+
+structure Entry where
+  name : Name
+  text : Option Text := none
+  form : Option (Name × List Dif) := none
+  /-- What a morphism goes from and to. -/
+  ends : Option (Name × Name) := none
+  /-- For a record, a word that speaks a certain sentence: its genus and the sentence, by which others speak of it. -/
+  record : Option (Name × List Dif) := none
+  deriving Inhabited
+
+initialize entries : SimplePersistentEnvExtension Entry (Array Entry) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- Texts by the name of a word, from a dictionary. A word takes its text when it is made. -/
+initialize lexicon : SimplePersistentEnvExtension (Name × Text) (Array (Name × Text)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- The entry of a word: the longest name in the dictionary that ends the name of the word. -/
+def inLexicon (env : Environment) (n : Name) : Option Text :=
+  ((lexicon.getState env).filter (·.1.isSuffixOf n)).foldl (init := none) (fun best e => match best with
+    | some (m, _) => if m.components.length < e.1.components.length then some e else best
+    | none => some e) |>.map (·.2)
+
+/-! ## Writing and reading Japanese -/
+
+abbrev Book := Array Entry
+
+def Book.text? (b : Book) (n : Name) : Option Text := (b.find? (·.name == n)).bind (·.text)
+def Book.form? (b : Book) (n : Name) : Option (Name × List Dif) := (b.find? (·.name == n)).bind (·.form)
+/-- The text of a word of the grammar. Lean has none of its own: all come from the dictionary. -/
+def Book.mark (b : Book) (m : String) : String := match b.text? (`Mark ++ m.toName) with
+  | some (.mark t) => t
+  | _ => s!"<{m}>"
+
+/-- What a record says, if no other record says it: then "the one that says so" is this one and none else. -/
+def Book.brief? (b : Book) (n : Name) : Option (Name × List Dif) := do
+  let (g, ds) ← (← b.find? (·.name == n)).record
+  let same (es : List Dif) := ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
+  if b.any fun e => e.name != n && (e.record.map fun (_, es) => same es).getD false then none else some (g, ds)
+
+mutual
+/-- Words without a text are written out. In `brief`, a record that is pointed at is given by what it says, without its own
+reasons: written out, it would bring in all that ever led to it. -/
+partial def Book.openCon (b : Book) (g : Name) (ds : List Dif) (brief : Bool := false) : Name × List Dif :=
+  let ds := ds.map fun | .mk q r u t => .mk q r u (b.openTarget t brief)
+  match b.text? g, b.form? g with
+  | none, some (h, es) => let (h, es) := b.openCon h es brief; (h, es ++ ds)
+  | _, _ => (g, ds)
+partial def Book.openTarget (b : Book) (t : Target) (brief : Bool := false) : Target := match t with
+  | .word n => match (if brief then b.brief? n else none), b.text? n, b.form? n with
+    | some (h, es), none, _ => .con h es
+    | _, none, some (h, es) => let (h, es) := b.openCon h es brief; .con h es
+    | _, _, _ => .word n
+  | .con g ds => let (g, ds) := b.openCon g ds brief; .con g ds
+  | .itself => .itself
+  | .lit n => .lit n
+  | .said n a d s t =>
+    let whole (t : Target) := match b.openTarget t brief with | .word n => Target.con n [] | t => t
+    .said n a d (whole s) (whole t)
+end
+
+def Book.number (b : Book) (n : Nat) : String := toString n ++ b.mark (if n < 10 then "count" else "count_many") ++ b.mark "of"
+
+def Book.quant (b : Book) : Quant → String
+  | .no => b.mark "every" | .least 1 => b.mark "some"
+  | .least n => b.mark "least" ++ b.number n
+  | .most n => b.mark "most" ++ b.number n
+  | .just n => b.mark "just" ++ b.number n
+
+/-- Up to this number each one is named, and contents are compared by trying the orders of the names. More are taken as a list. -/
+def namedLimit : Nat := 5
+def countLimit : Nat := 99
+
+/-- The ends of a sentence, each with "must be" and "not". They are put together from the marks of the dictionary. -/
+def Book.ends (b : Book) : List (Bool × Bool × String) :=
+  [(false, false, "is"), (false, true, "is_not"), (true, false, "must"), (true, true, "must_not")].map fun (m, d, k) => (m, d, b.mark ("end_" ++ k))
+
+mutual
+partial def Book.tellCon (b : Book) (g : Name) (ds : List Dif) : Except String String := do
+  let some (.noun t) := b.text? g | throw s!"no_text / of:{g}"
+  return (← ds.foldlM (fun s d => return s ++ (← b.tellDif d)) "") ++ t
+partial def Book.tellDif (b : Book) : Dif → Except String String
+  | .mk q r u t => do
+    let some (.relation y n o) := b.text? r | throw s!"no_text / of:{r}"
+    let (y, n) ← match u, o with
+      | false, _ => pure (y, n)
+      | true, some o => pure o
+      | true, none => throw s!"no_turned_text / of:{r}"
+    let e := if q == .no then n else y
+    match t with
+    | .itself => return b.mark "self" ++ e
+    | .lit n => return toString n ++ e
+    | .said n a d s t => return b.mark "open" ++ (← b.tellSaid n a d s t) ++ b.mark "close" ++ e
+    | .word w => do
+      let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
+      return b.quant q ++ t ++ e
+    | .con g ds => return b.quant q ++ b.mark "open" ++ (← b.tellCon g ds) ++ b.mark "close" ++ e
+partial def Book.tellSaid (b : Book) (n a d : Bool) (s t : Target) : Except String String := do
+  let one (t : Target) := match b.openTarget t with
+    | .word n => b.tellCon n []
+    | .con g ds => b.tellCon g ds
+    | _ => throw "not_a_concept"
+  return b.mark (if a then "every" else "some") ++ (← one s) ++ b.mark (if a then "also" else "topic") ++ (← one t) ++
+    ((b.ends.find? fun (m, x, _) => m == n && x == d).map (·.2.2)).getD ""
+end
+
+def after? (p : String) (cs : List Char) : Option (List Char) :=
+  if !p.isEmpty && p.toList.isPrefixOf cs then some (cs.drop p.length) else none
+
+/-- How many a text can begin with. -/
+def Book.quants (b : Book) (cs : List Char) : List (Quant × List Char) :=
+  let numbered := [(Quant.least, "least"), (Quant.most, "most"), (Quant.just, "just")].filterMap fun (q, m) => do
+    let q := q (String.ofList ((← after? (b.mark m) cs).takeWhile Char.isDigit)).toNat!
+    return (q, ← after? (b.quant q) cs)
+  [Quant.no, Quant.some].filterMap (fun q => (after? (b.quant q) cs).map (q, ·)) ++ numbered
+
+mutual
+/-- All concepts a text can begin with, each with the rest of the text. -/
+partial def Book.readCon (b : Book) (cs : List Char) (ds : List Dif) : List ((Name × List Dif) × List Char) :=
+  (b.nouns cs).map (fun (n, r) => ((n, ds), r)) ++ (b.readDif cs).flatMap fun (d, r) => b.readCon r (ds ++ [d])
+partial def Book.nouns (b : Book) (cs : List Char) : List (Name × List Char) :=
+  b.toList.filterMap fun e => match e.text with
+    | some (.noun t) => (after? t cs).map (e.name, ·)
+    | _ => none
+partial def Book.rels (b : Book) (cs : List Char) (denied : Bool) : List ((Name × Bool) × List Char) :=
+  b.toList.flatMap fun e => match e.text with
+    | some (.relation y n o) =>
+      ((after? (if denied then n else y) cs).map ((e.name, false), ·)).toList ++
+        (o.bind fun (y, n) => (after? (if denied then n else y) cs).map ((e.name, true), ·)).toList
+    | _ => []
+partial def Book.readDif (b : Book) (cs : List Char) : List (Dif × List Char) :=
+  let own := match after? (b.mark "self") cs with
+    | some r => [Quant.some, .no].flatMap fun q =>
+        (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u .itself, r)
+    | none => []
+  let digits := cs.takeWhile Char.isDigit
+  let numbers := if digits.isEmpty then [] else [Quant.some, .no].flatMap fun q =>
+    (b.rels (cs.drop digits.length) (q == .no)).map fun ((n, u), r) => (Dif.mk q n u (.lit (String.ofList digits).toNat!), r)
+  let said := match after? (b.mark "open") cs with
+    | none => []
+    | some r => (List.range r.length).flatMap fun i => match after? (b.mark "close") (r.drop i) with
+      | none => []
+      | some rest => (b.hearSaid (r.take i)).flatMap fun t => [Quant.some, .no].flatMap fun q =>
+        (b.rels rest (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
+  own ++ numbers ++ said ++ (b.quants cs).flatMap fun (q, r) =>
+      let ts := (b.nouns r).map (fun (n, r) => (Target.word n, r)) ++ match after? (b.mark "open") r with
+        | some r => (b.readCon r []).filterMap fun ((g, ds), r) => (after? (b.mark "close") r).map (Target.con g ds, ·)
+        | none => []
+      ts.flatMap fun (t, r) => (b.rels r (q == .no)).map fun ((n, u), r) => (Dif.mk q n u t, r)
+partial def Book.hearSaid (b : Book) (cs : List Char) : List Target :=
+  let heads := (((after? (b.mark "every") cs).map fun r => (true, b.mark "also", r)).toList) ++
+    (((after? (b.mark "some") cs).map fun r => (false, b.mark "topic", r)).toList)
+  let full (cs : List Char) := (b.readCon cs []).filterMap fun (c, r) => if r.isEmpty then some c else none
+  heads.flatMap fun (all, mark, rest) => (List.range rest.length).flatMap fun i =>
+    match after? mark (rest.drop i) with
+    | none => []
+    | some says => b.ends.flatMap fun (n, d, e) =>
+      if !e.isEmpty && e.toList.isSuffixOf says then
+        (full (rest.take i)).flatMap fun (g, ds) =>
+          (full (says.take (says.length - e.length))).map fun (h, es) => .said n all d (.con g ds) (.con h es)
+      else []
+end
+
+/-- A word and the genera above it. -/
+partial def Book.above (b : Book) (n : Name) : List Name := n :: match b.form? n with
+  | some (g, _) => b.above g
+  | none => []
+
+mutual
+/-- Do the ends of each morphism fit what it is said of? A reading in which they do not is none: no one means it. -/
+partial def Book.sound (b : Book) : Target → Bool
+  | .con g ds => ds.all (b.soundDif g)
+  | .said _ _ _ s t => b.sound s && b.sound t
+  | _ => true
+partial def Book.soundDif (b : Book) (g : Name) : Dif → Bool
+  | .mk _ r u t =>
+    let ends := (b.find? (·.name == r)).bind (·.ends)
+    let fit (want n : Name) := (b.above n).contains want
+    b.sound t && match ends with
+      | none => true
+      | some (x, y) =>
+        let (x, y) := if u then (y, x) else (x, y)
+        fit x g && match t with
+          | .word h | .con h _ => fit y h
+          | .itself => fit y g
+          | _ => true
+end
+
+def Book.read (b : Book) (s : String) : List (Name × List Dif) :=
+  (b.readCon s.toList []).filterMap fun (c, r) => if r.isEmpty && b.sound (.con c.1 c.2) then some c else none
+
+/-- The text of a form, if it is read back as this form and as nothing else. -/
+def Book.tell (b : Book) (g : Name) (ds : List Dif) : Except String String := do
+  let (g, ds) := b.openCon g ds true
+  let s ← b.tellCon g ds
+  match b.read s with
+  | [(h, es)] => if Target.beq (.con g ds) (.con h es) then return s else throw s!"read_differently / text:\"{s}\""
+  | l => throw s!"readings / count:{l.length} / text:\"{s}\""
+
+/-- Can `s` be cut into texts of the book? -/
+partial def Book.cuts (b : Book) (s : List Char) : Bool :=
+  s.isEmpty || b.any fun e => match e.text with
+    | some (.noun t) => ((after? t s).map b.cuts).getD false
+    | some (.relation y n o) => (y :: n :: (o.map fun (a, c) => [a, c]).getD []).any fun t => ((after? t s).map b.cuts).getD false
+    | some (.mark t) => ((after? t s).map b.cuts).getD false
+    | none => false
+
+/-! ## The notation -/
+
+declare_syntax_cat cscl_target
+declare_syntax_cat cscl_dif
+declare_syntax_cat cscl_end (behavior := both)
+declare_syntax_cat cscl_line
+declare_syntax_cat cscl_quant (behavior := both)
+
+syntax ident : cscl_target
+syntax num : cscl_target
+syntax "(" ident &" with " cscl_dif,+ ")" : cscl_target
+syntax &"no" : cscl_quant
+syntax &"least " num : cscl_quant
+syntax &"most " num : cscl_quant
+syntax (cscl_quant ppSpace)? ident ppSpace &"itself" : cscl_dif
+syntax (cscl_quant ppSpace)? ident ppSpace cscl_target : cscl_dif
+syntax (cscl_quant ppSpace)? cscl_target ppSpace ident &" it" : cscl_dif
+syntax &"from" : cscl_end
+syntax &"to" : cscl_end
+syntax &"other" : cscl_end
+syntax (&"no ")? ident (ppSpace cscl_end)+ : cscl_line
+
+syntax (name := givenCmd) "given " ident (ppSpace str)* (&" turned " str str)? (" : " term)? " := " term : command
+syntax (name := conceptCmd) "concept " ident (ppSpace str)? " is " ident (" with " cscl_dif,+)? : command
+syntax (name := relationCmd) "relation " ident (ppSpace str)* (&" turned " str str)? " from " ident " to " ident " with " cscl_line,+ : command
+syntax (name := tellCmd) "#tell " ident : command
+syntax (name := readCmd) "#read " str : command
+
+def known (i : Ident) : CommandElabM Name := do
+  let n ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo i
+  unless (words.getState (← getEnv)).contains n do throwErrorAt i "[FAIL] code:not_a_word / name:{n}"
+  return n
+
+/-- A word of the state side: it says what holds. A word that makes one thing from another is of the other side. -/
+def stateWord (i : Ident) : CommandElabM Name := do
+  let n ← known i
+  unless (← getConstInfo n).type.getForallBody.isProp do throwErrorAt i "[FAIL] code:wrong_side / name:{n} / expected:state"
+  return n
+
+def quant : Option (TSyntax `cscl_quant) → CommandElabM Quant
+  | none => return .some
+  | some q => do
+    let count (n : TSyntax `num) : CommandElabM Nat := do
+      unless 1 ≤ n.getNat && n.getNat ≤ countLimit do throwErrorAt n "[FAIL] code:count_out_of_bounds / count:{n.getNat} / limit:{countLimit}"
+      return n.getNat
+    match q with
+    | `(cscl_quant| least $n:num) => return .least (← count n)
+    | `(cscl_quant| most $n:num) => return .most (← count n)
+    | _ => return .no
+
+mutual
+partial def target : TSyntax `cscl_target → CommandElabM Target
+  | `(cscl_target| $i:ident) => return .word (← stateWord i)
+  | `(cscl_target| $n:num) => return .lit n.getNat
+  | `(cscl_target| ($g:ident with $ds,*)) => return .con (← stateWord g) (← ds.getElems.toList.mapM dif)
+  | _ => throwUnsupportedSyntax
+partial def dif : TSyntax `cscl_dif → CommandElabM Dif
+  | `(cscl_dif| $[$q]? $r:ident itself) => return .mk (← quant q) (← stateWord r) false .itself
+  | `(cscl_dif| $[$q]? $r:ident $t:cscl_target) => return .mk (← quant q) (← stateWord r) false (← target t)
+  | `(cscl_dif| $[$q]? $t:cscl_target $r:ident it) => return .mk (← quant q) (← stateWord r) true (← target t)
+  | _ => throwUnsupportedSyntax
+end
+
+/-- Sentences spoken of, each once. A proof that is not about what they say need not open them. -/
+initialize saidOnce : SimplePersistentEnvExtension (Target × Name) (Array (Target × Name)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+mutual
+/-- The statement that `x` falls under the form; `k` gives the bound variables names of their own. -/
+partial def conTerm (g : Name) (ds : List Dif) (x : Term) (k : Nat) : CommandElabM Term := do
+  ds.foldlM (fun b d => do `($b ∧ $(← difTerm d x k))) (← `($(mkCIdent g) $x))
+/-- What a sentence says, as a proposition. -/
+partial def saidTerm (n a d : Bool) (s t : Target) (k : Nat) : CommandElabM Term := do
+  let z := mkIdent (.mkSimple s!"z{k}")
+  let one (t : Target) : CommandElabM Term := match t with
+    | .word n => `($(mkCIdent n) $z)
+    | .con g ds => conTerm g ds z (k + 1)
+    | _ => throwError "[FAIL] code:not_a_concept"
+  let (p, q) := (← one s, ← one t)
+  let q ← if d then `(¬ $q) else pure q
+  let r ← if a then `(∀ $z:ident, $p → $q) else `(∃ $z:ident, $p ∧ $q)
+  if n then `(ToHold $r) else return r
+partial def difTerm (d : Dif) (x : Term) (k : Nat) : CommandElabM Term := do
+  let .mk q r u t := d
+  if let .just n := q then return ← `($(← difTerm (.mk (.least n) r u t) x k) ∧ $(← difTerm (.mk (.most n) r u t) x k))
+  let r := mkCIdent r
+  if let .itself := t then return ← if q == .no then `(¬ $r $x $x) else `($r $x $x)
+  if let .lit n := t then
+    let n := Syntax.mkNumLit (toString n)
+    let e ← if u then `($r $n $x) else `($r $x $n)
+    return ← if q == .no then `(¬ $e) else pure e
+  let hits (y : Term) : CommandElabM Term := do
+    let t ← match t with
+      | .lit _ => throwUnsupportedSyntax
+      | .word n => `($(mkCIdent n) $y)
+      | .con g ds => conTerm g ds y (k + 1)
+      | .said n a d s t => do
+        let key := Book.openTarget (entries.getState (← getEnv)) t
+        let name ← match (saidOnce.getState (← getEnv)).find? (Target.beq ·.1 key) with
+          | some (_, name) => pure name
+          | none => do
+            let name := `Cscl.Said ++ Name.mkSimple s!"s{(saidOnce.getState (← getEnv)).size}"
+            elabCommand (← `(def $(mkIdent (`_root_ ++ name)) : Prop := $(← saidTerm n a d s t (k + 1))))
+            modifyEnv (saidOnce.addEntry · (key, name))
+            pure name
+        `(Sentence $y ∧ content $y $(mkCIdent name))
+      | .itself => throwUnsupportedSyntax
+    if u then `($r $y $x ∧ $t) else `($r $x $y ∧ $t)
+  let vars (n : Nat) := (List.range n).map fun i => mkIdent (.mkSimple (if n == 1 then s!"y{k}" else s!"y{k}_{i + 1}"))
+  let pairs (l : List Ident) := (l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (a, ·))
+  let both (l : List Term) : CommandElabM Term := l.tail.foldlM (fun a b => `($a ∧ $b)) l.head!
+  let many (n : Nat) := do let y := (vars 1).head!; `(Many $(Syntax.mkNumLit (toString n)) (fun $y:ident => $(← hits y)))
+  match q with
+  | .no => let y := (vars 1).head!; `(¬ ∃ $y:ident, $(← hits y))
+  | .least n => if n > namedLimit then many n else do
+    let ys := vars n
+    let apart ← (pairs ys).mapM fun (a, b) => `($a ≠ $b)
+    let body ← both ((← ys.mapM fun y => hits ⟨y.raw⟩) ++ apart)
+    ys.foldrM (fun y b => `(∃ $y:ident, $b)) body
+  | .most n => if n > namedLimit then return ← `(¬ $(← many (n + 1))) else do
+    let ys := vars (n + 1)
+    let eqs ← (pairs ys).mapM fun (a, b) => `($a = $b)
+    let one ← eqs.tail.foldlM (fun a b => `($a ∨ $b)) eqs.head!
+    let body ← (← ys.mapM fun y => hits ⟨y.raw⟩).foldrM (fun h b => `($h → $b)) one
+    ys.foldrM (fun y b => `(∀ $y:ident, $b)) body
+  | .just _ => throwUnsupportedSyntax
+end
+
+def newText (n : Name) (ts : List String) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  for t in ts do
+    if b.cuts t.toList then throwError "[FAIL] word:{n} / code:text_made_of_other_texts / text:\"{t}\""
+
+def Text.all : Text → List String
+  | .noun t => [t]
+  | .mark t => [t]
+  | .relation y n o => y :: n :: (o.map fun (a, b) => [a, b]).getD []
+
+/-- What a new word with a text does to the words before it: their texts must stay whole and be read in one way. -/
+def Book.broken (b : Book) : Option (Name × String) :=
+  -- The ends of a sentence are put together from marks, so they are no pieces of their own.
+  let own : Book := b.filter fun e => !(e.name.getPrefix == `Mark && e.name.getString!.startsWith "end_")
+  own.findSome? fun e =>
+    let others : Book := own.filter (·.name != e.name)
+    match ((e.text.map Text.all).getD []).find? fun t => others.cuts t.toList with
+    | some t => some (e.name, s!"text_made_of_other_texts / text:\"{t}\"")
+    | none => e.form.bind fun (g, ds) => match b.tell g ds with
+      | .ok _ => none
+      | .error m => some (e.name, m)
+
+/-- Words that tell nothing apart: they hold of everything they can be said of, or of nothing. Found by proof, not declared. -/
+initialize emptyWords : SimplePersistentEnvExtension Name (Array Name) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- Elaborate; on an error put the environment back. Says whether it went through. -/
+def attempt (stx : TSyntax `command) : CommandElabM Bool := do
+  let env ← getEnv
+  let msgs := (← get).messages
+  modify fun s => { s with messages := {} }
+  try elabCommand stx catch e => logError e.toMessageData
+  let ok := !(← get).messages.hasErrors
+  modify fun s => { s with messages := msgs }
+  unless ok do setEnv env
+  return ok
+
+/-- A concept with the words it is defined by written out: its first genus, and all its differentiae. -/
+partial def Book.flat (b : Book) : Target → Name × List Dif
+  | .word n => match b.form? n with
+    | some (g, ds) => let (r, es) := b.flat (.word g); (r, es ++ ds)
+    | none => (n, [])
+  | .con g ds => let (r, es) := b.flat (.word g); (r, es ++ ds)
+  | _ => (.anonymous, [])
+
+def Dif.speaks : Dif → Bool
+  | .mk (.least _) _ _ (.said ..) | .mk (.just _) _ _ (.said ..) => true
+  | _ => false
+
+/-- A word that speaks a certain sentence is a record: the text that stands here is the thing itself. -/
+def Book.written (b : Book) (n : Name) : Bool := ((b.find? (·.name == n)).bind (·.record)).isSome
+
+/-- What a record is spoken of by, for a form that speaks a certain sentence. -/
+def Book.recordOf (b : Book) (g : Name) (ds : List Dif) : Option (Name × List Dif) :=
+  let (_, es) := b.flat (.con g ds)
+  match es.filter Dif.speaks with
+  | [] => none
+  | es => some ((b.openCon g []).1, (b.openCon g es).2.filter Dif.speaks)
+
+/-- The records that the word is not built on by its genus. -/
+def Book.others (b : Book) (n : Name) : Array Name :=
+  let own := b.above n
+  b.filterMap fun e => if e.record.isSome && !own.contains e.name then some e.name else none
+
+/-- The words to write out in a proof about `n`. A record that it only points at stays folded: it was looked at when it was made. -/
+def opened (n : Name) : CommandElabM (Array Name) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let ws := words.getState env
+  let texts := b.others n
+  return ((reach env (ws.filter fun w => !texts.contains w) n).toArray).push n
+
+/-- Is `goal` provable for all things, by what the word and the words it reaches are? -/
+def always (e : Entry) (goal : Array Ident → CommandElabM Term) : CommandElabM Bool := do
+  let ws := (← opened e.name).map (mkCIdent ·)
+  let k := (← getConstInfo e.name).type.getNumHeadForalls
+  let xs := (List.range k).toArray.map fun i => mkIdent (.mkSimple s!"x{i}")
+  let all ← xs.foldrM (fun x b => `(∀ $x:ident, $b)) (← goal xs)
+  attempt (← `(example : $all := by intros; (try simp only [$[$ws:ident],*] at *) <;> grind))
+
+/-- Does the word say nothing?
+A concept: its differentia follows from its genus. A relation: it holds between any two things.
+A word of one place over a type of its own (`number`) is that type, which is what it says; over any type it says nothing. -/
+def saysNothing (e : Entry) : CommandElabM Bool := do
+  match e.form with
+  | some (g, _ :: _) => always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
+  | some (_, []) => return false
+  | none =>
+    if (← getConstInfo e.name).type.getNumHeadForalls < 2 then return false
+    always e fun xs => `(@$(mkCIdent e.name) $xs*)
+
+/-- Does the word hold of nothing at all, as when its differentia go against each other? -/
+def neverHolds (e : Entry) : CommandElabM Bool :=
+  always e fun xs => `(¬ @$(mkCIdent e.name) $xs*)
+
+/-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/
+def warnEmpty (e : Entry) : CommandElabM Unit := do
+  let t := (← getConstInfo e.name).type
+  if t.isForall && t.getForallBody.isProp then
+    let code ← if ← saysNothing e then pure (some "says_nothing")
+      else if ← neverHolds e then pure (some "never_holds") else pure none
+    -- Nothing can be such a thing, or the differentia adds nothing to the genus: the word is refused.
+    if code == some "never_holds" || (code.isSome && e.form.isSome) then
+      throwError "[FAIL] word:{e.name} / code:{code.get!}"
+    if let some c := code then
+      modifyEnv (emptyWords.addEntry · e.name)
+      logWarning m!"[WARN] word:{e.name} / code:{c}"
+  let env ← getEnv
+  let far := reach env (words.getState env) e.name
+  let hit := (emptyWords.getState env).filter far.contains
+  unless hit.isEmpty do logWarning m!"[WARN] word:{e.name} / code:built_on_empty / reaches:{hit}"
+
+mutual
+/-- The links a target speaks with, the words in it written out. -/
+partial def Book.morphismsOf (b : Book) : Target → List Name
+  | .word n => if b.written n then [n] else match b.form? n with
+    | some (g, ds) => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+    | none => []
+  | .con g ds => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+  | .said _ _ _ s t => b.morphismsOf s ++ b.morphismsOf t
+  | _ => []
+partial def Book.morphismsIn (b : Book) : Dif → List Name
+  | .mk _ r _ t => r :: b.morphismsOf t
+end
+
+/-- The first genus above a word, and what the word is told apart by: its links and the sentences it speaks of. -/
+partial def Book.root (b : Book) (n : Name) : Name := match b.form? n with
+  | some (g, _) => b.root g
+  | none => n
+
+/-- What each word with a form is told apart by: the first genus above it, its morphisms, the records it points at, and the
+sentences it speaks of. -/
+initialize marksOf : SimplePersistentEnvExtension (Name × Name × Array Name) (Std.HashMap Name (Name × Array Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun m (n, d) => m.insert n d
+    addImportedFn := fun a => a.foldl (fun m l => l.foldl (fun m (n, d) => m.insert n d) m) {} }
+
+/-- An earlier word that is proved to hold of the same things. Only words with one genus above them and the same links and
+sentences can be the same. -/
+def sameByProof (e : Entry) : CommandElabM (Option Name) := do
+  let some (g, ds) := e.form | return none
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let others := b.others e.name
+  let said := (saidOnce.getState env).map (·.2)
+  let far := (reach env ((words.getState env).filter (!others.contains ·) ++ said) e.name).toArray.filter said.contains
+  let near := b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+  let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
+  modifyEnv (marksOf.addEntry · (e.name, mine))
+  for o in b do
+    if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
+      let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
+      if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
+          intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name
+  return none
+
+abbrev Colour := Std.HashMap Name UInt64
+
+def together (l : List UInt64) : UInt64 := l.foldl mixHash 7
+/-- The order and the repetition of what holds together do not count. -/
+def anyOrder (l : List UInt64) : UInt64 := together ((l.toArray.qsort (· < ·)).toList.eraseDups)
+
+mutual
+/-- A concept with its words written out and its names replaced by colours. -/
+partial def seenCon (b : Book) (c : Colour) (t : Target) (k : Colour := {}) : UInt64 :=
+  if let .word n := t then if let some d := k[n]? then d else go else go
+where
+  go := let (g, ds) := flat t
+        together [c.getD g 1, anyOrder ds]
+  flat : Target → Name × List UInt64
+  | .word n => match b.form? n with
+    | some (g, ds) => let (r, es) := flat (.word g); (r, es ++ ds.flatMap (seenDif b c · k))
+    | none => (n, [])
+  | .con g ds => let (r, es) := flat (.word g); (r, es ++ ds.flatMap (seenDif b c · k))
+  | _ => (.anonymous, [])
+partial def seenDif (b : Book) (c : Colour) (d : Dif) (k : Colour := {}) : List UInt64 := match d with
+  | .mk q r u t =>
+    let t := match t with
+      | .itself => 2
+      | .lit n => together [3, hash n]
+      | .said n a d s t => together [4, hash n, hash a, hash d, seenCon b c s k, seenCon b c t k]
+      | t => together [5, seenCon b c t k]
+    let one (q : Nat) := together [hash q, c.getD r 1, hash u, t]
+    match q with
+      | .no => [one 0] | .least n => [one (2 * n + 1)] | .most n => [one (2 * n + 2)]
+      -- "exactly" is "at least" and "at most".
+      | .just n => [one (2 * n + 1), one (2 * n + 2)]
+end
+
+mutual
+/-- Is it said with morphisms only? Then what is written the same is the same content, and what is written otherwise is another. -/
+partial def Book.plain (b : Book) (k : Colour) (t : Target) : Bool := match t with
+  | .said _ _ _ x y => b.plain k x && b.plain k y
+  | .word n => if k.contains n then true else match b.form? n with
+    | some (g, ds) => b.plain k (.word g) && ds.all (b.plainDif k)
+    | none => true
+  | .con g ds => b.plain k (.word g) && ds.all (b.plainDif k)
+  | _ => true
+partial def Book.plainDif (b : Book) (k : Colour) : Dif → Bool
+  | .mk _ r _ t => ((b.find? (·.name == r)).any (·.ends.isSome)) && b.plain k t
+end
+
+/-- What a form comes down to, whatever the order and the words it is written with. -/
+def Book.digest (b : Book) (k : Colour) (g : Name) (ds : List Dif) : Option UInt64 :=
+  if b.plain k (.con g ds) then some (seenCon b (b.foldl (fun c e => c.insert e.name (hash e.name)) {}) (.con g ds) k) else none
+
+/-- Make the word; an error leaves the environment as it was. -/
+def make (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
+  let env ← getEnv
+  let e := if e.text.isNone then { e with text := inLexicon env e.name } else e
+  if let some t := e.text then newText e.name (match t with
+    | .noun t => [t] | .mark t => [t] | .relation y n o => [y, n] ++ (o.map fun (a, b) => [a, b]).getD [])
+  let sofar : Book := entries.getState (← getEnv)
+  let e := { e with record := e.form.bind fun (g, ds) => sofar.recordOf g ds }
+  let before ← getEnv
+  let errors := (← get).messages.hasErrors
+  if let some (g, ds) := e.form then
+    let known : Book := entries.getState before
+    if let some d := known.digest (digests.getState before) g ds then modifyEnv (digests.addEntry · (e.name, d))
+  elabCommand cmd
+  if (words.getState (← getEnv)).contains e.name then
+    modifyEnv (entries.addEntry · e)
+    let b : Book := entries.getState (← getEnv)
+    if let some (g, ds) := e.form then
+      if let .error m := b.tell g ds then setEnv before; throwError "[FAIL] word:{e.name} / code:{m}"
+    if e.text.isSome then
+      if let some (n, m) := b.broken then
+        setEnv before; throwError "[FAIL] word:{e.name} / code:breaks_earlier_word / of:{n} / code_there:{m}"
+    try
+      warnEmpty e
+      if let some n ← sameByProof e then throwError "[FAIL] word:{e.name} / code:same_by_proof / as:{n}"
+    catch x => setEnv before; throw x
+  else unless errors do setEnv before
+
+def fresh (i : Ident) : CommandElabM Name := return (← getCurrNamespace) ++ i.getId
+
+/-- The text of a word from what is written after its name. -/
+def textOf (n : Name) (ts : Array (TSyntax `str)) (a b : Option (TSyntax `str)) : CommandElabM (Option Text) := do
+  let ts := ts.toList.map (·.getString)
+  let flip := match a, b with | some a, some b => some (a.getString, b.getString) | _, _ => none
+  newText n (ts ++ (flip.map fun (a, b) => [a, b]).getD [])
+  match ts, flip with
+  | [], none => return none
+  | [t], none => return some (.noun t)
+  | [y, m], o => return some (.relation y m o)
+  | _, _ => throwError "[FAIL] word:{n} / code:text_malformed"
+
+/-- The words of Lean a value is made of. Types and instances are left out: they are how Lean finds the word. -/
+partial def leanWords (e : Expr) : MetaM (Array String) := do
+  let e := e.consumeMData
+  if let some e' := e.etaExpandedStrict? then return ← leanWords e'
+  match e with
+  | .lam n t b i => withLocalDecl n i t fun x => leanWords (b.instantiate1 x)
+  | .forallE n t b i => do
+    let a ← if (← isProp t) then leanWords t else pure #[]
+    let c ← withLocalDecl n i t fun x => leanWords (b.instantiate1 x)
+    return #[if b.hasLooseBVars then "∀" else "→"] ++ a ++ c
+  | .app .. => do
+    let info ← getFunInfo e.getAppFn
+    let mut r ← leanWords e.getAppFn
+    -- `object n` and `morphism n` are one word: the number only tells the open words apart.
+    if e.getAppFn.isConstOf ``object || e.getAppFn.isConstOf ``morphism then return r
+    for (a, i) in e.getAppArgs.zipIdx do
+      if (info.paramInfo[i]?.map (·.isExplicit)).getD true then r := r ++ (← leanWords a)
+    return r
+  | .const n _ => return #[toString n]
+  | .lit _ => return #["literal"]
+  | _ => return #[]
+
+@[command_elab givenCmd] def elabGiven : CommandElab
+  | `(given $n:ident $ts:str* $[turned $a:str $b:str]? $[: $ty]? := $v) => do
+    let name ← fresh n
+    let text ← textOf name ts a b
+    let before ← getEnv
+    make { name, text } (← match ty with
+      | some ty => `(@[word] def $n : $ty := $v)
+      | none => `(@[word] def $n := $v))
+    let env ← getEnv
+    let u := uses env (words.getState env) name
+    unless u.isEmpty do setEnv before; throwError "[FAIL] word:{name} / code:given_uses_words / words:{u}"
+    -- One word, one word of Lean. What is made of more is to be written in CSCL, with a genus and a differentia.
+    if let some v := (env.find? name).bind (·.value?) then
+      let ws ← liftTermElabM (leanWords v)
+      if ws.size > 1 then logWarning m!"[WARN] word:{name} / code:more_than_one_word / of:{ws.toList}"
+  | _ => throwUnsupportedSyntax
+
+@[command_elab conceptCmd] def elabConcept : CommandElab
+  | `(concept $n:ident $[$t:str]? is $g:ident $[with $ds,*]?) => do
+    let name ← fresh n
+    let t := t.map (·.getString)
+    newText name t.toList
+    let g ← known g
+    let ds ← ((ds.map (·.getElems.toList)).getD []).mapM dif
+    make { name, text := t.map .noun, form := some (g, ds) } (← `(@[word] def $n := fun x => $(← conTerm g ds (← `(x)) 1)))
+  | _ => throwUnsupportedSyntax
+
+/-- One line of a relation, at a state if one is given. Says also whether `other` occurs. -/
+def line (s : Option Term) : TSyntax `cscl_line → CommandElabM (Term × Bool)
+  | `(cscl_line| $[no%$q]? $r:ident $es:cscl_end*) => do
+    let r := mkCIdent (← known r)
+    let names ← es.mapM fun e => match e with
+      | `(cscl_end| from) => `(a)
+      | `(cscl_end| to) => `(b)
+      | _ => `(o)
+    let other := es.any fun e => match e with | `(cscl_end| other) => true | _ => false
+    let args := s.toArray ++ names.map fun i => (⟨i⟩ : Term)
+    let t ← `($r $args*)
+    return (← if q.isSome then `(¬ $t) else pure t, other)
+  | _ => throwUnsupportedSyntax
+
+def linesTerm (s : Option Term) (ls : Array (TSyntax `cscl_line)) : CommandElabM (List Term × List Term) := do
+  let ts ← ls.toList.mapM (line s)
+  return ((ts.filter (!·.2)).map (·.1), (ts.filter (·.2)).map (·.1))
+
+def conj : List Term → CommandElabM Term
+  | [] => `(True)
+  | t :: ts => ts.foldlM (fun a b => `($a ∧ $b)) t
+
+def withOther (ends : List Term) (ls : List Term × List Term) : CommandElabM Term := do
+  if ls.2.isEmpty then conj (ends ++ ls.1) else conj (ends ++ ls.1 ++ [← `(∃ o, $(← conj ls.2))])
+
+@[command_elab relationCmd] def elabRelation : CommandElab
+  | `(relation $n:ident $ts:str* $[turned $y:str $m:str]? from $a:ident to $b:ident with $ls,*) => do
+    let text ← textOf (← fresh n) ts y m
+    let (a, b) := (mkCIdent (← known a), mkCIdent (← known b))
+    let body ← withOther [← `($a a), ← `($b b)] (← linesTerm none ls.getElems)
+    make { name := ← fresh n, text } (← `(@[word] def $n := fun a b => $body))
+  | _ => throwUnsupportedSyntax
+
+@[command_elab tellCmd] def elabTell : CommandElab
+  | `(#tell $n:ident) => do
+    let n ← known n
+    let b : Book := entries.getState (← getEnv)
+    let some (g, ds) := b.form? n | throwError "[FAIL] word:{n} / code:no_form"
+    match b.tell g ds with
+    | .ok s => logInfo s
+    | .error m => throwError "[FAIL] word:{n} / code:{m}"
+  | _ => throwUnsupportedSyntax
+
+/-- The word whose content a text says. -/
+@[command_elab readCmd] def elabRead : CommandElab
+  | `(#read $s:str) => do
+    let b : Book := entries.getState (← getEnv)
+    match b.read s.getString with
+    | [(g, ds)] =>
+      let hit := b.find? fun e => match e.form with
+        | some (h, es) => let (h, es) := b.openCon h es; Target.beq (.con g ds) (.con h es)
+        | none => false
+      logInfo (match hit with
+        | some e => m!"[OK] readings:1 / word:{e.name}"
+        | none => m!"[OK] readings:1 / word:none")
+    | l => throwError "[FAIL] code:readings / count:{l.length}"
+  | _ => throwUnsupportedSyntax
+
+end Cscl

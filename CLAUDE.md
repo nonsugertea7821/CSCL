@@ -1,7 +1,8 @@
 # CSCL
 
-カノン（目的・規範・記憶の定義と記憶の入口）と手順（記憶の m_rule・m_ban の記録）は、セッション開始のフック（`.claude/settings.json` の SessionStart、`cscl canon-hook`）が出す。出す手順は、origin/main の版。
-フックが働いていないとき（古いブランチで始めたセッションなど）は、`git fetch origin` のあと、次を読む。
-- カノン: `cscl/bootstrap/cscl/target/release/cscl gen-claude-block --print`（無ければ `cscl/bootstrap/cscl` で `cargo build --release`）
-- 手順: `cscl/bootstrap/cscl/target/release/cscl procedures`
-- ハートビートの本文: `git show origin/main:cscl/bootstrap/canon/heartbeat_prompt.txt`
+- カノン（目的と規範）: `memory/canon.cscl`。記録: `memory/log.cscl`。どちらも CSCL で書く。書き方は `cscl/state.md`。
+- セッション開始のフックが、カノンと、まだ果たされていない目標（`open_aim`）を出す。フックが働いていないときは、`memory/canon.cscl` を読み、`sh cscl/memory.sh` を実行する。
+- 人の発言を受けたら、その理解を `interpretation` で、作業をしたら、その内容を `report` で `memory/log.cscl` に足す。目標を果たした報告には `meeting(目標)` を付ける。終わりのフックが確かめる。
+- 発言の原文は、リポジトリに入れない（公開されているため）。
+- push の前に `sh .claude/hooks/cscl.sh check` を通す。main への push・マージ・強制 push は、人がする。
+- 道具は Rust で書く。原稿に Lean を直接書かない。
