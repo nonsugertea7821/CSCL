@@ -6,10 +6,6 @@ use indexmap::IndexMap;
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-pub fn pyl(v: &[String]) -> String {
-    Val::List(v.iter().map(|x| Val::from(x.as_str())).collect()).repr()
-}
-
 pub fn words(v: &Val) -> Vec<String> {
     match v {
         Val::List(l) => l.iter().map(|x| x.disp()).collect(),
@@ -76,13 +72,13 @@ impl Ontology {
         for nid in &ids {
             let n = o.nodes.get_mut(nid).unwrap();
             if let Some(Val::List(l)) = n.get("extends").cloned() {
-                err_id("tcerr_m020", &[&nid.to_string()]);
+                err_id("tcerr_m020", &[&nid]);
                 let first = l.first().cloned().unwrap_or(Val::Null);
                 n.set("extends", first);
             }
             if let Some(m) = n.get("mod").cloned() {
                 if m.is_list() {
-                    err_id("tcerr_m022", &[&nid.to_string()]);
+                    err_id("tcerr_m022", &[&nid]);
                 } else {
                     n.set("mod", Val::List(vec![m]));
                 }
@@ -164,9 +160,7 @@ impl Ontology {
         };
         let one = |what: &str, mut xs: Vec<String>| -> Option<String> {
             if xs.len() != 1 {
-                let mut s = xs.clone();
-                s.sort();
-                err_id("tcerr_m063", &[&(what).to_string(), &(pyl(&s)).to_string()]);
+                err_id("tcerr_m063", &[&what, &xs]);
             }
             if xs.is_empty() {
                 None
@@ -178,7 +172,7 @@ impl Ontology {
         let under_o: Vec<String> = n.iter().filter(|(_, v)| eqs(v.gv("extends"), &self.top_o) && (self.top_o.is_some() || v.has("extends"))).map(|(k, _)| k.clone()).collect();
         let want: Vec<AtomT> = vec![(Some("exists".into()), Some("from".into()), None, false), (Some("exists".into()), Some("to".into()), None, false)];
         let v_relate = one(
-            "関係づける（在るものどうしの動詞）",
+            "relate",
             under_o
                 .iter()
                 .filter(|x| {
@@ -189,10 +183,10 @@ impl Ontology {
                 .cloned()
                 .collect(),
         );
-        let v_is = one("属する", n.iter().filter(|(_, v)| eqs(v.gv("extends"), &v_relate) && v.has("to") && !v.has("holds")).map(|(k, _)| k.clone()).collect());
+        let v_is = one("is", n.iter().filter(|(_, v)| eqs(v.gv("extends"), &v_relate) && v.has("to") && !v.has("holds")).map(|(k, _)| k.clone()).collect());
         let top_c = self.top_c.clone();
         let v_depend = one(
-            "依存する",
+            "depend",
             n.keys()
                 .filter(|x| atoms(x) == vec![(Some("depend".into()), Some("from".into()), Some("to".into()), false)] && eqs(n[x.as_str()].gv("from"), &top_c) && eqs(n[x.as_str()].gv("to"), &top_c))
                 .cloned()
@@ -200,7 +194,7 @@ impl Ontology {
         );
         let dep_from = pair(&v_depend, "from");
         let sdc = one(
-            "特定依存持続体",
+            "specifically_dependent_continuant",
             n.keys()
                 .filter(|x| {
                     mods(x).iter().any(|m| {
@@ -210,15 +204,15 @@ impl Ontology {
                 .cloned()
                 .collect(),
         );
-        let quality = one("質", n.iter().filter(|(x, v)| eqs(v.gv("extends"), &sdc) && mods(x).iter().any(|m| m.gv("neg").truthy())).map(|(k, _)| k.clone()).collect());
+        let quality = one("quality", n.iter().filter(|(x, v)| eqs(v.gv("extends"), &sdc) && mods(x).iter().any(|m| m.gv("neg").truthy())).map(|(k, _)| k.clone()).collect());
         let magnitude = one(
-            "大きさ",
+            "magnitude",
             n.iter().filter(|(x, v)| eqs(v.gv("extends"), &quality) && mods(x).iter().any(|m| eqs(m.gv("with"), &quality) && !m.gv("neg").truthy())).map(|(k, _)| k.clone()).collect(),
         );
         let is_to = pair(&v_is, "to");
         let top_o = self.top_o.clone();
         let verb_ref = one(
-            "動詞を指すもの",
+            "verb_reference",
             n.keys().filter(|x| mods(x).iter().any(|m| m.gv("of") == &is_to && eqs(m.gv("with"), &top_o) && !m.gv("neg").truthy())).cloned().collect(),
         );
         self.v_relate = v_relate;
@@ -282,18 +276,18 @@ impl Ontology {
         let g_grammar = gl("grammar");
         for (sect, ws) in g {
             if !g_grammar.contains(sect) {
-                err_id("tcerr_m007", &[&sect.to_string()]);
+                err_id("tcerr_m007", &[&sect]);
             }
             for w in words(ws) {
                 if self.resolve(&w, "syntax").is_none() {
-                    err_id("tcerr_m006", &[&sect.to_string(), &w.to_string()]);
+                    err_id("tcerr_m006", &[&sect, &w]);
                 }
             }
         }
         for (sect, ws) in keywords() {
             let have: BTreeSet<String> = gl(sect).into_iter().collect();
             if have != ws {
-                err_id("tcerr_m058", &[&(sect).to_string(), &(pyl(&ws.iter().cloned().collect::<Vec<_>>())).to_string(), &(pyl(&have.iter().cloned().collect::<Vec<_>>())).to_string()]);
+                err_id("tcerr_m058", &[&sect, &ws, &have]);
             }
         }
         let below: BTreeSet<String> = self.o.nodes.iter().filter(|(n, nd)| n.as_str() != "syntax.laws" && self.is_a(n, "syntax.laws") && {
@@ -307,14 +301,13 @@ impl Ontology {
         }).map(|(n, _)| n).map(|n| short(n).to_string()).collect();
         let gl_laws: BTreeSet<String> = gl("laws").into_iter().collect();
         if gl_laws != below {
-            err_id("tcerr_m057", &[&(pyl(&gl_laws.iter().cloned().collect::<Vec<_>>())).to_string(), &(pyl(&below.iter().cloned().collect::<Vec<_>>())).to_string()]);
+            err_id("tcerr_m057", &[&gl_laws, &below]);
         }
         let l = &self.o.laws;
         for (lid, law) in l {
-            let wh = format!("law {lid}");
             if law.kind == "law_rule" {
                 if law.assume.is_empty() || !(!law.derive.is_empty() || !law.require.is_empty()) || !law.govern.is_empty() {
-                    err_id("tcerr_m046", &[&wh.to_string()]);
+                    err_id("tcerr_m046", &[&lid]);
                 }
                 let v = variables(&self.o);
                 let mut rels: HashSet<String> = self.o.base.keys().cloned().collect();
@@ -343,47 +336,47 @@ impl Ontology {
                         let bad_keys = f.as_map().map_or(false, |m| m.keys().any(|k| !keys.contains(k.as_str())));
                         let rel_ok = rel.as_ref().map_or(false, |r| rels.contains(r));
                         if !f.is_map() || bad_keys || !rel_ok || args.is_empty() {
-                            err_id("tcerr_m072", &[&(wh).to_string(), &(part).to_string(), &(f.repr()).to_string()]);
+                            err_id("tcerr_m072", &[&lid, &part, &f.repr()]);
                         }
                         if let Some(r) = &rel {
                             if let Some(b) = self.o.base.get(r) {
                                 if b.gv("arity").as_f64() != Some(args.len() as f64) {
-                                    err_id("tcerr_m075", &[&(wh).to_string(), &(part).to_string(), &(f.repr()).to_string(), &(r).to_string()]);
+                                    err_id("tcerr_m075", &[&lid, &part, &f.repr(), &r]);
                                 }
                             }
                         }
                         if part != "assume" && args.iter().any(|a| a.as_str().map_or(false, |s| v.contains(s) && !bound.contains(s))) {
-                            err_id("tcerr_m074", &[&(wh).to_string(), &(part).to_string(), &(f.repr()).to_string()]);
+                            err_id("tcerr_m074", &[&lid, &part, &f.repr()]);
                         }
                         if part == "derive" && neg {
-                            err_id("tcerr_m038", &[&wh.to_string()]);
+                            err_id("tcerr_m038", &[&lid]);
                         }
                     }
                 }
             } else {
                 if !law.assume.is_empty() || !law.derive.is_empty() || !law.require.is_empty() || law.govern.is_empty() {
-                    err_id("tcerr_m042", &[&wh.to_string()]);
+                    err_id("tcerr_m042", &[&lid]);
                 }
                 for t in &law.govern {
                     if !t.as_str().map_or(false, |s| self.has_n(s)) {
-                        err_id("tcerr_m082", &[&(wh).to_string(), &(t.disp()).to_string()]);
+                        err_id("tcerr_m082", &[&lid, &t.disp()]);
                     }
                 }
                 if !LAWS_RUN.contains(&lid.as_str()) {
-                    err_id("tcerr_m040", &[&wh.to_string()]);
+                    err_id("tcerr_m040", &[&lid]);
                 }
             }
         }
         let mut given: Vec<&str> = LAWS_RUN.iter().copied().filter(|k| !l.get(*k).map_or(false, |x| x.kind == "law_given")).collect();
         given.sort();
         for lid in given {
-            err_id("tcerr_m052", &[&lid.to_string()]);
+            err_id("tcerr_m052", &[&lid]);
         }
         let grt = gl("runtime");
         let glogic = gl("logic");
         for (k, v) in &self.o.runtime {
             if !grt.contains(k) {
-                err_id("tcerr_m009", &[&k.to_string()]);
+                err_id("tcerr_m009", &[&k]);
             } else {
                 let rv = v.as_str().and_then(|s| self.resolve(s, "runtime"));
                 let bad = match &rv {
@@ -391,21 +384,21 @@ impl Ontology {
                     Some(r) => !self.is_a_o(Some(r), self.resolve(k, "runtime").as_deref()) && !(k == "pre_rule" && glogic.contains(&v.disp())),
                 };
                 if bad {
-                    err_id("tcerr_m060", &[&(k).to_string(), &(v.disp()).to_string(), &(k).to_string()]);
+                    err_id("tcerr_m060", &[&k, &v.disp()]);
                 }
             }
         }
         let gsys = gl("system");
         for k in ["base", "axes", "nodes", "individuals", "facts", "grammar", "runtime", "domains", "laws"] {
             if !k.starts_with('_') && !gsys.iter().any(|s| s == k) && k != "domains" && k != "laws" {
-                err_id("tcerr_m051", &[&k.to_string()]);
+                err_id("tcerr_m051", &[&k]);
             }
         }
         let gbase = gl("base");
         for (bid, b) in &self.o.base {
             for k in b.keys() {
                 if !gbase.contains(&k) {
-                    err_id("tcerr_m002", &[&bid.to_string(), &k.to_string()]);
+                    err_id("tcerr_m002", &[&bid, &k]);
                 }
             }
         }
@@ -414,19 +407,19 @@ impl Ontology {
         for (aid, a) in &self.o.axes {
             for k in a.keys() {
                 if !gaxes.contains(&k) {
-                    err_id("tcerr_m001", &[&aid.to_string(), &k.to_string()]);
+                    err_id("tcerr_m001", &[&aid, &k]);
                 }
             }
             if let Some(vs) = a.gv("value").as_str() {
                 if !gvalue.iter().any(|x| x == vs) {
-                    err_id("tcerr_m055", &[&(aid).to_string(), &(a.gv("values").disp()).to_string()]);
+                    err_id("tcerr_m055", &[&aid, &a.gv("value").disp()]);
                 }
             }
             let mut up = a.gv("extends").as_str().map(String::from);
             let mut seen: HashSet<String> = HashSet::from([aid.clone()]);
             while let Some(u) = up.clone() {
                 if !self.o.axes.contains_key(&u) || seen.contains(&u) || self.o.axes[&u].gv("value") != a.gv("value") {
-                    err_id("tcerr_m054", &[&(aid).to_string(), &(a.gv("extends").disp()).to_string()]);
+                    err_id("tcerr_m054", &[&aid, &a.gv("extends").disp()]);
                     break;
                 }
                 seen.insert(u.clone());
@@ -506,14 +499,14 @@ impl Ontology {
         for (did, dd) in d {
             for u in &dd.uses {
                 if !d.contains_key(u) {
-                    err_id("tcerr_m005", &[&did.to_string(), &u.to_string()]);
+                    err_id("tcerr_m005", &[&did, &u]);
                 }
             }
             let mut seen: HashSet<String> = HashSet::new();
             let mut todo: Vec<String> = dd.uses.clone();
             while let Some(u) = todo.pop() {
                 if &u == did {
-                    err_id("tcerr_m004", &[&did.to_string()]);
+                    err_id("tcerr_m004", &[&did]);
                     break;
                 }
                 if d.contains_key(&u) && !seen.contains(&u) {
@@ -525,7 +518,7 @@ impl Ontology {
         for nid in self.o.nodes.keys() {
             let dom = self.domain(nid);
             if !d.contains_key(&dom) {
-                err_id("tcerr_m050", &[&nid.to_string(), &dom.to_string()]);
+                err_id("tcerr_m050", &[&nid, &dom]);
             }
         }
     }
@@ -861,8 +854,12 @@ impl Ontology {
         let vs = evaluate(&law_rules(&self.o), &mut f, &v, false);
         if std::env::var("CSCL_TIME").is_ok() { timing("evaluate", t1); }
         for viol in vs {
-            let wh = viol.bind.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", ");
-            err_id("tcerr_m093", &[&(viol.law).to_string(), &(self.display(&viol.law)).to_string(), &(wh).to_string()]);
+            if viol.law == STRATA {
+                err_id("tcerr_law_cycle", &[&viol.require.strs()]);
+                continue;
+            }
+            let bind: Vec<String> = viol.bind.iter().map(|(k, v)| format!("{k}={v}")).collect();
+            err_id("tcerr_m093", &[&viol.law, &bind]);
         }
     }
 
@@ -1041,32 +1038,32 @@ impl Ontology {
 
     pub fn check_value(&self, axis: &str, v: &Val, wh: &str) {
         let Some(ax) = self.o.axes.get(axis) else {
-            err_id("tcerr_m048", &[&wh.to_string(), &axis.to_string()]);
+            err_id("tcerr_m048", &[&wh, &axis]);
             return;
         };
         let vals = ax.gv("value");
         match vals {
             Val::Str(s) if s == "number" => {
                 if !(matches!(v, Val::Int(_) | Val::Float(_)) || self.is_function(v)) {
-                    err_id("tcerr_m085", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
+                    err_id("tcerr_m085", &[&wh, &axis, &v.disp()]);
                 }
             }
             Val::Str(s) if s == "literal" => {
                 if !v.is_str() {
-                    err_id("tcerr_m086", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
+                    err_id("tcerr_m086", &[&wh, &axis, &v.disp()]);
                 }
             }
             Val::List(l) => {
                 if !l.contains(v) {
-                    err_id("tcerr_m084", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
+                    err_id("tcerr_m084", &[&wh, &axis, &v.disp()]);
                 }
             }
             Val::Str(s) => {
                 if !s.contains(&v.disp()) {
-                    err_id("tcerr_m084", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]);
+                    err_id("tcerr_m084", &[&wh, &axis, &v.disp()]);
                 }
             }
-            _ => err_id("tcerr_m084", &[&(wh).to_string(), &(axis).to_string(), &(v.disp()).to_string()]),
+            _ => err_id("tcerr_m084", &[&wh, &axis, &v.disp()]),
         }
     }
 
@@ -1074,17 +1071,17 @@ impl Ontology {
         let l = match spec {
             Val::List(l) if l.len() == 2 => l,
             _ => {
-                err_id("tcerr_m023", &[&wh.to_string()]);
+                err_id("tcerr_m023", &[&wh]);
                 return None;
             }
         };
         let (verb, pos) = (l[0].disp(), l[1].disp());
         if !self.is_verb(&verb) {
-            err_id("tcerr_m029", &[&wh.to_string(), &verb.to_string()]);
+            err_id("tcerr_m029", &[&wh, &verb]);
             return None;
         }
         if !self.o.grammar.get("position").map_or(false, |g| words(g).contains(&pos)) {
-            err_id("tcerr_m034", &[&wh.to_string(), &pos.to_string()]);
+            err_id("tcerr_m034", &[&wh, &pos]);
             return None;
         }
         Some((verb, pos))
@@ -1099,21 +1096,21 @@ impl Ontology {
 
     pub fn check_state(&self, vid: &str, n: &Val) {
         if n.has("holds") == (n.has("pre") || n.has("post")) {
-            err_id("tcerr_m049", &[&vid.to_string()]);
+            err_id("tcerr_m049", &[&vid]);
         }
         let gf = self.gfacts();
         let gp = self.gpos();
         for key in ["holds", "pre", "post"] {
             for f in n.gv(key).as_list().cloned().unwrap_or_default() {
                 if f.is_map() && f.has("val") && (key == "holds" || truth_of(&f).is_none() || f.gv("neg").truthy()) {
-                    err_id("tcerr_m076", &[&(vid).to_string(), &(key).to_string(), &(f.repr()).to_string()]);
+                    err_id("tcerr_m076", &[&vid, &key, &f.repr()]);
                     continue;
                 }
                 let ok = f.is_map() && !f.keys().iter().any(|k| !gf.contains(k) && k != "at") && f.gs("is").map_or(false, |i| self.o.base.contains_key(i));
                 let args: Vec<Val> = if ok { atom(&f).2 } else { vec![] };
                 let arity_ok = ok && self.o.base[f.gs("is").unwrap()].gv("arity").as_f64() == Some(args.len() as f64);
                 if !ok || f.has("at") || !arity_ok || args.iter().any(|a| !a.as_str().map_or(false, |s| gp.iter().any(|p| p == s))) {
-                    err_id("tcerr_m070", &[&(vid).to_string(), &(key).to_string(), &(f.repr()).to_string()]);
+                    err_id("tcerr_m070", &[&vid, &key, &f.repr()]);
                 }
             }
         }
@@ -1125,7 +1122,7 @@ impl Ontology {
             let l = match fs {
                 Val::List(l) if !l.is_empty() => l,
                 _ => {
-                    err_id("tcerr_m030", &[&nid.to_string(), &key.to_string()]);
+                    err_id("tcerr_m030", &[&nid, &key]);
                     return;
                 }
             };
@@ -1134,7 +1131,7 @@ impl Ontology {
                 let args: Vec<Val> = if ok { atom(f).2 } else { vec![] };
                 let arity_ok = ok && self.o.base[f.gs("is").unwrap()].gv("arity").as_f64() == Some(args.len() as f64);
                 if !ok || !arity_ok || args.iter().any(|a| a.as_str() != Some("self")) {
-                    err_id("tcerr_m071", &[&(nid).to_string(), &(key).to_string(), &(f.repr()).to_string()]);
+                    err_id("tcerr_m071", &[&nid, &key, &f.repr()]);
                 }
             }
         };
@@ -1143,12 +1140,12 @@ impl Ontology {
         }
         if let Some(s) = n.get("sometime") {
             if !s.as_list().map_or(false, |l| !l.is_empty()) {
-                err_id("tcerr_m024", &[&nid.to_string()]);
+                err_id("tcerr_m024", &[&nid]);
             }
             for (i, c) in s.as_list().cloned().unwrap_or_default().iter().enumerate() {
                 let keys: BTreeSet<String> = c.keys().into_iter().collect();
                 if !c.is_map() || keys != BTreeSet::from(["pre".to_string(), "post".to_string()]) {
-                    err_id("tcerr_m026", &[&nid.to_string(), &i.to_string()]);
+                    err_id("tcerr_m026", &[&nid, &i]);
                     continue;
                 }
                 atoms_ok(&format!("sometime[{i}].pre"), c.gv("pre"));
@@ -1159,14 +1156,14 @@ impl Ontology {
                     k
                 };
                 if key(c.gv("pre")) == key(c.gv("post")) {
-                    err_id("tcerr_m025", &[&nid.to_string(), &i.to_string()]);
+                    err_id("tcerr_m025", &[&nid, &i]);
                 }
             }
         }
         if let Some(r) = n.get("ranges") {
             let rs = r.disp();
             if !self.i.contains_key(&rs) || !self.is_a(&self.i[&rs].clone(), "variable") {
-                err_id("tcerr_m066", &[&(nid).to_string(), &(r.disp()).to_string()]);
+                err_id("tcerr_m066", &[&nid, &r.disp()]);
             }
         }
     }
@@ -1191,16 +1188,17 @@ impl Ontology {
         for (bid, bb) in &b {
             let ruled = self.o.laws.values().any(|l| [&l.assume, &l.derive, &l.require].iter().any(|p| p.iter().any(|f| atom(f).1.as_deref() == Some(bid.as_str()))));
             if !ruled && !bb.gv("system_act").truthy() && bb.gv("arity").as_f64() != Some(1.0) {
-                err_id("tcerr_m003", &[&bid.to_string()]);
+                err_id("tcerr_m003", &[&bid]);
             }
         }
-        if b.values().filter(|x| x.gv("system_act").truthy()).count() != 1 {
-            err("base: exactly one system act is required");
+        let acts: Vec<String> = b.iter().filter(|(_, x)| x.gv("system_act").truthy()).map(|(k, _)| k.clone()).collect();
+        if acts.len() != 1 {
+            err_id("tcerr_act_count", &[&acts]);
         }
         for (aid, a) in &self.o.axes {
             let s = a.gv("source");
             if s.as_str() != Some("any") && !s.as_str().map_or(false, |x| b.contains_key(x)) {
-                err_id("tcerr_m056", &[&(aid).to_string(), &(a.gv("from").disp()).to_string()]);
+                err_id("tcerr_m056", &[&aid, &s.disp()]);
             }
         }
         let g_nodes = self.o.grammar.get("nodes").map(words).unwrap_or_default();
@@ -1213,23 +1211,23 @@ impl Ontology {
             if is_top(nid) || nid == "any" {
                 let allowed = ["many", "mod", "always", "sometime", "ranges", "gloss"];
                 if n.keys().iter().any(|k| !allowed.contains(&k.as_str())) {
-                    err_id("tcerr_m043", &[&nid.to_string()]);
+                    err_id("tcerr_m043", &[&nid]);
                 }
                 self.check_primitives(nid, n);
                 continue;
             }
             if n.has("gloss") {
-                err_id("tcerr_m021", &[&nid.to_string()]);
+                err_id("tcerr_m021", &[&nid]);
             }
             self.check_primitives(nid, n);
             let extra: Vec<String> = n.keys().into_iter().filter(|k| !g_nodes.contains(k)).collect();
             if !extra.is_empty() {
-                err(format!("{nid}: words {{{}}} not in grammar.nodes", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
+                err_id("tcerr_word_not_in_grammar", &[&nid, &"nodes", &extra]);
             }
             for side in ["from", "to", "new_kind"] {
                 if let Some(v) = n.get(side) {
                     if v.as_str() != Some("any") && !v.as_str().map_or(false, |s| self.has_n(s)) {
-                        err_id("tcerr_m073", &[&(nid).to_string(), &(side).to_string(), &(v.disp()).to_string()]);
+                        err_id("tcerr_m073", &[&nid, &side, &v.disp()]);
                     }
                 }
             }
@@ -1239,17 +1237,17 @@ impl Ontology {
             }
             let ps = self.parents(nid);
             if ps.is_empty() || ps.iter().any(|p| !self.has_n(p)) {
-                err_id("tcerr_m032", &[&nid.to_string()]);
+                err_id("tcerr_m032", &[&nid, &ps.iter().filter(|p| !self.has_n(p)).cloned().collect::<Vec<_>>()]);
                 continue;
             }
             if self.is_verb(nid) {
                 if !self.is_a_o(Some(nid), self.top_o.as_deref()) {
-                    err_id("tcerr_m037", &[&nid.to_string()]);
+                    err_id("tcerr_m037", &[&nid]);
                 }
                 let up = self.up(nid).unwrap_or_default();
                 if self.is_verb(&up) {
                     if !["from", "to", "mod"].iter().any(|k| n.has(k)) && ps.len() < 2 {
-                        err_id("tcerr_m033", &[&nid.to_string()]);
+                        err_id("tcerr_m033", &[&nid]);
                     }
                 } else {
                     self.check_state(nid, n);
@@ -1257,13 +1255,13 @@ impl Ontology {
             } else if n.has("of") {
                 self.check_spot(n.gv("of"), nid);
                 if n.has("with") && !n.gs("with").map_or(false, |w| self.has_n(w) || w == "any") {
-                    err_id("tcerr_m067", &[&(nid).to_string(), &(n.gv("with").disp()).to_string()]);
+                    err_id("tcerr_m067", &[&nid, &n.gv("with").disp()]);
                 }
                 if !self.is_a_o(Some(nid), self.sdc.as_deref()) {
-                    err_id("tcerr_m035", &[&nid.to_string()]);
+                    err_id("tcerr_m035", &[&nid]);
                 }
             } else if !(n.gv("mod").truthy() || n.gv("val").truthy() || n.gv("cmp").truthy() || ps.len() > 1) {
-                err_id("tcerr_m039", &[&nid.to_string()]);
+                err_id("tcerr_m039", &[&nid]);
             }
             if let Some(vm) = n.gv("val").as_map() {
                 for (axis, v) in vm {
@@ -1273,48 +1271,48 @@ impl Ontology {
             for (i, c) in n.gv("cmp").as_list().cloned().unwrap_or_default().iter().enumerate() {
                 let extra: Vec<String> = c.keys().into_iter().filter(|k| !g_cmp.contains(k)).collect();
                 if !extra.is_empty() {
-                    err(format!("{nid}.cmp[{i}]: words {{{}}} not in grammar.cmp", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
+                    err_id("tcerr_word_not_in_grammar", &[&format!("{nid}.cmp[{i}]"), &"cmp", &extra]);
                 }
                 let ok = c.gs("axis").map_or(false, |a| self.o.axes.contains_key(a)) && c.gs("a").map_or(false, |a| self.has_n(a)) && c.gs("b").map_or(false, |a| self.has_n(a)) && c.gs("rel").map_or(false, |r| g_rel.iter().any(|x| x == r));
                 if !ok {
-                    err_id("tcerr_m016", &[&nid.to_string(), &i.to_string()]);
+                    err_id("tcerr_m016", &[&nid, &i]);
                 }
             }
             for key in ["opposite", "via"] {
                 if let Some(v) = n.get(key) {
                     let r = if self.is_verb(nid) { self.resolve(short(&v.disp()), nid.split('.').next().unwrap()) } else { None };
                     if !(r.as_ref().map_or(false, |r| self.is_verb(r))) {
-                        err_id("tcerr_m031", &[&nid.to_string(), &key.to_string()]);
+                        err_id("tcerr_m031", &[&nid, &key]);
                     }
                 }
             }
             if n.has("derive") && !(matches!(n.gs("derive"), Some("same") | Some("opposite")) && n.has("via")) {
-                err_id("tcerr_m019", &[&nid.to_string()]);
+                err_id("tcerr_m019", &[&nid]);
             }
             if let Some(ax) = n.get("axis") {
                 let a = ax.disp();
                 if !self.o.axes.contains_key(&a) || self.o.axes[&a].gv("value").as_str() != Some("number") {
-                    err_id("tcerr_m065", &[&(nid).to_string(), &(a).to_string()]);
+                    err_id("tcerr_m065", &[&nid, &a]);
                 }
                 if !self.is_a_o(Some(nid), self.quality.as_deref()) {
-                    err_id("tcerr_m018", &[&nid.to_string()]);
+                    err_id("tcerr_m018", &[&nid]);
                 }
             }
             for (i, m) in n.gv("mod").as_list().cloned().unwrap_or_default().iter().enumerate() {
                 let wh = format!("{nid}.mod[{i}]");
                 if let Some(ms) = m.as_str() {
                     if !self.has_n(ms) || !self.o.nodes[ms].has("of") {
-                        err_id("tcerr_m028", &[&wh.to_string(), &ms.to_string()]);
+                        err_id("tcerr_m028", &[&wh, &ms]);
                     }
                     continue;
                 }
                 let Some((verb, _pos)) = self.check_spot(m.gv("of"), &wh) else { continue };
                 let extra: Vec<String> = m.keys().into_iter().filter(|k| !g_mod.contains(k)).collect();
                 if !extra.is_empty() {
-                    err(format!("{wh}: words {{{}}} not in grammar.mod", extra.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", ")));
+                    err_id("tcerr_word_not_in_grammar", &[&wh, &"mod", &extra]);
                 }
                 if !m.gv("quant").is_null() && !g_logic.contains(&m.gv("quant").disp()) {
-                    err_id("tcerr_m083", &[&(wh).to_string(), &(m.gv("quant").disp()).to_string()]);
+                    err_id("tcerr_m083", &[&wh, &m.gv("quant").disp()]);
                 }
                 if let Some(am) = m.gv("at").as_map() {
                     for (axis, v) in am {
@@ -1322,7 +1320,7 @@ impl Ontology {
                         if let Some(ax) = self.o.axes.get(axis) {
                             let src = ax.gv("source").disp();
                             if src != "any" && !self.base_of(&verb).contains(&src) {
-                                err_id("tcerr_m087", &[&(wh).to_string(), &(axis).to_string(), &(src).to_string(), &(verb).to_string()]);
+                                err_id("tcerr_m087", &[&wh, &axis, &src, &verb]);
                             }
                         }
                     }
@@ -1333,9 +1331,9 @@ impl Ontology {
         for nid in &roles {
             let g = self.grounding(nid);
             if g.is_empty() {
-                err_id("tcerr_m041", &[&nid.to_string()]);
+                err_id("tcerr_m041", &[&nid]);
             } else if g.iter().all(|x| x == "syntax.definition") {
-                err_id("tcerr_m044", &[&nid.to_string()]);
+                err_id("tcerr_m044", &[&nid]);
             }
         }
         self.roles = roles;
@@ -1354,7 +1352,7 @@ impl Ontology {
         }
         for ids in sig.values() {
             if ids.len() > 1 {
-                err_id("tcerr_m091", &[&(pyl(ids)).to_string()]);
+                err_id("tcerr_m091", &[ids]);
             }
         }
     }
@@ -1416,7 +1414,7 @@ impl Ontology {
                     let want = m.gv("at").get("count").cloned();
                     if let Some(want) = want {
                         if !want.is_null() && m.gs("with").map_or(false, |w| self.has_n(w) && self.is_a(&f, w)) && !self.count_ok(&want, v.as_f64().unwrap()) {
-                            err_id("tcerr_m077", &[&(wh).to_string(), &(f).to_string(), &(v.disp()).to_string(), &(kind).to_string(), &(want.disp()).to_string()]);
+                            err_id("tcerr_m077", &[&wh, &f, &v.disp(), &kind, &want.disp()]);
                         }
                     }
                 }
@@ -1499,7 +1497,7 @@ pub fn presumed_worlds() -> IndexMap<String, BTreeSet<String>> {
         for f in y.gv("facts").as_list().cloned().unwrap_or_default() {
             if f.is_map() && short(f.gs("is").unwrap_or("")) == "v_presume" {
                 if f.gs("from") != Some(dom.as_str()) {
-                    err_id("tcerr_m088", &[&(name).to_string(), &(dom).to_string(), &(f.gv("from").disp()).to_string()]);
+                    err_id("tcerr_m088", &[&name, &dom, &f.gv("from").disp()]);
                     continue;
                 }
                 out.entry(dom.clone()).or_default().insert(short(f.gs("to").unwrap_or("")).to_string());

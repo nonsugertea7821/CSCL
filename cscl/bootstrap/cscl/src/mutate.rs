@@ -1,6 +1,6 @@
 //! 変異検査（mutate_memory.py・mutate_acceptance.py・mutate_exec.py・mutate_interp.py・mutate_exit.py の移植）。
 //! ライブラリの YAML の写しを変えて検査器（cscl tc）を走らせ、元に戻す。作業ツリーを書き換えるので、単独で走らせる。
-use crate::report::{bare, cut, list, one, say, value, State};
+use crate::report::{bare, cut, first_error, list, one, say, State};
 use crate::tc;
 use crate::val::*;
 use sha2::{Digest, Sha256};
@@ -51,18 +51,20 @@ fn gs(v: &Val, k: &str) -> String {
     v.get(k).map(|x| x.disp()).unwrap_or_default()
 }
 
-/// 写しを書いて、検査器を走らせる。(終了コード, 出力の先頭 3 行（各 w 文字まで）, 最初の違反の文（各 w 文字まで。無ければ none）)。
-fn run_tc(root: &Path, p: &Path, d: &Val, w: usize) -> (i32, Vec<String>, String) {
+type FirstError = (String, Vec<String>);
+
+/// 写しを書いて、検査器を走らせる。(終了コード, 出力の先頭 3 行（各 w 文字まで）, 最初の違反の code と引数（各 w 文字まで。無ければ none と空）)。
+fn run_tc(root: &Path, p: &Path, d: &Val, w: usize) -> (i32, Vec<String>, FirstError) {
     std::fs::write(p, safe_dump_with(d, false)).expect("write");
     let o = Command::new(me()).arg("tc").env("CSCL_ROOT", root).current_dir(root).output().expect("tc");
     let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
     let head = text.trim().lines().take(3).map(|l| cut(l, w)).collect();
-    let first = text.lines().find_map(|l| value(l, "error")).map_or("none".to_string(), |e| cut(&e, w));
+    let first = first_error(&text, w).unwrap_or(("none".to_string(), vec![]));
     (o.status.code().unwrap_or(1), head, first)
 }
 
-fn say_case(target: &str, case: &str, code: i32, first: &str) {
-    say(State::Info, &[("mutation", one(target)), ("case", one(case)), ("tc_exit", one(code)), ("first_error", one(first))]);
+fn say_case(target: &str, case: &str, code: i32, first: &FirstError) {
+    say(State::Info, &[("mutation", one(target)), ("case", one(case)), ("tc_exit", one(code)), ("first_error", one(&first.0)), ("first_error_args", list(&first.1))]);
 }
 
 fn write_json(path: &Path, v: &Val) {
@@ -216,7 +218,7 @@ pub fn run_acceptance(_a: Vec<String>) -> i32 {
         let (code, head, first) = run_tc(&root, &p, &f(&good), 140);
         let got = if code != 0 { "FAIL" } else { "PASS" };
         res.set(k, mp(vec![("expected", vs(want)), ("result", vs(got)), ("output", Val::List(head.iter().map(|s| vs(s)).collect()))]));
-        say(State::of(got == *want), &[("mutation", one("acceptance")), ("case", one(k)), ("tc_exit", one(code)), ("expected", one(want.to_lowercase())), ("result", one(got.to_lowercase())), ("first_error", one(&first))]);
+        say(State::of(got == *want), &[("mutation", one("acceptance")), ("case", one(k)), ("tc_exit", one(code)), ("expected", one(want.to_lowercase())), ("result", one(got.to_lowercase())), ("first_error", one(&first.0)), ("first_error_args", list(&first.1))]);
     }
     std::fs::write(&p, &orig).expect("restore");
     write_json(&root.join("experiments/acceptance_def/results/mutation.json"), &res);

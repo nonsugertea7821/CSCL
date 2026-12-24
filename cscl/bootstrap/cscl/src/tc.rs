@@ -1,6 +1,7 @@
 //! 体系の型検査（type_checker.py の移植）。ここは、読み込み（領域の解決・名前の解決）、事実の集め（gather）、法則の評価の橋渡し。
 //! 体系そのもの（Ontology）は tc_ont.rs、構築と検査の入口は tc_build.rs。
 //! Python 版（基準の実装）と、誤りの一覧と書き出しが一致することを、test で確かめる。
+use crate::tcmsg::{Arg, Fields};
 use crate::val::{Map, Val};
 use indexmap::IndexMap;
 use std::cell::RefCell;
@@ -13,7 +14,7 @@ pub fn short(w: &str) -> &str {
 
 #[derive(Default)]
 pub struct Glob {
-    pub errors: Vec<String>,
+    pub errors: Vec<Fields>,
     pub written: IndexMap<(String, String), BTreeSet<String>>,
     pub locals: HashMap<String, HashSet<String>>,
     pub uses: HashMap<String, Vec<String>>,
@@ -35,66 +36,14 @@ pub fn with<R>(f: impl FnOnce(&mut Glob) -> R) -> R {
     G.with(|g| f(&mut g.borrow_mut()))
 }
 
-pub fn err(msg: impl Into<String>) {
-    let m = msg.into();
-    with(|g| g.errors.push(m));
+/// Records an error by its id in `tcmsg::MESSAGES`.
+pub fn err_id(id: &str, args: &[&dyn Arg]) {
+    let f = crate::tcmsg::fields(id, args);
+    with(|g| g.errors.push(f));
 }
 
-/// 識別子と引数で出す違反（日本語を含まない）。識別子の文は、辞書 ja_dict が持つ（@識別子 の後ろに、引数を U+001F で区切る）。
-pub fn err_id(id: &str, args: &[&str]) {
-    let mut m = format!("@{id}");
-    for a in args {
-        m.push('\u{1f}');
-        m.push_str(a);
-    }
-    err(m);
-}
-
-fn msg_templates() -> std::collections::HashMap<String, String> {
-    let d = yload(&std::fs::read_to_string(root().join("cscl/library/ja_dict/ja_dict.yaml")).unwrap_or_default());
-    let mut text: std::collections::HashMap<String, String> = std::collections::HashMap::new();
-    for (w, v) in val_items(d.gv("individuals")) {
-        text.insert(w, v.gv("val").gv("text").disp());
-    }
-    let mut out = std::collections::HashMap::new();
-    for f in d.gv("facts").as_list().cloned().unwrap_or_default() {
-        if f.gv("is").disp() == "v_refer" {
-            if let Some(t) = text.get(&f.gv("from").disp()) {
-                out.insert(f.gv("to").disp(), t.clone());
-            }
-        }
-    }
-    out
-}
-
-/// 識別子と引数の違反を、辞書の文に直す（辞書に無い識別子は、識別子と引数のまま出す）。
-pub fn render(m: &str) -> String {
-    let Some(rest) = m.strip_prefix('@') else { return m.to_string() };
-    let parts: Vec<&str> = rest.split('\u{1f}').collect();
-    let mut t = msg_templates().get(parts[0]).cloned().unwrap_or_else(|| parts.join(" "));
-    let b: Vec<char> = t.chars().collect();
-    let (mut out, mut i) = (String::new(), 0);
-    while i < b.len() {
-        if b[i] == '{' {
-            if let Some(e) = b[i + 1..].iter().position(|c| *c == '}') {
-                let num: String = b[i + 1..i + 1 + e].iter().collect();
-                if !num.is_empty() && num.chars().all(|c| c.is_ascii_digit()) {
-                    if let Some(a) = num.parse::<usize>().ok().and_then(|n| parts.get(n + 1)) {
-                        out.push_str(a);
-                        i += e + 2;
-                        continue;
-                    }
-                }
-            }
-        }
-        out.push(b[i]);
-        i += 1;
-    }
-    out
-}
-
-pub fn errors() -> Vec<String> {
-    with(|g| g.errors.clone()).iter().map(|m| render(m)).collect()
+pub fn errors() -> Vec<Fields> {
+    with(|g| g.errors.clone())
 }
 
 /// 検査の状態を初期化する（別の体系を続けて検査するときに使う）。
@@ -461,7 +410,7 @@ pub fn tops_of(n: &IndexMap<String, Val>) -> Vec<String> {
     let c: Vec<String> = n.iter().filter(|(_, v)| base(v) && v.has("always")).map(|(k, _)| k.clone()).collect();
     let o: Vec<String> = n.iter().filter(|(_, v)| base(v) && v.has("sometime")).map(|(k, _)| k.clone()).collect();
     if c.len() != 1 || o.len() != 1 {
-        err_id("tcerr_m092", &[&(Val::List(c.iter().map(|x| Val::from(x.as_str())).collect()).repr()).to_string(), &(Val::List(o.iter().map(|x| Val::from(x.as_str())).collect()).repr()).to_string()]);
+        err_id("tcerr_m092", &[&c, &o]);
         return c.into_iter().take(1).chain(o.into_iter().take(1)).collect();
     }
     vec![c[0].clone(), o[0].clone()]
@@ -526,7 +475,7 @@ pub fn load_root(name: &str) -> Obj {
         // 個体の is は、1 つの種類（文字列）。2 つ以上（リスト）や欠落は、誤りとして積み、後の検査が落ちないよう、種類が不明の個体にする
         for (iid, x) in val_items(&d.gv("individuals").clone()) {
             if !(x.is_map() && x.gv("is").is_str()) {
-                err_id("tcerr_m010", &[&f.to_string(), &iid.to_string()]);
+                err_id("tcerr_m010", &[&*f, &iid]);
                 if let Some(Val::Map(m)) = d.as_map_mut().and_then(|m| m.get_mut("individuals")) {
                     m.insert(iid, Val::Map([("is".to_string(), Val::from("?"))].into_iter().collect()));
                 }
@@ -626,7 +575,7 @@ pub fn load_root(name: &str) -> Obj {
     core_sections(&mut o);
     for (fname, d) in &libs {
         if !o.domains.contains_key(&d.gv("domain").disp()) {
-            err_id("tcerr_m081", &[&(fname).to_string(), &(d.gv("domain").repr()).to_string()]);
+            err_id("tcerr_m081", &[&fname, &d.gv("domain").disp()]);
         }
     }
     let tops = tops_of(&o.nodes);

@@ -87,6 +87,14 @@ fn strata_cycles_and_levels() {
 }
 
 #[test]
+fn strata_violation_lists_the_relations() {
+    setup();
+    let cyc = vec![rule("r4", vec![a_("r5", true, false)]), rule("r5", vec![a_("r4", false, false)])];
+    let v = evaluate(&cyc, &mut Facts::new(vec![]), &BTreeSet::new(), false);
+    assert_eq!((v.len(), v[0].law.as_str(), v[0].require.strs()), (1, STRATA, vec!["r4".to_string(), "r5".to_string()]));
+}
+
+#[test]
 fn worlds_symmetry() {
     setup();
     let fails = selftest_worlds();

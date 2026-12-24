@@ -27,13 +27,13 @@ pub fn merge_domain(name: &str, o: &mut Obj) -> Dom {
     let d = yload(&read(name));
     let dom = d.gs("domain").unwrap_or("None").to_string();
     if !o.domains.contains_key(&dom) {
-        err_id("tcerr_m050", &[&name.to_string(), &dom.to_string()]);
+        err_id("tcerr_m050", &[&name, &dom]);
     }
     let local: HashSet<String> = d.gv("nodes").keys().into_iter().collect();
     if let Some(ax) = d.gv("axes").as_map() {
         for (k, v) in ax {
             if o.axes.contains_key(k) {
-                err_id("tcerr_m017", &[&name.to_string(), &k.to_string()]);
+                err_id("tcerr_m017", &[&name, &k]);
             }
             o.axes.insert(k.clone(), v.clone());
         }
@@ -52,7 +52,7 @@ pub fn merge_domain(name: &str, o: &mut Obj) -> Dom {
     }
     for (iid, x) in &individuals {
         if x.keys().iter().any(|k| k != "is" && k != "val") {
-            err_id("tcerr_m012", &[&name.to_string(), &iid.to_string()]);
+            err_id("tcerr_m012", &[&name, &iid]);
         }
     }
     let mut keys = d.keys();
@@ -110,7 +110,7 @@ pub fn collect_kind_facts(t: &mut Ontology) {
                     Some(k) if t.has_n(&k) && !t.is_verb(&k) => {
                         t.coll.insert(f.gs("from").unwrap().to_string(), k);
                     }
-                    _ => err_id("tcerr_m064", &[&(name).to_string(), &(f.repr()).to_string()]),
+                    _ => err_id("tcerr_m064", &[&name, &f.repr()]),
                 }
             }
         }
@@ -126,15 +126,15 @@ pub fn collect_kind_facts(t: &mut Ontology) {
             }
             let wh = format!("{name} facts[{i}]");
             let Some(verb) = t.resolve(f.gs("is").unwrap(), &dom) else {
-                err_id("tcerr_m029", &[&(wh).to_string(), &(f.gv("is").disp()).to_string()]);
+                err_id("tcerr_m029", &[&wh, &f.gv("is").disp()]);
                 continue;
             };
             if !t.is_verb(&verb) {
-                err_id("tcerr_m029", &[&(wh).to_string(), &(f.gv("is").disp()).to_string()]);
+                err_id("tcerr_m029", &[&wh, &f.gv("is").disp()]);
                 continue;
             }
             if f.gv("neg").truthy() {
-                err_id("tcerr_m045", &[&wh.to_string()]);
+                err_id("tcerr_m045", &[&wh]);
                 continue;
             }
             let mut x: IndexMap<String, String> = IndexMap::new();
@@ -147,7 +147,7 @@ pub fn collect_kind_facts(t: &mut Ontology) {
             for (p, k) in &x {
                 let want = t.spot_type(&verb, p);
                 if !t.is_a_o(Some(k), want.as_deref()) {
-                    err_id("tcerr_m078", &[&(wh).to_string(), &(p).to_string(), &(k).to_string(), &(verb).to_string(), &(want.map_or("None".to_string(), |w| w)).to_string()]);
+                    err_id("tcerr_m078", &[&wh, &p, &k, &verb, &want.map_or("none".to_string(), |w| w)]);
                 }
             }
             t.kf.push((verb, x));
@@ -184,11 +184,11 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
     for (i, f) in facts.iter().enumerate() {
         let wh = format!("{name} facts[{i}]");
         if !f.is_map() || f.keys().iter().any(|k| !gfacts.contains(k)) || !f.has("is") {
-            err_id("tcerr_m079", &[&(wh).to_string()]);
+            err_id("tcerr_m079", &[&wh]);
             continue;
         }
         if f.has("val") {
-            err_id("tcerr_m027", &[&wh.to_string()]);
+            err_id("tcerr_m027", &[&wh]);
             continue;
         }
         let verb_v = q(f.gv("is"));
@@ -197,7 +197,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
             continue;
         }
         if !t.is_verb(&verb) {
-            err_id("tcerr_m029", &[&(wh).to_string(), &(f.gv("is").disp()).to_string()]);
+            err_id("tcerr_m029", &[&wh, &f.gv("is").disp()]);
             continue;
         }
         let subj: Val;
@@ -243,7 +243,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
                         x.set("new", p.gv("new").clone());
                     }
                 }
-                None => err_id("tcerr_m080", &[&(wh).to_string(), &(s.disp()).to_string()]),
+                None => err_id("tcerr_m080", &[&wh, &s.disp()]),
             }
             continue;
         } else {
@@ -253,7 +253,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
                 .take(1)
                 .collect();
             let Some(&side) = sides.first() else {
-                err_id("tcerr_m036", &[&wh.to_string(), &verb.to_string()]);
+                err_id("tcerr_m036", &[&wh, &verb]);
                 continue;
             };
             let other = if side == "from" { "to" } else { "from" };
@@ -263,14 +263,14 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
             let ov = f.gv(other);
             if let Some(os) = ov.as_str() {
                 if d.individuals.contains_key(os) && !t.occupies(t.i.get(os).map(|x| x.as_str()).unwrap_or(""), oe.as_deref().unwrap_or(""), &verb) {
-                    err(occupy_error(&wh, other, os, &verb, &oe.clone().unwrap_or_default()));
+                    err_id("tcerr_end_misfit", &[&wh, &other, &os, &verb, &oe.clone().unwrap_or_default()]);
                     continue;
                 }
             }
             val = if verbatim.contains(&rel) { f.gv(other).clone() } else { q(f.gv(other)) };
         }
         let Some(sj) = subj.as_str().filter(|s| d.individuals.contains_key(*s)).map(String::from) else {
-            err_id("tcerr_m080", &[&(wh).to_string(), &(subj.disp()).to_string()]);
+            err_id("tcerr_m080", &[&wh, &subj.disp()]);
             continue;
         };
         let x = d.individuals.get_mut(&sj).unwrap();
@@ -285,7 +285,7 @@ pub fn gather(d: &mut Dom, t: &Ontology, name: &str) {
         for (rel, vs) in items {
             if vs.is_list() && !gind.contains(&rel) && rel != "o" && rel != "_at" {
                 if !many.contains(&rel) && bv.iter().any(|((s2, r2, _), w)| s2 == &sj && r2 == &rel && w.len() > 1) {
-                    err_id("tcerr_m015", &[&name.to_string(), &sj.to_string(), &rel.to_string()]);
+                    err_id("tcerr_m015", &[&name, &sj, &rel]);
                 }
                 let nv = if many.contains(&rel) { vs.clone() } else { vs.as_list().unwrap().first().cloned().unwrap_or(Val::Null) };
                 d.individuals.get_mut(&sj).unwrap().set(&rel, nv);
@@ -356,10 +356,10 @@ pub fn check_derived(d: &Dom, t: &Ontology, name: &str) {
             .map(|c| compare_claims(t, &d.individuals[h.as_str().unwrap()], &d.individuals[c.as_str().unwrap()]))
             .collect();
         if claims.is_empty() {
-            err_id("tcerr_m069", &[&(name).to_string(), &(a.disp()).to_string(), &(h.disp()).to_string(), &(t.display(&qi)).to_string(), &(a.disp()).to_string(), &(short(&via.disp())).to_string()]);
+            err_id("tcerr_m069", &[&name, &a.disp(), &h.disp(), &qi, &short(&via.disp())]);
         } else if !got.iter().any(|g| *g == want.as_str()) {
-            let gl: Vec<Val> = got.iter().map(|g| g.map_or(Val::Null, Val::from)).collect();
-            err_id("tcerr_m068", &[&(name).to_string(), &(a.disp()).to_string(), &(h.disp()).to_string(), &(t.display(&qi)).to_string(), &(a.disp()).to_string(), &(Val::List(gl).repr()).to_string()]);
+            let gl: Vec<String> = got.iter().map(|g| g.unwrap_or("none").to_string()).collect();
+            err_id("tcerr_m068", &[&name, &a.disp(), &h.disp(), &qi, &gl]);
         }
     }
 }
@@ -389,7 +389,7 @@ pub fn natural_language_only_in_ja(name: &str, x: &Val, path: &[String]) {
             let opt = path.first().map(|s| s.as_str()) == Some("individuals") && n >= 2 && path[n - 2] == "val" && path[n - 1] == "text";
             if !top && !opt {
                 let head: String = s.chars().take(20).collect();
-                err_id("tcerr_m062", &[&(name).to_string(), &(path.join(".")).to_string(), &(head).to_string()]);
+                err_id("tcerr_m062", &[&name, &path.join("."), &head]);
             }
         }
         _ => {}
@@ -403,7 +403,7 @@ pub fn register_domains(o: &mut Obj) -> Vec<(String, String)> {
         let y = yload(&read(name));
         let me = y.gv("individuals").gv(dom).clone();
         if me.gs("is") != Some("domain") {
-            err_id("tcerr_m089", &[&(name).to_string(), &(dom).to_string()]);
+            err_id("tcerr_m089", &[&name, &dom]);
         }
         let uses = uses_in(&y, dom);
         o.domains.insert(dom.clone(), Domain { display: None, uses: uses.clone() });
@@ -414,7 +414,7 @@ pub fn register_domains(o: &mut Obj) -> Vec<(String, String)> {
         });
         for f in y.gv("facts").as_list().cloned().unwrap_or_default() {
             if f.is_map() && matches!(f.gs("is"), Some("v_use") | Some("syntax.v_use")) && f.gs("from") != Some(dom.as_str()) && !f.gv("to").is_null() && (f.gs("is") == Some("syntax.v_use") || !y.gv("nodes").has("v_use")) {
-                err_id("tcerr_m090", &[&(name).to_string(), &(f.repr()).to_string()]);
+                err_id("tcerr_m090", &[&name, &f.repr()]);
             }
         }
     }
@@ -425,7 +425,7 @@ pub fn register_domains(o: &mut Obj) -> Vec<(String, String)> {
             return;
         }
         if stack.iter().any(|s| s == d) {
-            err_id("tcerr_m053", &[&d.to_string()]);
+            err_id("tcerr_m053", &[&d]);
             return;
         }
         stack.push(d.to_string());
@@ -448,16 +448,16 @@ pub fn check_domain(name: &str, d: &Dom, t: &Ontology) {
     let gind = t.o.grammar.get("individuals").map(words).unwrap_or_default();
     for k in &d.keys {
         if !gdom.contains(k) {
-            err_id("tcerr_m047", &[&name.to_string(), &k.to_string()]);
+            err_id("tcerr_m047", &[&name, &k]);
         }
     }
     for (iid, x) in &d.individuals {
         if t.has_n(iid) || t.resolve(iid, &d.domain).is_some() {
-            err_id("tcerr_m014", &[&name.to_string(), &iid.to_string()]);
+            err_id("tcerr_m014", &[&name, &iid]);
         }
         let kind = x.gv("is");
         if !kind.as_str().map_or(false, |k| t.has_n(k)) {
-            err_id("tcerr_m061", &[&(name).to_string(), &(iid).to_string(), &(kind.disp()).to_string()]);
+            err_id("tcerr_m061", &[&name, &iid, &kind.disp()]);
             continue;
         }
         if let Some(vm) = x.gv("val").as_map() {
@@ -495,10 +495,10 @@ pub fn build() -> Built {
     let gind = t.o.grammar.get("individuals").map(words).unwrap_or_default();
     for (iid, x) in &core {
         if t.has_n(iid) {
-            err_id("tcerr_m008", &[&iid.to_string()]);
+            err_id("tcerr_m008", &[&iid]);
         }
         if x.keys().iter().any(|k| !gind.contains(k)) || !x.gs("is").map_or(false, |s| t.has_n(s)) {
-            err_id("tcerr_m059", &[&(iid).to_string()]);
+            err_id("tcerr_m059", &[&iid]);
         }
     }
     for (iid, x) in &core {
@@ -514,11 +514,11 @@ pub fn build() -> Built {
         let ids: Vec<String> = x.individuals.keys().cloned().collect();
         for iid in &ids {
             if !x.individuals[iid].gv("is").is_str() {
-                err_id("tcerr_m011", &[&name.to_string(), &iid.to_string()]);
+                err_id("tcerr_m011", &[&*name, &iid]);
                 x.individuals[iid].set("is", Val::Null);
             }
             if t.i.contains_key(iid) || t.has_n(iid) || core.contains_key(iid) {
-                err_id("tcerr_m013", &[&name.to_string(), &iid.to_string()]);
+                err_id("tcerr_m013", &[&*name, &iid]);
             }
         }
         for iid in &ids {
@@ -557,11 +557,6 @@ pub fn build() -> Built {
         t.o.domains.get_mut(&did).unwrap().display = Some(d);
     }
     Built { t, dm, core }
-}
-
-/// 動詞の位置を占められない、のエラー文（領域の事実と、記憶の記録の内容の事実が使う）
-pub fn occupy_error(wh: &str, side: &str, who: &str, verb: &str, end: &str) -> String {
-    format!("{wh}: {side} の {who} は、動詞 {verb} のその位置（{end}）を占められない")
 }
 
 /// cscl.yaml の checkers に書いた、領域に固有の検査。{領域: 結果}。
@@ -611,7 +606,7 @@ pub fn run(args: Vec<String>) -> i32 {
     if !errs.is_empty() {
         println!("{}", line(State::Fail, &[("check", one("tc")), ("errors", one(errs.len()))]));
         for e in &errs {
-            println!("{}", line(State::Fail, &[("check", one("tc")), ("error", one(e))]));
+            println!("{}", line(State::Fail, &[vec![("check", one("tc"))], e.clone()].concat()));
         }
         return 1;
     }

@@ -13,7 +13,7 @@ impl State {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Value {
     One(String),
     List(Vec<String>),
@@ -133,6 +133,14 @@ pub fn value(line: &str, key: &str) -> Option<String> {
     Some(out)
 }
 
+/// The code of the first error in the output, and its other fields as `name:value`, each cut to `n` characters.
+pub fn first_error(out: &str, n: usize) -> Option<(String, Vec<String>)> {
+    let l = out.lines().find(|l| value(l, "error").is_some())?;
+    let rest = raw_fields(l).into_iter().skip_while(|f| !f.starts_with("error:")).skip(1);
+    let args = rest.filter_map(|f| f.split_once(':')).map(|(k, _)| cut(&format!("{k}:{}", value(l, k).unwrap_or_default()), n)).collect();
+    Some((cut(&value(l, "error")?, n), args))
+}
+
 /// The line cut to about `n` characters at a field boundary, so that it stays well formed.
 pub fn clip(line: &str, n: usize) -> String {
     if line.chars().count() <= n {
@@ -175,6 +183,15 @@ mod tests {
         assert_eq!(value(&l, "n").as_deref(), Some("1"));
         assert_eq!(clip(&l, 1000), l);
         assert_eq!(clip(&l, 12), "[FAIL] check:x / clipped:true");
+    }
+
+    #[test]
+    fn first_error_keeps_arguments() {
+        let l = line(State::Fail, &[("check", one("tc")), ("error", one("unknown_genus")), ("node", one("a / b")), ("genus", list(["y", "x"]))]);
+        let out = format!("[FAIL] check:tc / errors:1\n{l}\n");
+        assert_eq!(first_error(&out, 100), Some(("unknown_genus".into(), vec!["node:a / b".into(), "genus:[x, y]".into()])));
+        assert_eq!(first_error("[FAIL] check:tc / error:\"old text\"", 3), Some(("old".into(), vec![])));
+        assert_eq!(first_error("[OK] check:tc / nodes:3", 9), None);
     }
 
     #[test]

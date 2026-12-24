@@ -31,7 +31,7 @@ pub fn check(b: &Built) -> Val {
         for end in ["from", "to"] {
             if let Some(e) = f.gs(end) {
                 if !t.i.contains_key(e) && !t.has_n(e) && t.resolve(e, "memory").is_none() {
-                    err(format!("{name} facts[{j}]: {end} の {e} が、個体にもノードにも解決できない（事実が法則の世界から落ちる）"));
+                    err_id("tcerr_mem_end_unresolved", &[&format!("{name} facts[{j}]"), &end, &e]);
                 }
             }
         }
@@ -46,7 +46,7 @@ pub fn check(b: &Built) -> Val {
         let kind = t.i.get(to).cloned().or_else(|| if t.has_n(to) { Some(to.to_string()) } else { None }).and_then(|k| t.resolve(&k, "memory")).or_else(|| t.resolve(to, "memory"));
         let end = t.end(&vq, "to");
         if end.is_some() && !t.occupies(kind.as_deref().unwrap_or(""), end.as_deref().unwrap_or(""), &vq) {
-            err(crate::tc_build::occupy_error(&format!("{name} facts[{j}]"), "to", to, verb, &end.unwrap_or_default()));
+            err_id("tcerr_end_misfit", &[&format!("{name} facts[{j}]"), &"to", &to, &verb, &end.unwrap_or_default()]);
         }
     }
     for (iid, x) in &inds {
@@ -79,7 +79,7 @@ pub fn check(b: &Built) -> Val {
                     reported.entry(c.clone()).or_default().push(a.clone());
                     let s = sig(&c);
                     if xa.gv("val").gv("sig").as_str() != Some(s.as_str()) {
-                        err(format!("{name}: 報告 {a} が写したカノンの版が、カノン {c} の今の版 {s} と違う（報告のあとカノンが変わった。人へ報告し直す）"));
+                        err_id("tcerr_mem_report_stale", &[&name, &a, &c, &s]);
                     }
                 }
             }
@@ -91,10 +91,10 @@ pub fn check(b: &Built) -> Val {
         if kind_of(x).starts_with("m_") {
             n_rec += 1;
             if x.gv("val").has("text") {
-                err(format!("{name} {iid}: 記録は自然言語（val.text）を持たない。概念の識別子で参照する"));
+                err_id("tcerr_mem_record_text", &[&name, &iid]);
             }
             if kind_of(x) != "m_report" && refs.get(iid).map_or(true, |r| r.is_empty()) {
-                err(format!("{name} {iid}: 記録は、参照先（v_refer の終点）を 1 つ以上持つ"));
+                err_id("tcerr_mem_record_no_refer", &[&name, &iid]);
             }
         }
     }

@@ -7,7 +7,7 @@
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
 //!   カノン C4.1〜C4.9、参照 C5.1〜C5.3、分類 C6.1、核の命題 C7.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
-use crate::report::{bare, body, complain, cut, line, list, one, value, State, Value};
+use crate::report::{bare, body, complain, cut, first_error, line, list, one, value, State, Value};
 use crate::canon::tree_hash;
 use crate::canon2::{mem_dir, ref_check};
 use crate::tc::*;
@@ -296,8 +296,9 @@ pub fn run(args: Vec<String>) -> i32 {
     row("C1.1", r.0 == 0, {
         let failed = r.0 != 0;
         let of = |k: &str| if failed { "none".to_string() } else { read(&r.1, k) };
-        let err = |k: &str, ok: &str| if failed { cut(&read(&r.1, k), 100) } else { ok.to_string() };
-        vec![("nodes", one(of("nodes"))), ("base_relations", one(of("base_relations"))), ("errors", one(err("errors", "0"))), ("first_error", one(err("error", "none")))]
+        let errors = if failed { cut(&read(&r.1, "errors"), 100) } else { "0".to_string() };
+        let (first, args) = if failed { first_error(&r.1, 100).unwrap_or(("unreadable".to_string(), vec![])) } else { ("none".to_string(), vec![]) };
+        vec![("nodes", one(of("nodes"))), ("base_relations", one(of("base_relations"))), ("errors", one(errors)), ("first_error", one(first)), ("first_error_args", list(&args))]
     });
     let dh: BTreeSet<String> = gl(&mh, "dup_labels").into_iter().collect();
     let db: BTreeSet<String> = gl(&mb, "dup_labels").into_iter().collect();

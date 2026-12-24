@@ -38,10 +38,6 @@ pub fn s(x: &str) -> Tm {
 
 pub type Fact = (String, Vec<Tm>);
 
-fn pylist(v: &[String]) -> String {
-    Val::List(v.iter().map(|x| Val::from(x.as_str())).collect()).repr()
-}
-
 fn pyset(v: &BTreeSet<String>) -> String {
     format!("{{{}}}", v.iter().map(|x| str_repr(x)).collect::<Vec<_>>().join(", "))
 }
@@ -217,6 +213,9 @@ impl Facts {
     }
 }
 
+/// The `law` of the one violation that `evaluate` returns when the rules have no strata; its `require` lists the relations.
+pub const STRATA: &str = "strata";
+
 pub struct Violation {
     pub law: String,
     pub bind: BTreeMap<String, Tm>,
@@ -335,7 +334,7 @@ fn enc(a: &CAtom, ids: &mut IndexMap<Tm, i64>) -> Vec<i64> {
 pub fn evaluate(rules: &[(String, Law)], f: &mut Facts, vars: &BTreeSet<String>, mutate: bool) -> Vec<Violation> {
     let (st, bad) = strata(rules);
     if let Some(bad) = bad {
-        return vec![Violation { law: "strata".into(), bind: BTreeMap::new(), require: Val::from(format!("否定を通して循環している関係 {}", pylist(&bad))) }];
+        return vec![Violation { law: STRATA.into(), bind: BTreeMap::new(), require: Val::List(bad.iter().map(|x| Val::from(x.as_str())).collect()) }];
     }
     let mut ids: IndexMap<Tm, i64> = IndexMap::new();
     let mut tid = |ids: &mut IndexMap<Tm, i64>, x: &Tm| -> i64 {
