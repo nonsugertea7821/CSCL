@@ -421,15 +421,15 @@ def warnEmpty (e : Entry) : CommandElabM Unit := do
 
 mutual
 /-- The links a target speaks with, the words in it written out. -/
-partial def Book.linksOf (b : Book) : Target → List Name
+partial def Book.morphismsOf (b : Book) : Target → List Name
   | .word n => match b.form? n with
-    | some (g, ds) => b.linksOf (.word g) ++ ds.flatMap b.linksIn
+    | some (g, ds) => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
     | none => []
-  | .con g ds => b.linksOf (.word g) ++ ds.flatMap b.linksIn
-  | .said _ _ _ s t => b.linksOf s ++ b.linksOf t
+  | .con g ds => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+  | .said _ _ _ s t => b.morphismsOf s ++ b.morphismsOf t
   | _ => []
-partial def Book.linksIn (b : Book) : Dif → List Name
-  | .mk _ r _ t => r :: b.linksOf t
+partial def Book.morphismsIn (b : Book) : Dif → List Name
+  | .mk _ r _ t => r :: b.morphismsOf t
 end
 
 /-- The first genus above a word, and what the word is told apart by: its links and the sentences it speaks of. -/
@@ -446,7 +446,7 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
   let ws := words.getState env
   let of (n : Name) : Array Name :=
     let said := (reach env (ws ++ (saidOnce.getState env).map (·.2)) n).toArray.filter fun m => (saidOnce.getState env).any (·.2 == m)
-    ((b.linksOf (.word n)).toArray ++ said).qsort Name.lt |>.toList.eraseDups.toArray
+    ((b.morphismsOf (.word n)).toArray ++ said).qsort Name.lt |>.toList.eraseDups.toArray
   let mine := of e.name
   for o in b do
     if o.name != e.name && o.form.isSome && b.root o.name == b.root e.name && of o.name == mine then
@@ -504,8 +504,8 @@ partial def leanWords (e : Expr) : MetaM (Array String) := do
   | .app .. => do
     let info ← getFunInfo e.getAppFn
     let mut r ← leanWords e.getAppFn
-    -- `kind n` and `link n` are one word: the number only tells the open words apart.
-    if e.getAppFn.isConstOf ``kind || e.getAppFn.isConstOf ``link then return r
+    -- `object n` and `morphism n` are one word: the number only tells the open words apart.
+    if e.getAppFn.isConstOf ``object || e.getAppFn.isConstOf ``morphism then return r
     for (a, i) in e.getAppArgs.zipIdx do
       if (info.paramInfo[i]?.map (·.isExplicit)).getD true then r := r ++ (← leanWords a)
     return r

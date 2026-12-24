@@ -1,0 +1,1 @@
+error: [FAIL] code:automorphism / moves:[human->person, person->human]

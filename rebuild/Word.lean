@@ -23,20 +23,20 @@ initialize words : SimplePersistentEnvExtension Name (Array Name) ←
 
 /-! What is outside Lean: people, documents, events. Nothing is known of such a thing but what is said of it in CSCL, so
 the `n`th kind and the `n`th link are left open. What is proved of them holds whatever they are. -/
-opaque Outside : Type
+opaque Element : Type
 /-- Each thing outside is of one kind, so what is of one kind is of no other. -/
-opaque kindOf : Outside → Nat
-def kind (n : Nat) (x : Outside) : Prop := kindOf x = n
-opaque link : Nat → Outside → Outside → Prop
+opaque objectOf : Element → Nat
+def object (n : Nat) (x : Element) : Prop := objectOf x = n
+opaque morphism : Nat → Element → Element → Prop
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
-def Sentence (x : Outside) : Prop := kind 0 x
-opaque content : Outside → Prop → Prop
+def Sentence (x : Element) : Prop := object 0 x
+opaque content : Element → Prop → Prop
 /-- What someone wants to hold. Nothing follows from it about what holds. -/
 opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Outside, ``kindOf, ``kind, ``link, ``ToHold, ``Sentence, ``content].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Element, ``objectOf, ``object, ``morphism, ``ToHold, ``Sentence, ``content].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 
@@ -190,7 +190,7 @@ partial def openWords (env : Environment) (n : Name) : Option (Array Nat) :=
         let apps := collect v #[]
         if apps.contains none then none else
         let hit := apps.foldl (fun h x => match x with | some k => if h.contains k then h else h.push k | none => h) hit
-        go ((v.getUsedConstants.toList.filter fun c => c != ``kind && c != ``link) ++ todo) seen hit
+        go ((v.getUsedConstants.toList.filter fun c => c != ``object && c != ``morphism) ++ todo) seen hit
   go [n] {} #[]
 where
   /-- The numbers put to `kind` and `link`. -/
@@ -200,9 +200,9 @@ where
       let f := e.getAppFn
       let args := e.getAppArgs
       let r := args.foldl (fun r a => collect a r) (if f.isConst then r else collect f r)
-      if f.isConstOf ``kind || f.isConstOf ``link then r.push ((args[0]?).bind (·.nat?)) else
-      if f.isConstOf ``kindOf then r.push none else r
-    | .const n _ => if n == ``kind || n == ``link || n == ``kindOf then r.push none else r
+      if f.isConstOf ``object || f.isConstOf ``morphism then r.push ((args[0]?).bind (·.nat?)) else
+      if f.isConstOf ``objectOf then r.push none else r
+    | .const n _ => if n == ``object || n == ``morphism || n == ``objectOf then r.push none else r
     | .lam _ t b _ | .forallE _ t b _ => collect b (collect t r)
     | .letE _ t v b _ => collect b (collect v (collect t r))
     | .mdata _ b | .proj _ _ b => collect b r

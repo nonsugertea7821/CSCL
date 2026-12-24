@@ -1,0 +1,1 @@
+error: [FAIL] code:automorphism / moves:[source->program, lean_text->processor, program->source, processor->lean_text, contains->runs_on, runs_on->contains]

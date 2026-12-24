@@ -7,7 +7,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export LEAN_PATH="$out"
-for m in Word Notation Lexicon Front Dict Static Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+for m in Word Category Notation Lexicon Front Dict Static Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
@@ -18,7 +18,7 @@ records() { # source, words
   lean "$3.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$3.txt" || true
 }
 for f in memory refused; do
-  sed -nE 's/^outside (kind|link) ([a-z_]+)$/\2/p; s/^(concept|record) ([a-z_]+) .*/\2/p' samples/static/$f.cscl | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
+  sed -nE 's/^(object|morphism) ([a-z_]+)$/\2/p; s/^(concept|record) ([a-z_]+) .*/\2/p' samples/static/$f.cscl | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
   sed "/^--/!{
 $(cat "$out/$f.sed")
 }" samples/static/$f.cscl > "$out/$f.n.cscl"
@@ -27,7 +27,7 @@ $(cat "$out/$f.sed")
   records "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/$f.n" & pids="$pids $!"
 done
 
-for f in shape shape_refused; do
+for f in shape shape_refused moved_pair moved_group moved_turn; do
   # The sentences to ask, one on a line, are no part of the source.
   ask=""; [ -f samples/static/$f.ask ] && ask=" ask $(sed 's/.*/"&"/' samples/static/$f.ask | paste -sd,)"
   printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#shape "%s" in "samples/static/shape.ja.cscl"%s\nend Memory\n' "samples/static/$f.cscl" "$ask" > "$out/$f.lean"
@@ -81,8 +81,8 @@ for f in memory refused; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:rebuild / code:records_differ / of:$f"; exit 1; }
   sed -f "$out/$f.sed" "$out/$f.txt" | diff - "$out/$f.n.txt" || { echo "[FAIL] check:rebuild / code:depends_on_names / of:$f"; exit 1; }
 done
-for f in shape shape_refused; do
+for f in shape shape_refused moved_pair moved_group moved_turn; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:rebuild / code:shape_differs / of:$f"; exit 1; }
 done
-! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean Shape.lean || { echo "[FAIL] check:rebuild / code:language_in_lean"; exit 1; }
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean Shape.lean || { echo "[FAIL] check:rebuild / code:language_in_lean"; exit 1; }
 echo "[OK] check:rebuild"

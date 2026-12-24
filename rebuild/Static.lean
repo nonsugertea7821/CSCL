@@ -54,7 +54,7 @@ syntax why := &"because " ident,+
 syntax instead := &"replaces " ident,+
 syntax reply := &"answers " ident,+
 
-syntax (name := outsideStmt) &"outside " (&"kind " <|> &"link ") ident,+ : cscl_static
+syntax (name := outsideStmt) (&"object " <|> &"morphism ") ident,+ : cscl_static
 syntax (name := wordStmt) conceptCmd : cscl_static
 syntax (name := recordStmt) &"record " ident &" by " ident (&" from " ident)? " : " (&"whether ")? cscl_said
   (ppSpace why)? (ppSpace instead)? (ppSpace reply)? : cscl_static
@@ -117,7 +117,7 @@ def said : TSyntax `cscl_said → CommandElabM Statement := fun stx => do
 def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : CommandElabM Bool := do
   let env ← getEnv
   let ws := (words.getState env).filter fun w => (env.find? w).any fun i => i.type.isForall && i.type.getForallBody.isProp
-  let ids := (ws ++ #[``kind, ``Sentence]).map (mkCIdent ·)
+  let ids := (ws ++ #[``object, ``Sentence]).map (mkCIdent ·)
   let hyps := (← rs.mapM (·.what.term)) ++ more
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
   attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind))
@@ -126,7 +126,7 @@ def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : Comma
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
 def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) := do
   let b : Book := entries.getState (← getEnv)
-  let links (s : Statement) := b.linksOf s.subject ++ b.linksOf s.says
+  let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
   let all := rs.map fun r => (r, links r.what)
   let mut seen := links s
   let mut hit : Array Name := #[]
@@ -246,13 +246,13 @@ def static (stx : Syntax) : CommandElabM Unit := do
   else if k == ``recordStmt then record stx
   else if k == ``askStmt then question (← said ⟨stx.getArg 1⟩)
   else if k == ``outsideStmt then
-    let link' := ((stx.getArg 1).reprint.getD "").trimAscii == "link"
-    for i in (stx.getArg 2).getSepArgs do
+    let link' := ((stx.getArg 0).reprint.getD "").trimAscii == "morphism"
+    for i in (stx.getArg 1).getSepArgs do
       let i : Ident := ⟨i⟩
-      -- Each outside word is the next kind or link that nothing has been said of.
+      -- Each outside word is the next object or morphism that nothing has been said of.
       let n := Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))
-      make { name := ← fresh i } (← if link' then `(@[word] def $i : Outside → Outside → Prop := link $n)
-        else `(@[word] def $i : Outside → Prop := kind $n))
+      make { name := ← fresh i } (← if link' then `(@[word] def $i : Element → Element → Prop := morphism $n)
+        else `(@[word] def $i : Element → Prop := object $n))
   else throwUnsupportedSyntax
 
 syntax (name := staticCmd) "#static " str (" in " str)? : command

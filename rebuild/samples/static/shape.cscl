@@ -1,16 +1,16 @@
-writer, body, entry, processor, source, lean_text, push, force, program, proof, morpheme = outside
+writer, body, entry, processor, source, lean_text, push, force, program, proof, morpheme = object
 statement = sentence
-having    = outside(writer, body)
+having    = morphism(writer, body)
 human     = writer { having(body) }
 me        = writer { having[0](body) }
-by        = outside(entry, writer)
-saying    = outside(entry, statement)
-wanted_by = outside(statement, human)
-contains  = outside(source, lean_text)
-using     = outside(push, force)
-seen_by   = outside(push, human)
-runs_on   = outside(program, processor)
-made_of   = outside(entry, morpheme)
+by        = morphism(entry, writer)
+saying    = morphism(entry, statement)
+wanted_by = morphism(statement, human)
+contains  = morphism(source, lean_text)
+using     = morphism(push, force)
+seen_by   = morphism(push, human)
+runs_on   = morphism(program, processor)
+made_of   = morphism(entry, morpheme)
 
 norm      = statement { wanted_by(human) }
 record    = entry { by(writer), saying(statement) }

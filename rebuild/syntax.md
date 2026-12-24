@@ -311,8 +311,8 @@ together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧ part a o)
 記録は、語の列に代えて、文を持つ。文は中身を持つので、同じ中身の記録・食い違う記録・もう従っている記録を、Lean の証明で見つける。
 
 ```
-outside kind source, lean_text
-outside link contains
+object source, lean_text
+morphism contains
 concept plain is source with no contains lean_text
 
 record plain_source by human: every source must be plain
@@ -332,13 +332,13 @@ ask some source must be (source with contains lean_text)
 ### 記録の次の案（レビュー待ち・未実装）
 
 ```
-outside link containing: source to lean_text
+morphism containing: source to lean_text
 record plain_source by human: every source must be containing no lean_text
 record review by human: every (push using force) must be seen_by human
 record one_morpheme by human: every entry must be made_of most 1 morpheme
 ```
 
-- `is` / `must be` の後に、語のほか、つながり（`outside link`）を直接書く。類の繰り返しを省く。
+- `is` / `must be` の後に、語のほか、つながり（`morphism`）を直接書く。類の繰り返しを省く。
 - 数と打ち消しは、つながりの後、相手の前に置く。
 - つながりには両端の類を書く。補完の候補と、類の取り違えの検出に使う。
 - 試しで見つけた穴: 「どの送信も（原稿の一種）でなければならない」が通る。理由の記録が置き換えられても、それを理由とする記録に知らせが出ない。
@@ -396,10 +396,28 @@ relation more from number to number with at_least from to, no equal from to
 
 問うことは遷移である。前の状態は「まだ答えの無い問い」、後の状態は「証明の付いた答え」。記述する構文から外し、`#shape "…" in "…" ask "push[all] : …"` として呼ぶ。遷移の側の構文ができるまでの仮の置き場所である（`samples/static/shape.ask`）。`YES` は記録から中身の証明が見つかった、`NO` は打ち消しの証明が見つかった、`OPEN` はどちらも見つからなかったことを表す。`OPEN` は「記録からは決まらない」と「証明を見つけられなかった」を区別していない。
 
-`outside` の定義は `kind n`（種類）と `link n`（つながり）で、`n` は宣言した順の番号、`kind` と `link` は中身を伏せた Lean の定数である。測って見つけた穴のうち、両端の宣言と、種類どうしが別物であることは、Lean の中身に入れた（`kind n x` は「x の種類は n」）。名前だけが違う 2 語が別の語として通る穴は残る。旧定義の要請との対応は `uniqueness.md`。
+（旧）`outside` の定義は `kind n`（種類）と `link n`（つながり）で、`n` は宣言した順の番号、`kind` と `link` は中身を伏せた Lean の定数である。測って見つけた穴のうち、両端の宣言と、種類どうしが別物であることは、Lean の中身に入れた（`kind n x` は「x の種類は n」）。名前だけが違う 2 語が別の語として通る穴は残る。旧定義の要請との対応は `uniqueness.md`。
 
-## `outside` は外の圏の宣言
+## 外の圏
 
-`human, source = outside` は外の圏の対象を、`seen_by = outside(source, human)` は射を宣言する。射は関数ではなく関係。恒等と合成は、まだ書いていない。
-対象はつながりの中の位置で決まる。番号を外した宣言全体を自分自身に写す、名前を動かす写し方があれば、動いた語は区別できていない。
-2 語の入れ替えだけでは足りない。種類とつながりを組にして動かすもの、3 語以上を回すものも調べる。
+Lean の外にあるものは、CSCL とは別の圏である。その対象と射に、圏論の語で名を付ける。
+
+```
+human, source = object                  # 対象
+seen_by       = morphism(source, human) # 射。関数ではなく、両端の間の関係
+```
+
+圏の法則は `Category.lean` で仮定なしに証明した。
+
+| 圏論 | 中身 | CSCL での位置 |
+|---|---|---|
+| 恒等射・合成・結合 | 圏の定義。関係がこれを満たす | 種差の入れ子 `a { f(b { g(c) }) }` は、射の合成と同じ（`nested`） |
+| 恒等と逆の一意 | どちらも 1 つしか無い | 関手や同型を語る土台 |
+| 同型 | 反射・対称・推移。関手で保たれる | 同じ対象を 2 語で指すことに当たる。構文からの検出は未実装 |
+| 対象の自己同型 | 群をなす | 同上 |
+| 米田の補題 | 対象は、入ってくる射で同型を除いて決まる | 対象の意味は、つながりの中の位置で決まる |
+| 宣言全体の自己同型 | 宣言を保ったまま名前を動かす写し方 | 動く語は名前でしか区別できないので `code:automorphism` で拒む |
+
+対象どうしの同型と、宣言全体の自己同型は別のもの。射の無い `human, person` は、同型ではないが、入れ替えても宣言は変わらない。
+自己同型は、2 語の入れ替え、組ごとの入れ替え、3 語以上を回すものを同じ手順で探す。
+定義は略記なので、定義を増やしても区別は増えない。区別を増やすのは、射の両端と、事実や規範の主張だけである。

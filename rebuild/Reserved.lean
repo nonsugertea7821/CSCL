@@ -11,9 +11,9 @@ given both : Prop → Prop → Prop := And
 given deny : Prop → Prop := Not
 given follow : Prop → Prop → Prop := fun p q => p → q
 given norm : Prop → Prop := fun p => ToHold p
-given source : Outside → Prop := kind 1
-given lean_text : Outside → Prop := kind 2
-given contains : Outside → Outside → Prop := link 3
+given source : Element → Prop := object 1
+given lean_text : Element → Prop := object 2
+given contains : Element → Element → Prop := morphism 3
 -- written with words only
 @[word] def any {α β : Type} (r : α → β → Prop) (t : β → Prop) (x : α) := there fun y => both (r x y) (t y)
 @[word] def none {α β : Type} (r : α → β → Prop) (t : β → Prop) (x : α) := deny (any r t x)

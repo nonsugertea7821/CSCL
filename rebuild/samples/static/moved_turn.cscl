@@ -1,0 +1,4 @@
+source, push, program = object
+contains = morphism(source, push)
+using    = morphism(push, program)
+runs_on  = morphism(program, source)
