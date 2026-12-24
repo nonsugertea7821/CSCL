@@ -84,3 +84,9 @@ carried_on  = report { because(one_example), saying(explanation[1..] : explanati
 born_from   = morphism(source, example)
 scene_first = interpretation { because(to_draw), saying(must(source[1..] : source { born_from(example) })) }
 scene_taken = report { because(scene_first), saying(source[1..] : source { born_from(example) }) }
+
+-- The one it is explained to writes programs, so it starts from what such a one knows. Trying it, one more unseen conflict was found.
+programmer = object
+given_to   = morphism(explanation, programmer)
+for_programmers = interpretation { because(one_example), saying(must(explanation[all] : explanation { given_to(programmer) })) }
+told_so         = report { because(for_programmers), saying(explanation[1..] : explanation { given_to(programmer) }) }

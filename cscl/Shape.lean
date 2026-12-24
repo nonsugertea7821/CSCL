@@ -1,4 +1,4 @@
-import Instance
+import Static
 import Category
 
 /-! A notation told by its marks, not by its words, so that it cannot be taken for a natural language.
@@ -501,7 +501,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
-      logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}]"
+      logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
     for (w, code, r) in ← withRef p breaches do
       logErrorAt p m!"[FAIL] word:{w.getString!} / code:{code} / of:{r.getString!}"
     if shown.isSome then showWords env

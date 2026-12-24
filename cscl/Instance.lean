@@ -1,4 +1,4 @@
-import Static
+import Lexicon
 
 /-! Where no proof is found, a case in which the statement fails says more than that none was found: which premise is missing, or
 that there is a hole. It is looked for among a few things of each object. What is found is looked at once more by plain counting;
@@ -9,6 +9,17 @@ set_option autoImplicit false
 open Lean Meta Elab Command
 
 namespace Cscl
+
+/-- `all`: every or some; `denied`: "not"; `norm`: "must be", what is to hold, against "is", what holds.
+The two are kept apart: a rule that is broken is no contradiction, and nothing follows about the one from the other. -/
+structure Statement where
+  norm : Bool
+  all : Bool
+  denied : Bool
+  subject : Target
+  says : Target
+  deriving Inhabited
+
 
 /-- The least and the most that a differentia allows. -/
 def Quant.bounds : Quant → Nat × Option Nat
@@ -137,18 +148,5 @@ def World.find (b : Book) (premises : Array Statement) (more : World → Option 
     let root (n : Name) := (b.flat (.word n)).1.getString!
     return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => things.flatMap fun i => things.filterMap fun j =>
       if a[w.pair h i j]! == some true then some s!"{f.getString!}({root x}.{i + 1}, {root y}.{j + 1})" else none)
-
-/-- Look for a proof of the statement, or of its denial; without either, for a case in which it fails.
-`UNPROVED`: no proof was found, which does not say that there is none, unless there is such a case. -/
-def question (s : Statement) : CommandElabM Unit := do
-  let b : Book := entries.getState (← getEnv)
-  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
-  let near ← bearing ((records.getState (← getEnv)).filter (·.what.norm == s.norm)) s
-  let t ← s.term
-  if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"
-  else if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"
-  else match World.find b (near.map (·.what)) (fun w => return [.not (← w.says s)]) (b.morphismsOf s.subject ++ b.morphismsOf s.says) with
-    | some (_, ls) => logInfo m!"[UNPROVED] {text} / fails_when:[{", ".intercalate ls}]"
-    | none => logInfo m!"[UNPROVED] {text}"
 
 end Cscl

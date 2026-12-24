@@ -1,167 +1,125 @@
-# はじめて書く人へ
+# プログラマのための CSCL 入門: 認証を例に
 
-学校の委員会で、「部費の申請を、出した本人が承認してはいけない」という決まりを作るとします。
-空の画面から、これを CSCL で書いてみます。
+CSCL でまず書くのは、処理ではなく**仕様**です。データモデルと「常に成り立つべきこと」を書くと、抜けている仕様を反例で返します。
+テストは選んだ入力だけを試しますが、`[YES]` と出たものは、書いた前提を満たす**全ての場合**で成り立ちます。
 
-## 1. 困る場面を 1 つ思い浮かべる
+知っているものとの対応はこうです。
 
-決まりの文をそのまま書こうとしないでください。難しくなります。
-先に、**実際に起きたら困ること**を 1 つ、名前を付けて思い浮かべます。
-
-> 佐藤さんが部費の申請を出した。それを、佐藤さんが承認した。
-
-## 2. 見たままを打つ
-
-起きたことを 1 行に 1 つ打ちます。形はいつも「もの 動詞 もの」。名前の代わりに番号を付けます。
-
-```
-request.1 approved_by human.1
-request.1 made_by human.1
-```
-
-- 1 行目は「申請 1 は、人 1 に承認された」、2 行目は「申請 1 は、人 1 に出された」。
-- **同じものには同じ番号。** 佐藤さんはどちらの行でも `human.1` です。
-- 話の中心にしたいもの（ここでは申請）を、1 行目の最初に置きます。
-
-考えるのはここまでです。これを `scene.txt` に保存します。
-
-## 3. 定義は道具に書かせる
-
-```
-sh cscl/draw.sh scene.txt self_made 辞書のファイル
-```
-
-`self_made` は、この場面に付ける名前です。次が返ります。
-
-```
-request, human = object
-approved_by = morphism(request, human)
-made_by = morphism(request, human)
-self_made = request { approved_by(_, human { made_by(_request, _) }) }
-```
-
-```
-[SHOW] word:self_made / reads:ある「その申請を出した人」が承認した申請 / such_as:[approved_by(request.1, human.1), made_by(request.1, human.1)]
-```
-
-見るのは `reads` です。**言いたかったことと同じなら、それで合っています。** 違ったら、定義ではなく 2 の場面を直します。
-たとえば 2 行目を `request.2` にすると、「ある『**ある**申請を出した人』が承認した申請」になります。別の申請でもよくなってしまいました。
-
-辞書は、`request` を「申請」と読む、などを書いたファイルです。無くても定義は出ます（読みは出ません）。
-
-## 4. 聞かれたことに答える
-
-この例では、もう 1 行返ってきます。
-
-```
-error: [FAIL] code:automorphism / moves:[approved_by->made_by, made_by->approved_by]
-```
-
-「`approved_by` と `made_by` は、名前のほかに何が違うのか」と聞かれています。
-違いを 1 つ答えます。申請を出す人は 1 人だけ、承認する人は何人でもよい、としましょう。
-
-```
-one_maker = request[all] : request { made_by[1](_, human) }
-```
-
-`[1]` は「ちょうど 1」、`[all]` は「どれも」。「どの申請も、出した人はちょうど 1 人」です。
-
-## 5. 禁止する
-
-最後に、1 の場面を「無い」と言います。
-
-```
-proper = request[all] : not(self_made)
-```
-
-`:` は「〜は…だ」、`not` は「でない」。「どの申請も、`self_made` でない」です。
-
-出た定義と、4 と 5 の行を 1 つのファイルにまとめます（`samples/approval.cscl` が完成品です）。`sh cscl/try.sh 原稿 辞書` で確かめると、
-`self_made` の例が `none_found`（見つからない）に変わっています。禁止できました。
-
-まとめると、頭の中はこの順です。
-
-**困る場面 → 番号を付けて打つ → 読みを見る → 違いを答える → 「それは無い」と書く**
-
-# 出てきた定義の読み方
-
-自分で直したくなったときに読んでください。規則は 1 つだけです。
-
-`object` は「これは名詞」、`morphism` は「これは 2 つの名詞をつなぐ動詞」という印です。
-かっこの中はつなぐ順番で、`approved_by` も `made_by` も（申請, 人）。**この順番は、ずっと変わりません。**
-
-## 規則: 説明したいものの場所に `_` を置く
-
-「人が承認した申請」と書きたいとします。説明したいのは**申請**です。
-
-```
-request { approved_by(_, human) }
-```
-
-- まず、説明したいもの（`request`）を書く。
-- `{ }` の中に、どんな申請なのかを動詞で書く。
-- 動詞のかっこは（申請, 人）の順。説明したい**申請の場所を `_` にする**。
-
-「申請を出した人」なら、説明したいのは**人**なので、人の場所が `_` になります。
-
-```
-human { made_by(request, _) }
-```
-
-| 日本語 | 書き方 | `_` の場所 |
+| CSCL | SQL なら | 型で言えば |
 |---|---|---|
-| 人が承認した**申請** | `request { approved_by(_, human) }` | 申請 |
-| 申請を出した**人** | `human { made_by(request, _) }` | 人 |
+| `account = object` | テーブル | 型（中身は空） |
+| `belongs_to = morphism(session, account)` | 中間テーブル（多対多） | `(s: Session, a: Account) => boolean` |
+| `session { belongs_to(_, account) }` | `WHERE EXISTS (...)` で絞ったビュー | 絞り込んだ型 |
+| `session[all] : session { belongs_to[1](_, account) }` | `NOT NULL` の外部キー列 `account_id` | フィールド `account: Account` |
 
-規則はこれで終わりです。
+列や `NULL` はありません。関係は全部 `morphism` で、多対多から始まり、制約を足して狭めます。
 
-## 言葉をくわしくする
+## 1. データモデルを書く
 
-「人が承認した申請」の「人」を、「申請を出した人」に置きかえます。数学で文字に式を代入するのと同じです。
+`auth.cscl` を作り、テーブルを考えるつもりで書きます。
 
 ```
-request { approved_by(_, human                        ) }    人              が承認した申請
-request { approved_by(_, human { made_by(request, _) }) }    申請を出した人  が承認した申請
+account, password, session, failure = object
+belongs_to  = morphism(session, account)     # セッションは、アカウントに属する
+used        = morphism(session, password)    # セッションは、パスワードを使って始めた
+opens       = morphism(password, account)    # パスワードは、アカウントを開く
+happened_on = morphism(failure, account)     # 失敗は、アカウントに起きた
+
+one_owner    = session[all] : session { belongs_to[1](_, account) }
+one_password = session[all] : session { used[1](_, password) }
 ```
 
-`human` だった所に、上で書いた `human { ... }` がそのまま入りました。
+失敗の回数は、数の列ではなく「`failure` が何件あるか」で書きます。
 
-`_` が 2 つありますが、迷ったら**すぐ外の `{` の左を見ます**。左の `_` は `request`、右の `_` は `human` です。
+## 2. 条件に名前を付ける
 
-## 「ある申請」を「その申請」にする
+コードなら `isLocked(account)` を書くところです。
 
-今の書き方には、すき間があります。
+```
+locked = account { happened_on[3..](failure, _) }     # 失敗が 3 件以上起きたアカウント
+```
 
-> **ある**申請を出した人が承認した申請
+読み方は「`account` のうち、`{ }` の条件を満たすもの」です。`_` は `this` に当たります。
+引数の順は宣言どおり（失敗, アカウント）で、いま説明しているアカウントの位置に `_` を置きます。
 
-これだと、佐藤さんが、田中さんの申請を承認しただけでも当てはまります。佐藤さんも別の申請を出していれば、「ある申請を出した人」だからです。
-言いたいのは「**その**申請を出した人」です。前に `_` を付けると「その」になります。
+## 3. 保証したいことを問う
 
-| 書き方 | 意味 |
+「ロックされたアカウントに、生きているセッションは無い」はずです。問います。
+
+```
+sh cscl/try.sh auth.cscl 辞書 'locked[all] : account { belongs_to[0](session, _) }'
+```
+
+```
+[UNPROVED] ... / fails_when:[happened_on(failure.1, account.1), happened_on(failure.2, account.1), happened_on(failure.3, account.1), belongs_to(session.1, account.1), ...]
+```
+
+反例は「失敗が 3 件あるのに、`session.1` が属している」です。ログイン中に、別の場所から 3 回失敗されるとこうなります。
+**ロックした時に既存のセッションを切るのか**を、まだ決めていなかったわけです。切ると決めたなら、書き足します。
+
+```
+cut_off = locked[all] : account { belongs_to[0](session, _) }
+```
+
+切らないと決めたなら、この保証のほうが間違いです。どちらにするかは人が決めます。
+
+## 4. 起きてはならない状態を書く
+
+次は「別のアカウントのパスワードで始めたセッション」です。モデルでは防げているでしょうか。
+
+```
+stolen = session { belongs_to(_, account { opens[0](password { used(_session, _) }, _) }) }
+```
+
+入れ子は、コードを内側に辿るのと同じ順に読みます。
+
+| 部分 | 意味 |
 |---|---|
-| `request` | **ある**申請（どれでもよい） |
-| `_request` | **その**申請（今、説明している申請） |
+| `session { belongs_to(_, account { ... }) }` | 次のようなアカウントに属するセッション |
+| `account { opens[0](password { ... }, _) }` | 次のようなパスワードが、1 つも開かないアカウント |
+| `password { used(_session, _) }` | **その**セッションが使ったパスワード |
+
+`_session` は、外側の `session` を指します。クロージャで外の変数を使うのと同じです。
+ただの `session` は「どれかのセッション」で、内側で同じ名前の新しい変数を作ったことになります。
+
+`session[all] : not(stolen)` を問うと、これも反例が返ります（`opens` が 1 つも無いのに、`used` がある）。照合の規則を書いていなかったので、足します。
 
 ```
-self_made = request { approved_by(_, human { made_by(_request, _) }) }
+right_password = session[all] : not(stolen)
 ```
 
+## 5. 足した規則から何が言えるか
 
-## 練習
+```
+[NO]  あるセッションは、ロックされたアカウントに属する             / from:[cut_off]
+[YES] どのセッションも、失敗が 2 件以下のアカウントに属する        / from:[one_owner, cut_off]
+[YES] どのセッションも、パスワードが開くアカウントに属する         / from:[one_owner, right_password]
+```
 
-「2 人以上が承認した申請」を書いてください。数は動詞のすぐ後ろに付けます。`[1]` はちょうど 1、`[2..]` は 2 以上、`[..2]` は 2 以下、`[0]` は無し。
+（読みは短くしています。）`from` は根拠にした規則です。規則を 1 つ消すと、何が言えなくなるかが分かります。
+`hold_together:yes` は、規則どうしが矛盾していないことを表します。`[UNPROVED]` で反例も出ないときは、何も分かっていません。
 
-<details><summary>答え</summary>
+## 6. 処理を書く
 
-`request { approved_by[2..](_, human) }`。説明したいのは申請なので、申請の場所が `_` です。
+ここから先の `login` の書き方は**案で、まだ動きません**（`change.md`）。今の案ではこうなります。
 
-</details>
+```
+login = change(account, password)
+right = account { opens(_password, _), happened_on[..2](failure, _) } -> account { belongs_to[+1](session, _), happened_on[0](failure, _) }
+wrong = account { opens[0](_password, _) }                            -> account { happened_on[+1](failure, _) }
+login = right | wrong
+```
 
-## よくある間違い
+`前の状態 -> 後の状態` で、書かなかったものは変わりません。目指しているのは、ここで 3 と 4 の規則を破る処理を拒むことです。
+この `wrong` は、3 回目の失敗でセッションを切っていないので `cut_off` を破ります。
 
-| 書いたもの | 返ってくるもの | 直し方 |
-|---|---|---|
-| `human { made_by(_, request) }` | `wrong_kind / expected:request / found:human` | 順番が逆。`made_by` はいつも（申請, 人） |
-| `human { made_by(request, _request) }` | `itself_missing` | `_` が無い。説明したい「人」の場所に `_` を置く |
+## 書くときの順番
 
-全部を通した見本は `samples/approval.cscl` と `samples/approval.ja.cscl`（辞書）にあります。くわしい決まりは `state.md` です。
+1. データモデルを書く（`object` と `morphism`、外部キーに当たる制約）
+2. `isXxx` に当たる条件に名前を付ける
+3. 保証したいことを問い、反例を見る
+4. 反例が困るものなら規則を足す。困らないものなら、保証のほうを直す
+5. 3 に戻る
+
+完成品は `samples/auth.cscl`、辞書（読みの日本語）は `samples/auth.ja.cscl`、構文の一覧は `state.md` です。
+具体的な行を並べて `{ }` を作らせる `draw.sh` もあります（例は `samples/approval.scene`）。

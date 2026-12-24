@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export LEAN_PATH="$out"
-for m in Word Category Notation Lexicon Front Dict Static Instance Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+for m in Word Category Notation Lexicon Front Dict Instance Static Shape; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
 
@@ -23,6 +23,7 @@ for f in $shapes; do
   notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
 done
 notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
+notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
@@ -90,12 +91,13 @@ for f in $shapes; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
 done
 if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi
+diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sample_differs / of:auth"; exit 1; }
 for f in shape shape_refused ends memory outside; do
   # Lines are not the same: the comments are left out. A label is no name.
   sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
   sed "s/line:[0-9]*/line/" "$out/$f.n.txt" | diff "$out/$f.want" - || { echo "[FAIL] check:language / code:depends_on_names / of:$f"; exit 1; }
 done
-! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Static.lean Instance.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Front.lean Dict.lean Instance.lean Static.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
 # The canon that a session is given is the canon of the memory.
 sed -n '/^```$/,/^```$/p' ../.claude/output-styles/cscl-canon.md | sed '/^```$/d' | diff ../memory/canon.cscl - || { echo "[FAIL] check:language / code:canon_differs / of:output_style"; exit 1; }
 echo "[OK] check:language"

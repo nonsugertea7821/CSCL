@@ -1,2 +1,2 @@
-error: [FAIL] code:automorphism / moves:[human->person, person->human]
+error: [FAIL] code:automorphism / moves:[human->person, person->human] / wanted:"what holds of one and not of the other"
 [INFO] uses:0 / limit:7 / of: / reaches:0 / limit:59 / of:
