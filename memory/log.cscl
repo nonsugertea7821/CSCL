@@ -46,3 +46,9 @@ needs      = morphism(syntax, explanation)
 belongs_to = morphism(reading, language)
 plain_to_read = interpretation { because(to_be_read), saying(must(syntax[all] : syntax { needs[0](explanation) })) }
 not_yet_plain = report { because(plain_to_read), saying(syntax[1..] : syntax { needs(explanation) }) }
+
+-- The name stays; it is what the name stands for that is strange, so it is shown by an example first.
+example = object
+starts_from = morphism(explanation, example)
+shown_first = interpretation { because(plain_to_read), saying(must(explanation[all] : explanation { starts_from(example) })) }
+was_shown   = report { because(shown_first), saying(explanation[1..] : explanation { starts_from(example) }) }
