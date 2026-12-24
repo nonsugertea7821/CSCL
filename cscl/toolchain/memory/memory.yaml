@@ -831,6 +831,13 @@ individuals:
   mem_turn_75: {is: m_turn}
   mem_m_step_split: {is: m_measure}
   mem_m_nested_checkout: {is: m_measure}
+  mem_m_core_unordered: {is: m_measure}
+  mem_m_core_operators: {is: m_measure}
+  mem_m_laws_give_kind: {is: m_measure}
+  mem_m_transition_proof: {is: m_measure}
+  mem_o_relation_identity: {is: m_open, val: {order: 0.00041}}
+  mem_o_library_in_core: {is: m_open, val: {order: 0.00031}}
+  mem_o_continuant_created: {is: m_open, val: {order: 0.00042}}
   mem_turn_76: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
@@ -873,6 +880,7 @@ individuals:
   mem_f_open_17: {is: m_record}
   mem_f_open_18: {is: m_record}
   mem_f_open_19: {is: m_record}
+  mem_f_open_20: {is: m_record}
   mem_f_measure_0: {is: m_record}
   mem_f_measure_1: {is: m_record}
   mem_f_measure_2: {is: m_record}
@@ -4190,6 +4198,53 @@ facts:
   - {is: v_refer, from: mem_m_nested_checkout, to: org_me}
   - {is: v_measure, from: mem_m_nested_checkout, to: runtime}
   - {is: v_refer, from: mem_turn_76, to: mem_m_nested_checkout}
+  - {is: v_refer, from: mem_m_core_unordered, to: mem_o_step_unordered_differentia}
+  - {is: v_refer, from: mem_m_core_unordered, to: concept_expression}
+  - {is: v_refer, from: mem_m_core_unordered, to: theorem_law}
+  - {is: v_refer, from: mem_m_core_unordered, to: one_structure}
+  - {is: v_refer, from: mem_m_core_unordered, to: org_me}
+  - {is: v_measure, from: mem_m_core_unordered, to: definition}
+  - {is: v_close, from: mem_m_core_unordered, to: mem_o_step_unordered_differentia}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_core_unordered}
+  - {is: v_refer, from: mem_m_core_operators, to: mem_o_step_operator_unit}
+  - {is: v_refer, from: mem_m_core_operators, to: theorem_law}
+  - {is: v_refer, from: mem_m_core_operators, to: definition}
+  - {is: v_refer, from: mem_m_core_operators, to: org_me}
+  - {is: v_measure, from: mem_m_core_operators, to: concept_expression}
+  - {is: v_close, from: mem_m_core_operators, to: mem_o_step_operator_unit}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_core_operators}
+  - {is: v_refer, from: mem_m_laws_give_kind, to: mem_o_step_relation_by_law}
+  - {is: v_refer, from: mem_m_laws_give_kind, to: theorem_law}
+  - {is: v_refer, from: mem_m_laws_give_kind, to: mem_q_operator_primitives}
+  - {is: v_refer, from: mem_m_laws_give_kind, to: mem_m_operator_primitives}
+  - {is: v_refer, from: mem_m_laws_give_kind, to: org_me}
+  - {is: v_measure, from: mem_m_laws_give_kind, to: law_relation}
+  - {is: v_close, from: mem_m_laws_give_kind, to: mem_o_step_relation_by_law}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_laws_give_kind}
+  - {is: v_refer, from: mem_m_transition_proof, to: mem_o_step_transition_functor}
+  - {is: v_refer, from: mem_m_transition_proof, to: theorem_law}
+  - {is: v_refer, from: mem_m_transition_proof, to: mem_q_transition_functor}
+  - {is: v_refer, from: mem_m_transition_proof, to: org_me}
+  - {is: v_measure, from: mem_m_transition_proof, to: exec}
+  - {is: v_close, from: mem_m_transition_proof, to: mem_o_step_transition_functor}
+  - {is: v_refer, from: mem_turn_76, to: mem_m_transition_proof}
+  - {is: v_refer, from: mem_o_relation_identity, to: mem_m_laws_give_kind}
+  - {is: v_refer, from: mem_o_relation_identity, to: mem_o_primitive_choice}
+  - {is: v_refer, from: mem_o_relation_identity, to: law_relation}
+  - {is: v_refer, from: mem_o_relation_identity, to: definition}
+  - {is: v_refer, from: mem_o_relation_identity, to: mem_d_minimal_unit}
+  - {is: v_design, from: mem_o_relation_identity, to: law_relation}
+  - {is: v_refer, from: mem_o_library_in_core, to: mem_m_core_unordered}
+  - {is: v_refer, from: mem_o_library_in_core, to: mem_m_core_operators}
+  - {is: v_refer, from: mem_o_library_in_core, to: mem_o_rebuild}
+  - {is: v_refer, from: mem_o_library_in_core, to: cscl}
+  - {is: v_refer, from: mem_o_library_in_core, to: definition}
+  - {is: v_measure, from: mem_o_library_in_core, to: cscl}
+  - {is: v_refer, from: mem_o_continuant_created, to: mem_m_transition_proof}
+  - {is: v_refer, from: mem_o_continuant_created, to: continuant}
+  - {is: v_refer, from: mem_o_continuant_created, to: v_design}
+  - {is: v_refer, from: mem_o_continuant_created, to: v_execute}
+  - {is: v_design, from: mem_o_continuant_created, to: continuant}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4421,23 +4476,27 @@ facts:
   - {is: v_fold, from: mem_f_open_16, to: mem_o_step_fixed_goal}
   - {is: v_fold, from: mem_f_open_16, to: mem_o_step_replace_checker}
   - {is: v_fold, from: mem_f_open_16, to: mem_o_structured_output}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_0}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_1}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_2}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_3}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_4}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_5}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_6}
-  - {is: v_fold, from: mem_f_open_17, to: mem_f_open_7}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_8}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_9}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_10}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_11}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_12}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_13}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_14}
-  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_15}
-  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_16}
+  - {is: v_fold, from: mem_f_open_16, to: mem_o_relation_identity}
+  - {is: v_fold, from: mem_f_open_17, to: mem_o_library_in_core}
+  - {is: v_fold, from: mem_f_open_17, to: mem_o_continuant_created}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_0}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_1}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_2}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_3}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_4}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_5}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_6}
+  - {is: v_fold, from: mem_f_open_18, to: mem_f_open_7}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_8}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_9}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_10}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_11}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_12}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_13}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_14}
+  - {is: v_fold, from: mem_f_open_19, to: mem_f_open_15}
+  - {is: v_fold, from: mem_f_open_20, to: mem_f_open_16}
+  - {is: v_fold, from: mem_f_open_20, to: mem_f_open_17}
   - {is: v_fold, from: mem_f_measure_0, to: mem_t_count}
   - {is: v_fold, from: mem_f_measure_0, to: mem_t_afc}
   - {is: v_fold, from: mem_f_measure_0, to: mem_t_idx}
@@ -4548,8 +4607,12 @@ facts:
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_shape}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_step_split}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_nested_checkout}
-  - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_first_part}
-  - {is: v_fold, from: mem_f_measure_13, to: mem_m_stdin_hang}
+  - {is: v_fold, from: mem_f_measure_13, to: mem_m_core_unordered}
+  - {is: v_fold, from: mem_f_measure_13, to: mem_m_core_operators}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_laws_give_kind}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_transition_proof}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_output_first_part}
+  - {is: v_fold, from: mem_f_measure_14, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_14, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_14, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_15, to: mem_f_measure_0}
