@@ -53,7 +53,8 @@ run account with password "himitsu", failures 0, limit 0 do
 ## 文法（EBNF）
 
 ```
-source    = { thing | concept | relation | ask | change | claim | run } ;
+source    = { use | thing | concept | relation | ask | change | code | read | claim | run } ;
+use       = "use" string "as" name ;
 
 (* 状態の側: 何が成り立つか *)
 thing     = "thing" name text "has" name text name { "," name text name } ;
@@ -67,21 +68,62 @@ end       = "from" | "to" | "other" ;
 ask       = "ask" name places "when" cond { "," cond } ;
 
 (* 遷移の側: 何が何になるか *)
-change    = "change" name places "when" cond { "," cond }
-            "then" put { "," put } [ "else" put { "," put } ] ;
-put       = name value | name "+" number | name name { value } ;
+change    = "change" name places [ "when" cond { "," cond } ]
+            "then" put { "," put } [ "else" put { "," put } ]
+          | "change" name "of" name "does" name { "," name } ;
+code      = "code" name string ;
+put       = name value | name "+" number | name name [ "+" number ] | name name { value } ;
 
 (* 二つの側をつなぐ *)
-claim     = "claim" name "of" name "gives" [ "no" ] name | "claim" name "beside" name "of" name ;
+claim     = "claim" name "of" name "gives" [ "no" ] name | "claim" name "beside" name "of" name
+          | "claim" name "as" name [ "when" cond { "," cond } ] ;
+read      = "read" name "as" name "through" name "with" part { "," part } ;
+part      = ( name | "by" | "at" ) name ;
 run       = "run" name "with" name literal { "," name literal } "do" step { "," step } ;
 
 places    = "of" name [ "by" name ] [ "at" name ] ;
-cond      = [ "no" ] name [ name ] [ value ] ;
+cond      = [ "no" ] ( name [ name ] [ value ] | name name name | "at" name value ) ;
 value     = number | "by" | "at" [ "+" number ] ;
 step      = name [ string ] [ "at" number ] ;
 literal   = number | string ;
 text      = 二重引用符で囲んだ日本語 ;
 ```
+
+## x86 から積み上げたログイン
+
+`samples/x86/` では、計算機と命令も CSCL で書く。下から順に次の層になる。
+
+| 層 | 原稿 | 内容 |
+|---|---|---|
+| 機械語 | `code` の文 | 命令 1 つごとのバイト列 |
+| 計算機 | `cpu.cscl` | レジスタを部分に持つ `thing cpu` と、命令ごとの `change` |
+| 命令列 | `login.cscl` の `login_code` | 命令の `change` を `does` で並べたもの |
+| 口座 | `login.cscl` の `login` | 計算機に触れない書き方 |
+
+```
+change lea_r8_si_30 of cpu then r8 si + 30
+code lea_r8_si_30 "4C 8D 46 1E"
+
+change check_pin of x86.cpu does x86.cmp_di_ax, x86.cmovne_r8_dx, x86.cmovne_r10_r9
+change login_code of x86.cpu does prepare, check_pin, check_lock, store
+
+read account as x86.cpu through x86.stands with pin x86.ax, failures x86.cx, limit x86.dx, by x86.di, at x86.si
+claim login as login_code when no failures at_least 18446744073709551615, no at at_least 18446744073709551586
+```
+
+`read` は名前空間の間の読み替え。口座のどの部分を、どのレジスタが表すかを書く。
+`claim … as …` は、読み替えてから命令列を動かした結果と、`login` の結果を読み替えたものが同じになることの証明。
+
+動いたことは、本物の CPU で確かめる（`rebuild/check.sh`）。命令と命令の組 19 種と `login_code` を、2,000 通りずつの値で走らせ、`cpu.cscl` の意味と全 40,000 回で一致した。
+
+| 分かったこと | 根拠 |
+|---|---|
+| 上の層の証明は、下の層にそのまま届かない | 「ロックは解けない」は口座の層で証明できる。64 ビットの層では失敗の回数が 2^64 で 0 に戻り、解ける（`round.cscl`、実機でも確認） |
+| 読み替えには条件が要る | 条件を外した `claim` は `not_proved` |
+| 同じ名前を層ごとに使い分けられる | 数の `at_least` と、語の `x86.at_least` |
+| 命令をレジスタの組ごとに書くことになる | 部分の名前を引数に取る書き方が無い |
+| 部分の名前に毎回 `x86.` が付く | `read` では計算機の側と決まっているので省ける |
+| 命令列は手で書いている | `login` から命令列を作る処理は未着手 |
 
 ## 状態の側と遷移の側
 

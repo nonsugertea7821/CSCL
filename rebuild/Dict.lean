@@ -25,4 +25,19 @@ instance {α : Type} [DecidableEq α] (a b : α) : Decidable (equal a b) := infe
 instance (a b : Nat) : Decidable (at_least a b) := inferInstanceAs (Decidable (a ≥ b))
 instance (a b : Nat) : Decidable (more a b) := inferInstanceAs (Decidable (a > b))
 
+/-! ## Words of the machine: 64 bits, so that counting goes round -/
+
+namespace x86
+
+given word "語" : BitVec 64 → Prop := fun _ => True
+given at_least "番以上の" "番以上でない" : BitVec 64 → BitVec 64 → Prop := fun a b => b.toNat ≤ a.toNat
+-- A word of the machine is read as a number. No word stands for a number of 2^64 or more.
+given stands "が表す" "も表さない" : BitVec 64 → Nat → Prop := fun a n => a.toNat = n
+
+instance (a : BitVec 64) : Decidable (word a) := inferInstanceAs (Decidable True)
+instance (a b : BitVec 64) : Decidable (at_least a b) := inferInstanceAs (Decidable (b.toNat ≤ a.toNat))
+instance (a : BitVec 64) (n : Nat) : Decidable (stands a n) := inferInstanceAs (Decidable (a.toNat = n))
+
+end x86
+
 end Cscl

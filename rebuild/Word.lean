@@ -120,6 +120,12 @@ partial def sameTerm (ws : Array Name) (a b : Expr) : MetaM Bool := do
   isDefEq (← write a) (← write b)
 end
 
+/-- The same content, for changes: written out in full they are the same expression. Two programs that come to the same
+by different steps are kept apart, for one concept may have several codes. -/
+def sameChange (ws : Array Name) (a b : Expr) : MetaM Bool := do
+  let write (e : Expr) : MetaM Expr := do Core.betaReduce (← deltaExpand e ws.contains)
+  return (← write a) == (← write b)
+
 /-- `some false`: the same content; `some true`: the same content with the places turned round. -/
 def sameWord (ws : Array Name) (a b : Name) : MetaM (Option Bool) := do
   let ca ← getConstInfo a
@@ -132,7 +138,7 @@ def sameWord (ws : Array Name) (a b : Name) : MetaM (Option Bool) := do
     let eq (zs : Array Expr) : MetaM Bool :=
       let e := (mkAppN (mkConst a us) xs).replaceFVars zs ys
       let e' := mkAppN (mkConst b us) ys
-      if r.isProp then same ws e e' else sameTerm ws e e'
+      if r.isProp then same ws e e' else sameChange ws e e'
     let fits ← (xs.zip ys).allM fun (x, y) => do isDefEq (← inferType x) (← inferType y)
     if fits then if ← eq xs then return some false
     if xs.size > 1 then if ← someOrder xs ys eq then return some true

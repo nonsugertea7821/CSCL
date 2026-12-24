@@ -948,6 +948,11 @@ individuals:
   mem_q_never_word: {is: m_interp}
   mem_m_never_word: {is: m_measure}
   mem_turn_100: {is: m_turn}
+  mem_q_runs: {is: m_interp}
+  mem_d_runs: {is: m_decision}
+  mem_m_runs: {is: m_measure}
+  mem_o_codegen: {is: m_open}
+  mem_turn_101: {is: m_turn}
   mem_m_output_first_part: {is: m_measure}
   mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
@@ -5005,6 +5010,34 @@ facts:
   - {is: v_refer, from: mem_turn_100, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_100, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_100, to: mem_k_index}
+  - {is: v_refer, from: mem_q_runs, to: mem_o_build_syntax}
+  - {is: v_refer, from: mem_q_runs, to: mem_q_structure}
+  - {is: v_refer, from: mem_q_runs, to: executor}
+  - {is: v_refer, from: mem_q_runs, to: org_human}
+  - {is: v_measure, from: mem_q_runs, to: runtime}
+  - {is: v_refer, from: mem_d_runs, to: mem_q_runs}
+  - {is: v_refer, from: mem_d_runs, to: executor}
+  - {is: v_refer, from: mem_d_runs, to: theorem_law}
+  - {is: v_refer, from: mem_d_runs, to: mem_r_root}
+  - {is: v_refer, from: mem_d_runs, to: org_human}
+  - {is: v_measure, from: mem_d_runs, to: executor}
+  - {is: v_refer, from: mem_m_runs, to: mem_d_runs}
+  - {is: v_refer, from: mem_m_runs, to: mem_m_front}
+  - {is: v_refer, from: mem_m_runs, to: mem_q_namespace}
+  - {is: v_refer, from: mem_m_runs, to: executor}
+  - {is: v_refer, from: mem_m_runs, to: org_me}
+  - {is: v_measure, from: mem_m_runs, to: executor}
+  - {is: v_refer, from: mem_o_codegen, to: mem_m_runs}
+  - {is: v_refer, from: mem_o_codegen, to: executor}
+  - {is: v_refer, from: mem_o_codegen, to: mem_d_runs}
+  - {is: v_design, from: mem_o_codegen, to: executor}
+  - {is: v_refer, from: mem_turn_101, to: mem_q_runs}
+  - {is: v_refer, from: mem_turn_101, to: mem_d_runs}
+  - {is: v_refer, from: mem_turn_101, to: mem_m_runs}
+  - {is: v_refer, from: mem_turn_101, to: mem_o_codegen}
+  - {is: v_refer, from: mem_turn_101, to: mem_q_obj}
+  - {is: v_refer, from: mem_turn_101, to: mem_q_norm}
+  - {is: v_refer, from: mem_turn_101, to: mem_k_index}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -5116,6 +5149,7 @@ facts:
   - {is: v_fold, from: mem_f_interp_13, to: mem_q_unsafe_refer}
   - {is: v_fold, from: mem_f_interp_13, to: mem_q_empty_word}
   - {is: v_fold, from: mem_f_interp_13, to: mem_q_never_word}
+  - {is: v_fold, from: mem_f_interp_13, to: mem_q_runs}
   - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_0}
   - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_1}
   - {is: v_fold, from: mem_f_interp_14, to: mem_f_interp_2}
@@ -5286,6 +5320,7 @@ facts:
   - {is: v_fold, from: mem_f_open_19, to: mem_o_build_memory}
   - {is: v_fold, from: mem_f_open_19, to: mem_o_run_parallel}
   - {is: v_fold, from: mem_f_open_19, to: mem_o_memory_says}
+  - {is: v_fold, from: mem_f_open_19, to: mem_o_codegen}
   - {is: v_fold, from: mem_f_open_20, to: mem_f_open_0}
   - {is: v_fold, from: mem_f_open_20, to: mem_f_open_1}
   - {is: v_fold, from: mem_f_open_20, to: mem_f_open_2}
@@ -5457,7 +5492,8 @@ facts:
   - {is: v_fold, from: mem_f_measure_18, to: mem_m_unsafe_refer}
   - {is: v_fold, from: mem_f_measure_18, to: mem_m_empty_word}
   - {is: v_fold, from: mem_f_measure_18, to: mem_m_never_word}
-  - {is: v_fold, from: mem_f_measure_18, to: mem_m_output_first_part}
+  - {is: v_fold, from: mem_f_measure_18, to: mem_m_runs}
+  - {is: v_fold, from: mem_f_measure_19, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_measure_19, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_19, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_19, to: mem_t_term_cost}
@@ -5546,6 +5582,7 @@ facts:
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_lean_backend}
   - {is: v_fold, from: mem_f_decision_7, to: mem_d_source_only}
   - {is: v_fold, from: mem_f_decision_8, to: mem_d_unsafe_refer}
+  - {is: v_fold, from: mem_f_decision_8, to: mem_d_runs}
   - {is: v_fold, from: mem_f_decision_8, to: mem_d_canon_style}
   - {is: v_fold, from: mem_f_decision_8, to: mem_d_term_nodes_2}
   - {is: v_fold, from: mem_f_decision_8, to: mem_d_term_nodes_3}
@@ -5656,6 +5693,7 @@ facts:
   - {is: v_fold, from: mem_f_turn_11, to: mem_turn_98}
   - {is: v_fold, from: mem_f_turn_12, to: mem_turn_99}
   - {is: v_fold, from: mem_f_turn_12, to: mem_turn_100}
+  - {is: v_fold, from: mem_f_turn_12, to: mem_turn_101}
   - {is: v_fold, from: mem_f_turn_12, to: mem_turn_63}
   - {is: v_fold, from: mem_f_turn_13, to: mem_f_turn_0}
   - {is: v_fold, from: mem_f_turn_13, to: mem_f_turn_1}
