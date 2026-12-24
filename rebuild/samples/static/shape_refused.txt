@@ -5,3 +5,5 @@ error: line:8 / [FAIL] code:range_empty
 [OK] record:rule / どの原稿もどのLean文も含まない原稿でなければならない
 error: [FAIL] word:Memory.again / code:same_content / as:Memory.rule
 error: line:11 / [FAIL] record:other / code:contradicts / of:[rule]
+error: line:12 / [FAIL] code:range_missing / expected:[[all], [1..]]
+error: line:13 / [FAIL] code:range_here / expected:[[all], [1..]]

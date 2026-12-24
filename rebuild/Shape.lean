@@ -17,11 +17,12 @@ declare_syntax_cat shape_said (behavior := both)
 declare_syntax_cat shape_stmt (behavior := both)
 
 syntax shapeRange := "[" (num)? (".." (num)?)? "]"
+syntax shapeAll := atomic("[" &"all") "]"
 syntax ident ("{" shape_dif,+ "}")? : shape_con
 syntax (name := shapeDif) ident (shapeRange)? "(" (num <|> shape_con) ")" : shape_dif
-/-- Without a range the left side is meant whole. -/
-syntax (name := shapePlain) shape_con (shapeRange)? ":" shape_con : shape_said
-syntax (name := shapeNot) shape_con (shapeRange)? ":" &"not" "(" shape_con ")" : shape_said
+/-- How much of the left side is meant has to be written: `[all]` or `[1..]`. -/
+syntax (name := shapePlain) shape_con (shapeAll <|> shapeRange)? ":" shape_con : shape_said
+syntax (name := shapeNot) shape_con (shapeAll <|> shapeRange)? ":" &"not" "(" shape_con ")" : shape_said
 syntax (name := shapeMust) &"must" "(" shape_said ")" : shape_said
 
 syntax (name := shapeOutside) ident,+ "=" &"outside" ("(" ident "," ident ")")? : shape_stmt
@@ -91,9 +92,10 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
     let s ← shapeSaid (stx.getArg 2)
     if s.norm then throwErrorAt stx "[FAIL] code:must_twice"
     return { s with norm := true }
-  let all := (stx.getArg 1).getNumArgs == 0
+  if (stx.getArg 1).getNumArgs == 0 then throwErrorAt stx "[FAIL] code:range_missing / expected:[[all], [1..]]"
+  let all := ((stx.getArg 1).getArg 0).getKind == ``shapeAll
   unless all do
-    unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx "[FAIL] code:range_here / expected:[1..]"
+    unless (← range (stx.getArg 1)) == [.some] do throwErrorAt stx "[FAIL] code:range_here / expected:[[all], [1..]]"
   let denied := stx.getKind == ``shapeNot
   let (a, b) := (← shapeCon (stx.getArg 0), ← shapeCon (stx.getArg (if denied then 5 else 3)))
   -- Things of different kinds are never one another: such a claim is a slip.
