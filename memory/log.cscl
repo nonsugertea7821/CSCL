@@ -139,3 +139,7 @@ written_as = morphism(command, byte)
 file_runs     = interpretation { because(ground_first), saying(must(file[1..] : file { gives_back(value), relies_on[1](language) })) }
 file_ran      = report { because(file_runs), meeting(file_told), saying(file[1..] : file { gives_back[1](value), consists_of(byte) }) }
 command_bytes = aim { because(file_runs), saying(must(command[all] : command { written_as(byte), turns_into[1](change) })) }
+
+-- An instruction tried with the notation for states alone: with two states in one sentence, "that state" does not tell which.
+points_to = morphism(syntax, state)
+which_state = report { because(command_bytes), saying(syntax[1..] : syntax { points_to[0](state) }) }

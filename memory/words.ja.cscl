@@ -85,3 +85,4 @@ verb worth "当た" ru after ni
 verb relies_on "頼" ru after ni
 verb gives_back "返" su after o turned ga
 verb written_as "記" su after de done
+verb points_to "指" su after o turned ni passive
