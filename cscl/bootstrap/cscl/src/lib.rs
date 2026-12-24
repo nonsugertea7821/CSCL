@@ -1,4 +1,5 @@
 //! cscl: 概念体系制御言語の bootstrap の道具。実行ファイル（main.rs）と検査（tests）が、同じ関数を使う。
+pub mod report;
 pub mod eval;
 pub mod find;
 pub mod limits;

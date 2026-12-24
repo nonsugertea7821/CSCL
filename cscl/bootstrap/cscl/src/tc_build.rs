@@ -1,4 +1,5 @@
 //! 体系の構築と検査の入口（type_checker.py の gather・build・check_all・main の移植）。
+use crate::report::{line, one, State};
 use crate::tc::*;
 use crate::tc_o::*;
 use crate::val::*;
@@ -608,18 +609,18 @@ pub fn run(args: Vec<String>) -> i32 {
     let out = checkers(&b);
     let errs = errors();
     if !errs.is_empty() {
-        println!("検査に失敗: {} 件", errs.len());
+        println!("{}", line(State::Fail, &[("check", one("tc")), ("errors", one(errs.len()))]));
         for e in &errs {
-            println!(" - {e}");
+            println!("{}", line(State::Fail, &[("check", one("tc")), ("error", one(e))]));
         }
         return 1;
     }
     let n = &t.o.nodes;
     let verbs = n.values().filter(|x| x.has("holds") || x.has("pre")).count();
-    println!("検査に成功: ノード {}（うち動詞の語根 {verbs}、役割 {}）、基礎の関係 {}、分類の軸 {}、領域 {}", n.len(), t.roles.len(), t.o.base.len(), t.o.axes.len(), b.dm.len());
+    println!("{}", line(State::Ok, &[("check", one("tc")), ("nodes", one(n.len())), ("verb_roots", one(verbs)), ("roles", one(t.roles.len())), ("base_relations", one(t.o.base.len())), ("axes", one(t.o.axes.len())), ("domains", one(b.dm.len()))]));
     for (dom, r) in &out {
         if r.truthy() {
-            println!("  {dom}: {}", r.repr());
+            println!("{}", line(State::Info, &[("check", one("tc")), ("domain", one(dom)), ("result", one(r.repr()))]));
         }
     }
     0

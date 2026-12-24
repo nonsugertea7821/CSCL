@@ -7,6 +7,7 @@
 //!   文書 C3.1 変えた結果の文書が、限界の検査と否定形の検査に通る / C3.2 変えた Lean ファイルが `autoImplicit false` を持つ
 //!   カノン C4.1〜C4.9、参照 C5.1〜C5.3、分類 C6.1
 //! 閾値は置かない。規範は、基準との比較（傾きの 2 は、人の記述の数）。
+use crate::report::{line, one, State};
 use crate::canon::tree_hash;
 use crate::canon2::{mem_dir, turn_ref};
 use crate::tc::*;
@@ -565,9 +566,9 @@ pub fn run(args: Vec<String>) -> i32 {
         row("C6.1", un.is_empty() && tc.0 == 0, format!("unmapped={} purpose={} norm={} record={}", Val::List(un).repr(), nodes("目的"), nodes("規範"), nodes("記憶")));
     }
     // 表の並びは、検査の番号でなく、書いた順
-    println!("| check | result | detail |\n|---|---|---|");
     for x in &rows {
-        println!("| {} | {} | {} |", x.id, if x.ok { "PASS" } else { "FAIL" }, x.detail);
+        let state = if x.ok { State::Ok } else { State::Fail };
+        println!("{}", line(state, &[("check", one(&x.id)), ("detail", one(&x.detail))]));
     }
     if let Some(p) = jout {
         let rv: Vec<Val> = rows.iter().map(|x| {

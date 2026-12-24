@@ -55,7 +55,7 @@ fn push_exit_check(cmd: &str, cwd: Option<&str>) {
     let out = std::process::Command::new(exe).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &dir).current_dir(&dir).output();
     let Ok(o) = out else { return };
     let text = String::from_utf8_lossy(&o.stdout).to_string();
-    let fails: Vec<String> = text.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.chars().take(160).collect()).collect();
+    let fails: Vec<String> = text.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| l.chars().take(160).collect()).collect();
     if fails.is_empty() {
         return;
     }
@@ -411,7 +411,7 @@ pub fn canon_hook() -> i32 {
                     Some((c, _)) => *c != 0,
                 };
                 if fail {
-                    let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.contains("| FAIL |")).map(|l| l.trim().chars().take(200).collect()).collect()).unwrap_or_default();
+                    let fails: Vec<String> = x.as_ref().map(|(_, o)| o.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| l.trim().chars().take(200).collect()).collect()).unwrap_or_default();
                     let body = if x.is_none() { "時間切れ（840 秒）。".to_string() } else { format!("FAIL がある:\n{}\nFAIL を直して続ける（Exit Check は、次の終わりにまた実行される）。", fails.join("\n")) };
                     jout(json!({"decision": "block", "reason": format!("このターンで作業ツリーが変わった（{b} → {now}）。Exit Check を実行した結果、{body}")}));
                     return 0;

@@ -404,7 +404,7 @@ pub fn run_exit(_a: Vec<String>) -> i32 {
         f();
         let o = Command::new(me()).args(["exit-check", "--base", "origin/main"]).env("CSCL_ROOT", &root).current_dir(&root).output().expect("exit-check");
         let text = String::from_utf8_lossy(&o.stdout).to_string();
-        let fails: Vec<Val> = text.lines().filter(|l| l.contains("| FAIL |")).map(|l| vs(l.split('|').nth(1).unwrap_or("").trim())).collect();
+        let fails: Vec<Val> = text.lines().filter(|l| l.starts_with("[FAIL] ")).map(|l| vs(crate::report::bare(l, "check").unwrap_or(""))).collect();
         let row = mp(vec![("case", vs(name)), ("failed", Val::List(fails)), ("exit", Val::Int(o.status.code().unwrap_or(1) as i64))]);
         println!("{}", row.repr());
         out.push(row);

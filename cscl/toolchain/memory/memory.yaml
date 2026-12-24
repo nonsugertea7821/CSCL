@@ -829,6 +829,8 @@ individuals:
   mem_q_output_shape: {is: m_interp}
   mem_m_output_shape: {is: m_measure}
   mem_turn_75: {is: m_turn}
+  mem_m_output_first_part: {is: m_measure}
+  mem_m_stdin_hang: {is: m_measure}
   mem_turn_63: {is: m_turn}
   mem_d_canon_style: {is: m_decision}
   mem_t_canon_style: {is: m_measure, val: {count: 1}}
@@ -4152,6 +4154,18 @@ facts:
   - {is: v_refer, from: mem_turn_75, to: mem_q_obj}
   - {is: v_refer, from: mem_turn_75, to: mem_q_norm}
   - {is: v_refer, from: mem_turn_75, to: mem_k_index}
+  - {is: v_refer, from: mem_m_output_first_part, to: mem_o_structured_output}
+  - {is: v_refer, from: mem_m_output_first_part, to: mem_q_output_shape}
+  - {is: v_refer, from: mem_m_output_first_part, to: cscl}
+  - {is: v_refer, from: mem_m_output_first_part, to: runtime}
+  - {is: v_refer, from: mem_m_output_first_part, to: heartbeat}
+  - {is: v_refer, from: mem_m_output_first_part, to: org_me}
+  - {is: v_measure, from: mem_m_output_first_part, to: runtime}
+  - {is: v_refer, from: mem_m_stdin_hang, to: mem_m_output_first_part}
+  - {is: v_refer, from: mem_m_stdin_hang, to: heartbeat}
+  - {is: v_refer, from: mem_m_stdin_hang, to: org_me}
+  - {is: v_measure, from: mem_m_stdin_hang, to: org_me}
+  - {is: v_refer, from: mem_turn_75, to: mem_m_output_first_part}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_r_root}
   - {is: v_fold, from: mem_f_interp_0, to: mem_q_adr}
@@ -4508,6 +4522,8 @@ facts:
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_step_plan}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_sites}
   - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_shape}
+  - {is: v_fold, from: mem_f_measure_13, to: mem_m_output_first_part}
+  - {is: v_fold, from: mem_f_measure_13, to: mem_m_stdin_hang}
   - {is: v_fold, from: mem_f_measure_13, to: mem_t_canon_style}
   - {is: v_fold, from: mem_f_measure_13, to: mem_t_term_cost}
   - {is: v_fold, from: mem_f_measure_14, to: mem_f_measure_0}

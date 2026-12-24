@@ -81,7 +81,7 @@ fn canon_hook_cases() {
     std::fs::write(
         &stub,
         format!(
-            "#!/bin/sh\nhead=\"$4\"\nif [ -n \"$EC_FAIL\" ]; then echo '| C9.9 | 見本の検査 | FAIL | 見本の詳細 |'; exit 1; fi\nth=$({BIN} tree-hash \"$head\")\necho \"time=1 tree=$th\" >> \"$CSCL_MEMORY_DIR/exit_checks.log\"\necho '| C0.0 | 見本 | 合格 |'\n"
+            "#!/bin/sh\nhead=\"$4\"\nif [ -n \"$EC_FAIL\" ]; then echo '[FAIL] check:C9.9 / detail:sample'; exit 1; fi\nth=$({BIN} tree-hash \"$head\")\necho \"time=1 tree=$th\" >> \"$CSCL_MEMORY_DIR/exit_checks.log\"\necho '[OK] check:C0.0 / detail:sample'\n"
         ),
     )
     .unwrap();
