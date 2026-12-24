@@ -75,3 +75,7 @@ marks_told  = interpretation { because(purpose), saying(must(mark[all] : mark { 
 marks_moved = report { because(marks_told), saying(mark[all] : mark { listed_in(dictionary) }) }
 to_draw     = interpretation { because(plain_to_read), saying(must(example[all] : example { drawn_as(picture) })) }
 drawn       = report { because(to_draw), saying(example[1..] : example { drawn_as(picture) }) }
+
+-- One example, carried through from the first line to the last, for one who has never written any.
+one_example = interpretation { because(shown_first), saying(must(explanation[all] : explanation { starts_from[1](example) })) }
+carried_on  = report { because(one_example), saying(explanation[1..] : explanation { starts_from[1](example) }) }
