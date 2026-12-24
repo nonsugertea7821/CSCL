@@ -45,6 +45,8 @@ struct Build<'a> {
     level: Reading,
     /// false: the kinds of `holds` count as the top concept.
     with_kinds: bool,
+    /// These kinds count as the top concept even when the others are atoms.
+    without: BTreeSet<String>,
     out: RoleSurvey,
     named: BTreeMap<String, usize>,
 }
@@ -80,7 +82,7 @@ impl Build<'_> {
         self.out.s.nodes[i].diffs.insert((s, true, target, affirm));
     }
     fn kind(&mut self, name: &str) -> usize {
-        if !self.with_kinds {
+        if !self.with_kinds || self.without.contains(name) {
             return self.out.s.top;
         }
         let i = self.helper(format!("kind {name}"), |_| {});
@@ -210,11 +212,15 @@ impl Build<'_> {
 }
 
 pub fn read(t: &Ontology, level: Reading, with_kinds: bool, turn: bool) -> RoleSurvey {
+    read_without(t, level, with_kinds, turn, BTreeSet::new())
+}
+
+pub fn read_without(t: &Ontology, level: Reading, with_kinds: bool, turn: bool, without: BTreeSet<String>) -> RoleSurvey {
     let ix: HashMap<String, usize> = t.o.nodes.keys().enumerate().map(|(i, k)| (k.clone(), i)).collect();
     let top = ix["any"];
     let nodes: Vec<Node> = t.o.nodes.keys().map(|k| Node { name: k.clone(), genus: top, ..Default::default() }).collect();
     let out = RoleSurvey { real: nodes.len(), s: Survey { nodes, top }, steps: BTreeSet::new(), kinds: BTreeSet::new(), turned: BTreeSet::new() };
-    let mut b = Build { t, ix, level, with_kinds, out, named: BTreeMap::new() };
+    let mut b = Build { t, ix, level, with_kinds, without, out, named: BTreeMap::new() };
     if turn && level >= Genus {
         b.out.turned = t.o.nodes.keys().enumerate().filter(|(_, k)| b.turns(k)).map(|(i, _)| i).collect();
     }
@@ -379,10 +385,54 @@ fn is_verb(t: &Ontology, id: &str) -> bool {
     ["from", "to"].iter().any(|k| t.o.nodes[id].has(k))
 }
 
+/// What each set of base names keeps apart, in the reading with `pre` and `post`.
+fn run_names(t: &Ontology, turn: bool) -> i32 {
+    let none = BTreeSet::new();
+    let start = read(t, Timed, true, turn);
+    let all: Vec<String> = start.kinds.iter().map(|&i| start.s.name(i).trim_start_matches("kind ").to_string()).collect();
+    let contents = |r: &RoleSurvey| r.classes(&none)[..r.real].iter().collect::<BTreeSet<_>>().len();
+    let most = contents(&start);
+    let mut rows: Vec<(usize, usize, Vec<String>)> = vec![];
+    for bits in 0..1usize << all.len() {
+        let (kept, gone): (Vec<_>, Vec<_>) = all.iter().cloned().enumerate().partition(|(k, _)| bits >> k & 1 == 1);
+        let r = read_without(t, Timed, true, turn, gone.into_iter().map(|x| x.1).collect());
+        rows.push((kept.len(), contents(&r), kept.into_iter().map(|x| x.1).collect()));
+    }
+    let mut full: Vec<BTreeSet<&String>> = vec![];
+    rows.sort();
+    for size in 0..=all.len() {
+        let best = rows.iter().filter(|r| r.0 == size).map(|r| r.1).max().unwrap();
+        for r in rows.iter().filter(|r| r.0 == size && r.1 == best) {
+            say(&[("measure", one("best_names")), ("names", list(&r.2)), ("contents", one(best)), ("most", one(most))]);
+        }
+        for r in rows.iter().filter(|r| r.0 == size && r.1 == most) {
+            let k: BTreeSet<&String> = r.2.iter().collect();
+            if !full.iter().any(|f| f.is_subset(&k)) {
+                full.push(k);
+            }
+        }
+    }
+    for f in &full {
+        say(&[("measure", one("enough_names")), ("names", list(f))]);
+    }
+    for n in &all {
+        let r = read_without(t, Timed, true, turn, BTreeSet::from([n.clone()]));
+        let joined: BTreeSet<Vec<usize>> = r.groups(&none).into_iter().collect();
+        let had: BTreeSet<Vec<usize>> = start.groups(&none).into_iter().collect();
+        for g in joined.difference(&had) {
+            say(&[("measure", one("joined_without")), ("name", one(n)), ("nodes", list(g.iter().map(|&i| r.s.name(i))))]);
+        }
+    }
+    0
+}
+
 pub fn run(args: Vec<String>) -> i32 {
     let (t, _) = vocabulary(args.iter().any(|a| a == "--all"));
     let turn = !args.iter().any(|a| a == "--as-written");
     let none = BTreeSet::new();
+    if args.iter().any(|a| a == "--names") {
+        return run_names(&t, turn);
+    }
     let all: Vec<(Reading, bool, RoleSurvey)> = READINGS.iter().flat_map(|&l| [false, true].map(|k| (l, k, read(&t, l, k, turn)))).filter(|x| x.0 != Roles || !x.1).collect();
     let plain = read(&t, Text, true, false).classes(&none);
     let full = all.last().unwrap().2.classes(&none);
