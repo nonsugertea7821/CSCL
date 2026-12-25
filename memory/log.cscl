@@ -278,3 +278,7 @@ law = object
 supports     = morphism(observation, law)
 law_supported = interpretation { because(fact_read), saying(must(law[all] : law { supports(observation, _) })) }
 laws_tried = report { because(law_supported), saying(law[1..] : law { supports[2..](observation, _) }) }
+domain = object
+spans        = morphism(reading, domain)
+reading_spans = interpretation { because(fact_read), saying(must(reading[all] : reading { spans[2..](_, domain) })) }
+spans_located = report { because(reading_spans), saying(tool[1..] : tool { locates(_, reading { spans[2..](_, domain) }) }) }
