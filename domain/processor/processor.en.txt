@@ -25,3 +25,4 @@ Every parted cell contains a number that a step that that parted cell is left by
 Every stayed cell contains a number that a cell that that stayed cell renews contains.
 Every stacked cell contains a number that a step that that stacked cell is left by gets.
 Every noted cell contains a number that a step that that noted cell is left by leads to.
+Every step is a step that at most one cell that is placed at 6 is left by and that at most one cell that is placed at 18 is left by.

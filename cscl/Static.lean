@@ -79,12 +79,18 @@ def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) :=
     seen := seen ++ new.toList.flatMap (·.2)
   return rs.filter fun r => hit.contains r.name
 
-/-- The fewest statements from which it follows, taking away one after the other. `never`: from these it does not, a case against it is known. -/
-def grounds (rs : Array Record) (goal : Term) (never : Array Record → Bool := fun _ => false) : CommandElabM (Option (Array Record)) := do
+/-- The morphisms that a statement itself speaks of, not those its words are made of. -/
+def Statement.direct (s : Statement) : List Name :=
+  let own (t : Target) := match t with | .con _ ds => ds.map fun (.mk _ r _ _) => r | _ => []
+  own s.subject ++ own s.says
+
+/-- The fewest statements from which it follows, taking away one after the other. `never`: from these it does not, a case against it is known. `of`:
+the statement it is asked of. Where there are many, one alone is tried only if it speaks of the same as that. -/
+def grounds (rs : Array Record) (goal : Term) (never : Array Record → Bool := fun _ => false) (of' : Option Statement := none) : CommandElabM (Option (Array Record)) := do
   let mut rs := rs
   unless ← follows rs goal do
     -- Premises that have no part in it can use up the search, so the few are tried for themselves.
-    let l := rs.toList
+    let l := rs.toList.filter fun r => rs.size ≤ 40 || of'.all fun s => r.what.direct.any s.direct.contains
     let few := l.map (#[·]) ++ (if l.length ≤ 6 then l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (#[a, ·]) else [])
     let mut hit := none
     for f in (if rs.size < 2 then [] else few.filter (·.size < rs.size)) do
@@ -256,7 +262,8 @@ def Book.drawnBeside (b : Book) (rs : Array Record) : CommandElabM Bool := do
 def agree (rs : Array Record) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
-  if b.drawnTogether rs || (← b.drawnBeside rs) then return true
+  -- Each for itself first: that is one small case more, and one large case only where they cannot be laid side by side.
+  if (← b.drawnBeside rs) || b.drawnTogether rs then return true
   return (World.find b (rs.map (·.what)) there []).isSome
 
 /-! ## What a statement rests on
@@ -475,9 +482,10 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let no ← `(False)
   let denied ← `(¬ $t)
   let against (rs : Array Record) : CommandElabM Bool := do
-    if (← grounds rs denied).isSome then return true
+    if (← grounds rs denied (of' := some what)).isSome then return true
     follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
-  if ← (do if ← agree (same.push new) then return false else against same) then
+  let fine ← agree (same.push new)
+  if ← (do if fine then return false else against same) then
     let mut keep := same
     for r in same do
       let less := keep.filter (·.name != r.name)
@@ -485,8 +493,9 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     setEnv before
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
   -- Where there is a case against it, it does not follow.
-  let new' := b.drawnAgainst same what || (b.without same none what).isSome
-  if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what)) then
+  -- What is found out here is but a warning. Where no case of the many was found, none is looked for against one of them: it would be as large.
+  let new' := (!fine && 40 < same.size) || b.drawnAgainst same what || (b.without same none what).isSome
+  if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what) (of' := some what)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
   unless what.norm do
     let norms := near.filter (·.what.norm)

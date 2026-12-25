@@ -315,3 +315,5 @@ jump_told = report { because(command_bytes), saying(command { written_as(_, byte
 reads_from = morphism(program, place)
 stopped_by = morphism(program, statement)
 empty_place_refused = report { because(place_safe), saying(program { reads_from(_, place { fills[0](change, _) }) }[1..] : program { stopped_by(_, statement) }) }
+owned_by = morphism(place, program)
+outside_refused = report { because(place_safe), saying(program { reads_from(_, place { owned_by[0](_, program) }) }[1..] : program { stopped_by(_, statement) }) }

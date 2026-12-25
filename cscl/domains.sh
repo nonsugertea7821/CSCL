@@ -63,6 +63,20 @@ echoes() {
   sh commands.sh "$to/echo" "$to/echo.out" 120 "$to/echo.commands" echo 2>&1
 }
 name=9z_echo; part echoes
+# A program that reads what it is told when it is started: it goes along it, a byte at a time, to the zero at its end.
+tells() {
+  tree tell; rm -f "$to/tell.out"; mv "$to/tell/program" "$to/tell/tell"; rm "$to/tell/tell/program.cscl"; cp cases/tell.cscl "$to/tell/tell/"
+  sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$to/tell/tell/en.lexicon"
+  for w in finish to_judge:homing send answer to_answer:heading to_finish:parting judge to_leave:leaving to_begin:beginning; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/tell/tell/en.lexicon"
+  sh domain.sh "$to/tell/tell" en "write runnable by $bytes to \"$to/tell.out\"" | grep "FAIL\|bytes:\|hold_together" || true
+  chmod +x "$to/tell.out"
+  for w in "" x "two words" "$(cat cases/tell.cscl)"; do
+    [ "$("$to/tell.out" "$w" further; echo .)" = "$w." ] && echo "[OK] program:tell / told:$(printf %s "$w" | wc -c) / given_back:same" || echo "[FAIL] program:tell / told:$(printf %s "$w" | wc -c)"
+  done
+  [ -z "$("$to/tell.out")" ] && echo "[OK] program:tell / told:nothing / given_back:nothing" || echo "[FAIL] program:tell / told:nothing"
+  sh commands.sh "$to/tell" "$to/tell.out" 120 "$to/tell.commands" tell 2>&1
+}
+name=9zy_tell; part tells
 # What is told of no place is not used: a program that uses it is not written out. The first tells nothing of what it exits with. The next
 # goes past the command that tells it, so only one of its two ways is told; going to that command, it is.
 unsafe() {
@@ -85,6 +99,30 @@ unsafe() {
   done
 }
 name=9zz_unsafe; part unsafe
+# Nothing is read or written but where there is something: what stands in the way is the law that is named. A place that may be none, one past
+# the end, the count of what was told taken for a place, more taken away than there is, more written than one byte, a jump to a number.
+astray() {
+  exit='assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }'
+  told='assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }'
+  write() { echo "telling = assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, leaving) }) }"; echo "long = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, $1), assembly.before(_, telling) }) }"; echo 'code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }'; }
+  for l in none end count under long short number; do
+    (tree "far_$l"; at="$to/far_$l/program"; rm "$at/program.cscl"; cp cases/ending.cscl "$at/ending.cscl"; rm -f "$to/far_$l.out"
+      sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$at/en.lexicon"
+      printf 'noun %s "%s" of assembly.piece\n' exit last leaving leaving telling telling long lengthy look peering >> "$at/en.lexicon"
+      { echo "exit = $exit"; echo "leaving = $told"; case $l in
+          none) echo 'look = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }) }'; echo 'code = assembly.popping { assembly.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, look) }) }';;
+          end) echo 'code = assembly.pointing { assembly.runs(_, _), assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }';;
+          count) echo 'code = assembly.taking { assembly.runs(_, _), assembly.before(_, leaving) }';;
+          under) echo 'code = assembly.popping { assembly.runs(_, _), assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }';;
+          long) write 2;; short) write 1;;
+          number) echo 'code = assembly.preparing { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }';;
+        esac; } > "$to/far_$l.rows"
+      sed -i -e "/^exit = /d" -e "/^code = /{r $to/far_$l.rows" -e "d}" "$at/ending.cscl"
+      sh domain.sh "$at" en "write runnable by $bytes to \"$to/far_$l.out\"" | grep "FAIL\|bytes:" | sed "s/ \\/ thing:.*//; s/^error: //" > "$to/far_$l.said" || true) & done; wait
+  for l in none end count under long short number; do
+    echo "[INFO] program:far_$l / written:$([ -f "$to/far_$l.out" ] && echo yes || echo no)"; cat "$to/far_$l.said"; done
+}
+name=9zzz_astray; part astray
 wrong() { # name, file it is put in, what is put in
   tree "$1"; echo "$3" >> "$to/$1/$2"
   echo "[INFO] put_in:\"$3\" / file:$2"; sh domain.sh "$to/$1/login_system" | grep FAIL | head -1

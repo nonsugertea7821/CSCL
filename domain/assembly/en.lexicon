@@ -59,3 +59,24 @@ verb leads "pass" es before to
 noun idle "idle" of piece
 noun passing "followed" of piece
 noun asking "requesting" of piece
+noun taking "taking" of piece
+noun probing "probing" of piece
+noun looking "looking" of piece
+noun stepping "stepping" of piece
+verb awaits "await" s
+noun second "secondary" of hop
+noun on_count "counting" of offering
+noun on_end "ending" of offering
+noun on_value "valuing" of offering
+verb judges "judge" s
+verb denies "deny" s
+verb lands "land" s
+noun first "primary" of hop
+noun switched "switching" of swapping
+verb mistrusts "mistrust" s
+verb ends_at "end" s before at
+verb doubts "doubt" s
+verb exceeds "exceed" s
+verb hides "hide" s
+verb covers "cover" s
+verb piles "pile" s

@@ -29,3 +29,7 @@ swapping = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_,
 jumping = piece { starts(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 226) }) }) }
 high = two { given(_, 64) }
 hop = two { leaps(_, _) }
+taking = piece { starts(_, byte { stops(_piece, _), worth(_, 94) }) }
+probing = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 133), followed_by(_, byte { stops(_piece, _), worth(_, 246) }) }) }) }
+looking = piece { starts(_, byte { worth(_, 128), followed_by(_, byte { stops(_piece, _), worth(_, 62) }) }) }
+stepping = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 198) }) }) }) }

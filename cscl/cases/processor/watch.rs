@@ -1,6 +1,6 @@
 //! Has the processor run a program one command at a time, and prints what each command found and what it left.
 //! Usage: watch program byte arguments...   `byte` is what the program is fed.
-//! A line: `the fifteen bytes from it on | ax cx dx bx top di even next | the same after`. `next` is where the command to come stands. `top` is the byte that the stack pointer points to, `even` the mark that
+//! A line: `the fifteen bytes from it on | ax cx dx bx top di even next si there | the same after`. `next` is where the command to come stands. `top` is the byte that the stack pointer points to, or all that stands there for the command that takes an address from it, `there` the byte that si points to, `even` the mark that
 //! the last comparison was met. After the line of what happened in the program come those of the same command with other values put in
 //! before it; a call to the system is not tried with others.
 use std::io::Write;
@@ -23,6 +23,7 @@ const CX: usize = 11;
 const DX: usize = 12;
 const BX: usize = 5;
 const DI: usize = 14;
+const SI: usize = 13;
 const IP: usize = 16;
 const FLAGS: usize = 18;
 const SP: usize = 19;
@@ -54,9 +55,10 @@ impl Watched {
         }
         status & 0x7f != 0
     }
-    fn seen(&self) -> String {
+    fn seen(&self, whole: bool) -> String {
         let r = self.registers();
-        format!("{} {} {} {} {} {} {} {}", r[AX], r[CX], r[DX], r[BX], self.word(r[SP]) & 255, r[DI], r[FLAGS] >> 6 & 1, r[IP])
+        let top = self.word(r[SP]) & if whole { u64::MAX } else { 255 };
+        format!("{} {} {} {} {top} {} {} {} {} {}", r[AX], r[CX], r[DX], r[BX], r[DI], r[FLAGS] >> 6 & 1, r[IP], r[SI], self.word(r[SI]) & 255)
     }
 }
 
@@ -74,21 +76,25 @@ fn main() {
     // ax cx dx bx top di even
     let others: [[u64; 7]; 4] = [[5, 9, 7, 3, 42, 8, 1], [5, 9, 7, 3, 42, 8, 0], [6, 1, 4, 2, 3, 11, 1], [13, 12, 0, 200, 250, 1, 0]];
     loop {
-        let (start, before) = (p.registers(), p.seen());
+        let start = p.registers();
         let code = [p.word(start[IP]).to_le_bytes(), p.word(start[IP] + 8).to_le_bytes()].concat();
+        let whole = code[0] == 94;
+        let before = p.seen(whole);
         let call = code[..2] == [15, 5];
         let mut lines = Vec::new();
         if !call {
             let top = p.word(start[SP]);
-            for o in others {
+            for (n, o) in others.iter().enumerate() {
                 let mut r = start;
                 (r[AX], r[CX], r[DX], r[BX], r[DI]) = (o[0], o[1], o[2], o[3], o[5]);
+                // Where it points to is looked at by one command only: there it is a place that can be looked at.
+                r[SI] = if code[..2] == [128, 62] || n % 2 == 0 { start[SP] } else { n as u64 - 1 };
                 r[FLAGS] = r[FLAGS] & !64 | o[6] << 6;
                 p.set(&r);
                 p.put(start[SP], o[4]);
-                let before = p.seen();
+                let before = p.seen(whole);
                 assert!(p.step());
-                lines.push((before, p.seen()));
+                lines.push((before, p.seen(whole)));
                 p.put(start[SP], top);
                 p.set(&start);
             }
@@ -97,7 +103,7 @@ fn main() {
             break;
         }
         let bytes = code[..15].iter().map(u8::to_string).collect::<Vec<_>>().join(" ");
-        lines.insert(0, (before, p.seen()));
+        lines.insert(0, (before, p.seen(whole)));
         for (before, after) in lines {
             println!("{bytes} | {before} | {after}");
         }

@@ -1,10 +1,11 @@
 #!/bin/sh
 # Reads a domain, which is a directory, and with it the ones it needs, which are the directories beside it. What was read of a domain and of
 # those before it is kept until one of them, the language or the tool changes: a program does not go through the whole of the assembly again.
-# Usage: cscl/domain.sh directory [language] [what is asked: `fit "..."`, `review`, `ask "..."`, `why "..."`, `hear "..."`]
+# Usage: cscl/domain.sh directory [language] [what is asked: `fit "..."`, `review`, `ask "..."`, `why "..."`, `hear "..."`] What is asked may be long: `@file` has it read from there.
 set -eu
 [ $# -ge 1 ] || { echo '[FAIL] command:domain / usage:"cscl/domain.sh directory [language] [asked]"'; exit 1; }
-place=$(realpath "$1"); tongue=${2:-en}; asked=${3:-}; cd "$(dirname "$0")"
+case "${3:-}" in @*) asked=$(cat "${3#@}");; *) asked=${3:-};; esac
+place=$(realpath "$1"); tongue=${2:-en}; cd "$(dirname "$0")"
 . ./lean.sh
 . ./build.sh
 kept=$(realpath -m ../.cache/kept); mkdir -p "$kept"; export LEAN_PATH="$out:$kept"

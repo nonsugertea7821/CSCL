@@ -1,0 +1,53 @@
+awaits, judges, denies, lands = morphism(piece, number.integer)
+one_choice = goer[all] : piece { awaits[1](_, number.integer) }
+one_judge  = piece[all] : piece { judges[..1](_, number.integer), denies[..1](_, number.integer), lands[..1](_, number.integer) }
+first    = hop { before(offering, _) }
+second   = hop { before(preparing { before(high { before(first, _) }, _) }, _), before(_, high { before(_, swapping { before(_, jumping) }) }) }
+lands_3  = first { before(_, high { before(_, preparing { before(_, second) }) }) }[all] : piece { lands(_, 1) }
+paired   = first[all] : piece { lands[1](_, number.integer) }
+lands_1  = jumping { before(high { before(hop, _) }, _) }[all] : piece { lands(_, 1) }
+switched = swapping { before(high { before(second, _) }, _) }
+lands_2  = jumping { before(switched, _) }[all] : piece { lands(_, 1) }
+landing  = jumping[all] : piece { lands[1](_, number.integer) }
+on_count = offering { before(one { before(testing, _) }, _) }
+on_end   = offering { before(probing, _) }
+on_value = offering { before(one { before(looking, _) }, _) }
+judges_1 = on_count[all] : piece { judges(_, 2), denies(_, 2) }
+judges_2 = on_end[all] : piece { judges(_, 2), denies(_, 3) }
+judges_3 = on_value { before(one { given(_, 0) }, _) }[all] : piece { judges(_, 2), denies(_, 4) }
+judges_4 = on_value { before(one { given[0](_, 0) }, _) }[all] : piece { judges(_, 4), denies(_, 2) }
+judges_5 = piece { before(piece { judges(_, number.integer), fills[0](_, 17) }, _) }[all] : piece { judges(_, number.integer { judges(piece { before(_, _piece) }, _) }) }
+awaits_1 = hop { before(_, high { before(_, jumping) }) }[all] : piece { awaits(_, 0) }
+awaits_2 = first[all] : piece { awaits(_, number.integer { denies(piece { before(_, _piece) }, _) }) }
+awaits_3 = second[all] : piece { awaits(_, number.integer { judges(_piece, _) }) }
+
+mistrusts, ends_at, doubts, exceeds, hides, covers = morphism(piece, number.integer)
+mistrusts_1 = piece { before(taking, _) }[all] : piece { mistrusts(_, 6) }
+mistrusts_2 = piece { before(piece { mistrusts(_, 6), fills[0](_, 6), fills[0](_, 17) }, _) }[all] : piece { mistrusts(_, 6) }
+mistrusts_3 = piece { goes_to(piece { mistrusts(_, 6), awaits[0](_, 3) }, _) }[all] : piece { mistrusts(_, 6) }
+aimed_1 = looking[all] : piece { mistrusts[0](_, 6) }
+aimed_2 = asking[all] : piece { mistrusts[0](_, 6), exceeds[0](_, 2) }
+aimed_3 = stepping[all] : piece { mistrusts[0](_, 6), ends_at[0](_, 6) }
+
+ends_1 = piece { before(taking, _) }[all] : piece { ends_at(_, 6) }
+ends_2 = piece { before(stepping, _) }[all] : piece { ends_at(_, 6) }
+ends_3 = piece { before(pointing, _) }[all] : piece { ends_at(_, 6) }
+ends_4 = piece { before(asking { doubts(_, 0) }, _) }[all] : piece { ends_at(_, 6) }
+ends_5 = piece { before(piece { ends_at(_, 6), fills[0](_, 6), fills[0](_, 17) }, _) }[all] : piece { ends_at(_, 6) }
+ends_6 = piece { goes_to(piece { ends_at(_, 6), awaits[0](_, 4) }, _) }[all] : piece { ends_at(_, 6) }
+
+doubts_1 = piece { before(mov_ax { before(_, piece { given[0](_, 1) }) }, _) }[all] : piece { doubts(_, 0) }
+doubts_2 = piece { before(syscall, _) }[all] : piece { doubts(_, 0) }
+doubts_3 = piece { leads(piece { doubts(_, 0), fills[0](_, 0) }, _) }[all] : piece { doubts(_, 0) }
+
+exceeds_1 = piece { before(preparing { before(_, piece { given[0](_, 1) }) }, _) }[all] : piece { exceeds(_, 2) }
+exceeds_2 = high { before(hop, _) }[all] : piece { exceeds(_, 2) }
+exceeds_3 = piece { before(swapping, _) }[all] : piece { exceeds(_, 2) }
+exceeds_4 = piece { leads(piece { exceeds(_, 2), fills[0](_, 2) }, _) }[all] : piece { exceeds(_, 2) }
+
+covers_1 = piece { before(pushing, _) }[all] : piece { covers(_, 4), hides(_, 4) }
+covers_2 = piece { leads(piece { covers(_, 4) }, _) }[all] : piece { covers(_, 4), hides(_, 4) }
+hides_1 = runner[all] : piece { hides(_, 4) }
+hides_2 = piece { leads(piece { hides(_, 4), fills[0](_, 3) }, _) }[all] : piece { hides(_, 4) }
+hides_3 = piece { before(lowering { hides(_, 4) }, _) }[all] : piece { hides(_, 4) }
+from_outside = taking[all] : piece { hides[0](_, 4) }

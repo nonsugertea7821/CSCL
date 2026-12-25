@@ -992,6 +992,17 @@ partial def Sight.settle (b : Sight) (rules : List (Target × List Dif)) (d : Dr
           if let some d' := ys.findSome? fun y => d.unify x.2.2 y.2.2 then return b.settle rules d' (tries - 1)
   return d
 
+mutual
+/-- Is it told of by something outside of it? -/
+partial def Target.tiedOut (deep : Nat := 0) : Target → Bool
+  | .outer k _ => deep ≤ k
+  | .said .. => true
+  | .con _ ds => ds.any (Dif.tiedOut (deep + 1))
+  | _ => false
+partial def Dif.tiedOut (deep : Nat) : Dif → Bool
+  | .mk _ _ _ t => t.tiedOut deep
+end
+
 /-- How many numbers come before what is told of. -/
 partial def Sight.above (b : Sight) (t : Target) : Nat :=
   ((b.flat t).2.filterMap fun (.mk q r u t) => if u && b.isNext r && 0 < q.bounds.1 then some (1 + b.above t) else none).foldl max 0
@@ -1106,25 +1117,57 @@ partial def Sight.fill (b : Sight) (rules : List (Target × List Dif)) (d : Draw
       for .mk q r u t in ds do
         if let some most := q.bounds.2 then
           if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size then d := { d with whole := d.whole.insert (i, r, u) }
-      if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then q != .no || (b.isWord t && d.none'.contains (i, r, u))
+      -- Where a number may still come, it is looked again whether as many are there as may be: only then is it seen which are not.
+      if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then (if q == .no then b.isWord t && d.none'.contains (i, r, u) else !(b.isWord t && b.numeric t && !u) || d.whole.contains (i, r, u))
         else b.isNext r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
   d := b.settle rules d
   let size (d : Drawing) := d.whole.size + d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
   return if changed && 0 < tries then b.fill rules d (tries - 1) fresh else d
 
+/-- A law asks for a thing at a line of which there is at most one, there is no such line yet, and the thing is told by what it is itself:
+then there is no choice, and it is drawn. One that is told by where it stands is looked for among those that are there, not made. -/
+partial def Sight.fillMaking (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 60) : Drawing :=
+  let d := b.fill rules d
+  if tries == 0 then d else
+  let made := rules.findSome? fun (s, ds) => (List.range d.spots.size).findSome? fun i => do
+    guard (ds.any fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t && !d.taken i r u)
+    guard (b.counts d s i [] true == some true)
+    ds.findSome? fun (.mk q r u t) => do
+      guard (q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t && !d.taken i r u && !d.none'.contains (i, r, u))
+      guard ((match t with | .con .. => true | _ => false) == true)
+      let (d', j) := d.add (.thing (b.flat t).1)
+      b.draw t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
+  match made with | some d => b.fillMaking rules d (tries - 1) | none => d
+
 def Sight.numericEnd (b : Sight) (r : Name) (u : Bool) : Bool :=
   !u && (b.ends[r]?).any fun (_, y) => b.numeric (.word y)
 
+mutual
+/-- Is a thing of this kind for what it does not have? -/
+partial def Sight.lacking (b : Sight) (t : Target) : Bool := match t with
+  | .word _ | .con .. => (b.flat t).2.any b.lackingDif
+  | _ => false
+partial def Sight.lackingDif (b : Sight) : Dif → Bool
+  | .mk q _ _ t => (q == .no && b.isWord t && !b.numeric t) || b.lacking t
+end
+
+mutual
 /-- Fill a drawing, and where a rule asks for something that nothing tells of, make it up: first by what holds as long as there is no
 more than is drawn, then a new thing, then a number. What comes out is one case of many; it has to be looked at whether the rules hold. -/
-partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 200) (fresh : Bool := false) : Drawing := Id.run do
+partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 200) (fresh : Bool := false) (most : Nat := 150) : Drawing := Id.run do
   let d := b.fill rules d (fresh := fresh)
-  if tries == 0 || 150 < d.spots.size then return d
+  if tries == 0 || most < d.spots.size then return d
   let spots := List.range d.spots.size
-  -- What a rule still asks for, and of what.
-  let open' := rules.zipIdx.flatMap fun ((s, ds), k) => (spots.filter fun i => !d.done.contains (k, i) && b.counts d s i [] == some true).flatMap fun i =>
+  -- What a rule still asks for, and of what. A rule for what has none of something waits until all else is drawn: till then there may be one.
+  let asked (late : Bool) := rules.zipIdx.flatMap fun ((s, ds), k) => if (b.lacking s) != late then [] else
+    (spots.filter fun i => !d.done.contains (k, i) && b.counts d s i [] == some true).flatMap fun i =>
     (ds.filter fun (.mk q r u t) => 0 < q.bounds.1 && !b.isNext r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false).map (i, ·)
+  let first := asked false
+  if let some d := b.growOn rules d first tries fresh false most then return d
+  return (b.growOn rules d (first ++ asked true) tries fresh (most := most)).getD d
+/-- The next step for what is asked for, and what comes after it. -/
+partial def Sight.growOn (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (open' : List (Nat × Dif)) (tries : Nat) (fresh : Bool) (numbers : Bool := true) (most : Nat := 150) : Option Drawing := Id.run do
   let one (d : Drawing) (i : Nat) (r : Name) (u : Bool) (t : Target) : Option Drawing :=
     match (b.solve t [some i]).run d with
     | ([y], e) => if b.fullAt rules d y r !u || (fresh && u && d.taken y r !u) then none else return if u then e.line r y i else e.line r i y
@@ -1142,7 +1185,7 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
       if let some e' := one e i r u t then
         e := e'
         left := left - 1
-  if left < tries then return b.grow rules e left fresh
+  if left < tries then return some (b.grow rules e left fresh most)
   let plain := open'.filter fun (_, .mk _ _ _ t) => b.isWord t
   let full := b.fullAt rules d
   -- What another rule settles is left to that rule: a new thing is drawn for it only where nothing else is left to draw.
@@ -1165,14 +1208,16 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
         if let some e' := next then
           e := e'
           left := left - 1
-    if left < tries then return b.grow rules e left fresh
+    if left < tries then return some (b.grow rules e left fresh most)
   -- What is asked of the one that is there.
   for (i, dif) in open' do
     let .mk _ r u t := dif
     if full i r u || (b.theOne rules d i r u t).isSome then
       let d' := ((b.ask dif i [] rules fresh).run d).2
-      if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
-  if let some d := found true then return b.grow rules d (tries - 1) fresh
+      if d'.lines != d.lines then return some (b.grow rules d' (tries - 1) fresh most)
+  -- A number is chosen only when nothing else is left to draw.
+  unless numbers do return none
+  if let some d := found true then return some (b.grow rules d (tries - 1) fresh most)
   -- None of these is settled by a rule, so none has to wait for the others.
   let mut told := d
   for (i, .mk _ r u t) in plain do
@@ -1180,7 +1225,7 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
     if b.numeric t && !(open' ++ within).any (fun (j, .mk _ r' _ t') => i == j && r == r' && !b.isWord t') && !told.taken i r u then
       let (d', j) := if fresh then told.any else told.number 0
       told := d'.line r i j
-  if told.lines != d.lines then return b.grow rules told (tries - 1) fresh
+  if told.lines != d.lines then return some (b.grow rules told (tries - 1) fresh most)
   -- Last, a number of which more is asked: the one that is there or any, with what is asked of it.
   for (i, .mk _ r u t) in open' do
     if b.numericEnd r u && !b.isWord t && (match t with | .con .. => true | _ => false) then
@@ -1188,8 +1233,9 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
         | some (_, _, j) => (d, j)
         | none => if fresh then d.any else d.number 0
       if let some d' := b.draw t j [i] (d'.line r i j) true (rules := rules) then
-        if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
-  return d
+        if d'.lines != d.lines then return some (b.grow rules d' (tries - 1) fresh most)
+  return none
+end
 
 /-- The entries that say what a word is, without the texts and the rules of the grammar: all that a drawing asks for. -/
 def Book.bare (b : Book) : Book := b.filter fun e => e.form.isSome || e.ends.isSome || e.number || e.successor
@@ -1257,7 +1303,7 @@ def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (
   let (d, own) ← ss.foldlM (init := (({ apart, strict := !grown } : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.draw s i [] d grown fresh rules, (s, i) :: own)
-  let d := if grown then b.grow rules d steps fresh else b.fill rules d
+  let d := if grown then b.grow rules d steps fresh (150 + 2 * d.spots.size) else b.fillMaking rules d
   -- A number that is not told of stands for all others.
   let most := d.spots.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
   let (d, _) := d.add (.number (most + 1))

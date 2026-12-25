@@ -1,0 +1,9 @@
+piles = morphism(piece, number.integer)
+one_depth = piece[all] : piece { piles[..1](_, number.integer) }
+depth_1 = runner[all] : piece { piles(_, 3) }
+depth_2 = piece { before(piece { piles(_, number.integer), fills[0](_, 4) }, _) }[all] : piece { piles(_, number.integer { piles(piece { before(_, _piece) }, _) }) }
+depth_3 = piece { before(syscall { piles(_, number.integer) }, _) }[all] : piece { piles(_, number.integer { piles(piece { before(_, _piece) }, _) }) }
+depth_4 = piece { before(pushing { piles(_, number.integer) }, _) }[all] : piece { piles(_, number.integer { number.next(number.integer { piles(piece { before(_, _piece) }, _) }, _) }) }
+depth_5 = piece { before(popping { piles(_, number.integer) }, _) }[all] : piece { piles(_, number.integer { number.next(_, number.integer { piles(piece { before(_, _piece) }, _) }) }) }
+depth_6 = piece { before(taking { piles(_, number.integer) }, _) }[all] : piece { piles(_, number.integer { number.next(_, number.integer { piles(piece { before(_, _piece) }, _) }) }) }
+depth_7 = goer { piles(_, number.integer) }[all] : piece { piles(_, number.integer { piles(piece { goes_to(_piece, _) }, _) }) }

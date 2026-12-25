@@ -962,7 +962,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       let beside ← b.drawnBeside facts
       let found := match World.find b (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
-        | none => if b.drawnTogether facts || beside then "yes" else
+        | none => if beside || b.drawnTogether facts then "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
           let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.caseFor facts r.what.subject).isNone
           s!"unknown / no_case_of:{names none'}"

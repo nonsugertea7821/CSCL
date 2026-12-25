@@ -16,3 +16,7 @@ Every testing piece makes a comparing step that writes exactly one number and th
 Every swapping piece makes a crossing step that writes exactly one number and that writes 2 and that reads 1.
 Every pushing piece makes a stacking step that writes exactly one number and that writes 4 and that reads 0.
 Every jumping piece makes a copying step that writes exactly one number and that writes 17 and that reads 2.
+Every taking piece makes a copying step that writes exactly two numbers and that writes 6 and that writes 4 and that reads 4.
+Every probing piece makes a proving step that writes exactly one number and that writes 16 and that reads 6.
+Every looking piece makes a comparing step that writes exactly one number and that writes 16 and that reads 18.
+Every stepping piece makes an increasing step that writes exactly two numbers and that writes 6 and that writes 16 and that reads 6.
