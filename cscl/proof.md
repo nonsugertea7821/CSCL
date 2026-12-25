@@ -1,60 +1,74 @@
 # 証明を書く構文（案・レビュー待ち）
 
-探して見つけさせるのではなく、筆者が段を書き、道具は段ごとに確かめる。**新しい記号は要らない。** 記憶と同じ `because` と `saying` を使う。
-この書き方を読む道具は、まだ無い。下の段は、中身を 1 つずつ別の仕組みで Lean に確かめさせたもの。
+**理由は書かない。言えることだけを書く。** 理由が 1 通りに決まるので、道具が出す。決まらなければ拒む。
 
-## 1 段の形
+## Lean と比べる
+
+同じ 1 段「ロック中から始まる遷移は、安全な状態で終わる」。
+
+```lean
+-- Lean: 何を、どれを使って、どう示すかを書く
+theorem locked_kept : ∀ c, (∃ s, starts c s ∧ locked s) → kept c :=
+  fun c h => let ⟨s, e, l⟩ := need_6 c h; ⟨s, e, locked_safe s l⟩
+```
 
 ```
+# 前の案: 使う文と開く語を書く。Lean の `unfold kept; grind only [need_6, locked_safe]` を写しただけ
 locked_kept = step { because(need_6), because(locked_safe), saying(change { starts_at(_, locked) }[all] : kept), opening(kept) }
+
+# 今の案: 言えることだけを書く
+locked_kept = change { starts_at(_, locked) }[all] : kept
 ```
 
-- `because`: この段が使ってよい文。書いていない文は使われない。
-- `saying`: この段で言えること。次の段の `because` になる。
-- `opening`: 定義まで開いて見る語。書いていない語は、名前のまま扱う。
+| | Lean | CSCL（今の案） |
+|---|---|---|
+| 証明とは | 成り立つと言える道が 1 つ**ある** | 成り立つ理由が 1 組**だけである** |
+| 理由 | 書く。ほかの理由があっても何も言わない | 書かない。決まるので道具が出す。2 組あれば拒む |
+| 要求が 1 つ余っている | 気づかない（使わなくても通る） | 分かる |
+| 同じことを 2 か所で要求している | 気づかない | 両方の名を挙げて拒む |
+| 要求を 1 つ変えたら | 通らなくなった証明が分かる | 崩れる結論と、崩れ方の例が先に分かる |
+| 途中のものに名を付ける | 取り出すたびに付け、同じものだと示す段も要る | 付けない。`[1]` のものは「それ」で 1 つに決まる |
 
-## 実例: ログイン
+## 理由が 1 組だけであることの確かめ方
 
-「安全な状態から始まる遷移は、どれも安全な状態で終わる」。安全 = 失敗の回数が 3 を超えていない。`need_4` などは `samples/login/need.cscl` の要求。
+要求を 1 つだけ抜き、ほかは全部残して、結論が崩れる例を描く。
 
-```
-over   = integer { next(integer { next(integer { next(integer { next(integer, _) }, _) }, _) }, _) }
-safe   = state { counts[0](_, over) }
-near   = state { counts[0](_, 3), counts[0](_, over) }
-grown  = state { counts(_, integer { next(integer { counts(near, _) }, _) }) }
-kept   = change { ends_at(_, safe) }
-usable = change { starts_at(_, safe), starts_at[0](_, locked) }
-```
+- 描けたら、その要求はどんな理由の組にも必ず入る（それ抜きでは、残り全部を使っても出ないから）。
+- 必ず入るものだけで結論が出るなら、それより小さい組も、ほかの組も無い。理由は 1 組に決まる。
+- 必ず入るものだけでは出ないなら、2 通り以上ある。同じことが 2 か所で要求されている。
 
-| 段 | 言えること | 使う文 | 開く語 | 結果 |
-|---|---|---|---|---|
-| `clear_safe` | `clear[all] : safe` | `need_5` | clear safe over next integer | 通る |
-| `locked_safe` | `locked[all] : safe` | `need_5` | locked safe over next integer | 通る |
-| `grown_safe` | `grown[all] : safe` | `need_5` | grown near safe over next integer | **通らない** |
-| `locked_kept` | `change { starts_at(_, locked) }[all] : kept` | `need_6` `locked_safe` | kept | 通る |
-| `right_kept` | `passing { starts_at[0](_, locked) }[all] : kept` | `need_8` `clear_safe` | kept | 通る |
-| `wrong_fails` | `usable { takes[0](_, password { opens(_, account { acts_on(_change, _) }) }) }[all] : failing` | `need_4` | usable failing | 通る |
-| `wrong_grown` | `failing { starts_at(_, near) }[all] : change { ends_at(_, grown) }` | `need_1` `need_7` | failing rising locked grown near | 通る |
-| `wrong_kept` | `failing { starts_at(_, near) }[all] : kept` | `wrong_grown` `grown_safe` | kept | 通る |
-| `usable_near` | `usable[all] : change { starts_at(_, near) }` | `need_1` | usable near locked safe | 通る |
-| `usable_kept` | `usable[all] : kept` | `right_kept` `wrong_fails` `usable_near` `wrong_kept` | usable passing | 通る |
-| `stays_safe` | `change { starts_at(_, safe) }[all] : kept` | `locked_kept` `usable_kept` | usable | 通る |
+`login/need.cscl` の `need_1`〜`need_8` で「安全な状態から始まる遷移は、安全な状態で終わる」を試した。
 
-- **場合分けに専用の書き方は要らない。** `usable_kept` は、正しいときの文と違うときの文を理由に並べただけ。どちらかを抜くと拒まれる（両方試した）。
-- 途中の文が長いと、規範の「一度に使う語は 7 まで」で拒まれる。途中の形に名を付けることになる。
+| 抜いた要求 | 描けた崩れ方 |
+|---|---|
+| なし | 下の 6 つは、どれも拒まれた |
+| `need_1` 始まりは 1 つ | 0 回と 5 回の両方から始まり、6 回で終わる |
+| `need_4` パスワードは 1 つ | パスワードを受けずに、0 回から 4 回になる |
+| `need_5` 回数は 1 つ | 終わりの状態が、0 回でも 4 回でもある |
+| `need_6` ロック中はロックのまま | 3 回から 4 回になる |
+| `need_7` 違えば 1 つ増える | 0 回から 4 回になる |
+| `need_8` 合えば 0 に戻る | 合っているのに 4 回になる |
 
-## まだ言えないこと
+`need_2`（終わりは 1 つ）と `need_3`（口座は 1 つ）は、この結論の理由ではない。Lean に手で書いた証明も、この 2 つを使わない。
+`need_6` と一部が重なる要求 `again` を足すと、`need_6` を抜いても崩れなくなり、拒んだ理由に `[need_6, again]` と両方が出た。
 
-1. **数は、0 か、何かの次である。** `grown_safe` に要る。
-2. **最初で成り立ち、1 つ進めても成り立つなら、何回目でも成り立つ。** 「何回失敗しても」に要る。
+## 書く体験
 
-2 つは別のもの。Lean で確かめた。
+1. 言えるはずの文を書く。要求か結論かも書かない。ほかの文から出るものが結論で、出ないものが要求になる。
+2. 道具の答えは 4 つ。
 
-- 1 があれば、`grown_safe` は数を探さずに出る。
-- 1 から 2 は出ない。0 から始まる列の横に「自分の次が自分」のものを 1 つ置くと、どれも「0 か、何かの次」なのに、0 から進んでもそこには着かない。
-- 2 に要るのは「どの数にも、0 から次へ進んで着く」。これがあれば 1 も出るので、足すなら 2 の方だけでよい。
+| 答え | 意味 | 筆者がすること |
+|---|---|---|
+| 理由は [...] | 1 組に決まった | 何もしない |
+| 崩れる例 | 出ない | 要求を足すか、文を直す |
+| 理由が 2 組 | 同じことが 2 か所にある | どちらかを消す |
+| 決められない | 例も描けず、出ることも確かめられない | 間に入る文を 1 つ書く |
 
-## 確かめ方で分かったこと
+筆者が「証明を書く」のは、最後の「間に入る文」だけになる。
 
-自動で探させると、使える事実を 1 つ余分に渡しただけで、通っていた段が通らなくなった。
-そのため、理由ごとに「いま話しているものに当てはまる／当てはまらない」の 2 つに分け、それから組み合わせる、と手順を決めた。ただし、組み合わせるところには Lean の `grind` をまだ使っている。
+## まだ確かめていないこと
+
+- 上の崩れ方の数は、私が選んだ。「安全でない」のような否定からは、道具はまだ例を起こせない（要求を抜いても `no_case` になった）。ここが要。
+- 理由を名指しせずに段を通すことは、まだしていない。前の案では、名指しした 11 段のうち 10 段が通った。
+- 残る 1 段（`grown_safe`）と「何回目でも成り立つ」には、数について 1 つ足りない。「どの数にも、0 から次へ進んで着く」。「0 か、何かの次」だけでは足りない（反例を Lean で確かめた）。
+- 理由の組を 1 つに限ると、わざと二重に書いた要求も拒む。

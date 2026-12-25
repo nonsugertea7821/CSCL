@@ -129,3 +129,5 @@ noun input "input" with plural
 verb depends_on "depend" s before on
 verb mends "mend" s
 verb founded_on "founded" done before on
+noun reason "reason" with plural
+verb backs "back" s
