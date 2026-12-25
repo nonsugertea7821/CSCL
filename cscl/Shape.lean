@@ -842,35 +842,78 @@ def readDomains (root name : String) : CommandElabM (Array Domain) := do
   | .ok l => return (l.filterMap fun n => (found.find? (·.1.name == n)).map (·.1)).toArray
   | .error m => throwError m
 
+/-- The domains that were read into this environment, or into one it goes on from: the name, what was in the files, and what came of them. -/
+initialize kept : SimplePersistentEnvExtension (String × UInt64 × Source) (Array (String × UInt64 × Source)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+/-- The cases that were drawn for them. What was seen to hold in a case is not looked at again. -/
+initialize drawnFor : SimplePersistentEnvExtension (String × Drawing × List Record) (Array (String × Drawing × List Record)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- What is said of how sources are laid out, read before any domain: it has words of its own. -/
+initialize laidDownFor : SimplePersistentEnvExtension (Book × Array Record) (Array (Book × Array Record)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+def takeUpCases : CommandElabM Unit := do
+  for (k, x) in drawnFor.getState (← getEnv) do
+    unless (← drawnBefore.get).contains k do drawnBefore.modify (·.insert k x)
+def layDownCases : CommandElabM Unit := do
+  for (k, d, seen) in (← drawnBefore.get).toArray do
+    modifyEnv (drawnFor.addEntry · (k, { spots := d.spots, lines := d.lines, none' := d.none' }, seen))
+
+def lexiconOf (d : Domain) (tongue : String) : String :=
+  s!"{((System.FilePath.mk d.files[0]!.1).parent.map (·.toString)).getD "."}/{tongue}.lexicon"
+
+/-- What is in the files of a domain, as one number: another domain of the same name is another. -/
+def markOf (d : Domain) (tongue : String) : CommandElabM UInt64 := do
+  return hash (d.name, (← IO.FS.readFile (lexiconOf d tongue)), d.files.map (·.2))
+
+def domainsAt (path : String) : CommandElabM (Option (Array Domain)) := do
+  unless ← System.FilePath.isDir path do return none
+  let path := System.FilePath.mk ((path.dropEndWhile (· == '/')).toString)
+  return some (← readDomains ((path.parent.map (·.toString)).getD ".") (path.fileName.getD ""))
+
+/-- The domains that one needs, in the order they are read, each with a mark of all that is read up to it. -/
+elab "#domains " p:str " in " d:str : command => do
+  let mut mark : UInt64 := 7
+  for x in (← withRef p (domainsAt p.getString)).getD #[] do
+    mark := hash (mark, ← markOf x d.getString)
+    logInfo m!"[DOMAIN] {x.name} {mark}"
+
 /-- What is in a domain is read in the space of that name. -/
 def inside (space : Name) : CommandElabM Unit := modifyScope fun s => { s with currNamespace := space }
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $d:str $[first $upto]? $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
     -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
-    let domains ← withRef p <| do
-      unless ← System.FilePath.isDir p.getString do return none
-      let path := System.FilePath.mk ((p.getString.dropEndWhile (· == '/')).toString)
-      return some (← readDomains ((path.parent.map (·.toString)).getD ".") (path.fileName.getD ""))
+    let domains : Option (Array Domain) ← withRef p (domainsAt p.getString)
+    let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
+    takeUpCases
+    let before := kept.getState (← getEnv)
+    for x in domains.getD #[] do
+      if let some (_, m, _) := before.find? (·.1 == x.name) then
+        unless m == (← markOf x d.getString) do throwErrorAt p "[FAIL] domain:{x.name} / code:changed_since"
     let sources : Array (Name × String × Array (String × String)) ← match domains with
       | some ds => pure (ds.map fun d => (space ++ .mkSimple d.name, d.name, d.files))
       | none => ps.getElems.mapM fun p => return (space, p.getString, #[(p.getString, ← IO.FS.readFile p.getString)])
-    let rules ← if sources.size > 1 then some <$> withRef d layout else pure none
+    let rules ← if let some r := (laidDownFor.getState (← getEnv))[0]? then pure (some r) else
+      if sources.size > 1 || upto.isSome then some <$> withRef d layout else pure none
+    if let some r := rules then if upto.isSome && before.isEmpty then modifyEnv (laidDownFor.addEntry · r)
     match domains with
-      | some ds => for x in ds do
-          let home := (System.FilePath.mk x.files[0]!.1).parent.map (·.toString) |>.getD "."
-          dictionary s!"{home}/{d.getString}.lexicon" (.mkSimple x.name)
+      | some ds => for x in ds do unless before.any (·.1 == x.name) do dictionary (lexiconOf x d.getString) (.mkSimple x.name)
       | none => dictionary d.getString
     let mut files : Array Source := #[]
     for (at', name, texts) in sources do
       inside at'
+      if let some (_, _, s) := before.find? (·.1 == name) then
+        files := files.push s
+        continue
       let before := ((declared.getState (← getEnv)).size, (records.getState (← getEnv)).size)
       for (path, text) in texts do
         let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
@@ -881,7 +924,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
           let near := stmts.find? fun (_, l) => n ≤ l
           logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
       let env ← getEnv
-      files := files.push ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
+      let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
+      files := files.push s
+      if let some x := (domains.getD #[]).find? (·.name == name) then
+        let m ← markOf x d.getString
+        modifyEnv (kept.addEntry · (name, m, s))
+    if upto.isSome then
+      layDownCases
+      return
     let laid ← match rules with
       | some (b, rs) => some <$> withRef p (laidOut files b rs space)
       | none => pure none

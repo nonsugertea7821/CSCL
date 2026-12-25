@@ -14,6 +14,8 @@ if [ ! -e "$out/sum" ] && [ -e $kept/sum ]; then
 fi
 . ./build.sh
 pids=""
+# Domains that were read are kept by what is in them and by the tool; what was not asked for in a day goes.
+[ ! -d ../.cache/kept ] || find ../.cache/kept -type f -atime +1 -delete
 # The domains: what is said in sentences, a program written out and run, the processor of this machine, and what has to be refused.
 { sh domains.sh "$out/domains" > "$out/domains.txt" 2>&1 || true; } & pids="$pids $!:domains"
 for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
