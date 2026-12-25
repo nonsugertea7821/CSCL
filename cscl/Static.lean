@@ -206,10 +206,24 @@ def Book.edgesOf (b : Book) (ts : List (Target × Bool)) : List Nat :=
   let at' (n : Nat) := all.getD n false
   (List.range top).filter fun n => at' n && (n == 0 || !at' (n - 1) || (n + 1 < top && !at' (n + 1)))
 
+/-- Is it told that there is a line and that there is none? -/
+def Target.against (t : Target) (b : Book) : Bool := match t with
+  | .con _ ds => ds.any fun (.mk q r u t) => q == .no && b.isWord t && ds.any fun (.mk q' r' u' _) => r == r' && u == u' && 0 < q'.bounds.1
+  | _ => false
+
 /-- "It goes to none that is such" is told by where it goes: to one that lacks a differentia of these. A number that is only told of is
 taken at the edges, or left open for what else is told to settle. Each way is one case of what was told, not all of it. -/
 partial def Book.ways (b : Book) (t : Target) : List Target := match t with
   | .con g ds =>
+    -- "None that is so" is also said of the one that is told of already: that one is not so.
+    let same := ds.zipIdx.findSome? fun (d, i) => match d with
+      | .mk .no r u (.con h es) => ds.zipIdx.findSome? fun (d', j) => match d' with
+        | .mk .some r' u' (.con h' fs) => if r == r' && u == u' && h == h' && !es.isEmpty && !b.numeric (.con h es) then
+            some ((es.flatMap Dif.denials).map fun e => Target.con g ((ds.set j (.mk .some r u (.con h (fs ++ [e])))).eraseIdx i)) else none
+        | _ => none
+      | _ => none
+    let same := (same.getD []).filter fun t => match t with | .con _ ds => !ds.any (fun | .mk .some _ _ t => t.against b | _ => false) | _ => true
+    (same.flatMap b.ways) ++
     -- All that is told of the numbers one line goes to is met by one number.
     let ofNumber : Dif → Option (Name × Target × Bool) := fun (.mk q r u t) =>
       if u || b.isNext r || b.isWord t || !(q == .no || q == .some) || !(match t with | .lit _ => true | t => b.numeric t) then none else some (r, t, q == .some)
@@ -545,8 +559,11 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
   let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
   let less (ns : List Name) := near.filter fun r => !ns.contains r.name
-  if let some d := b.without near none s then
-    throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+  let refuse (tries : Nat) : CommandElabM Unit := do
+    if let some d := b.without near none s tries then
+      throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+  -- What is proved has no case against it, so the long look for one comes only where no proof is found.
+  refuse 2
   -- Each is looked at for itself, so they are drawn at the same time.
   let each (rs : Array Record) (tries : Nat := 40) : Array (Record × Drawing) :=
     (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)).filterMap fun (r, d) => d.get.map (r, ·)
@@ -565,12 +582,17 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- If it follows from the few that have a case at once, there is none for any other, and none is looked for.
   if !byTurn || found.isEmpty then
-    let cases := each near 12
-    let own := cases.map (·.1)
-    if ← enough own then
-      tell cases
-      logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
-      return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+    let mut before := #[]
+    for tries in [2, 12] do
+      let cases := each near tries
+      let own := cases.map (·.1)
+      if own.size == before.size && !own.isEmpty then continue
+      before := own
+      if ← enough own then
+        tell cases
+        logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+        return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+  refuse 40
   let cases := each near
   let own := cases.map (·.1)
   -- A sentence that was found stands for its reasons. Which of them are asked for is seen from the cases: each time what the case breaks is added.

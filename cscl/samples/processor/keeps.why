@@ -1,0 +1,1 @@
+untouched[all] : untouched { holds(_, integer { holds(cell { placed(_, integer { placed(_untouched, _) }), left_by(_, step { after(step { left_by(_untouched, _) }, _) }) }, _) }) }

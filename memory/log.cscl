@@ -249,3 +249,4 @@ proofs_joined = report { because(every_turn), saying(statement { backs[1](reason
 meant_mended = report { because(doubt_mended), saying(me[1..] : me { mends(_, syntax { carries[2..](_, reading) }) }) }
 looked_up_once = report { because(one_check), saying(proposal { gathers(_, change) }[1..] : proposal { checked_by[1](_, tool) }) }
 command_proved = report { because(to_prove), saying(proof { founded_on(_, statement) }[1..] : proof { founded_on[2..](_, statement) }) }
+kept_proved = report { because(to_prove), saying(proof { founded_on[4..](_, statement) }[1..] : proof { founded_on(_, statement { backs(reason, _) }) }) }
