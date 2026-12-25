@@ -62,7 +62,7 @@ def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : Comma
   let ids := (ws ++ #[``object, ``Number, ``Sentence]).map (mkCIdent ·)
   let hyps := (← rs.mapM (·.what.term)) ++ more
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
-  attempt (← `(example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300) [objectOf]))
+  attempt (← `(set_option maxHeartbeats 30000 in example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300) [objectOf]))
 
 /-- The statements that can bear on another: those that share a morphism with it, or with one that does. Without a morphism in
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
@@ -228,17 +228,28 @@ def Book.caseFor (b : Book) (rs : Array Record) (s : Target) : Option Drawing :=
     return (wider.filter (· != head)).take 2 |>.findSome? fun w => [false, true].findSome? fun grown =>
       (bare.drawing (.word w) rules (grown := grown)).bind fun (d, _) => if b.stillCase rs s d then some d else none
 
+/-- The same words, telling the same: a name can be given again after what had it was refused. -/
+def Record.same (r q : Record) : Bool :=
+  r.name == q.name && r.what.norm == q.what.norm && r.what.all == q.what.all && r.what.denied == q.what.denied &&
+    r.what.subject.beq q.what.subject && r.what.says.beq q.what.says
+
 /-- Cases that were drawn before, by the word they were drawn for. Each is held against all that is laid down whenever it is used. -/
-initialize drawnBefore : IO.Ref (Std.HashMap String Drawing) ← IO.mkRef {}
+initialize drawnBefore : IO.Ref (Std.HashMap String (Drawing × List Record)) ← IO.mkRef {}
 
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.drawnBeside (b : Book) (rs : Array Record) : CommandElabM Bool := do
-  unless rs.all (fun r => r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
+  let before ← drawnBefore.get
+  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
   for r in rs do
     let key := toString r.name
-    if let some d := (← drawnBefore.get)[key]? then if b.stillCase rs r.what.subject d then continue
+    -- What was seen to hold in it holds: only what was laid down since is looked at.
+    if let some (d, seen) := (← drawnBefore.get)[key]? then
+      let new := rs.toList.filter fun r => !seen.any r.same
+      if b.bare.allHold d new == some true then
+        unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
+        continue
     let some d := b.caseFor rs r.what.subject | return false
-    drawnBefore.modify (·.insert key d)
+    drawnBefore.modify (·.insert key (d, rs.toList))
   return true
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
