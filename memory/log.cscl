@@ -259,3 +259,5 @@ stands_read = interpretation { because(reading_told), saying(must(program[all] :
 gap_reviewed = interpretation { because(stands_read), saying(must(reading { departs_from(_, observation) }[all] : reading { reviews(writer, _) })) }
 step_read = report { because(reading_told), saying(program[1..] : program { stands_on(_, reading { carries(syntax, _) }) }) }
 gap_unnamed = report { because(gap_reviewed), saying(reading { departs_from(_, observation) }[1..] : reading { reviews[0](writer, _) }) }
+fact_read = interpretation { because(gap_reviewed), saying(must(reading[all] : reading { carries(syntax, _), reviews(writer, _) })) }
+fact_told = report { because(fact_read), saying(reading[1..] : reading { carries(syntax, _), reviews(writer, _) }) }

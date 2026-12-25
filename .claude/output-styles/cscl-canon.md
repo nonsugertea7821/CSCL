@@ -24,15 +24,16 @@ few_at_once = must(word[all] : word { uses[..7](word) })
 few_in_all  = must(word[all] : word { reaches[..59](word) })
 
 statement = sentence
-record, utterance, work, human = object
+record, fact, work, human = object
 saying     = morphism(record, statement)
 because, replacing, meeting = morphism(record, record)
-reads      = morphism(record, utterance)
+reads      = morphism(record, fact)
 tells      = morphism(record, work)
-said_by    = morphism(utterance, human)
+said_by    = morphism(fact, human)
 pursued_by = morphism(record, human)
 
-interpretation = record { reads(utterance) }
+utterance      = fact { said_by(human) }
+interpretation = record { reads(fact) }
 report         = record { tells(work) }
 aim            = record { pursued_by(human) }
 replaced       = record { replacing(record, _) }
