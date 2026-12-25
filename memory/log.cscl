@@ -311,3 +311,4 @@ examples_left = interpretation { because(always_labelled), saying(must(language[
 labels_in_use = report { because(always_labelled), saying(word { borrowed_into(_, source) }[1..] : word { labelled_with(_, domain) }) }
 examples_gone = report { because(examples_left), saying(language[1..] : language { shows[0](_, example) }) }
 echo_runs = report { because(nothing_ready), saying(program[1..] : program { calls[0](_, tool) }) }
+jump_told = report { because(command_bytes), saying(command { written_as(_, byte) }[1..] : command { turns_into[1](_, change) }) }

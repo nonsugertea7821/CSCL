@@ -1273,10 +1273,13 @@ def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Targe
     | .word g => .con g [d] | .con g ds => .con g (ds ++ [d]) | t => t
 
 /-- Is there a drawing in which a thing is `s` and not `t`, and what is laid down holds? `true` settles it; `false` says nothing. -/
-def Book.drawnApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Bool :=
+def Book.caseApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Option Drawing :=
   let b := b.bare
-  (if plain then [s] else b.denying s t).any fun x => (if plain then [false] else [false, true]).any fun fresh =>
-    ((b.drawing x rules (grown := true) (fresh := fresh)).bind fun (d, i) => do return !(← b.sight.counts d t i []) && (← laid d)).getD false
+  (if plain then [s] else b.denying s t).findSome? fun x => (if plain then [false] else [false, true]).findSome? fun fresh =>
+    (b.drawing x rules (grown := true) (fresh := fresh)).bind fun (d, i) => do if !(← b.sight.counts d t i []) && (← laid d) then some d else none
+
+def Book.drawnApart (b : Book) (s t : Target) (laid : Drawing → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Bool :=
+  (b.caseApart s t laid rules plain).isSome
 
 def Dif.speaks : Dif → Bool
   | .mk (.least _) _ _ (.said ..) | .mk (.just _) _ _ (.said ..) => true

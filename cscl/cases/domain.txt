@@ -1,7 +1,7 @@
-[INFO] domain:processor / facts:21 / hold_together:yes
-[OK] domain:processor / sentences:21 / same_as:processor.cscl
-[INFO] domain:assembly_processor / facts:65 / hold_together:yes
-[OK] domain:assembly_processor / sentences:13 / same_as:interpretation.cscl
+[INFO] domain:processor / facts:27 / hold_together:yes
+[OK] domain:processor / sentences:27 / same_as:processor.cscl
+[INFO] domain:assembly_processor / facts:76 / hold_together:yes
+[OK] domain:assembly_processor / sentences:18 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
 [INFO] domain:login_system / facts:18 / hold_together:yes
@@ -74,6 +74,26 @@ error: [FAIL] word:program.runnable / code:may_be_loose
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
 [OK] program:echo / fed:long / given_back:same
+[OK] command:pushing / cases:5 / as_told:5
+[OK] command:mov_di / cases:16 / as_told:16
+[OK] command:mov_ax / cases:16 / as_told:16
+[OK] command:preparing / cases:22 / as_told:22
+[OK] command:pointing / cases:11 / as_told:11
+[OK] command:syscall / cases:3 / as_told:3
+[OK] command:testing / cases:6 / as_told:6
+[OK] command:offering / cases:6 / as_told:6
+[OK] command:swapping / cases:6 / as_told:6
+[OK] command:jumping / cases:11 / as_told:11
+[INFO] off_by_one:yes / command:pushing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:mov_ax / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:4 / as_told:0
+[INFO] off_by_one:yes / command:pointing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:testing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:jumping / cases:2 / as_told:0
 [INFO] put_in:"stuck = login.locked" / file:login/login.cscl
 error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:login.locked
 [INFO] put_in:"odd = state" / file:login_system/interpretation.cscl

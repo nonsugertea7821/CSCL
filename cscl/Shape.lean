@@ -230,8 +230,13 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   if facts.isEmpty then return none
   let laid (d : Drawing) : Option Bool := b.bare.allHold d facts.toList
   let rules := Book.rules facts b
+  let sight := b.bare.sight
+  let apart (d : Drawing) (m : Name) : Bool := (List.range d.spots.size).any (fun i => sight.counts d (b.deep (.word m)) i [] == some true && sight.counts d (b.deep (.word n)) i [] == some false) && laid d == some true
   for m in (above b n).tail do
-    if b.drawnApart (.word m) (.word n) laid rules then continue
+    -- A case that was drawn before settles it, if what is laid down since holds in it too.
+    let key := s!"{m} / {n}"
+    if let some d := (← drawnBefore.get)[key]? then if apart d m then continue
+    if let some d := b.caseApart (.word m) (.word n) laid rules then drawnBefore.modify (·.insert key d); continue
     let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
     -- What has a case against it is not proved, so a long look for one would change nothing.
     if (b.without facts none s 1).isSome then continue
@@ -902,11 +907,12 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     unless facts.isEmpty do
       let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
       let b : Book := entries.getState (← getEnv)
+      let beside ← b.drawnBeside facts
       let found := match World.find b (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
-        | none => if b.drawnTogether facts || b.drawnBeside facts then "yes" else
+        | none => if b.drawnTogether facts || beside then "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
-          let none' := facts.filter fun r => !b.anyNumber r.what.subject && !b.drawnFor facts r.what.subject
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.caseFor facts r.what.subject).isNone
           s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]

@@ -11,3 +11,8 @@ Every clearing piece makes a choosing step that writes exactly one number and th
 Every limiting piece makes a comparing step that writes exactly one number and that writes 16 and that reads 3.
 Every keeping piece makes a choosing step that writes exactly one number and that writes 1 and that reads 3.
 Every answering piece makes a copying step that writes exactly one number and that writes 7 and that reads 1.
+Every offering piece makes a loading step that writes exactly one number and that writes 1.
+Every testing piece makes a comparing step that writes exactly one number and that writes 16 and that reads 0.
+Every swapping piece makes a crossing step that writes exactly one number and that writes 2 and that reads 1.
+Every pushing piece makes a stacking step that writes exactly one number and that writes 4 and that reads 0.
+Every jumping piece makes a copying step that writes exactly one number and that writes 17 and that reads 2.

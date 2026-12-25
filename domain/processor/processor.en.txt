@@ -19,3 +19,9 @@ Every missed cell contains 0.
 Every lowered cell contains a number that grows to a number that a cell that that lowered cell renews contains.
 Every raised cell contains a number that a number that a step that that raised cell is left by gets grows to.
 Every taken cell contains a number that a step that that taken cell is left by takes.
+Every step is a step that exactly one cell that is placed at 17 is left by and that leads to at most one number.
+Every passed cell contains a number that a step that that passed cell is left by leads to.
+Every parted cell contains a number that a step that that parted cell is left by gets.
+Every stayed cell contains a number that a cell that that stayed cell renews contains.
+Every stacked cell contains a number that a step that that stacked cell is left by gets.
+Every noted cell contains a number that a step that that noted cell is left by leads to.

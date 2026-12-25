@@ -1,6 +1,6 @@
 //! Has the processor run a program one command at a time, and prints what each command found and what it left.
 //! Usage: watch program byte arguments...   `byte` is what the program is fed.
-//! A line: `its bytes | ax cx dx bx top di even | the same after`. `top` is the byte that the stack pointer points to, `even` the mark that
+//! A line: `the fifteen bytes from it on | ax cx dx bx top di even next | the same after`. `next` is where the command to come stands. `top` is the byte that the stack pointer points to, `even` the mark that
 //! the last comparison was met. After the line of what happened in the program come those of the same command with other values put in
 //! before it; a call to the system is not tried with others.
 use std::io::Write;
@@ -56,14 +56,14 @@ impl Watched {
     }
     fn seen(&self) -> String {
         let r = self.registers();
-        format!("{} {} {} {} {} {} {}", r[AX], r[CX], r[DX], r[BX], self.word(r[SP]) & 255, r[DI], r[FLAGS] >> 6 & 1)
+        format!("{} {} {} {} {} {} {} {}", r[AX], r[CX], r[DX], r[BX], self.word(r[SP]) & 255, r[DI], r[FLAGS] >> 6 & 1, r[IP])
     }
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut command = Command::new(&args[1]);
-    command.args(&args[3..]).stdin(Stdio::piped());
+    command.args(&args[3..]).stdin(Stdio::piped()).stdout(Stdio::null());
     unsafe {
         command.pre_exec(|| if ptrace(TRACE_ME, 0, 0, 0) == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) });
     }
@@ -75,7 +75,7 @@ fn main() {
     let others: [[u64; 7]; 4] = [[5, 9, 7, 3, 42, 8, 1], [5, 9, 7, 3, 42, 8, 0], [6, 1, 4, 2, 3, 11, 1], [13, 12, 0, 200, 250, 1, 0]];
     loop {
         let (start, before) = (p.registers(), p.seen());
-        let code = p.word(start[IP]).to_le_bytes();
+        let code = [p.word(start[IP]).to_le_bytes(), p.word(start[IP] + 8).to_le_bytes()].concat();
         let call = code[..2] == [15, 5];
         let mut lines = Vec::new();
         if !call {
@@ -96,8 +96,7 @@ fn main() {
         if !p.step() {
             break;
         }
-        let n = (p.registers()[IP] - start[IP]) as usize;
-        let bytes = code[..n].iter().map(u8::to_string).collect::<Vec<_>>().join(" ");
+        let bytes = code[..15].iter().map(u8::to_string).collect::<Vec<_>>().join(" ");
         lines.insert(0, (before, p.seen()));
         for (before, after) in lines {
             println!("{bytes} | {before} | {after}");

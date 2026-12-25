@@ -207,28 +207,45 @@ partial def Dif.speaksOf (ns : List Name) : Dif → Bool
   | .mk _ _ _ t => t.speaksOf ns
 end
 
+/-- Do all hold in the drawing, and is there an `s` in it? -/
+def Book.stillCase (b : Book) (rs : Array Record) (s : Target) (d : Drawing) : Bool :=
+  let s := b.deep s
+  let sight := b.bare.sight
+  ((List.range d.spots.size).any fun i => sight.counts d s i [] == some true) && b.bare.allHold d rs.toList == some true
+
 /-- Is there a case of `s` in which all hold? Drawn for itself first; else as a part of what is defined by it, the last defined first: what
 stands in a row with others may have no case but there. -/
-def Book.drawnFor (b : Book) (rs : Array Record) (s : Target) : Bool :=
-  [false, true].any (fun fresh => b.drawnWith rs s (fresh := fresh)) || Id.run do
+def Book.caseFor (b : Book) (rs : Array Record) (s : Target) : Option Drawing :=
+  let bare := b.bare
+  let rules := Book.rules rs bare
+  let alone := [false, true].findSome? fun fresh => (bare.drawing s rules (grown := true) (fresh := fresh)).bind fun (d, _) =>
+    if bare.allHold d rs.toList == some true then some d else none
+  alone.orElse fun _ => Id.run do
     let head := match s with | .word n | .con n _ => n | _ => .anonymous
     let wider := b.foldl (init := [head]) fun ns e => match e.form with
       | some (g, ds) => if (Target.con g ds).speaksOf ns then e.name :: ns else ns
       | none => ns
-    let here (d : Drawing) : Option Bool := some ((List.range d.spots.size).any fun i => b.sight.counts d (b.deep s) i [] == some true)
-    return (wider.filter (· != head)).take 2 |>.any fun w =>
-      [false, true].any fun grown => (b.bare.drawing (.word w) (Book.rules rs b.bare) (grown := grown)).any fun (d, _) => b.bare.allHold d rs.toList == some true && here d == some true
+    return (wider.filter (· != head)).take 2 |>.findSome? fun w => [false, true].findSome? fun grown =>
+      (bare.drawing (.word w) rules (grown := grown)).bind fun (d, _) => if b.stillCase rs s d then some d else none
+
+/-- Cases that were drawn before, by the word they were drawn for. Each is held against all that is laid down whenever it is used. -/
+initialize drawnBefore : IO.Ref (Std.HashMap String Drawing) ← IO.mkRef {}
 
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
-def Book.drawnBeside (b : Book) (rs : Array Record) : Bool :=
-  rs.all (fun r => r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) &&
-  rs.all fun r => b.drawnFor rs r.what.subject
+def Book.drawnBeside (b : Book) (rs : Array Record) : CommandElabM Bool := do
+  unless rs.all (fun r => r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
+  for r in rs do
+    let key := toString r.name
+    if let some d := (← drawnBefore.get)[key]? then if b.stillCase rs r.what.subject d then continue
+    let some d := b.caseFor rs r.what.subject | return false
+    drawnBefore.modify (·.insert key d)
+  return true
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let there (w : World) := rs.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
-  if b.drawnTogether rs || b.drawnBeside rs then return true
+  if b.drawnTogether rs || (← b.drawnBeside rs) then return true
   return (World.find b (rs.map (·.what)) there []).isSome
 
 /-! ## What a statement rests on
@@ -654,6 +671,29 @@ def oneOfEach (ps : List (Name × Name)) : List (List Name) :=
 /-- What was found to follow already, and from which reasons. -/
 abbrev Found := Array (Record × List Name)
 
+/-- What a reason is sought among: a case against the statement is drawn from what was asked so far, and of what it breaks the one that is
+nearest to what is spoken of already is asked for next, until no case is found soon. -/
+def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Array Record) := do
+  let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
+  let mut asked : Array Record := #[]
+  let mut seen := links s
+  for _ in near do
+    let look ← BaseIO.asTask (prio := .dedicated) (b.withoutM IO.checkCanceled asked none s 2)
+    let mut waited := 0
+    while waited < 40 && !(← IO.hasFinished look) do IO.sleep 25; waited := waited + 1
+    if !(← IO.hasFinished look) then IO.cancel look; break
+    let some d := look.get | break
+    let broken := near.filter fun r => !asked.any (·.name == r.name) &&
+      b.bare.holdsIn (if b.numeric r.what.subject then d else d.numbered) r.what == some false
+    let far (r : Record) := ((links r.what).filter (!seen.contains ·)).length
+    let next := broken.foldl (init := none) fun (m : Option Record) r => match m with
+      | some m => if far r < far m then some r else some m
+      | none => some r
+    let some r := next | break
+    asked := asked.push r
+    seen := seen ++ links r.what
+  return asked
+
 /-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
 def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let b : Book := entries.getState (← getEnv)
@@ -692,24 +732,26 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       for tries in [2, 12] do
         if let some d ← b.withoutM stop rs gone s tries then return some d
       return none
+    let asked ← b.askedOf near s
+
     let whole ← start none
-    let looks ← near.mapM fun r => do return (r, ← start (some r))
-    let drop : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
+    let mut looks ← asked.mapM fun r => do return (r, ← start (some r))
+    let drop (looks : Array (Record × Task (Option Drawing))) : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
     let mut tried := 0
     let mut seen := 0
     let mut open' := true
     let mut calm := 0
     while open' do
       if (← IO.hasFinished whole) then if let some d := whole.get then
-        drop
+        drop looks
         throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
       let ended ← looks.filterM fun (_, l) => IO.hasFinished l
-      let cases := ended.filterMap fun (r, l) => l.get.map (r, ·)
+      let cases := near.filterMap fun r => (ended.find? (·.1.name == r.name)).bind fun (_, l) => l.get.map (r, ·)
       open' := ended.size < looks.size || !(← IO.hasFinished whole)
       -- A proof is tried when no new case has come for a moment.
       calm := if cases.size == seen then calm + 1 else 0
       -- The long one is tried once, when none has come for longer.
-      let long := calm == 15 || !open' && calm < 15
+      let long := calm == 30 || !open' && calm < 30
       if cases.size == seen && tried < seen || !open' && tried < cases.size || long && 5 < cases.size then
         tried := cases.size
         let own := cases.map (·.1)
@@ -717,12 +759,17 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         let e ← enough own (long && 5 < own.size)
         proving.set false
         if e then
-          drop
+          drop looks
           tell cases
           logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
           return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
       seen := cases.size
-      if open' then IO.sleep 200
+      -- Those that were asked for are not enough: the others are looked at too.
+      if ended.size == looks.size && looks.size < near.size && tried == cases.size then
+        let rest := near.filter fun r => !looks.any (·.1.name == r.name)
+        looks := looks ++ (← rest.mapM fun r => do return (r, ← start (some r)))
+        open' := true
+      if open' then IO.sleep 100
   refuse 40
   let cases := each near
   let own := cases.map (·.1)
