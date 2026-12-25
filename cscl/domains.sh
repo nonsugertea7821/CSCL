@@ -63,6 +63,28 @@ echoes() {
   sh commands.sh "$to/echo" "$to/echo.out" 120 "$to/echo.commands" echo 2>&1
 }
 name=9z_echo; part echoes
+# What is told of no place is not used: a program that uses it is not written out. The first tells nothing of what it exits with. The next
+# goes past the command that tells it, so only one of its two ways is told; going to that command, it is.
+unsafe() {
+  for l in untold skipped told; do
+    tree "$l"; rm "$to/$l/program/program.cscl"; cp cases/ending.cscl "$to/$l/program/ending.cscl"; rm -f "$to/$l.out"
+    sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$to/$l/program/en.lexicon"
+    printf 'noun %s "%s" of assembly.piece\n' exit last telling telling skip skipping >> "$to/$l/program/en.lexicon"
+    goal=exit; [ $l = told ] && goal=telling
+    { echo 'exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }'
+      if [ $l = untold ]; then echo 'code = assembly.preparing { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }'; else
+        echo 'telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }'
+        echo 'skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }'
+        echo 'code = assembly.preparing { assembly.runs(_, _), assembly.before(_, skip) }'
+        echo "once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1]($goal, _) }"
+        echo "goes_1 = skip[all] : skip { assembly.goes_to(_, $goal { assembly.piece_of(_, assembly.file { assembly.piece_of(_skip, _) }) }) }"
+      fi; } > "$to/$l/rows"
+    sed -i -e "/^exit = /d" -e "/^code = /{r $to/$l/rows" -e "d}" "$to/$l/program/ending.cscl"
+    sh domain.sh "$to/$l/program" en "write runnable by $bytes to \"$to/$l.out\"" | grep "FAIL\|bytes:" || true
+    if [ -f "$to/$l.out" ]; then chmod +x "$to/$l.out"; code=0; "$to/$l.out" || code=$?; echo "[INFO] program:$l / exits_with:$code"; else echo "[INFO] program:$l / written:no"; fi
+  done
+}
+name=9zz_unsafe; part unsafe
 wrong() { # name, file it is put in, what is put in
   tree "$1"; echo "$3" >> "$to/$1/$2"
   echo "[INFO] put_in:\"$3\" / file:$2"; sh domain.sh "$to/$1/login_system" | grep FAIL | head -1

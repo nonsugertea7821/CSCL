@@ -17,3 +17,5 @@ does_15 = assembly.testing[all] : assembly.piece { makes(_, processor.comparing 
 does_16 = assembly.swapping[all] : assembly.piece { makes(_, processor.crossing { processor.writes[1](_, number.integer), processor.writes(_, 2), processor.reads(_, 1) }) }
 does_17 = assembly.pushing[all] : assembly.piece { makes(_, processor.stacking { processor.writes[1](_, number.integer), processor.writes(_, 4), processor.reads(_, 0) }) }
 does_18 = assembly.jumping[all] : assembly.piece { makes(_, processor.copying { processor.writes[1](_, number.integer), processor.writes(_, 17), processor.reads(_, 2) }) }
+agrees_1 = assembly.piece[all] : assembly.piece { makes[0](_, processor.step { processor.writes(_, number.integer { assembly.fills[0](_assembly.piece, _) }) }) }
+agrees_2 = assembly.piece[all] : assembly.piece { makes[0](_, processor.step { processor.reads(_, number.integer { assembly.needs[0](_assembly.piece, _) }) }) }

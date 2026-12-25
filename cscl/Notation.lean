@@ -755,6 +755,8 @@ structure Drawing where
   spots : Array Spot := #[]
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Array (Nat × Name × Bool) := #[]
+  /-- Where as many lines are drawn as the rules allow: there is no other. -/
+  whole : Std.HashSet (Nat × Name × Bool) := {}
   steps : Array (Name × Bool) := #[]
   /-- The same, where it is the only neighbour of its kind. -/
   kinds : Array (Name × Bool × Target) := #[]
@@ -791,7 +793,7 @@ def Drawing.join (d : Drawing) (i j : Nat) : Drawing :=
   let lines := d.lines.map fun l => l.map fun (r, u, k) => (r, u, goes k)
   let both := ((lines.getD i #[]) ++ (lines.getD j #[])).foldl (fun l x => if l.contains x then l else l.push x) #[]
   let lines := (lines.setIfInBounds i both).setIfInBounds j #[]
-  { d with spots := d.spots.setIfInBounds j (.thing .anonymous), done := {}
+  { d with spots := d.spots.setIfInBounds j (.thing .anonymous), done := {}, whole := {}
            lines := lines.map fun l => l.foldl (fun l x => if l.contains x then l else l.push x) #[]
            none' := (d.none'.map fun (k, x) => (goes k, x)).foldl (fun l x => if l.contains x then l else l.push x) #[] }
 
@@ -867,7 +869,9 @@ partial def Sight.counts (b : Sight) (d : Drawing) (t : Target) (i : Nat) (out :
 partial def Sight.countsDif (b : Sight) (d : Drawing) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
   let .mk q r u t := dif
   guard (b.ends.contains r)
-  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) then
+  -- Of the numbers a line goes to, where none is left to be drawn, it is seen which are not among them.
+  let seen := match t with | .lit _ => d.whole.contains (i, r, u) && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.spots[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
+  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
   let around ← if b.isNext r then do
@@ -1099,10 +1103,13 @@ partial def Sight.fill (b : Sight) (rules : List (Target × List Dif)) (d : Draw
       if d.done.contains (k, i) then continue
       unless b.counts d s i [] true == some true do continue
       for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
+      for .mk q r u t in ds do
+        if let some most := q.bounds.2 then
+          if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size then d := { d with whole := d.whole.insert (i, r, u) }
       if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then q != .no || (b.isWord t && d.none'.contains (i, r, u))
         else b.isNext r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
   d := b.settle rules d
-  let size (d : Drawing) := d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
+  let size (d : Drawing) := d.whole.size + d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
   return if changed && 0 < tries then b.fill rules d (tries - 1) fresh else d
 

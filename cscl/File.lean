@@ -137,7 +137,14 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     if i < n then fail s!"code:told_twice / place:{i}"
     if v > 255 then fail s!"code:not_a_byte / place:{i} / value:{v}"
   for r in facts do
-    if b.holdsIn d r.what == some false then fail s!"code:does_not_hold / of:{r.name.said}"
+    if b.holdsIn d r.what == some false then
+      -- The first thing of which it does not hold, by the numbers that are told of it.
+      let sight := b.bare.sight
+      let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
+      let at' := (List.range d.spots.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
+      let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.spots[j]? with
+        | some (Spot.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
+      fail s!"code:does_not_hold / of:{r.name.said} / thing:[{", ".intercalate its}]"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
   -- No more bytes than are told; what is not written is not known to be absent.

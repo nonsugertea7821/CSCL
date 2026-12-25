@@ -181,8 +181,8 @@ def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
 
 mutual
 /-- Does what is told of the things themselves stay as it is, when another drawing that shares nothing but the numbers is laid beside it?
-A number then has more lines than before: nothing may be said of how few it has, and what is asked for along them has to be tied, thing
-by thing, to one that is spoken of already. -/
+A number then has more lines than before, so what is counted along them has to be tied, thing by thing, to one that is spoken of already:
+what is tied to it so is in its own drawing. -/
 partial def Book.alone (b : Book) (t : Target) : Bool := match t with
   | .con .. => (b.flat t).2.all fun d => b.aloneDif d
   | .word _ => (b.flat t).2.all fun d => b.aloneDif d
@@ -191,7 +191,7 @@ partial def Book.alone (b : Book) (t : Target) : Bool := match t with
 partial def Book.aloneDif (b : Book) : Dif → Bool
   | .mk q r u t =>
     let ofNumber := u && ((b.find? (·.name == r)).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
-    b.alone t && (!ofNumber || b.isNext r || (q.bounds.2.isNone && b.tied t))
+    b.alone t && (!ofNumber || b.isNext r || b.tied t)
 partial def Book.tied (b : Book) (t : Target) : Bool := match t with
   | .outer _ n => n != .anonymous && !b.numeric (.word n)
   | .con .. => !b.numeric t && (b.flat t).2.any fun (.mk q _ _ t) => 0 < q.bounds.1 && b.tied t

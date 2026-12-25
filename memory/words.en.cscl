@@ -154,3 +154,5 @@ verb stands_in "live" s before in
 verb borrowed_into "borrowed" done before into
 verb labelled_with "labelled" done before with
 verb calls "call" s
+verb reads_from "read" s before from
+verb stopped_by "stopped" done before by
