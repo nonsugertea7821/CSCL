@@ -147,3 +147,5 @@ verb spans "span" s
 verb constitutes "constitute" s
 verb holds "hold" s
 verb preserves "preserve" s
+verb checks "check" s
+verb appears_in "appear" s before in

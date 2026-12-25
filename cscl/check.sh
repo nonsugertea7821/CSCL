@@ -44,6 +44,8 @@ shapes="shape comment shape_refused ends memory invariant outside moved_pair mov
 for f in $shapes; do
   notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
 done
+# A new word that makes an earlier one be read in another way is refused.
+notation samples/static/breaks.cscl samples/static/breaks.ja.cscl dict/lean.cscl none "$out/breaks" & pids="$pids $!"
 notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
 notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
 (set -f; IFS='
@@ -156,7 +158,7 @@ rustc -O -o "$out/run" samples/x86/run.rs
 lean --run "$out/vectors.lean" > "$out/vectors.txt"
 "$out/run" < "$out/vectors.txt"
 for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt "$out"/Reserved.txt; exit 1; }; done
-for f in $shapes; do
+for f in $shapes breaks; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
 done
 if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi

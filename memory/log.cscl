@@ -292,3 +292,6 @@ domain_shared = report { because(language_domain), saying(domain[1..] : domain {
 preserves    = morphism(reading, order)
 order_preserved = interpretation { because(language_domain), saying(must(reading[all] : reading { preserves(_, order) })) }
 order_kept_now = report { because(order_preserved), saying(reading { preserves(_, order) }[1..] : reading { spans[2..](_, domain) }) }
+checks       = morphism(tool, statement)
+appears_in   = morphism(word, statement)
+checks_seen = report { because(norm), saying(tool[1..] : tool { checks[0](_, statement { appears_in[0](word, _) }) }) }
