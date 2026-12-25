@@ -1,0 +1,2 @@
+state { reached_at(_, integer) }[all] : safe
+state[all] : safe

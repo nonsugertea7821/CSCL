@@ -1,0 +1,19 @@
+integer = number
+next    = successor(integer, integer)
+
+change, state = object
+starts_at, ends_at = morphism(change, state)
+counts     = morphism(state, integer)
+reached_at = morphism(state, integer)
+taken_at   = morphism(change, integer)
+
+over = integer { next(integer { next(integer { next(integer { next(integer, _) }, _) }, _) }, _) }
+safe = state { counts[0](_, over) }
+
+first    = state { reached_at(_, 0) }[all] : safe
+kept     = change { starts_at(_, safe) }[all] : change { ends_at(_, safe) }
+one_end  = change[all] : change { ends_at[1](_, state) }
+one_time = state[all] : state { reached_at[..1](_, integer) }
+one_turn = change[all] : change { taken_at[..1](_, integer) }
+came     = state { reached_at(_, integer { next(integer, _) }) }[all] : state { ends_at(change { taken_at(_, integer { next(_, integer { reached_at(_state, _) }) }) }, _) }
+went     = change { taken_at(_, integer) }[all] : change { starts_at(_, state { reached_at(_, integer { taken_at(_change, _) }) }) }

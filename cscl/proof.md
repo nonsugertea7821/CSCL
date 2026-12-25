@@ -92,9 +92,25 @@ sh cscl/why.sh 要求.cscl,語.cscl 辞書.en.cscl 文.why
 
 `YES` は Lean が確かめた証明。`does_not_follow` は、要求をすべて満たす例が実際にあるということ。`OPEN` は何も言っていない。
 
+## 何回目でも
+
+```
+first = state { reached_at(_, 0) }[all] : safe
+kept  = change { starts_at(_, safe) }[all] : change { ends_at(_, safe) }
+came  = state { reached_at(_, integer { next(integer, _) }) }[all] : state { ends_at(change { taken_at(_, integer { next(_, integer { reached_at(_state, _) }) }) }, _) }
+went  = change { taken_at(_, integer) }[all] : change { starts_at(_, state { reached_at(_, integer { taken_at(_change, _) }) }) }
+```
+
+`came`: 後の回に着く状態には、その 1 つ前の回に行われた遷移が着く。`went`: 遷移は、それが行われた回に着いている状態から始まる。
+これと「1 つだけ」の要求 3 つから、`state { reached_at(_, integer) }[all] : safe`（何回目に着く状態も安全）が出る（`samples/login/run.why`）。
+
+- 帰納法を書く構文は無い。CSCL の数は Lean の自然数に結んであり、「どの数にも 0 から着く」は初めから意味に入っている。足した決まりは無い。
+- 遷移に何が入ってきたかは、どの要求にも書いていない。だから、何が入ってきても成り立つ。
+- 回を遷移の側に持たせたのは、状態の中に状態を入れ子にすると、`_state` が内側を指すため。`went` と `came` に分ければ、「その状態」は 1 つに決まる。
+
 ## まだできないこと
 
-- 「何回目でも成り立つ」。「どの数にも、0 から次へ進んで着く」が要る。「0 か、何かの次」だけでは足りない（反例を Lean で確かめた）。いま言えるのは「1 回進んでも保たれる」まで。
+- ログインの要求全部から「何回目でも安全」を一度に出すこと。1 回分の結論（11 の文）と、何回目でもの段（上の `run.cscl`）は、別々には通る。つなぐと例が描けず `OPEN` になる。
 - 間に入る文は筆者が書く。何を書けばよいかは、まだ示せない。
 - 「どれも」の文だけを扱う。「ある…」の文は理由にも結論にもできない。
 - 証明の中の組み合わせには、Lean の `grind` を使っている。通らないことが、成り立たないことを意味しないのはそのため。

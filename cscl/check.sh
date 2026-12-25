@@ -50,6 +50,8 @@ grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/
 # What follows from the needs of the login, and from which of them alone; two sentences that do not follow come last. Then one need too many.
 sh why.sh samples/login/need.cscl,samples/login/safe.cscl samples/login/safe.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
 sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/safe.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!"
+# What is kept from one turn to the next is so at every turn.
+sh why.sh samples/login/run.cscl samples/login/run.en.cscl samples/login/run.why > "$out/run.txt" & pids="$pids $!"
 # A new way to read what is seen, which goes against the one that is kept.
 { sh fit.sh "$out/reread" - samples/login/reading.conflict.hear > "$out/reread.txt" || true; } & pids="$pids $!"
 # Where it goes on by the state alone, what comes in from outside cannot lead two ways; where it goes on by both, it can.
@@ -163,7 +165,7 @@ done
 diff samples/processor/meant.txt "$out/meant.txt" || { echo "[FAIL] check:language / code:sample_differs / of:meant"; exit 1; }
 # Each command does on the processor what it is said to do, and a result that is off by one is refused.
 diff samples/login/singly.txt "$out/singly.txt" || { echo "[FAIL] check:language / code:sample_differs / of:singly"; exit 1; }
-for m in safe twice; do diff samples/login/$m.txt "$out/$m.txt" || { echo "[FAIL] check:language / code:sample_differs / of:$m"; exit 1; }; done
+for m in safe twice run; do diff samples/login/$m.txt "$out/$m.txt" || { echo "[FAIL] check:language / code:sample_differs / of:$m"; exit 1; }; done
 # The same comes out when each command is followed by what it does.
 diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }
 grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/login.txt" "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:seen"; exit 1; }
