@@ -799,7 +799,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
             return refused.push (count, s)
         catch e => logErrorAt f e.toMessageData
-    -- What an interpretation shuts out: that which was refused, and is not without it. One that shuts out nothing is held against nothing.
+    -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
     if review.isSome then
       let env ← getEnv
       let b : Book := entries.getState env
@@ -807,7 +807,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
-        logInfo m!"[INFO] interpretation:{r.name.getString!} / alone_shuts_out:[{", ".intercalate shut.toList}]"
+        logInfo m!"[INFO] interpretation:{r.name.getString!} / passes_without:[{", ".intercalate shut.toList}]"
     let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
     let mut found : Found := #[]
     for y in whys do

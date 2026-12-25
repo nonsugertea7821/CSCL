@@ -267,3 +267,7 @@ found_in     = morphism(reading, source)
 reading_barred = report { because(gap_reviewed), saying(observation[1..] : observation { barred_by(_, reading { reviews(writer, _) }) }) }
 set_apart = interpretation { because(fact_read), saying(must(source { found_in(reading, _) }[all] : source { set_in[0](statement, _) })) }
 apart_now = report { because(set_apart), saying(source { found_in(reading, _) }[1..] : source { set_in[0](statement, _) }) }
+noted_in     = morphism(observation, source)
+none_barred = interpretation { because(gap_reviewed), saying(must(reading[all] : reading { barred_by[0](observation, _) })) }
+bare_noted = interpretation { because(none_barred), saying(must(source { noted_in(observation, _) }[all] : source { found_in[0](reading, _) })) }
+barred_together = report { because(none_barred), saying(observation[1..] : observation { barred_by[2..](_, reading) }) }

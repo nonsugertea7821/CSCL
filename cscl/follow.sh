@@ -1,8 +1,8 @@
 #!/bin/sh
 # Follows the commands of the login program by what each of them does, and says whether that comes out which was seen when it ran.
 # The order of the commands and their numbers are read off the program itself. Usage: cscl/follow.sh seen [review]
-# `seen`: the sentences of observe.sh. With `review`, it is told of each interpretation which of what was refused it alone shuts out: where what
-# was refused did happen, one of these is off; where it is known not to happen, one that shuts out nothing is held against nothing.
+# `seen`: the sentences of observe.sh. With `review`, it is told of each interpretation which of what was refused passes without it: where what
+# was refused did happen, one of these is off; where it is known not to happen, one without which nothing passes is held against nothing.
 set -eu
 seen=$(realpath "$1"); review=${2:+ review}; cd "$(dirname "$0")"
 . ./lean.sh
