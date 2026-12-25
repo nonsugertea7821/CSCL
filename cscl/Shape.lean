@@ -690,11 +690,11 @@ def hearFreely (s : String) : CommandElabM Unit := do
     logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}] / would_read_with:[{", ".intercalate would}]"
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
@@ -755,6 +755,12 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
               | none => ""
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
         catch e => logErrorAt f e.toMessageData
+    let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
+    let mut found : Found := #[]
+    for y in whys do
+      for (s, _) in ← readSigned y.getString "why" `shape_said do
+        try found ← withRef y <| do reasons (← shapeSaid s) found
+        catch e => logErrorAt y e.toMessageData
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
     if let (some w, some ms, some o) := (w, ms, o) then
       try

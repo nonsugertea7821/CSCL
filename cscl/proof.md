@@ -1,4 +1,4 @@
-# 証明を書く構文（案・レビュー待ち）
+# 証明を書く
 
 **理由は書かない。言えることだけを書く。** 理由が 1 通りに決まるので、道具が出す。決まらなければ拒む。
 
@@ -13,14 +13,14 @@ theorem locked_kept : ∀ c, (∃ s, starts c s ∧ locked s) → kept c :=
 ```
 
 ```
-# 前の案: 使う文と開く語を書く。Lean の `unfold kept; grind only [need_6, locked_safe]` を写しただけ
+# 初めの案: 使う文と開く語を書く。Lean の `unfold kept; grind only [need_6, locked_safe]` を写しただけ
 locked_kept = step { because(need_6), because(locked_safe), saying(change { starts_at(_, locked) }[all] : kept), opening(kept) }
 
-# 今の案: 言えることだけを書く
+# 今: 言えることだけを書く
 locked_kept = change { starts_at(_, locked) }[all] : kept
 ```
 
-| | Lean | CSCL（今の案） |
+| | Lean | CSCL |
 |---|---|---|
 | 証明とは | 成り立つと言える道が 1 つ**ある** | 成り立つ理由が 1 組**だけである** |
 | 理由 | 書く。ほかの理由があっても何も言わない | 書かない。決まるので道具が出す。2 組あれば拒む |
@@ -50,11 +50,11 @@ locked_kept = change { starts_at(_, locked) }[all] : kept
 | `need_8` 合えば 0 に戻る | 合っているのに 4 回になる |
 
 `need_2`（終わりは 1 つ）と `need_3`（口座は 1 つ）は、この結論の理由ではない。Lean に手で書いた証明も、この 2 つを使わない。
-`need_6` と一部が重なる要求 `again` を足すと、`need_6` を抜いても崩れなくなり、拒んだ理由に `[need_6, again]` と両方が出た。
+`need_6` と重なる要求 `again`（3 回から、3 回でない所で終わらない）を足すと、理由が `[need_6]` と `[need_2, again]` の 2 組になり、拒まれる。`again` は「終わりは 1 つ」と合わさって初めて `need_6` の代わりになる。
 
 ## 書く体験
 
-1. 言えるはずの文を書く。要求か結論かも書かない。ほかの文から出るものが結論で、出ないものが要求になる。
+1. 言えるはずの文を書く。要求（`.cscl`）と分けて `.why` に書く。
 2. 道具の答えは 4 つ。
 
 | 答え | 意味 | 筆者がすること |
@@ -66,9 +66,35 @@ locked_kept = change { starts_at(_, locked) }[all] : kept
 
 筆者が「証明を書く」のは、最後の「間に入る文」だけになる。
 
-## まだ確かめていないこと
+## 動かし方
 
-- 上の崩れ方の数は、私が選んだ。「安全でない」のような否定からは、道具はまだ例を起こせない（要求を抜いても `no_case` になった）。ここが要。
-- 理由を名指しせずに段を通すことは、まだしていない。前の案では、名指しした 11 段のうち 10 段が通った。
-- 残る 1 段（`grown_safe`）と「何回目でも成り立つ」には、数について 1 つ足りない。「どの数にも、0 から次へ進んで着く」。「0 か、何かの次」だけでは足りない（反例を Lean で確かめた）。
-- 理由の組を 1 つに限ると、わざと二重に書いた要求も拒む。
+```bash
+sh cscl/why.sh 要求.cscl,語.cscl 辞書.en.cscl 文.why
+```
+
+`文.why` に、言えるはずの文を 1 行に 1 つ書く。上の行で確かまった文は、下の行で使われる。
+
+```
+[YES] why:"every change which starts at a locked state is a kept change" / reason:[need_5, need_6]
+[FAIL] why:"every change is a kept change" / code:does_not_follow / case:[..., counts(state.1, 5), counts(state.2, 6)]
+[FAIL] why:"every change which starts at a locked state is a change which ends at a locked state" / code:more_than_one_reason / reasons:[[need_2, again], [need_6]]
+[OPEN] why:"..." / in_every_reason:[...]
+```
+
+例は `samples/login/safe.cscl`（途中の形の名前）と `safe.why`（文）。11 の文で「安全な状態から始まる遷移は、安全な状態で終わる」まで通る。理由は 1 つも書いていない。
+崩れる例の数も、道具が選ぶ。
+
+## 道具がしていること
+
+1. 要求を 1 つずつ抜き、**その要求が破れている例**を描く。「安全でない」は「回数が 4 以上」のように言い換え、数は境目から選ぶ。描けた例は、残りの要求すべてと突き合わせる。
+2. 例が描けた要求だけを理由にして、Lean に証明を確かめさせる。通れば、理由はその 1 組だけに決まる。
+3. どの語の定義を開くかも決まる。1 か所にしか出ない語は、名前のままでは何ともつながらないので開く。あとは、理由が何について言っているかを開き、外側から 1 層ずつ開く。
+
+`YES` は Lean が確かめた証明。`does_not_follow` は、要求をすべて満たす例が実際にあるということ。`OPEN` は何も言っていない。
+
+## まだできないこと
+
+- 「何回目でも成り立つ」。「どの数にも、0 から次へ進んで着く」が要る。「0 か、何かの次」だけでは足りない（反例を Lean で確かめた）。いま言えるのは「1 回進んでも保たれる」まで。
+- 間に入る文は筆者が書く。何を書けばよいかは、まだ示せない。
+- 「どれも」の文だけを扱う。「ある…」の文は理由にも結論にもできない。
+- 証明の中の組み合わせには、Lean の `grind` を使っている。通らないことが、成り立たないことを意味しないのはそのため。

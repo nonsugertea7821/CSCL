@@ -1,0 +1,1 @@
+change { starts_at(_, locked) }[all] : change { ends_at(_, locked) }

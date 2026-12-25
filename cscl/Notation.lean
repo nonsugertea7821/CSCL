@@ -749,6 +749,14 @@ def Drawing.unused (d : Drawing) : Nat := d.spots.foldl (fun m s => match s with
 def Drawing.never (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Drawing :=
   if d.none'.contains (i, r, u) then d else { d with none' := d.none'.push (i, r, u) }
 
+/-- The numbers that are drawn, and so many below and above each. -/
+def Drawing.nearby (d : Drawing) (below above : Nat) : List Nat :=
+  (d.spots.toList.flatMap fun | .number n => (List.range (below + above + 1)).filterMap (fun k => if below ≤ n + k then some (n + k - below) else none) | .thing _ => []).eraseDups
+
+/-- With the numbers that come a few steps before those that are drawn: what comes how many steps after another is seen only where those
+between are there. Where it takes more, nothing is said. -/
+def Drawing.numbered (d : Drawing) : Drawing := (d.nearby 8 0).foldl (fun d n => (d.number n).1) d
+
 /-- What a drawing looks up of the words, laid out so that it is found at once: the forms, what is a number, what goes to the next one, and
 the ends of the morphisms. -/
 structure Sight where
@@ -853,6 +861,10 @@ def Sight.fullAt (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (
   0 < here && rules.any fun (s, ds) => b.counts d s i [] == some true && ds.any fun (.mk q r' u' t) =>
     r' == r && u' == u && b.isWord t && q.bounds.2.any (· ≤ here)
 
+/-- How many numbers come before what is told of. -/
+partial def Sight.above (b : Sight) (t : Target) : Nat :=
+  ((b.flat t).2.filterMap fun (.mk q r u t) => if u && b.isNext r && 0 < q.bounds.1 then some (1 + b.above t) else none).foldl max 0
+
 /-- Draw the thing `i` with what is told of it. `grown`: this is to be one case of many, so what is there already may be taken for
 what is told of, and a number that is left open may be any. -/
 partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : Drawing) (grown fresh : Bool := false) (rules : List (Target × List Dif) := []) : Option Drawing :=
@@ -871,10 +883,18 @@ partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : 
     | n, t =>
       -- What is told as an exact number may be drawn already. A number that is only told of is found when the drawing is filled.
       if b.numeric t then
-        if !grown || b.isNext r then return d
+        if !grown then return d
+        if b.isNext r then
+          -- The number before it is there of itself; what else is told of that one is drawn.
+          if !u then return d
+          let some (.number n) := d.spots[i]? | return d
+          let some m := beside n u | none
+          if b.isWord t then return d
+          let (d, j) := d.number m
+          return ← b.draw t j (i :: out) d grown fresh rules
         if b.isWord t then let (d, j) := d.number (if fresh then d.unused else 0); return join d j
         if let ([y], d') := (b.solve t (some i :: out.map some)).run d then return join d' y
-        let (d, j) := d.number (if fresh then d.unused else 0)
+        let (d, j) := d.number ((if fresh then d.unused else 0) + b.above t)
         return ← b.draw t j (i :: out) (join d j) grown fresh rules
       if grown && n == 1 then
         let (ys, d') := (b.solve t (some i :: out.map some)).run d
@@ -1031,7 +1051,7 @@ def Book.roots (b : Book) : Book :=
 
 /-- One drawing with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. -/
-def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option Drawing := do
+def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option Drawing := do
   guard (!ss.any b.numeric)
   -- Looked up once, not at every turn.
   let ss := ss.map b.deep
@@ -1047,7 +1067,7 @@ def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List D
   let (d, own) ← ss.foldlM (init := (({} : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.draw s i [] d grown fresh rules, (s, i) :: own)
-  let d := if grown then b.grow rules d (fresh := fresh) else b.fill rules d
+  let d := if grown then b.grow rules d steps fresh else b.fill rules d
   -- A number that is not told of stands for all others.
   let most := d.spots.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
   let (d, _) := d.add (.number (most + 1))
@@ -1055,11 +1075,11 @@ def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List D
     if u then return true
     let (x, y) ← b.ends[r]?
     return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
-  guard (ends && (← own.allM fun (s, i) => b.counts d s i []))
+  guard (ends && (← own.allM fun (s, i) => b.counts d.numbered s i []))
   return d
 
-def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) : Option (Drawing × Nat) :=
-  (b.bare.drawingOf [s] rules grown fresh).map (·, 0)
+def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option (Drawing × Nat) :=
+  (b.bare.drawingOf [s] rules grown fresh steps).map (·, 0)
 
 /-- What to draw for a thing that is `s` and not `t`. -/
 def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=

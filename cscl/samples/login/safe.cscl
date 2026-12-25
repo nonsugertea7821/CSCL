@@ -1,0 +1,6 @@
+over   = integer { next(integer { next(integer { next(integer { next(integer, _) }, _) }, _) }, _) }
+safe   = state { counts[0](_, over) }
+near   = state { counts[0](_, 3), counts[0](_, over) }
+grown  = state { counts(_, integer { next(integer { counts(near, _) }, _) }) }
+kept   = change { ends_at(_, safe) }
+usable = change { starts_at(_, safe), starts_at[0](_, locked) }

@@ -245,4 +245,251 @@ def question (s : Statement) : CommandElabM Unit := do
     | some (_, ls) => logInfo m!"[UNPROVED] {text} / fails_when:[{", ".intercalate ls}]"
     | none => logInfo m!"[UNPROVED] {text}"
 
+/-! ## What a statement rests on
+
+A statement rests on another if, with that one taken away and all others kept, there is a case in which it does not hold. Such a case
+breaks the one that was taken away, so it is drawn from that. What is found this way is in every set of reasons; if it is reason
+enough, there is no other set. -/
+
+/-- The numbers at the edges of what all of these allow: what is to fall under it (`true`) and what is not. None, if one of them speaks of
+more than numbers. -/
+def Book.edgesOf (b : Book) (ts : List (Target × Bool)) : List Nat :=
+  let lits := ts.filterMap fun | (.lit n, _) => some n | _ => none
+  let top := lits.foldl max 9 + 3
+  let d : Drawing := (List.range (top + 1)).foldl (fun d n => (d.number n).1) {}
+  let s := b.sight
+  let ok (n : Nat) := ts.all fun | (.lit m, yes) => (n == m) == yes | (t, yes) => s.counts d t n [] == some yes
+  let all := (List.range top).map ok
+  let at' (n : Nat) := all.getD n false
+  (List.range top).filter fun n => at' n && (n == 0 || !at' (n - 1) || (n + 1 < top && !at' (n + 1)))
+
+/-- "It goes to none that is such" is told by where it goes: to one that lacks a differentia of these. A number that is only told of is
+taken at the edges, or left open for what else is told to settle. Each way is one case of what was told, not all of it. -/
+partial def Book.ways (b : Book) (t : Target) : List Target := match t with
+  | .con g ds =>
+    -- All that is told of the numbers one line goes to is met by one number.
+    let ofNumber : Dif → Option (Name × Target × Bool) := fun (.mk q r u t) =>
+      if u || b.isNext r || b.isWord t || !(q == .no || q == .some) || !(match t with | .lit _ => true | t => b.numeric t) then none else some (r, t, q == .some)
+    let told := ds.filterMap ofNumber
+    let lines := (told.map (·.1)).eraseDups.filterMap fun r =>
+      match b.edgesOf ((told.filter (·.1 == r)).map (·.2)) with | [] => none | ns => some (r, ns)
+    let ds := ds.filter fun d => !(ofNumber d).any fun (r, _) => lines.any (·.1 == r)
+    let first := lines.foldl (init := [[]]) fun ls (r, ns) => ls.flatMap fun l => ns.map fun n => l ++ [Dif.mk .some r false (.lit n)]
+    (ds.foldl (init := first) fun ls d => ls.flatMap fun l => (dif d).map (l ++ [·])).map (.con g)
+  | t => [t]
+where
+  dif : Dif → List Dif
+    | .mk q r u t =>
+      let d := Dif.mk q r u t
+      if b.isWord t || b.isNext r || b.numeric t || (match t with | .con .. => false | _ => true) then [d] else
+      if q == .no then
+        let (g, es) := b.flat t
+        ((es.flatMap Dif.denials).flatMap fun e => (b.ways (.con g [e])).map fun t => .mk .some r u t) ++ [.mk .some r u (.word g), d]
+      else if q == .some then (b.ways t).map fun t => .mk .some r u t
+      else [d]
+
+/-- Tell of a thing of the concept `g` that is spoken of in `t` what else is told: of the thing itself, or of one it goes to. -/
+def Target.telling (t : Target) (g : Name) (more : List Dif) : List Target := match t with
+  | .con h ds => (if g == h then [.con h (ds ++ more)] else []) ++ (List.range ds.length).filterMap fun i => match (ds[i]? : Option Dif) with
+    | some (Dif.mk .some r u (Target.con k es)) => if k == g then some (.con h (ds.set i (.mk .some r u (.con k (es ++ more))))) else none
+    | _ => none
+  | _ => []
+
+/-- What a thing is of which the statement does not hold. -/
+def Book.against (b : Book) (s : Statement) : List Target :=
+  if !s.all then [] else
+  let (g, ds) := b.flat (b.deep s.subject)
+  let (_, es) := b.flat (b.deep s.says)
+  if s.denied then [.con g (ds ++ es)] else (es.flatMap Dif.denials).map fun e => .con g (ds ++ [e])
+
+/-- The same drawing with one line going to another number. -/
+def Drawing.moved (d : Drawing) (b : Book) : List Drawing :=
+  let near := d.nearby 1 1
+  (List.range d.spots.size).flatMap fun i => (d.at' i).toList.flatMap fun (r, u, j) => match d.spots[j]? with
+    | some (Spot.number n) => if u || b.isNext r then [] else (near.filter (· != n)).map fun m =>
+      let less := { d with lines := (d.lines.modify i (·.erase (r, false, j))).modify j (·.erase (r, true, i)) }
+      let (e, k) := less.number m
+      e.line r i k
+    | _ => []
+
+/-- Is it told that a line is there and that none is, or that it goes to two numbers, where `one` says that it goes to one at most? -/
+partial def Book.cannotBe (b : Book) (one : Name → Bool) : Target → Bool
+  | .con _ ds =>
+    let lits (r : Name) := (ds.filterMap fun (d : Dif) => match d with | .mk .some r' false (.lit n) => if r == r' then some n else none | _ => none).eraseDups
+    ds.any fun (.mk q r u t) => (q == .no && b.isWord t && ds.any fun (.mk q' r' u' _) => r == r' && u == u' && 0 < q'.bounds.1) ||
+      (!u && one r && 1 < (lits r).length) || (0 < q.bounds.1 && b.cannotBe one t)
+  | _ => false
+
+/-- A case in which `rs` hold and `s` does not, drawn from what breaks `gone`. -/
+def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option Drawing :=
+  let b := b.bare
+  let rules := Book.rules rs b
+  let starts := (b.against s).flatMap b.ways
+  let told : List (List Target) := match gone with
+    | none => [starts]
+    | some r => (b.against r.what).map fun (v : Target) => (b.ways v).flatMap fun (v : Target) => match v with
+      | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
+      | _ => []
+  let broken (d : Drawing) : Option Drawing := do
+    -- Of the numbers themselves only what is drawn is told.
+    let holds (s : Statement) := b.holdsIn (if b.numeric s.subject then d else d.numbered) s
+    guard ((← holds s) == false)
+    guard (← rs.allM fun (r : Record) => holds r.what)
+    return d
+  -- Of what there is at most one, all that is told of it is told together; what is told against itself is not drawn.
+  let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
+  let told := told.flatMap fun ts =>
+    let ts := ((ts.take (tries * 10)).map (Target.joined one)).filter fun t => !b.cannotBe (one · false) t
+    (ts.foldl (fun out t => if out.any t.beq then out else out ++ [t]) []).take tries
+  -- As it is drawn; or, where several numbers would do, with another one in one place. Each is drawn once.
+  let rec look (ts : List (Target × Bool)) (drawn : List Drawing) : Option Drawing := match ts with
+    | [] => drawn.reverse.findSome? fun d => (d.moved b).findSome? broken
+    | (t, fresh) :: ts => match (b.drawing t rules (grown := true) (fresh := fresh) (steps := 30)).map (·.1) with
+      | none => look ts drawn
+      | some d => (broken d).orElse fun _ => look ts (d :: drawn)
+  look (told.flatMap fun t => [(t, false), (t, true)]) []
+
+/-- The lines of a drawing, each thing by its concept and its place among those of the concept. -/
+def Drawing.told (d : Drawing) : List String :=
+  let name (i : Nat) := match d.spots[i]? with
+    | some (.thing g) => s!"{g.getString!}.{((List.range i).filter fun j => d.spots[j]? == some (Spot.thing g)).length + 1}"
+    | some (.number n) => toString n
+    | none => ""
+  (List.range d.spots.size).flatMap fun i => (d.at' i).toList.filterMap fun (r, u, j) => if u then none else some s!"{r.getString!}({name i}, {name j})"
+
+mutual
+/-- The words of it that stand for something longer. -/
+partial def Book.longer (b : Book) : Target → List Name
+  | .word n => if (b.form? n).isSome then [n] else []
+  | .con g ds => b.longer (.word g) ++ ds.flatMap b.longerDif
+  | .said _ _ _ s t => b.longer s ++ b.longer t
+  | _ => []
+partial def Book.longerDif (b : Book) : Dif → List Name | .mk _ _ _ t => b.longer t
+end
+
+mutual
+/-- These words written out. -/
+partial def Book.open' (b : Book) (ws : List Name) : Target → Target
+  | .word n => if ws.contains n then match b.form? n with | some (g, ds) => b.open' ws (.con g ds) | none => .word n else .word n
+  | .con g ds =>
+    let ds := ds.map (b.openDif ws)
+    match (if ws.contains g then b.open' ws (.word g) else .word g) with | .con g es => .con g (es ++ ds) | .word g => .con g ds | t => t
+  | .said n a d s t => .said n a d (b.open' ws s) (b.open' ws t)
+  | t => t
+partial def Book.openDif (b : Book) (ws : List Name) : Dif → Dif | .mk q r u t => .mk q r u (b.open' ws t)
+end
+
+/-- A word that is said in one place only ties nothing to anything while it stands as it is, so it is written out; one that is said in
+several places is left as it is. -/
+partial def Book.apart (b : Book) (ss : List Statement) : List Statement :=
+  let all := ss.flatMap fun s => b.longer s.subject ++ b.longer s.says
+  let once := all.filter fun w => all.count w == 1
+  if once.isEmpty then ss else b.apart (ss.map fun s => { s with subject := b.open' once s.subject, says := b.open' once s.says })
+
+/-! What comes so many steps after a number is a number that is so many at least: counting back step by step is put into one. -/
+
+def AtLeast (k : Nat) : Element → Prop | .number n => k ≤ n | _ => False
+theorem before_it (x : Element) (P : Element → Prop) : (∃ y, Successor y x ∧ P y) ↔ ∃ n, x = .number (n + 1) ∧ P (.number n) :=
+  ⟨fun ⟨_, ⟨n, e, h⟩, p⟩ => ⟨n, h, e ▸ p⟩, fun ⟨n, h, p⟩ => ⟨_, ⟨n, rfl, h⟩, p⟩⟩
+theorem after_it (x : Element) (P : Element → Prop) : (∃ y, Successor x y ∧ P y) ↔ ∃ n, x = .number n ∧ P (.number (n + 1)) :=
+  ⟨fun ⟨_, ⟨n, e, h⟩, p⟩ => ⟨n, e, h ▸ p⟩, fun ⟨n, h, p⟩ => ⟨_, ⟨n, h, rfl⟩, p⟩⟩
+theorem at_least (x : Element) (k : Nat) : (∃ n, x = .number (n + k)) ↔ AtLeast k x := by
+  cases x with
+  | number a => simp only [AtLeast, Element.number.injEq]; exact ⟨fun ⟨n, e⟩ => by omega, fun h => ⟨a - k, by omega⟩⟩
+  | _ => simp [AtLeast]
+theorem at_least_more (x : Element) (k j : Nat) : (∃ n, x = .number (n + k) ∧ AtLeast j (.number n)) ↔ AtLeast (j + k) x := by
+  cases x with
+  | number a => simp only [AtLeast, Element.number.injEq]; exact ⟨fun ⟨n, e, h⟩ => by omega, fun h => ⟨a - k, by omega, by omega⟩⟩
+  | _ => simp [AtLeast]
+theorem next_is (x y : Element) : ((Number x ∧ Number y) ∧ Successor x y) ↔ Successor x y :=
+  ⟨fun h => h.2, fun ⟨n, e, h⟩ => ⟨⟨e ▸ rfl, h ▸ rfl⟩, n, e, h⟩⟩
+theorem is_number (n : Nat) : Number (.number n) := rfl
+theorem number_form (x : Element) (h : Number x) : ∃ n, x = .number n := by cases x <;> simp_all [Number, objectOf]
+theorem at_num (k n : Nat) : AtLeast k (.number n) ↔ k ≤ n := Iff.rfl
+
+/-- A reason, used on a thing: it bears on it, or the thing is not one of those it speaks of. -/
+theorem used {a b : Prop} (h : a → b) : (a ∧ b) ∨ ¬ a := (Classical.em a).imp (fun x => ⟨x, h x⟩) id
+
+/-- Does it follow from these few, each used on the very thing that is spoken of? First with the words as they are, as far as they tie one
+to another, then with what they stand for in their place. Nothing is looked for beyond the reasons that are given. -/
+def joins (rs : Array Statement) (goal : Statement) : CommandElabM Bool := do
+  let b : Book := entries.getState (← getEnv)
+  let hs := (List.range rs.size).toArray.map fun i => mkIdent (.mkSimple s!"h{i}")
+  let x := mkIdent `x
+  let uses ← hs.mapM fun h => `(tactic| try rcases used ($h $x) with u | u)
+  let said ← hs.mapM fun h => `(tactic| try have := used ($h $x))
+  let start ← `(tactic| intro $hs:ident* $x:ident)
+  let try' (ss : List Statement) (last : TSyntax `tactic) : CommandElabM Bool := do
+    let goal := ss.getLastD goal
+    let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← goal.term)
+    if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by $start; $last)) then return true
+    -- Every reason is laid before it as "it bears on this and says so, or it does not bear on it"; which of the two is split only as needed.
+    if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by $start; $[$said]*; $last)) then return true
+    if 5 < hs.size then return false
+    let mut tail := last
+    for u in uses.reverse do tail := ← `(tactic| ($u <;> $tail))
+    attempt (← `(set_option maxHeartbeats 20000 in example : $all := by $start; $tail))
+  let ss := rs.toList ++ [goal]
+  let write (ws : List Name) (ss : List Statement) := b.apart (ss.map fun s => { s with subject := b.open' ws s.subject, says := b.open' ws s.says })
+  let mut now := b.apart ss
+  if ← try' now (← `(tactic| grind (branches := 30))) then return true
+  -- Whether a reason bears on the thing is seen from what it is said of: what that stands for is written out next.
+  let heads := now.filterMap fun s => match s.subject with | .word n | .con n _ => if (b.form? n).isSome then some n else none | _ => none
+  now := write heads.eraseDups now
+  -- Then from the outside in, one layer after the other: what is not reached stays a word.
+  for _ in List.range 6 do
+    if ← try' now (← `(tactic| grind (branches := 30))) then return true
+    let left := (now.flatMap fun s => b.longer s.subject ++ b.longer s.says).eraseDups
+    let inner := left.flatMap fun w => match b.form? w with | some (g, ds) => b.longer (.con g ds) | none => []
+    let outer := left.filter fun w => !inner.contains w
+    if outer.isEmpty then break
+    now := write outer now
+  let ids := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.successor)).map (mkCIdent ·)
+  let deep := ss.map fun s => { s with subject := b.deep s.subject, says := b.deep s.says }
+  let nums := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.number)).map (mkCIdent ·)
+  try' deep (← `(tactic| (simp only [$[$(ids ++ nums):ident],*, next_is, before_it, after_it, is_number, at_least, at_least_more, Element.number.injEq, true_and, and_true] at *; grind (branches := 30) [at_num, is_number, → number_form])))
+
+/-- The least sets that have one of each of these. -/
+def oneOfEach (ps : List (Name × Name)) : List (List Name) :=
+  let all := ps.foldl (init := [[]]) fun ls (a, b) => ls.flatMap fun l => if l.contains a || l.contains b then [l] else [l ++ [a], l ++ [b]]
+  let within (l k : List Name) := l.all k.contains
+  (all.filter fun l => !all.any fun k => within k l && !within l k).foldl (fun out l => if out.any (fun k => within k l && within l k) then out else out ++ [l]) []
+
+/-- What was found to follow already, and from which reasons. -/
+abbrev Found := Array (Record × List Name)
+
+/-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
+def reasons (s : Statement) (found : Found) : CommandElabM Found := do
+  let b : Book := entries.getState (← getEnv)
+  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
+  let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let less (ns : List Name) := near.filter fun r => !ns.contains r.name
+  if let some d := b.without near none s then
+    throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+  let cases := (near.map fun r => (r, b.without (less [r.name]) (some r) s)).filterMap fun (r, d) => d.map (r, ·)
+  for (r, d) in cases do logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+  let own := cases.map (·.1)
+  let enough (rs : Array Record) : CommandElabM Bool := do
+    let ns := rs.toList.map (·.name)
+    let before := (found.filter (·.2.all ns.contains)).map (·.1.what)
+    let rs := rs.map (·.what)
+    -- What was found of the same concept is put together first, without going back to its reasons.
+    let same := before.filter fun f => (b.flat f.subject).1 == (b.flat s.subject).1
+    if 1 < same.size then if ← joins same s then return true
+    if !before.isEmpty then if ← joins (rs ++ before) s then return true
+    joins rs s
+  if ← enough own then
+    logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+    return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+  -- Two of which one is enough: without both there is a case, without one of them there is none.
+  let rest := (near.filter fun r => !own.any (·.name == r.name)).toList
+  let pairs := (rest.zipIdx.flatMap fun (r, i) => (rest.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
+  let sets := (oneOfEach (pairs.map fun (r, r') => (r.name, r'.name))).map fun ns => own ++ (rest.filter fun r => ns.contains r.name).toArray
+  if pairs.isEmpty then logInfo m!"[OPEN] why:\"{text}\" / in_every_reason:{names own}"; return found
+  let sure ← sets.filterM fun rs => enough rs
+  let said := ", ".intercalate (sets.map names)
+  if 2 ≤ sure.length then throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{", ".intercalate (sure.map names)}]"
+  logInfo m!"[OPEN] why:\"{text}\" / one_of:[{said}]"
+  return found
+
 end Cscl

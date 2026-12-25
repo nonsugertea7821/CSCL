@@ -1,0 +1,1 @@
+[FAIL] why:"every change which starts at a locked state is a change which ends at a locked state" / code:more_than_one_reason / reasons:[[need_2, again], [need_6]]
