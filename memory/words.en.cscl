@@ -140,3 +140,5 @@ verb barred_by "barred" done before by
 verb found_in "found" done before in
 verb noted_in "noted" done before in
 verb locates "locate" s
+noun law "law" with plural
+verb supports "support" s

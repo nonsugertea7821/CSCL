@@ -274,3 +274,7 @@ barred_together = report { because(none_barred), saying(observation[1..] : obser
 locates      = morphism(tool, reading)
 fault_located = interpretation { because(none_barred), saying(tool[1..] : tool { locates(_, reading { barred_by(observation, _) }) }) }
 some_unlocated = report { because(fault_located), saying(reading { barred_by(observation, _) }[1..] : reading { locates[0](tool, _) }) }
+law = object
+supports     = morphism(observation, law)
+law_supported = interpretation { because(fact_read), saying(must(law[all] : law { supports(observation, _) })) }
+laws_tried = report { because(law_supported), saying(law[1..] : law { supports[2..](observation, _) }) }
