@@ -304,13 +304,15 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
   let laid (s : Statement) := ({ s with subject := b.deep s.subject, says := b.deep s.says }, b.numeric s.subject)
   let goal := (laid s).1
   let rests := rs.map fun (r : Record) => laid r.what
-  let broken (d : Drawing) : Option Drawing := do
+  -- `first`: what is most likely not to hold is looked at first.
+  let broken (d : Drawing) (first : Array (Statement × Bool) := #[]) : Option Drawing := do
     let e := d.numbered
     -- One thing that is spoken of and of which it is not so.
     let fails (s : Statement) := s.all && (List.range e.spots.size).any fun i =>
       sight.counts e s.subject i [] == some true && sight.counts e s.says i [] == some s.denied
     guard (fails goal)
     -- Of the numbers themselves only what is drawn is told.
+    guard (← first.allM fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r)
     guard (← rests.allM fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r)
     -- The numbers that were put in to count over break nothing either.
     guard (!rests.any fun (r, ofNumber) => ofNumber && fails r)
@@ -322,8 +324,11 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
     (ts.foldl (fun out t => if out.any t.beq then out else out ++ [t]) []).take tries
   -- As it is drawn; or, where several numbers would do, with another one in one place. Each is drawn once.
   let rec look (ts : List (Target × Bool)) (drawn : List Drawing) : Option Drawing := match ts with
-    | [] => drawn.reverse.findSome? fun d => (broken d.later).orElse fun _ => (d.moved b).findSome? broken
-    | (t, fresh) :: ts => match b.bare.drawingBy roots [t] whole (grown := true) (fresh := fresh) (steps := 30) with
+    | [] => drawn.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
+      -- With one number moved, what did not hold before is what has to hold now.
+      let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else d.numbered) r != some true
+      (d.moved b).findSome? (broken · bad)
+    | (t, fresh) :: ts => match b.bare.drawingBy roots [t] whole (grown := true) (fresh := fresh) (steps := 100) with
       | none => look ts drawn
       | some d => (broken d).orElse fun _ => look ts (d :: drawn)
   let search (told : List (List Target)) := look ((sorted told).flatMap fun t => [(t, false), (t, true)]) []
@@ -543,10 +548,8 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   if let some d := b.without near none s then
     throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
   -- Each is looked at for itself, so they are drawn at the same time.
-  let each (rs : Array Record) : Array (Record × Drawing) :=
-    (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s)).filterMap fun (r, d) => d.get.map (r, ·)
-  let cases := each near
-  let own := cases.map (·.1)
+  let each (rs : Array Record) (tries : Nat := 40) : Array (Record × Drawing) :=
+    (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)).filterMap fun (r, d) => d.get.map (r, ·)
   let enough (rs : Array Record) : CommandElabM Bool := do
     let ns := rs.toList.map (·.name)
     let before := (found.filter (·.2.all ns.contains)).map (·.1.what)
@@ -557,6 +560,19 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     if 1 < same.size then if ← joins same s then return true
     if !before.isEmpty then if ← joins (rs ++ before) s then return true
     joins rs s
+  let tell (cases : Array (Record × Drawing)) : CommandElabM Unit := for (r, d) in cases do
+    logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+  let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
+  -- If it follows from the few that have a case at once, there is none for any other, and none is looked for.
+  if !byTurn || found.isEmpty then
+    let cases := each near 12
+    let own := cases.map (·.1)
+    if ← enough own then
+      tell cases
+      logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+      return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+  let cases := each near
+  let own := cases.map (·.1)
   -- A sentence that was found stands for its reasons. Which of them are asked for is seen from the cases: each time what the case breaks is added.
   let settled := (found.filter fun f => !f.1.what.norm && f.1.what.all).filterMap fun (r, ns) => match b.say r.what with
     | .ok t => some (({ r with name := .mkSimple s!"'{t}'" } : Record), ns)
@@ -586,9 +602,8 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       return some (found.push ({ name := .anonymous, what := s }, rests.eraseDups))
     return none
   -- Where a reason of theirs has no case of its own, those that have one are too few: the sentences come first.
-  let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   if byTurn then if let some f ← byFound true then return f
-  for (r, d) in cases do logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+  tell cases
   if ← enough own then
     logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
     return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))

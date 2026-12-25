@@ -965,22 +965,40 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
   -- What a rule still asks for, and of what.
   let open' := rules.zipIdx.flatMap fun ((s, ds), k) => (spots.filter fun i => !d.done.contains (k, i) && b.counts d s i [] == some true).flatMap fun i =>
     (ds.filter fun (.mk q r u t) => 0 < q.bounds.1 && !b.isNext r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false).map (i, ·)
-  let found (numbers : Bool) : Option Drawing := open'.findSome? fun (i, .mk _ r u t) => do
-    guard (b.numericEnd r u == numbers && !b.fullAt rules d i r u)
+  let one (d : Drawing) (i : Nat) (r : Name) (u : Bool) (t : Target) : Option Drawing :=
     match (b.solve t [some i]).run d with
     | ([y], e) => if b.fullAt rules d y r !u then none else return if u then e.line r y i else e.line r i y
     | _ => none
-  if let some d := found false then return b.grow rules d (tries - 1) fresh
+  let found (numbers : Bool) : Option Drawing := open'.findSome? fun (i, .mk _ r u t) => do
+    guard (b.numericEnd r u == numbers && !b.fullAt rules d i r u)
+    one d i r u t
+  -- All that was seen to be asked for is drawn before it is looked again; what was met on the way is left out.
+  let still (d : Drawing) (i : Nat) : Dif → Bool := fun (.mk q r u t) => b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false
+  let mut e := d
+  let mut left := tries
+  for (i, dif) in open' do
+    let .mk _ r u t := dif
+    if 0 < left && !b.numericEnd r u && still e i dif && !b.fullAt rules e i r u then
+      if let some e' := one e i r u t then
+        e := e'
+        left := left - 1
+  if left < tries then return b.grow rules e left fresh
   let plain := open'.filter fun (_, .mk _ _ _ t) => b.isWord t
   let full := b.fullAt rules d
-  for (i, .mk _ r u t) in plain ++ open' do
-    if !b.numeric t && !full i r u && (match t with | .word _ | .con .. => true | _ => false) then
+  for (i, dif) in plain ++ open' do
+    let .mk _ r u t := dif
+    if 0 < left && !b.numeric t && (match t with | .word _ | .con .. => true | _ => false) && still e i dif && !b.fullAt rules e i r u then
       -- `fresh`: each line has its own thing at the end, so that what differs can differ.
-      if b.isWord t && !fresh then
-        if let some (_, _, j) := (d.at' i).find? fun (_, _, j) => d.spots[j]? == some (.thing (b.flat t).1) then
-          return b.grow rules (if u then d.line r j i else d.line r i j) (tries - 1) fresh
-      let (d', j) := d.add (.thing (b.flat t).1)
-      if let some d' := b.draw t j [i] (if u then d'.line r j i else d'.line r i j) true (rules := rules) then return b.grow rules d' (tries - 1) fresh
+      let there := if b.isWord t && !fresh then (e.at' i).find? fun (_, _, j) => e.spots[j]? == some (.thing (b.flat t).1) else none
+      let next := match there with
+        | some (_, _, j) => some (if u then e.line r j i else e.line r i j)
+        | none => (if left < tries then one e i r u t else none).orElse fun _ =>
+          let (d', j) := e.add (.thing (b.flat t).1)
+          b.draw t j [i] (if u then d'.line r j i else d'.line r i j) true (rules := rules)
+      if let some e' := next then
+        e := e'
+        left := left - 1
+  if left < tries then return b.grow rules e left fresh
   -- What is asked of the one that is there.
   for (i, dif) in open' do
     let .mk _ r u _ := dif

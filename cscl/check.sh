@@ -49,6 +49,8 @@ sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one 
 grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
 (set -f; IFS='
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
+# What follows of a command from what the commands do.
+sh why.sh samples/processor/effects.cscl samples/processor/effects.en.cscl samples/processor/gets.why > "$out/gets.txt" & pids="$pids $!"
 # One need too many is refused.
 sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/run.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!"
 # What is kept from one turn to the next is so at every turn.
@@ -166,6 +168,7 @@ done
 diff samples/processor/meant.txt "$out/meant.txt" || { echo "[FAIL] check:language / code:sample_differs / of:meant"; exit 1; }
 # Each command does on the processor what it is said to do, and a result that is off by one is refused.
 diff samples/login/singly.txt "$out/singly.txt" || { echo "[FAIL] check:language / code:sample_differs / of:singly"; exit 1; }
+diff samples/processor/gets.txt "$out/gets.txt" || { echo "[FAIL] check:language / code:sample_differs / of:gets"; exit 1; }
 for m in safe twice run; do diff samples/login/$m.txt "$out/$m.txt" || { echo "[FAIL] check:language / code:sample_differs / of:$m"; exit 1; }; done
 # The same comes out when each command is followed by what it does.
 diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }

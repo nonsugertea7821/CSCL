@@ -1,0 +1,1 @@
+reading { reads(_, 3) }[all] : step { gets(_, integer { holds(cell { placed(_, 3) }, _) }) }
