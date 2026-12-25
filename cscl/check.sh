@@ -56,8 +56,10 @@ for m in alone given; do
 done
 sh does.sh "$out/does" > "$out/does.said" & pids="$pids $!"
 { sh design.sh samples/processor/words.cscl samples/processor/words.en.cscl samples/processor/effects.hear "$out/effects" - > "$out/effects.txt" || true
+  # To read these the words are enough; what is laid down with them is held together in follow.sh.
+  grep -v '^need_' samples/processor/effects.cscl > "$out/effect_words.cscl"
   (set -f; IFS='
-'; sh hear.sh en samples/processor/effects.cscl samples/processor/effects.en.cscl $(cat samples/processor/meant.hear)) 2>&1 | grep ' text:"' > "$out/meant.txt"; } & pids="$pids $!"
+'; sh hear.sh en "$out/effect_words.cscl" samples/processor/effects.en.cscl $(cat samples/processor/meant.hear)) 2>&1 | grep ' text:"' > "$out/meant.txt"; } & pids="$pids $!"
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
