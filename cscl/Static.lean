@@ -113,19 +113,26 @@ def Book.rules (rs : Array Record) (b : Book) : List (Target × List Dif) :=
     | d => d)
   joined
 
-/-- Does the statement hold in the drawing? -/
-def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool := do
-  let s := { s with subject := b.deep s.subject, says := b.deep s.says }
-  let b := b.sight
+/-- Does the statement, its words written out, hold in the drawing? -/
+def Sight.holdsIn (b : Sight) (d : Drawing) (s : Statement) : Option Bool := do
   let each ← (List.range d.spots.size).mapM fun i => do
     if !(← b.counts d s.subject i []) then return s.all
     return (← b.counts d s.says i []) != s.denied
   return if s.all then each.all id else each.any id
 
+/-- Does the statement hold in the drawing? -/
+def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool :=
+  b.sight.holdsIn d { s with subject := b.deep s.subject, says := b.deep s.says }
+
+/-- Do they all hold in it? What the words stand for is looked up once for all of them. -/
+def Book.allHold (b : Book) (d : Drawing) (rs : List Record) : Option Bool :=
+  let sight := b.sight
+  rs.allM fun r => sight.holdsIn d { r.what with subject := b.deep r.what.subject, says := b.deep r.what.says }
+
 /-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. -/
 def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false) : Bool :=
   let b := b.bare
-  ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← rs.allM fun r => b.holdsIn d r.what) && (← more d)).getD false
+  ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
 
 /-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be drawn. -/
 def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × Drawing) :=
@@ -148,7 +155,7 @@ def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2
 def Book.drawnTogether (b : Book) (rs : Array Record) : Bool :=
   let b := b.bare
   [false, true].any fun fresh =>
-    ((b.drawingOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => rs.allM fun r => b.holdsIn d r.what).getD false
+    ((b.drawingOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun d => b.allHold d rs.toList).getD false
 
 mutual
 /-- Does what is told of the things themselves stay as it is, when another drawing that shares nothing but the numbers is laid beside it?
@@ -291,17 +298,22 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
     | some r => (b.against r.what).map fun (v : Target) => match v with
         | .con g ds => ((near ++ far).flatMap fun (t : Target) => t.telling g ds).flatMap b.ways
         | _ => []
+  let sight := b.sight
+  let whole := rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)
+  let roots := b.roots.sight
+  let laid (s : Statement) := ({ s with subject := b.deep s.subject, says := b.deep s.says }, b.numeric s.subject)
+  let goal := (laid s).1
+  let rests := rs.map fun (r : Record) => laid r.what
   let broken (d : Drawing) : Option Drawing := do
-    -- Of the numbers themselves only what is drawn is told.
-    let holds (s : Statement) := b.holdsIn (if b.numeric s.subject then d else d.numbered) s
     let e := d.numbered
     -- One thing that is spoken of and of which it is not so.
     let fails (s : Statement) := s.all && (List.range e.spots.size).any fun i =>
-      b.sight.counts e (b.deep s.subject) i [] == some true && b.sight.counts e (b.deep s.says) i [] == some s.denied
-    guard (fails s)
-    guard (← rs.allM fun (r : Record) => holds r.what)
+      sight.counts e s.subject i [] == some true && sight.counts e s.says i [] == some s.denied
+    guard (fails goal)
+    -- Of the numbers themselves only what is drawn is told.
+    guard (← rests.allM fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r)
     -- The numbers that were put in to count over break nothing either.
-    guard (!rs.any fun (r : Record) => b.numeric r.what.subject && fails r.what)
+    guard (!rests.any fun (r, ofNumber) => ofNumber && fails r)
     return d
   -- Of what there is at most one, all that is told of it is told together; what is told against itself is not drawn.
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
@@ -311,7 +323,7 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
   -- As it is drawn; or, where several numbers would do, with another one in one place. Each is drawn once.
   let rec look (ts : List (Target × Bool)) (drawn : List Drawing) : Option Drawing := match ts with
     | [] => drawn.reverse.findSome? fun d => (broken d.later).orElse fun _ => (d.moved b).findSome? broken
-    | (t, fresh) :: ts => match (b.drawing t rules (grown := true) (fresh := fresh) (steps := 30)).map (·.1) with
+    | (t, fresh) :: ts => match b.bare.drawingBy roots [t] whole (grown := true) (fresh := fresh) (steps := 30) with
       | none => look ts drawn
       | some d => (broken d).orElse fun _ => look ts (d :: drawn)
   let search (told : List (List Target)) := look ((sorted told).flatMap fun t => [(t, false), (t, true)]) []

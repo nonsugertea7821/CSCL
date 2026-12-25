@@ -1050,15 +1050,13 @@ def Book.roots (b : Book) : Book :=
   b.filter fun e => e.ends.isSome || e.number || e.successor || (e.form.isSome && ends.contains e.name)
 
 /-- One drawing with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
-between, and by counting each thing falls under its concept. -/
-def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option Drawing := do
+between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every drawing. -/
+def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (grown fresh : Bool := false) (steps : Nat := 200) : Option Drawing := do
   guard (!ss.any b.numeric)
-  -- Looked up once, not at every turn.
   let ss := ss.map b.deep
-  let rules := rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
   let ss := ss.map (Target.joined one)
-  let b := b.roots.sight
+  let b := sight
   -- What is told to be lacking works like a rule for that one thing.
   let rules := rules ++ ss.filterMap fun s =>
     let (g, ds) := b.flat s
@@ -1077,6 +1075,9 @@ def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List D
     return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
   guard (ends && (← own.allM fun (s, i) => b.counts d.numbered s i []))
   return d
+
+def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option Drawing :=
+  b.drawingBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) grown fresh steps
 
 def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option (Drawing × Nat) :=
   (b.bare.drawingOf [s] rules grown fresh steps).map (·, 0)

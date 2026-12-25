@@ -19,7 +19,9 @@ pids=""
 { sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
   echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
   { sh follow.sh "$out/seen.hear" > "$out/follow.txt" & sh singly.sh "$out/login" "$out/singly" > "$out/singly.txt" 2>&1 & sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; wait; }; } & pids="$pids $!"
-# That one is the longest, each step waiting for the last: what is started from here on gives way to it.
+# What follows from the needs of the login, and from which of them alone, up to what is so at every turn; two sentences that do not follow come last.
+sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
+# These are the longest, each step waiting for the last: what is started from here on gives way to them.
 renice -n 10 -p $$ > /dev/null 2>&1 || true
 for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
@@ -47,8 +49,7 @@ sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one 
 grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
 (set -f; IFS='
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
-# What follows from the needs of the login, and from which of them alone, up to what is so at every turn; two sentences that do not follow come last. Then one need too many.
-sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
+# One need too many is refused.
 sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/run.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!"
 # What is kept from one turn to the next is so at every turn.
 sh why.sh samples/login/run.cscl samples/login/run.en.cscl samples/login/run.why > "$out/run.txt" & pids="$pids $!"

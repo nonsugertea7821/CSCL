@@ -228,7 +228,7 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   let b : Book := entries.getState env
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
-  let laid (d : Drawing) : Option Bool := facts.toList.allM fun r => b.holdsIn d r.what
+  let laid (d : Drawing) : Option Bool := b.bare.allHold d facts.toList
   let rules := Book.rules facts b
   for m in (above b n).tail do
     if b.drawnApart (.word m) (.word n) laid rules then continue
