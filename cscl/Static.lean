@@ -284,8 +284,33 @@ partial def Book.cannotBe (b : Book) (one : Name → Bool) : Target → Bool
       (!u && one r && 1 < (lits r).length) || (0 < q.bounds.1 && b.cannotBe one t)
   | _ => false
 
+
+/-- The numbers that are told outright. -/
+partial def Target.exact : Target → List Nat
+  | .lit n => [n]
+  | .con _ ds => ds.flatMap fun (.mk _ _ _ t) => t.exact
+  | .said _ _ _ s t => s.exact ++ t.exact
+  | _ => []
+
+/-- The number `n` in the place of the thing that is `k` things further out. -/
+partial def Target.at (n : Nat) (k : Nat) : Target → Target
+  | .outer j g => if j == k then .lit n else .outer j g
+  | .con g ds => .con g (ds.map fun (.mk q r u t) => .mk q r u (t.at n (k + 1)))
+  | t => t
+
+/-- What is told of a number is told, for one number, of the things that go to it, and of those they go to. -/
+def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match t with
+  | .con g ds => if !b.numeric (.word g) then [t] else t :: ns.flatMap fun n => ds.flatMap fun d => match d with
+    | .mk .some r true (.con h es) =>
+      let es := es.map fun (.mk q r u t) => Dif.mk q r u (t.at n 1)
+      .con h (es ++ [.mk .some r false (.lit n)]) :: es.filterMap fun e => match e with
+        | .mk .some _ _ (.con h' fs) => some (.con h' fs)
+        | _ => none
+    | _ => []
+  | t => [t]
+
 /-- A case in which `rs` hold and `s` does not, drawn from what breaks `gone`. -/
-def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option Drawing :=
+@[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : m (Option Drawing) :=
   let b := b.bare
   let rules := Book.rules rs b
   let starts := (b.against s).flatMap b.ways
@@ -297,19 +322,20 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
     | _ => []
   let near := b.against s
   let far := near.flatMap wider
+  let against (r : Record) := (b.against r.what).flatMap (b.ofNumber (s.subject.exact ++ s.says.exact).eraseDups)
   let told : List (List Target) := match gone with
     -- Any case will do, so those are tried too that another statement speaks of; and a number is looked for in the case of something else.
     | none => if b.numeric s.subject then rs.toList.filterMap fun r => if b.numeric r.what.subject then none else some [r.what.subject] else
       starts :: rs.toList.map fun r => match b.deep r.what.subject with
         | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
         | _ => []
-    | some r => ((b.against r.what).map fun (v : Target) => (b.ways v).flatMap fun (v : Target) => match v with
+    | some r => ((against r).map fun (v : Target) => (b.ways v).flatMap fun (v : Target) => match v with
       | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
       | _ => [])
   -- Told together first, and the numbers chosen then. These are larger, so they are looked at last.
   let more : List (List Target) := match gone with
     | none => []
-    | some r => (b.against r.what).map fun (v : Target) => match v with
+    | some r => (against r).map fun (v : Target) => match v with
         | .con g ds => ((near ++ far).flatMap fun (t : Target) => t.telling g ds).flatMap b.ways
         | _ => []
   let sight := b.sight
@@ -337,16 +363,25 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
     let ts := ((ts.take (tries * 10)).map (Target.joined one)).filter fun t => !b.cannotBe (one · false) t
     (ts.foldl (fun out t => if out.any t.beq then out else out ++ [t]) []).take tries
   -- As it is drawn; or, where several numbers would do, with another one in one place. Each is drawn once.
-  let rec look (ts : List (Target × Bool)) (drawn : List Drawing) : Option Drawing := match ts with
-    | [] => drawn.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
+  let rec look (ts : List (Target × Bool)) (drawn : List Drawing) : m (Option Drawing) := match ts with
+    | [] => pure (drawn.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
       -- With one number moved, what did not hold before is what has to hold now.
       let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else d.numbered) r != some true
-      (d.moved b).findSome? (broken · bad)
-    | (t, fresh) :: ts => match b.bare.drawingBy roots [t] whole (grown := true) (fresh := fresh) (steps := 100) with
+      (d.moved b).findSome? (broken · bad))
+    | (t, fresh) :: ts => do
+      if ← stop then return none
+      match b.bare.drawingBy roots [t] whole (grown := true) (fresh := fresh) (steps := 100) with
       | none => look ts drawn
-      | some d => (broken d).orElse fun _ => look ts (d :: drawn)
+      | some d => match broken d with
+        | some d => return some d
+        | none => look ts (d :: drawn)
   let search (told : List (List Target)) := look ((sorted told).flatMap fun t => [(t, false), (t, true)]) []
-  (search told).orElse fun _ => search more
+  do
+    if let some d ← search told then return some d
+    search more
+
+def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option Drawing :=
+  Id.run (b.withoutM (pure false) rs gone s tries)
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
 def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
@@ -486,7 +521,7 @@ theorem at_every {r : Element → Element → Prop} {A P : Element → Prop} (h 
 
 /-- Does it follow from these few, each used on the very thing that is spoken of? First with the words as they are, as far as they tie one
 to another, then with what they stand for in their place. Nothing is looked for beyond the reasons that are given. -/
-def joins (rs : Array Statement) (goal : Statement) : CommandElabM Bool := do
+def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let hs := (List.range rs.size).toArray.map fun i => mkIdent (.mkSimple s!"h{i}")
   let x := mkIdent `x
@@ -526,6 +561,28 @@ def joins (rs : Array Statement) (goal : Statement) : CommandElabM Bool := do
   let nums := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.number)).map (mkCIdent ·)
   let byNumbers := try' deep (← `(tactic| (simp only [$[$(ids ++ nums):ident],*, next_is, before_it, after_it, is_number, at_least, at_least_more, Element.number.injEq, true_and, and_true] at *; grind (branches := 30) [at_num, is_number, → number_form])))
   let mut now := b.apart ss
+  -- What is told of things that are there is told of each of them, one after the other: that takes longer, and goes further.
+  let far : CommandElabM Bool := do
+    -- A word that two of them speak of ties them together as it is. One that only one of them speaks of says nothing until it is written out.
+    let mut ss := ss
+    for _ in List.range 8 do
+      let told := ss.map fun s => (b.longer s.subject ++ b.longer s.says).eraseDups
+      let alone := told.flatten.filter fun w => (told.filter (·.contains w)).length == 1
+      if alone.isEmpty then break
+      ss := ss.map fun s => { s with subject := b.open' alone s.subject, says := b.open' alone s.says }
+    -- "Every such thing is such a thing that ...": what is told of it twice is told once.
+    ss := (b.apart ss).map fun s => match s.says with
+      | .con g ds => if s.all && !s.denied then
+          let has := match s.subject with | .con _ es => es | _ => []
+          let left := ds.filter fun d => !has.any fun e => (Target.con g [d]).beq (.con g [e])
+          let same := match s.subject with | .word h | .con h _ => h == g | _ => false
+          if same && !left.isEmpty then { s with says := .con g left } else s
+        else s
+      | _ => s
+    let goal := ss.getLastD goal
+    let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← goal.term)
+    attempt (← `(set_option maxHeartbeats 200000 in example : $all := by
+      $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000)))
   if ← try' now (← `(tactic| grind (branches := 30))) then return true
   -- Where there is little to put together, all is written out at once.
   if rs.size ≤ 1 then if ← byNumbers then return true
@@ -541,6 +598,7 @@ def joins (rs : Array Statement) (goal : Statement) : CommandElabM Bool := do
     let outer := left.filter fun w => !inner.contains w
     if outer.isEmpty then break
     now := write outer now
+    if long then if ← far then return true
   if rs.size ≤ 1 then return false
   byNumbers
 
@@ -562,12 +620,10 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let refuse (tries : Nat) : CommandElabM Unit := do
     if let some d := b.without near none s tries then
       throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
-  -- What is proved has no case against it, so the long look for one comes only where no proof is found.
-  refuse 2
   -- Each is looked at for itself, so they are drawn at the same time.
   let each (rs : Array Record) (tries : Nat := 40) : Array (Record × Drawing) :=
     (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)).filterMap fun (r, d) => d.get.map (r, ·)
-  let enough (rs : Array Record) : CommandElabM Bool := do
+  let enough (rs : Array Record) (long : Bool := false) : CommandElabM Bool := do
     let ns := rs.toList.map (·.name)
     let before := (found.filter (·.2.all ns.contains)).map (·.1.what)
     let rs := rs.map (·.what)
@@ -575,23 +631,55 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let same := before.filter fun f => (b.flat f.subject).1 == (b.flat s.subject).1
     if rs.size == 1 then if ← joins rs s then return true
     if 1 < same.size then if ← joins same s then return true
-    if !before.isEmpty then if ← joins (rs ++ before) s then return true
-    joins rs s
+    if !before.isEmpty then if ← joins (rs ++ before) s long then return true
+    joins rs s long
   let tell (cases : Array (Record × Drawing)) : CommandElabM Unit := for (r, d) in cases do
     logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
-  -- If it follows from the few that have a case at once, there is none for any other, and none is looked for.
-  if !byTurn || found.isEmpty then
-    let mut before := #[]
-    for tries in [2, 12] do
-      let cases := each near tries
-      let own := cases.map (·.1)
-      if own.size == before.size && !own.isEmpty then continue
-      before := own
-      if ← enough own then
-        tell cases
-        logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
-        return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+  -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
+  -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
+  if byTurn && !found.isEmpty then refuse 2 else
+    -- All go on side by side, so that what is found soon does not wait for what is not there; while a proof is tried, they rest.
+    let proving ← IO.mkRef false
+    let stop : BaseIO Bool := do
+      while (← proving.get) && !(← IO.checkCanceled) do IO.sleep 20
+      IO.checkCanceled
+    let start (gone : Option Record) : BaseIO (Task (Option Drawing)) := BaseIO.asTask (prio := .dedicated) do
+      let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
+      for tries in [2, 12] do
+        if let some d ← b.withoutM stop rs gone s tries then return some d
+      return none
+    let whole ← start none
+    let looks ← near.mapM fun r => do return (r, ← start (some r))
+    let drop : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
+    let mut tried := 0
+    let mut seen := 0
+    let mut open' := true
+    let mut calm := 0
+    while open' do
+      if (← IO.hasFinished whole) then if let some d := whole.get then
+        drop
+        throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+      let ended ← looks.filterM fun (_, l) => IO.hasFinished l
+      let cases := ended.filterMap fun (r, l) => l.get.map (r, ·)
+      open' := ended.size < looks.size || !(← IO.hasFinished whole)
+      -- A proof is tried when no new case has come for a moment.
+      calm := if cases.size == seen then calm + 1 else 0
+      -- The long one is tried once, when none has come for longer.
+      let long := calm == 15 || !open' && calm < 15
+      if cases.size == seen && tried < seen || !open' && tried < cases.size || long && 5 < cases.size then
+        tried := cases.size
+        let own := cases.map (·.1)
+        proving.set true
+        let e ← enough own (long && 5 < own.size)
+        proving.set false
+        if e then
+          drop
+          tell cases
+          logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+          return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+      seen := cases.size
+      if open' then IO.sleep 200
   refuse 40
   let cases := each near
   let own := cases.map (·.1)
