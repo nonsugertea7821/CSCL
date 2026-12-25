@@ -17,7 +17,7 @@ one_state = state[all] : state { at[1](_, byte), di[1](_, integer), ax[1](_, int
 
 loads_di = byte { at[0](state { moves_to(_, state { di[0](_, integer { given(_byte, _) }) }) }, _) }
 loads_ax = byte { at[0](state { moves_to(_, state { ax[0](_, integer { given(_byte, _) }) }) }, _) }
-keeps_di = byte { at[0](state { moves_to(_, state { di[0](_, integer { di(state { moves_to(_, _state) }, _) }) }) }, _) }
+keeps_di = byte { at[0](state { moves_to(_, state), di(_, integer { di[0](state { moves_to(_state, _) }, _) }) }, _) }
 goes_on  = byte { at[0](state { moves_to(_, state { at[0](_, byte { leads_on(_byte, _) }) }) }, _) }
 
 is_191 = byte { worth(_, 191) }

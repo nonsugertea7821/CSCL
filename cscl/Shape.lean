@@ -147,6 +147,9 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
     let want ← known ⟨t.getArg 1⟩
     let book : Book := entries.getState (← getEnv)
     let some k := out.findIdx? fun g => (book.above g).contains want | throwErrorAt t "[FAIL] code:none_outside / of:{want.getString!}"
+    -- Which of two was meant cannot be told from what is written.
+    let fit := out.filter fun g => (book.above g).contains want
+    if 1 < fit.length then throwErrorAt t "[FAIL] code:more_than_one_meant / of:{want.getString!} / can_be:[{", ".intercalate (fit.map (·.getString!))}]"
     if let some (_, b) := ends then fitsEnd stx r b out[k]!
     unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
     return qs.map fun q => .mk q r turned (.outer (k + 1) want)

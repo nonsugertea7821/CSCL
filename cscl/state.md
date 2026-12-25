@@ -43,7 +43,7 @@ noted     = entry { saying(must(source[all] : plain)) }  # 文を述べるもの
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
 
 射のどちらの端かは `_` の位置で書く。`f(b)` は `f(_, b)` の略。
-`_` は一番内側の `{ }` のもの、`_request` はその外側にある一番近い `request`。外側に無ければ拒む（`none_outside`）。
+`_` は一番内側の `{ }` のもの、`_request` はその外側にある `request`。外側に無いか（`none_outside`）、2 つ以上あれば（`more_than_one_meant`）拒む。どちらのつもりかが、書いたものから分からないため。間の語に分けるか、外側に 1 つだけになるように書き直す。
 
 ```
 seen = push  { seen_by(human) }     # 人が見た送信
@@ -66,6 +66,7 @@ seer = human { seen_by(push, _) }   # 送信を見た人
 | `same_by_claim` | 事実の主張により、名の付いた 2 語が同じものになった。語を使わず、主張の右に種差を書けばよい |
 | `automorphism` | 名前でしか区別できない語がある |
 | `never_holds` `says_nothing` | 何にも当てはまらない、または類に何も足さない |
+| `none_outside` `more_than_one_meant` | `_request` の指すものが、外側に無い、または 2 つ以上ある |
 | `different_kinds` `wrong_kind` | 種類の取り違え |
 | `contradicts` | 置いてある主張と両立しない |
 | `no_text` `readings` | 日本語にならない、または 2 通りに読める |

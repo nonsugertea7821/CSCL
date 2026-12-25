@@ -23,3 +23,4 @@ gone     = seen { seen_by[0](human) }
 idle     = seen { seen_by[1..](human) }
 few      = push { seen_by[2..](human) }
 fewer    = push { seen_by[2..](human), seen_by[1..](human) }
+nested   = push { seen_by(human { seen_by(push { seen_by(human { seen_by(_push, _) }) }, _) }) }
