@@ -243,3 +243,4 @@ one_reason = interpretation { because(proof_stepped), saying(must(statement[all]
 twice_found = report { because(one_reason), saying(statement { backs[2..](reason, _) }[1..] : statement { contradicts[0](_, statement) }) }
 reason_settled = interpretation { because(proof_stepped), saying(must(proof { founded_on(_, statement) }[all] : proof { founded_on(_, statement { backs[1](reason, _) }) })) }
 reason_found = report { because(reason_settled), saying(statement { backs[1](reason, _) }[1..] : statement { founded_on(proof, _) }) }
+drawn_first = report { because(to_prove), saying(language { shows(_, example { drawn_as(_, picture) }) }[1..] : language { proves[0](_, condition) }) }

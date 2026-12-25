@@ -181,70 +181,6 @@ def agree (rs : Array Record) : CommandElabM Bool := do
   if b.drawnTogether rs || b.drawnBeside rs then return true
   return (World.find b (rs.map (·.what)) there []).isSome
 
-/-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
-def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
-  let new : Record := { name := ← fresh i, what }
-  let b : Book := entries.getState (← getEnv)
-  let text ← match b.say what with
-    | .ok t => pure t
-    | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
-  let before ← getEnv
-  let t ← what.term
-  -- The content is a word of its own, so a second one of the same content is refused.
-  elabCommand (← `(@[word] def $i : Prop := $(← if what.norm then `(ToHold $t) else pure t)))
-  unless (words.getState (← getEnv)).contains new.name do
-    setEnv before
-    return none
-  let near ← bearing (records.getState (← getEnv)) what
-  let same := near.filter (·.what.norm == what.norm)
-  -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
-  -- every subject taken to be there, or "every" would never disagree.
-  let no ← `(False)
-  let denied ← `(¬ $t)
-  let against (rs : Array Record) : CommandElabM Bool := do
-    if (← grounds rs denied).isSome then return true
-    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
-  if ← (do if ← agree (same.push new) then return false else against same) then
-    let mut keep := same
-    for r in same do
-      let less := keep.filter (·.name != r.name)
-      if ← against less then keep := less
-    setEnv before
-    throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
-  -- Where there is a case against it, it does not follow.
-  let new' := b.drawnAgainst same what
-  if let some g ← (if new' then pure none else grounds same t) then
-    logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
-  unless what.norm do
-    let norms := near.filter (·.what.norm)
-    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
-      logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
-  modifyEnv (records.addEntry · new)
-  return some text
-
-def Statement.homs (b : Book) (s : Statement) : List Name := b.morphismsOf s.subject ++ b.morphismsOf s.says
-
-/-- A case in which the premises hold, and `s` does (`holds`) or does not. Where there is one, no proof of the opposite can be. -/
-def case (rs : Array Record) (s : Statement) (holds : Bool) : CommandElabM (Option (Nat × List String)) := do
-  let b : Book := entries.getState (← getEnv)
-  return World.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b) [s.subject, s.says]
-
-/-- Look for a case against the statement and for one of it; a proof is looked for only where there is none.
-`UNPROVED`: no proof was found, which does not say that there is none, unless there is a case in which it fails. -/
-def question (s : Statement) : CommandElabM Unit := do
-  let b : Book := entries.getState (← getEnv)
-  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
-  let near ← bearing ((records.getState (← getEnv)).filter (·.what.norm == s.norm)) s
-  let t ← s.term
-  let against ← case near s false
-  if against.isNone then
-    if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"; return
-  if (← case near s true).isNone then
-    if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"; return
-  match against with
-    | some (_, ls) => logInfo m!"[UNPROVED] {text} / fails_when:[{", ".intercalate ls}]"
-    | none => logInfo m!"[UNPROVED] {text}"
-
 /-! ## What a statement rests on
 
 A statement rests on another if, with that one taken away and all others kept, there is a case in which it does not hold. Such a case
@@ -326,15 +262,25 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
   let rules := Book.rules rs b
   let starts := (b.against s).flatMap b.ways
   let told : List (List Target) := match gone with
-    | none => [starts]
+    -- Any case will do, so those are tried too that another statement speaks of; and a number is looked for in the case of something else.
+    | none => if b.numeric s.subject then rs.toList.filterMap fun r => if b.numeric r.what.subject then none else some [r.what.subject] else
+      starts :: rs.toList.map fun r => match b.deep r.what.subject with
+        | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
+        | _ => []
     | some r => (b.against r.what).map fun (v : Target) => (b.ways v).flatMap fun (v : Target) => match v with
       | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
       | _ => []
   let broken (d : Drawing) : Option Drawing := do
     -- Of the numbers themselves only what is drawn is told.
     let holds (s : Statement) := b.holdsIn (if b.numeric s.subject then d else d.numbered) s
-    guard ((← holds s) == false)
+    let e := d.numbered
+    -- One thing that is spoken of and of which it is not so.
+    let fails (s : Statement) := s.all && (List.range e.spots.size).any fun i =>
+      b.sight.counts e (b.deep s.subject) i [] == some true && b.sight.counts e (b.deep s.says) i [] == some s.denied
+    guard (fails s)
     guard (← rs.allM fun (r : Record) => holds r.what)
+    -- The numbers that were put in to count over break nothing either.
+    guard (!rs.any fun (r : Record) => b.numeric r.what.subject && fails r.what)
     return d
   -- Of what there is at most one, all that is told of it is told together; what is told against itself is not drawn.
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
@@ -348,6 +294,70 @@ def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Stat
       | none => look ts drawn
       | some d => (broken d).orElse fun _ => look ts (d :: drawn)
   look (told.flatMap fun t => [(t, false), (t, true)]) []
+
+/-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
+def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
+  let new : Record := { name := ← fresh i, what }
+  let b : Book := entries.getState (← getEnv)
+  let text ← match b.say what with
+    | .ok t => pure t
+    | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
+  let before ← getEnv
+  let t ← what.term
+  -- The content is a word of its own, so a second one of the same content is refused.
+  elabCommand (← `(@[word] def $i : Prop := $(← if what.norm then `(ToHold $t) else pure t)))
+  unless (words.getState (← getEnv)).contains new.name do
+    setEnv before
+    return none
+  let near ← bearing (records.getState (← getEnv)) what
+  let same := near.filter (·.what.norm == what.norm)
+  -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
+  -- every subject taken to be there, or "every" would never disagree.
+  let no ← `(False)
+  let denied ← `(¬ $t)
+  let against (rs : Array Record) : CommandElabM Bool := do
+    if (← grounds rs denied).isSome then return true
+    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
+  if ← (do if ← agree (same.push new) then return false else against same) then
+    let mut keep := same
+    for r in same do
+      let less := keep.filter (·.name != r.name)
+      if ← against less then keep := less
+    setEnv before
+    throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
+  -- Where there is a case against it, it does not follow.
+  let new' := b.drawnAgainst same what || (b.without same none what).isSome
+  if let some g ← (if new' then pure none else grounds same t) then
+    logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+  unless what.norm do
+    let norms := near.filter (·.what.norm)
+    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
+      logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
+  modifyEnv (records.addEntry · new)
+  return some text
+
+def Statement.homs (b : Book) (s : Statement) : List Name := b.morphismsOf s.subject ++ b.morphismsOf s.says
+
+/-- A case in which the premises hold, and `s` does (`holds`) or does not. Where there is one, no proof of the opposite can be. -/
+def case (rs : Array Record) (s : Statement) (holds : Bool) : CommandElabM (Option (Nat × List String)) := do
+  let b : Book := entries.getState (← getEnv)
+  return World.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b) [s.subject, s.says]
+
+/-- Look for a case against the statement and for one of it; a proof is looked for only where there is none.
+`UNPROVED`: no proof was found, which does not say that there is none, unless there is a case in which it fails. -/
+def question (s : Statement) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
+  let near ← bearing ((records.getState (← getEnv)).filter (·.what.norm == s.norm)) s
+  let t ← s.term
+  let against ← case near s false
+  if against.isNone then
+    if let some g ← grounds near t then logInfo m!"[YES] {text} / from:{names g}"; return
+  if (← case near s true).isNone then
+    if let some g ← grounds near (← `(¬ $t)) then logInfo m!"[NO] {text} / from:{names g}"; return
+  match against with
+    | some (_, ls) => logInfo m!"[UNPROVED] {text} / fails_when:[{", ".intercalate ls}]"
+    | none => logInfo m!"[UNPROVED] {text}"
 
 /-- The lines of a drawing, each thing by its concept and its place among those of the concept. -/
 def Drawing.told (d : Drawing) : List String :=
