@@ -234,3 +234,5 @@ mends = morphism(me, syntax)
 branch_allowed = interpretation { because(input_heeded), saying(must(change { depends_on[1](_, input) }[1..] : change { starts_at(_, state { starts_at[2..](change, _) }) })) }
 doubt_mended = interpretation { because(to_be_read), saying(must(me[all] : me { mends(_, syntax { carries[2..](_, reading) }) })) }
 canon_mended = report { because(branch_allowed), saying(state { starts_at[2..](change, _) }[1..] : state { ends_at(change { depends_on[1](_, input) }, _) }) }
+founded_on = morphism(proof, statement)
+proof_stepped = report { because(proof_by_hand), saying(proof { made_with(_, syntax) }[1..] : proof { founded_on[2..](_, statement) }) }
