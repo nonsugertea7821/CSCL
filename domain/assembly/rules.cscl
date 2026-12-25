@@ -65,9 +65,7 @@ located = open[all] : file { enters_at(_, number.integer { begins_at(piece { ent
 pointer  = piece { aims(_, _), piece_of(_, file) }
 pointed  = pointer[all] : piece { given(_, number.integer { enters_at(file { piece_of(_piece, _) }, _) }) }
 measure  = piece { measures(_, _), piece_of(_, file) }
-measured = measure[all] : piece { given(_, number.integer { spans(file { piece_of(_piece, _) }, _) }) }
 
 goes_to, leaps = morphism(piece, piece)
 one_goal = piece[all] : piece { goes_to[..1](_, piece) }
 goer     = piece { goes_to(_, piece) }
-gone     = goer[all] : piece { given(_, number.integer { begins_at(piece { goes_to(_piece, _) }, _) }) }

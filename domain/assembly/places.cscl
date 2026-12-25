@@ -2,8 +2,9 @@ fills, needs, bare = morphism(piece, number.integer)
 leads = morphism(piece, piece)
 
 idle     = piece { fills[0](_, number.integer) }
-passing  = piece { before(_, piece) }
-next_one = passing[all] : piece { leads(_, piece { before(_piece, _) }) }
+passing  = piece { fills[0](_, 17), before(_, piece) }
+next_one = passing { fills(_, number.integer) }[all] : piece { leads(_, piece { before(_piece, _) }) }
+next_two = idle { before(_, piece), leads(piece, _) }[all] : piece { leads(_, piece { before(_piece, _) }) }
 far_one  = goer[all] : piece { leads(_, piece { goes_to(_piece, _) }) }
 at_first = runner[all] : piece { bare(_, 0), bare(_, 1), bare(_, 2), bare(_, 3), bare(_, 6), bare(_, 7), bare(_, 16) }
 kept     = piece[all] : piece { needs[0](_, number.integer { bare(_piece, _) }) }

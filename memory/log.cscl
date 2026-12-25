@@ -319,3 +319,4 @@ owned_by = morphism(place, program)
 outside_refused = report { because(place_safe), saying(program { reads_from(_, place { owned_by[0](_, program) }) }[1..] : program { stopped_by(_, statement) }) }
 precedes = morphism(command, command)
 ways_told = report { because(place_safe), saying(command { written_as(_, byte) }[1..] : command { precedes[2..](_, command) }) }
+calls_told = report { because(ways_told), saying(command { precedes[2..](_, command) }[1..] : command { precedes[2..](command, _) }) }

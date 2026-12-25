@@ -1,7 +1,7 @@
 [INFO] domain:processor / facts:28 / hold_together:yes
 [OK] domain:processor / sentences:28 / same_as:processor.cscl
-[INFO] domain:assembly_processor / facts:172 / hold_together:yes
-[OK] domain:assembly_processor / sentences:22 / same_as:interpretation.cscl
+[INFO] domain:assembly_processor / facts:231 / hold_together:yes
+[OK] domain:assembly_processor / sentences:25 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
 [INFO] domain:login_system / facts:18 / hold_together:yes
@@ -69,7 +69,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
-[INFO] facts:126 / hold_together:yes
+[INFO] facts:183 / hold_together:yes
 [OK] word:runnable / bytes:203 / determined:yes
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -94,12 +94,12 @@ error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:2 / as_told:0
-[INFO] facts:130 / hold_together:yes
+[INFO] facts:185 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
 [OK] program:tell / told:9 / given_back:same
-[OK] program:tell / told:2642 / given_back:same
+[OK] program:tell / told:2523 / given_back:same
 [OK] program:tell / told:nothing / given_back:nothing
 [OK] command:popping / cases:5 / as_told:5
 [OK] command:taking / cases:10 / as_told:10
@@ -125,9 +125,45 @@ error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.piles 3, assembly.begins_at 130, assembly.over_at 132, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 16]
+[INFO] facts:197 / hold_together:yes
+[OK] word:runnable / bytes:262 / determined:yes
+[OK] program:pair / told:2 / given_back:"key:value"
+[OK] program:pair / told:1 / given_back:"key:"
+[OK] program:pair / told:0 / given_back:""
+[OK] program:pair / told:3 / given_back:":b c"
+[OK] command:popping / cases:5 / as_told:5
+[OK] command:taking / cases:15 / as_told:15
+[OK] command:probing / cases:10 / as_told:10
+[OK] command:offering / cases:22 / as_told:22
+[OK] command:preparing / cases:55 / as_told:55
+[OK] command:swapping / cases:22 / as_told:22
+[OK] command:jumping / cases:46 / as_told:46
+[OK] command:minding / cases:15 / as_told:15
+[OK] command:looking / cases:14 / as_told:14
+[OK] command:mov_di / cases:14 / as_told:14
+[OK] command:mov_ax / cases:14 / as_told:14
+[OK] command:syscall / cases:3 / as_told:3
+[OK] command:stepping / cases:9 / as_told:9
+[OK] command:returning / cases:9 / as_told:9
+[OK] command:citing / cases:5 / as_told:5
+[INFO] off_by_one:yes / command:popping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:taking / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:probing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:offering / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:8 / as_told:0
+[INFO] off_by_one:yes / command:swapping / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:jumping / cases:7 / as_told:0
+[INFO] off_by_one:yes / command:minding / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:looking / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.begins_at 130, assembly.over_at 132, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 16, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.piles 3, assembly.begins_at 137, assembly.over_at 139, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 16]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.begins_at 137, assembly.over_at 139, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 16, assembly.doubts 0, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes
 [INFO] program:told / exits_with:5
@@ -138,13 +174,21 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / th
 [INFO] program:far_count / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside
 [INFO] program:far_under / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.depth_5
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1
 [INFO] program:far_long / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_2
 [INFO] program:far_short / written:yes
 [OK] word:runnable / bytes:152 / determined:yes
 [INFO] program:far_number / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing
+[INFO] program:far_home / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.homeward
+[INFO] program:far_open / written:no
+[FAIL] word:program.runnable / code:not_drawn
+[INFO] program:far_into / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing
+[INFO] program:far_closed / written:yes
+[OK] word:runnable / bytes:146 / determined:yes
 [INFO] put_in:"stuck = login.locked" / file:login/login.cscl
 error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:login.locked
 [INFO] put_in:"odd = state" / file:login_system/interpretation.cscl

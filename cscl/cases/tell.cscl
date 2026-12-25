@@ -1,5 +1,5 @@
 finish = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }) }) }
-to_judge = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping) }) }
+to_judge = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, finish) }) }) }
 send = assembly.syscall { assembly.before(_, assembly.stepping { assembly.before(_, assembly.preparing { assembly.before(_, to_judge) }) }) }
 answer = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, send) }) }) }) }) }) }
 judge = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, assembly.fork) }) }
@@ -8,7 +8,6 @@ at_start = assembly.fork { assembly.before(assembly.probing, _) }
 at_byte = assembly.fork { assembly.before(assembly.one { assembly.before(assembly.looking, _) }, _) }
 then_1 = assembly.jumping { assembly.closes(at_start, _) }[all] : assembly.piece { assembly.before(_, judge) }
 then_2 = assembly.jumping { assembly.closes(at_byte, _) }[all] : assembly.piece { assembly.before(_, answer) }
-then_3 = assembly.jumping { assembly.before(assembly.high { assembly.before(to_judge, _) }, _) }[all] : assembly.piece { assembly.before(_, finish) }
 once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](finish, _) }
 once_2 = assembly.file[all] : assembly.file { assembly.piece_of[..1](answer, _) }
 once_3 = assembly.file[all] : assembly.file { assembly.piece_of[..1](judge, _) }

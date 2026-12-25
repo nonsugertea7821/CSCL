@@ -64,6 +64,14 @@ def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : Comma
   let all ← hyps.foldrM (fun h g => `($h → $g)) goal
   attempt (← `(set_option maxHeartbeats 30000 in example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300) [objectOf]))
 
+/-- What a law comes down to, like the form of a word: where that differs, the content is another. -/
+def Statement.digest (s : Statement) (b : Book) (k : Colour) : Option UInt64 :=
+  let form : Target → Bool | .word _ | .con .. => true | _ => false
+  if s.all && !s.denied && !s.norm && form s.subject && form s.says && b.plain k s.subject && b.plain k s.says then
+    let c := b.foldl (fun c e => c.insert e.name (hash e.name)) {}
+    some (together [9, seenCon b c s.subject k, seenCon b c s.says k])
+  else none
+
 /-- The statements that can bear on another: those that share a morphism with it, or with one that does. Without a morphism in
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
 def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) := do
@@ -246,16 +254,27 @@ initialize drawnBefore : IO.Ref (Std.HashMap String (Drawing × List Record)) �
 def Book.drawnBeside (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← drawnBefore.get
   unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
+  -- What was seen to hold in a case holds: only what is laid down since is looked at.
+  let mut good : Array Drawing := #[]
+  let mut left : Array Record := #[]
   for r in rs do
-    let key := toString r.name
-    -- What was seen to hold in it holds: only what was laid down since is looked at.
-    if let some (d, seen) := (← drawnBefore.get)[key]? then
+    match (← drawnBefore.get)[toString r.name]? with
+    | some (d, seen) =>
       let new := rs.toList.filter fun r => !seen.any r.same
       if b.bare.allHold d new == some true then
-        unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
-        continue
-    let some d := b.caseFor rs r.what.subject | return false
-    drawnBefore.modify (·.insert key (d, rs.toList))
+        unless new.isEmpty do
+          drawnBefore.modify (·.insert (toString r.name) (d, seen ++ new))
+          good := good.push d
+      else left := left.push r
+    | none => left := left.push r
+  -- One case has room for many: the last laid down is drawn first, for it stands on the most, and the others are looked for in it.
+  let sight := b.bare.sight
+  for r in left.reverse do
+    let s := b.deep r.what.subject
+    let there (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d s i [] == some true
+    let some d := (good.find? there).orElse fun _ => b.caseFor rs r.what.subject | return false
+    unless good.any there do good := good.push d
+    drawnBefore.modify (·.insert (toString r.name) (d, rs.toList))
   return true
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
@@ -470,6 +489,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
   let before ← getEnv
   let t ← what.term
+  if let some d := what.digest b (digests.getState before) then modifyEnv (digests.addEntry · (new.name, d))
   -- The content is a word of its own, so a second one of the same content is refused.
   elabCommand (← `(@[word] def $i : Prop := $(← if what.norm then `(ToHold $t) else pure t)))
   unless (words.getState (← getEnv)).contains new.name do
@@ -494,7 +514,9 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
   -- Where there is a case against it, it does not follow.
   -- What is found out here is but a warning. Where no case of the many was found, none is looked for against one of them: it would be as large.
-  let new' := (!fine && 40 < same.size) || b.drawnAgainst same what || (b.without same none what).isSome
+  -- Nor are they looked for long where there are many: only what follows from one of them alone is told then.
+  let many := 40 < same.size
+  let new' := (!fine && many) || b.drawnAgainst same what || !many && (b.without same none what).isSome
   if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what) (of' := some what)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
   unless what.norm do

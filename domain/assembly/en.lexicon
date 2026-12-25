@@ -79,7 +79,10 @@ verb doubts "doubt" s
 verb exceeds "exceed" s
 verb hides "hide" s
 verb covers "cover" s
-verb piles "pile" s
+verb levels "level" s
+verb sinks "sink" s
+verb swells "swell" s
+verb scants "scant" s
 verb nears "near" s
 verb fars "distance" s
 verb closes "close" s
@@ -87,3 +90,29 @@ verb mids "part" s
 verb rests "rest" s
 noun far "distant" of hop
 noun fork "forking" of offering
+noun minding "minding" of piece
+noun citing "citing" of piece
+noun returning "returning" of piece
+noun home "homing" of hop
+noun resuming "resuming" of piece
+verb strays "stray" s
+verb spells "spell" s
+noun cited "cited" of hop
+noun letter "literal" of one
+noun going_on "continuing" of letter
+noun call "telling" of minding
+verb slots "slot" s
+verb pages "page" s
+verb turns "turn" s
+verb tails "tail" s
+verb heads "head" s
+verb tops "top" s
+noun full "full" of byte
+noun roomy "roomy" of byte
+noun topped "topped" of byte
+noun double "double" of piece
+verb finals "finalize" s
+verb slot_of "lodge" s before at
+verb page_of "range" s before at
+noun ending_on "ongoing" of file
+noun ending_up "brimming" of file

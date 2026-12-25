@@ -12,7 +12,7 @@ awk -F' \\| ' '{ call = $1 ~ /^15 5 / } !call && !first[$1]++ { next } !told[$1]
   split($2, x, " "); split($3, y, " "); at = 6; for (i = 1; i <= 7; i++) if (x[i] != y[i]) at = i
   if (x[4] != y[4]) at = 4
   if (x[9] != y[9]) at = 9
-  if ($1 ~ /^255 226 /) at = 8
+  if ($1 ~ /^255 22[67] /) at = 8
   y[at] = at == 7 ? 1 - y[7] : y[at] + 1
   print $1 " | " $2 " | " y[1] " " y[2] " " y[3] " " y[4] " " y[5] " " y[6] " " y[7] " " y[8] " " y[9] " " y[10] " | off" }' "$place/true" > "$place/off"
 # How long the number after a command is, as the source has it: where the next command stands is counted from it, not taken from what was seen.
@@ -20,6 +20,7 @@ awk -F' \\| ' '{ call = $1 ~ /^15 5 / } !call && !first[$1]++ { next } !told[$1]
 cat "$domains/$of"/*.cscl "$domains/assembly"/*.cscl | sed 's/assembly\.//g' > "$place/source"
 grep -o "[a-z_]* {[^{]*before(_, \(one\|four\|hop\)[ )]" "$place/source" | sed 's/^\([a-z_]*\) .*before(_, \([a-z]*\).$/\1 \2/; s/one$/1/; s/four$/4/; s/hop$/4/' | sort -u > "$place/after"
 sed -n 's/^\([a-z_]*\) *= hop .*/\1/p' "$place/source" | while read -r w; do grep -o "[a-z_]* { before(_, $w[ )]" "$place/source" | sed 's/^\([a-z_]*\) .*/\1 4/'; done >> "$place/after"
+cat "$domains/assembly"/*.cscl > "$place/own"
 cat "$place/true" "$place/off" > "$place/both"
 sed -n 's/^does_[0-9]* = assembly\.\([a-z_]*\)\[all\] : assembly\.piece { makes(_, \(.*\) }) }$/\1 \2/p' "$domains/assembly_processor/interpretation.cscl" | sed 's/processor\.//g' > "$place/does"
 awk -v fed="$fed" '
@@ -45,7 +46,7 @@ awk -v fed="$fed" '
       a = a ", left_by(cell { placed(_, " at[i] "), holds(_, " y[i] ") }, _)"
     }
     print (p[4] == "" ? "" : p[4] ":") known[best] " / before:[" p[2] "] / after:[" p[3] "]\t\"" does[known[best]] (k ? ", fed(_, " given ")" : "") ", leads(_, " sprintf("%d", x[8] + size) ")" a " }[1..] : step { after(_, step { " b2 " }) }\""
-  }' "$domains/assembly/commands.cscl" "$place/does" "$place/after" "$place/both" > "$place/told"
+  }' "$place/own" "$place/does" "$place/after" "$place/both" > "$place/told"
 if grep '^?' "$place/told"; then echo "[FAIL] command:commands / code:not_known"; exit 1; fi
 echo "fit $(cut -f2 "$place/told" | paste -sd,)" > "$place/asked"
 sh domain.sh "$domains/processor" en "@$place/asked" > "$place/said"

@@ -1,5 +1,6 @@
 steps    = assembly.one { assembly.given(_, 0), assembly.before(_, assembly.one { assembly.given(_, 16), assembly.before(_, assembly.two { assembly.given(_, 0), assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, code) }) }) }) }
-how_much = assembly.size { assembly.before(_, assembly.size { assembly.before(_, steps) }) }
+filling  = assembly.size { assembly.before(_, assembly.two { assembly.given(_, 0), assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, steps) }) }) }
+how_much = assembly.size { assembly.before(_, assembly.two { assembly.given(_, 0), assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, filling) }) }) }
 where_to = assembly.two { assembly.given(_, 0), assembly.before(_, assembly.four { assembly.given(_, 64), assembly.before(_, assembly.two { assembly.given(_, 0), assembly.before(_, how_much) }) }) }
 again    = assembly.two { assembly.given(_, 0), assembly.before(_, assembly.four { assembly.given(_, 64), assembly.before(_, assembly.two { assembly.given(_, 0), assembly.before(_, where_to) }) }) }
 segment  = assembly.four { assembly.given(_, 1), assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, assembly.eight { assembly.given(_, 0), assembly.before(_, again) }) }) }
