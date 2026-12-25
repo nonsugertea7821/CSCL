@@ -245,3 +245,4 @@ reason_settled = interpretation { because(proof_stepped), saying(must(proof { fo
 reason_found = report { because(reason_settled), saying(statement { backs[1](reason, _) }[1..] : statement { founded_on(proof, _) }) }
 drawn_first = report { because(to_prove), saying(language { shows(_, example { drawn_as(_, picture) }) }[1..] : language { proves[0](_, condition) }) }
 every_turn = report { because(reason_found), saying(proof { founded_on[2..](_, statement) }[1..] : proof { founded_on(_, statement { backs[1](reason, _) }) }) }
+proofs_joined = report { because(every_turn), saying(statement { backs[1](reason, _) }[1..] : statement { founded_on(proof { founded_on[2..](_, statement) }, _) }) }

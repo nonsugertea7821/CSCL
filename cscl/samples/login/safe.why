@@ -9,5 +9,6 @@ failing { starts_at(_, near) }[all] : kept
 usable[all] : change { starts_at(_, near) }
 usable[all] : kept
 change { starts_at(_, safe) }[all] : kept
+state { reached_at(_, integer) }[all] : safe
 change[all] : kept
 change { starts_at(_, locked) }[all] : change { ends_at(_, clear) }

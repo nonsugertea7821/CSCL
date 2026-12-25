@@ -47,9 +47,9 @@ sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one 
 grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
 (set -f; IFS='
 '; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
-# What follows from the needs of the login, and from which of them alone; two sentences that do not follow come last. Then one need too many.
-sh why.sh samples/login/need.cscl,samples/login/safe.cscl samples/login/safe.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
-sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/safe.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!"
+# What follows from the needs of the login, and from which of them alone, up to what is so at every turn; two sentences that do not follow come last. Then one need too many.
+sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
+sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/run.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!"
 # What is kept from one turn to the next is so at every turn.
 sh why.sh samples/login/run.cscl samples/login/run.en.cscl samples/login/run.why > "$out/run.txt" & pids="$pids $!"
 # A new way to read what is seen, which goes against the one that is kept.

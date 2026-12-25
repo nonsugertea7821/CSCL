@@ -490,8 +490,14 @@ def joins (rs : Array Statement) (goal : Statement) : CommandElabM Bool := do
         | succ n ih => have := goes_next n; simp only [exists_imp, and_imp, $[$follow:ident],*, next_is, is_number, true_and] at *; grind (branches := 30) [is_number, → came_from]
       · simp only [$[$follow:ident],*]; grind))
   let write (ws : List Name) (ss : List Statement) := b.apart (ss.map fun s => { s with subject := b.open' ws s.subject, says := b.open' ws s.says })
+  let ids := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.successor)).map (mkCIdent ·)
+  let deep := ss.map fun s => { s with subject := b.deep s.subject, says := b.deep s.says }
+  let nums := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.number)).map (mkCIdent ·)
+  let byNumbers := try' deep (← `(tactic| (simp only [$[$(ids ++ nums):ident],*, next_is, before_it, after_it, is_number, at_least, at_least_more, Element.number.injEq, true_and, and_true] at *; grind (branches := 30) [at_num, is_number, → number_form])))
   let mut now := b.apart ss
   if ← try' now (← `(tactic| grind (branches := 30))) then return true
+  -- Where there is little to put together, all is written out at once.
+  if rs.size ≤ 1 then if ← byNumbers then return true
   -- Whether a reason bears on the thing is seen from what it is said of: what that stands for is written out next.
   let heads := now.filterMap fun s => match s.subject with | .word n | .con n _ => if (b.form? n).isSome then some n else none | _ => none
   now := write heads.eraseDups now
@@ -504,10 +510,8 @@ def joins (rs : Array Statement) (goal : Statement) : CommandElabM Bool := do
     let outer := left.filter fun w => !inner.contains w
     if outer.isEmpty then break
     now := write outer now
-  let ids := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.successor)).map (mkCIdent ·)
-  let deep := ss.map fun s => { s with subject := b.deep s.subject, says := b.deep s.says }
-  let nums := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.number)).map (mkCIdent ·)
-  try' deep (← `(tactic| (simp only [$[$(ids ++ nums):ident],*, next_is, before_it, after_it, is_number, at_least, at_least_more, Element.number.injEq, true_and, and_true] at *; grind (branches := 30) [at_num, is_number, → number_form])))
+  if rs.size ≤ 1 then return false
+  byNumbers
 
 /-- The least sets that have one of each of these. -/
 def oneOfEach (ps : List (Name × Name)) : List (List Name) :=
@@ -526,8 +530,10 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let less (ns : List Name) := near.filter fun r => !ns.contains r.name
   if let some d := b.without near none s then
     throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
-  let cases := (near.map fun r => (r, b.without (less [r.name]) (some r) s)).filterMap fun (r, d) => d.map (r, ·)
-  for (r, d) in cases do logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+  -- Each is looked at for itself, so they are drawn at the same time.
+  let each (rs : Array Record) : Array (Record × Drawing) :=
+    (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s)).filterMap fun (r, d) => d.get.map (r, ·)
+  let cases := each near
   let own := cases.map (·.1)
   let enough (rs : Array Record) : CommandElabM Bool := do
     let ns := rs.toList.map (·.name)
@@ -535,12 +541,46 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let rs := rs.map (·.what)
     -- What was found of the same concept is put together first, without going back to its reasons.
     let same := before.filter fun f => (b.flat f.subject).1 == (b.flat s.subject).1
+    if rs.size == 1 then if ← joins rs s then return true
     if 1 < same.size then if ← joins same s then return true
     if !before.isEmpty then if ← joins (rs ++ before) s then return true
     joins rs s
+  -- A sentence that was found stands for its reasons. Which of them are asked for is seen from the cases: each time what the case breaks is added.
+  let settled := (found.filter fun f => !f.1.what.norm && f.1.what.all).filterMap fun (r, ns) => match b.say r.what with
+    | .ok t => some (({ r with name := .mkSimple s!"'{t}'" } : Record), ns)
+    | .error _ => none
+  let byFound (few : Bool) : CommandElabM (Option Found) := do
+    let mut asked : Array (Record × List Name) := #[]
+    let mut again : List Name := []
+    let mut open' := true
+    for _ in List.range 12 do
+      let gone := (if asked.isEmpty then settled else asked).toList.flatMap (·.2)
+      let less := near.filter fun r => !gone.contains r.name || again.contains r.name
+      let some d := b.without (less ++ asked.map (·.1)) none s | open' := asked.isEmpty; break
+      let breaks (r : Record) := b.bare.holdsIn (if b.numeric r.what.subject then d else d.numbered) r.what == some false
+      if let some f := settled.reverse.find? fun f => breaks f.1 && !asked.any (·.1.name == f.1.name) then asked := asked.push f
+      else if let some r := near.find? fun r => breaks r && !less.any (·.name == r.name) then again := r.name :: again
+      else break
+    if open' then return none
+    if few && !asked.any (fun f => f.2.any fun n => !own.any (·.name == n)) then return none
+    let stood := asked.toList.flatMap (·.2)
+    let all := (near.filter fun r => !stood.contains r.name || again.contains r.name) ++ asked.map (·.1)
+    let cases := each all
+    let own := cases.map (·.1)
+    if ← joins (own.map (·.what)) s then
+      for (r, d) in cases do logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+      logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+      let rests := own.toList.flatMap fun r => (asked.find? (·.1.name == r.name)).elim [r.name] (·.2)
+      return some (found.push ({ name := .anonymous, what := s }, rests.eraseDups))
+    return none
+  -- Where a reason of theirs has no case of its own, those that have one are too few: the sentences come first.
+  let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
+  if byTurn then if let some f ← byFound true then return f
+  for (r, d) in cases do logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
   if ← enough own then
     logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
     return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+  if let some f ← byFound false then return f
   -- Two of which one is enough: without both there is a case, without one of them there is none.
   let rest := (near.filter fun r => !own.any (·.name == r.name)).toList
   let pairs := (rest.zipIdx.flatMap fun (r, i) => (rest.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
