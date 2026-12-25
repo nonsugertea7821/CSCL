@@ -694,16 +694,45 @@ def hearFreely (s : String) : CommandElabM Unit := do
     let would ← wouldRead ws unknown
     logInfo m!"[OPEN] text:\"{s}\" / code:not_read / unknown:[{", ".intercalate unknown}] / understood:[{", ".intercalate parts}] / would_read_with:[{", ".intercalate would}]"
 
+/-- What was seen, as one thing in which all of it is so: of "some a is b", one thing that is both. -/
+def Book.seen (b : Book) (s : Statement) : Target :=
+  if s.all || s.denied then s.subject else let (g, ds) := b.flat s.subject; .con g (ds ++ (b.flat s.says).2)
+
+/-- Is there a case of what was seen in which all that is claimed holds? -/
+def Book.fits (b : Book) (facts : Array Record) (s : Statement) : Bool :=
+  [false, true].any fun fresh => b.drawnWith facts (b.seen s) (fresh := fresh) fun d => b.holdsIn d s
+
+/-- A file that was read: the words declared in it, and the sentences that are claimed in it. -/
+structure Source where
+  name : String
+  declares : Array Name
+  claims : Array Name
+
+/-- The files of which a word uses what was declared there. -/
+def filesOf (env : Environment) (ws : Array Name) (files : Array Source) (n : Name) : Array String :=
+  let used := (reach env ws n).insert n
+  files.filterMap fun f => if f.declares.any used.contains then some f.name else none
+
+/-- The files that hold interpretations: those that use two others of which neither uses the other. Such a file says what is so in the one
+in the words of the other, and holds nothing else. -/
+def interpreting (env : Environment) (ws : Array Name) (files : Array Source) : Array Source :=
+  let uses (f : Source) := (f.declares ++ f.claims).flatMap (filesOf env ws files)
+  files.filter fun f =>
+    let on := files.filter fun g => g.name != f.name && (uses f).contains g.name
+    on.any fun g => on.any fun h => g.name != h.name && !(uses g).contains h.name && !(uses h).contains g.name
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
+    let mut files : Array Source := #[]
     for p in ps.getElems do
+      let before := ((declared.getState (← getEnv)).size, (records.getState (← getEnv)).size)
       let text ← IO.FS.readFile p.getString
       let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
       let stmts ← readSigned text p.getString `shape_stmt
@@ -712,6 +741,13 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
       for n in commentLines (← sign "remark") text do
         let near := stmts.find? fun (_, l) => n ≤ l
         logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
+      let env ← getEnv
+      files := files.push ⟨p.getString, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
+    let joining := interpreting (← getEnv) (words.getState (← getEnv)) files
+    for f in joining do
+      for c in f.claims do
+        if let #[one] := filesOf (← getEnv) (words.getState (← getEnv)) files c then
+          logErrorAt p m!"[FAIL] file:{f.name} / of:{c.getString!} / code:no_interpretation / belongs_in:{one}"
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
@@ -744,22 +780,34 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
     -- What was seen: is there a case of it in which all that is claimed holds?
     let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
+    let mut refused : Array (Nat × Statement) := #[]
+    let mut count := 0
     for f in seen do
       for (s, _) in ← readSigned f.getString "fit" `shape_said do
-        try withRef f <| do
+        count := count + 1
+        try refused ← withRef f <| do
           let s ← shapeSaid s
           let b : Book := entries.getState (← getEnv)
           let text := match b.say s with | .ok t => t | .error m => m
-          -- Of "some a is b", one thing that is both.
-          let whole : Target := if s.all || s.denied then s.subject else let (g, ds) := b.flat s.subject; .con g (ds ++ (b.flat s.says).2)
-          if [false, true].any fun fresh => b.drawnWith facts whole (fresh := fresh) fun d => b.holdsIn d s then logInfo m!"[OK] fits:\"{text}\""
+          let whole := b.seen s
+          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return refused
           else
             let against := match b.breaks facts whole s with
               | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.getString!)}]"
               | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.getString!) ++ ["itself"])}]"
               | none => ""
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
+            return refused.push (count, s)
         catch e => logErrorAt f e.toMessageData
+    -- What an interpretation shuts out: that which was refused, and is not without it. One that shuts out nothing is held against nothing.
+    if review.isSome then
+      let env ← getEnv
+      let b : Book := entries.getState env
+      let across := facts.filter fun r => joining.any (·.claims.contains r.name)
+      let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
+      for (r, shut) in tasks do
+        let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
+        logInfo m!"[INFO] interpretation:{r.name.getString!} / alone_shuts_out:[{", ".intercalate shut.toList}]"
     let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
     let mut found : Found := #[]
     for y in whys do

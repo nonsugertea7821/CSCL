@@ -1,0 +1,8 @@
+noun change "change" with plural
+noun state "state" with plural
+verb starts_at "start" s before at
+verb ends_at "end" s before at
+verb shown_as "shown" done before as
+verb is_fed "fed" done
+verb starts_with "start" s before with
+verb ends_with "end" s before with

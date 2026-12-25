@@ -1,7 +1,2 @@
-change, state = object
-starts_at, ends_at = morphism(change, state)
-shown_as = morphism(state, integer)
-is_fed   = morphism(change, integer)
 part_of  = morphism(step, change)
-starts_with, ends_with = morphism(change, integer)
 begins_with, comes_to  = morphism(step, integer)

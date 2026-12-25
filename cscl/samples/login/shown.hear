@@ -1,0 +1,5 @@
+Every state is shown as exactly one number.
+Every change starts at exactly one state and ends at exactly one state and is fed at most one number.
+Every change starts with exactly one number and ends with exactly one number.
+Every change starts with a number that a state that that change starts at is shown as.
+Every change ends with a number that a state that that change ends at is shown as.

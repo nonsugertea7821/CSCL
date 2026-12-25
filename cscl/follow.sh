@@ -1,8 +1,10 @@
 #!/bin/sh
 # Follows the commands of the login program by what each of them does, and says whether that comes out which was seen when it ran.
-# The order of the commands and their numbers are read off the program itself. Usage: cscl/follow.sh seen   the sentences of observe.sh
+# The order of the commands and their numbers are read off the program itself. Usage: cscl/follow.sh seen [review]
+# `seen`: the sentences of observe.sh. With `review`, it is told of each interpretation which of what was refused it alone shuts out: where what
+# was refused did happen, one of these is off; where it is known not to happen, one that shuts out nothing is held against nothing.
 set -eu
-seen=$(realpath "$1"); cd "$(dirname "$0")"
+seen=$(realpath "$1"); review=${2:+ review}; cd "$(dirname "$0")"
 . ./lean.sh
 . ./build.sh
 file=$(mktemp --suffix=.lean)
@@ -30,15 +32,17 @@ fit=$(sed -n 's/.*fed \([0-9]*\) .* shown as \([0-9]*\) ends .* shown as \([0-9]
   change="change { is_fed(_, $fed), starts_at(_, state { shown_as(_, $from) }), ends_at(_, state { shown_as(_, $to) }) }"
   echo "\"closing { part_of(_, $change) }[1..] : $told\""
 done | paste -sd,)
-cat samples/processor/effects.en.cscl samples/login/interpretation.step.en.cscl > "$file.words"
-printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/effects.cscl","samples/login/interpretation.step.cscl" in "%s" fit %s\nend Memory\n' "$file.words" "$fit" > "$file"
+cat samples/processor/effects.en.cscl samples/login/shown.en.cscl samples/login/interpretation.step.en.cscl > "$file.words"
+printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/effects.cscl","samples/login/shown.cscl","samples/login/interpretation.step.cscl" in "%s" fit %s%s\nend Memory\n' "$file.words" "$fit" "$review" > "$file"
 lean $load "$file" > "$file.txt" 2>&1 || true
 sed "s/^.*\.lean:[0-9:]* //" "$file.txt" | grep "INFO\|FAIL\|fits" | awk -v seen="$seen" '
   BEGIN { while ((getline l < seen) > 0) told[++n] = l
     # What it goes against, in the words it was said in.
-    while ((getline l < "samples/processor/effects.hear") > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said["need_" ++k] = l
-    while ((getline l < "samples/login/interpretation.step.hear") > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said["interpretation_" ++j] = l }
+    split("need samples/processor/effects.hear shown samples/login/shown.hear interpretation samples/login/interpretation.step.hear", of, " ")
+    for (f = 1; f < 6; f += 2) { k = 0; while ((getline l < of[f + 1]) > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said[of[f] "_" ++k] = l } }
   /fits:/ { i++; ok = /^\[OK\]/; sub(/.*code:/, "code:");
-    while (match($0, /(need|interpretation)_[0-9]+/)) $0 = substr($0, 1, RSTART - 1) "\"" said[substr($0, RSTART, RLENGTH)] "\"" substr($0, RSTART + RLENGTH); print (ok ? "[OK]" : "[FAIL]") " follows:\"" told[i] "\"" (ok ? "" : " / " $0); next }
+    while (match($0, /(need|shown|interpretation)_[0-9]+/)) $0 = substr($0, 1, RSTART - 1) "\"" said[substr($0, RSTART, RLENGTH)] "\"" substr($0, RSTART + RLENGTH); print (ok ? "[OK]" : "[FAIL]") " follows:\"" told[i] "\"" (ok ? "" : " / " $0); next }
+  match($0, /interpretation:interpretation_[0-9]+/) { w = substr($0, RSTART + 15, RLENGTH - 15); sub(/interpretation:[a-z_0-9]+/, "interpretation:\"" said[w] "\"")
+    if (/\[\]/) sub(/\[INFO\]/, "[OPEN]") }
   { print }'
 rm "$file" "$file.txt" "$file.words"

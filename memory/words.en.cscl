@@ -135,3 +135,6 @@ verb backs "back" s
 verb stands_on "stand" s before on
 verb reviews "review" s
 verb departs_from "depart" s before from
+verb set_in "set" done before in
+verb barred_by "barred" done before by
+verb found_in "found" done before in

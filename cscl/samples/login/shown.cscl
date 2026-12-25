@@ -1,0 +1,10 @@
+change, state = object
+starts_at, ends_at = morphism(change, state)
+shown_as = morphism(state, integer)
+is_fed   = morphism(change, integer)
+starts_with, ends_with = morphism(change, integer)
+shown_1 = state[all] : state { shown_as[1](_, integer) }
+shown_2 = change[all] : change { starts_at[1](_, state), ends_at[1](_, state), is_fed[..1](_, integer) }
+shown_3 = change[all] : change { starts_with[1](_, integer), ends_with[1](_, integer) }
+shown_4 = change[all] : change { starts_with(_, integer { shown_as(state { starts_at(_change, _) }, _) }) }
+shown_5 = change[all] : change { ends_with(_, integer { shown_as(state { ends_at(_change, _) }, _) }) }
