@@ -1,2 +1,0 @@
-stands_for = morphism(execution, change)
-comes_from, leads_to = morphism(execution, state)

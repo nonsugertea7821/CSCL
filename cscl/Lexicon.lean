@@ -134,10 +134,11 @@ def newRule (kind key text : String) : CommandElabM Unit := do
   if (b.rule kind key).isSome then throwError "[FAIL] entry:{key} / code:entry_twice / kind:{kind}"
   modifyEnv (entries.addEntry · { name := (Name.mkSimple kind).str key, text := some (.rule text) })
 
-def entry (stx : Syntax) : CommandElabM Unit := do
+/-- `home`: the domain whose dictionary it is; its words are known by the name of the domain and their own. -/
+def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
   let env ← getEnv
   let all := pieces.getState env
-  let name := (stx.getArg 1).getId
+  let name := home ++ (stx.getArg 1).getId
   let key := name.toString
   let text (i : Nat) := (⟨stx.getArg i⟩ : TSyntax `str).getString
   let piece (kind : String) (i : Nat) : CommandElabM (Array String) := do
@@ -223,7 +224,7 @@ def entry (stx : Syntax) : CommandElabM Unit := do
   | ``prepositionEntry => own "preposition" #[] (text 2)
   | ``nounOfEntry =>
     let genus := (stx.getArg 4).getId.toString
-    let some (_, _, ts) := all.find? fun (k, n, _) => k == "noun" && n == genus | throwError "[FAIL] entry:{key} / code:no_text / of:{genus}"
+    let some (_, _, ts) := all.find? fun (k, n, _) => k == "noun" && (n == genus || n == (home ++ genus.toName).toString) | throwError "[FAIL] entry:{key} / code:no_text / of:{genus}"
     let g := ts.back!
     own "noun" #[] (text 2)
     let b : Book := entries.getState env
@@ -276,10 +277,10 @@ def readText (text path : String) (cat : Name) (tokens : Parser.TokenTable) : Co
 def readFile (path : String) (cat : Name) (tokens : Parser.TokenTable) : CommandElabM (Array (Syntax × Nat)) := do
   readText (← IO.FS.readFile path) path cat tokens
 
-def dictionary (path : String) : CommandElabM Unit := do
+def dictionary (path : String) (home : Name := .anonymous) : CommandElabM Unit := do
   refuseComments path (← IO.FS.readFile path)
   for (s, l) in ← readFile path `cscl_entry entryTokens do
-    try entry s catch e => logError m!"line:{l} / {e.toMessageData}"
+    try entry s home catch e => logError m!"{if home.isAnonymous then "" else s!"file:{path} / "}line:{l} / {e.toMessageData}"
 
 syntax (name := dictionaryCmd) "#dictionary " str : command
 @[command_elab dictionaryCmd] def elabDictionary : CommandElab

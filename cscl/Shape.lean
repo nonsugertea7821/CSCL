@@ -110,7 +110,7 @@ def saysSomething (w : Name) : CommandElabM Bool := do
 /-- Is `n` of the genus the link has at this end? -/
 def fitsEnd (stx : Syntax) (link want n : Name) : CommandElabM Unit := do
   unless (above (entries.getState (← getEnv)) n).contains want do
-    throwErrorAt stx "[FAIL] code:wrong_kind / at:{link.getString!} / expected:{want.getString!} / found:{n.getString!}"
+    throwErrorAt stx "[FAIL] code:wrong_kind / at:{link.said} / expected:{want.said} / found:{n.said}"
 
 mutual
 /-- `out`: what the braces around this one speak of, the nearest first. -/
@@ -125,13 +125,13 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
   let args := (stx.getArg 3).getSepArgs
   let self (a : Syntax) := a.getKind == ``endSelf
   let (turned, t) ← match args.toList with
-    | [a] => if self a then throwErrorAt stx "[FAIL] code:end_missing / at:{r.getString!}" else pure (false, some a)
+    | [a] => if self a then throwErrorAt stx "[FAIL] code:end_missing / at:{r.said}" else pure (false, some a)
     | [a, b] => match self a, self b with
       | true, true => pure (false, none)
       | true, false => pure (false, some b)
       | false, true => pure (true, some a)
-      | false, false => throwErrorAt stx "[FAIL] code:itself_missing / at:{r.getString!}"
-    | _ => throwErrorAt stx "[FAIL] code:too_many_ends / at:{r.getString!}"
+      | false, false => throwErrorAt stx "[FAIL] code:itself_missing / at:{r.said}"
+    | _ => throwErrorAt stx "[FAIL] code:too_many_ends / at:{r.said}"
   let ends := ((entries.getState (← getEnv)).find? (·.name == r)).bind (·.ends)
   let ends := if turned then ends.map fun (a, b) => (b, a) else ends
   if let some (a, _) := ends then fitsEnd stx r a g
@@ -140,26 +140,26 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
     return qs.map fun q => .mk q r false .itself
   if t.getKind == ``endSaid then
     let s ← shapeSaid (t.getArg 0)
-    let some (_, b) := ends | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.getString!}"
-    unless ← saysSomething b do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Sentence}"
+    let some (_, b) := ends | throwErrorAt stx "[FAIL] code:wrong_kind / at:{r.said}"
+    unless ← saysSomething b do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.said} / expected:{b.said} / found:{← wordFor ``Sentence}"
     return qs.map fun q => .mk q r turned (.said s.norm s.all s.denied s.subject s.says)
   if t.getKind == ``endOuter then
     let want ← known ⟨t.getArg 1⟩
     let book : Book := entries.getState (← getEnv)
-    let some k := out.findIdx? fun g => (book.above g).contains want | throwErrorAt t "[FAIL] code:none_outside / of:{want.getString!}"
+    let some k := out.findIdx? fun g => (book.above g).contains want | throwErrorAt t "[FAIL] code:none_outside / of:{want.said}"
     -- Which of two was meant cannot be told from what is written.
     let fit := out.filter fun g => (book.above g).contains want
-    if 1 < fit.length then throwErrorAt t "[FAIL] code:more_than_one_meant / of:{want.getString!} / can_be:[{", ".intercalate (fit.map (·.getString!))}]"
+    if 1 < fit.length then throwErrorAt t "[FAIL] code:more_than_one_meant / of:{want.said} / can_be:[{", ".intercalate (fit.map (·.said))}]"
     if let some (_, b) := ends then fitsEnd stx r b out[k]!
-    unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
+    unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
     return qs.map fun q => .mk q r turned (.outer (k + 1) want)
   let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0) (g :: out)
   if let some (_, b) := ends then
     if let some h := genus? t then fitsEnd stx r b h
     if let .lit _ := t then
       let book : Book := entries.getState (← getEnv)
-      unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.getString!} / expected:{b.getString!} / found:{← wordFor ``Number}"
-      unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.getString!}"
+      unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.said} / expected:{b.said} / found:{← wordFor ``Number}"
+      unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
   return qs.map fun q => .mk q r turned t
 partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   if stx.getKind == ``shapeMust then
@@ -179,7 +179,7 @@ partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do
   let (a, b) := (← shapeCon (stx.getArg 0), ← shapeCon (stx.getArg (if denied then 5 else 3)))
   -- Things of different kinds are never one another: such a claim is a slip.
   let (x, y) := (← root a, ← root b)
-  if x != y then throwErrorAt stx "[FAIL] code:different_kinds / left:{x.getString!} / right:{y.getString!}"
+  if x != y then throwErrorAt stx "[FAIL] code:different_kinds / left:{x.said} / right:{y.said}"
   return { norm := false, all, denied, subject := a, says := b }
 end
 
@@ -409,6 +409,7 @@ def breaches : CommandElabM (Array (Name × String × Name)) := do
 def shape' (stx : Syntax) : CommandElabM Unit := do
   let k := stx.getKind
   let ids := if k == ``shapeNames || k == ``shapeMorphism then (stx.getArg 0).getSepArgs else #[stx.getArg 0]
+  for i in ids do unless i.getId.isAtomic do throwErrorAt i "[FAIL] word:{i.getId} / code:other_domain_named"
   for i in ids do if (← tied i).isSome then throwErrorAt i "[FAIL] word:{i.getId} / code:word_of_lean"
   for i in ids do
     if (← getEnv).contains (← fresh ⟨i⟩) then throwErrorAt i "[FAIL] word:{i.getId} / code:already_named"
@@ -424,7 +425,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
     if (words.getState (← getEnv)).contains name then
       if let some (m, g) ← sameAsAbove name then
         setEnv before
-        throwError "[FAIL] word:{i.getId} / code:same_by_claim / as:{m.getString!} / from:{names g}"
+        throwError "[FAIL] word:{i.getId} / code:same_by_claim / as:{m.said} / from:{names g}"
       compare i ds
   let declare (i : Ident) (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
     -- It cannot be written out with other words, so it needs a text of its own.
@@ -441,7 +442,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         if e.form.isSome then
           if let some (m, g) ← sameAsAbove e.name then
             setEnv before
-            throwError "[FAIL] record:{i.getId} / code:same_by_claim / words:[{m.getString!}, {e.name.getString!}] / from:{names g}"
+            throwError "[FAIL] record:{i.getId} / code:same_by_claim / words:[{m.said}, {e.name.said}] / from:{names g}"
     logInfo m!"[OK] record:{i.getId} / {text}"
   else if k == ``shapeDef then define (← shapeCon (stx.getArg 2))
   else if k == ``shapeNames then
@@ -482,13 +483,13 @@ def showWords (old : Environment) : CommandElabM Unit := do
     if (entries.getState old).any (·.name == e.name) then continue
     if let some (x, y) := e.ends then
       let one (g t : Name) (u : Bool) := told (b.tell g [.mk .some e.name u (.word t)])
-      logInfo m!"[SHOW] word:{e.name.getString!} / reads:[{one x y false}, {one y x true}]"
+      logInfo m!"[SHOW] word:{e.name.said} / reads:[{one x y false}, {one y x true}]"
     else if let some (g, ds) := e.form then
       let some' (w : World) := return [Holds.or (← (w.things (.word e.name)).mapM (w.fits (.word e.name)))]
       let such := match World.find b facts some' (b.morphismsOf (.word e.name)) [.word e.name] with
         | some (_, ls) => s!" / such_as:[{", ".intercalate ls}]"
         | none => " / such_as:none_found"
-      logInfo m!"[SHOW] word:{e.name.getString!} / reads:{told (b.tell g ds)}{such}"
+      logInfo m!"[SHOW] word:{e.name.said} / reads:{told (b.tell g ds)}{such}"
 
 /-- What the words that a statement makes say, without its names: to hold a comment against. -/
 def readBack (s : Option Syntax) : CommandElabM String := do
@@ -502,26 +503,28 @@ def readBack (s : Option Syntax) : CommandElabM String := do
   return s!" / of:{i.getId}{match e.form with | some (g, ds) => told (b.tell g ds) | none => ""}"
 
 /-- The words of the notation for what a text says. -/
-partial def sourceOf (sign : String → String) (b : Book) (t : Target) : String := match t with
-  | .word n => n.getString!
+partial def sourceOf (sign : String → String) (b : Book) (t : Target) (here : Name := .anonymous) : String := match t with
+  | .word n => (called n)
   | .itself => sign "itself"
-  | .outer _ n => sign "itself" ++ n.getString!
+  | .outer _ n => sign "itself" ++ (called n)
   | .lit n => toString n
-  | .con g ds => if ds.isEmpty then g.getString! else
-      s!"{g.getString!} {sign "open_differentia"} {(sign "and" ++ " ").intercalate (ds.map dif)} {sign "close_differentia"}"
+  | .con g ds => if ds.isEmpty then (called g) else
+      s!"{called g} {sign "open_differentia"} {(sign "and" ++ " ").intercalate (ds.map dif)} {sign "close_differentia"}"
   | .said n a d s t =>
     let all := sign "open_count" ++ (if a then "all" else "1" ++ sign "up_to") ++ sign "close_count"
-    let t := sourceOf sign b t
-    let r := s!"{sourceOf sign b s}{all} {sign "is"} {if d then "not" ++ sign "open_ends" ++ t ++ sign "close_ends" else t}"
+    let t := sourceOf sign b t here
+    let r := s!"{sourceOf sign b s here}{all} {sign "is"} {if d then "not" ++ sign "open_ends" ++ t ++ sign "close_ends" else t}"
     if n then "must" ++ sign "open_ends" ++ r ++ sign "close_ends" else r
-where dif : Dif → String
+where
+  called (n : Name) : String := if n.getPrefix == here then n.getString! else n.said
+  dif : Dif → String
   | .mk q r u t =>
     let up := sign "up_to"
     let count := match q with
       | .no => some "0" | .least 1 => none | .least n => some (toString n ++ up) | .most n => some (up ++ toString n) | .just n => some (toString n)
-    let t := sourceOf sign b t
+    let t := sourceOf sign b t here
     let two := if u then [t, sign "itself"] else [sign "itself", t]
-    r.getString! ++ ((count.map fun c => sign "open_count" ++ c ++ sign "close_count").getD "") ++ sign "open_ends" ++ (sign "and" ++ " ").intercalate two ++ sign "close_ends"
+    (called r) ++ ((count.map fun c => sign "open_count" ++ c ++ sign "close_count").getD "") ++ sign "open_ends" ++ (sign "and" ++ " ").intercalate two ++ sign "close_ends"
 
 /-- A word supposed to be there: its entries, what it would be called, and the line of the dictionary for it. `after`: the words after it
 that it takes along. `open'`: nothing is said of what the verb goes to. -/
@@ -578,7 +581,7 @@ partial def endsIn (b : Book) (r : Name) (t : Target) (out : List Name) : List (
     let here := if h != r then [] else
       let y := match x with
         | .word n | .con n _ => (b.flat (.word n)).1.getString!
-        | .itself => g'.getString! | .outer k _ => ((g' :: out)[k]?.map (·.getString!)).getD "?" | .lit _ => "integer" | .said .. => "sentence"
+        | .itself => g'.getString! | .outer k _ => ((g' :: out)[k]?.map (·.said)).getD "?" | .lit _ => "integer" | .said .. => "sentence"
       [if u then (y, g'.getString!) else (g'.getString!, y)]
     here ++ endsIn b r x (g' :: out)
   | .said _ _ _ s x => endsIn b r s out ++ endsIn b r x out
@@ -593,7 +596,8 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
   if unknown.isEmpty || supposeLimit < unknown.length then return []
   let b : Book := entries.getState (← getEnv)
   let looks := signs.getState (← getEnv)
-  let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r)
+  let here ← getCurrNamespace
+  let source := fun b t => sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b t here
   let all ← unknown.mapM fun w => suppose w ((ws.dropWhile (· != w)).drop 1) ws
   let sets := all.foldr (fun (a : List Supposed) l => a.flatMap fun x => l.map (x :: ·)) [[]]
   let gap := `something
@@ -610,7 +614,7 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
     let ts := ts.foldl (fun (l : List Target) t => if l.any (source book · == source book t) then l else l ++ [t]) []
     for t in ts do
       let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
-      let made := s.map fun x => if let some g := x.kind then s!"{x.name} {eq} {g.getString!} \{ ? }" else if !x.verb then s!"{x.name} {eq} object" else
+      let made := s.map fun x => if let some g := x.kind then s!"{x.name} {eq} {g.said} \{ ? }" else if !x.verb then s!"{x.name} {eq} object" else
         let e := ((endsIn book x.name t []).head?).getD ("?", "?")
         s!"{x.name} {eq} morphism({e.1}, {e.2})"
       -- What is there already between the same two: the new one has to differ from each.
@@ -634,7 +638,8 @@ words that are not known and what could be read of it. -/
 def hearFreely (s : String) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   let looks := signs.getState (← getEnv)
-  let source := sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b
+  let here ← getCurrNamespace
+  let source := fun t => sourceOf (fun r => ((looks.find? (·.1 == r)).map (·.2)).getD r) b t here
   let text (st : Statement) := match b.say st with | .ok t => t | .error m => m
   let whole (st : Statement) := source (.said st.norm st.all st.denied st.subject st.says)
   -- What is laid down of every thing of a kind can leave only one of the readings.
@@ -655,7 +660,7 @@ def hearFreely (s : String) : CommandElabM Unit := do
         let read := (read.map (source ·)).eraseDups
         if let [x] := read then
           let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
-          logInfo m!"[OK] text:\"{s}\" / define:\"{w} {eq} {x}\" / dictionary:\"noun {w} '{w}' of {k.name.getString!}\""
+          logInfo m!"[OK] text:\"{s}\" / define:\"{w} {eq} {x}\" / dictionary:\"noun {w} '{w}' of {k.name.said}\""
           return
   let told (st : Statement) : Target := .said st.norm st.all st.denied st.subject st.says
   let found := (possible told (onceTold told (b.hear s (free := true)))).foldl (fun (l : List Statement) x => if l.any (whole · == whole x) then l else l ++ [x]) []
@@ -671,7 +676,7 @@ def hearFreely (s : String) : CommandElabM Unit := do
     let off := ((b.hearSaid (b.normal s true).toList { free := true }).map b.misfits).filter (!·.isEmpty)
     if let x :: xs := off then
       let l := xs.foldl (fun m x => if x.length < m.length then x else m) x
-      let last (n : Name) := n.getString!
+      let last (n : Name) := n.said
       logInfo m!"[OPEN] text:\"{s}\" / code:ends_differ / of:[{", ".intercalate (l.map fun (r, (x, y), (g, h)) => s!"{last r}: is morphism({last x}, {last y}), said of ({last g}, {last h})")}]"
       return
     let ws := ((b.normal s true).splitOn " ").filter (!·.isEmpty)
@@ -745,11 +750,11 @@ def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
   b.sight.counts l.drawing (b.deep t) i [] == some true
 
-def laidOut (files : Array Source) (book : Book) (rules : Array Record) : CommandElabM Placed := do
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) : CommandElabM Placed := do
   let env ← getEnv
   let ws := words.getState env
   let word (s : String) : CommandElabM Name := do
-    match book.find? (·.name == (← getCurrNamespace) ++ .mkSimple s) with
+    match book.find? (·.name == space ++ .mkSimple s) with
     | some e => pure e.name | none => throwError "[FAIL] file:layout.cscl / code:no_word / wanted:{s}"
   let (record, file, domain) := (← word "record", ← word "file", ← word "domain")
   let (spans, setIn) := (← word "spans", ← word "set_in")
@@ -775,6 +780,64 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) : Comman
       claims := claims.push (c, f.name, far, j)
   return { book, rules, drawing := d, claims }
 
+/-- The names written in a source, each as it stands there. -/
+def wordsIn (text : String) : List String :=
+  ((text.map fun c => if nameChar c || c == '.' then c else ' ').splitOn " ").filter fun w => !w.isEmpty && !w.front.isDigit
+
+/-- One domain: its name, and its files in the order in which they are read. -/
+structure Domain where
+  name : String
+  files : Array (String × String)
+
+/-- What rests on nothing left out comes first. What rests on itself in the end is refused. -/
+partial def inOrder (what : String) (left : List (String × List String)) (done : List String := []) : Except String (List String) :=
+  if left.isEmpty then .ok done.reverse else
+  match left.find? fun (_, on) => on.all fun o => !left.any (·.1 == o) with
+  | some (n, _) => inOrder what (left.filter (·.1 != n)) (n :: done)
+  | none =>
+    -- What only rests on the circle is no part of it.
+    let rec core (l : List (String × List String)) (n : Nat) : List (String × List String) := match n with
+      | 0 => l | n + 1 => core (l.filter fun (x, _) => l.any (·.2.contains x)) n
+    let left := core left left.length
+    .error s!"[FAIL] code:goes_in_a_circle / {what}:[{", ".intercalate (left.map (·.1))}]"
+
+/-- A directory is a domain: its name is that of the domain, and its files are read in the order they need. -/
+def readDomain (root name : String) : CommandElabM Domain := do
+  let dir := s!"{root}/{name}"
+  let entries ← System.FilePath.readDir dir
+  let paths : Array String := ((entries.map fun e => e.path.toString).filter fun p => p.endsWith ".cscl").qsort fun a b => a < b
+  if paths.isEmpty then throwError "[FAIL] domain:{name} / code:no_source"
+  let names ← sign "names"
+  let texts : Array (String × String) ← paths.mapM fun p => do let t ← IO.FS.readFile (System.FilePath.mk p); return (p, t)
+  let told (text : String) : List String := (text.splitOn "\n").flatMap fun l => match l.splitOn names with
+    | h :: _ :: _ => wordsIn h | _ => []
+  let all := texts.map fun (p, t) => (p, told t, wordsIn t)
+  let on := all.map fun (p, _, used) => (p, (all.filter fun (q, says, _) => q != p && says.any used.contains).toList.map (·.1))
+  match inOrder "files" on.toList with
+  | .ok l => return { name, files := (l.filterMap fun p => texts.find? (·.1 == p)).toArray }
+  | .error m => throwError m
+
+/-- The domains a domain needs, and itself, those that are needed first. Which these are is seen from the names it uses: nothing else says it. -/
+def readDomains (root name : String) : CommandElabM (Array Domain) := do
+  let mut open' := [name]
+  let mut found : Array (Domain × List String) := #[]
+  repeat
+    let n :: rest := open' | break
+    open' := rest
+    if found.any (·.1.name == n) then continue
+    let d ← readDomain root n
+    let on := (d.files.toList.flatMap fun (_, t) => (wordsIn t).filterMap fun w => match w.splitOn "." with
+      | x :: y :: _ => if x.isEmpty || y.isEmpty then none else some ((x.dropWhile (· == '_')).toString) | _ => none).eraseDups.filter (· != n)
+    for o in on do unless ← System.FilePath.isDir s!"{root}/{o}" do throwError "[FAIL] domain:{n} / code:no_such_domain / name:{o}"
+    found := found.push (d, on)
+    open' := open' ++ on
+  match inOrder "domains" (found.toList.map fun (d, on) => (d.name, on)) with
+  | .ok l => return (l.filterMap fun n => (found.find? (·.1.name == n)).map (·.1)).toArray
+  | .error m => throwError m
+
+/-- What is in a domain is read in the space of that name. -/
+def inside (space : Name) : CommandElabM Unit := modifyScope fun s => { s with currNamespace := space }
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
@@ -782,42 +845,56 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
 @[command_elab shapeCmd] def elabShape : CommandElab
   | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
-    let rules ← if ps.getElems.size > 1 then some <$> withRef d layout else pure none
-    dictionary d.getString
+    let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
+    -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
+    let domains ← withRef p <| do
+      unless ← System.FilePath.isDir p.getString do return none
+      let path := System.FilePath.mk ((p.getString.dropEndWhile (· == '/')).toString)
+      return some (← readDomains ((path.parent.map (·.toString)).getD ".") (path.fileName.getD ""))
+    let sources : Array (Name × String × Array (String × String)) ← match domains with
+      | some ds => pure (ds.map fun d => (space ++ .mkSimple d.name, d.name, d.files))
+      | none => ps.getElems.mapM fun p => return (space, p.getString, #[(p.getString, ← IO.FS.readFile p.getString)])
+    let rules ← if sources.size > 1 then some <$> withRef d layout else pure none
+    match domains with
+      | some ds => for x in ds do
+          let home := (System.FilePath.mk x.files[0]!.1).parent.map (·.toString) |>.getD "."
+          dictionary s!"{home}/{d.getString}.lexicon" (.mkSimple x.name)
+      | none => dictionary d.getString
     let mut files : Array Source := #[]
-    for p in ps.getElems do
+    for (at', name, texts) in sources do
+      inside at'
       let before := ((declared.getState (← getEnv)).size, (records.getState (← getEnv)).size)
-      let text ← IO.FS.readFile p.getString
-      let file := if ps.getElems.size > 1 then s!"file:{p.getString} / " else ""
-      let stmts ← readSigned text p.getString `shape_stmt
-      for (s, l) in stmts do
-        try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
-      for n in commentLines (← sign "remark") text do
-        let near := stmts.find? fun (_, l) => n ≤ l
-        logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
+      for (path, text) in texts do
+        let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
+        let stmts ← readSigned text path `shape_stmt
+        for (s, l) in stmts do
+          try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+        for n in commentLines (← sign "remark") text do
+          let near := stmts.find? fun (_, l) => n ≤ l
+          logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
       let env ← getEnv
-      files := files.push ⟨p.getString, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
+      files := files.push ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
     let laid ← match rules with
-      | some (b, rs) => some <$> withRef p (laidOut files b rs)
+      | some (b, rs) => some <$> withRef p (laidOut files b rs space)
       | none => pure none
     if let some l := laid then
       for (c, f, far, i) in l.claims do
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
-            logErrorAt p m!"[FAIL] file:{f} / of:{c.getString!} / code:norm_not_met / norm:{r.name.getString!} / spans:[{", ".intercalate far.toList}]"
+            logErrorAt p m!"[FAIL] file:{f} / of:{c.said} / code:norm_not_met / norm:{r.name.said} / spans:[{", ".intercalate far.toList}]"
     if let some moved ← automorphism then
-      let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
+      let one (p : Name × Name) := p.1.said ++ "->" ++ p.2.said
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
     for (w, code, r) in ← withRef p breaches do
-      logErrorAt p m!"[FAIL] word:{w.getString!} / code:{code} / of:{r.getString!}"
+      logErrorAt p m!"[FAIL] word:{w.said} / code:{code} / of:{r.said}"
     if shown.isSome then showWords env
     let m ← written
     for l in (ls.map (·.getElems)).getD #[] do
       let c := Target.word (← known l)
-      logInfo m!"[LIST] of:{l.getId} / records:[{", ".intercalate ((m.texts.filter fun w => m.meets (.word w) c).map (·.getString!)).toList}]"
+      logInfo m!"[LIST] of:{l.getId} / records:[{", ".intercalate ((m.texts.filter fun w => m.meets (.word w) c).map (·.said)).toList}]"
     let (e, ws) := (← getEnv, words.getState (← getEnv))
-    let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.getString!) else m) (0, "")
+    let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
     logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
@@ -851,8 +928,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
           if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return refused
           else
             let against := match b.breaks facts whole s with
-              | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.getString!)}]"
-              | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.getString!) ++ ["itself"])}]"
+              | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.said)}]"
+              | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.said) ++ ["itself"])}]"
               | none => ""
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
             return refused.push (count, s)
@@ -862,12 +939,12 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
       let env ← getEnv
       let b : Book := entries.getState env
       let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
-      let some reading := l.book.find? (·.name == (← getCurrNamespace) ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
-        logInfo m!"[INFO] interpretation:{r.name.getString!} / passes_without:[{", ".intercalate shut.toList}]"
+        logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
     let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
     let mut found : Found := #[]
     for y in whys do
@@ -884,6 +961,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         IO.FS.writeBinFile o.getString bytes
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes"
       catch e => logErrorAt w e.toMessageData
+    inside space
     setEnv env
   | _ => throwUnsupportedSyntax
 

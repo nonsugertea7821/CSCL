@@ -1,0 +1,83 @@
+[INFO] domain:processor / facts:21 / hold_together:yes
+[OK] domain:processor / sentences:21 / same_as:processor.cscl
+[INFO] domain:assembly_processor / facts:63 / hold_together:yes
+[OK] domain:assembly_processor / sentences:13 / same_as:interpretation.cscl
+[INFO] domain:login / facts:8 / hold_together:yes
+[OK] domain:login / sentences:8 / same_as:need.cscl
+[INFO] domain:login_system / facts:18 / hold_together:yes
+[OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
+[YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[processor.law_1, processor.law_3, processor.law_11, processor.law_12]
+[YES] why:"every untouched cell is an untouched cell which contains a (number which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[processor.law_4, processor.law_7, processor.law_8, processor.law_9]
+[OK] word:runnable / bytes:173 / determined:yes
+[OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"
+[OK] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which is given 1 is an execution which exits with 2"
+[OK] fits:"some execution which is fed 42 and which is given 2 is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which is given 2 is an execution which exits with 3"
+[OK] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 3"
+[OK] fits:"some execution which is fed 120 and which is given 3 is an execution which exits with 3"
+error: [FAIL] fits:"some execution which is fed 120 and which is given 1 is an execution which exits with 3" / code:no_case / against:[login.need_7]
+error: [FAIL] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 0" / code:no_case / against:[login_system.interpretation_5]
+error: [FAIL] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 2" / code:no_case / against:[login.need_8]
+error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 0" / code:no_case / against:[login.need_7]
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 0 and which exits with 1) is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 0 and which exits with 1) is an execution which exits with 2"
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 1 and which exits with 2) is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 1 and which exits with 2) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 2 and which exits with 3) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 2 and which exits with 3) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 3 and which exits with 3) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 3 and which exits with 3) is an execution which exits with 3"
+[INFO] interpretation:login_system.interpretation_1 / passes_without:[seen_9, seen_10, seen_11, seen_12]
+[INFO] interpretation:login_system.interpretation_2 / passes_without:[seen_9, seen_10]
+[INFO] interpretation:login_system.interpretation_3 / passes_without:[seen_9, seen_10, seen_11, seen_12]
+[INFO] interpretation:login_system.interpretation_4 / passes_without:[seen_9, seen_10]
+[INFO] interpretation:login_system.interpretation_5 / passes_without:[seen_9, seen_10, seen_11, seen_12]
+[INFO] interpretation:login_system.interpretation_6 / passes_without:[seen_11]
+[INFO] interpretation:login_system.interpretation_7 / passes_without:[seen_12]
+[INFO] interpretation:login_system.interpretation_8 / passes_without:[]
+[OK] command:popping / cases:5 / as_told:5
+[OK] command:lowering / cases:5 / as_told:5
+[OK] command:mov_ax / cases:10 / as_told:10
+[OK] command:mov_di / cases:5 / as_told:5
+[OK] command:preparing / cases:10 / as_told:10
+[OK] command:pointing / cases:5 / as_told:5
+[OK] command:syscall / cases:1 / as_told:1
+[OK] command:raising / cases:5 / as_told:5
+[OK] command:matching / cases:5 / as_told:5
+[OK] command:clearing / cases:5 / as_told:5
+[OK] command:limiting / cases:5 / as_told:5
+[OK] command:keeping / cases:5 / as_told:5
+[OK] command:answering / cases:5 / as_told:5
+[INFO] off_by_one:yes / command:popping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:lowering / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:pointing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:raising / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:matching / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:clearing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:limiting / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:keeping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
+[OK] word:runnable / bytes:132 / determined:yes
+[OK] program:least / exits_with:42
+[OK] word:runnable / bytes:137 / determined:yes
+[OK] program:more / exits_with:7
+error: [FAIL] word:program.runnable / code:may_be_loose
+[INFO] program:loose / written:no
+[INFO] put_in:"stuck = login.locked" / file:login/login.cscl
+error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:login.locked
+[INFO] put_in:"odd = state" / file:login_system/interpretation.cscl
+error: [FAIL] code:refused / file:login_system/interpretation.cscl / line:11 / Unknown constant `state`
+[INFO] put_in:"odd = shop.state { shop.sells(_, 3) }" / file:login_system/interpretation.cscl
+error: [FAIL] domain:login_system / code:no_such_domain / name:shop
+[INFO] put_in:"odd = login.state" / file:number/number.cscl
+error: [FAIL] code:goes_in_a_circle / domains:[login, number]
+[INFO] put_in:"number.zero = object" / file:login/login.cscl
+error: file:login/login.cscl / line:13 / [FAIL] word:number.zero / code:other_domain_named
+[INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }" / file:login_system/interpretation.cscl
+error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]

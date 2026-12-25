@@ -97,7 +97,7 @@ def grounds (rs : Array Record) (goal : Term) : CommandElabM (Option (Array Reco
     if ← follows less goal then keep := less
   return some keep
 
-def names (rs : Array Record) : String := "[" ++ ", ".intercalate (rs.toList.map (·.name.getString!)) ++ "]"
+def names (rs : Array Record) : String := "[" ++ ", ".intercalate (rs.toList.map (·.name.said)) ++ "]"
 
 /-! ## A drawing in which all that is laid down holds -/
 
@@ -471,10 +471,10 @@ def question (s : Statement) : CommandElabM Unit := do
 /-- The lines of a drawing, each thing by its concept and its place among those of the concept. -/
 def Drawing.told (d : Drawing) : List String :=
   let name (i : Nat) := match d.spots[i]? with
-    | some (.thing g) => s!"{g.getString!}.{((List.range i).filter fun j => d.spots[j]? == some (Spot.thing g)).length + 1}"
+    | some (.thing g) => s!"{g.said}.{((List.range i).filter fun j => d.spots[j]? == some (Spot.thing g)).length + 1}"
     | some (.number n) => toString n
     | none => ""
-  (List.range d.spots.size).flatMap fun i => (d.at' i).toList.filterMap fun (r, u, j) => if u then none else some s!"{r.getString!}({name i}, {name j})"
+  (List.range d.spots.size).flatMap fun i => (d.at' i).toList.filterMap fun (r, u, j) => if u then none else some s!"{r.said}({name i}, {name j})"
 
 mutual
 /-- The words of it that stand for something longer. -/
@@ -655,7 +655,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     if !before.isEmpty then if ← joins (rs ++ before) s long then return true
     joins rs s long
   let tell (cases : Array (Record × Drawing)) : CommandElabM Unit := for (r, d) in cases do
-    logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+    logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
@@ -727,7 +727,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let cases := each all
     let own := cases.map (·.1)
     if ← joins (own.map (·.what)) s then
-      for (r, d) in cases do logInfo m!"[INFO] without:{r.name.getString!} / case:[{", ".intercalate d.told}]"
+      for (r, d) in cases do logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
       logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
       let rests := own.toList.flatMap fun r => (asked.find? (·.1.name == r.name)).elim [r.name] (·.2)
       return some (found.push ({ name := .anonymous, what := s }, rests.eraseDups))

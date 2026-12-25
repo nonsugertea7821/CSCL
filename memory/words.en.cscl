@@ -151,3 +151,6 @@ verb appears_in "appear" s before in
 verb builds "build" s
 verb fills "fill" s
 verb stands_in "live" s before in
+verb borrowed_into "borrowed" done before into
+verb labelled_with "labelled" done before with
+verb calls "call" s

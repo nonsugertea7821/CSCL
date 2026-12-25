@@ -149,8 +149,8 @@ def World.find (b : Book) (premises : Array Statement) (more : World → Option 
     guard (all.all (·.known a == some true))
     -- No line that the case can do without.
     let a := (List.range a.size).foldl (fun a v => if a[v]! == some true && all.all (·.known (a.set! v (some false)) == some true) then a.set! v (some false) else a) a
-    let thing (n : Name) (i : Nat) := if b.numeric (.word n) then toString w.numbers[i]! else s!"{(b.flat (.word n)).1.getString!}.{i + 1}"
+    let thing (n : Name) (i : Nat) := if b.numeric (.word n) then toString w.numbers[i]! else s!"{(b.flat (.word n)).1.said}.{i + 1}"
     return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => (w.things (.word x)).flatMap fun i => (w.things (.word y)).filterMap fun j =>
-      if a[w.pair h i j]! == some true then some s!"{f.getString!}({thing x i}, {thing y j})" else none)
+      if a[w.pair h i j]! == some true then some s!"{f.said}({thing x i}, {thing y j})" else none)
 
 end Cscl

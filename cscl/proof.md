@@ -1,5 +1,7 @@
 # 証明を書く
 
+> 文中の `samples/` は、もう置いていない。git の `6797b3e` にある。
+
 **理由は書かない。言えることだけを書く。** 理由が 1 通りに決まるので、道具が出す。決まらなければ拒む。
 
 ## Lean と比べる
@@ -69,7 +71,7 @@ locked_kept = change { starts_at(_, locked) }[all] : kept
 ## 動かし方
 
 ```bash
-sh cscl/why.sh 要求.cscl,語.cscl 辞書.en.cscl 文.why
+sh cscl/domain.sh 領域 en 'why "文", "文"'
 ```
 
 `文.why` に、言えるはずの文を 1 行に 1 つ書く。上の行で確かまった文は、下の行で使われる。

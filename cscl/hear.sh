@@ -14,5 +14,5 @@ file=$(mktemp --suffix=.lean)
   for q in "$@"; do printf '%s "%s"' "$sep" "$q"; sep=","; done
   printf '\nend Memory\n'
 } > "$file"
-lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //; /^error: /{/\[FAIL\]/!s/^error: /error: [FAIL] code:refused \/ /}"
+lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //; /^error/{/\[FAIL\]/!s/^error[^:]*: /error: [FAIL] code:refused \/ /}"
 rm "$file"

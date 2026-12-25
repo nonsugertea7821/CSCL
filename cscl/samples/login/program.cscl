@@ -1,7 +1,0 @@
-closing = answering { before(_, mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }) }
-bounding = limiting { before(_, one { given(_, 3), before(_, keeping { before(_, closing) }) }) }
-checking = matching { before(_, one { given(_, 42), before(_, clearing { before(_, bounding) }) }) }
-growing = raising { before(_, one { given(_, 1), before(_, preparing { before(_, four { given(_, 0), before(_, checking) }) }) }) }
-hearing = preparing { before(_, four { given(_, 1), before(_, pointing { before(_, syscall { before(_, growing) }) }) }) }
-listening = mov_ax { before(_, four { given(_, 0), before(_, mov_di { before(_, four { given(_, 0), before(_, hearing) }) }) }) }
-code = popping { runs(_, _), before(_, lowering { before(_, listening) }) }

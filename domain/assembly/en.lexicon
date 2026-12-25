@@ -1,0 +1,44 @@
+noun byte "byte" with plural
+noun file "file" with plural
+noun piece "piece" with plural
+verb part_of "belong" s before to
+verb stands_at "stand" s before at
+verb worth "amount" s before to
+verb followed_by "followed" done before by
+verb starts "start" s before at
+verb stops "stop" s before at
+verb takes "leave" s
+verb before "precede" s
+verb given "hold" s
+verb opens_with "open" s before with
+verb begins_at "begin" s before at
+verb over_at "finish" s before at
+verb spans "span" s
+verb ends_with "end" s before with
+verb piece_of "lie" s before in
+verb runs "run" s
+verb aims "aim" s before at
+verb measures "measure" s
+verb entered "entered" done before by
+verb enters_at "enter" s before at
+noun zero "zero" of byte
+noun one "narrow" of piece
+noun two "short" of piece
+noun four "wide" of piece
+noun eight "broad" of piece
+noun mov_di "handing" of piece
+noun mov_ax "calling" of piece
+noun syscall "asking" of piece
+noun magic "magic" of piece
+noun entry "entering" of piece
+noun size "sizing" of piece
+noun popping "popping" of piece
+noun lowering "lowering" of piece
+noun preparing "preparing" of piece
+noun pointing "pointing" of piece
+noun raising "raising" of piece
+noun matching "matching" of piece
+noun limiting "limiting" of piece
+noun clearing "clearing" of piece
+noun keeping "keeping" of piece
+noun answering "answering" of piece

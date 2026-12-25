@@ -551,9 +551,16 @@ syntax (name := relationCmd) "relation " ident (ppSpace str)* (&" turned " str s
 syntax (name := tellCmd) "#tell " ident : command
 syntax (name := readCmd) "#read " str : command
 
+/-- What a word is called in what is told: with its domain, if it has one. The space all of them are in is left out. -/
+def _root_.Lean.Name.said (n : Name) : String := match n.components with
+  | _ :: a :: rest => rest.foldl (fun s c => s ++ "." ++ c.toString) a.toString
+  | _ => n.toString
+
 def known (i : Ident) : CommandElabM Name := do
   let n ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo i
   unless (words.getState (← getEnv)).contains n do throwErrorAt i "[FAIL] code:not_a_word / name:{n}"
+  -- A word of the own domain is said without it, one of another always with it: there is one way to write each.
+  if !i.getId.isAtomic && n.getPrefix == (← getCurrNamespace) then throwErrorAt i "[FAIL] code:own_domain_named / name:{i.getId}"
   return n
 
 /-- A word of the state side: it says what holds. A word that makes one thing from another is of the other side. -/
@@ -961,8 +968,10 @@ partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : 
   let (plain, told) := (b.flat t).2.partition fun (.mk q _ _ t) => q == .some && b.isWord t
   -- Numbers that are told outright come first: the rest can speak of them.
   let (exact, told) := told.partition fun | .mk _ _ _ (.lit _) => true | _ => false
+  -- How many numbers there are is told last: those that are told of count among them.
+  let (counted, told) := told.partition fun (.mk q _ _ t) => 0 < q.bounds.1 && b.isWord t && b.numeric t
   let lacks := (b.flat t).2.filter fun (.mk q _ _ t) => q == .no && !b.isWord t
-  (exact ++ told ++ plain).foldlM (init := d) fun d (.mk q r u t) => do
+  (exact ++ told ++ counted ++ plain).foldlM (init := d) fun d (.mk q r u t) => do
     guard (b.ends.contains r)
     let join (d : Drawing) (j : Nat) := if u then d.line r j i else d.line r i j
     match q.bounds.1, t with
@@ -983,7 +992,10 @@ partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : 
           if b.isWord t then return d
           let (d, j) := d.number m
           return ← b.draw t j (i :: out) d grown fresh rules
-        if b.isWord t then let (d, j) := if fresh then d.any else d.number 0; return join d j
+        if b.isWord t then
+          if n ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size then return d
+          let (d, j) := if fresh then d.any else d.number 0
+          return join d j
         let (ys, d') := (b.solve t (some i :: out.map some)).run d
         -- Not one that it is told to go to in no case: then it is one that is not there yet.
         let barred (d : Drawing) (y : Nat) := lacks.any fun (.mk _ r' u' t') => r == r' && u == u' && b.counts d t' y (i :: out) == some true

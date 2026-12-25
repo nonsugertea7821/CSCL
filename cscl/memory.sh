@@ -11,5 +11,5 @@ file=$(mktemp --suffix=.lean)
   printf ' in "../memory/words.ja.cscl" list open_aim\nend Memory\n'
 } > "$file"
 # What the backend refuses in its own words is a failure as well.
-lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //; /^error: /{/\[FAIL\]/!s/^error: /error: [FAIL] code:refused \/ /}"
+lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //; /^error/{/\[FAIL\]/!s/^error[^:]*: /error: [FAIL] code:refused \/ /}"
 rm "$file"

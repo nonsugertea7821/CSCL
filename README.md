@@ -14,7 +14,8 @@
 | `cscl/syntax.md` | 遷移系も含めた、記法の案 |
 | `cscl/*.lean` | 原稿を読み、確かめる本体 |
 | `cscl/dict/` | 辞書。日本語と、Lean の語 |
-| `cscl/samples/` | 検査用の見本と、期待する結果 |
+| `domain/` | 領域。CPU、アセンブラ、その間の解釈 |
+| `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの記憶。カノンと記録を、CSCL で書く |
 

@@ -1,2 +1,0 @@
-exit = mov_ax { before(_, four { given(_, 60), before(_, syscall { before[0](_, piece) }) }) }
-code = mov_di { runs(_, _), before(_, four { given(_, 42), before(_, exit) }) }

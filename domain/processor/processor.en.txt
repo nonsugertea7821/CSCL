@@ -1,0 +1,21 @@
+Every step counts as exactly one number and follows at most one step and takes at most one number and reads at most one number.
+Every step is a step that at most one step follows.
+Every step meets at most one cell and gets at most one number.
+Every cell is left by exactly one step and is placed at exactly one number and contains exactly one number and renews at most one cell.
+Every step is a step that exactly one cell that is placed at 1 is left by and that exactly one cell that is placed at 2 is left by and that exactly one cell that is placed at 3 is left by.
+Every step is a step that exactly one cell that is placed at 4 is left by and that exactly one cell that is placed at 7 is left by and that exactly one cell that is placed at 16 is left by.
+Every later cell renews a cell that is left by a step that a step that that later cell is left by follows.
+Every later cell renews a cell that is placed at a number that that later cell is placed at.
+Every untouched cell contains a number that a cell that that untouched cell renews contains.
+Every reading step meets a cell that is left by a step that that reading step follows.
+Every reading step meets a cell that is placed at a number that that reading step reads.
+Every reading step gets a number that a cell that that reading step meets contains.
+Every loaded cell contains a number that a step that that loaded cell is left by takes.
+Every copied cell contains a number that a step that that copied cell is left by gets.
+Every turned cell contains a number that a step that that turned cell is left by gets.
+Every kept cell contains a number that a cell that that kept cell renews contains.
+Every matched cell contains 1.
+Every missed cell contains 0.
+Every lowered cell contains a number that grows to a number that a cell that that lowered cell renews contains.
+Every raised cell contains a number that a number that a step that that raised cell is left by gets grows to.
+Every taken cell contains a number that a step that that taken cell is left by takes.

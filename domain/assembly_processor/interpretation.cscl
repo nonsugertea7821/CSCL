@@ -1,0 +1,14 @@
+makes = morphism(assembly.piece, processor.step)
+does_1 = assembly.popping[all] : assembly.piece { makes(_, processor.copying { processor.writes[2](_, number.integer), processor.writes(_, 3), processor.writes(_, 4), processor.reads(_, 4) }) }
+does_2 = assembly.lowering[all] : assembly.piece { makes(_, processor.decreasing { processor.writes[2](_, number.integer), processor.writes(_, 3), processor.writes(_, 16) }) }
+does_3 = assembly.mov_ax[all] : assembly.piece { makes(_, processor.loading { processor.writes[1](_, number.integer), processor.writes(_, 0) }) }
+does_4 = assembly.mov_di[all] : assembly.piece { makes(_, processor.loading { processor.writes[1](_, number.integer), processor.writes(_, 7) }) }
+does_5 = assembly.preparing[all] : assembly.piece { makes(_, processor.loading { processor.writes[1](_, number.integer), processor.writes(_, 2) }) }
+does_6 = assembly.pointing[all] : assembly.piece { makes(_, processor.addressing { processor.writes[1](_, number.integer), processor.writes(_, 6) }) }
+does_7 = assembly.syscall[all] : assembly.piece { makes(_, processor.fetching { processor.writes[3](_, number.integer), processor.writes(_, 0), processor.writes(_, 1), processor.writes(_, 4) }) }
+does_8 = assembly.raising[all] : assembly.piece { makes(_, processor.increasing { processor.writes[1](_, number.integer), processor.writes(_, 1), processor.reads(_, 3) }) }
+does_9 = assembly.matching[all] : assembly.piece { makes(_, processor.comparing { processor.writes[1](_, number.integer), processor.writes(_, 16), processor.reads(_, 4) }) }
+does_10 = assembly.clearing[all] : assembly.piece { makes(_, processor.choosing { processor.writes[1](_, number.integer), processor.writes(_, 1), processor.reads(_, 2) }) }
+does_11 = assembly.limiting[all] : assembly.piece { makes(_, processor.comparing { processor.writes[1](_, number.integer), processor.writes(_, 16), processor.reads(_, 3) }) }
+does_12 = assembly.keeping[all] : assembly.piece { makes(_, processor.choosing { processor.writes[1](_, number.integer), processor.writes(_, 1), processor.reads(_, 3) }) }
+does_13 = assembly.answering[all] : assembly.piece { makes(_, processor.copying { processor.writes[1](_, number.integer), processor.writes(_, 7), processor.reads(_, 1) }) }

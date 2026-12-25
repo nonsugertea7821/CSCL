@@ -1,5 +1,0 @@
-thing decision "決定" has order "順番" number, title "題" text
-concept vague is decision with refers number
-concept later is decision with order (number with at_least 3), refers number
-concept third is decision with order (number with at_least 3)
-concept ordered is decision with order number
