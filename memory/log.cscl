@@ -273,3 +273,4 @@ bare_noted = interpretation { because(none_barred), saying(must(source { noted_i
 barred_together = report { because(none_barred), saying(observation[1..] : observation { barred_by[2..](_, reading) }) }
 locates      = morphism(tool, reading)
 fault_located = interpretation { because(none_barred), saying(tool[1..] : tool { locates(_, reading { barred_by(observation, _) }) }) }
+some_unlocated = report { because(fault_located), saying(reading { barred_by(observation, _) }[1..] : reading { locates[0](tool, _) }) }
