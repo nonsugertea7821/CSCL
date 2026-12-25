@@ -150,3 +150,4 @@ verb checks "check" s
 verb appears_in "appear" s before in
 verb builds "build" s
 verb fills "fill" s
+verb stands_in "live" s before in

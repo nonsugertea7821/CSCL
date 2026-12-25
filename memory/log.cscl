@@ -299,3 +299,6 @@ self_built = aim { because(purpose), saying(must(tool[all] : tool { builds(sourc
 place_safe = aim { because(self_built), saying(must(place[all] : place { fills[..1](change, _) })) }
 canon_spans = interpretation { because(fact_read), saying(must(interpretation[all] : interpretation { found_in[1](_, source) })) }
 rule_told = report { because(canon_spans), saying(interpretation { found_in(_, source) }[1..] : interpretation { spans[2..](_, domain) }) }
+stands_in    = morphism(source, domain)
+source_places = interpretation { because(language_domain), saying(must(source[all] : source { stands_in[1](_, domain) })) }
+domain_placed = report { because(source_places), saying(domain[1..] : domain { stands_in[2..](source, _) }) }
