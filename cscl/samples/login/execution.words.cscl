@@ -1,2 +1,3 @@
 execution = object
 is_fed, is_given, exits_with = morphism(execution, integer)
+continues = morphism(execution, execution)

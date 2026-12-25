@@ -6,14 +6,23 @@
 [OK] fits:"Some execution that is fed 120 and that is given 2 exits with 3."
 [OK] fits:"Some execution that is fed 42 and that is given 3 exits with 3."
 [OK] fits:"Some execution that is fed 120 and that is given 3 exits with 3."
+[OK] fits:"Some execution that is fed 42 and that continues an execution that is fed 120 and that is given 0 and that exits with 1 exits with 0."
+[OK] fits:"Some execution that is fed 120 and that continues an execution that is fed 120 and that is given 0 and that exits with 1 exits with 2."
+[OK] fits:"Some execution that is fed 42 and that continues an execution that is fed 120 and that is given 1 and that exits with 2 exits with 0."
+[OK] fits:"Some execution that is fed 120 and that continues an execution that is fed 120 and that is given 1 and that exits with 2 exits with 3."
+[OK] fits:"Some execution that is fed 42 and that continues an execution that is fed 120 and that is given 2 and that exits with 3 exits with 3."
+[OK] fits:"Some execution that is fed 120 and that continues an execution that is fed 120 and that is given 2 and that exits with 3 exits with 3."
+[OK] fits:"Some execution that is fed 42 and that continues an execution that is fed 120 and that is given 3 and that exits with 3 exits with 3."
+[OK] fits:"Some execution that is fed 120 and that continues an execution that is fed 120 and that is given 3 and that exits with 3 exits with 3."
 [FAIL] fits:"Some execution that is fed 120 and that is given 1 exits with 3." / code:no_case / against:["Every failing change that starts at no locked state is rising."]
 [FAIL] fits:"Some execution that is fed 42 and that is given 3 exits with 0." / code:no_case / against:["Every execution leads to a state that counts a number that that execution exits with."]
 [FAIL] fits:"Some execution that is fed 42 and that is given 1 exits with 2." / code:no_case / against:["Every passing change that starts at no locked state ends at a clear state."]
 [FAIL] fits:"Some execution that is fed 120 and that is given 0 exits with 0." / code:no_case / against:["Every failing change that starts at no locked state is rising."]
-[OPEN] interpretation:"Every execution stands for exactly one change and comes from exactly one state and leads to exactly one state." / passes_without:[]
-[INFO] interpretation:"Every execution stands for a change that starts at a state that that execution comes from." / passes_without:[seen_10]
-[INFO] interpretation:"Every execution stands for a change that ends at a state that that execution leads to." / passes_without:[seen_9, seen_10, seen_11, seen_12]
-[INFO] interpretation:"Every execution comes from a state that counts a number that that execution is given." / passes_without:[seen_9, seen_10]
-[INFO] interpretation:"Every execution leads to a state that counts a number that that execution exits with." / passes_without:[seen_9, seen_10, seen_11, seen_12]
-[INFO] interpretation:"Every execution that is fed 42 stands for a passing change." / passes_without:[seen_11]
+[INFO] interpretation:"Every execution stands for exactly one change and comes from exactly one state and leads to exactly one state." / passes_without:[seen_17, seen_18, seen_19, seen_20]
+[INFO] interpretation:"Every execution stands for a change that starts at a state that that execution comes from." / passes_without:[seen_17, seen_18]
+[INFO] interpretation:"Every execution stands for a change that ends at a state that that execution leads to." / passes_without:[seen_17, seen_18, seen_19, seen_20]
+[INFO] interpretation:"Every execution comes from a state that counts a number that that execution is given." / passes_without:[seen_17, seen_18]
+[INFO] interpretation:"Every execution leads to a state that counts a number that that execution exits with." / passes_without:[seen_17, seen_18, seen_19, seen_20]
+[INFO] interpretation:"Every execution that is fed 42 stands for a passing change." / passes_without:[seen_19]
 [OPEN] interpretation:"Every execution that is fed 120 stands for a failing change." / passes_without:[]
+[OPEN] interpretation:"Every execution that continues an execution comes from a state that an execution that that execution continues leads to." / passes_without:[]

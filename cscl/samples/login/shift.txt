@@ -1,0 +1,1 @@
+[FAIL] fits:"Some execution that continues an execution that exits with 1 is given 1." / code:no_case / against:["Every failing change that starts at no locked state is rising.", "Every execution that continues an execution comes from a state that an execution that that execution continues leads to."]

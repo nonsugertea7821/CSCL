@@ -137,7 +137,7 @@ def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing �
 /-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be drawn. -/
 def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × Drawing) :=
   let b := b.bare
-  let found := [false, true].filterMap fun fresh => (b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).map fun (d, _) =>
+  let found := [false, true].filterMap fun fresh => (b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh) (apart := true)).map fun (d, _) =>
     ((rs.toList.filter fun r => b.holdsIn d r.what != some true).map (·.name), b.holdsIn d also != some true, d)
   found.foldl (fun least x => match least with | some y => if x.1.length < y.1.length then some x else least | none => some x) none
 

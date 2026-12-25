@@ -289,3 +289,6 @@ holds        = morphism(dictionary, reading)
 language_domain = interpretation { because(reading_spans), saying(must(language[all] : language { constitutes(_, domain) })) }
 dictionary_reads = interpretation { because(language_domain), saying(must(dictionary[all] : dictionary { holds(_, reading { spans(_, domain { constitutes(language, _) }) }) })) }
 domain_shared = report { because(language_domain), saying(domain[1..] : domain { spans[2..](reading, _) }) }
+preserves    = morphism(reading, order)
+order_preserved = interpretation { because(language_domain), saying(must(reading[all] : reading { preserves(_, order) })) }
+order_kept_now = report { because(order_preserved), saying(reading { preserves(_, order) }[1..] : reading { spans[2..](_, domain) }) }

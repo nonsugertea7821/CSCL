@@ -7,3 +7,4 @@ interpretation_4 = execution[all] : execution { comes_from(_, state { counts(_, 
 interpretation_5 = execution[all] : execution { leads_to(_, state { counts(_, integer { exits_with(_execution, _) }) }) }
 interpretation_6 = execution { is_fed(_, 42) }[all] : execution { stands_for(_, passing) }
 interpretation_7 = execution { is_fed(_, 120) }[all] : execution { stands_for(_, failing) }
+interpretation_8 = execution { continues(_, execution) }[all] : execution { comes_from(_, state { leads_to(execution { continues(_execution, _) }, _) }) }

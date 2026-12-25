@@ -21,7 +21,11 @@ pids=""
 Some execution that is fed 42 and that is given 3 exits with 0.
 Some execution that is fed 42 and that is given 1 exits with 2.
 Some execution that is fed 120 and that is given 0 exits with 0." >> "$out/seen.hear" &&
-  { sh follow.sh "$out/seen.hear" review > "$out/follow.txt" & sh singly.sh "$out/login" "$out/singly" > "$out/singly.txt" 2>&1 & sh fit.sh "$out/fit" "$out/seen.hear" > "$out/fit.txt" & sh fit.sh "$out/refit" "$out/seen.hear" samples/login/interpretation.login.conflict.hear > "$out/refit.txt" & wait; }; } & pids="$pids $!"
+  { grep -v continues "$out/seen.hear" > "$out/single.hear"; sh follow.sh "$out/single.hear" review > "$out/follow.txt" & sh singly.sh "$out/login" "$out/singly" > "$out/singly.txt" 2>&1 & sh fit.sh "$out/fit" "$out/seen.hear" > "$out/fit.txt" & 
+    cat samples/login/interpretation.login.hear samples/login/interpretation.login.conflict.hear > "$out/conflicting.hear"; sh fit.sh "$out/refit" "$out/seen.hear" "$out/conflicting.hear" > "$out/refit.txt" &
+    # What is counted at the end is one more than what is counted at the start: it is refused by what follows one another.
+    sed "s/counts a number that that execution exits with/counts a number that a number that that execution exits with precedes/" samples/login/interpretation.login.hear > "$out/shifted.hear"
+    echo "Some execution that continues an execution that exits with 1 is given 1." > "$out/row.hear"; sh fit.sh "$out/shift" "$out/row.hear" "$out/shifted.hear" > "$out/shift.txt" & wait; }; } & pids="$pids $!"
 # What follows from the needs of the login, and from which of them alone, up to what is so at every turn; two sentences that do not follow come last.
 sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
 # These are the longest, each step waiting for the last: what is started from here on gives way to them.
@@ -178,7 +182,7 @@ for m in safe twice run; do diff samples/login/$m.txt "$out/$m.txt" || { echo "[
 for e in cscl en.cscl; do diff samples/login/interpretation.step.$e "$out/interpretation.step.$e" || { cat "$out/part.txt"; echo "[FAIL] check:language / code:sample_differs / of:interpretation.step"; exit 1; }; done
 # The same comes out when each command is followed by what it does.
 diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }
-for f in fit refit; do grep "fits:\|interpretation:" "$out/$f.txt" | diff samples/login/$f.txt - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:$f"; exit 1; }; done
+for f in fit refit shift; do grep " fits:\| interpretation:" "$out/$f.txt" | diff samples/login/$f.txt - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:$f"; exit 1; }; done
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }

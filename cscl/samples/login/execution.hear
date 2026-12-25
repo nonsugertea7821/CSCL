@@ -1,1 +1,2 @@
 Every execution is fed at most one number and is given exactly one number and exits with exactly one number.
+Every execution that continues an execution is given a number that an execution that that execution continues exits with.

@@ -1,3 +1,5 @@
 execution = object
 is_fed, is_given, exits_with = morphism(execution, integer)
+continues = morphism(execution, execution)
 execution_1 = execution[all] : execution { is_fed[..1](_, integer), is_given[1](_, integer), exits_with[1](_, integer) }
+execution_2 = execution { continues(_, execution) }[all] : execution { is_given(_, integer { exits_with(execution { continues(_execution, _) }, _) }) }

@@ -5,3 +5,4 @@ Every execution comes from a state that counts a number that that execution is g
 Every execution leads to a state that counts a number that that execution exits with.
 Every execution that is fed 42 stands for a passing change.
 Every execution that is fed 120 stands for a failing change.
+Every execution that continues an execution comes from a state that an execution that that execution continues leads to.

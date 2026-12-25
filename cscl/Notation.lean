@@ -735,6 +735,10 @@ structure Drawing where
   steps : Array (Name × Bool) := #[]
   /-- Of which rule and which thing nothing is left to be asked, whatever more is drawn. -/
   done : Std.HashSet (Nat × Nat) := {}
+  /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
+  free : List Nat := []
+  /-- Two that have to be one are left as two: so it is seen what each was drawn for, where they cannot be one. -/
+  apart : Bool := false
 
 def Drawing.add (d : Drawing) (s : Spot) : Drawing × Nat := ({ d with spots := d.spots.push s, lines := d.lines.push #[] }, d.spots.size)
 def Drawing.at' (d : Drawing) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
@@ -746,6 +750,47 @@ def Drawing.number (d : Drawing) (n : Nat) : Drawing × Nat := match d.spots.fin
   | none => d.add (.number n)
 /-- A number that is not drawn: more than all that are. -/
 def Drawing.unused (d : Drawing) : Nat := d.spots.foldl (fun m s => match s with | .number n => max m (n + 1) | .thing _ => m) 5
+/-- How far from an open number those next to it can be. -/
+def openSpan : Nat := 9
+/-- A number that can be any. -/
+def Drawing.any (d : Drawing) (above : Nat := 0) : Drawing × Nat :=
+  let n := d.unused + 2 * openSpan
+  { d with free := n :: d.free }.number (n + above)
+
+/-- What is drawn as two is one: all lines at `j` are at `i` now. -/
+def Drawing.join (d : Drawing) (i j : Nat) : Drawing :=
+  if i == j then d else
+  let goes (k : Nat) := if k == j then i else k
+  let lines := d.lines.map fun l => l.map fun (r, u, k) => (r, u, goes k)
+  let both := ((lines.getD i #[]) ++ (lines.getD j #[])).foldl (fun l x => if l.contains x then l else l.push x) #[]
+  let lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+  { d with spots := d.spots.setIfInBounds j (.thing .anonymous), done := {}
+           lines := lines.map fun l => l.foldl (fun l x => if l.contains x then l else l.push x) #[]
+           none' := (d.none'.map fun (k, x) => (goes k, x)).foldl (fun l x => if l.contains x then l else l.push x) #[] }
+
+/-- Take two for one, if they can be: things of one kind; numbers, if one of them is still open. -/
+def Drawing.unify (d : Drawing) (i j : Nat) : Option Drawing := do
+  match ← d.spots[i]?, ← d.spots[j]? with
+  | .thing r, .thing s => if r == s then return d.join (min i j) (max i j) else none
+  | .number m, .number n =>
+    let near (x : Nat) := d.free.find? fun f => x ≤ f + openSpan && f ≤ x + openSpan
+    let (gone, base, stays) ← match near m, near n with
+      | some f, some g => if f == g then none else some (m, f, n)
+      | some f, none => some (m, f, n)
+      | none, some g => some (n, g, m)
+      | none, none => none
+    -- Those next to it move with it.
+    let group := (List.range d.spots.size).filterMap fun k => match d.spots.getD k (.thing .anonymous) with
+      | .number x => if x ≤ base + openSpan && base ≤ x + openSpan then some (k, x) else none | .thing _ => none
+    guard (group.all fun (_, x) => gone ≤ x + stays)
+    let d := { d with free := d.free.erase base, done := {} }
+    return group.foldl (fun d (k, x) =>
+      let new := x + stays - gone
+      match d.spots.findIdx? (· == .number new) with
+      | some y => d.join y k
+      | none => { d with spots := d.spots.setIfInBounds k (.number new) }) d
+  | _, _ => none
+
 def Drawing.never (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Drawing :=
   if d.none'.contains (i, r, u) then d else { d with none' := d.none'.push (i, r, u) }
 
@@ -874,6 +919,22 @@ def Sight.theOne (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (
       (d.at' i).toList.findSome? fun (x, y, j) => if x == r && y == u && b.counts d t' j [i] == some true then some j else none
     else none
 
+/-- Where the rules allow one line only and there are two, the two things they go to are one. -/
+partial def Sight.settle (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 100) : Drawing := Id.run do
+  if tries == 0 || d.apart then return d
+  for i in List.range d.spots.size do
+    let here := d.at' i
+    if here.size < 2 then continue
+    for (s, ds) in rules do
+      for .mk q r u t in ds do
+        if q.bounds.2 != some 1 then continue
+        let ends := here.filter fun (x, y, _) => x == r && y == u
+        if ends.size < 2 || b.counts d s i [] != some true then continue
+        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] == some true
+        if let x :: ys := ends.toList then
+          if let some d' := ys.findSome? fun y => d.unify x.2.2 y.2.2 then return b.settle rules d' (tries - 1)
+  return d
+
 /-- How many numbers come before what is told of. -/
 partial def Sight.above (b : Sight) (t : Target) : Nat :=
   ((b.flat t).2.filterMap fun (.mk q r u t) => if u && b.isNext r && 0 < q.bounds.1 then some (1 + b.above t) else none).foldl max 0
@@ -906,13 +967,13 @@ partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : 
           if b.isWord t then return d
           let (d, j) := d.number m
           return ← b.draw t j (i :: out) d grown fresh rules
-        if b.isWord t then let (d, j) := d.number (if fresh then d.unused else 0); return join d j
+        if b.isWord t then let (d, j) := if fresh then d.any else d.number 0; return join d j
         let (ys, d') := (b.solve t (some i :: out.map some)).run d
         -- Not one that it is told to go to in no case: then it is one that is not there yet.
         let barred (d : Drawing) (y : Nat) := lacks.any fun (.mk _ r' u' t') => r == r' && u == u' && b.counts d t' y (i :: out) == some true
         let free := ys.filter (!barred d' ·)
         if let [y] := free then return join d' y
-        let (d, j) := d.number ((if fresh || (free.isEmpty && !ys.isEmpty) then d.unused else 0) + b.above t)
+        let (d, j) := if fresh || (free.isEmpty && !ys.isEmpty) then d.any (b.above t) else d.number (b.above t)
         return ← b.draw t j (i :: out) (join d j) grown fresh rules
       if grown && n == 1 then
         let (ys, d') := (b.solve t (some i :: out.map some)).run d
@@ -929,10 +990,11 @@ partial def Sight.draw (b : Sight) (t : Target) (i : Nat) (out : List Nat) (d : 
         b.draw t j (i :: out) (join d j) grown fresh rules
 
 /-- Have the differentia hold of `i`, if there is one way only: the thing the line goes to is found, or there is one already, of which what
-the differentia asks is asked in turn. -/
-partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules : List (Target × List Dif) := []) (fresh : Bool := false) : StateM Drawing Unit := do
+the differentia asks is asked in turn. `must`: `i` is the only one it can hold of, so the line is drawn also where there is one already. -/
+partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules : List (Target × List Dif) := []) (fresh : Bool := false) (must : Bool := false) : StateM Drawing Unit := do
   let .mk q r u t := dif
   let d ← get
+  let must := must && !d.apart
   if q == .no && b.isWord t then set (d.never i r u); return
   -- "No state that does not count it is shown as it": of each that is there, what it would have to lack is asked.
   if q == .no then
@@ -942,21 +1004,31 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
         if let [.mk .no r2 u2 t2] := open' then b.ask (.mk .some r2 u2 t2) y (i :: out) rules fresh
         else if open'.isEmpty then
           if let [.mk .no r2 u2 t2] := (b.flat t).2.filter fun (.mk q ..) => q == .no then b.ask (.mk .some r2 u2 t2) y (i :: out) rules fresh
-  if q.bounds.1 == 0 || b.isNext r then return
+  if q.bounds.1 == 0 then return
+  if b.isNext r then
+    -- What is asked of the number beside it.
+    if let (true, some (.number n)) := (must, d.spots[i]?) then
+      if let some m := beside n u then
+        if (match t with | .con .. => !b.isWord t | _ => false) then
+          let (d', y) := d.number m
+          set d'
+          for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh true
+    return
   if b.countsDif d (.mk (.least q.bounds.1) r u t) i out true == some true then return
   if let some y := b.theOne rules d i r u t then
     unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
-    for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh
+    for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh true
     return
-  let (ys, d') := if b.fullAt rules d i r u then ([], d) else (b.solve t (some i :: out.map some)).run d
-  if let [y] := ys then if !b.fullAt rules d y r !u && !(fresh && u && d.taken y r !u) then
+  let told := match t with | .word _ | .con .. => false | _ => !d.apart
+  let (ys, d') := if !told && b.fullAt rules d i r u then ([], d) else (b.solve t (some i :: out.map some)).run d
+  if let [y] := ys then if must || (!b.fullAt rules d y r !u && !(fresh && u && d.taken y r !u)) then
     set (if u then d'.line r y i else d'.line r i y)
     return
   -- The one that is there is the one asked for only where the rules allow no other.
   if (match t with | .word _ | .con .. => !b.isWord t | _ => false) && b.fullAt rules d i r u then
     if let [(_, _, y)] := ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).toList then
       unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
-      for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh
+      for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh true
 
 /-- Draw what follows by the rules, as far as each time only one thing is left that a line can go to. Nothing new is thought up:
 a thing that is not there yet is not made. -/
@@ -971,6 +1043,7 @@ partial def Sight.fill (b : Sight) (rules : List (Target × List Dif)) (d : Draw
       for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
       if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then q != .no || (b.isWord t && d.none'.contains (i, r, u))
         else b.isNext r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
+  d := b.settle rules d
   let size (d : Drawing) := d.none'.size + d.spots.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
   return if changed && 0 < tries then b.fill rules d (tries - 1) fresh else d
@@ -1040,7 +1113,7 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
   for (i, .mk _ r u t) in plain do
     -- A number that another rule settles is left to that rule.
     if b.numeric t && !(open' ++ within).any (fun (j, .mk _ r' _ t') => i == j && r == r' && !b.isWord t') && !told.taken i r u then
-      let (d', j) := told.number (if fresh then told.unused else 0)
+      let (d', j) := if fresh then told.any else told.number 0
       told := d'.line r i j
   if told.lines != d.lines then return b.grow rules told (tries - 1) fresh
   -- Last, a number of which more is asked: the one that is there or any, with what is asked of it.
@@ -1048,7 +1121,7 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
     if b.numericEnd r u && !b.isWord t && (match t with | .con .. => true | _ => false) then
       let (d', j) := match (d.at' i).find? fun (r', u', _) => r' == r && u' == u with
         | some (_, _, j) => (d, j)
-        | none => d.number (if fresh then d.unused else 0)
+        | none => if fresh then d.any else d.number 0
       if let some d' := b.draw t j [i] (d'.line r i j) true (rules := rules) then
         if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
   return d
@@ -1101,7 +1174,7 @@ def Book.roots (b : Book) : Book :=
 
 /-- One drawing with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every drawing. -/
-def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (grown fresh : Bool := false) (steps : Nat := 200) : Option Drawing := do
+def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) : Option Drawing := do
   guard (!ss.any b.numeric)
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
@@ -1112,7 +1185,7 @@ def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (
     let (g, ds) := b.flat s
     let (lack, has) := ds.partition fun (.mk q _ _ t) => q == .no && !b.isWord t
     if lack.isEmpty then none else some (.con g has, lack)
-  let (d, own) ← ss.foldlM (init := (({} : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
+  let (d, own) ← ss.foldlM (init := (({ apart } : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.draw s i [] d grown fresh rules, (s, i) :: own)
   let d := if grown then b.grow rules d steps fresh else b.fill rules d
@@ -1126,11 +1199,11 @@ def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (
   guard (ends && (← own.allM fun (s, i) => b.counts d.numbered s i []))
   return d
 
-def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option Drawing :=
-  b.drawingBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) grown fresh steps
+def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) : Option Drawing :=
+  b.drawingBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) grown fresh steps apart
 
-def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) : Option (Drawing × Nat) :=
-  (b.bare.drawingOf [s] rules grown fresh steps).map (·, 0)
+def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) : Option (Drawing × Nat) :=
+  (b.bare.drawingOf [s] rules grown fresh steps apart).map (·, 0)
 
 /-- What to draw for a thing that is `s` and not `t`. -/
 def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=
