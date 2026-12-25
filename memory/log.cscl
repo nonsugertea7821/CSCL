@@ -236,3 +236,4 @@ doubt_mended = interpretation { because(to_be_read), saying(must(me[all] : me { 
 canon_mended = report { because(branch_allowed), saying(state { starts_at[2..](change, _) }[1..] : state { ends_at(change { depends_on[1](_, input) }, _) }) }
 founded_on = morphism(proof, statement)
 proof_stepped = report { because(proof_by_hand), saying(proof { made_with(_, syntax) }[1..] : proof { founded_on[2..](_, statement) }) }
+proof_lacks = report { because(proof_stepped), saying(proof { founded_on[2..](_, statement) }[1..] : proof { founded_on(_, statement { contradicts[0](_, statement) }) }) }
