@@ -245,10 +245,17 @@ CPU の命令とセルを、プログラムの実行としてどう解釈する�
 
 #### 解釈のファイルを分ける
 
-印は要らない。**互いに使い合っていない 2 つのファイルの、両方の語を使うファイル**を、道具は解釈のファイルと見る。その中に、1 つの側の語しか使わない文があると断る。
+何が解釈で、どこに置くかは、道具ではなく `cscl/layout.cscl` が言う。カノンの「解釈」と同じ形で、2 つ以上の領域を跨ぐ文が解釈である。
 
 ```
-[FAIL] file:… / of:interpretation_8 / code:no_interpretation / belongs_in:samples/processor/effects.cscl
+interpretation = record { spans[2..](_, domain) }
+apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
+```
+
+道具が渡すのは、見て分かることだけである。どの文がどのファイルにあり、どのファイルの語を使うか。使うファイルの片方がもう片方の上に載っているときは、上の方だけを数える。だから、解釈の上に載っているだけのファイルは、解釈と数えない。そのファイル自身で定めた語は、2 つの領域の間にある語なので、使った文は両方を跨ぐと数える。
+
+```
+[FAIL] file:… / of:interpretation_8 / code:norm_not_met / norm:apart / spans:[samples/processor/effects.cscl]
 ```
 
 領域がどこで分かれるかは、筆者がファイルで示す。語のつながりだけから決めることも試したが、できなかった。CPU とログインの境目は当たるが、記憶では 13 か所で切れ、領域とは言えない所まで分かれた。だから、2 つの領域で同じ語を使うと、またいでいることは道具に見えない。

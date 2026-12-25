@@ -42,7 +42,6 @@ verb watched_by "見" iru after ga turned o
 noun precedent "先例"
 verb rests_on "拠" ru after ni
 verb shown_by "示" su after ga done turned o
-noun reading "読み"
 verb carries "伴" u after o turned ga
 noun explanation "説明"
 verb needs "要" suru after o turned ga
@@ -148,3 +147,5 @@ verb holds "抱え" ru after o turned ga
 verb preserves "守" ru after o turned ga
 verb checks "調べ" iru after o turned ga
 verb appears_in "出" iru after ni turned ga
+verb builds "組み立て" iru after o turned ga
+verb fills "埋め" iru after o turned ga

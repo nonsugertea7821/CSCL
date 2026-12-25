@@ -25,13 +25,13 @@ Some execution that is fed 120 and that is given 0 exits with 0." >> "$out/seen.
     cat samples/login/interpretation.login.hear samples/login/interpretation.login.conflict.hear > "$out/conflicting.hear"; sh fit.sh "$out/refit" "$out/seen.hear" "$out/conflicting.hear" > "$out/refit.txt" &
     # What is counted at the end is one more than what is counted at the start: it is refused by what follows one another.
     sed "s/counts a number that that execution exits with/counts a number that a number that that execution exits with precedes/" samples/login/interpretation.login.hear > "$out/shifted.hear"
-    echo "Some execution that continues an execution that exits with 1 is given 1." > "$out/row.hear"; sh fit.sh "$out/shift" "$out/row.hear" "$out/shifted.hear" > "$out/shift.txt" & wait; }; } & pids="$pids $!"
+    echo "Some execution that continues an execution that exits with 1 is given 1." > "$out/row.hear"; sh fit.sh "$out/shift" "$out/row.hear" "$out/shifted.hear" > "$out/shift.txt" & wait; }; } & pids="$pids $!:shift"
 # What follows from the needs of the login, and from which of them alone, up to what is so at every turn; two sentences that do not follow come last.
-sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
+sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!:safe"
 # These are the longest, each step waiting for the last: what is started from here on gives way to them.
 renice -n 10 -p $$ > /dev/null 2>&1 || true
 for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
-for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
+for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
 
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
@@ -42,47 +42,47 @@ notation() { # source, words, words for Lean, file of sentences to ask, output
 }
 shapes="shape comment shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
 for f in $shapes; do
-  notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
+  notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!:$f"
 done
 # A new word that makes an earlier one be read in another way is refused.
-notation samples/static/breaks.cscl samples/static/breaks.ja.cscl dict/lean.cscl none "$out/breaks" & pids="$pids $!"
-notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
-notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
+notation samples/static/breaks.cscl samples/static/breaks.ja.cscl dict/lean.cscl none "$out/breaks" & pids="$pids $!:breaks"
+notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!:approval"
+notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!:auth"
 (set -f; IFS='
-'; sh hear.sh en samples/auth.cscl samples/auth.en.cscl $(cat samples/auth.en.hear)) > "$out/heard.txt" & pids="$pids $!"
+'; sh hear.sh en samples/auth.cscl samples/auth.en.cscl $(cat samples/auth.en.hear)) > "$out/heard.txt" & pids="$pids $!:heard"
 # What it proposes to add for an unknown word, added, makes the sentence be read.
 (cat samples/auth.cscl; echo 'user = object'; echo 'owns = morphism(user, account)') > "$out/owns.cscl"
 (cat samples/auth.en.cscl; echo 'noun user "user" with plural'; echo 'verb owns "own" s') > "$out/owns.en.cscl"
-sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one account." > "$out/owns.txt" & pids="$pids $!"
+sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one account." > "$out/owns.txt" & pids="$pids $!:owns"
 # What an instruction does, said in sentences: the laws of the sample come out of them.
 grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
 (set -f; IFS='
-'; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
+'; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!:moves"
 # What follows of a command from what the commands do.
-for m in gets keeps; do sh why.sh samples/processor/effects.cscl samples/processor/effects.en.cscl samples/processor/$m.why > "$out/$m.txt" & pids="$pids $!"; done
+for m in gets keeps; do sh why.sh samples/processor/effects.cscl samples/processor/effects.en.cscl samples/processor/$m.why > "$out/$m.txt" & pids="$pids $!:$m"; done
 # One need too many is refused.
-sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/run.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!"
+sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cscl samples/login/run.en.cscl samples/login/twice.why > "$out/twice.txt" & pids="$pids $!:twice"
 # What is kept from one turn to the next is so at every turn.
-sh why.sh samples/login/run.cscl samples/login/run.en.cscl samples/login/run.why > "$out/run.txt" & pids="$pids $!"
+sh why.sh samples/login/run.cscl samples/login/run.en.cscl samples/login/run.why > "$out/run.txt" & pids="$pids $!:run"
 # Where it goes on by the state alone, what comes in from outside cannot lead two ways; where it goes on by both, it can.
 for m in alone given; do
   printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/login/turn.%s.cscl" in "samples/login/turn.%s.en.cscl" fit %s\nend Memory\n' $m $m "$(cat samples/login/turn.fit)" > "$out/turn.$m.lean"
-  { lean $load "$out/turn.$m.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/turn.$m.txt" || true; } & pids="$pids $!"
+  { lean $load "$out/turn.$m.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/turn.$m.txt" || true; } & pids="$pids $!:turn.$m"
 done
-sh does.sh "$out/does" > "$out/does.said" & pids="$pids $!"
+sh does.sh "$out/does" > "$out/does.said" & pids="$pids $!:does"
 { sh design.sh samples/processor/words.cscl samples/processor/words.en.cscl samples/processor/effects.hear "$out/effects" - > "$out/effects.txt" || true
   # To read these the words are enough; what is laid down with them is held together in follow.sh.
   grep -v '^need_' samples/processor/effects.cscl > "$out/effect_words.cscl"
   (set -f; IFS='
-'; sh hear.sh en "$out/effect_words.cscl" samples/processor/effects.en.cscl $(cat samples/processor/meant.hear)) 2>&1 | grep ' text:"' > "$out/meant.txt"; } & pids="$pids $!"
+'; sh hear.sh en "$out/effect_words.cscl" samples/processor/effects.en.cscl $(cat samples/processor/meant.hear)) 2>&1 | grep ' text:"' > "$out/meant.txt"; } & pids="$pids $!:meant"
 # How what a step leaves is to be taken for what is seen of an execution.
-sh part.sh samples/login/interpretation.step interpretation "$out" samples/processor/effects samples/login/execution > "$out/part.txt" 2>&1 & pids="$pids $!"
-{ sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
-notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
-notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
+sh part.sh samples/login/interpretation.step interpretation "$out" samples/processor/effects samples/login/execution > "$out/part.txt" 2>&1 & pids="$pids $!:part"
+{ sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!:conflict"
+notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!:byte"
+notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!:move"
 # What one command does to what is kept in each place, and that what it does not write stays: one outcome that is so and two that are not.
 printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/step.cscl" in "samples/processor/step.en.cscl" fit %s\nend Memory\n' "$(sed 's/.*/"&"/' samples/processor/step.fit | paste -sd,)" > "$out/step.lean"
-{ lean $load "$out/step.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/step.txt" || true; } & pids="$pids $!"
+{ lean $load "$out/step.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$out/step.txt" || true; } & pids="$pids $!:step"
 # Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
 sed "s/\[132\]/[132..]/" samples/file/exit.cscl > "$out/open.cscl"
 # One instruction and its number more: no other line changes, and the places come out anew.
@@ -112,7 +112,7 @@ for f in shape shape_refused ends memory outside; do
   sed 's,/\\b,/^\\([a-z]* \\),; s,\\b/, /\\1,; s,/g$, /,' "$out/$f.sed" > "$out/$f.ja.sed"
   sed -f "$out/$f.ja.sed" samples/static/shape.ja.cscl > "$out/$f.n.ja.cscl"
   [ -f samples/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.ask > "$out/$f.n.ask"
-  notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!"
+  notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!:$f.n"
 done
 
 # The Lean that comes out of the CSCL sources, and from it what each code should do.
@@ -157,7 +157,7 @@ L
 rustc -O -o "$out/run" samples/x86/run.rs
 lean --run "$out/vectors.lean" > "$out/vectors.txt"
 "$out/run" < "$out/vectors.txt"
-for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt "$out"/Reserved.txt; exit 1; }; done
+for p in $pids; do wait "${p%:*}" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt "$out"/Reserved.txt | grep error || true; echo "[FAIL] check:language / code:part_failed / of:${p#*:}"; exit 1; }; done
 for f in $shapes breaks; do
   diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
 done
@@ -184,6 +184,10 @@ for m in safe twice run; do diff samples/login/$m.txt "$out/$m.txt" || { echo "[
 for e in cscl en.cscl; do diff samples/login/interpretation.step.$e "$out/interpretation.step.$e" || { cat "$out/part.txt"; echo "[FAIL] check:language / code:sample_differs / of:interpretation.step"; exit 1; }; done
 # The same comes out when each command is followed by what it does.
 diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }
+# A sentence that spans one domain only has no place among the interpretations, as layout.cscl says.
+{ cat "$out/fit/interpretation.login.cscl"; echo 'astray = clear[all] : state { counts[1..](_, integer) }'; } > "$out/astray.cscl"
+sed 's,"[^"]*/interpretation\.login\.cscl","'"$out"'/astray.cscl",; s, fit .*,,' "$out/fit/fit.lean" > "$out/astray.lean"; echo 'end Memory' >> "$out/astray.lean"
+lean $load "$out/astray.lean" 2>&1 | grep -q 'of:astray / code:norm_not_met / norm:apart / spans:\[[^],]*need.cscl\]' || { echo "[FAIL] check:language / code:astray_not_refused"; exit 1; }
 for f in fit refit shift; do grep " fits:\| interpretation:" "$out/$f.txt" | diff samples/login/$f.txt - || { cat "$out/login.txt"; echo "[FAIL] check:language / code:sample_differs / of:$f"; exit 1; }; done
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }

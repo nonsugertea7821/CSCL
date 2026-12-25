@@ -19,7 +19,6 @@ noun processor "processor" with plural
 noun proposal "proposal" with plural
 noun me "assistant" with plural
 noun precedent "precedent" with plural
-noun reading "reading" with plural
 noun explanation "explanation" with plural
 noun example "example" with plural
 noun condition "condition" with plural
@@ -149,3 +148,5 @@ verb holds "hold" s
 verb preserves "preserve" s
 verb checks "check" s
 verb appears_in "appear" s before in
+verb builds "build" s
+verb fills "fill" s

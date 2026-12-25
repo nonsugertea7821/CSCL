@@ -714,13 +714,66 @@ def filesOf (env : Environment) (ws : Array Name) (files : Array Source) (n : Na
   let used := (reach env ws n).insert n
   files.filterMap fun f => if f.declares.any used.contains then some f.name else none
 
-/-- The files that hold interpretations: those that use two others of which neither uses the other. Such a file says what is so in the one
-in the words of the other, and holds nothing else. -/
-def interpreting (env : Environment) (ws : Array Name) (files : Array Source) : Array Source :=
-  let uses (f : Source) := (f.declares ++ f.claims).flatMap (filesOf env ws files)
-  files.filter fun f =>
-    let on := files.filter fun g => g.name != f.name && (uses f).contains g.name
-    on.any fun g => on.any fun h => g.name != h.name && !(uses g).contains h.name && !(uses h).contains g.name
+/-- The words and the sentences of `layout.cscl`, which say what an interpretation is and where it stands. They are read apart, so that they
+are no words of the sources. -/
+def layout : CommandElabM (Book × Array Record) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let before := (records.getState env).size
+  -- Of the language only its grammar is taken: a source may have the same words.
+  let grammar : Array (String × String × Array String) := (pieces.getState env).filter fun (k, _) => !["noun", "verb"].contains k
+  let forms : Array Entry := (entries.getState env).filter fun e => !["many", "single", "bare"].contains e.name.getPrefix.toString
+  setEnv (lexicon.setState (entries.setState (pieces.setState env grammar) forms) #[])
+  try
+    dictionary (if b.nounFirst then "layout.en.cscl" else "layout.ja.cscl")
+    for (s, l) in ← readSigned (← IO.FS.readFile "layout.cscl") "layout.cscl" `shape_stmt do
+      try shape' s catch e => logError m!"file:layout.cscl / line:{l} / {e.toMessageData}"
+    let now ← getEnv
+    let all : Book := entries.getState now
+    return (all, (records.getState now).extract before)
+  finally setEnv env
+
+/-- What is seen of the sources: in which file each sentence stands, and which domains it spans. These are the files whose words it uses, but its
+own; of two of which one rests on the other, the one that rests on it. The sentences come with the domains, and what is of each. -/
+structure Placed where
+  book : Book
+  rules : Array Record
+  drawing : Drawing
+  claims : Array (Name × String × Array String × Nat)
+
+def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
+  let b := l.book.bare
+  b.sight.counts l.drawing (b.deep t) i [] == some true
+
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) : CommandElabM Placed := do
+  let env ← getEnv
+  let ws := words.getState env
+  let word (s : String) : CommandElabM Name := do
+    match book.find? (·.name == (← getCurrNamespace) ++ .mkSimple s) with
+    | some e => pure e.name | none => throwError "[FAIL] file:layout.cscl / code:no_word / wanted:{s}"
+  let (record, file, domain) := (← word "record", ← word "file", ← word "domain")
+  let (spans, setIn) := (← word "spans", ← word "set_in")
+  let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
+  let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
+  let mut d : Drawing := {}
+  let mut domains : Array (String × Nat) := #[]
+  for f in files do
+    let (d', i) := d.add (.thing domain)
+    d := d'; domains := domains.push (f.name, i)
+  let mut claims := #[]
+  for f in files do
+    let (d', i) := d.add (.thing file)
+    d := d'
+    for c in f.claims do
+      -- A word that is declared between two domains spans both, and so does what is said with it.
+      let own := filesOf env ws files c
+      let used := (own ++ if own.contains f.name then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
+      let far := used.filter fun g => !used.any (rests · g)
+      let (d', j) := d.add (.thing record)
+      d := d'.line setIn j i
+      for (n, k) in domains do if far.contains n then d := d.line spans j k
+      claims := claims.push (c, f.name, far, j)
+  return { book, rules, drawing := d, claims }
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
@@ -729,6 +782,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
 @[command_elab shapeCmd] def elabShape : CommandElab
   | `(#shape $ps,* in $d:str $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
+    let rules ← if ps.getElems.size > 1 then some <$> withRef d layout else pure none
     dictionary d.getString
     let p : TSyntax `str := ps.getElems.back!
     let mut files : Array Source := #[]
@@ -744,11 +798,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
       let env ← getEnv
       files := files.push ⟨p.getString, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
-    let joining := interpreting (← getEnv) (words.getState (← getEnv)) files
-    for f in joining do
-      for c in f.claims do
-        if let #[one] := filesOf (← getEnv) (words.getState (← getEnv)) files c then
-          logErrorAt p m!"[FAIL] file:{f.name} / of:{c.getString!} / code:no_interpretation / belongs_in:{one}"
+    let laid ← match rules with
+      | some (b, rs) => some <$> withRef p (laidOut files b rs)
+      | none => pure none
+    if let some l := laid then
+      for (c, f, far, i) in l.claims do
+        for r in l.rules do
+          if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
+            logErrorAt p m!"[FAIL] file:{f} / of:{c.getString!} / code:norm_not_met / norm:{r.name.getString!} / spans:[{", ".intercalate far.toList}]"
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.getString! ++ "->" ++ p.2.getString!
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
@@ -804,7 +861,9 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
     if review.isSome then
       let env ← getEnv
       let b : Book := entries.getState env
-      let across := facts.filter fun r => joining.any (·.claims.contains r.name)
+      let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
+      let some reading := l.book.find? (·.name == (← getCurrNamespace) ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
