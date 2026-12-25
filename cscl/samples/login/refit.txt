@@ -1,0 +1,12 @@
+[OK] fits:"Some execution that is fed 42 and that is given 0 exits with 0."
+[OK] fits:"Some execution that is fed 120 and that is given 0 exits with 1."
+[FAIL] fits:"Some execution that is fed 42 and that is given 1 exits with 0." / code:no_case / against:["Every execution that is given 1 comes from a state that counts 2."]
+[FAIL] fits:"Some execution that is fed 120 and that is given 1 exits with 2." / code:no_case / against:["Every execution that is given 1 comes from a state that counts 2."]
+[OK] fits:"Some execution that is fed 42 and that is given 2 exits with 0."
+[OK] fits:"Some execution that is fed 120 and that is given 2 exits with 3."
+[OK] fits:"Some execution that is fed 42 and that is given 3 exits with 3."
+[OK] fits:"Some execution that is fed 120 and that is given 3 exits with 3."
+[FAIL] fits:"Some execution that is fed 120 and that is given 1 exits with 3." / code:no_case / against:["Every failing change that starts at no locked state is rising.", "Every execution that is given 1 comes from a state that counts 2."]
+[FAIL] fits:"Some execution that is fed 42 and that is given 3 exits with 0." / code:no_case / against:["Every execution leads to a state that counts a number that that execution exits with."]
+[FAIL] fits:"Some execution that is fed 42 and that is given 1 exits with 2." / code:no_case / against:["Every passing change that starts at no locked state ends at a clear state.", "Every execution that is given 1 comes from a state that counts 2."]
+[FAIL] fits:"Some execution that is fed 120 and that is given 0 exits with 0." / code:no_case / against:["Every failing change that starts at no locked state is rising."]

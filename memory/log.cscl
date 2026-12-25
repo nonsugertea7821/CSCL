@@ -282,3 +282,5 @@ domain = object
 spans        = morphism(reading, domain)
 reading_spans = interpretation { because(fact_read), saying(must(reading[all] : reading { spans[2..](_, domain) })) }
 spans_located = report { because(reading_spans), saying(tool[1..] : tool { locates(_, reading { spans[2..](_, domain) }) }) }
+bare_now = report { because(bare_noted), saying(source { noted_in(observation, _) }[1..] : source { found_in[0](reading, _) }) }
+spans_two = report { because(reading_spans), saying(reading[1..] : reading { spans[2..](_, domain) }) }

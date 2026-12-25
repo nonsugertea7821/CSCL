@@ -1,2 +1,2 @@
-part_of  = morphism(step, change)
+part_of  = morphism(step, execution)
 begins_with, comes_to  = morphism(step, integer)

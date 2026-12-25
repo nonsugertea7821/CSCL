@@ -197,17 +197,29 @@ sh cscl/fit.sh out seen
 
 ### 解釈
 
-機械で見えるのは、入れたバイトと、引数の個数・終了コードの数だけである。それを要求の語でどう言うか（解釈）は、`samples/login/interpretation.seen.hear` に書く。
+**解釈は、領域をまたぐ文である。** 1 つの領域の中だけで言えることは、解釈ではない。
 
-> Every state that is shown as a number counts that number.
-> Every change that is fed 42 is passing.
-> Every change that is fed 120 is failing.
+| ファイル | 領域 | 書くもの |
+|---|---|---|
+| `samples/login/need.cscl` | ログイン | 何を望むか |
+| `samples/login/execution.cscl` | プログラムの実行 | 外から見えるもの。入れたバイト、引数の個数、終了コード |
+| `samples/processor/effects.cscl` | CPU | 命令が何をするか |
+| `samples/login/interpretation.login.cscl` | 実行 → ログイン | **解釈だけ** |
+| `samples/login/interpretation.step.cscl` | CPU → 実行 | **解釈だけ** |
 
-- **始まりと終わりは、同じ読み方になる。** 読み方は変化ではなく状態に付けるので、分けて書く場所が無い。
-- **前の読み方と矛盾する読み方は、拒否される。** `Every state that is shown as 1 counts 2.` を足すと、その文が `no_case` になる。
-- 合わないときは、ぶつかる要求の名前が出る（`against:[need_7]`）。42 と 120 を逆に読むと、`need_7` と `need_8` にぶつかる。
+`observe.sh` が書く観察には、ログインの語が 1 つも無い。
 
-始まりは引数の個数、終わりは終了コードに「表れる」（`shown_as`）とすることは、`observe.sh` に残っている。最初の読み方が、書いた者の考えと合っているかは、道具には分からない。
+> Some execution that is fed 120 and that is given 1 exits with 2.
+
+これが「失敗が 1 回のところで合言葉を間違え、2 回になった」ことだとするのは、`interpretation.login.hear` の仕事である。
+
+> Every execution comes from a state that counts a number that that execution is given.
+> Every execution leads to a state that counts a number that that execution exits with.
+> Every execution that is fed 42 stands for a passing change.
+
+- **前の解釈と矛盾する解釈は、拒否される。** `Every execution that is given 1 comes from a state that counts 2.` を足すと、本当に見たことが断られ、足した文の名前が出る。
+- 始まり（引数の個数）と終わり（終了コード）は、別の 2 文で解釈する。**両方が同じ数え方になっているかは、道具は求めない。** 前は同じ語で書いていたので揃っていたが、別の数を同じ語で呼ぶことになり、またいでいることが隠れていた。
+- 最初の解釈が、書いた者の考えと合っているかは、道具には分からない。
 
 読み方を保存しないと何が通ってしまうかを、正しい表（合言葉 2 × 始まり 4）について、解釈を入れ替えて数えた。
 
@@ -220,15 +232,9 @@ sh cscl/fit.sh out seen
 | さらに、合言葉の正誤の読み方も前と同じ | 2 |
 | さらに、1 の読み方も前と同じ | 1（正しいもの） |
 
-CPU の命令とセルを、ログインとしてどう解釈するかは、`interpretation.step.hear` に書く。始まりの数は、最初の命令の後に場所 4 に「1 つ多く」入っている。終わりの数は、最後の命令の後に場所 7 にある。`follow.sh` はこれを使うだけで、場所も「1 つ多く」も書いていない。
+CPU の命令とセルを、プログラムの実行としてどう解釈するかは、`interpretation.step.hear` に書く。始まりの数は、最初の命令の後に場所 4 に「1 つ多く」入っている。終わりの数は、最後の命令の後に場所 7 にある。`follow.sh` はこれを使うだけで、場所も「1 つ多く」も書いていない。
 
 #### 解釈のファイルを分ける
-
-| ファイル | 書くもの |
-|---|---|
-| `samples/processor/effects.cscl` | CPU の命令が何をするか |
-| `samples/login/shown.cscl` | ログインの側で、外から見えるもの |
-| `samples/login/interpretation.step.cscl` | 解釈だけ |
 
 印は要らない。**互いに使い合っていない 2 つのファイルの、両方の語を使うファイル**を、道具は解釈のファイルと見る。その中に、1 つの側の語しか使わない文があると断る。
 
@@ -236,20 +242,24 @@ CPU の命令とセルを、ログインとしてどう解釈するかは、`int
 [FAIL] file:… / of:interpretation_8 / code:no_interpretation / belongs_in:samples/processor/effects.cscl
 ```
 
+領域がどこで分かれるかは、筆者がファイルで示す。語のつながりだけから決めることも試したが、できなかった。CPU とログインの境目は当たるが、記憶では 13 か所で切れ、領域とは言えない所まで分かれた。だから、2 つの領域で同じ語を使うと、またいでいることは道具に見えない。
+
 #### 解釈を見直す
 
 ```bash
 sh cscl/follow.sh 見たことのファイル review
 ```
 
+```bash
+sh cscl/fit.sh 出力先 見たことのファイル
+```
+
 解釈を 1 つずつ外して、断られた記録が通るようになるかを試す（`passes_without`）。使い方は 2 つある。
 
 - **実際に起きた記録が断られたとき**は、外すと通るようになる解釈が疑わしい。1 つの記録に対して、そういう解釈は複数ありうる（揃って初めて断れる）。終わりの数を場所 3 に探すよう、わざと間違えると、本当の記録 8 つのうち 5 つが断られた。外すと 5 つ全部が通る解釈は 7 つのうち 2 つで、その 1 つが間違えたものだった。
-- **起きないと分かっている記録を混ぜたとき**は、外しても何も通らない解釈（`[OPEN]`）が、確かめられていない所である。今は 2 つある。どちらも、命令が 1 つの変化に属することを言う文。
+- **起きないと分かっている記録を混ぜたとき**は、外しても何も通らない解釈（`[OPEN]`）が、確かめられていない所である。今は `follow.sh` に 2 つ、`fit.sh` に 2 つある。
 
-外しても通らないことは、間違いや不要の証明ではない。ほかの文と一緒でしか効かない解釈も、ここに出る。
-
-まだ分けていないもの：`interpretation.seen.hear` は、`fit.sh` が要求と 1 つのファイルにつなぐので、この検査が掛からない。引数の個数と終了コードを「表に出る数」とする所は、`observe.sh` にある。
+外しても通らないことは、間違いや不要の証明ではない。ほかの文と一緒でしか効かない解釈も、ここに出る。「120 を入れたら失敗」を外しても嘘が通らないのは、例を描くときに、合言葉がどの口座も開かないと決めてしまうからだと見ている（まだ確かめていない）。
 
 ### 設計を文で書く
 

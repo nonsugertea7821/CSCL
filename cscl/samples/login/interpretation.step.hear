@@ -2,10 +2,10 @@ An opening step is a step that follows no step.
 A closing step is a step that no step follows.
 A handed cell is a cell that is placed at 4.
 An answered cell is a cell that is placed at 7.
-Every step belongs to exactly one change and begins with exactly one number and comes to exactly one number.
-Every step that follows a step belongs to a change that a step that that step follows belongs to.
-Every step begins with a number that a change that that step belongs to starts with.
-Every step comes to a number that a change that that step belongs to ends with.
+Every step belongs to exactly one execution and begins with exactly one number and comes to exactly one number.
+Every step that follows a step belongs to an execution that a step that that step follows belongs to.
+Every step begins with a number that an execution that that step belongs to is given.
+Every step comes to a number that an execution that that step belongs to exits with.
 Every opening step is an opening step that a handed cell that contains a number that a number that that opening step begins with leads to is left by.
-Every fetching step takes a number that a change that that fetching step belongs to is fed.
+Every fetching step takes a number that an execution that that fetching step belongs to is fed.
 Every closing step is a closing step that an answered cell that contains a number that that closing step comes to is left by.
