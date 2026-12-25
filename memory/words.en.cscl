@@ -157,3 +157,4 @@ verb calls "call" s
 verb reads_from "read" s before from
 verb stopped_by "stopped" done before by
 verb owned_by "owned" done before by
+verb precedes "precede" s

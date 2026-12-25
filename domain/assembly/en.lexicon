@@ -80,3 +80,10 @@ verb exceeds "exceed" s
 verb hides "hide" s
 verb covers "cover" s
 verb piles "pile" s
+verb nears "near" s
+verb fars "distance" s
+verb closes "close" s
+verb mids "part" s
+verb rests "rest" s
+noun far "distant" of hop
+noun fork "forking" of offering

@@ -1,6 +1,6 @@
 [INFO] domain:processor / facts:28 / hold_together:yes
 [OK] domain:processor / sentences:28 / same_as:processor.cscl
-[INFO] domain:assembly_processor / facts:166 / hold_together:yes
+[INFO] domain:assembly_processor / facts:172 / hold_together:yes
 [OK] domain:assembly_processor / sentences:22 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
@@ -69,7 +69,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
-[INFO] facts:120 / hold_together:yes
+[INFO] facts:126 / hold_together:yes
 [OK] word:runnable / bytes:203 / determined:yes
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -94,12 +94,12 @@ error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:2 / as_told:0
-[INFO] facts:123 / hold_together:yes
+[INFO] facts:130 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
 [OK] program:tell / told:9 / given_back:same
-[OK] program:tell / told:2970 / given_back:same
+[OK] program:tell / told:2642 / given_back:same
 [OK] program:tell / told:nothing / given_back:nothing
 [OK] command:popping / cases:5 / as_told:5
 [OK] command:taking / cases:10 / as_told:10

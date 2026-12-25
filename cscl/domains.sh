@@ -67,7 +67,7 @@ name=9z_echo; part echoes
 tells() {
   tree tell; rm -f "$to/tell.out"; mv "$to/tell/program" "$to/tell/tell"; rm "$to/tell/tell/program.cscl"; cp cases/tell.cscl "$to/tell/tell/"
   sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$to/tell/tell/en.lexicon"
-  for w in finish to_judge:homing send answer to_answer:heading to_finish:parting judge to_leave:leaving to_begin:beginning; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/tell/tell/en.lexicon"
+  for w in finish to_judge:homing send answer judge at_start:beginning at_byte:parting; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/tell/tell/en.lexicon"
   sh domain.sh "$to/tell/tell" en "write runnable by $bytes to \"$to/tell.out\"" | grep "FAIL\|bytes:\|hold_together" || true
   chmod +x "$to/tell.out"
   for w in "" x "two words" "$(cat cases/tell.cscl)"; do

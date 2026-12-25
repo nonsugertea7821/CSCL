@@ -16,8 +16,10 @@ awk -F' \\| ' '{ call = $1 ~ /^15 5 / } !call && !first[$1]++ { next } !told[$1]
   y[at] = at == 7 ? 1 - y[7] : y[at] + 1
   print $1 " | " $2 " | " y[1] " " y[2] " " y[3] " " y[4] " " y[5] " " y[6] " " y[7] " " y[8] " " y[9] " " y[10] " | off" }' "$place/true" > "$place/off"
 # How long the number after a command is, as the source has it: where the next command stands is counted from it, not taken from what was seen.
-cat "$domains/$of"/*.cscl | grep -o "assembly\.[a-z_]* {[^{]*assembly\.before(_, assembly\.\(one\|four\|hop\)" | sed 's/^assembly\.\([a-z_]*\) .*assembly\.\([a-z]*\)$/\1 \2/; s/one$/1/; s/four$/4/; s/hop$/4/' | sort -u > "$place/after"
-sed -n 's/^\(to_[a-z_]*\) = assembly\.hop .*/\1/p' "$domains/$of"/*.cscl | while read -r w; do cat "$domains/$of"/*.cscl | grep -o "assembly\.[a-z_]* { assembly\.before(_, $w[ )]" | sed 's/^assembly\.\([a-z_]*\) .*/\1 4/'; done >> "$place/after"
+# What the assembly puts together itself counts like what the program does.
+cat "$domains/$of"/*.cscl "$domains/assembly"/*.cscl | sed 's/assembly\.//g' > "$place/source"
+grep -o "[a-z_]* {[^{]*before(_, \(one\|four\|hop\)[ )]" "$place/source" | sed 's/^\([a-z_]*\) .*before(_, \([a-z]*\).$/\1 \2/; s/one$/1/; s/four$/4/; s/hop$/4/' | sort -u > "$place/after"
+sed -n 's/^\([a-z_]*\) *= hop .*/\1/p' "$place/source" | while read -r w; do grep -o "[a-z_]* { before(_, $w[ )]" "$place/source" | sed 's/^\([a-z_]*\) .*/\1 4/'; done >> "$place/after"
 cat "$place/true" "$place/off" > "$place/both"
 sed -n 's/^does_[0-9]* = assembly\.\([a-z_]*\)\[all\] : assembly\.piece { makes(_, \(.*\) }) }$/\1 \2/p' "$domains/assembly_processor/interpretation.cscl" | sed 's/processor\.//g' > "$place/does"
 awk -v fed="$fed" '
