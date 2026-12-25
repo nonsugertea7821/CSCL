@@ -7,3 +7,4 @@
 [OK] fits:"some change which is fed 42 and which starts at a (state which is shown as 3) is a change which ends at a (state which is shown as 3)"
 [OK] fits:"some change which is fed 120 and which starts at a (state which is shown as 3) is a change which ends at a (state which is shown as 3)"
 error: [FAIL] fits:"some change which is fed 120 and which starts at a (state which is shown as 1) is a change which ends at a (state which is shown as 3)" / code:no_case / against:[need_7]
+error: [FAIL] fits:"some change which is fed 42 and which starts at a (state which is shown as 3) is a change which ends at a (state which is shown as 0)" / code:no_case / against:[need_6]

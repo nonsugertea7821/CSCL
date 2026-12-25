@@ -131,3 +131,6 @@ verb mends "mend" s
 verb founded_on "founded" done before on
 noun reason "reason" with plural
 verb backs "back" s
+verb stands_on "stand" s before on
+verb reviews "review" s
+verb departs_from "depart" s before from

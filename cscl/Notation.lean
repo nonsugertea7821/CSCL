@@ -864,6 +864,16 @@ def Sight.fullAt (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (
   0 < here && rules.any fun (s, ds) => b.counts d s i [] == some true && ds.any fun (.mk q r' u' t) =>
     r' == r && u' == u && b.isWord t && q.bounds.2.any (· ≤ here)
 
+/-- The one that is there already, where the rules allow no other that is such: "exactly one cell that is placed at 3". -/
+def Sight.theOne (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (i : Nat) (r : Name) (u : Bool) (t : Target) : Option Nat :=
+  if b.isWord t then none else
+  let has := (b.flat t).2
+  let same (x y : Dif) := (Target.con (b.flat t).1 [x]).beq (.con (b.flat t).1 [y])
+  rules.findSome? fun (s, ds) => ds.findSome? fun (.mk q r' u' t') =>
+    if r' == r && u' == u && q.bounds.2 == some 1 && !b.isWord t' && (b.flat t').2.all (fun x => has.any (same x)) && b.counts d s i [] == some true then
+      (d.at' i).toList.findSome? fun (x, y, j) => if x == r && y == u && b.counts d t' j [i] == some true then some j else none
+    else none
+
 /-- How many numbers come before what is told of. -/
 partial def Sight.above (b : Sight) (t : Target) : Nat :=
   ((b.flat t).2.filterMap fun (.mk q r u t) => if u && b.isNext r && 0 < q.bounds.1 then some (1 + b.above t) else none).foldl max 0
@@ -934,6 +944,10 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
           if let [.mk .no r2 u2 t2] := (b.flat t).2.filter fun (.mk q ..) => q == .no then b.ask (.mk .some r2 u2 t2) y (i :: out) rules fresh
   if q.bounds.1 == 0 || b.isNext r then return
   if b.countsDif d (.mk (.least q.bounds.1) r u t) i out true == some true then return
+  if let some y := b.theOne rules d i r u t then
+    unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
+    for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh
+    return
   let (ys, d') := if b.fullAt rules d i r u then ([], d) else (b.solve t (some i :: out.map some)).run d
   if let [y] := ys then if !b.fullAt rules d y r !u && !(fresh && u && d.taken y r !u) then
     set (if u then d'.line r y i else d'.line r i y)
@@ -986,31 +1000,38 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
   let mut left := tries
   for (i, dif) in open' do
     let .mk _ r u t := dif
-    if 0 < left && !b.numericEnd r u && still e i dif && !b.fullAt rules e i r u then
+    if 0 < left && !b.numericEnd r u && still e i dif && !b.fullAt rules e i r u && (b.theOne rules e i r u t).isNone then
       if let some e' := one e i r u t then
         e := e'
         left := left - 1
   if left < tries then return b.grow rules e left fresh
   let plain := open'.filter fun (_, .mk _ _ _ t) => b.isWord t
   let full := b.fullAt rules d
-  for (i, dif) in plain ++ open' do
-    let .mk _ r u t := dif
-    if 0 < left && !b.numeric t && (match t with | .word _ | .con .. => true | _ => false) && still e i dif && !b.fullAt rules e i r u then
-      -- `fresh`: each line has its own thing at the end, so that what differs can differ.
-      let there := if b.isWord t && !fresh then (e.at' i).find? fun (_, _, j) => e.spots[j]? == some (.thing (b.flat t).1) else none
-      let next := match there with
-        | some (_, _, j) => some (if u then e.line r j i else e.line r i j)
-        | none => (if left < tries then one e i r u t else none).orElse fun _ =>
-          let (d', j) := e.add (.thing (b.flat t).1)
-          b.draw t j [i] (if u then d'.line r j i else d'.line r i j) true (rules := rules)
-      if let some e' := next then
-        e := e'
-        left := left - 1
-  if left < tries then return b.grow rules e left fresh
+  -- What another rule settles is left to that rule: a new thing is drawn for it only where nothing else is left to draw.
+  -- What is asked of the one that is there is asked of that one itself.
+  let within := open'.flatMap fun (i, .mk _ r u t) => match b.theOne rules d i r u t with
+    | some y => ((b.flat t).2.filter fun (.mk q ..) => 0 < q.bounds.1).map (y, ·)
+    | none => []
+  let settled (i : Nat) : Dif → Bool := fun (.mk _ r u t) => b.isWord t && (open' ++ within).any fun (j, .mk _ r' u' t') => i == j && r == r' && u == u' && !b.isWord t'
+  for some' in [plain.filter fun (i, d) => !settled i d, open'] do
+    for (i, dif) in some' do
+      let .mk _ r u t := dif
+      if 0 < left && !b.numeric t && (match t with | .word _ | .con .. => true | _ => false) && still e i dif && !b.fullAt rules e i r u && (b.theOne rules e i r u t).isNone then
+        -- `fresh`: each line has its own thing at the end, so that what differs can differ.
+        let there := if b.isWord t && !fresh then (e.at' i).find? fun (_, _, j) => e.spots[j]? == some (.thing (b.flat t).1) else none
+        let next := match there with
+          | some (_, _, j) => some (if u then e.line r j i else e.line r i j)
+          | none => (if left < tries then one e i r u t else none).orElse fun _ =>
+            let (d', j) := e.add (.thing (b.flat t).1)
+            b.draw t j [i] (if u then d'.line r j i else d'.line r i j) true (rules := rules)
+        if let some e' := next then
+          e := e'
+          left := left - 1
+    if left < tries then return b.grow rules e left fresh
   -- What is asked of the one that is there.
   for (i, dif) in open' do
-    let .mk _ r u _ := dif
-    if full i r u then
+    let .mk _ r u t := dif
+    if full i r u || (b.theOne rules d i r u t).isSome then
       let d' := ((b.ask dif i [] rules fresh).run d).2
       if d'.lines != d.lines then return b.grow rules d' (tries - 1) fresh
   if let some d := found true then return b.grow rules d (tries - 1) fresh
@@ -1018,7 +1039,7 @@ partial def Sight.grow (b : Sight) (rules : List (Target × List Dif)) (d : Draw
   let mut told := d
   for (i, .mk _ r u t) in plain do
     -- A number that another rule settles is left to that rule.
-    if b.numeric t && !open'.any (fun (j, .mk _ r' _ t') => i == j && r == r' && !b.isWord t') && !told.taken i r u then
+    if b.numeric t && !(open' ++ within).any (fun (j, .mk _ r' _ t') => i == j && r == r' && !b.isWord t') && !told.taken i r u then
       let (d', j) := told.number (if fresh then told.unused else 0)
       told := d'.line r i j
   if told.lines != d.lines then return b.grow rules told (tries - 1) fresh

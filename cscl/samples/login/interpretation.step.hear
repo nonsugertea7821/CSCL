@@ -1,0 +1,16 @@
+An opening step is a step that follows no step.
+A closing step is a step that no step follows.
+A handed cell is a cell that is placed at 4.
+An answered cell is a cell that is placed at 7.
+Every state is shown as exactly one number.
+Every change starts at exactly one state and ends at exactly one state and is fed at most one number.
+Every change starts with exactly one number and ends with exactly one number.
+Every change starts with a number that a state that that change starts at is shown as.
+Every change ends with a number that a state that that change ends at is shown as.
+Every step belongs to exactly one change and begins with exactly one number and comes to exactly one number.
+Every step that follows a step belongs to a change that a step that that step follows belongs to.
+Every step begins with a number that a change that that step belongs to starts with.
+Every step comes to a number that a change that that step belongs to ends with.
+Every opening step is an opening step that a handed cell that contains a number that a number that that opening step begins with leads to is left by.
+Every fetching step takes a number that a change that that fetching step belongs to is fed.
+Every closing step is a closing step that an answered cell that contains a number that that closing step comes to is left by.

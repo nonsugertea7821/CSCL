@@ -15,9 +15,10 @@ fi
 . ./build.sh
 pids=""
 # What a login has to do, said in sentences: the source comes out of them, and where two of them leave no case, that is said.
-# The program is written out and run on every case, and what was seen is held against what is wanted; one thing not seen is put in.
+# The program is written out and run on every case, and what was seen is held against what is wanted; two things not seen are put in.
 { sh login.sh "$out/login" > "$out/login.txt" && sh observe.sh "$out/login" > "$out/seen.hear" &&
-  echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." >> "$out/seen.hear" &&
+  echo "Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3.
+Some change that is fed 42 and that starts at a state that is shown as 3 ends at a state that is shown as 0." >> "$out/seen.hear" &&
   { sh follow.sh "$out/seen.hear" > "$out/follow.txt" & sh singly.sh "$out/login" "$out/singly" > "$out/singly.txt" 2>&1 & sh fit.sh "$out/need" "$out/seen.hear" > "$out/need.txt" || true; wait; }; } & pids="$pids $!"
 # What follows from the needs of the login, and from which of them alone, up to what is so at every turn; two sentences that do not follow come last.
 sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/turns.cscl samples/login/run.en.cscl samples/login/safe.why > "$out/safe.txt" & pids="$pids $!"
@@ -56,7 +57,7 @@ sh why.sh samples/login/need.cscl,samples/login/safe.cscl,samples/login/twice.cs
 # What is kept from one turn to the next is so at every turn.
 sh why.sh samples/login/run.cscl samples/login/run.en.cscl samples/login/run.why > "$out/run.txt" & pids="$pids $!"
 # A new way to read what is seen, which goes against the one that is kept.
-{ sh fit.sh "$out/reread" - samples/login/reading.conflict.hear > "$out/reread.txt" || true; } & pids="$pids $!"
+{ sh fit.sh "$out/reread" - samples/login/interpretation.seen.conflict.hear > "$out/reread.txt" || true; } & pids="$pids $!"
 # Where it goes on by the state alone, what comes in from outside cannot lead two ways; where it goes on by both, it can.
 for m in alone given; do
   printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/login/turn.%s.cscl" in "samples/login/turn.%s.en.cscl" fit %s\nend Memory\n' $m $m "$(cat samples/login/turn.fit)" > "$out/turn.$m.lean"
@@ -68,6 +69,11 @@ sh does.sh "$out/does" > "$out/does.said" & pids="$pids $!"
   grep -v '^need_' samples/processor/effects.cscl > "$out/effect_words.cscl"
   (set -f; IFS='
 '; sh hear.sh en "$out/effect_words.cscl" samples/processor/effects.en.cscl $(cat samples/processor/meant.hear)) 2>&1 | grep ' text:"' > "$out/meant.txt"; } & pids="$pids $!"
+# The interpretation: how what a step leaves is to be taken for what a change does.
+{ grep -v "^need_" samples/processor/effects.cscl | cat - samples/login/interpretation.step.words.cscl > "$out/taken.words.cscl"
+  cat samples/processor/effects.en.cscl samples/login/interpretation.step.words.en.cscl > "$out/taken.words.en.cscl"
+  sh design.sh "$out/taken.words.cscl" "$out/taken.words.en.cscl" samples/login/interpretation.step.hear "$out/taken" - > "$out/taken.txt" || true
+  for e in cscl en.cscl; do { cat samples/login/interpretation.step.words.$e; tail -n "+$(($(wc -l < "$out/taken.words.$e") + 1))" "$out/taken.$e"; } | sed 's/^need_/interpretation_/' > "$out/interpretation.$e"; done; } & pids="$pids $!"
 { sh design.sh samples/login/words.cscl samples/login/words.en.cscl samples/login/conflict.hear "$out/conflict" > "$out/conflict.txt" || true; } & pids="$pids $!"
 notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
 notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
@@ -170,10 +176,11 @@ diff samples/processor/meant.txt "$out/meant.txt" || { echo "[FAIL] check:langua
 diff samples/login/singly.txt "$out/singly.txt" || { echo "[FAIL] check:language / code:sample_differs / of:singly"; exit 1; }
 for m in gets keeps; do diff samples/processor/$m.txt "$out/$m.txt" || { echo "[FAIL] check:language / code:sample_differs / of:$m"; exit 1; }; done
 for m in safe twice run; do diff samples/login/$m.txt "$out/$m.txt" || { echo "[FAIL] check:language / code:sample_differs / of:$m"; exit 1; }; done
+for e in cscl en.cscl; do diff samples/login/interpretation.step.$e "$out/interpretation.$e" || { cat "$out/taken.txt"; echo "[FAIL] check:language / code:sample_differs / of:interpretation"; exit 1; }; done
 # The same comes out when each command is followed by what it does.
 diff samples/login/follow.txt "$out/follow.txt" || { echo "[FAIL] check:language / code:sample_differs / of:follow"; exit 1; }
 grep "fits:" "$out/need.txt" | diff samples/login/seen.txt - || { cat "$out/login.txt" "$out/need.txt"; echo "[FAIL] check:language / code:sample_differs / of:seen"; exit 1; }
-[ "$(tail -n 1 "$out/reread.txt")" = '[OPEN] of:need_12 / code:no_case / text:"Every state that is shown as 1 counts 2."' ] || { cat "$out/reread.txt"; echo "[FAIL] check:language / code:reading_not_refused"; exit 1; }
+[ "$(tail -n 1 "$out/reread.txt")" = '[OPEN] of:need_12 / code:no_case / text:"Every state that is shown as 1 counts 2."' ] || { cat "$out/reread.txt"; echo "[FAIL] check:language / code:interpretation_not_refused"; exit 1; }
 [ "$(tail -n 1 "$out/conflict.txt")" = '[OPEN] of:need_6 / code:no_case / text:"Every change that starts at a locked state ends at a locked state."' ] || { cat "$out/conflict.txt"; echo "[FAIL] check:language / code:conflict_not_found"; exit 1; }
 diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
 diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }

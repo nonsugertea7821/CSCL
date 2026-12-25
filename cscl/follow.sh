@@ -22,21 +22,23 @@ steps=$(awk '
   END { open(body["code"]); for (i = 1; i <= n; i++) print line[i] }' samples/login/does.txt samples/login/program.cscl)
 [ "$(echo "$steps" | wc -l)" = 16 ] && [ "$(echo "$steps" | grep -c "[0-9]")" = 8 ] || { echo "[FAIL] command:follow / code:commands_not_read / steps:[$(echo "$steps" | paste -sd,)]"; exit 1; }
 fit=$(sed -n 's/.*fed \([0-9]*\) .* shown as \([0-9]*\) ends .* shown as \([0-9]*\)\.$/\1 \2 \3/p' "$seen" | while read -r fed from to; do
-  told="step { left_by(cell { placed(_, 4), holds(_, $((from + 1))) }, _) }"
-  # The last two set up the end and end it: what is given back is what is left before them.
+  told=opening
+  # Nothing is said here of where a state is kept: that is told in interpretation.step.cscl, as is that the number asked for is what the change is fed.
   told=$(echo "$steps" | head -n 14 | (while read -r word given; do
-    [ "$word" = syscall ] && given=$fed
     told="$(sed -n "s/^$word \(.*\) }\$/\1/p" samples/login/does.txt)${given:+, fed(_, $given)}, after(_, $told) }"
   done; echo "$told"))
-  echo "\"step { left_by(cell { placed(_, 7), holds(_, $to) }, _) }[1..] : $told\""
+  change="change { is_fed(_, $fed), starts_at(_, state { shown_as(_, $from) }), ends_at(_, state { shown_as(_, $to) }) }"
+  echo "\"closing { part_of(_, $change) }[1..] : $told\""
 done | paste -sd,)
-printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/effects.cscl" in "samples/processor/effects.en.cscl" fit %s\nend Memory\n' "$fit" > "$file"
+cat samples/processor/effects.en.cscl samples/login/interpretation.step.en.cscl > "$file.words"
+printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "samples/processor/effects.cscl","samples/login/interpretation.step.cscl" in "%s" fit %s\nend Memory\n' "$file.words" "$fit" > "$file"
 lean $load "$file" > "$file.txt" 2>&1 || true
 sed "s/^.*\.lean:[0-9:]* //" "$file.txt" | grep "INFO\|FAIL\|fits" | awk -v seen="$seen" '
   BEGIN { while ((getline l < seen) > 0) told[++n] = l
     # What it goes against, in the words it was said in.
-    while ((getline l < "samples/processor/effects.hear") > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said["need_" ++k] = l }
+    while ((getline l < "samples/processor/effects.hear") > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said["need_" ++k] = l
+    while ((getline l < "samples/login/interpretation.step.hear") > 0) if (l !~ /^An? [^ ]+ [^ ]+ is an? /) said["interpretation_" ++j] = l }
   /fits:/ { i++; ok = /^\[OK\]/; sub(/.*code:/, "code:");
-    while (match($0, /need_[0-9]+/)) $0 = substr($0, 1, RSTART - 1) "\"" said[substr($0, RSTART, RLENGTH)] "\"" substr($0, RSTART + RLENGTH); print (ok ? "[OK]" : "[FAIL]") " follows:\"" told[i] "\"" (ok ? "" : " / " $0); next }
+    while (match($0, /(need|interpretation)_[0-9]+/)) $0 = substr($0, 1, RSTART - 1) "\"" said[substr($0, RSTART, RLENGTH)] "\"" substr($0, RSTART + RLENGTH); print (ok ? "[OK]" : "[FAIL]") " follows:\"" told[i] "\"" (ok ? "" : " / " $0); next }
   { print }'
-rm "$file" "$file.txt"
+rm "$file" "$file.txt" "$file.words"

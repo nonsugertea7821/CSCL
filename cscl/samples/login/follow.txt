@@ -1,5 +1,5 @@
 [INFO] uses:7 / limit:7 / of:turning / reaches:17 / limit:59 / of:need_20
-[INFO] facts:21 / hold_together:yes
+[INFO] facts:33 / hold_together:unknown / no_case_of:[need_19]
 [OK] follows:"Some change that is fed 42 and that starts at a state that is shown as 0 ends at a state that is shown as 0."
 [OK] follows:"Some change that is fed 120 and that starts at a state that is shown as 0 ends at a state that is shown as 1."
 [OK] follows:"Some change that is fed 42 and that starts at a state that is shown as 1 ends at a state that is shown as 0."
@@ -9,3 +9,4 @@
 [OK] follows:"Some change that is fed 42 and that starts at a state that is shown as 3 ends at a state that is shown as 3."
 [OK] follows:"Some change that is fed 120 and that starts at a state that is shown as 3 ends at a state that is shown as 3."
 [FAIL] follows:"Some change that is fed 120 and that starts at a state that is shown as 1 ends at a state that is shown as 3." / code:no_case / against:["Every cell is left by exactly one step and is placed at exactly one number and contains exactly one number and renews at most one cell."]
+[FAIL] follows:"Some change that is fed 42 and that starts at a state that is shown as 3 ends at a state that is shown as 0." / code:no_case / against:["Every cell is left by exactly one step and is placed at exactly one number and contains exactly one number and renews at most one cell."]

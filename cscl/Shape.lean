@@ -233,7 +233,8 @@ def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
   for m in (above b n).tail do
     if b.drawnApart (.word m) (.word n) laid rules then continue
     let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
-    if (b.without facts none s).isSome then continue
+    -- What has a case against it is not proved, so a long look for one would change nothing.
+    if (b.without facts none s 1).isSome then continue
     let near ← bearing facts s
     unless near.isEmpty do
       if let some g ← grounds near (← s.term) then return some (m, g)
