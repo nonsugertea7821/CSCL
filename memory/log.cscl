@@ -271,3 +271,5 @@ noted_in     = morphism(observation, source)
 none_barred = interpretation { because(gap_reviewed), saying(must(reading[all] : reading { barred_by[0](observation, _) })) }
 bare_noted = interpretation { because(none_barred), saying(must(source { noted_in(observation, _) }[all] : source { found_in[0](reading, _) })) }
 barred_together = report { because(none_barred), saying(observation[1..] : observation { barred_by[2..](_, reading) }) }
+locates      = morphism(tool, reading)
+fault_located = interpretation { because(none_barred), saying(tool[1..] : tool { locates(_, reading { barred_by(observation, _) }) }) }
