@@ -140,9 +140,8 @@ def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool :=
   b.sight.holdsIn d { s with subject := b.deep s.subject, says := b.deep s.says }
 
 /-- Do they all hold in it? What the words stand for is looked up once for all of them. -/
-def Book.allHold (b : Book) (d : Drawing) (rs : List Record) : Option Bool :=
-  let sight := b.sight
-  rs.allM fun r => sight.holdsIn d { r.what with subject := b.deep r.what.subject, says := b.deep r.what.says }
+def Sight.allHold (sight : Sight) (d : Drawing) (rs : List Record) : Option Bool := rs.allM fun r => sight.holdsIn d r.what
+def Book.allHold (b : Book) (d : Drawing) (rs : List Record) : Option Bool := b.sight.allHold d rs
 
 mutual
 /-- What is told, with "some" in place of "no". -/
@@ -250,28 +249,32 @@ def Record.same (r q : Record) : Bool :=
 /-- Cases that were drawn before, by the word they were drawn for. Each is held against all that is laid down whenever it is used. -/
 initialize drawnBefore : IO.Ref (Std.HashMap String (Drawing × List Record)) ← IO.mkRef {}
 
+/-- Those of them that are not among what was seen. -/
+def unseen (rs : Array Record) (seen : List Record) : List Record :=
+  let by' : Std.HashMap Name (List Record) := seen.foldl (fun m r => m.insert r.name (r :: m.getD r.name [])) {}
+  rs.toList.filter fun r => !(by'.getD r.name []).any r.same
+
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.drawnBeside (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← drawnBefore.get
   unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
+  let sight := b.bare.sight
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array Drawing := #[]
   let mut left : Array Record := #[]
   for r in rs do
     match (← drawnBefore.get)[toString r.name]? with
     | some (d, seen) =>
-      let new := rs.toList.filter fun r => !seen.any r.same
-      if b.bare.allHold d new == some true then
+      let new := unseen rs seen
+      if sight.allHold d new == some true then
         unless new.isEmpty do
           drawnBefore.modify (·.insert (toString r.name) (d, seen ++ new))
           good := good.push d
       else left := left.push r
     | none => left := left.push r
   -- One case has room for many: the last laid down is drawn first, for it stands on the most, and the others are looked for in it.
-  let sight := b.bare.sight
   for r in left.reverse do
-    let s := b.deep r.what.subject
-    let there (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d s i [] == some true
+    let there (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d r.what.subject i [] == some true
     let some d := (good.find? there).orElse fun _ => b.caseFor rs r.what.subject | return false
     unless good.any there do good := good.push d
     drawnBefore.modify (·.insert (toString r.name) (d, rs.toList))
@@ -480,6 +483,16 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
 def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option Drawing :=
   Id.run (b.withoutM (pure false) rs gone s tries)
 
+/-- What is claimed in one source can be held against each other when all of it is laid down: one case then serves many. Here is what
+waits for that, each with what it was laid down after; `none` where each is held against what is before it at once. -/
+initialize waiting : IO.Ref (Option (Array (Ident × Record × Array Record))) ← IO.mkRef none
+
+/-- Does it follow from what was laid down before it? -/
+def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  if let some g ← grounds same (← r.what.term) (b.drawnAgainst · r.what) (of' := some r.what) then
+    logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
 def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let new : Record := { name := ← fresh i, what }
@@ -497,6 +510,10 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     return none
   let near ← bearing (records.getState (← getEnv)) what
   let same := near.filter (·.what.norm == what.norm)
+  if let some l := (← waiting.get) then if !what.norm && !near.any (·.what.norm) then
+    waiting.set (some (l.push (i, new, same)))
+    modifyEnv (records.addEntry · new)
+    return some text
   -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
   -- every subject taken to be there, or "every" would never disagree.
   let no ← `(False)

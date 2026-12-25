@@ -222,30 +222,51 @@ By its definition a word is narrower than its genus. If what is laid down says t
 are one concept with two names. This is not what an isomorphism is: a morphism that pairs the things of two objects one to one
 leaves them two objects, and what it says can be true and worth saying. -/
 
-/-- A word above `n` that is the same by what is laid down. -/
-def sameAsAbove (n : Name) : CommandElabM (Option (Name × Array Record)) := do
+/-- One of these words, and a word above it that is the same by what is laid down. -/
+def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array Record)) := do
   let env ← getEnv
   let b : Book := entries.getState env
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
-  let laid (d : Drawing) : Option Bool := b.bare.allHold d facts.toList
-  let rules := Book.rules facts b
-  for m in (above b n).tail do
-    -- A case that was drawn before settles it, if what is laid down since holds in it too.
-    let key := s!"{m} / {n}"
-    if let some (d, seen) := (← drawnBefore.get)[key]? then
-      let new := facts.toList.filter fun r => !seen.any r.same
-      if b.bare.allHold d new == some true then
-        drawnBefore.modify (·.insert key (d, seen ++ new))
-        continue
-    if let some d := b.caseApart (.word m) (.word n) laid rules then drawnBefore.modify (·.insert key (d, facts.toList)); continue
-    let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
-    -- What has a case against it is not proved, so a long look for one would change nothing.
-    if (b.without facts none s 1).isSome then continue
-    let near ← bearing facts s
-    unless near.isEmpty do
-      if let some g ← grounds near (← s.term) then return some (m, g)
+  -- What is the same for every word is looked up once.
+  let sight := b.bare.sight
+  let rules : Thunk (List (Target × List Dif)) := .mk fun _ => Book.rules facts b
+  let heads : Std.HashMap Name Name := b.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
+  for n in ns do
+    let mut up := heads[n]?
+    while up.isSome do
+      let some m := up | break
+      up := heads[m]?
+      -- A case that was drawn before settles it, if what is laid down since holds in it too.
+      let key := s!"{m} / {n}"
+      if let some (d, seen) := (← drawnBefore.get)[key]? then
+        let new := unseen facts seen
+        if sight.allHold d new == some true then
+          unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
+          continue
+      if let some d := b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
+        drawnBefore.modify (·.insert key (d, facts.toList)); continue
+      let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
+      -- What has a case against it is not proved, so a long look for one would change nothing.
+      if (b.without facts none s 1).isSome then continue
+      let near ← bearing facts s
+      unless near.isEmpty do
+        if let some g ← grounds near (← s.term) then return some (n, m, g)
   return none
+
+/-- Is what waited laid down without a fault? If not, or if it cannot be told from one look at all of it, each has to be looked at by itself. -/
+def settled : CommandElabM Bool := do
+  let some l := (← waiting.get) | return true
+  waiting.set none
+  if (← get).messages.hasErrors then return false
+  let b : Book := entries.getState (← getEnv)
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  unless l.isEmpty do unless ← agree facts do return false
+  if (← sameAsAbove ((b.filter (·.form.isSome)).map (·.name))).isSome then return false
+  let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
+    b.drawnAgainst same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
+  for (i, r, same, new) in looks do unless new.get do spare i same r
+  return true
 
 /-! ## Automorphisms
 
@@ -430,7 +451,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
     let before ← getEnv
     make { name, form := some (g, ds) } (← `(@[word] def $i := fun x => $(← conTerm g ds (← `(x)) 1)))
     if (words.getState (← getEnv)).contains name then
-      if let some (m, g) ← sameAsAbove name then
+      if let some (_, m, g) ← (do if (← waiting.get).isSome then return none else sameAsAbove #[name]) then
         setEnv before
         throwError "[FAIL] word:{i.getId} / code:same_by_claim / as:{m.said} / from:{names g}"
       compare i ds
@@ -444,12 +465,11 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
     let what ← shapeSaid (stx.getArg 2)
     let before ← getEnv
     let some text ← enter i what | return
-    if !what.norm && what.all && !what.denied then
-      for e in entries.getState (← getEnv) do
-        if e.form.isSome then
-          if let some (m, g) ← sameAsAbove e.name then
-            setEnv before
-            throwError "[FAIL] record:{i.getId} / code:same_by_claim / words:[{m.said}, {e.name.said}] / from:{names g}"
+    if !what.norm && what.all && !what.denied && (← waiting.get).isNone then
+      let defined := ((entries.getState (← getEnv)).filter (·.form.isSome)).map (·.name)
+      if let some (n, m, g) ← sameAsAbove defined then
+        setEnv before
+        throwError "[FAIL] record:{i.getId} / code:same_by_claim / words:[{m.said}, {n.said}] / from:{names g}"
     logInfo m!"[OK] record:{i.getId} / {text}"
   else if k == ``shapeDef then define (← shapeCon (stx.getArg 2))
   else if k == ``shapeNames then
@@ -915,14 +935,24 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         files := files.push s
         continue
       let before := ((declared.getState (← getEnv)).size, (records.getState (← getEnv)).size)
-      for (path, text) in texts do
-        let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
-        let stmts ← readSigned text path `shape_stmt
-        for (s, l) in stmts do
-          try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
-        for n in commentLines (← sign "remark") text do
-          let near := stmts.find? fun (_, l) => n ≤ l
-          logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
+      let layDown : CommandElabM Unit := do
+        for (path, text) in texts do
+          let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
+          let stmts ← readSigned text path `shape_stmt
+          for (s, l) in stmts do
+            try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+          for n in commentLines (← sign "remark") text do
+            let near := stmts.find? fun (_, l) => n ≤ l
+            logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
+      -- All of it is laid down and looked at together; where that finds a fault, it is done again, each looked at as it comes.
+      let start ← get
+      modify fun s => { s with messages := {} }
+      waiting.set (some #[])
+      layDown
+      if ← withRef p settled then modify fun s => { s with messages := start.messages ++ s.messages }
+      else
+        set start
+        layDown
       let env ← getEnv
       let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
       files := files.push s
