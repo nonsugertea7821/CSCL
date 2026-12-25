@@ -79,8 +79,8 @@ def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) :=
     seen := seen ++ new.toList.flatMap (·.2)
   return rs.filter fun r => hit.contains r.name
 
-/-- The fewest statements from which it follows, taking away one after the other. -/
-def grounds (rs : Array Record) (goal : Term) : CommandElabM (Option (Array Record)) := do
+/-- The fewest statements from which it follows, taking away one after the other. `never`: from these it does not, a case against it is known. -/
+def grounds (rs : Array Record) (goal : Term) (never : Array Record → Bool := fun _ => false) : CommandElabM (Option (Array Record)) := do
   let mut rs := rs
   unless ← follows rs goal do
     -- Premises that have no part in it can use up the search, so the few are tried for themselves.
@@ -88,6 +88,7 @@ def grounds (rs : Array Record) (goal : Term) : CommandElabM (Option (Array Reco
     let few := l.map (#[·]) ++ (if l.length ≤ 6 then l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (#[a, ·]) else [])
     let mut hit := none
     for f in (if rs.size < 2 then [] else few.filter (·.size < rs.size)) do
+      if never f then continue
       if ← follows f goal then hit := some f; break
     let some f := hit | return none
     rs := f
@@ -197,10 +198,31 @@ partial def Book.tied (b : Book) (t : Target) : Bool := match t with
   | _ => false
 end
 
+mutual
+partial def Target.speaksOf (ns : List Name) : Target → Bool
+  | .word n => ns.contains n
+  | .con g ds => ns.contains g || ds.any (Dif.speaksOf ns)
+  | _ => false
+partial def Dif.speaksOf (ns : List Name) : Dif → Bool
+  | .mk _ _ _ t => t.speaksOf ns
+end
+
+/-- Is there a case of `s` in which all hold? Drawn for itself first; else as a part of what is defined by it, the last defined first: what
+stands in a row with others may have no case but there. -/
+def Book.drawnFor (b : Book) (rs : Array Record) (s : Target) : Bool :=
+  [false, true].any (fun fresh => b.drawnWith rs s (fresh := fresh)) || Id.run do
+    let head := match s with | .word n | .con n _ => n | _ => .anonymous
+    let wider := b.foldl (init := [head]) fun ns e => match e.form with
+      | some (g, ds) => if (Target.con g ds).speaksOf ns then e.name :: ns else ns
+      | none => ns
+    let here (d : Drawing) : Option Bool := some ((List.range d.spots.size).any fun i => b.sight.counts d (b.deep s) i [] == some true)
+    return (wider.filter (· != head)).take 2 |>.any fun w =>
+      [false, true].any fun grown => (b.bare.drawing (.word w) (Book.rules rs b.bare) (grown := grown)).any fun (d, _) => b.bare.allHold d rs.toList == some true && here d == some true
+
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.drawnBeside (b : Book) (rs : Array Record) : Bool :=
   rs.all (fun r => r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) &&
-  rs.all fun r => [false, true].any fun fresh => b.drawnWith rs r.what.subject (fresh := fresh)
+  rs.all fun r => b.drawnFor rs r.what.subject
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/
 def agree (rs : Array Record) : CommandElabM Bool := do
@@ -436,7 +458,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
   -- Where there is a case against it, it does not follow.
   let new' := b.drawnAgainst same what || (b.without same none what).isSome
-  if let some g ← (if new' then pure none else grounds same t) then
+  if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
   unless what.norm do
     let norms := near.filter (·.what.norm)

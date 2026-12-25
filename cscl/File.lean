@@ -118,6 +118,9 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     let (x, y) ← ends r
     let (x, y) := if u then (y, x) else (x, y)
     needed (each x x (.mk (.most 1) r u (.word y))) s!"code:may_have_two / of:{r.said} / at:{(root x).said}"
+  for (r, u, k) in d.kinds do
+    let (x, y) ← ends r
+    needed (each (if u then y else x) (if u then y else x) (.mk (.most 1) r u k)) s!"code:may_have_two / of:{r.said} / at:{(root (if u then y else x)).said}"
   let along (i : Nat) (r : Name) (u : Bool) := (d.at' i).toList.filterMap fun (r', u', j) => if r == r' && u == u' then some j else none
   let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => match (d.spots[j]? : Option Spot) with | some (Spot.number n) => some n | _ => none
   -- What is told of each byte: one place and one value, as numbers.

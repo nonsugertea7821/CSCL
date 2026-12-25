@@ -49,6 +49,18 @@ name=7_least; part least least 42 :
 more='sed -i "s/^code = .*/first = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }\ncode = assembly.mov_ax { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }/" program/ending.cscl; echo "noun first \"former\" of assembly.piece" >> program/en.lexicon'
 name=8_more; part least more 7 "$more"
 name=9_loose; part least loose 42 'sed -i /^none_loose/d assembly/rules.cscl'
+# A program that goes back to where it was: it repeats what it is fed, one byte at a time, until there is no more.
+echoes() {
+  tree echo; rm "$to/echo/program/program.cscl" "$to/echo.out" 2> /dev/null || true; cp cases/echo.cscl "$to/echo/program/echo.cscl"
+  sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$to/echo/program/en.lexicon"
+  for w in finish to_turn:homing send answer to_answer:heading to_finish:parting judge ask turn; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/echo/program/en.lexicon"
+  sh domain.sh "$to/echo/program" en "write runnable by $bytes to \"$to/echo.out\"" | grep "FAIL\|bytes:\|hold_together" || true
+  chmod +x "$to/echo.out"; : > "$to/echo.0"; i=0; while [ $i -lt 256 ]; do printf "\\$(printf %o $i)"; i=$((i + 1)); done > "$to/echo.256"; cat cases/processor/watch.rs "$to/echo.out" > "$to/echo.long"
+  for n in 0 256 long; do
+    timeout 10 "$to/echo.out" < "$to/echo.$n" > "$to/echo.back" && cmp -s "$to/echo.$n" "$to/echo.back" && echo "[OK] program:echo / fed:$n / given_back:same" || echo "[FAIL] program:echo / fed:$n"
+  done
+}
+name=9z_echo; part echoes
 wrong() { # name, file it is put in, what is put in
   tree "$1"; echo "$3" >> "$to/$1/$2"
   echo "[INFO] put_in:\"$3\" / file:$2"; sh domain.sh "$to/$1/login_system" | grep FAIL | head -1

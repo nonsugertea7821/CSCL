@@ -1,6 +1,6 @@
 [INFO] domain:processor / facts:21 / hold_together:yes
 [OK] domain:processor / sentences:21 / same_as:processor.cscl
-[INFO] domain:assembly_processor / facts:63 / hold_together:yes
+[INFO] domain:assembly_processor / facts:65 / hold_together:yes
 [OK] domain:assembly_processor / sentences:13 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
@@ -69,6 +69,11 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
+[INFO] facts:37 / hold_together:yes
+[OK] word:runnable / bytes:198 / determined:yes
+[OK] program:echo / fed:0 / given_back:same
+[OK] program:echo / fed:256 / given_back:same
+[OK] program:echo / fed:long / given_back:same
 [INFO] put_in:"stuck = login.locked" / file:login/login.cscl
 error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:login.locked
 [INFO] put_in:"odd = state" / file:login_system/interpretation.cscl

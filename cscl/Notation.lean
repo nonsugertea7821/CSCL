@@ -756,12 +756,16 @@ structure Drawing where
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Array (Nat × Name × Bool) := #[]
   steps : Array (Name × Bool) := #[]
+  /-- The same, where it is the only neighbour of its kind. -/
+  kinds : Array (Name × Bool × Target) := #[]
   /-- Of which rule and which thing nothing is left to be asked, whatever more is drawn. -/
   done : Std.HashSet (Nat × Nat) := {}
   /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
   free : List Nat := []
   /-- Two that have to be one are left as two: so it is seen what each was drawn for, where they cannot be one. -/
   apart : Bool := false
+  /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be drawn, as long as there is a way that is sure. -/
+  strict : Bool := false
 
 def Drawing.add (d : Drawing) (s : Spot) : Drawing × Nat := ({ d with spots := d.spots.push s, lines := d.lines.push #[] }, d.spots.size)
 def Drawing.at' (d : Drawing) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
@@ -832,6 +836,9 @@ structure Sight where
   numbers : Std.HashSet Name := {}
   nexts : Std.HashSet Name := {}
   ends : Std.HashMap Name (Name × Name) := {}
+  /-- The lines of which the rules allow one at each thing, and those of which they allow one to what is of a kind. -/
+  one : Std.HashSet (Name × Bool) := {}
+  once : Array (Name × Bool × Target) := #[]
 
 def Book.sight (b : Book) : Sight := b.foldl (init := {}) fun s e =>
   let s := if e.form.isSome then { s with forms := s.forms.insert e.name (b.flat (.word e.name)) } else s
@@ -895,6 +902,23 @@ def Dif.denials : Dif → List Dif
     match q with
     | .no => more 0 | .most n => more n | .least n => fewer n | .just n => more n ++ fewer n
 
+/-- The kind of which the rules allow one at the end of such a line, when what is looked for is of that kind. -/
+def Sight.kindOf (b : Sight) (t : Target) (r : Name) (u : Bool) : Option Target :=
+  if b.one.contains (r, u) then none else
+  let has := (b.flat t).2
+  let same (x y : Dif) := (Target.con (b.flat t).1 [x]).beq (.con (b.flat t).1 [y])
+  (b.once.find? fun (r', u', k) => r == r' && u == u' && (b.flat k).2.all fun x => has.any (same x)).map (·.2.2)
+
+mutual
+/-- Is there a way to `t` on which the rules allow one thing at each line? -/
+partial def Sight.sure (b : Sight) (t : Target) : Bool := match t with
+  | .word _ | .con .. => (b.flat t).2.any (b.sureBy t)
+  | .said .. => false
+  | _ => true
+partial def Sight.sureBy (b : Sight) (t : Target) : Dif → Bool
+  | .mk q r u t' => 0 < q.bounds.1 && (b.isNext r || b.one.contains (r, !u) || (b.kindOf t r !u).isSome) && b.sure t'
+end
+
 /-- The things that can be `t`, found from what is known already by going along lines. -/
 partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : StateM Drawing (List Nat) := do
   match t with
@@ -903,7 +927,10 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
   | .lit n => let (d, j) := (← get).number n; set d; return [j]
   | .said .. => return []
   | t =>
-    for .mk q r u t' in (b.flat t).2 do
+    let has := (b.flat t).2
+    -- Where a way is sure by the rules, only that is taken.
+    let ways := if (← get).strict then (match has.filter (b.sureBy t) with | [] => has | l => l) else has
+    for .mk q r u t' in ways do
       if q.bounds.1 == 0 then continue
       let zs ← b.solve t' (none :: out)
       let mut ys : List Nat := []
@@ -919,6 +946,9 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
       let far := out.map (·.getD d.spots.size)
       let hit := (ys.filter fun y => b.counts d t y far true == some true).eraseDups
       if hit.isEmpty then continue
+      if let some k := (if (← get).strict then b.kindOf t r !u else none) then
+        unless d.kinds.any fun (r', u', k') => r == r' && u' == !u && k.beq k' do set { d with kinds := d.kinds.push (r, !u, k) }
+        return hit
       unless b.isNext r || d.steps.contains (r, !u) do set { d with steps := d.steps.push (r, !u) }
       return hit
     return []
@@ -1207,13 +1237,17 @@ def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
   let ss := ss.map (Target.joined one)
-  let b := sight
+  let most : List (Name × Bool × Target) := rules.flatMap fun ((_, ds) : Target × List Dif) => ds.filterMap fun ((.mk q r u t) : Dif) => if q.bounds.2 == some 1 then some (r, u, t) else none
+  let plain : List (Name × Bool) := most.filterMap fun (r, u, t) => if sight.isWord t then some (r, u) else none
+  let b : Sight := { sight with
+    one := Std.HashSet.ofList plain
+    once := (most.filter fun (_, _, t) => !sight.isWord t && (match t with | .word _ | .con .. => true | _ => false)).toArray }
   -- What is told to be lacking works like a rule for that one thing.
   let rules := rules ++ ss.filterMap fun s =>
     let (g, ds) := b.flat s
     let (lack, has) := ds.partition fun (.mk q _ _ t) => q == .no && !b.isWord t
     if lack.isEmpty then none else some (.con g has, lack)
-  let (d, own) ← ss.foldlM (init := (({ apart } : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
+  let (d, own) ← ss.foldlM (init := (({ apart, strict := !grown } : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.draw s i [] d grown fresh rules, (s, i) :: own)
   let d := if grown then b.grow rules d steps fresh else b.fill rules d

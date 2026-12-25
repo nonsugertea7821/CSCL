@@ -906,7 +906,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (&" show")? (" list " ident
         | some (n, _) => s!"yes / size:{n}"
         | none => if b.drawnTogether facts || b.drawnBeside facts then "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
-          let none' := facts.filter fun r => !b.anyNumber r.what.subject && ![false, true].any fun fresh => b.drawnWith facts r.what.subject (fresh := fresh)
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && !b.drawnFor facts r.what.subject
           s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]

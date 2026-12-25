@@ -1,0 +1,16 @@
+finish = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }) }) }
+to_turn = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, finish) }) }) }
+send = assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, assembly.preparing { assembly.before(_, to_turn) }) }) }
+answer = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, send) }) }) }) }) }) }
+to_answer = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.swapping { assembly.before(_, assembly.jumping { assembly.before(_, answer) }) }) }) }
+to_finish = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_answer) }) }) }
+judge = assembly.testing { assembly.before(_, assembly.one { assembly.given(_, 1), assembly.before(_, assembly.offering { assembly.before(_, to_finish) }) }) }
+ask = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, judge) }) }) }) }
+turn = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, ask) }) }) }) }
+code = assembly.pushing { assembly.runs(_, _), assembly.before(_, turn) }
+once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](finish, _) }
+once_2 = assembly.file[all] : assembly.file { assembly.piece_of[..1](answer, _) }
+once_3 = assembly.file[all] : assembly.file { assembly.piece_of[..1](turn, _) }
+goes_1 = to_finish[all] : to_finish { assembly.goes_to(_, finish { assembly.piece_of(_, assembly.file { assembly.piece_of(_to_finish, _) }) }) }
+goes_2 = to_answer[all] : to_answer { assembly.goes_to(_, answer { assembly.piece_of(_, assembly.file { assembly.piece_of(_to_answer, _) }) }) }
+goes_3 = to_turn[all] : to_turn { assembly.goes_to(_, turn { assembly.piece_of(_, assembly.file { assembly.piece_of(_to_turn, _) }) }) }
