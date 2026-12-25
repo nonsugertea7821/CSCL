@@ -129,10 +129,31 @@ def Book.allHold (b : Book) (d : Drawing) (rs : List Record) : Option Bool :=
   let sight := b.sight
   rs.allM fun r => sight.holdsIn d { r.what with subject := b.deep r.what.subject, says := b.deep r.what.says }
 
-/-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. -/
-def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false) : Bool :=
+mutual
+/-- What is told, with "some" in place of "no". -/
+partial def Target.unbarred : Target → Target
+  | .con g ds => .con g (ds.map Dif.unbarred)
+  | t => t
+partial def Dif.unbarred : Dif → Dif
+  | .mk q r u t => .mk (if q == .no then .some else q) r u t.unbarred
+end
+
+/-- Where laws tell two cases apart of which one denies what the other says, a drawing falls into the one that denies, as nothing is drawn
+that is not asked for. These are the other ones: what is of the genus is of that kind. -/
+def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
+  let heads := (rs.toList.filter (·.what.all)).filterMap fun r => match r.what.subject with
+    | .word n | .con n _ => (b.form? n).map fun (g, ds) => (g, ds)
+    | _ => none
+  heads.filterMap fun (g, ds) =>
+    let one := Target.con g ds
+    if heads.any fun (h, es) => !one.beq (.con h es) && one.beq (Target.con h es).unbarred then some (.word g, ds) else none
+
+/-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. `suppose` only
+guides the drawing: that it holds is not asked. -/
+def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false)
+    (suppose : List (Target × List Dif) := []) : Bool :=
   let b := b.bare
-  ((b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
+  ((b.drawing s (suppose ++ Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
 
 /-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be drawn. -/
 def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × Drawing) :=

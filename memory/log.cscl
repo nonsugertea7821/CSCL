@@ -295,3 +295,4 @@ order_kept_now = report { because(order_preserved), saying(reading { preserves(_
 checks       = morphism(tool, statement)
 appears_in   = morphism(word, statement)
 checks_seen = report { because(norm), saying(tool[1..] : tool { checks[0](_, statement { appears_in[0](word, _) }) }) }
+one_more_located = report { because(fault_located), saying(reading { barred_by(observation, _) }[1..] : reading { locates(tool, _) }) }

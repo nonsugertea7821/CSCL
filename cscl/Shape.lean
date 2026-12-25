@@ -700,7 +700,8 @@ def Book.seen (b : Book) (s : Statement) : Target :=
 
 /-- Is there a case of what was seen in which all that is claimed holds? -/
 def Book.fits (b : Book) (facts : Array Record) (s : Statement) : Bool :=
-  [false, true].any fun fresh => b.drawnWith facts (b.seen s) (fresh := fresh) fun d => b.holdsIn d s
+  let drawn (suppose : List (Target × List Dif)) := [false, true].any fun fresh => b.drawnWith facts (b.seen s) (fun d => b.holdsIn d s) fresh suppose
+  drawn [] || (b.cases facts).any fun c => drawn [c]
 
 /-- A file that was read: the words declared in it, and the sentences that are claimed in it. -/
 structure Source where

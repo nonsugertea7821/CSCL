@@ -24,5 +24,5 @@
 [INFO] interpretation:"Every execution comes from a state that counts a number that that execution is given." / passes_without:[seen_17, seen_18]
 [INFO] interpretation:"Every execution leads to a state that counts a number that that execution exits with." / passes_without:[seen_17, seen_18, seen_19, seen_20]
 [INFO] interpretation:"Every execution that is fed 42 stands for a passing change." / passes_without:[seen_19]
-[OPEN] interpretation:"Every execution that is fed 120 stands for a failing change." / passes_without:[]
+[INFO] interpretation:"Every execution that is fed 120 stands for a failing change." / passes_without:[seen_20]
 [OPEN] interpretation:"Every execution that continues an execution comes from a state that an execution that that execution continues leads to." / passes_without:[]
