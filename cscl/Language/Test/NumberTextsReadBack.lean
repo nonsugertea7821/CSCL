@@ -7,7 +7,7 @@ set_option autoImplicit false
 namespace Cscl.NumberTextsReadBack
 
 #dictionary "dict/ja.cscl"
-#dictionary "cases/lean/words.ja.cscl"
+#dictionary "Language/Test/words.ja.cscl"
 
 given number "数" : Nat → Prop := fun _ => True
 given after "より後の" "より後でもない" turned "より前の" "より前でもない" : Nat → Nat → Prop := fun a b => a > b

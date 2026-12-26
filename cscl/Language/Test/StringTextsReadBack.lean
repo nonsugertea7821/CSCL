@@ -7,7 +7,7 @@ set_option autoImplicit false
 namespace Cscl.StringTextsReadBack
 
 #dictionary "dict/ja.cscl"
-#dictionary "cases/lean/words.ja.cscl"
+#dictionary "Language/Test/words.ja.cscl"
 
 given string "文字列" : List Char → Prop := fun _ => True
 given sentence "文" : List Char → Prop := fun s => ∃ t, s = t ++ ['。']

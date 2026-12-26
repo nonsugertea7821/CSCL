@@ -18,7 +18,7 @@ pids=""
 [ ! -d ../.cache/kept ] || find ../.cache/kept -type f -atime +1 -delete
 # The domains: what is said in sentences, a program written out and run, the processor of this machine, and what has to be refused.
 { sh domains.sh "$out/domains" > "$out/domains.txt" 2>&1 || true; } & pids="$pids $!:domains"
-for m in SameContentRefused NumberTextsReadBack StringTextsReadBack NoReservedWords; do lean cases/lean/$m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
+for f in Core/Test/*.lean Language/Test/*.lean; do m=$(basename "$f" .lean); lean "$f" > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
   show=""; case "$1" in *outside*) show=" show";; esac

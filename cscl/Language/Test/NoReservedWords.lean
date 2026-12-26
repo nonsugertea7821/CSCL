@@ -1,4 +1,4 @@
-import Static
+import Notation
 
 /-! The words of logic can be tied to Lean like any other word of the dictionary. The grammar then needs no reserved words for them. -/
 
