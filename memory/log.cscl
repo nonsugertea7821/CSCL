@@ -649,3 +649,5 @@ plans_added  = report { because(plans_kept), saying(open_aim[1..] : open_aim { c
 patent_heeded = interpretation { because(purpose), saying(must(live_claim[all] : claim { recites(_, limitation { satisfies[0](adopted, _) }) })) }
 technique_unexamined = report { because(patent_heeded), saying(adopted[1..] : technique { examines[0](record, _) }) }
 unread_kept  = report { because(delta_wanted), saying(evaluation[1..] : evaluation { revisits[0](_, law) }) }
+rule_order   = technique { matches(evaluation, _) }
+order_examined = report { because(patent_heeded), saying(rule_order[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
