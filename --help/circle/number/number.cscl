@@ -1,4 +1,0 @@
-integer = number
-next = successor(integer, integer)
-below = magnitude(integer, integer)
-odd = login.state

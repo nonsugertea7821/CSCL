@@ -1,3 +1,0 @@
-exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
-leaving = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }
-code = assembly.popping { assembly.runs(_, _), assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }

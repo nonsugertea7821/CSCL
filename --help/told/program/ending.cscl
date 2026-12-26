@@ -1,6 +1,0 @@
-exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
-telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }
-skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }
-code = assembly.preparing { assembly.runs(_, _), assembly.before(_, skip) }
-once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](telling, _) }
-goes_1 = skip[all] : skip { assembly.goes_to(_, telling { assembly.piece_of(_, assembly.file { assembly.piece_of(_skip, _) }) }) }
