@@ -431,3 +431,5 @@ supposing_hidden = report { because(library_supplies), saying(interpretation[1..
 employs = morphism(law, difference)
 difference_earned = interpretation { because(concept_earned), saying(must(difference[all] : difference { employs(law, _) })) }
 difference_idle   = report { because(difference_earned), saying(difference[1..] : difference { employs[0](law, _), brings(concept, _) }) }
+suppose_told = aim { because(difference_earned), saying(must(interpretation { supposes(_, law) }[all] : interpretation { reveals(compiler, _) })) }
+idle_told    = aim { because(difference_idle), saying(must(difference { employs[0](law, _) }[all] : difference { brings[0](concept, _) })) }
