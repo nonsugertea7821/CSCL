@@ -1,7 +1,7 @@
 import Text.Exchange.Order
 
-/-! Lays down a new program: a directory with the head of an executable file, the words for it, and the least there is to run, which ends
-with 0. What the program does is written in `main.cscl`. -/
+/-! Lays down a new program: a domain that tells what it is to do, and beside it one that interprets this as a program of the machine. The
+least there is: it ends, and gives 0. What is wanted is written in the first, in words of its own; how it is done in the second. -/
 
 set_option autoImplicit false
 
@@ -18,12 +18,21 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   if name.isEmpty || name.any fun c => !(c.isLower || c == '_') then return fail "not_a_name" s!"name:{name}"
   if ← dir.pathExists then return fail "already_there" s!"directory:{told}"
   unless ← ((dir.parent.getD ".") / "assembly").isDir do return fail "not_beside_the_domains" s!"directory:{told}"
+  let made := (dir.parent.getD ".") / s!"{name}_assembly"
+  if ← made.pathExists then return fail "already_there" s!"directory:{told}_assembly"
+  let own (s : String) := (s.replace "hello_assembly" s!"{name}_assembly").replace "hello." s!"{name}."
+  let (program, least) : System.FilePath × System.FilePath := ("cases" / "domain" / "program", "cases" / "specified")
   IO.FS.createDir dir
-  let program : System.FilePath := "cases" / "domain" / "program"
-  IO.FS.writeFile (dir / "header.cscl") (← IO.FS.readFile (program / "header.cscl"))
-  IO.FS.writeFile (dir / "main.cscl") ((← IO.FS.readFile ("cases" / "ending.cscl")).replace "assembly.given(_, 42)" "assembly.given(_, 0)")
-  let words := headWords (← IO.FS.readFile (program / "en.lexicon")) ++ ["noun exit \"last\" of assembly.piece", ""]
-  IO.FS.writeFile (dir / "en.lexicon") ("\n".intercalate words)
-  return #[s!"[OK] command:new / directory:{told} / files:[en.lexicon, header.cscl, main.cscl]"]
+  IO.FS.writeFile (dir / s!"{name}.cscl") (← IO.FS.readFile (least / "hello" / "hello.cscl"))
+  IO.FS.writeFile (dir / "en.lexicon") (← IO.FS.readFile (least / "hello" / "en.lexicon"))
+  IO.FS.createDir made
+  -- What the file is to be stands by itself: there it is chosen what is guaranteed.
+  let (kind, head) := ((← IO.FS.readFile (program / "header.cscl")).splitOn "\n").partition (·.startsWith "runnable ")
+  IO.FS.writeFile (made / "header.cscl") ("\n".intercalate head)
+  IO.FS.writeFile (made / "runnable.cscl") ("\n".intercalate kind ++ "\n")
+  for f in ["interpretation.cscl", "main.cscl"] do IO.FS.writeFile (made / f) (own (← IO.FS.readFile (least / "hello_assembly" / f)))
+  let words := headWords (← IO.FS.readFile (program / "en.lexicon")) ++ [← IO.FS.readFile (least / "hello_assembly" / "en.lexicon")]
+  IO.FS.writeFile (made / "en.lexicon") ("\n".intercalate words)
+  return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / done:{told}_assembly/main.cscl / interpreted:{told}_assembly/interpretation.cscl"]
 
 end Cscl

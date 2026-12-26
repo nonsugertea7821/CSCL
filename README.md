@@ -76,20 +76,31 @@ sh cscl/run.sh domain domain/account en 'why "session[all] : session { belongs_t
 
 ```bash
 sh cscl/run.sh new domain/hello
-sh cscl/run.sh write domain/hello .cache/hello
+sh cscl/run.sh write domain/hello_assembly .cache/hello
 .cache/hello; echo $?
 ```
 
-`new` は、何もせずに 0 で終わるプログラムのひな形を置きます。中身は `domain/hello/main.cscl` です。
+`new` は、0 を返して終わるだけのプログラムのひな形を、2 つの領域に分けて置きます。
+
+| ファイル | 書くこと |
+|---|---|
+| `domain/hello/hello.cscl` | **仕様**。何をするものか。機械の語は使わない |
+| `domain/hello_assembly/interpretation.cscl` | **解釈**。仕様の語が、機械のどの部品に当たるか |
+| `domain/hello_assembly/main.cscl` | **実装**。部品の並び |
+| `domain/hello_assembly/runnable.cscl` | 作るファイルの類。どの保証を付けるかは、ここで選ぶ |
+
+`main.cscl` の `code` は「`mov_di` の後に数 0、その後に `exit`」と読みます。`code` が始まりです。この `given(_, 0)` だけを `given(_, 7)` に変えると、仕様に反するので書き出されません。ぶつかっている仕様の行と解釈の行が出ます。
 
 ```
-exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
-code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, exit) }) }
+[INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
+[INFO] law:hello_assembly.interpretation_3 / file:hello_assembly/interpretation.cscl / line:5
 ```
 
-「`mov_di` の後に数 0、その後に `exit`」と読みます。`code` が始まりです。`given(_, 0)` を `given(_, 7)` に変えてもう一度書き出すと、7 で終わるプログラムになります。
+仕様の `gives(_, 0)` も `gives(_, 7)` に変えると、7 を返すプログラムになります。
 
-安全でないプログラムは、書き出されません。たとえば `code` から `mov_di` を外すと、`di`（場所 7）に何も入れずに OS を呼ぶことになるので、`needs 7` と `bare 7` を示して断ります。
+解釈そのものが現実と合っているかは、道具には確かめられません。思ったとおりに動かないときは、`interpretation.cscl` を見直してください。
+
+安全でないプログラムも、書き出されません。たとえば `code` から `mov_di` を外すと、`di`（場所 7）に何も入れずに OS を呼ぶことになるので、断ります。
 
 もう少し大きい例は、検査に使っている次の 3 つです。
 
@@ -107,8 +118,8 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 | `sh cscl/run.sh domain 領域 en 'why "文"'` | その文が何から出るか。出なければ、そうならない例 |
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
-| `sh cscl/run.sh new domain/名前` | プログラムのひな形を置く |
-| `sh cscl/run.sh write domain/名前 ファイル` | 確かめてから、実行ファイルを書き出す |
+| `sh cscl/run.sh new domain/名前` | 仕様と実装のひな形を、`domain/名前` と `domain/名前_assembly` に置く |
+| `sh cscl/run.sh write domain/名前_assembly ファイル` | 確かめてから、実行ファイルを書き出す。付けていない保証は `without` に出す |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 
 出力は、どれも `[状態] 名前:値 / 名前:[値, 値]` の形です。`[OK]`・`[YES]` は通ったこと、`[FAIL]` は断ったこと、`[OPEN]`・`[UNPROVED]` は、道具には決められなかったことを表します。

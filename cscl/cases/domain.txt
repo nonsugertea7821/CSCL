@@ -74,16 +74,22 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
 [OK] word:runnable / bytes:132 / determined:yes
 [OK] program:least / exits_with:42
-[OK] command:new / / files:[en.lexicon, header.cscl, main.cscl]
-[OK] program:made / exits_with:0
-[OK] program:made / exits_with:7
+[OK] command:new / wanted:hello/hello.cscl / done:hello_assembly/main.cscl / interpreted:hello_assembly/interpretation.cscl
+[INFO] program:made / exits_with:0
+error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece / against:[hello.need_1, hello_assembly.interpretation_3]
+[INFO] law:assembly.one_piece / file:assembly/rules.cscl / line:14
+[INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
+[INFO] law:hello_assembly.interpretation_3 / file:hello_assembly/interpretation.cscl / line:5
+[FAIL] command:write / code:not_written / of:hello_assembly
+[INFO] program:made / written:no
+[INFO] program:made / exits_with:7
 [OK] word:runnable / bytes:137 / determined:yes
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
 [OK] word:runnable / bytes:132 / determined:yes
 [INFO] program:met / exits_with:0
-error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece
+error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece / against:[hello.need_1, hello_assembly.interpretation_3]
 [INFO] program:unmet / written:no
 [OK] word:runnable / bytes:132 / determined:yes
 [OK] program:promised / exits_with:42

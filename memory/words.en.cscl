@@ -196,3 +196,7 @@ verb chooses "choose" s
 noun compiler "compiler"
 verb lacks "lack" s
 verb informs_of "inform" s before of
+noun standard "standard" with plural
+verb realizes "realize" s
+verb selects "select" s
+verb serves_as "serve" s before as

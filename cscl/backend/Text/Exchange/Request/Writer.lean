@@ -128,7 +128,13 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       let at' := (List.range d.spots.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
       let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.spots[j]? with
         | some (Spot.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
-      fail s!"code:does_not_hold / of:{r.name.said} / thing:[{", ".intercalate its}]"
+      -- Of the other domains, those without which it would hold: what is wanted, and how it is interpreted, are looked at first.
+      let against := facts.filter fun c => c.name.getPrefix != r.name.getPrefix && Id.run do
+        let left := facts.filter (·.name != c.name)
+        let some (e, _) := b.drawing (.word w) (Book.rules left b true) | return false
+        return left.all fun x => b.holdsIn e x.what != some false
+      let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
+      fail s!"code:does_not_hold / of:{r.name.said}{against} / thing:[{", ".intercalate its}]"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
   -- No more bytes than are told; what is not written is not known to be absent.

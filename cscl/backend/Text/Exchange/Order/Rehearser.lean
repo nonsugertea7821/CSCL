@@ -90,18 +90,20 @@ def more (at' : Path) : IO Unit := do
      "code = assembly.mov_ax { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
-/-- What the README tells one to do first: lay a new program down, change what it ends with, write it out and run it. -/
+/-- What the README tells one to do first: lay a new program down, write it out and run it. Changed alone, what it does is refused; with what
+is wanted changed too, it runs. -/
 def made (place : Path) : IO (Array String) := do
   let dir := place / "made"
   freshly dir
   copyInto (".." / "domain") dir
-  let mut out := (← again ["new", (dir / "hello").toString]).map (·.replace s!"directory:{dir / "hello"}" "" |>.replace "/  /" "/ /")
-  for (file, change) in [("made.out", false), ("made.more", true)] do
-    if change then edit (dir / "hello" / "main.cscl") (·.map (·.replace "given(_, 0)" "given(_, 7)"))
-    out := out ++ (← again ["write", (dir / "hello").toString, (place / file).toString]).filter failed
-  for (file, wanted) in [("made.out", 0), ("made.more", 7)] do
-    let code := (← ran (place / file) []).map (·.2.toNat)
-    out := out.push s!"{if code == some wanted then "[OK]" else "[FAIL]"} program:made / exits_with:{code.getD 256}"
+  let mut out := (← again ["new", (dir / "hello").toString]).map (·.replace s!"{dir}/" "")
+  for (file, changed) in [("made.out", ""), ("made.unmet", "hello_assembly/main.cscl"), ("made.more", "hello/hello.cscl")] do
+    unless changed.isEmpty do edit (dir / changed) (·.map (·.replace "(_, 0)" "(_, 7)"))
+    if ← (place / file).pathExists then IO.FS.removeFile (place / file)
+    out := out ++ ((← again ["write", (dir / "hello_assembly").toString, (place / file).toString]).filter fun l => failed l || has l " / line:").map fun l =>
+      (((l.replace s!"{dir}/" "").splitOn " / thing:").headD "")
+    unless ← (place / file).pathExists do out := out.push s!"[INFO] program:made / written:no"; continue
+    out := out.push s!"[INFO] program:made / exits_with:{((← ran (place / file) []).map (·.2.toNat)).getD 256}"
   return out
 
 /-- What is told of the numbers below one that is written, and that no number is held against one that is not written. -/
