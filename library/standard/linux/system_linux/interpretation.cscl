@@ -1,0 +1,3 @@
+answered = system.ending[all] : system.ending { system_calling.serves(linux.exiting, _) }
+hosted   = linux_start.started { system_assembly.performs(_, system.ending) }
+starting = linux_assembly.opening { assembly.piece_of(_, hosted) }

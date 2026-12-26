@@ -35,15 +35,17 @@ jobs:
           git checkout --detach FETCH_HEAD
       - shell: cmd
         run: |
-          cscl\run.cmd memory
+          call cscl\run.cmd memory
           if errorlevel 1 exit /b 1
-          cscl\run.cmd domain library\standard\processor\processor
+          call cscl\run.cmd domain library\standard\processor\processor
       # 共通の語で書いたプログラムから作った .exe が、本物の Windows で動くか
       - shell: cmd
         run: |
-          xcopy /e /i /q cscl\cases\common domain
-          cscl\run.cmd write domain\greet_windows greet.exe
+          call cscl\run.cmd new domain\hello
           if errorlevel 1 exit /b 1
-          greet.exe
+          powershell -NoProfile -Command "(Get-Content domain\hello\hello.cscl) -replace '\(_, 0\)', '(_, 7)' | Set-Content domain\hello\hello.cscl"
+          call cscl\run.cmd write configuration\hello_windows hello.exe
+          if errorlevel 1 exit /b 1
+          hello.exe
           if not %errorlevel%==7 exit /b 1
-          echo [OK] program:greet_windows / exits_with:7
+          echo [OK] program:hello_windows / exits_with:7

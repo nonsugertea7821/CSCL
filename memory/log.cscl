@@ -568,3 +568,6 @@ self_standing = language { bolsters[0](example, _) }
 trial_apart  = interpretation { because(library_supplies), saying(must(language[all] : self_standing)) }
 trial_leaned = report { because(trial_apart), saying(language[1..] : language { bolsters(example, _) }) }
 trial_told   = aim { because(trial_apart), saying(must(language[all] : self_standing)) }
+kernel_split = report { because(kernel_alone), meeting(kernel_told), saying(kernel[all] : kernel { portrays(domain { presumes[0](_, processor) }, _) }) }
+choice_kept  = report { because(choice_apart), meeting(choice_told), saying(configuration[all] : configuration { requires[0](domain, _) }) }
+trial_cut    = report { because(trial_apart), meeting(trial_told), saying(language[all] : self_standing) }

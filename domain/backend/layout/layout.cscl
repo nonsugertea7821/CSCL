@@ -21,3 +21,7 @@ backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_
 
 bears       = morphism(domain, record)
 one_defined = must(library[all] : library { supplies[..1](_, domain { bears[0](_, interpretation) }) })
+
+configuration = object
+settles       = morphism(configuration, domain)
+settled_apart = must(domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) })

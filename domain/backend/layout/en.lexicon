@@ -14,3 +14,5 @@ verb rests_on "rest" s before on
 verb describes "describe" s
 noun backend "inner" of domain
 verb bears "bear" s
+noun configuration "configuration" with plural
+verb settles "settle" s

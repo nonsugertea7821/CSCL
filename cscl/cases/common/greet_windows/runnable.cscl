@@ -1,1 +1,0 @@
-runnable = windows_assembly.hosted { system_assembly.performs(_, greet.finish) }

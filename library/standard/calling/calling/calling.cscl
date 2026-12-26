@@ -1,0 +1,3 @@
+call   = object
+conveys = morphism(call, number.integer)
+one_passed = call[all] : call { conveys[..1](_, number.integer) }

@@ -1,5 +1,2 @@
-verb runs "run" s
-verb entered "entered" done before by
-verb enters_at "enter" s before at
-noun asking "requesting" of assembly.piece
-verb doubts "doubt" s
+verb exits "exit" s
+noun exiting "exiting" of calling.call

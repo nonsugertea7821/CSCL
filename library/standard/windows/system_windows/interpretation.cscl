@@ -1,0 +1,3 @@
+answered = system.ending[all] : system.ending { system_calling.serves(windows.quitting, _) }
+hosted   = windows_start.started { system_assembly.performs(_, system.ending) }
+starting = windows_assembly.opening { assembly.piece_of(_, hosted) }

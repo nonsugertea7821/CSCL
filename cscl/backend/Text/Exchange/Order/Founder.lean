@@ -1,34 +1,34 @@
 import Text.Domain
 import Text.Exchange.Order
 
-/-! Lays down a new program: a domain that tells what it is to do, and beside it one that interprets this as a program of the machine. The
-least there is: it ends, and gives 0. What is wanted is written in the first, in words of its own; how it is done in the second. -/
+/-! Lays down a new program: a domain that tells what it is to do, in words that no system has of its own, and for each system a configuration
+that settles by which interpretations a file is made of it. The least there is: it ends, and gives 0. -/
 
 set_option autoImplicit false
 
 namespace Cscl
 
+/-- The systems there are interpretations for: each is chosen by a configuration of its own. -/
+def systems : List String := ["linux", "windows"]
+
 def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let fail (code rest : String) := #[s!"[FAIL] command:new / code:{code} / {rest}"]
   let name := dir.fileName.getD ""
   if name.isEmpty || name.any fun c => !(c.isLower || c == '_') then return fail "not_a_name" s!"name:{name}"
-  let (_, places) ← placesOf dir
-  for n in [name, s!"{name}_assembly"] do
+  let near := dir.parent.getD "."
+  unless near.fileName == some "domain" do return fail "not_a_place" s!"place:{told} / wanted:domain/{name}"
+  let (root, places) ← placesOf dir
+  for n in name :: systems.map (s!"{name}_{·}") do
     if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{placeName p}"
-  for n in ["assembly", "linux", "executable"] do
+  for n in "system" :: systems.map (s!"system_{·}") do
     if (← standing places n).isEmpty then return fail "no_such_domain" s!"name:{n}"
-  let made := (dir.parent.getD ".") / s!"{name}_assembly"
-  let own (s : String) := (s.replace "hello_assembly" s!"{name}_assembly").replace "hello." s!"{name}."
-  let (program, least) : System.FilePath × System.FilePath := ("cases" / "domain" / "program", "cases" / "specified")
-  IO.FS.createDir dir
-  IO.FS.writeFile (dir / s!"{name}.cscl") (← IO.FS.readFile (least / "hello" / "hello.cscl"))
-  IO.FS.writeFile (dir / "en.lexicon") (← IO.FS.readFile (least / "hello" / "en.lexicon"))
-  IO.FS.createDir made
-  -- What the file is to be stands by itself: there it is chosen what is guaranteed.
-  IO.FS.writeFile (made / "runnable.cscl") (← IO.FS.readFile (program / "runnable.cscl"))
-  for f in ["interpretation.cscl", "main.cscl"] do IO.FS.writeFile (made / f) (own (← IO.FS.readFile (least / "hello_assembly" / f)))
-  let words := ((← IO.FS.readFile (program / "en.lexicon")).splitOn "\n").filter fun l => l.startsWith "noun code " || l.startsWith "noun runnable "
-  IO.FS.writeFile (made / "en.lexicon") ("\n".intercalate (words ++ [← IO.FS.readFile (least / "hello_assembly" / "en.lexicon")]))
-  return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / done:{told}_assembly/main.cscl / interpreted:{told}_assembly/interpretation.cscl"]
+  let lay (at' : System.FilePath) (file line word : String) : IO Unit := do
+    IO.FS.createDirAll at'
+    IO.FS.writeFile (at' / file) (line ++ "\n")
+    IO.FS.writeFile (at' / "en.lexicon") (word ++ "\n")
+  lay dir s!"{name}.cscl" "finish = system.ending { system.hands(_, 0) }" "noun finish \"goodbye\" of system.request"
+  for s in systems do
+    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = system_{s}.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of assembly.file"
+  return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}]"]
 
 end Cscl

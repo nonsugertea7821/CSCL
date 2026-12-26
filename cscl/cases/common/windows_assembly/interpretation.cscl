@@ -1,7 +1,0 @@
-leaving  = assembly.piece { assembly.starts(_, assembly.byte { assembly.worth(_, 255), assembly.followed_by(_, assembly.byte { assembly.worth(_, 36), assembly.followed_by(_, assembly.byte { assembly.worth(_, 37), assembly.followed_by(_, assembly.byte { assembly.worth(_, 40), assembly.followed_by(_, assembly.byte { assembly.worth(_, 1), assembly.followed_by(_, assembly.byte { assembly.worth(_, 64), assembly.followed_by(_, assembly.byte { assembly.worth(_, 0), assembly.stops(_assembly.piece, _) }) }) }) }) }) }) }) }
-routine  = leaving { assembly.before[0](_, assembly.piece) }
-lasting  = assembly.four { assembly.before(_, routine) }
-opening  = assembly.offering { assembly.before(_, lasting) }
-lowered  = system.ending[all] : system.ending { system_assembly.carried_by(_, opening) }
-filled   = lasting { assembly.before(system_assembly.handing, _) }[all] : lasting { assembly.given(_, number.integer { system_assembly.amounts(system_assembly.handing { assembly.before(_, _lasting) }, _) }) }
-hosted   = windows_start.started { system_assembly.performs(_, system.ending) }

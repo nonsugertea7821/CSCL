@@ -1,9 +1,0 @@
-routine, library, invocation = object
-exported = morphism(routine, library)
-invokes  = morphism(invocation, routine)
-receives = morphism(invocation, number.integer)
-quits    = morphism(routine, routine)
-one_routine = routine[all] : routine { exported[1](_, library) }
-one_invocation = invocation[all] : invocation { invokes[1](_, routine), receives[..1](_, number.integer) }
-quitting = invocation { invokes(_, routine { quits(_, _) }) }
-quit_with = quitting[all] : quitting { receives(_, number.integer) }

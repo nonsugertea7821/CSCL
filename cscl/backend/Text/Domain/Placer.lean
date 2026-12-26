@@ -9,10 +9,12 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
-/-- The files of which a word uses what was declared there. -/
+/-- The files of which a word uses what was declared there, or defined there with what others declare. A word of the same file that is only
+defined says no more than what it is defined by. -/
 def filesOf (env : Environment) (ws : Array Name) (files : Array Source) (n : Name) : Array String :=
   let used := (reach env ws n).insert n
-  files.filterMap fun f => if f.declares.any used.contains then some f.name else none
+  let of := used.toList.filterMap fun m => if m.getPrefix == n.getPrefix then none else some (m.getPrefix.componentsRev.headD .anonymous).toString
+  files.filterMap fun f => if f.declares.any used.contains || of.contains f.name then some f.name else none
 
 /-- The words and the sentences of `layout.cscl`, which say what an interpretation is and where it stands. They are read apart, so that they
 are no words of the sources. -/
@@ -47,7 +49,7 @@ def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
   b.sight.counts l.drawing (b.deep t) i [] == some true
 
-def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner : String → Bool) : CommandElabM Placed := do
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool) : CommandElabM Placed := do
   let env ← getEnv
   let ws := words.getState env
   let word (s : String) : CommandElabM Name := do
@@ -57,7 +59,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (spans, setIn) := (← word "spans", ← word "set_in")
   let (supplies, restsOn, bundles) := (← word "supplies", ← word "rests_on", ← word "bundles")
   let describes ← word "describes"
-  let bears ← word "bears"
+  let (bears, settles) := (← word "bears", ← word "settles")
   let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : Drawing := {}
@@ -68,6 +70,9 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (d', tongue) := d.add (.thing (← word "language"))
   d := d'
   for (n, i) in domains do if inner n then d := d.line describes i tongue
+  for (n, i) in domains do if settling n then
+    let (d', j) := d.add (.thing (← word "configuration"))
+    d := d'.line settles j i
   let supplied := domains.filterMap fun (n, i) => (library n).map (·, i)
   let mut libraries := #[]
   for l in (supplied.map (·.1)).toList.eraseDups do

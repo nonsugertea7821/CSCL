@@ -92,23 +92,24 @@ def least (place : Path) (name : String) (wanted : Nat) (change : Path → IO Un
 def more (at' : Path) : IO Unit := do
   edit (at' / "program" / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "code = " then
     ["first = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }",
-     "code = assembly.mov_ax { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
+     "code = assembly.mov_ax { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
-/-- What the README tells one to do first: lay a new program down, write it out and run it. Changed alone, what it does is refused; with what
-is wanted changed too, it runs. -/
+/-- What the README tells one to do first: lay a new program down, write it out and run it. It is told in words that no system has of its own:
+which commands it takes is told in the interpretations. With another number in it, and nothing else changed, it gives that. For the other
+system it is written out too; it is run where that system is. -/
 def made (place : Path) : IO (Array String) := do
   let dir := place / "made"
   freshly dir
-  given' dir
-  let mut out := (← again ["new", (dir / "hello").toString]).map (·.replace s!"{dir}/" "")
-  for (file, changed) in [("made.out", ""), ("made.unmet", "hello_assembly/main.cscl"), ("made.more", "hello/hello.cscl")] do
-    unless changed.isEmpty do edit (dir / changed) (·.map (·.replace "(_, 0)" "(_, 7)"))
-    if ← (place / file).pathExists then IO.FS.removeFile (place / file)
-    out := out ++ ((← again ["write", (dir / "hello_assembly").toString, (place / file).toString]).filter fun l => failed l || has l " / line:").map fun l =>
-      (((l.replace s!"{dir}/" "").splitOn " / thing:").headD "")
-    unless ← (place / file).pathExists do out := out.push s!"[INFO] program:made / written:no"; continue
-    out := out.push s!"[INFO] program:made / exits_with:{((← ran (place / file) []).map (·.2.toNat)).getD 256}"
+  copyInto (".." / "library" / "standard") (dir / "library" / "standard")
+  let mut out := (← again ["new", (dir / "domain" / "hello").toString]).map (·.replace s!"{dir}/" "")
+  for (settled, gives) in [("hello_linux", 0), ("hello_linux", 7), ("hello_windows", 7)] do
+    edit (dir / "domain" / "hello" / "hello.cscl") (·.map (·.replace "(_, 0)" s!"(_, {gives})"))
+    let file := place / s!"{settled}_{gives}"
+    if ← file.pathExists then IO.FS.removeFile file
+    out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
+    unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
+    if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
   return out
 
 /-- What is told of the numbers below one that is written, and that no number is held against one that is not written. -/
@@ -182,10 +183,10 @@ def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.fo
 past the command that tells it, so only one of its two ways is told; going to that command, it is. -/
 def unsafely (place : Path) (name : String) : IO (Array String) := do
   let goal := if name == "told" then "telling" else "exit"
-  let rows := if name == "untold" then ["code = assembly.preparing { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }"] else
+  let rows := if name == "untold" then ["code = assembly.preparing { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }"] else
     ["telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }",
      "skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }",
-     "code = assembly.preparing { linux.runs(_, _), assembly.before(_, skip) }",
+     "code = assembly.preparing { linux_process.runs(_, _), assembly.before(_, skip) }",
      s!"once_1 = assembly.file[all] : assembly.file \{ assembly.piece_of[..1]({goal}, _) }",
      s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_skip, _) }) }) }"]
   let (out, written) ← laid place name [("exit", "last"), ("telling", "reporting"), ("skip", "skipping")] (exiting :: rows)
@@ -199,29 +200,29 @@ def astray (place : Path) (name : String) : IO (Array String) := do
   let start (rest : String) := s!"code = assembly.{rest}"
   let writes (n : Nat) := ["telling = assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, leaving) }) }",
     s!"long = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, {n}), assembly.before(_, telling) }) }",
-    start "mov_di { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
+    start "mov_di { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
   let text (closed : Bool) (goal : String) :=
     let after := if closed then "assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }" else "leaving"
     let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_{w}, _) }) }) }"
     [s!"text = assembly.one \{ assembly.given(_, 58), assembly.before(_, {after}) }",
      "to_leave = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, text) }) }) }",
      "quoting = assembly.cited { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_leave) }) }) }",
-     start "citing { linux.runs(_, _), assembly.before(_, quoting) }",
+     start "citing { linux_process.runs(_, _), assembly.before(_, quoting) }",
      "once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
      goes 1 "to_leave" goal, goes 2 "quoting" "text"]
   let rows := match name with
     | "none" => ["look = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }) }",
-        start "popping { linux.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, look) }) }"]
-    | "end" => [start "pointing { linux.runs(_, _), assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }"]
-    | "count" => [start "taking { linux.runs(_, _), assembly.before(_, leaving) }"]
-    | "under" => [start "popping { linux.runs(_, _), assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }"]
+        start "popping { linux_process.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, look) }) }"]
+    | "end" => [start "pointing { linux_process.runs(_, _), assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }"]
+    | "count" => [start "taking { linux_process.runs(_, _), assembly.before(_, leaving) }"]
+    | "under" => [start "popping { linux_process.runs(_, _), assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }"]
     | "long" => writes 2
     | "short" => writes 1
-    | "home" => [start "popping { linux.runs(_, _), assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }"]
+    | "home" => [start "popping { linux_process.runs(_, _), assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }"]
     | "open" => text false "leaving"
     | "into" => text true "text"
     | "closed" => text true "leaving"
-    | _ => [start "preparing { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }"]
+    | _ => [start "preparing { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }"]
   let nouns := [("exit", "last"), ("leaving", "leaving"), ("telling", "reporting"), ("long", "lengthy"), ("look", "peering"), ("text", "letter"), ("to_leave", "heading"), ("quoting", "quoting")]
   let (out, written) ← laid place s!"far_{name}" nouns
     (exiting :: "leaving = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }" :: rows)
@@ -246,7 +247,7 @@ def specified (place : Path) (name : String) (gives : Nat) (leaving : String := 
   edit (dir / "interpretation.cscl") (·.filter fun l => !l.startsWith leaving)
   let file := place / s!"{name}.out"
   let out := (← writtenOut dir file).map fun l => (l.splitOn " / thing:").headD ""
-  unless ← file.pathExists do return out.push s!"[INFO] program:{name} / written:no"
+  unless ← file.pathExists do return (out ++ (← out.mapM (located dir)).flatten).push s!"[INFO] program:{name} / written:no"
   return out.push s!"[INFO] program:{name} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
 
 /-- A guarantee of which the genus of the file does not tell is named when it is written out; one of which it does, is not. The guarantee
@@ -258,12 +259,12 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
     edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable.loadable {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
-a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
+nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
 def supplied (place : Path) : IO (Array String) := do
   let mut out := #[]
   for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/shelf/box", "domain/crate"), ("leaning", "library/standard/shelf/box", "library/other/shelf/crate"),
       ("lumped", "library/other/shelf/box", "library/other/shelf/crate"), ("shallow", "library/standard/box", ""),
-      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate")] do
+      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
     copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
@@ -282,13 +283,19 @@ def supplied (place : Path) : IO (Array String) := do
 
 /-- The libraries the language comes with, read where they stand: there the laws of the layout hold them. Each is read with all it supplies. -/
 def housed : IO (Array String) := do
-  let mut out := #[]
-  for l in (← (System.FilePath.mk ".." / "library" / "standard").readDir).qsort (·.fileName < ·.fileName) do
-    for d in (← l.path.readDir).qsort (·.fileName < ·.fileName) do
-      let said ← askOf d.path ""
-      let end' := if said.any failed then "[FAIL]" else "[OK]"
-      out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName}" ++ said.filter failed
-  return out
+  let ls := (← (System.FilePath.mk ".." / "library" / "standard").readDir).qsort (·.fileName < ·.fileName)
+  let looks ← ls.mapM fun l => do
+    let one ← IO.asTask (prio := .dedicated) do
+      let mut out := #[]
+      for d in (← l.path.readDir).qsort (·.fileName < ·.fileName) do
+        let said ← askOf d.path ""
+        let end' := if said.any failed then "[FAIL]" else "[OK]"
+        out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName}" ++ said.filter failed
+      return out
+    return (l.fileName, one)
+  looks.flatMapM fun (n, one) => do match ← IO.wait one with
+    | .ok out => pure out
+    | .error e => pure #[s!"[FAIL] library:{n} / code:part_failed / said:{toString e}"]
 
 /-- What a domain takes for granted of another is named; what it says of its own word, and what follows already, is not. -/
 def granted (place : Path) : IO (Array String) := do
@@ -302,25 +309,6 @@ def granted (place : Path) : IO (Array String) := do
     IO.FS.writeFile (dir / name / "it.cscl") ("\n".intercalate lines ++ "\n")
     IO.FS.writeFile (dir / name / "en.lexicon") ("\n".intercalate words ++ "\n")
   return keep (← askOf (dir / "box") "") ["FAIL", "already_follows", "hold_together"]
-
-/-- A program told in words that no system has of its own, and written out through the interpretation of these words: which commands it takes is told
-there and not in the program. With another number in the program, and nothing else changed, it gives that. The same words are interpreted for
-another system beside it, and a file of that one is written out too. -/
-def common (place : Path) (gives : Nat) : IO (Array String) := do
-  let dir := place / s!"common_{gives}"
-  freshly dir
-  given' dir
-  copyInto ("cases" / "common") dir
-  edit (dir / "greet" / "greet.cscl") (·.map (·.replace "(_, 7)" s!"(_, {gives})"))
-  let file := place / s!"common_{gives}.out"
-  let out ← writtenOut (dir / "greet_linux") file
-  unless ← file.pathExists do return out.push "[INFO] program:common / written:no"
-  let there := ((← ran file []).map (·.2.toNat)).getD 256
-  let out := out.push s!"{if there == gives then "[OK]" else "[FAIL]"} program:common / exits_with:{there}"
-  if gives != 7 then return out ++ keep (← askOf (dir / "system_windows") "") ["FAIL", "hold_together"]
-  -- The other system is not here to run it: that is done where it is. Here it is seen that all of it is told.
-  let other ← writtenOut (dir / "greet_windows") (place / s!"common_{gives}.exe")
-  return out ++ other.map (·.replace "word:runnable" "program:common_windows")
 
 /-- What a domain shields is not broken by another that uses it, however far round it goes about it. -/
 def shielded (place : Path) : IO (Array String) := do
@@ -342,7 +330,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, housed, granted place, shielded place, common place 7, common place 3, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",

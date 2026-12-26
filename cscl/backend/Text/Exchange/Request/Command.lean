@@ -80,7 +80,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       layDownCases
       return
     let laid ← match rules with
-      | some (b, rs) => some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library)) fun n => (domains.getD #[]).any fun d => d.name == n && d.inner)
+      | some (b, rs) => some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
+        (fun n => (domains.getD #[]).any fun d => d.name == n && d.inner) fun n => (domains.getD #[]).any fun d => d.name == n && d.settling)
       | none => pure none
     if let some l := laid then
       for (c, f, far, i) in l.claims do

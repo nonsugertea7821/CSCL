@@ -1,8 +1,0 @@
-noun routine "routine" with plural
-noun library "library" with plural
-noun invocation "invocation" with plural
-verb exported "exported" done before by
-verb invokes "invoke" s
-verb receives "receive" s
-verb quits "quit" s
-noun quitting "quitting" of invocation

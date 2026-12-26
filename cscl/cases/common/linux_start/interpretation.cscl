@@ -1,2 +1,0 @@
-begins   = system_assembly.begun[all] : system_assembly.begun { linux.runs(_, _) }
-started  = executable.loadable { system_assembly.performs(_, system.request) }
