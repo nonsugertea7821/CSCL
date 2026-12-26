@@ -120,9 +120,12 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
 | `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルを書き出す。付けていない保証は `without` に出す |
+| `sh cscl/run.sh compare origin/main library` | ライブラリを前の版と比べ、使う人に関わる変更と、その種類を出す。前の版には、git の版かディレクトリを書く |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 
 出力は、どれも `[状態] 名前:値 / 名前:[値, 値]` の形です。`[OK]`・`[YES]` は通ったこと、`[FAIL]` は断ったこと、`[OPEN]`・`[UNPROVED]` は、道具には決められなかったことを表します。
+
+変更の種類は 3 つです。`BREAKING` は、前にあった語や法則が消えたか変わった、または、通っていたものが断られうる変更です。`EXTENDING` は、増えただけの変更です。`KEEPING` は、使う人には何も変わらない変更です。断られないと言い切れないものは、`BREAKING` に入れます。
 
 ## 今できること
 

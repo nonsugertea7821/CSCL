@@ -137,6 +137,20 @@ fn newly_named(root: &Path, base: &str) -> Option<naming::Asking> {
     there(base).then(|| naming::asking(root, &git, base))
 }
 
+/// What is promised to those who rest on it, of which more is changed than the headers of the commits to be pushed tell.
+fn understated(root: &Path) -> Option<(&'static str, &'static str)> {
+    let headers = git(root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"]);
+    let there = |r: &str| run(root, "git", &["rev-parse", "--verify", "-q", r]).0;
+    let base = if there("@{upstream}") { "@{upstream}" } else { "origin/main" };
+    if headers.is_empty() || !there(base) {
+        return None;
+    }
+    ["library", "domain/backend/layout"].into_iter().filter(|p| !git(root, &["diff", "--name-only", base, "HEAD", "--", p]).is_empty()).find_map(|p| {
+        let found = run(root, "sh", &["cscl/run.sh", "compare", base, p]).1;
+        guard::understated(&headers, &found).map(|k| (p, k))
+    })
+}
+
 fn hook() -> i32 {
     let mut s = String::new();
     let _ = std::io::stdin().read_to_string(&mut s);
@@ -194,6 +208,8 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
             } else if let Some(h) = Some(git(&root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"])).filter(|_| guard::pushes(c)).as_deref().and_then(guard::unheaded) {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unheaded"), ("header", h), ("wanted", "[BREAKING|EXTENDING|KEEPING] of:what / key:value")]));
+            } else if let Some((what, kind)) = Some(c).filter(|c| guard::pushes(c)).and_then(|_| understated(&root)) {
+                deny(line("FAIL", &[("hook", "guard"), ("denied", "push_understated"), ("changed", what), ("wanted", kind), ("run", &format!("sh cscl/run.sh compare origin/main {what}"))]));
             } else if guard::pushes(c) {
                 // What is new since the last push is named as it is generally called: this holds nothing back, it is only told.
                 let told = newly_named(&root, "").map_or(vec![], |a| a.told(&transcript()));

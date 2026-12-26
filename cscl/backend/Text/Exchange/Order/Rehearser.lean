@@ -1,3 +1,4 @@
+import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Watcher
@@ -351,6 +352,28 @@ def shielded (place : Path) : IO (Array String) := do
   for d in ["vault", "shop"] do copyInto ("cases" / "shielded" / d) (dir / d)
   return keep (← askOf (dir / "shop") "") ["FAIL", "record:went_round", "hold_together"]
 
+/-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
+def compared (place : Path) : IO (Array String) := do
+  let words := ["noun box \"box\" with plural", "verb holds \"hold\" s", "noun wide \"wide\" of box"]
+  let base := ["box = object", "holds = morphism(box, number.integer)", "one_held = box[all] : box { holds[..1](_, number.integer) }", "wide = box { holds(_, 9) }"]
+  let lay (name : String) (lines words : List String) : IO Path := do
+    let dir := place / "compared" / name / "box"
+    IO.FS.createDirAll dir
+    IO.FS.writeFile (dir / "box.cscl") ("\n".intercalate lines ++ "\n")
+    IO.FS.writeFile (dir / "en.lexicon") ("\n".intercalate words ++ "\n")
+    return place / "compared" / name
+  freshly (place / "compared")
+  let old ← lay "first" base words
+  let swap (a b : String) := base.map (·.replace a b)
+  let mut out := #[]
+  for (name, lines, words) in [("reordered", base.reverse, words), ("set_apart", swap " { " "  {\n  ", words), ("renamed", swap "one_held" "held_once", words),
+      ("more", base ++ ["flat = box { holds(_, 1) }"], words), ("bounded", base ++ ["nears = morphism(box, box)", "one_near = box[all] : box { nears[..1](_, box) }"], words),
+      ("forced", base ++ ["nears = morphism(box, box)", "one_near = box[all] : box { nears(_, box) }"], words), ("narrowed", base ++ ["none_wide = box[all] : box { holds[0](_, 9) }"], words),
+      ("loosened", base.filter (!·.startsWith "one_held"), words), ("changed", swap "9" "8", words), ("respelled", base, words.map (·.replace "\"wide\"" "\"broad\""))] do
+    let new ← lay name lines words
+    out := out.push s!"[INFO] compared:{name} / {((← announced old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
+  return out
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
@@ -364,7 +387,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, joined place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, joined place, housed, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",

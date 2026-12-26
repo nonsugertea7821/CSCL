@@ -68,4 +68,5 @@ publisher = part { takes(order), takes(domain), takes(model), gives(text) }
 watcher   = part { takes(order), takes(text), gives(statement) }
 rehearser = part { takes(order), takes(domain), gives(refusal) }
 tester    = part { takes(order), gives(refusal) }
+announcer = part { takes(order), takes(source), gives(statement) }
 chooser   = part { takes(order), gives(request) }

@@ -26,6 +26,17 @@ pub fn unheaded(headers: &str) -> Option<&str> {
     headers.lines().find(|h| !h.is_ascii() || !form.is_match(h))
 }
 
+/// How much a kind of change takes away or adds, the most first.
+const KINDS: [&str; 3] = ["[BREAKING]", "[EXTENDING]", "[KEEPING]"];
+
+/// Is the kind that was found by comparing told by one of the headers, or a stronger one? Gives the one that was found if not.
+pub fn understated(headers: &str, found: &str) -> Option<&'static str> {
+    let of = |l: &str| KINDS.iter().position(|k| l.starts_with(k));
+    let found = found.lines().filter_map(of).min()?;
+    let told = headers.lines().filter_map(of).min().unwrap_or(KINDS.len());
+    (found < told).then(|| KINDS[found])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -36,6 +47,16 @@ mod tests {
         for h in ["new things", "[KEEPING] of:memory", "[OK] of:memory / adds:a", "[KEEPING] of:memory / adds:two words", "[KEEPING] of:memory / adds:語"] {
             assert_eq!(unheaded(h), Some(h));
         }
+    }
+
+    #[test]
+    fn kinds() {
+        let broken = "[INFO] lost:[box.wide]\n[BREAKING] of:[box] / lost:1";
+        assert_eq!(understated("[KEEPING] of:box / a:b\n[EXTENDING] of:box / a:b", broken), Some("[BREAKING]"));
+        assert_eq!(understated("[KEEPING] of:tool / a:b\n[BREAKING] of:box / a:b", broken), None);
+        assert_eq!(understated("[KEEPING] of:box / a:b", "[EXTENDING] of:[box] / added:1"), Some("[EXTENDING]"));
+        assert_eq!(understated("[KEEPING] of:box / a:b", "[KEEPING] of:nothing"), None);
+        assert_eq!(understated("[KEEPING] of:box / a:b", "[FAIL] command:compare / code:no_such_version"), None);
     }
 
     #[test]

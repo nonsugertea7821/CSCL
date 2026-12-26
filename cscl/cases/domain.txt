@@ -78,6 +78,16 @@ error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_
 [OK] library:windows / domain:windows / hold_together:yes
 [OK] library:windows / domain:windows_assembly / hold_together:yes
 [OK] library:windows / domain:windows_system / hold_together:yes
+[INFO] compared:reordered / KEEPING of:nothing
+[INFO] compared:set_apart / KEEPING of:nothing
+[INFO] compared:renamed / KEEPING of:box / renamed:1
+[INFO] compared:more / EXTENDING of:box / added:1
+[INFO] compared:bounded / EXTENDING of:box / added:2
+[INFO] compared:forced / BREAKING of:box / tightened:1 / added:1
+[INFO] compared:narrowed / BREAKING of:box / tightened:1
+[INFO] compared:loosened / BREAKING of:box / lost:1
+[INFO] compared:changed / BREAKING of:box / altered:1
+[INFO] compared:respelled / BREAKING of:box / reworded:1
 warning: [WARN] record:follows / code:already_follows / from:[crate.few]
 [INFO] facts:4 / hold_together:yes / size:1 / supposing:[box.guess]
 error: file:shop/shop.cscl / line:5 / [FAIL] record:leaked / code:contradicts / of:[vault.carried, vault.kept]

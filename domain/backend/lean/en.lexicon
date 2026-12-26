@@ -83,6 +83,7 @@ noun publisher "publisher" of part
 noun watcher "watcher" of part
 noun rehearser "rehearser" of part
 noun tester "tester" of part
+noun announcer "announcer" of part
 noun chooser "chooser" of part
 noun meaning "meaning" of data
 noun evidence "evidence" of data
