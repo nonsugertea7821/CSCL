@@ -291,7 +291,7 @@ structure Digest where
   number : UInt64
   whole : Option Whole := none
 
-/-- For words and records made of morphisms only. Two of them have the same content just when the numbers agree. -/
+/-- For every object, and for every word and record that is made by the notation. Two of them have the same content just when the numbers agree. -/
 initialize digests : SimplePersistentEnvExtension (Name × Option Digest) (Std.HashMap Name Digest) ←
   let add (m : Std.HashMap Name Digest) (e : Name × Option Digest) := match e.2 with | some s => m.insert e.1 s | none => m.erase e.1
   registerSimplePersistentEnvExtension { addEntryFn := add, addImportedFn := fun a => a.foldl (fun m l => l.foldl add m) {} }
@@ -299,32 +299,13 @@ initialize digests : SimplePersistentEnvExtension (Name × Option Digest) (Std.H
 abbrev Digests := Std.HashMap Name Digest
 def Digests.known (m : Digests) : Known := fun n => m[n]? >>= (·.whole)
 
-mutual
-/-- Is it said with morphisms only, and is what each word in it comes down to known? Then what is written the same is the same content, and what is
-written otherwise is another. -/
-def Target.plain (b : Book) (m : Digests) : Target → Bool
-  | .said _ _ _ x y => x.plain b m && y.plain b m
-  | .word n => (m.known n).isSome || (b.form? n).isNone
-  | .con g ds => ((m.known g).isSome || (b.form? g).isNone) && plainAll b m ds
-  | _ => true
-def Dif.plain (b : Book) (m : Digests) : Dif → Bool
-  | .mk _ r _ t => ((b.find? (·.name == r)).any (·.ends.isSome)) && t.plain b m
-def plainAll (b : Book) (m : Digests) : List Dif → Bool
-  | [] => true
-  | d :: ds => d.plain b m && plainAll b m ds
-end
-
 /-- A word of this form. -/
-def Digests.word (m : Digests) (b : Book) (g : Name) (ds : List Dif) : Option Digest :=
-  if (Target.con g ds).plain b m then some ⟨(Target.con g ds).seen m.known, some (Whole.of m.known g ds)⟩ else none
+def Digests.word (m : Digests) (g : Name) (ds : List Dif) : Digest := ⟨(Target.con g ds).seen m.known, some (Whole.of m.known g ds)⟩
 
 /-- An object, which is made of no other word. -/
 def Digests.object (m : Digests) (n : Name) : Digest := ⟨(Target.word n).seen m.known, none⟩
 
 /-- A record of this statement. -/
-def Digests.claim (m : Digests) (b : Book) (s : Statement) : Option Digest :=
-  let form : Target → Bool | .word _ | .con .. => true | _ => false
-  let t : Target := .said s.norm s.all s.denied s.subject s.says
-  if form s.subject && form s.says && t.plain b m then some ⟨t.seen m.known, none⟩ else none
+def Digests.claim (m : Digests) (s : Statement) : Digest := ⟨(Target.said s.norm s.all s.denied s.subject s.says).seen m.known, none⟩
 
 end Cscl

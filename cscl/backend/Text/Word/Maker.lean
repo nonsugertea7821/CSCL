@@ -22,7 +22,7 @@ def make (e : Entry) (cmd : Syntax) (object := false) : CommandElabM Unit := do
   let before ← getEnv
   let errors := (← get).messages.hasErrors
   let m : Digests := digests.getState before
-  let seen := if object then some (m.object e.name) else e.form.bind fun (g, ds) => m.word (entries.getState before) g ds
+  let seen := if object then some (m.object e.name) else e.form.map fun (g, ds) => m.word g ds
   modifyEnv (digests.addEntry · (e.name, seen))
   elabCommand cmd
   if (words.getState (← getEnv)).contains e.name then
