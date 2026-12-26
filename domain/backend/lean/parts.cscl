@@ -1,6 +1,7 @@
 part = object
 takes, gives = morphism(part, data)
 gives_once   = data[all] : data { gives[..1](part, _) }
+takes_some   = part[all] : part { takes[1..](_, data) }
 
 comparer = part { takes[2](concept), gives[0](data) }
 unfolder = part { takes(concept), gives(concept) }

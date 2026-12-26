@@ -269,7 +269,7 @@ def supplied (place : Path) : IO (Array String) := do
   for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box/box", "domain/crate"), ("leaning", "library/standard/box/box", "library/other/crate/crate"),
       ("lumped", "library/other/box/box", "library/other/box/crate"), ("misnamed", "library/other/shelf/box", ""), ("shallow", "library/standard/box", ""),
       ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate"),
-      ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", "")] do
+      ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", ""), ("lawless", "library/other/box/box", ""), ("idle", "domain/box", "")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
     copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
@@ -282,11 +282,14 @@ def supplied (place : Path) : IO (Array String) := do
     -- One that declares no object of its own, and one whose morphism goes between what others declare.
     let own := if name == "barren" then [] else ["box = object"]
     let sized := if ["barren", "borrowed"].contains name then "sized = morphism(number.integer, number.integer)" else "sized = morphism(box, number.integer)"
-    lay tried (own ++ [sized] ++ under) ((own.map fun _ => "noun box \"box\" with plural") ++ ["verb sized \"measure\" s"] ++ under.map fun _ => "verb lies_in \"lie\" s before in")
+    -- One of which no law speaks.
+    let laws := if name == "lawless" then [] else if name == "idle" then ["small = box { sized(_, 1) }"] else
+      [s!"one_size = {if ["barren", "borrowed"].contains name then "number.integer[all] : number.integer" else "box[all] : box"} \{ sized[..1](_, number.integer) }"]
+    lay tried (own ++ [sized] ++ under ++ laws) ((own.map fun _ => "noun box \"box\" with plural") ++ (if name == "idle" then ["noun small \"small\" of box"] else []) ++ ["verb sized \"measure\" s"] ++ under.map fun _ => "verb lies_in \"lie\" s before in")
     if on.endsWith "crate" then lay on ["crate = object"] ["noun crate \"crate\" with plural"]
     if on.endsWith "number" then lay on ["zero = object"] ["noun zero \"zero\" with plural"]
     let said ← askOf (System.FilePath.mk s!"{dir}/{tried}") ""
-    out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
+    out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter fun l => failed l || (l.splitOn "idle:").length > 1).map (·.replace s!"{dir}/" "")
   return out
 
 /-- An interpretation in a library is called by the two domains it joins, that of its library before the other; and it rests on both. -/

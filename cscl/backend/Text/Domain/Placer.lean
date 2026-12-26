@@ -48,6 +48,8 @@ structure Placed where
   relations : Array (Name × String × Array Name × Nat)
   /-- Of what a configuration rests on: each domain that is interpreted in more than one way, none of which it admits, with the ways. -/
   unchosen : Array (String × Array String)
+  /-- The morphisms of one's own domains that a word is defined by and no law speaks of: such a word tells nothing apart. -/
+  idle : Array Name
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
@@ -119,20 +121,27 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       d := d'.line relates i j
       for (o, k) in objects do if ends.contains o then d := d.line joins j k
       relations := relations.push (r, n, ends, j)
+  let employs ← word "employs"
   let mut claims := #[]
+  let mut employed : Array Name := #[]
   for f in files do
     let (d', i) := d.add (.thing file)
     d := d'
     for c in f.claims do
-      -- A word that is declared between two domains spans both, and so does what is said with it.
+      -- A word that is declared between two domains spans both, and so does what is said with it. Where a domain has objects of its own, its
+      -- morphisms start or end there: what is said with them spans what it speaks of, not all that the domain rests on.
       let own := filesOf env ws files c
-      let used := (own ++ if own.contains f.name then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
+      let between := own.contains f.name && !f.declares.any fun r => (known.find? (·.name == r)).any (·.ends.isNone)
+      let used := (own ++ if between then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
       let far := used.filter fun g => !used.any (rests · g)
       let (d', j) := d.add (.thing record)
       d := d'.line setIn j i
       for (n, k) in domains do if n == f.name then d := d.line bears k j
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
+      let reached := reach env ws c
+      employed := employed ++ (relations.filter fun (r, _, _) => reached.contains r).map (·.1)
+      for (r, n, _, k) in relations do if n == f.name && reached.contains r then d := d.line employs j k
   -- The ways in which a domain is interpreted that says nothing of files: what rests on the bytes already needs none to be in one. One's own
   -- interpretation is a way too, and it is known by what it spans.
   let (candidate, construes, admits) := (← word "candidate", ← word "construes", ← word "admits")
@@ -145,7 +154,9 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       d := d'.line construes j i
       for (c, k) in domains do if settling c && rests c w then d := d.line admits k j
     if all.length ≥ 2 && domains.any fun (c, _) => settling c && rests c n && !all.any (rests c) then unchosen := unchosen.push (n, all.toArray)
-  return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen }
+  let defined := (files.filter fun f => (library f.name).isNone).flatMap fun f => (ws.filter (·.getPrefix == space ++ .mkSimple f.name)).filter fun w => !f.declares.contains w && !f.claims.contains w
+  let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
+  return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
 
 /-- The interpretations that stand in the libraries, by the domain each is called by after its own: `linux_system` is one of `system`. -/
 def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array (String × Array String)) :=

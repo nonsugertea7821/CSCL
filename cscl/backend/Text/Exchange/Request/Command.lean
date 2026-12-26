@@ -95,6 +95,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
             logErrorAt p m!"[FAIL] domain:{n} / code:norm_not_met / norm:{r.name.said} / rests_on:[{", ".intercalate on.toList}]"
+      unless l.idle.isEmpty do logInfoAt p m!"[INFO] idle:[{", ".intercalate (l.idle.map (·.said)).toList}] / code:no_law_speaks_of"
       for (n, ways) in l.unchosen do logInfoAt p m!"[INFO] domain:{n} / chosen:none / one_of:[{", ".intercalate ways.toList}]"
       for (m, f, ends, i) in l.relations do
         for r in l.rules do
