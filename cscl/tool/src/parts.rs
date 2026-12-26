@@ -1,5 +1,6 @@
-//! Where the files of the backend have to stand. Their parts are described in `domain/backend`: what each takes and gives. A part stands
-//! in the directory of the last kind of data it speaks of, under its own name, and uses nothing of a kind that comes after its own.
+//! Where the files of the backend have to stand. Their parts are described in `domain/backend`: what each takes and gives. A directory is
+//! the way through the classes of data down to a kind; a part stands in that of the last kind it speaks of, under its own name, and uses
+//! nothing of a kind that comes after its own.
 use crate::line::line;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -14,33 +15,44 @@ fn title(word: &str) -> String {
     word[..1].to_uppercase() + &word[1..]
 }
 
-/// The definitions of a source whose last genus is `genus`: each name with what it is defined by, in their order.
-fn defined<'a>(text: &'a str, genus: &str) -> Vec<(&'a str, &'a str)> {
-    let mut found: Vec<(&str, &str)> = vec![];
+/// The definitions of a source that go back to `root`: each name with its genus and what it is defined by, in their order.
+fn defined<'a>(text: &'a str, root: &str) -> Vec<(&'a str, &'a str, &'a str)> {
+    let mut found: Vec<(&str, &str, &str)> = vec![];
     for l in text.lines() {
         let Some((name, what)) = l.split_once(" = ").map(|(n, w)| (n.trim(), w.trim())) else { continue };
-        let Some((head, _)) = what.split_once(" {") else { continue };
+        let Some((genus, _)) = what.split_once(" {") else { continue };
         // A definition ends with its brace; a statement goes on after it.
-        if what.ends_with('}') && !what.contains(" : ") && (head == genus || found.iter().any(|(n, _)| *n == head)) {
-            found.push((name, what));
+        if what.ends_with('}') && !what.contains(" : ") && (genus == root || found.iter().any(|(n, _, _)| *n == genus)) {
+            found.push((name, genus, what));
         }
     }
     found
 }
 
-/// The kinds of data in their order, and the files there have to be, without their endings.
+/// The place of each kind of data in their order, and the files there have to be, without their endings.
 fn told(data: &str, parts: &str) -> (Vec<String>, BTreeSet<String>) {
-    let kinds: Vec<&str> = defined(data, "data").iter().map(|(n, _)| *n).collect();
-    let files = defined(parts, "part").into_iter().filter_map(|(name, what)| {
-        let last = words(what).filter_map(|w| kinds.iter().position(|k| *k == w)).max()?;
-        Some(format!("{}/{}", title(kinds[last]), title(name)))
+    let mut kinds: Vec<(&str, String)> = vec![];
+    for (name, genus, _) in defined(data, "data") {
+        let above = kinds.iter().find(|(k, _)| *k == genus).map(|(_, p)| format!("{p}/")).unwrap_or_default();
+        kinds.push((name, above + &title(name)));
+    }
+    let files = defined(parts, "part").into_iter().filter_map(|(name, _, what)| {
+        let last = words(what).filter_map(|w| kinds.iter().position(|(k, _)| *k == w)).max()?;
+        Some(format!("{}/{}", kinds[last].1, title(name)))
     });
-    (kinds.iter().map(|k| title(k)).collect(), files.collect())
+    let files = files.collect();
+    (kinds.into_iter().map(|(_, p)| p).collect(), files)
 }
 
 /// `there`: each file with the text of it.
 fn held(kinds: &[String], files: &BTreeSet<String>, there: &[(String, String)]) -> Vec<String> {
-    let rank = |f: &str| kinds.iter().position(|k| k == f.split('/').next().unwrap());
+    // The kind a file is of: its own, or the one whose directory it stands in.
+    let rank = |f: &str| {
+        let dir = f.split("/Test/").next().unwrap();
+        let of = |p: &str| kinds.iter().position(|k| k == p);
+        of(dir).or_else(|| of(dir.rsplit_once('/')?.0))
+    };
+    let own = |f: &str| kinds.iter().any(|k| k == f);
     let mut bad = vec![];
     for f in files.iter().filter(|f| !there.iter().any(|(g, _)| g == *f)) {
         bad.push(line("FAIL", &[("part", f), ("code", "no_file"), ("told_in", PLACE)]));
@@ -48,7 +60,7 @@ fn held(kinds: &[String], files: &BTreeSet<String>, there: &[(String, String)]) 
     for (f, text) in there {
         let test = f.contains("/Test/");
         // A kind of data has a file for what it is itself.
-        if rank(f).is_none() || (f.contains('/') && !test && !files.contains(f)) {
+        if rank(f).is_none() || (!own(f) && !test && !files.contains(f)) {
             bad.push(line("FAIL", &[("file", f), ("code", "no_such_part"), ("told_in", PLACE)]));
         }
         for i in text.lines().filter_map(|l| l.strip_prefix("import ")).map(|i| i.trim().replace('.', "/")).filter(|i| i != "Lean" && !test) {
@@ -78,7 +90,7 @@ pub fn astray(root: &Path) -> Vec<String> {
     let (data, parts) = (source("data.cscl"), source("parts.cscl"));
     let (kinds, files) = told(&data, &parts);
     let mut there = vec![];
-    below(&root.join("cscl"), "", &mut there);
+    below(&root.join("cscl/backend"), "", &mut there);
     there.sort();
     if files.is_empty() {
         return vec![line("FAIL", &[("file", PLACE), ("code", "no_parts")])];
@@ -90,7 +102,7 @@ pub fn astray(root: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
-    const DATA: &str = "data = object\nconcept = data { made_of(data) }\ntext    = data { written_in(tongue) }\nsource  = text { made_of(concept) }\nread = data { meets(data, _) }[all] : data { made_of(data) }";
+    const DATA: &str = "data = object\nmeaning = data { written_in[0](tongue) }\nconcept = meaning { made_of(data) }\ntext    = data { written_in(tongue) }\nsource  = text { made_of(concept) }\nread = data { meets(data, _) }[all] : data { made_of(data) }";
     const PARTS: &str = "reader = part { takes(text), gives(concept) }\nshaper = part { takes(source), gives(concept) }";
 
     fn there(l: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -100,17 +112,17 @@ mod tests {
     #[test]
     fn place_follows_from_role() {
         let (kinds, files) = told(DATA, PARTS);
-        assert_eq!(kinds, ["Concept", "Text", "Source"]);
-        assert_eq!(files.iter().map(String::as_str).collect::<Vec<_>>(), ["Source/Shaper", "Text/Reader"]);
+        assert_eq!(kinds, ["Meaning", "Meaning/Concept", "Text", "Text/Source"]);
+        assert_eq!(files.iter().map(String::as_str).collect::<Vec<_>>(), ["Text/Reader", "Text/Source/Shaper"]);
     }
 
     #[test]
     fn what_stands_elsewhere_is_told() {
         let (kinds, files) = told(DATA, PARTS);
         let held = |l: &[(&str, &str)]| held(&kinds, &files, &there(l)).join("\n");
-        assert_eq!(held(&[("Concept", "import Lean"), ("Text/Reader", "import Concept"), ("Source/Shaper", "import Text.Reader"), ("Text/Test/Old", "import Source.Shaper")]), "");
-        assert!(held(&[("Text/Reader", "import Source.Shaper"), ("Source/Shaper", "")]).contains("uses_what_comes_after"));
+        assert_eq!(held(&[("Meaning/Concept", "import Lean"), ("Text/Reader", "import Meaning.Concept"), ("Text/Source/Shaper", "import Text.Reader"), ("Text/Test/Old", "import Text.Source.Shaper")]), "");
+        assert!(held(&[("Text/Reader", "import Text.Source.Shaper"), ("Text/Source/Shaper", "")]).contains("uses_what_comes_after"));
         assert!(held(&[("Text/Reader", ""), ("Text/Shaper", "")]).contains("no_file"));
-        assert!(held(&[("Text/Reader", ""), ("Source/Shaper", ""), ("Other", "")]).contains("no_such_part"));
+        assert!(held(&[("Text/Reader", ""), ("Text/Source/Shaper", ""), ("Other", "")]).contains("no_such_part"));
     }
 }

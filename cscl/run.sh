@@ -16,5 +16,5 @@ if [ ! -d "$lean" ]; then
   rm -rf "$new"; trap - EXIT
 fi
 export PATH="$lean/bin:$PATH"; export LEAN_SYSROOT="$lean"
-built=$(cd "$here" && lake build -q --log-level=error cscl 2>&1) || { echo "$built"; stop not_built; }
+built=$(cd "$here/backend" && lake build -q --log-level=error cscl 2>&1) || { echo "$built"; stop not_built; }
 exec "$here/../.cache/backend/bin/cscl" "$@"

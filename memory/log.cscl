@@ -372,3 +372,4 @@ genus_displayed = interpretation { because(file_named), saying(must(genus[all] :
 genus_missing   = report { because(genus_displayed), saying(genus[1..] : genus { displays[0](directory, _) }) }
 genus_parted = interpretation { because(genus_displayed), saying(must(genus[all] : genus { displays[1](directory, _) })) }
 genus_tried  = report { because(genus_parted), saying(directory[1..] : directory { displays[0](_, genus) }) }
+genus_shown = report { because(genus_parted), saying(genus[1..] : genus { displays[1](directory, _) }) }

@@ -10,7 +10,7 @@ verb meets "meet" s
 verb denies "reject" s
 verb names "name" s
 verb asks "ask" s
-verb begins "begin" s
+verb backs "back" s
 verb takes "take" s
 verb gives "give" s
 noun element "element" of data
@@ -83,3 +83,6 @@ noun watcher "watcher" of part
 noun rehearser "rehearser" of part
 noun tester "tester" of part
 noun chooser "chooser" of part
+noun meaning "meaning" of data
+noun evidence "evidence" of data
+noun exchange "exchange" of data

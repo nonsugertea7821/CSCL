@@ -1,26 +1,32 @@
 data, tongue = object
 written_in   = morphism(data, tongue)
-made_of, measures, translates, proves, meets, denies, names, asks, begins = morphism(data, data)
+made_of, measures, translates, proves, meets, denies, names, asks, backs = morphism(data, data)
 
-element     = data { made_of[0](data) }
-concept     = data { made_of(element) }
-statement   = data { made_of[2](concept) }
-trait       = data { measures(concept) }
-text        = data { written_in(tongue) }
-proposition = data { translates(statement) }
-reason      = data { proves(proposition) }
-model       = data { meets(concept) }
-refusal     = data { denies(text) }
-source      = text { made_of(statement) }
-word        = data { names(concept) }
-domain      = data { made_of(source) }
-request     = data { asks(statement) }
-order       = text { begins(request) }
+meaning   = data { written_in[0](tongue), backs[0](_, data) }
+element   = meaning { made_of[0](data) }
+concept   = meaning { made_of(element) }
+statement = meaning { made_of[2](concept) }
+
+evidence    = data { written_in[0](tongue), backs(_, data) }
+trait       = evidence { measures(concept) }
+proposition = evidence { translates(statement) }
+reason      = evidence { proves(proposition) }
+model       = evidence { meets(concept) }
+
+text    = data { written_in(tongue) }
+refusal = text { denies(text) }
+source  = text { made_of(statement) }
+word    = text { names(concept) }
+domain  = text { made_of(source) }
+
+exchange = text { asks(_, data) }
+request  = exchange { asks(statement) }
+order    = exchange { asks(request) }
 
 proves_one    = data[all] : data { proves[..1](_, data) }
 names_one     = data[all] : data { names[..1](_, data), names[..1](data, _) }
-met_unwritten = data { meets(data, _) }[all] : data { written_in[0](tongue) }
-denied_text   = data { denies(data, _) }[all] : data { written_in(tongue) }
 measured_made = data { measures(data, _) }[all] : data { made_of(data) }
 translated    = data { translates(data, _) }[all] : data { made_of[2](data) }
-asked         = data { asks(data, _) }[all] : data { translates(data, _) }
+met_unwritten = data { meets(data, _) }[all] : data { written_in[0](tongue) }
+denied_text   = data { denies(data, _) }[all] : text
+asked         = statement { asks(data, _) }[all] : data { translates(data, _) }

@@ -8,7 +8,7 @@ if not exist "%lean%" (
 )
 set "PATH=%lean%\bin;%PATH%"
 set "LEAN_SYSROOT=%lean%"
-pushd "%~dp0"
+pushd "%~dp0backend"
 lake build -q --log-level=error cscl
 if errorlevel 1 (popd& echo [FAIL] tool:lean / code:not_built 1>&2& exit /b 1)
 popd
