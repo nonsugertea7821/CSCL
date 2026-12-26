@@ -1,0 +1,89 @@
+import Refusal.Keeper
+import Refusal.Namesake
+import Text.Sayer
+import Trait.Digester
+
+/-! Takes a statement and lays it down under a name, if nothing refuses it. A statement is a content of its own, so the same thing cannot be laid down
+twice under two names. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- What is claimed in one source can be held against each other when all of it is laid down: one case then serves many. Here is what
+waits for that, each with what it was laid down after; `none` where each is held against what is before it at once. -/
+initialize waiting : IO.Ref (Option (Array (Ident × Record × Array Record))) ← IO.mkRef none
+
+/-- Does it follow from what was laid down before it? -/
+def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  if let some g ← grounds same (← r.what.term) (b.drawnAgainst · r.what) (of' := some r.what) then
+    logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+
+/-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
+def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
+  let new : Record := { name := ← fresh i, what }
+  let b : Book := entries.getState (← getEnv)
+  let text ← match b.say what with
+    | .ok t => pure t
+    | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
+  let before ← getEnv
+  let t ← what.term
+  if let some d := what.digest b (digests.getState before) then modifyEnv (digests.addEntry · (new.name, d))
+  -- The content is a word of its own, so a second one of the same content is refused.
+  elabCommand (← `(@[word] def $i : Prop := $(← if what.norm then `(ToHold $t) else pure t)))
+  unless (words.getState (← getEnv)).contains new.name do
+    setEnv before
+    return none
+  let near ← bearing (records.getState (← getEnv)) what
+  let same := near.filter (·.what.norm == what.norm)
+  if let some l := (← waiting.get) then if !what.norm && !near.any (·.what.norm) then
+    waiting.set (some (l.push (i, new, same)))
+    modifyEnv (records.addEntry · new)
+    return some text
+  -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
+  -- every subject taken to be there, or "every" would never disagree.
+  let no ← `(False)
+  let denied ← `(¬ $t)
+  let against (rs : Array Record) : CommandElabM Bool := do
+    if (← grounds rs denied (of' := some what)).isSome then return true
+    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
+  let fine ← agree (same.push new)
+  if ← (do if fine then return false else against same) then
+    let mut keep := same
+    for r in same do
+      let less := keep.filter (·.name != r.name)
+      if ← against less then keep := less
+    setEnv before
+    throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
+  -- Where there is a case against it, it does not follow.
+  -- What is found out here is but a warning. Where no case of the many was found, none is looked for against one of them: it would be as large.
+  -- Nor are they looked for long where there are many: only what follows from one of them alone is told then.
+  let many := 40 < same.size
+  let new' := (!fine && many) || b.drawnAgainst same what || !many && (b.without same none what).isSome
+  if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what) (of' := some what)) then
+    logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+  unless what.norm do
+    let norms := near.filter (·.what.norm)
+    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
+      logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
+  modifyEnv (records.addEntry · new)
+  return some text
+
+/-- Is what waited laid down without a fault? If not, or if it cannot be told from one look at all of it, each has to be looked at by itself. -/
+def settled : CommandElabM Bool := do
+  let some l := (← waiting.get) | return true
+  waiting.set none
+  if (← get).messages.hasErrors then return false
+  let b : Book := entries.getState (← getEnv)
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  unless l.isEmpty do unless ← agree facts do return false
+  if (← sameAsAbove ((b.filter (·.form.isSome)).map (·.name))).isSome then return false
+  let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
+    b.drawnAgainst same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
+  for (i, r, same, new) in looks do unless new.get do spare i same r
+  return true
+
+end Cscl

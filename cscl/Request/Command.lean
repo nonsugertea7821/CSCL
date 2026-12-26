@@ -1,0 +1,173 @@
+import Domain.Orderer
+import Model.Observer
+import Request.Explainer
+import Refusal.Breaker
+import Refusal.Mirror
+import Request.Asker
+import Request.Guesser
+import Request.Shower
+import Request.Writer
+
+/-! `#shape`: takes what is asked for on the line of a command and has the other parts do it.
+
+Asking is no part of the notation: it is a transition, from a question to an answer with its proof. `ask` holds its place until the notation of
+transitions is there. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
+syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
+
+@[command_elab shapeCmd] def elabShape : CommandElab
+  | `(#shape $ps,* in $d:str $[first $upto]? $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+    let env ← getEnv
+    let space ← getCurrNamespace
+    let p : TSyntax `str := ps.getElems.back!
+    -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
+    let domains : Option (Array Domain) ← withRef p (domainsAt p.getString)
+    let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
+    takeUpCases
+    let before := kept.getState (← getEnv)
+    for x in domains.getD #[] do
+      if let some (_, m, _) := before.find? (·.1 == x.name) then
+        unless m == (← markOf x d.getString) do throwErrorAt p "[FAIL] domain:{x.name} / code:changed_since"
+    let sources : Array (Name × String × Array (String × String)) ← match domains with
+      | some ds => pure (ds.map fun d => (space ++ .mkSimple d.name, d.name, d.files))
+      | none => ps.getElems.mapM fun p => return (space, p.getString, #[(p.getString, ← IO.FS.readFile p.getString)])
+    let rules ← if let some r := (laidDownFor.getState (← getEnv))[0]? then pure (some r) else
+      if sources.size > 1 || upto.isSome then some <$> withRef d layout else pure none
+    if let some r := rules then if upto.isSome && before.isEmpty then modifyEnv (laidDownFor.addEntry · r)
+    match domains with
+      | some ds => for x in ds do unless before.any (·.1 == x.name) do dictionary (lexiconOf x d.getString) (.mkSimple x.name)
+      | none => dictionary d.getString
+    let mut files : Array Source := #[]
+    for (at', name, texts) in sources do
+      inside at'
+      if let some (_, _, s) := before.find? (·.1 == name) then
+        files := files.push s
+        continue
+      let before := ((declared.getState (← getEnv)).size, (records.getState (← getEnv)).size)
+      let layDown : CommandElabM Unit := do
+        for (path, text) in texts do
+          let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
+          let stmts ← readSigned text path `shape_stmt
+          for (s, l) in stmts do
+            try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+          for n in commentLines (← sign "remark") text do
+            let near := stmts.find? fun (_, l) => n ≤ l
+            logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
+      -- All of it is laid down and looked at together; where that finds a fault, it is done again, each looked at as it comes.
+      let start ← get
+      modify fun s => { s with messages := {} }
+      waiting.set (some #[])
+      layDown
+      if ← withRef p settled then modify fun s => { s with messages := start.messages ++ s.messages }
+      else
+        set start
+        layDown
+      let env ← getEnv
+      let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
+      files := files.push s
+      if let some x := (domains.getD #[]).find? (·.name == name) then
+        let m ← markOf x d.getString
+        modifyEnv (kept.addEntry · (name, m, s))
+    if upto.isSome then
+      layDownCases
+      return
+    let laid ← match rules with
+      | some (b, rs) => some <$> withRef p (laidOut files b rs space)
+      | none => pure none
+    if let some l := laid then
+      for (c, f, far, i) in l.claims do
+        for r in l.rules do
+          if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
+            logErrorAt p m!"[FAIL] file:{f} / of:{c.said} / code:norm_not_met / norm:{r.name.said} / spans:[{", ".intercalate far.toList}]"
+    if let some moved ← automorphism then
+      let one (p : Name × Name) := p.1.said ++ "->" ++ p.2.said
+      logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""
+    for (w, code, r) in ← withRef p breaches do
+      logErrorAt p m!"[FAIL] word:{w.said} / code:{code} / of:{r.said}"
+    if shown.isSome then showWords env
+    let m ← written
+    for l in (ls.map (·.getElems)).getD #[] do
+      let c := Target.word (← known l)
+      logInfo m!"[LIST] of:{l.getId} / records:[{", ".intercalate ((m.texts.filter fun w => m.meets (.word w) c).map (·.said)).toList}]"
+    let (e, ws) := (← getEnv, words.getState (← getEnv))
+    let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
+    let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
+    logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
+    -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
+    let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+    unless facts.isEmpty do
+      let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
+      let b : Book := entries.getState (← getEnv)
+      let beside ← b.drawnBeside facts
+      let found := match World.find b (facts.map (·.what)) there [] with
+        | some (n, _) => s!"yes / size:{n}"
+        | none => if beside || b.drawnTogether facts then "yes" else
+          -- Of which no case was found, taken for itself: there the others may leave no room.
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.caseFor facts r.what.subject).isNone
+          s!"unknown / no_case_of:{names none'}"
+      logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
+    let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
+    for q in asked do
+      for (s, _) in ← readSigned q.getString "ask" `shape_said do
+        try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
+    -- What was seen: is there a case of it in which all that is claimed holds?
+    let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
+    let mut refused : Array (Nat × Statement) := #[]
+    let mut count := 0
+    for f in seen do
+      for (s, _) in ← readSigned f.getString "fit" `shape_said do
+        count := count + 1
+        try refused ← withRef f <| do
+          let s ← shapeSaid s
+          let b : Book := entries.getState (← getEnv)
+          let text := match b.say s with | .ok t => t | .error m => m
+          let whole := b.seen s
+          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return refused
+          else
+            let against := match b.breaks facts whole s with
+              | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.said)}]"
+              | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.said) ++ ["itself"])}]"
+              | none => ""
+            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
+            return refused.push (count, s)
+        catch e => logErrorAt f e.toMessageData
+    -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
+    if review.isSome then
+      let env ← getEnv
+      let b : Book := entries.getState env
+      let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
+      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
+      let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
+      for (r, shut) in tasks do
+        let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
+        logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
+    let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
+    let mut found : Found := #[]
+    for y in whys do
+      for (s, _) in ← readSigned y.getString "why" `shape_said do
+        try found ← withRef y <| do reasons (← shapeSaid s) found
+        catch e => logErrorAt y e.toMessageData
+    for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
+    if let (some w, some ms, some o) := (w, ms, o) then
+      try
+        if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
+        let ms ← ms.mapM known
+        unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
+        let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
+        IO.FS.writeBinFile o.getString bytes
+        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes"
+      catch e => logErrorAt w e.toMessageData
+    inside space
+    setEnv env
+  | _ => throwUnsupportedSyntax
+
+end Cscl

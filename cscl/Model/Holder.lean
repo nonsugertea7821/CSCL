@@ -1,0 +1,79 @@
+import Model.Finder
+import Statement
+
+/-! Takes a drawing and tells whether statements hold in it; gives one in which they do. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+def Book.rules (rs : Array Record) (b : Book) (each : Bool := false) : List (Target × List Dif) :=
+  let all := (rs.toList.filter fun r => r.what.all && !r.what.denied).map fun r => (r.what.subject, (b.flat r.what.says).2)
+  -- Where there is at most one thing to go to, all that is told of it is told of the same: it is looked for by all of it together.
+  let one (r : Name) (u : Bool) := all.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
+  -- `each`: after that by each alone, where nothing is chosen: what one of them finds is the one of which the others are asked.
+  let joined := all.map fun (s, ds) => (s, ds.flatMap fun
+    | .mk .some r u (.con g es) => if !one r u then [.mk .some r u (.con g es)] else
+      let whole := all.flatMap fun (s', ds') => if !s.beq s' then [] else ds'.flatMap fun
+        | .mk .some r' u' (.con g' es') => if r == r' && u == u' && (b.flat (.word g)).1 == (b.flat (.word g')).1 then (b.flat (.con g' es')).2 else []
+        | _ => []
+      .mk .some r u (.con g whole) :: if !each || whole.length == (b.flat (.con g es)).2.length then [] else [.mk .some r u (.con g es)]
+    | d => [d])
+  joined
+
+/-- Does the statement, its words written out, hold in the drawing? -/
+def Sight.holdsIn (b : Sight) (d : Drawing) (s : Statement) : Option Bool := do
+  let each ← (List.range d.spots.size).mapM fun i => do
+    if !(← b.counts d s.subject i []) then return s.all
+    return (← b.counts d s.says i []) != s.denied
+  return if s.all then each.all id else each.any id
+
+/-- Does the statement hold in the drawing? -/
+def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool :=
+  b.sight.holdsIn d { s with subject := b.deep s.subject, says := b.deep s.says }
+
+/-- Do they all hold in it? What the words stand for is looked up once for all of them. -/
+def Sight.allHold (sight : Sight) (d : Drawing) (rs : List Record) : Option Bool := rs.allM fun r => sight.holdsIn d r.what
+def Book.allHold (b : Book) (d : Drawing) (rs : List Record) : Option Bool := b.sight.allHold d rs
+
+/-- How many things and numbers it speaks of. -/
+partial def Target.parts : Target → Nat
+  | .con _ ds => ds.foldl (fun n (.mk _ _ _ t) => n + t.parts) 1
+  | _ => 1
+
+mutual
+/-- What is told, with "some" in place of "no". -/
+partial def Target.unbarred : Target → Target
+  | .con g ds => .con g (ds.map Dif.unbarred)
+  | t => t
+partial def Dif.unbarred : Dif → Dif
+  | .mk q r u t => .mk (if q == .no then .some else q) r u t.unbarred
+end
+
+/-- Where laws tell two cases apart of which one denies what the other says, a drawing falls into the one that denies, as nothing is drawn
+that is not asked for. These are the other ones: what is of the genus is of that kind. -/
+def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
+  let heads := (rs.toList.filter (·.what.all)).filterMap fun r => match r.what.subject with
+    | .word n | .con n _ => (b.form? n).map fun (g, ds) => (g, ds)
+    | _ => none
+  heads.filterMap fun (g, ds) =>
+    let one := Target.con g ds
+    if heads.any fun (h, es) => !one.beq (.con h es) && one.beq (Target.con h es).unbarred then some (.word g, ds) else none
+
+/-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. `suppose` only
+guides the drawing: that it holds is not asked. -/
+def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false)
+    (suppose : List (Target × List Dif) := []) : Bool :=
+  let b := b.bare
+  ((b.drawing s (suppose ++ Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
+
+/-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be drawn. -/
+def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × Drawing) :=
+  let b := b.bare
+  let found := [false, true].filterMap fun fresh => (b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh) (apart := true)).map fun (d, _) =>
+    ((rs.toList.filter fun r => b.holdsIn d r.what != some true).map (·.name), b.holdsIn d also != some true, d)
+  found.foldl (fun least x => match least with | some y => if x.1.length < y.1.length then some x else least | none => some x) none
+
+end Cscl

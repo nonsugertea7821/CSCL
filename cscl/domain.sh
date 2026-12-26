@@ -13,9 +13,9 @@ file=$(mktemp --suffix=.lean); trap 'rm -f "$file"' EXIT
 clean() { sed "s/^.*\.lean:[0-9:]* //; s,$(dirname "$place")/,,g; /^error/{/\[FAIL\]/!s/^error[^:]*: /error: [FAIL] code:refused \/ /}"; }
 grammar=$(printf '#dictionary "dict/%s.cscl"\n#dictionary "dict/lean.cscl"' "$tongue")
 write() { printf 'import %s\nnamespace Memory\nopen Cscl\n%s\nend Memory\n' "$1" "$2"; }
-from=Shape; before=$grammar
+from=Request.Command; before=$grammar
 base=$(cat "$out/sum" "dict/$tongue.cscl" dict/lean.cscl | cksum | tr -d ' ')
-write Shape "$grammar
+write Request.Command "$grammar
 #domains \"$place\" in \"$tongue\"" > "$file"
 lean $load "$file" 2>/dev/null | sed -n 's/.*\[DOMAIN\] \(.*\) \(.*\)/\1 \2/p' > "$file.list"
 n=0

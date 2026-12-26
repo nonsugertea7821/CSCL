@@ -350,3 +350,5 @@ title = object
 decided_by = morphism(title, work)
 title_decided = interpretation { because(file_named), saying(must(title[all] : title { decided_by[1](_, work) })) }
 role_written = report { because(title_decided), saying(title[1..] : title { decided_by[1](_, work) }) }
+work_placed = interpretation { because(backend_parted), saying(must(work[all] : work { done_by(_, module) })) }
+backend_moved = report { because(work_placed), meeting(backend_parted), saying(work[all] : work { done_by[1](_, module) }) }

@@ -1,0 +1,25 @@
+data, tongue = object
+written_in   = morphism(data, tongue)
+made_of, measures, translates, proves, meets, denies, names, asks = morphism(data, data)
+
+element     = data { made_of[0](data) }
+concept     = data { made_of(element) }
+statement   = data { made_of[2](concept) }
+trait       = data { measures(concept) }
+text        = data { written_in(tongue) }
+proposition = data { translates(statement) }
+reason      = data { proves(proposition) }
+model       = data { meets(concept) }
+refusal     = data { denies(text) }
+source      = text { made_of(statement) }
+word        = data { names(concept) }
+domain      = data { made_of(source) }
+request     = data { asks(statement) }
+
+proves_one    = data[all] : data { proves[..1](_, data) }
+names_one     = data[all] : data { names[..1](_, data), names[..1](data, _) }
+met_unwritten = data { meets(data, _) }[all] : data { written_in[0](tongue) }
+denied_text   = data { denies(data, _) }[all] : data { written_in(tongue) }
+measured_made = data { measures(data, _) }[all] : data { made_of(data) }
+translated    = data { translates(data, _) }[all] : data { made_of[2](data) }
+asked         = data { asks(data, _) }[all] : data { translates(data, _) }

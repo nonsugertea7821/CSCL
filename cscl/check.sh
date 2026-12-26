@@ -10,7 +10,7 @@ export out
 # What was compiled from the very same sources is not compiled again; build.sh looks at the sum of them.
 kept=../.cache/lean
 if [ ! -e "$out/sum" ] && [ -e $kept/sum ]; then
-  for m in Word Category Notation Lexicon Instance Static File Shape; do cp $kept/$m.olean "$out/"; done; cp $kept/libcscl.so $kept/sum "$out/"
+  cp -r $kept/[A-Z]* $kept/libcscl.so $kept/sum "$out/"
 fi
 . ./build.sh
 pids=""
@@ -18,12 +18,14 @@ pids=""
 [ ! -d ../.cache/kept ] || find ../.cache/kept -type f -atime +1 -delete
 # The domains: what is said in sentences, a program written out and run, the processor of this machine, and what has to be refused.
 { sh domains.sh "$out/domains" > "$out/domains.txt" 2>&1 || true; } & pids="$pids $!:domains"
-for f in Core/Test/*.lean Language/Test/*.lean; do m=$(basename "$f" .lean); lean "$f" > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
+# The tests of the parts stand beside them.
+mkdir -p "$out/Word/Test"; lean -R . -o "$out/Word/Test/OldNotation.olean" Word/Test/OldNotation.lean
+for f in $(ls [A-Z]*/Test/*.lean | grep -v OldNotation); do m=$(basename "$f" .lean); lean "$f" > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
   show=""; case "$1" in *outside*) show=" show";; esac
   ask=""; [ -f "$4" ] && ask=" ask $(sed 's/.*/"&"/' "$4" | paste -sd,)"
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s%s\nend Memory\n' "$3" "$1" "$2" "$show" "$ask" > "$5.lean"
+  printf 'import Request.Command\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s%s\nend Memory\n' "$3" "$1" "$2" "$show" "$ask" > "$5.lean"
   lean $load "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
 }
 shapes="shape comment shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
@@ -61,7 +63,7 @@ for f in shape shape_refused ends memory outside; do
   sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"
   sed "s/line:[0-9]*/line/" "$out/$f.n.txt" | diff "$out/$f.want" - || { echo "[FAIL] check:language / code:depends_on_names / of:$f"; exit 1; }
 done
-! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' Word.lean Category.lean Notation.lean Lexicon.lean Instance.lean Static.lean File.lean Shape.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
+! LC_ALL=C.UTF-8 grep -nP '[ぁ-んァ-ヶ一-龠]' [A-Z]*.lean [A-Z]*/*.lean || { echo "[FAIL] check:language / code:language_in_lean"; exit 1; }
 # The canon that a session is given is the canon of the memory.
 sed -n '/^```$/,/^```$/p' ../.claude/output-styles/cscl-canon.md | sed '/^```$/d' | diff ../memory/canon.cscl - || { echo "[FAIL] check:language / code:canon_differs / of:output_style"; exit 1; }
 echo "[OK] check:language"

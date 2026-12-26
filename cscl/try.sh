@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 . ./build.sh
 file=$(mktemp --suffix=.lean)
 {
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "%s" show' "$source" "$words"
+  printf 'import Request.Command\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "%s" show' "$source" "$words"
   sep=" ask"
   for q in "$@"; do printf '%s "%s"' "$sep" "$q"; sep=","; done
   printf '\nend Memory\n'

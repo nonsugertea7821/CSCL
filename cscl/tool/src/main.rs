@@ -2,6 +2,7 @@
 //! turn whether the memory was kept and the checks pass.
 mod guard;
 mod line;
+mod parts;
 mod turn;
 use line::line;
 use serde_json::{json, Value};
@@ -71,6 +72,7 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
         bad.extend(rows(&mem.1, "[FAIL]").iter().map(|l| l.to_string()));
         bad.push(line("FAIL", &[("check", "memory"), ("run", "sh cscl/memory.sh")]));
     }
+    bad.extend(parts::astray(root));
     let said = turn::said(transcript);
     let base = git(root, &["merge-base", "HEAD", "origin/main"]);
     let mut files = git(root, &["ls-files", "--others", "--exclude-standard"]);
@@ -219,6 +221,12 @@ fn main() {
             println!("{}", line(if ok { "OK" } else { "FAIL" }, &[("command", "memory")]));
             !ok as i32
         }
+        Some("parts") => {
+            let bad = parts::astray(&root);
+            bad.iter().for_each(|b| println!("{b}"));
+            println!("{}", line(if bad.is_empty() { "OK" } else { "FAIL" }, &[("command", "parts"), ("failed", &bad.len().to_string())]));
+            !bad.is_empty() as i32
+        }
         Some("check") => {
             let (now, bad) = (tree(&root), check(&root, &newest()));
             for b in &bad {
@@ -231,7 +239,7 @@ fn main() {
             !bad.is_empty() as i32
         }
         _ => {
-            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory check")]));
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts check")]));
             1
         }
     };

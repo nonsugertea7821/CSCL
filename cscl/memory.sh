@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 . ./build.sh
 file=$(mktemp --suffix=.lean)
 {
-  printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "dict/lean.cscl"\n#shape "../memory/canon.cscl", "../memory/log.cscl"'
+  printf 'import Request.Command\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "dict/lean.cscl"\n#shape "../memory/canon.cscl", "../memory/log.cscl"'
   for f in "$@"; do printf ', "%s"' "$f"; done
   printf ' in "../memory/words.ja.cscl" list open_aim\nend Memory\n'
 } > "$file"

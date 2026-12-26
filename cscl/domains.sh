@@ -20,6 +20,9 @@ name=1_processor; part said processor processor law
 name=2_does; part said assembly_processor interpretation does
 name=3_login; part said login need need
 name=4_interpretation; part said login_system interpretation interpretation
+# The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
+backend() { sh domain.sh "$at/backend" en | grep "FAIL\|hold_together" | sed "s/^/[INFO] domain:backend \/ /; s/\/ \[INFO\]/\//"; }
+name=4_backend; part backend
 why() { sh domain.sh "$at/processor" en "why $(quoted cases/processor/gets.why),$(quoted cases/processor/keeps.why)" | grep "FAIL\|why:"; }
 name=5_why; part why
 # What is told of the numbers below one that is written, and that no number is held against one that is not written.

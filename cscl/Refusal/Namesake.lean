@@ -1,0 +1,56 @@
+import Model.Denier
+import Model.Joiner
+import Reason.Solver
+
+/-! Finds two words that are one concept by what is laid down.
+
+By its definition a word is narrower than its genus. If what is laid down says that all of the genus is of the word, the two are one concept
+with two names. This is not what an isomorphism is: a morphism that pairs the things of two objects one to one leaves them two objects, and what
+it says can be true and worth saying. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- One of these words, and a word above it that is the same by what is laid down. -/
+def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array Record)) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
+  if facts.isEmpty then return none
+  -- What is the same for every word is looked up once.
+  let sight := b.bare.sight
+  let rules : Thunk (List (Target × List Dif)) := .mk fun _ => Book.rules facts b
+  let heads : Std.HashMap Name Name := b.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
+  -- Cases of all that is laid down that were drawn already, the largest first: in one of them there may be a thing that is the one and not the other.
+  let before ← drawnBefore.get
+  let known := facts.foldl (init := (#[] : Array Drawing)) fun l r => match before[toString r.name]? with
+    | some (d, seen) => if l.any (fun e => e.spots.size == d.spots.size) || !(unseen facts seen).isEmpty then l else l.push d
+    | none => l
+  let known := (known.qsort (·.spots.size > ·.spots.size)).extract 0 4
+  for n in ns do
+    let mut up := heads[n]?
+    while up.isSome do
+      let some m := up | break
+      up := heads[m]?
+      -- A case that was drawn before settles it, if what is laid down since holds in it too.
+      let key := s!"{m} / {n}"
+      if let some (d, seen) := (← drawnBefore.get)[key]? then
+        let new := unseen facts seen
+        if sight.allHold d new == some true then
+          unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
+          continue
+      let apart (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d (.word m) i [] == some true && sight.counts d (.word n) i [] == some false
+      if let some d := (known.find? apart).orElse fun _ => b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
+        drawnBefore.modify (·.insert key (d, facts.toList)); continue
+      let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
+      -- What has a case against it is not proved, so a long look for one would change nothing.
+      if (b.without facts none s 1).isSome then continue
+      let near ← bearing facts s
+      unless near.isEmpty do
+        if let some g ← grounds near (← s.term) then return some (n, m, g)
+  return none
+
+end Cscl

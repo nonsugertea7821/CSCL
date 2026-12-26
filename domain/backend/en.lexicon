@@ -1,20 +1,73 @@
-noun part "part" with plural
 noun data "data"
 noun tongue "tongue" with plural
+noun part "part" with plural
+verb written_in "written" done before in
+verb made_of "made" done before of
+verb measures "measure" s
+verb translates "translate" s
+verb proves "prove" s
+verb meets "meet" s
+verb denies "reject" s
+verb names "name" s
+verb asks "ask" s
 verb takes "take" s
 verb gives "give" s
-verb written_in "written" done before in
-verb meets "meet" s
-verb proves "prove" s
-verb denies "deny" es
+noun element "element" of data
 noun concept "concept" of data
-noun comparer "comparer" of part
+noun statement "statement" of data
+noun trait "trait" of data
 noun text "text" of data
-noun reader "reader" of part
-noun teller "teller" of part
-noun model "model" of data
-noun finder "finder" of part
+noun proposition "proposition" of data
 noun reason "reason" of data
-noun prover "prover" of part
+noun model "model" of data
 noun refusal "refusal" of data
-noun refuser "refuser" of part
+noun source "source" of text
+noun word "word" of data
+noun domain "domain" of data
+noun request "request" of data
+noun translated "translated" of data
+noun asked "asked" of data
+noun comparer "comparer" of part
+noun unfolder "unfolder" of part
+noun counter "counter" of part
+noun lister "lister" of part
+noun linker "linker" of part
+noun digester "digester" of part
+noun speller "speller" of part
+noun teller "teller" of part
+noun reader "reader" of part
+noun sayer "sayer" of part
+noun hearer "hearer" of part
+noun translator "translator" of part
+noun category "category" of part
+noun solver "solver" of part
+noun prover "prover" of part
+noun viewer "viewer" of part
+noun drawer "drawer" of part
+noun finder "finder" of part
+noun holder "holder" of part
+noun sampler "sampler" of part
+noun joiner "joiner" of part
+noun denier "denier" of part
+noun observer "observer" of part
+noun keeper "keeper" of part
+noun garbler "garbler" of part
+noun emptier "emptier" of part
+noun twin "twin" of part
+noun clasher "clasher" of part
+noun namesake "namesake" of part
+noun mirror "mirror" of part
+noun breaker "breaker" of part
+noun namer "namer" of part
+noun shaper "shaper" of part
+noun maker "maker" of part
+noun recorder "recorder" of part
+noun definer "definer" of part
+noun orderer "orderer" of part
+noun placer "placer" of part
+noun asker "asker" of part
+noun explainer "explainer" of part
+noun shower "shower" of part
+noun guesser "guesser" of part
+noun writer "writer" of part
+noun command "command" of part

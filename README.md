@@ -154,7 +154,8 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 | | |
 |---|---|
 | `domain/` | 領域。数、CPU、アセンブラ、その間の解釈 |
-| `cscl/*.lean`、`cscl/dict/` | 原稿を読んで確かめる本体と、辞書 |
+| `cscl/` の大文字で始まるもの | Lean で書いた本体。どの部品がどこに立つかは、`domain/backend/` に CSCL で書いた役割（何を受け、何を返すか）から決まる |
+| `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |

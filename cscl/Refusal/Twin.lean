@@ -1,0 +1,40 @@
+import Refusal.Emptier
+
+/-! Refuses a word that is proved to hold of the same things as an earlier one. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- What each word with a form is told apart by: the first genus above it, its morphisms, the records it points at, and the
+sentences it speaks of. -/
+initialize marksOf : SimplePersistentEnvExtension (Name × Name × Array Name) (Std.HashMap Name (Name × Array Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun m (n, d) => m.insert n d
+    addImportedFn := fun a => a.foldl (fun m l => l.foldl (fun m (n, d) => m.insert n d) m) {} }
+
+/-- An earlier word that is proved to hold of the same things. Only words with one genus above them and the same links and
+sentences can be the same. -/
+def sameByProof (e : Entry) : CommandElabM (Option Name) := do
+  let some (g, ds) := e.form | return none
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let others := b.others e.name
+  let said := (saidOnce.getState env).map (·.2)
+  let far := (reach env ((words.getState env).filter (!others.contains ·) ++ said) e.name).toArray.filter said.contains
+  let near := b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+  let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
+  modifyEnv (marksOf.addEntry · (e.name, mine))
+  for o in b do
+    if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
+      let pairs := [(Target.word e.name, Target.word o.name), (.word o.name, .word e.name)]
+      -- First what is quick, both ways.
+      if [true, false].any fun plain => pairs.any fun (s, t) => b.drawnApart s t (plain := plain) then continue
+      let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
+      if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
+          intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name
+  return none
+
+end Cscl

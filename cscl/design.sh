@@ -39,7 +39,7 @@ fi
 . ./lean.sh
 . ./build.sh
 file=$(mktemp --suffix=.lean)
-printf 'import Shape\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "%s"%s\nend Memory\n' "$made.cscl" "$made.en.cscl" "$fit" > "$file"
+printf 'import Request.Command\nnamespace Memory\nopen Cscl\n#dictionary "dict/en.cscl"\n#dictionary "dict/lean.cscl"\n#shape "%s" in "%s"%s\nend Memory\n' "$made.cscl" "$made.en.cscl" "$fit" > "$file"
 lean $load "$file" 2>&1 | sed "s/^.*\.lean:[0-9:]* //; /^error/{/\[FAIL\]/!s/^error[^:]*: /error: [FAIL] code:refused \/ /}" > "$made.all"; rm "$file"
 cat "$made.all"
 if grep -q FAIL "$made.all"; then rm "$made.all"; echo "[FAIL] command:design / code:does_not_hold"; exit 1; fi
