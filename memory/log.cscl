@@ -363,3 +363,5 @@ shell_starts   = interpretation { because(self_built), saying(must(shell[all] : 
 archive_sealed = interpretation { because(self_built), saying(must(archive { opens(shell, _) }[all] : archive { bears(_, seal), outlasts[3..](_, day) })) }
 shell_emptied  = report { because(shell_starts), saying(shell[all] : shell { conveys[0](_, meaning) }) }
 archive_pinned = report { because(archive_sealed), saying(archive { opens(shell, _) }[all] : archive { bears[1](_, seal), outlasts[3..](_, day) }) }
+proposal_gathers = interpretation { because(proposal_wanted), saying(must(proposal[1..] : proposal { gathers[2..](_, change) })) }
+proposal_gathered = report { because(proposal_gathers), saying(proposal[1..] : proposal { gathers[2..](_, change) }) }
