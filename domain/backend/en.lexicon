@@ -10,6 +10,7 @@ verb meets "meet" s
 verb denies "reject" s
 verb names "name" s
 verb asks "ask" s
+verb begins "begin" s
 verb takes "take" s
 verb gives "give" s
 noun element "element" of data
@@ -25,6 +26,7 @@ noun source "source" of text
 noun word "word" of data
 noun domain "domain" of data
 noun request "request" of data
+noun order "order" of text
 noun translated "translated" of data
 noun asked "asked" of data
 noun comparer "comparer" of part
@@ -71,3 +73,13 @@ noun shower "shower" of part
 noun guesser "guesser" of part
 noun writer "writer" of part
 noun command "command" of part
+noun runner "runner" of part
+noun loader "loader" of part
+noun noter "noter" of part
+noun designer "designer" of part
+noun founder "founder" of part
+noun publisher "publisher" of part
+noun watcher "watcher" of part
+noun rehearser "rehearser" of part
+noun tester "tester" of part
+noun chooser "chooser" of part

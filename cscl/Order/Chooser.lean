@@ -1,0 +1,57 @@
+import Order.Designer
+import Order.Founder
+import Order.Loader
+import Order.Noter
+import Order.Publisher
+import Order.Tester
+import Order.Watcher
+
+/-! The way in: from the line of a command to the part that does it. -/
+
+set_option autoImplicit false
+
+open Lean
+
+namespace Cscl
+
+/-- What is asked may be long: `@file` has it read from there. -/
+def spelled (o : Order) (w : String) : IO String := if w.startsWith "@" then IO.FS.readFile (o.path (w.drop 1).toString) else pure w
+
+def choose (o : Order) : IO UInt32 := do
+  match o.command, o.words with
+  | "memory", more => tell (← memory (more.map o.path))
+  | "domain", [p] => tell (← load (o.path p) "en" "")
+  | "domain", [p, t] => tell (← load (o.path p) t "")
+  | "domain", [p, t, w] => tell (← load (o.path p) t (← spelled o w))
+  | "domain", _ => tell #[o.usage "directory [language] [asked]"]
+  | "hear", t :: ps :: d :: s :: more => tell (← heard t ((ps.splitOn ",").map o.path) (o.path d) (s :: more))
+  | "hear", _ => tell #[o.usage "language source,source words sentence ..."]
+  | "try", p :: d :: more => tell (← try' (o.path p) (o.path d) more)
+  | "try", _ => tell #[o.usage "source words [sentence ...]"]
+  | "note", [k, n, r, s] => tell (← note k n r s none)
+  | "note", [k, n, r, s, m, a] => tell (← note k n r s (some (m, a)))
+  | "note", _ => tell #[o.usage "kind name reason[,reason] sentence [relation record]"]
+  | "new", [p] => tell (← found (o.path p) p)
+  | "new", _ => tell #[o.usage "domain/name"]
+  | "write", [p, f] => tell (← publish (o.path p) (o.path f))
+  | "write", _ => tell #[o.usage "domain/name file"]
+  | "design", [s, d, w, out] => tell (← design (o.path s) (o.path d) (o.path w) (o.path out).toString none)
+  | "design", [s, d, w, out, seen] => tell (← design (o.path s) (o.path d) (o.path w) (o.path out).toString (some (o.path seen)))
+  | "design", _ => tell #[o.usage "source words sentences out [seen]"]
+  | "observe", [p] => tell ((← observed (o.path p)).map Seen.said)
+  | "observe", _ => tell #[o.usage "program"]
+  | "commands", [d, p, b, of] => tell (← commands (o.path d) (o.path p) (b.toNat?.getD 0) of)
+  | "commands", _ => tell #[o.usage "domains program byte domain"]
+  | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
+  | "domains", [out] => tell (← rehearse (o.path out))
+  | "check", [] => tell (← test (".." / ".cache" / "check"))
+  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, design, domain, domains, hear, memory, new, note, observe, try, write]"]
+
+end Cscl
+
+/-- The backend stands beside the place it is built in. -/
+def main (args : List String) : IO UInt32 := do
+  let told ← IO.Process.getCurrentDir
+  let bin ← IO.appDir
+  IO.Process.setCurrentDir (bin / ".." / ".." / ".." / "cscl")
+  Cscl.choose { command := args.headD "", words := args.drop 1, at' := told }

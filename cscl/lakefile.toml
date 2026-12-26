@@ -1,0 +1,13 @@
+name = "cscl"
+defaultTargets = ["cscl"]
+buildDir = "../.cache/backend"
+
+# The kinds of data the backend speaks of, as `domain/backend` has them.
+[[lean_lib]]
+name = "Backend"
+roots = ["Element", "Concept", "Statement", "Trait", "Text", "Proposition", "Reason", "Model", "Refusal", "Source", "Word", "Domain", "Request", "Order"]
+
+[[lean_exe]]
+name = "cscl"
+root = "Order.Chooser"
+supportInterpreter = true

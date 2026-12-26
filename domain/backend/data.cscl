@@ -1,6 +1,6 @@
 data, tongue = object
 written_in   = morphism(data, tongue)
-made_of, measures, translates, proves, meets, denies, names, asks = morphism(data, data)
+made_of, measures, translates, proves, meets, denies, names, asks, begins = morphism(data, data)
 
 element     = data { made_of[0](data) }
 concept     = data { made_of(element) }
@@ -15,6 +15,7 @@ source      = text { made_of(statement) }
 word        = data { names(concept) }
 domain      = data { made_of(source) }
 request     = data { asks(statement) }
+order       = text { begins(request) }
 
 proves_one    = data[all] : data { proves[..1](_, data) }
 names_one     = data[all] : data { names[..1](_, data), names[..1](data, _) }

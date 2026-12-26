@@ -170,3 +170,12 @@ noun module "部品"
 verb done_by "こな" su after ga done turned o
 noun title "表題"
 verb decided_by "決ま" ru after kara turned ga
+noun shell "シェル"
+noun meaning "意味"
+verb conveys "伝え" iru after o turned ga
+noun archive "書庫"
+verb opens "開" ku after o turned ga
+noun seal "封印"
+verb bears "帯び" iru after o turned ga
+noun day "日"
+verb outlasts "経" iru after o turned ga

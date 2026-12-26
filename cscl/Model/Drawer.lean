@@ -371,7 +371,7 @@ partial def Sight.growOn (b : Sight) (rules : List (Target × List Dif)) (d : Dr
   if let some d := found true then return some (b.grow rules d (tries - 1) fresh most)
   -- A number that a rule would tell, if only those before it were there, waits for them: it is tried with any number for each.
   let mut tried := d
-  for (i, .mk _ r u t) in open' do
+  for (i, .mk _ r u _) in open' do
     if b.numericEnd r u && !tried.taken i r u then
       let (d', j) := tried.any
       tried := d'.line r i j

@@ -56,3 +56,14 @@ shower    = part { takes(request), takes(word), gives(text) }
 guesser   = part { takes(request), takes(text), gives(source) }
 writer    = part { takes(request), takes(model), gives(text) }
 command   = part { takes(source), gives(request) }
+
+runner    = part { takes(order), gives(text) }
+loader    = part { takes(order), takes(domain), gives(text) }
+noter     = part { takes(order), gives(statement) }
+designer  = part { takes(order), gives(source) }
+founder   = part { takes(order), gives(domain) }
+publisher = part { takes(order), takes(domain), takes(model), gives(text) }
+watcher   = part { takes(order), takes(text), gives(statement) }
+rehearser = part { takes(order), takes(domain), gives(refusal) }
+tester    = part { takes(order), gives(refusal) }
+chooser   = part { takes(order), gives(request) }

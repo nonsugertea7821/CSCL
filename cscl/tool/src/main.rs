@@ -46,7 +46,7 @@ fn tree(root: &Path) -> String {
 
 /// Hold the memory against Lean: is it CSCL, does it keep its norms, which aims are open?
 fn memory(root: &Path) -> (bool, String) {
-    let (ran, out) = run(root, "sh", &["cscl/memory.sh"]);
+    let (ran, out) = run(root, "sh", &["cscl/run.sh", "memory"]);
     (ran && !out.lines().any(|l| l.contains("[FAIL]") || l.starts_with("error")), out)
 }
 
@@ -57,7 +57,7 @@ fn rows<'a>(out: &'a str, mark: &str) -> Vec<&'a str> {
 /// Everything a change has to pass before it leaves this machine.
 fn check(root: &Path, transcript: &str) -> Vec<String> {
     let (code, mem) = std::thread::scope(|s| {
-        let code = s.spawn(|| run(root, "sh", &["cscl/check.sh"]));
+        let code = s.spawn(|| run(root, "sh", &["cscl/run.sh", "check"]));
         let mem = memory(root);
         (code.join().unwrap(), mem)
     });
@@ -70,7 +70,7 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
     }
     if !mem.0 {
         bad.extend(rows(&mem.1, "[FAIL]").iter().map(|l| l.to_string()));
-        bad.push(line("FAIL", &[("check", "memory"), ("run", "sh cscl/memory.sh")]));
+        bad.push(line("FAIL", &[("check", "memory"), ("run", "sh cscl/run.sh memory")]));
     }
     bad.extend(parts::astray(root));
     let said = turn::said(transcript);
@@ -83,6 +83,10 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
         let text = read(&root.join(f));
         if f.ends_with(".lean") && !text.contains("set_option autoImplicit false") {
             bad.push(line("FAIL", &[("file", f), ("code", "auto_implicit")]));
+        }
+        // What a command means is written in the backend; a shell only starts it.
+        if f.ends_with(".sh") && !["cscl/run.sh", ".claude/hooks/cscl.sh"].contains(&f) {
+            bad.push(line("FAIL", &[("file", f), ("code", "shell")]));
         }
         if f.ends_with(".py") {
             bad.push(line("FAIL", &[("file", f), ("code", "python")]));
