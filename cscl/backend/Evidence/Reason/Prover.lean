@@ -157,4 +157,20 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : Com
   if rs.size ≤ 1 then return false
   byNumbers
 
+/-- What it would be for nothing to be there that this claims there is: what "some" says is there, and what "every" is said of. -/
+def Statement.nowhere (b : Book) (s : Statement) : Statement :=
+  if s.all then { norm := false, all := true, denied := true, subject := s.subject, says := .word (b.flat s.subject).1 }
+  else { norm := false, all := true, denied := !s.denied, subject := s.subject, says := s.says }
+
+/-- Do these leave no room for what one of them claims to be there? The last is looked at first, as the others were held against each other before. -/
+def crowdedOut (rs : Array Record) : CommandElabM (Option Name) := do
+  let b : Book := entries.getState (← getEnv)
+  let laws := (rs.filter (·.what.all)).map (·.what)
+  if laws.isEmpty || crowd < laws.size then return none
+  for r in rs.reverse do if ← joins laws (r.what.nowhere b) then return some r.name
+  return none
+where
+  /-- With more of them the search is not worth its time. -/
+  crowd := 12
+
 end Cscl

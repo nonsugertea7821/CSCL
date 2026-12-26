@@ -291,6 +291,13 @@ def granted (place : Path) : IO (Array String) := do
     IO.FS.writeFile (dir / name / "en.lexicon") ("\n".intercalate words ++ "\n")
   return keep (← askOf (dir / "box") "") ["FAIL", "already_follows", "hold_together"]
 
+/-- What a domain shields is not broken by another that uses it, however far round it goes about it. -/
+def shielded (place : Path) : IO (Array String) := do
+  let dir := place / "shielded"
+  freshly dir
+  for d in ["vault", "shop"] do copyInto ("cases" / "shielded" / d) (dir / d)
+  return keep (← askOf (dir / "shop") "") ["FAIL", "record:went_round", "hold_together"]
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
@@ -304,7 +311,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, granted place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",

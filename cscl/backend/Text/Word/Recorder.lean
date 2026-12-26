@@ -1,6 +1,7 @@
 import Text.Refusal.Keeper
 import Text.Refusal.Namesake
 import Text.Sayer
+import Evidence.Reason.Prover
 import Evidence.Trait.Digester
 
 /-! Takes a statement and lays it down under a name, if nothing refuses it. A statement is a content of its own, so the same thing cannot be laid down
@@ -50,7 +51,8 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let denied ← `(¬ $t)
   let against (rs : Array Record) : CommandElabM Bool := do
     if (← grounds rs denied (of' := some what)).isSome then return true
-    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
+    if ← follows (rs.push new) no (← (rs.push new).mapM (·.what.there)) then return true
+    return (← crowdedOut (rs.push new)).isSome
   let fine ← agree (same.push new)
   if ← (do if fine then return false else against same) then
     let mut keep := same
