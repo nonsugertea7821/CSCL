@@ -495,3 +495,5 @@ version  = object
 supplants = morphism(version, version)
 forfeits  = morphism(version, guarantee)
 version_held = interpretation { because(service_guards), saying(must(version { supplants(_, version), forfeits(_, guarantee) }[all] : version { forfeits(_, guarantee { informs_of(compiler, _) }) })) }
+raises = morphism(program, conflict)
+round_seen = report { because(proved_rejected), saying(program { breaches(_, concept { shields(library, _) }) }[1..] : program { raises[0](_, conflict) }) }
