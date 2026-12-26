@@ -393,3 +393,6 @@ omission_seen = report { because(change_sorted), saying(domain[1..] : domain { o
 promises = morphism(genus, guarantee)
 genus_chosen = interpretation { because(omission_seen), replacing(omission_told), saying(must(guarantee[all] : guarantee { promises(genus, _) })) }
 genus_tested = report { because(genus_chosen), saying(guarantee[1..] : guarantee { promises(genus, _) }) }
+chooses = morphism(programmer, genus)
+genus_by_hand = interpretation { because(release_told), saying(must(programmer[all] : programmer { chooses(_, genus) })) }
+hand_tried    = report { because(genus_by_hand), saying(programmer[1..] : programmer { chooses(_, genus) }) }
