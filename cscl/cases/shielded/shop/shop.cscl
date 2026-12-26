@@ -1,0 +1,8 @@
+ticket  = object
+shows   = morphism(ticket, vault.value)
+seen    = ticket { shows(_, vault.value { vault.leaves(_, vault.output) }) }
+open_shown = ticket[1..] : seen
+leaked  = vault.value { vault.derives(_, vault.value { vault.derives(_, vault.secret) }) }[1..] : vault.value { vault.leaves(_, vault.output) }
+shown   = ticket { shows(_, vault.value { vault.derives(_, vault.value { vault.derives(_, vault.secret) }) }) }[1..] : ticket { shows[1](_, vault.value { vault.leaves(_, vault.output) }), shows[..1](_, vault.value) }
+posts   = morphism(ticket, vault.output)
+went_round = ticket { shows(_, vault.secret) }[1..] : ticket { posts(_, vault.output) }

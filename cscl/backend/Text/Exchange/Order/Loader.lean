@@ -1,3 +1,4 @@
+import Text.Domain
 import Text.Exchange.Order.Runner
 
 /-! Reads a domain, which is a directory, and with it the ones it needs, which are the directories beside it. What was read of a domain and
@@ -15,7 +16,7 @@ def keptAt : System.FilePath := ".." / ".cache" / "kept"
 /-- The backend and the dictionaries, as one number. -/
 def ground (tongue : String) : IO UInt64 := do
   let made := (← (← IO.appPath).metadata).modified
-  return hash (made.sec, made.nsec, ← IO.FS.readFile s!"dict/{tongue}.cscl", ← IO.FS.readFile "dict/lean.cscl")
+  return hash (made.sec, made.nsec, ← IO.FS.readFile s!"dict/{tongue}.cscl", ← IO.FS.readFile "dict/lean.cscl", ← IO.FS.readFile s!"{layoutAt}/layout.cscl", ← IO.FS.readFile s!"{layoutAt}/{tongue}.lexicon")
 
 /-- Whoever comes first makes it; the others wait for that. -/
 def once (lock : System.FilePath) (there : IO Bool) (make : IO Unit) : IO Unit := do
@@ -28,7 +29,7 @@ def once (lock : System.FilePath) (there : IO Bool) (make : IO Unit) : IO Unit :
 def load (place : System.FilePath) (tongue asked : String) : IO (Array String) := do
   IO.FS.createDirAll keptAt
   let place := (place.toString.dropEndWhile (· == '/')).toString
-  let above := s!"{(System.FilePath.mk place).parent.getD "."}/"
+  let above := s!"{(← placesOf place).1}/"
   let shape (rest : String) := s!"#shape {place.quote} in {tongue.quote}{rest}"
   let short (l : Array String) := l.map (·.replace above "")
   let ground ← ground tongue

@@ -1,6 +1,0 @@
-record, file, domain = object
-spans  = morphism(record, domain)
-set_in = morphism(record, file)
-
-interpretation = record { spans[2..](_, domain) }
-apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)

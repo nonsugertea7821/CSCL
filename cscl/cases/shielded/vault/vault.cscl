@@ -1,0 +1,7 @@
+value, mark, output = object
+bears   = morphism(value, mark)
+derives = morphism(value, value)
+leaves  = morphism(value, output)
+secret  = value { bears(mark) }
+carried = value { derives(secret) }[all] : secret
+kept    = secret[all] : value { leaves[0](output) }

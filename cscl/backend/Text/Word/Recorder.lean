@@ -1,6 +1,7 @@
 import Text.Refusal.Keeper
 import Text.Refusal.Namesake
 import Text.Sayer
+import Evidence.Reason.Prover
 import Evidence.Trait.Digester
 
 /-! Takes a statement and lays it down under a name, if nothing refuses it. A statement is a content of its own, so the same thing cannot be laid down
@@ -21,6 +22,7 @@ def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := 
   let b : Book := entries.getState (← getEnv)
   if let some g ← grounds same (← r.what.term) (b.drawnAgainst · r.what) (of' := some r.what) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+    modifyEnv (following.addEntry · r.name)
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
 def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
@@ -31,7 +33,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
   let before ← getEnv
   let t ← what.term
-  if let some d := what.digest b (digests.getState before) then modifyEnv (digests.addEntry · (new.name, d))
+  modifyEnv (digests.addEntry · (new.name, some (Digests.claim (digests.getState before) what)))
   -- The content is a word of its own, so a second one of the same content is refused.
   elabCommand (← `(@[word] def $i : Prop := $(← if what.norm then `(ToHold $t) else pure t)))
   unless (words.getState (← getEnv)).contains new.name do
@@ -49,7 +51,8 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let denied ← `(¬ $t)
   let against (rs : Array Record) : CommandElabM Bool := do
     if (← grounds rs denied (of' := some what)).isSome then return true
-    follows (rs.push new) no (← (rs.push new).mapM (·.what.there))
+    if ← follows (rs.push new) no (← (rs.push new).mapM (·.what.there)) then return true
+    return (← crowdedOut (rs.push new)).isSome
   let fine ← agree (same.push new)
   if ← (do if fine then return false else against same) then
     let mut keep := same
@@ -65,6 +68,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let new' := (!fine && many) || b.drawnAgainst same what || !many && (b.without same none what).isSome
   if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what) (of' := some what)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+    modifyEnv (following.addEntry · new.name)
   unless what.norm do
     let norms := near.filter (·.what.norm)
     if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then

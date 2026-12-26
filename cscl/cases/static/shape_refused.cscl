@@ -24,3 +24,7 @@ idle     = seen { seen_by[1..](human) }
 few      = push { seen_by[2..](human) }
 fewer    = push { seen_by[2..](human), seen_by[1..](human) }
 nested   = push { seen_by(human { seen_by(push { seen_by(human { seen_by(_push, _) }) }, _) }) }
+first    = must(push[all] : push { seen_by[1..](human), seen_by[..3](human) })
+second   = must(push[all] : push { seen_by[..3](human), seen_by[1..](human) })
+third    = must(few[1..] : push { seen_by[..3](human) })
+fourth   = must(push { seen_by[..3](human) }[1..] : few)

@@ -1,0 +1,9 @@
+performs      = morphism(assembly.file, system.request)
+one_performed = assembly.file[all] : assembly.file { performs[..1](_, system.request) }
+one_performer = system.request[all] : system.request { performs[..1](assembly.file, _) }
+fulfils       = morphism(assembly.file, calling.call)
+one_fulfilled = assembly.file[all] : assembly.file { fulfils[..1](_, calling.call) }
+one_fulfiller = calling.call[all] : calling.call { fulfils[..1](assembly.file, _) }
+fulfilled = calling.call { system_calling.serves(_, system.request { performs(assembly.file, _) }) }[all] : calling.call { fulfils(assembly.file { performs(_, system.request { system_calling.serves(_calling.call, _) }) }, _) }
+begun     = assembly.piece { calling_assembly.carried_by(calling.call { fulfils(assembly.file, _) }, _) }
+housed    = begun[all] : begun { assembly.piece_of(_, assembly.file { fulfils(_, calling.call { calling_assembly.carried_by(_, _begun) }) }) }

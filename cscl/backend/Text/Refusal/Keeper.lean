@@ -1,6 +1,7 @@
 import Meaning.Concept
 import Meaning.Concept.Comparer
 import Evidence.Trait.Counter
+import Evidence.Trait.Digester
 import Evidence.Trait.Lister
 
 /-! `@[word]` accepts a definition only if
@@ -45,12 +46,14 @@ initialize registerBuiltinAttribute {
       if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
-    let form := (digests.getState env)[n]?
+    let form := (digests.getState env)[n]?.map (·.number)
     let mine ← openWordsOf env n
     MetaM.run' do
       for w in ws do
+        -- Where the numbers are known they settle it: that the same content has the same number is proved (`same_found`).
         if let (some a, some b) := (form, (digests.getState env)[w]?) then
-          if a != b then continue
+          if a == b.number then throwError "[FAIL] word:{n} / code:same_content / as:{w}"
+          continue
         if let some a := mine then
           if let some b := ← openWordsOf env w then
             if a != b then continue

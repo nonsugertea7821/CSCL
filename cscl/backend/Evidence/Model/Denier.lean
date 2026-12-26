@@ -10,24 +10,27 @@ namespace Cscl
 
 /-- The numbers at the edges of what all of these allow: what is to fall under it (`true`) and what is not. None, if one of them speaks of
 more than numbers. -/
-def Book.edgesOf (b : Book) (ts : List (Target × Bool)) : List Nat :=
+def Sight.edgesOf (s : Sight) (ts : List (Target × Bool)) : List Nat := Id.run do
+  -- One that is told as it is, and nothing else but such: there is nothing to look for.
+  let only := ts.all fun | (.lit _, _) => true | _ => false
+  if let (true, some n) := (only, ts.findSome? fun | (.lit n, true) => some n | _ => none) then
+    return if ts.all fun | (.lit m, yes) => (n == m) == yes | _ => false then [n] else []
   let lits := ts.filterMap fun | (.lit n, _) => some n | _ => none
   let top := lits.foldl max 9 + 3
   let d : Drawing := (List.range (top + 1)).foldl (fun d n => (d.number n).1) {}
-  let s := b.sight
   let ok (n : Nat) := ts.all fun | (.lit m, yes) => (n == m) == yes | (t, yes) => s.counts d t n [] == some yes
   let all := (List.range top).map ok
   let at' (n : Nat) := all.getD n false
   (List.range top).filter fun n => at' n && (n == 0 || !at' (n - 1) || (n + 1 < top && !at' (n + 1)))
 
 /-- Is it told that there is a line and that there is none? -/
-def Target.against (t : Target) (b : Book) : Bool := match t with
+def Target.against (t : Target) (b : Sight) : Bool := match t with
   | .con _ ds => ds.any fun (.mk q r u t) => q == .no && b.isWord t && ds.any fun (.mk q' r' u' _) => r == r' && u == u' && 0 < q'.bounds.1
   | _ => false
 
 /-- "It goes to none that is such" is told by where it goes: to one that lacks a differentia of these. A number that is only told of is
 taken at the edges, or left open for what else is told to settle. Each way is one case of what was told, not all of it. -/
-partial def Book.ways (b : Book) (t : Target) : List Target := match t with
+partial def Sight.ways (b : Sight) (t : Target) : List Target := match t with
   | .con g ds =>
     -- "None that is so" is also said of the one that is told of already: that one is not so.
     let same := ds.zipIdx.findSome? fun (d, i) => match d with
@@ -126,7 +129,8 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
 @[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : m (Option Drawing) :=
   let b := b.bare
   let rules := Book.rules rs b
-  let starts := (b.against s).flatMap b.ways
+  let seen := b.sight
+  let starts := (b.against s).flatMap seen.ways
   -- What breaks the statement, also with what a rule then asks for: there the rest can be told.
   let wider (t : Target) : List Target := match t with
     | .con g ds => rules.filterMap fun (s, es) =>
@@ -142,14 +146,14 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
       starts :: rs.toList.map fun r => match b.deep r.what.subject with
         | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
         | _ => []
-    | some r => ((against r).map fun (v : Target) => (b.ways v).flatMap fun (v : Target) => match v with
+    | some r => ((against r).map fun (v : Target) => (seen.ways v).flatMap fun (v : Target) => match v with
       | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
       | _ => [])
   -- Told together first, and the numbers chosen then. These are larger, so they are looked at last.
   let more : List (List Target) := match gone with
     | none => []
     | some r => (against r).map fun (v : Target) => match v with
-        | .con g ds => ((near ++ far).flatMap fun (t : Target) => t.telling g ds).flatMap b.ways
+        | .con g ds => ((near ++ far).flatMap fun (t : Target) => t.telling g ds).flatMap seen.ways
         | _ => []
   let sight := b.sight
   let whole := rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)

@@ -24,6 +24,8 @@ structure Drawing where
   kinds : Array (Name × Bool × Target) := #[]
   /-- Of which rule and which thing nothing is left to be asked, whatever more is drawn. -/
   done : Std.HashSet (Nat × Nat) := {}
+  /-- The rules under which something came at some time. -/
+  met : Std.HashSet Nat := {}
   /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
   free : List Nat := []
   /-- When the lines of a morphism were last changed, things of a kind added, or everything; and when each rule was last looked at. -/

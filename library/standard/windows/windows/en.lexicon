@@ -1,0 +1,6 @@
+noun routine "routine" with plural
+noun library "library" with plural
+verb exported "exported" done before from
+verb invokes "invoke" s
+verb quits "quit" s
+noun quitting "quitting" of calling.call

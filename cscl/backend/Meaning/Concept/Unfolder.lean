@@ -49,6 +49,17 @@ partial def Book.flat (b : Book) : Target → Name × List Dif
   | .con g ds => let (r, es) := b.flat (.word g); (r, es ++ ds)
   | _ => (.anonymous, [])
 
+mutual
+/-- With every word that has a form written out, also in a sentence that is spoken of. -/
+partial def Book.whole (b : Book) : Target → Target
+  | .word n => let (g, ds) := b.flat (.word n); if ds.isEmpty then .word g else .con g (ds.map b.wholeDif)
+  | .con g ds => let (g, ds) := b.flat (.con g ds); .con g (ds.map b.wholeDif)
+  | .said n a d s t => .said n a d (b.whole s) (b.whole t)
+  | t => t
+partial def Book.wholeDif (b : Book) : Dif → Dif
+  | .mk q r u t => .mk q r u (b.whole t)
+end
+
 /-- Is it numbers that are of this concept? -/
 def Book.numeric (b : Book) (t : Target) : Bool := (b.find? (·.name == (b.flat t).1)).any (·.number)
 
@@ -149,5 +160,22 @@ def root (t : Target) : CommandElabM Name := do
   let some g := genus? t | throwError "[FAIL] code:not_a_concept"
   let b : Book := entries.getState (← getEnv)
   return (b.above g).getLast!
+
+/-- What words of other domains promise by telling of nothing but what there is none of, and `w`, which is of the same genus, does not tell.
+One that tells no more than the others together is left out. -/
+def Book.unpromised (b : Book) (w : Name) : List Name :=
+  let (genus, own) := b.flat (.word w)
+  let own := own.map b.deepDif
+  let among (ds : List Dif) (d : Dif) := ds.any d.beq
+  let missing := b.toList.filterMap fun e => do
+    guard (e.form.isSome && e.name.getPrefix != w.getPrefix)
+    let (g, ds) := b.flat (.word e.name)
+    guard (g == genus && !ds.isEmpty && ds.all fun (.mk q ..) => q == .no)
+    let ds := ds.map b.deepDif
+    guard (!ds.all (among own))
+    return (e.name, ds)
+  (missing.filter fun (n, ds) =>
+    let parts := (missing.filter fun (m, es) => m != n && es.length < ds.length && es.all (among ds)).flatMap (·.2)
+    !(ds.filter (!among own ·)).all (among parts)).map (·.1)
 
 end Cscl

@@ -35,7 +35,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
   let declare (i : Ident) (e : Entry) (cmd : Syntax) : CommandElabM Unit := do
     -- It cannot be written out with other words, so it needs a text of its own.
     if (inLexicon (← getEnv) e.name).isNone then throwErrorAt i "[FAIL] word:{i.getId} / code:no_text"
-    make e cmd
+    make e cmd (object := e.ends.isNone)
     if (words.getState (← getEnv)).contains e.name then modifyEnv (declared.addEntry · e.name)
   let next : CommandElabM Term := return ⟨Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))⟩
   if k == ``shapeClaim then

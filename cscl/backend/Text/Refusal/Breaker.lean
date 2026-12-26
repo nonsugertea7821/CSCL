@@ -29,10 +29,7 @@ def Model.isText (m : Model) : Target → Bool
   | .word n => m.texts.contains n
   | _ => false
 
-def sameSaid (b : Book) (s t : Target) : Bool :=
-  let c : Colour := b.foldl (fun c e => c.insert e.name (hash e.name)) {}
-  let look (t : Target) := seenDif b c (.mk .some `at false t)
-  look s == look t
+def sameSaid (b : Book) (s t : Target) : Bool := (b.whole s).look hue == (b.whole t).look hue
 
 mutual
 /-- Does the thing, as far as it is written, fall under the concept? -/

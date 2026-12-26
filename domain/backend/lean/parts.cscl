@@ -1,0 +1,70 @@
+part = object
+takes, gives = morphism(part, data)
+gives_once   = data[all] : data { gives[..1](part, _) }
+
+comparer = part { takes[2](concept), gives[0](data) }
+unfolder = part { takes(concept), gives(concept) }
+
+counter  = part { takes(concept), gives(trait { measures[2..](concept) }) }
+lister   = part { takes(concept), gives(trait { made_of(element) }) }
+linker   = part { takes(concept), gives(trait { made_of(concept) }) }
+digester = part { takes(concept), gives(trait { made_of[0](data) }) }
+
+speller = part { takes[2..](text), gives(text) }
+teller  = part { takes(concept), gives(text) }
+reader  = part { takes(text), gives(concept) }
+sayer   = part { takes(statement), gives(text) }
+hearer  = part { takes(text), gives(statement) }
+
+translator = part { takes(statement), gives(proposition) }
+
+category = part { takes[0](data), gives(reason) }
+solver   = part { takes(proposition), gives(reason) }
+prover   = part { takes[2..](statement), gives(reason) }
+swapper  = part { takes[2..](concept), gives(reason) }
+
+viewer   = part { takes(model), takes(concept), gives[0](data) }
+drawer   = part { takes(model), gives(model) }
+finder   = part { takes[2](concept), gives(model) }
+holder   = part { takes(model), takes(statement), gives[0](data) }
+sampler  = part { takes(statement), gives[2..](model) }
+joiner   = part { takes[2..](statement), gives(model) }
+denier   = part { takes(statement), gives(model { meets[0](statement) }) }
+observer = part { takes[1](statement), gives(model) }
+
+keeper   = part { takes(concept), takes(trait), gives(refusal) }
+garbler  = part { takes(concept), takes(text), gives(refusal) }
+emptier  = part { takes(concept), takes(model), gives(refusal) }
+twin     = part { takes[2](concept), takes(reason), gives(refusal) }
+clasher  = part { takes[2](statement), gives(refusal) }
+namesake = part { takes[2](concept), takes(statement), gives(refusal) }
+mirror   = part { takes[2..](concept), gives(refusal) }
+breaker  = part { takes(statement), gives(refusal) }
+
+namer  = part { takes(source), gives(text) }
+shaper = part { takes(source), gives(concept) }
+
+maker    = part { takes(concept), gives(word) }
+recorder = part { takes(statement), gives(word) }
+definer  = part { takes(source), gives(word) }
+
+orderer = part { takes(source), gives(domain) }
+placer  = part { takes(domain), gives(refusal) }
+
+asker     = part { takes(request), gives(text) }
+explainer = part { takes(request), gives(reason) }
+shower    = part { takes(request), takes(word), gives(text) }
+guesser   = part { takes(request), takes(text), gives(source) }
+writer    = part { takes(request), takes(model), gives(text) }
+command   = part { takes(source), gives(request) }
+
+runner    = part { takes(order), gives(text) }
+loader    = part { takes(order), takes(domain), gives(text) }
+noter     = part { takes(order), gives(statement) }
+designer  = part { takes(order), gives(source) }
+founder   = part { takes(order), gives(domain) }
+publisher = part { takes(order), takes(domain), takes(model), gives(text) }
+watcher   = part { takes(order), takes(text), gives(statement) }
+rehearser = part { takes(order), takes(domain), gives(refusal) }
+tester    = part { takes(order), gives(refusal) }
+chooser   = part { takes(order), gives(request) }

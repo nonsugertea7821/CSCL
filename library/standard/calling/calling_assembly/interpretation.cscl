@@ -1,0 +1,7 @@
+carried_by  = morphism(calling.call, assembly.piece)
+one_carried = calling.call[all] : calling.call { carried_by[..1](_, assembly.piece) }
+one_carrier = assembly.piece[all] : assembly.piece { carried_by[..1](calling.call, _) }
+handing     = assembly.piece { carried_by(calling.call, _) }
+amounts     = morphism(assembly.piece, number.integer)
+one_amount  = assembly.piece[all] : assembly.piece { amounts[..1](_, number.integer) }
+amounted    = handing[all] : handing { amounts(_, number.integer { calling.conveys(calling.call { carried_by(_, _handing) }, _) }) }

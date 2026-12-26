@@ -63,10 +63,10 @@ def Seen.said (s : Seen) : String := match s.after with
   | some (b, g, e) => s!"Some execution that is fed {s.fed} and that continues an execution that is fed {b} and that is given {g} and that exits with {e} exits with {s.exits}."
 
 def Seen.stated (s : Seen) : String :=
-  let one (more : String) := s!"system.execution \{ system.is_fed(_, {s.fed}), {more} }[1..] : system.execution \{ system.exits_with(_, {s.exits}) }"
+  let one (more : String) := s!"execution.execution \{ execution.is_fed(_, {s.fed}), {more} }[1..] : execution.execution \{ execution.exits_with(_, {s.exits}) }"
   match s.after with
-  | none => one s!"system.is_given(_, {s.given})"
-  | some (b, g, e) => one s!"system.continues(_, system.execution \{ system.is_fed(_, {b}), system.is_given(_, {g}), system.exits_with(_, {e}) })"
+  | none => one s!"execution.is_given(_, {s.given})"
+  | some (b, g, e) => one s!"execution.continues(_, execution.execution \{ execution.is_fed(_, {b}), execution.is_given(_, {g}), execution.exits_with(_, {e}) })"
 
 /-- What was found before a command and after it: ax cx dx bx, the top of the stack, di, whether the last comparison was met, where the next
 command stands, si, what stands there, r8. -/
