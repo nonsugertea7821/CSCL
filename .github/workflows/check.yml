@@ -38,3 +38,12 @@ jobs:
           cscl\run.cmd memory
           if errorlevel 1 exit /b 1
           cscl\run.cmd domain library\standard\processor\processor
+      # 共通の語で書いたプログラムから作った .exe が、本物の Windows で動くか
+      - shell: cmd
+        run: |
+          xcopy /e /i /q cscl\cases\common domain
+          cscl\run.cmd write domain\greet_windows greet.exe
+          if errorlevel 1 exit /b 1
+          greet.exe
+          if not %errorlevel%==7 exit /b 1
+          echo [OK] program:greet_windows / exits_with:7

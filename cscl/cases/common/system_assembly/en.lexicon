@@ -1,9 +1,6 @@
 verb carried_by "carried" done before by
-noun trap "trapped" of assembly.piece
-noun lasting "lasting" of assembly.piece
-noun opening "beginning" of assembly.piece
-verb amounts "tally" ies
 noun handing "delivering" of assembly.piece
+verb amounts "tally" ies
 verb performs "perform" s
 noun performed "performed" of system.request
 noun begun "begun" of assembly.piece

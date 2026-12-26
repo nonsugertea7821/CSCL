@@ -81,7 +81,6 @@ noun value "値"
 noun file "ファイル"
 verb consists_of "収め" iru after o turned ni passive
 verb worth "当た" ru after ni
-verb relies_on "頼" ru after ni
 verb gives_back "返" su after o turned ga
 verb written_as "記" su after de done
 verb points_to "指" su after o turned ni passive
@@ -257,3 +256,12 @@ verb portrays "投影" suru after o turned ga
 verb presumes "前提" suru after o turned ga
 verb mentions "言及" suru after ni turned ga
 noun kernel_library "土台" of library
+verb sways "動揺" suru after o turned ga
+verb shifts "変移" suru after o turned ga
+verb connects "接続" suru after o turned ga
+verb requires "要求" suru after o turned ga
+verb sequences "整列" suru after o turned ga
+noun seam "継目" of law
+noun self_standing "自立" of language
+verb bolsters "補強" suru after o turned ga
+verb relies_on "頼" ru after ni

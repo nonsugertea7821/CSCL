@@ -1,1 +1,1 @@
-runnable = executable.loadable { system_linux.performs(_, greet.finish) }
+runnable = linux_assembly.hosted { system_assembly.performs(_, greet.finish) }

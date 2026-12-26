@@ -44,7 +44,7 @@ error: file:shop/shop.cscl / line:6 / [FAIL] record:shown / code:contradicts / o
 [INFO] facts:4 / hold_together:yes / size:2
 [OK] word:runnable / bytes:132 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [OK] program:common / exits_with:7
-[INFO] facts:8 / hold_together:yes / size:1
+[OK] program:common_windows / bytes:368 / determined:yes
 [OK] word:runnable / bytes:132 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [OK] program:common / exits_with:3
 [INFO] facts:8 / hold_together:yes / size:1

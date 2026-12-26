@@ -89,7 +89,6 @@ verb given_with "given" done before with
 verb turns_into "turn" s before into
 verb consists_of "consist" s before of
 verb worth "amount" s before to
-verb relies_on "rel" ies before on
 verb gives_back "return" s
 verb written_as "written" done before as
 verb points_to "point" s before to
@@ -258,3 +257,12 @@ verb portrays "portray" s
 verb presumes "presume" s
 verb mentions "mention" s
 noun kernel_library "hosting" of library
+verb sways "sway" s
+verb shifts "shift" s
+verb connects "connect" s
+verb requires "require" s
+verb sequences "sequence" s
+noun seam "seam" of law
+noun self_standing "autonomous" of language
+verb bolsters "bolster" s
+verb relies_on "rel" ies before on

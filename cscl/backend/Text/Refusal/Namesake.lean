@@ -32,6 +32,8 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
   let known := (known.qsort (·.spots.size > ·.spots.size)).extract 0 4
   for n in ns do
     let mut up := heads[n]?
+    -- What is the word above and not this one is also what is above that: one case is enough for all of them.
+    let mut found := known
     while up.isSome do
       let some m := up | break
       up := heads[m]?
@@ -43,8 +45,10 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
           unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
           continue
       let apart (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d (.word m) i [] == some true && sight.counts d (.word n) i [] == some false
-      if let some d := (known.find? apart).orElse fun _ => b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
-        drawnBefore.modify (·.insert key (d, facts.toList)); continue
+      if let some d := (found.find? apart).orElse fun _ => b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
+        drawnBefore.modify (·.insert key (d, facts.toList))
+        found := #[d] ++ found
+        continue
       let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
       -- What has a case against it is not proved, so a long look for one would change nothing.
       if (b.without facts none s 1).isSome then continue

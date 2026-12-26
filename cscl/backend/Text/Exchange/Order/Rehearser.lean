@@ -305,7 +305,7 @@ def granted (place : Path) : IO (Array String) := do
 
 /-- A program told in words that no system has of its own, and written out through the interpretation of these words: which commands it takes is told
 there and not in the program. With another number in the program, and nothing else changed, it gives that. The same words are interpreted for
-another system beside it. -/
+another system beside it, and a file of that one is written out too. -/
 def common (place : Path) (gives : Nat) : IO (Array String) := do
   let dir := place / s!"common_{gives}"
   freshly dir
@@ -317,7 +317,10 @@ def common (place : Path) (gives : Nat) : IO (Array String) := do
   unless ← file.pathExists do return out.push "[INFO] program:common / written:no"
   let there := ((← ran file []).map (·.2.toNat)).getD 256
   let out := out.push s!"{if there == gives then "[OK]" else "[FAIL]"} program:common / exits_with:{there}"
-  return out ++ keep (← askOf (dir / "system_windows") "") ["FAIL", "hold_together"]
+  if gives != 7 then return out ++ keep (← askOf (dir / "system_windows") "") ["FAIL", "hold_together"]
+  -- The other system is not here to run it: that is done where it is. Here it is seen that all of it is told.
+  let other ← writtenOut (dir / "greet_windows") (place / s!"common_{gives}.exe")
+  return out ++ other.map (·.replace "word:runnable" "program:common_windows")
 
 /-- What a domain shields is not broken by another that uses it, however far round it goes about it. -/
 def shielded (place : Path) : IO (Array String) := do
