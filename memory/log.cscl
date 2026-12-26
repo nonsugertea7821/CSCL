@@ -651,3 +651,5 @@ technique_unexamined = report { because(patent_heeded), saying(adopted[1..] : te
 unread_kept  = report { because(delta_wanted), saying(evaluation[1..] : evaluation { revisits[0](_, law) }) }
 rule_order   = technique { matches(evaluation, _) }
 order_examined = report { because(patent_heeded), saying(rule_order[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
+detains      = morphism(evaluation, human)
+wait_spared  = interpretation { because(delta_wanted), saying(must(evaluation[all] : evaluation { detains[0](_, human) })) }
