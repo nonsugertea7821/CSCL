@@ -8,8 +8,8 @@ noun plain "plain" of assembly.piece
 noun sizing "sizing" of assembly.piece
 noun entrance "entered" of assembly.piece
 noun aiming "aiming" of assembly.piece
-noun loadable "loadable" of assembly.file
+noun loadable "loadable" of file.file
 verb borne_by "borne" done before by
 noun ending "terminal" of assembly.piece
 verb enters_at "enter" s before at
-noun open "open" of assembly.file
+noun open "open" of file.file

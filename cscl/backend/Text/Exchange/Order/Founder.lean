@@ -28,7 +28,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
     IO.FS.writeFile (at' / "en.lexicon") (word ++ "\n")
   lay dir s!"{name}.cscl" "finish = system.ending { system.hands(_, 0) }" "noun finish \"goodbye\" of system.request"
   for s in systems do
-    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = {s}_system.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of assembly.file"
+    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = {s}_system.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of file.file"
   return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}]"]
 
 end Cscl

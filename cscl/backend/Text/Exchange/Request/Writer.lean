@@ -214,8 +214,8 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
 
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
-What the domain of the bytes says of its own words, and those below it of theirs, tells what these mean. -/
-def grantedIn (w has at' worth : Name) : CommandElabM (Array Name × Array Name) := do
+What the domain of the bytes, or that of what is told to start at them, says of its own words, and those below it of theirs, tells what these mean. -/
+def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM (Array Name × Array Name) := do
   let b := Book.bare (entries.getState (← getEnv))
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   let bytes (d : PartialModel) : List (Nat × Nat) :=
@@ -225,7 +225,8 @@ def grantedIn (w has at' worth : Name) : CommandElabM (Array Name × Array Name)
     of.mergeSort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 ≤ y.2)
   let some (whole, _) := b.findModel (.word w) (Book.rules facts b true) | return (#[], #[])
   let (idle, all, whole) := (b.idleIn facts whole, whole, bytes whole)
-  let below := (facts.filter (·.name.getPrefix == has.getPrefix)).foldl (init := [has.getPrefix]) fun l r =>
+  let base := (has :: more.toList).map (·.getPrefix) |>.eraseDups
+  let below := (facts.filter (base.contains ·.name.getPrefix)).foldl (init := base) fun l r =>
     ((b.flat r.what.subject).1 :: b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says).foldl (fun l n => if l.contains n.getPrefix then l else n.getPrefix :: l) l
   let far := facts.filter fun r => !below.contains r.name.getPrefix
   let looks := far.map fun r => (r.name, Task.spawn fun _ => Id.run do

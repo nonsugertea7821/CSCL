@@ -677,3 +677,6 @@ merge_requested = report { because(merge_proposed), saying(merge[1..] : merge { 
 answers      = morphism(work, heartbeat)
 heartbeat_answered = interpretation { because(heartbeat_restores), saying(must(heartbeat[all] : heartbeat { answers[1..](work, _) })) }
 heartbeats_at_once = report { because(heartbeat_answered), saying(work[1..] : work { answers[2..](_, heartbeat) }) }
+continues    = morphism(work, merge)
+merge_continued = interpretation { because(merge_requested), saying(must(merge[all] : merge { continues(work, _) })) }
+byte_split   = report { because(byte_told), meeting(byte_told), saying(domain { encloses(_, byte) }[all] : domain { presumes[0](_, processor) }) }

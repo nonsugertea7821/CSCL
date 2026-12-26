@@ -179,9 +179,9 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
         let ms ← ms.mapM known
-        unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
+        unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
         let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
-        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]!
+        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
         IO.FS.writeBinFile o.getString bytes
         let supposing := if granted.isEmpty then "" else s!" / supposing:[{", ".intercalate (granted.toList.map (·.said))}]"

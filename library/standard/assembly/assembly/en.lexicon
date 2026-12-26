@@ -1,10 +1,4 @@
-noun byte "byte" with plural
-noun file "file" with plural
 noun piece "piece" with plural
-verb part_of "belong" s before to
-verb stands_at "stand" s before at
-verb worth "amount" s before to
-verb followed_by "followed" done before by
 verb starts "start" s before at
 verb stops "stop" s before at
 verb takes "leave" s
@@ -13,10 +7,8 @@ verb given "hold" s
 verb opens_with "open" s before with
 verb begins_at "begin" s before at
 verb over_at "finish" s before at
-verb spans "span" s
 verb ends_with "end" s before with
 verb piece_of "lie" s before in
-noun zero "zero" of byte
 noun one "narrow" of piece
 noun two "short" of piece
 noun four "wide" of piece
@@ -91,21 +83,12 @@ noun cited "cited" of hop
 noun letter "literal" of one
 noun going_on "continuing" of letter
 noun call "telling" of minding
-verb slots "slot" s
-verb pages "page" s
 verb turns "turn" s
-verb tails "tail" s
-verb heads "head" s
 verb tops "top" s
-noun full "full" of byte
-noun roomy "roomy" of byte
-noun topped "topped" of byte
+noun topped "topped" of file.byte
 noun double "double" of piece
-verb finals "finalize" s
 verb slot_of "lodge" s before at
 verb page_of "range" s before at
-noun ending_on "ongoing" of file
-noun ending_up "brimming" of file
 noun saving "saving" of piece
 noun restoring "restoring" of piece
 noun ranging "ranging" of piece

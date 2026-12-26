@@ -28,7 +28,7 @@ def located (domain : System.FilePath) (refusal : String) : IO (Array String) :=
 
 def publish (domain file : System.FilePath) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
-  let said ← load domain "en" s!"write runnable by assembly.part_of assembly.stands_at assembly.worth assembly.followed_by to {file.toString.quote}"
+  let said ← load domain "en" s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}"
   let said := said.filter fun l => ["FAIL", "OPEN", "error", "bytes:", "hold_together"].any fun w => (l.splitOn w).length > 1
   let places := (← said.mapM (located domain)).flatten
   unless ← file.pathExists do return (said ++ places).push s!"[FAIL] command:write / code:not_written / of:{domain}"

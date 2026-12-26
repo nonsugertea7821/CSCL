@@ -1,5 +1,5 @@
 noun code "coded" of assembly.piece
-noun runnable "runnable" of assembly.file
+noun runnable "runnable" of file.file
 noun closing "closing" of assembly.piece
 noun bounding "bounding" of assembly.piece
 noun checking "checking" of assembly.piece

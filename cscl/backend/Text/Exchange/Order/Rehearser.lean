@@ -61,7 +61,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
 /-- A program written out as the file it is; what is said of it. -/
 def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
-  let out ← askOf domain s!"write runnable by assembly.part_of assembly.stands_at assembly.worth assembly.followed_by to {file.toString.quote}"
+  let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}"
   if ← file.pathExists then runnable file
   return keep out words
 
@@ -187,8 +187,8 @@ def unsafely (place : Path) (name : String) : IO (Array String) := do
     ["telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }",
      "skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }",
      "code = assembly.preparing { assembly.before(_, skip) }",
-     s!"once_1 = assembly.file[all] : assembly.file \{ assembly.piece_of[..1]({goal}, _) }",
-     s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_skip, _) }) }) }"]
+     s!"once_1 = file.file[all] : file.file \{ assembly.piece_of[..1]({goal}, _) }",
+     s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_skip, _) }) }) }"]
   let (out, written) ← laid place name [("exit", "last"), ("telling", "reporting"), ("skip", "skipping")] (exiting :: rows)
   unless written do return out.push s!"[INFO] program:{name} / written:no"
   return out.push s!"[INFO] program:{name} / exits_with:{((← ran (place / s!"{name}.out") []).map (·.2.toNat)).getD 256}"
@@ -203,12 +203,12 @@ def astray (place : Path) (name : String) : IO (Array String) := do
     start "mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
   let text (closed : Bool) (goal : String) :=
     let after := if closed then "assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }" else "leaving"
-    let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_{w}, _) }) }) }"
+    let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_{w}, _) }) }) }"
     [s!"text = assembly.one \{ assembly.given(_, 58), assembly.before(_, {after}) }",
      "to_leave = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, text) }) }) }",
      "quoting = assembly.cited { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_leave) }) }) }",
      start "citing { assembly.before(_, quoting) }",
-     "once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
+     "once_1 = file.file[all] : file.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
      goes 1 "to_leave" goal, goes 2 "quoting" "text"]
   let rows := match name with
     | "none" => ["look = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }) }",
@@ -254,9 +254,9 @@ def specified (place : Path) (name : String) (gives : Nat) (leaving : String := 
 takes the place of the law that says the same of every file: beside that law it would tell nothing apart. -/
 def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
-    edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
-    add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
+    edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
+    add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -355,8 +355,8 @@ def rehearse (place : Path) : IO (Array String) := do
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
      limit place, supplied place, joined place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
-     least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
-     specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",
+     least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
+     specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",

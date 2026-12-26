@@ -8,6 +8,6 @@ at_start = assembly.fork { assembly.before(assembly.probing, _) }
 at_byte = assembly.fork { assembly.before(assembly.one { assembly.before(assembly.looking, _) }, _) }
 then_1 = at_start[all] : at_start { assembly.sequels(_, judge) }
 then_2 = at_byte[all] : at_byte { assembly.sequels(_, answer) }
-once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](finish, _), assembly.piece_of[..1](judge, _) }
+once_1 = file.file[all] : file.file { assembly.piece_of[..1](finish, _), assembly.piece_of[..1](judge, _) }
 goes_1 = assembly.hop { assembly.fars(assembly.fork, _) }[all] : assembly.hop { assembly.goes_to(_, finish) }
 goes_2 = to_judge[all] : to_judge { assembly.goes_to(_, judge) }

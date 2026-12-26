@@ -9,6 +9,6 @@ ask = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 
 turn = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, ask) }) }) }) }
 code = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.pushing { assembly.before(_, turn) }) }) }
 then_1 = assembly.fork[all] : assembly.fork { assembly.sequels(_, leaving), assembly.fars(_, assembly.hop { assembly.goes_to(_, answer) }) }
-once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](finish, _), assembly.piece_of[..1](answer, _), assembly.piece_of[..1](turn, _) }
+once_1 = file.file[all] : file.file { assembly.piece_of[..1](finish, _), assembly.piece_of[..1](answer, _), assembly.piece_of[..1](turn, _) }
 goes_1 = to_finish[all] : to_finish { assembly.goes_to(_, finish) }
 goes_2 = to_turn[all] : to_turn { assembly.goes_to(_, turn) }

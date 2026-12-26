@@ -326,3 +326,4 @@ verb requested_by "requested" done before by
 verb states "state" s
 verb restores "restore" s
 verb answers "answer" s
+verb continues "continue" s

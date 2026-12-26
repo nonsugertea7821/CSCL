@@ -186,6 +186,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `system` | プログラムが頼むこと。OS の名は出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
 | `linux`、`windows` | その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
+| `file` | ファイルと、その中のバイト。CPU も OS も出ない |
 | `processor`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |

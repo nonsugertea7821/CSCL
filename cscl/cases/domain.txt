@@ -1,6 +1,6 @@
 [INFO] domain:processor / facts:30 / hold_together:yes
 [OK] domain:processor / sentences:30 / same_as:processor.cscl
-[INFO] domain:assembly_processor / facts:231 / hold_together:yes
+[INFO] domain:assembly_processor / facts:232 / hold_together:yes
 [OK] domain:assembly_processor / sentences:28 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
@@ -56,6 +56,7 @@ error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_
 [OK] library:executable / domain:executable
 [OK] library:executable / domain:executable_assembly
 [OK] library:execution / domain:execution
+[OK] library:file / domain:file
 [OK] library:linux / domain:linux
 [OK] library:linux / domain:linux_assembly
 [OK] library:linux / domain:linux_executable
@@ -146,7 +147,7 @@ error: [FAIL] word:program.runnable / code:may_be_loose
 [OK] word:runnable / bytes:132 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run, hello_assembly.interpretation_2]
 [INFO] program:met / exits_with:0
 error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece / against:[hello.need_1, hello_assembly.interpretation_3]
-[INFO] law:assembly.one_piece / file:assembly/rules.cscl / line:14
+[INFO] law:assembly.one_piece / file:assembly/rules.cscl / line:9
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
 [INFO] law:hello_assembly.interpretation_3 / file:hello_assembly/interpretation.cscl / line:5
 [INFO] program:unmet / written:no
@@ -157,7 +158,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled] / supposing:[linux_assembly.doubts_1, linux_assembly.doubts_3]
 [OK] program:unpromised / exits_with:42
-[INFO] facts:232 / hold_together:yes
+[INFO] facts:233 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.work_7, linux_assembly.level_2, linux_assembly.doubts_1, linux_assembly.doubts_2, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -182,12 +183,12 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
-[INFO] facts:233 / hold_together:yes
+[INFO] facts:234 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.scant_1, linux_assembly.mistrusts_1, linux_assembly.ends_1, linux_assembly.work_7, linux_assembly.level_2, linux_assembly.doubts_1, linux_assembly.doubts_2, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
 [OK] program:tell / told:9 / given_back:same
-[OK] program:tell / told:1754 / given_back:same
+[OK] program:tell / told:1746 / given_back:same
 [OK] program:tell / told:nothing / given_back:nothing
 [OK] command:popping / cases:5 / as_told:5
 [OK] command:taking / cases:10 / as_told:10
@@ -213,7 +214,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-[INFO] facts:239 / hold_together:yes
+[INFO] facts:240 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.scant_1, linux_assembly.mistrusts_1, linux_assembly.ends_1, linux_assembly.work_7, linux_assembly.level_2, linux_assembly.doubts_1, linux_assembly.doubts_2, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
