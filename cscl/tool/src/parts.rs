@@ -5,6 +5,8 @@ use crate::line::line;
 use std::collections::BTreeSet;
 use std::path::Path;
 
+/// The part that is run. What it does not import, itself or by others, is not built, and what is proved there is not looked at.
+const FIRST: &str = "Text/Exchange/Order/Chooser";
 const PLACE: &str = "domain/backend/lean";
 
 fn words(text: &str) -> impl Iterator<Item = &str> {
@@ -72,6 +74,20 @@ fn held(kinds: &[String], files: &BTreeSet<String>, there: &[(String, String)]) 
     bad
 }
 
+fn unbuilt<'a>(there: &'a [(String, String)], first: &str) -> Vec<&'a str> {
+    let mut reached = BTreeSet::from([first.to_string()]);
+    let mut open = vec![first.to_string()];
+    while let Some(f) = open.pop() {
+        let text = there.iter().find(|(g, _)| *g == f).map_or("", |(_, t)| t);
+        for i in text.lines().filter_map(|l| l.strip_prefix("import ")).map(|i| i.trim().replace('.', "/")) {
+            if reached.insert(i.clone()) {
+                open.push(i);
+            }
+        }
+    }
+    there.iter().map(|(f, _)| f.as_str()).filter(|f| !f.contains("/Test/") && !reached.contains(*f)).collect()
+}
+
 fn below(dir: &Path, name: &str, found: &mut Vec<(String, String)>) {
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let (p, n) = (e.path(), e.file_name().to_string_lossy().into_owned());
@@ -95,7 +111,9 @@ pub fn astray(root: &Path) -> Vec<String> {
     if files.is_empty() {
         return vec![line("FAIL", &[("file", PLACE), ("code", "no_parts")])];
     }
-    held(&kinds, &files, &there)
+    let mut bad = held(&kinds, &files, &there);
+    bad.extend(unbuilt(&there, FIRST).iter().map(|f| line("FAIL", &[("file", f), ("code", "not_built"), ("wanted", "a part that imports it")])));
+    bad
 }
 
 #[cfg(test)]
@@ -107,6 +125,12 @@ mod tests {
 
     fn there(l: &[(&str, &str)]) -> Vec<(String, String)> {
         l.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
+    }
+
+    #[test]
+    fn what_nothing_imports_is_told() {
+        let there = there(&[("Run", "import Lean\nimport A.B"), ("A/B", "import C"), ("C", ""), ("D", "import C"), ("A/Test/Old", "")]);
+        assert_eq!(unbuilt(&there, "Run"), ["D"]);
     }
 
     #[test]

@@ -1,10 +1,12 @@
 import Evidence.Trait.Digester
+import Evidence.Reason.Category
 
 /-! Finds words that nothing but their names tells apart.
 
 What is declared outside is a category given by its objects, its morphisms with their ends, and the claims about them. If it can be carried onto
 itself with some names moved, nothing but the names tells the moved ones apart. A defined word is short for what it is defined by, so giving more
-definitions tells nothing apart. -/
+definitions tells nothing apart. That an object is told by its morphisms, and by nothing else, is proved in `Evidence.Reason.Category`; that what is
+done here finds every automorphism of it is not proved. -/
 
 set_option autoImplicit false
 
