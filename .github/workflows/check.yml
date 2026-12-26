@@ -19,5 +19,22 @@ jobs:
           git remote add origin "https://github.com/${{ github.repository }}"
           git fetch origin main:refs/remotes/origin/main "${{ github.event.pull_request.head.sha || github.sha }}"
           git checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
-      - run: cargo test --release --manifest-path cscl/tool/Cargo.toml
+      - run: cargo test --release --locked --manifest-path cscl/tool/Cargo.toml
       - run: sh .claude/hooks/cscl.sh check
+  # Windows の入口は、ここでしか確かめられない
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: checkout (SHA-256)
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git config core.autocrlf false
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git fetch origin "${{ github.event.pull_request.head.sha || github.sha }}"
+          git checkout --detach FETCH_HEAD
+      - shell: cmd
+        run: |
+          cscl\run.cmd memory
+          if errorlevel 1 exit /b 1
+          cscl\run.cmd domain domain\processor

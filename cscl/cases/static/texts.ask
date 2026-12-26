@@ -1,0 +1,2 @@
+palindrome[all] : string { reverses(palindrome) }
+piece[1..] : unused

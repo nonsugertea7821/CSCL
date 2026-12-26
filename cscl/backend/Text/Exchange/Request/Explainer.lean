@@ -1,0 +1,170 @@
+import Evidence.Model.Denier
+import Evidence.Reason.Prover
+import Text.Sayer
+
+/-! Takes a statement and gives the statements it follows from, and whether another set of them would do. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- The least sets that have one of each of these. -/
+def oneOfEach (ps : List (Name × Name)) : List (List Name) :=
+  let all := ps.foldl (init := [[]]) fun ls (a, b) => ls.flatMap fun l => if l.contains a || l.contains b then [l] else [l ++ [a], l ++ [b]]
+  let within (l k : List Name) := l.all k.contains
+  (all.filter fun l => !all.any fun k => within k l && !within l k).foldl (fun out l => if out.any (fun k => within k l && within l k) then out else out ++ [l]) []
+
+/-- What was found to follow already, and from which reasons. -/
+abbrev Found := Array (Record × List Name)
+
+/-- What a reason is sought among: a case against the statement is drawn from what was asked so far, and of what it breaks the one that is
+nearest to what is spoken of already is asked for next, until no case is found soon. -/
+def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Array Record) := do
+  let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
+  let mut asked : Array Record := #[]
+  let mut seen := links s
+  for _ in near do
+    let look ← BaseIO.asTask (prio := .dedicated) (b.withoutM IO.checkCanceled asked none s 2)
+    let mut waited := 0
+    while waited < 40 && !(← IO.hasFinished look) do IO.sleep 25; waited := waited + 1
+    if !(← IO.hasFinished look) then IO.cancel look; break
+    let some d := look.get | break
+    let broken := near.filter fun r => !asked.any (·.name == r.name) &&
+      b.bare.holdsIn (if b.numeric r.what.subject then d else d.numbered) r.what == some false
+    let far (r : Record) := ((links r.what).filter (!seen.contains ·)).length
+    let next := broken.foldl (init := none) fun (m : Option Record) r => match m with
+      | some m => if far r < far m then some r else some m
+      | none => some r
+    let some r := next | break
+    asked := asked.push r
+    seen := seen ++ links r.what
+  return asked
+
+/-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
+def reasons (s : Statement) (found : Found) : CommandElabM Found := do
+  let b : Book := entries.getState (← getEnv)
+  let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
+  let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let less (ns : List Name) := near.filter fun r => !ns.contains r.name
+  let refuse (tries : Nat) : CommandElabM Unit := do
+    if let some d := b.without near none s tries then
+      throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+  -- Each is looked at for itself, so they are drawn at the same time.
+  let each (rs : Array Record) (tries : Nat := 40) : Array (Record × Drawing) :=
+    (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)).filterMap fun (r, d) => d.get.map (r, ·)
+  let enough (rs : Array Record) (long : Bool := false) : CommandElabM Bool := do
+    let ns := rs.toList.map (·.name)
+    let before := (found.filter (·.2.all ns.contains)).map (·.1.what)
+    let rs := rs.map (·.what)
+    -- What was found of the same concept is put together first, without going back to its reasons.
+    let same := before.filter fun f => (b.flat f.subject).1 == (b.flat s.subject).1
+    if rs.size == 1 then if ← joins rs s then return true
+    if 1 < same.size then if ← joins same s then return true
+    if !before.isEmpty then if ← joins (rs ++ before) s long then return true
+    joins rs s long
+  let tell (cases : Array (Record × Drawing)) : CommandElabM Unit := for (r, d) in cases do
+    logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
+  let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
+  -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
+  -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
+  if byTurn && !found.isEmpty then refuse 2 else
+    -- All go on side by side, so that what is found soon does not wait for what is not there; while a proof is tried, they rest.
+    let proving ← IO.mkRef false
+    let stop : BaseIO Bool := do
+      while (← proving.get) && !(← IO.checkCanceled) do IO.sleep 20
+      IO.checkCanceled
+    let start (gone : Option Record) : BaseIO (Task (Option Drawing)) := BaseIO.asTask (prio := .dedicated) do
+      let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
+      for tries in [2, 12] do
+        if let some d ← b.withoutM stop rs gone s tries then return some d
+      return none
+    let asked ← b.askedOf near s
+
+    let whole ← start none
+    let mut looks ← asked.mapM fun r => do return (r, ← start (some r))
+    let drop (looks : Array (Record × Task (Option Drawing))) : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
+    let mut tried := 0
+    let mut seen := 0
+    let mut open' := true
+    let mut calm := 0
+    while open' do
+      if (← IO.hasFinished whole) then if let some d := whole.get then
+        drop looks
+        throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+      let ended ← looks.filterM fun (_, l) => IO.hasFinished l
+      let cases := near.filterMap fun r => (ended.find? (·.1.name == r.name)).bind fun (_, l) => l.get.map (r, ·)
+      open' := ended.size < looks.size || !(← IO.hasFinished whole)
+      -- A proof is tried when no new case has come for a moment.
+      calm := if cases.size == seen then calm + 1 else 0
+      -- The long one is tried once, when none has come for longer.
+      let long := calm == 30 || !open' && calm < 30
+      if cases.size == seen && tried < seen || !open' && tried < cases.size || long && 5 < cases.size then
+        tried := cases.size
+        let own := cases.map (·.1)
+        proving.set true
+        let e ← enough own (long && 5 < own.size)
+        proving.set false
+        if e then
+          drop looks
+          tell cases
+          logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+          return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+      seen := cases.size
+      -- Those that were asked for are not enough: the others are looked at too.
+      if ended.size == looks.size && looks.size < near.size && tried == cases.size then
+        let rest := near.filter fun r => !looks.any (·.1.name == r.name)
+        looks := looks ++ (← rest.mapM fun r => do return (r, ← start (some r)))
+        open' := true
+      if open' then IO.sleep 100
+  refuse 40
+  let cases := each near
+  let own := cases.map (·.1)
+  -- A sentence that was found stands for its reasons. Which of them are asked for is seen from the cases: each time what the case breaks is added.
+  let settled := (found.filter fun f => !f.1.what.norm && f.1.what.all).filterMap fun (r, ns) => match b.say r.what with
+    | .ok t => some (({ r with name := .mkSimple s!"'{t}'" } : Record), ns)
+    | .error _ => none
+  let byFound (few : Bool) : CommandElabM (Option Found) := do
+    let mut asked : Array (Record × List Name) := #[]
+    let mut again : List Name := []
+    let mut open' := true
+    for _ in List.range 12 do
+      let gone := (if asked.isEmpty then settled else asked).toList.flatMap (·.2)
+      let less := near.filter fun r => !gone.contains r.name || again.contains r.name
+      let some d := b.without (less ++ asked.map (·.1)) none s | open' := asked.isEmpty; break
+      let breaks (r : Record) := b.bare.holdsIn (if b.numeric r.what.subject then d else d.numbered) r.what == some false
+      if let some f := settled.reverse.find? fun f => breaks f.1 && !asked.any (·.1.name == f.1.name) then asked := asked.push f
+      else if let some r := near.find? fun r => breaks r && !less.any (·.name == r.name) then again := r.name :: again
+      else break
+    if open' then return none
+    if few && !asked.any (fun f => f.2.any fun n => !own.any (·.name == n)) then return none
+    let stood := asked.toList.flatMap (·.2)
+    let all := (near.filter fun r => !stood.contains r.name || again.contains r.name) ++ asked.map (·.1)
+    let cases := each all
+    let own := cases.map (·.1)
+    if ← joins (own.map (·.what)) s then
+      for (r, d) in cases do logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
+      logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+      let rests := own.toList.flatMap fun r => (asked.find? (·.1.name == r.name)).elim [r.name] (·.2)
+      return some (found.push ({ name := .anonymous, what := s }, rests.eraseDups))
+    return none
+  -- Where a reason of theirs has no case of its own, those that have one are too few: the sentences come first.
+  if byTurn then if let some f ← byFound true then return f
+  tell cases
+  if ← enough own then
+    logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+    return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
+  if let some f ← byFound false then return f
+  -- Two of which one is enough: without both there is a case, without one of them there is none.
+  let rest := (near.filter fun r => !own.any (·.name == r.name)).toList
+  let pairs := (rest.zipIdx.flatMap fun (r, i) => (rest.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
+  let sets := (oneOfEach (pairs.map fun (r, r') => (r.name, r'.name))).map fun ns => own ++ (rest.filter fun r => ns.contains r.name).toArray
+  if pairs.isEmpty then logInfo m!"[OPEN] why:\"{text}\" / in_every_reason:{names own}"; return found
+  let sure ← sets.filterM fun rs => enough rs
+  let said := ", ".intercalate (sets.map names)
+  if 2 ≤ sure.length then throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{", ".intercalate (sure.map names)}]"
+  logInfo m!"[OPEN] why:\"{text}\" / one_of:[{said}]"
+  return found
+
+end Cscl

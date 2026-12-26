@@ -16,17 +16,19 @@
 - `sh`、`git`、`curl`
 - [Rust](https://rustup.rs/)（検査とフックの道具を作ります）
 
-Lean は、最初に使うときに、決まった版（`cscl/lean-toolchain`）が [elan](https://github.com/leanprover/elan) で入ります。場所は `~/.elan` です。
+Lean は、最初に使うときに、`cscl/lean.pin` に書いた版が `.cache/` に入ります（書庫は約 1 GB）。公開から 3 日たっていて、SHA-256 が `lean.pin` の値と合うものだけを使います。版を上げるときは、公開日と 2 つの値を一緒に書き換えます。
+
+Windows では `sh cscl/run.sh` の代わりに `cscl\run.cmd` を使います。領域を読んで確かめるところまでが対象です。書き出したプログラムは Linux でしか動きません。
 
 ## 始め方
 
 ```bash
 git clone https://github.com/nonsugertea7821/CSCL.git
 cd CSCL
-sh cscl/domain.sh domain/processor
+sh cscl/run.sh domain domain/processor
 ```
 
-最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と道具の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
+最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と本体の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
 
 ## 使い方
 
@@ -52,7 +54,7 @@ verb belongs_to "belong" s before to
 verb failed "fail" s
 noun locked "locked" of account
 EOF
-sh cscl/domain.sh domain/account
+sh cscl/run.sh domain domain/account
 ```
 
 3 回以上失敗した口座が `locked` で、どのセッションも `locked` の口座には属さない、と書いてあります。読んだ結果は、英語の文で返ります。
@@ -65,7 +67,7 @@ sh cscl/domain.sh domain/account
 書いたことから、別のことが出るかを問えます。5 回失敗した口座でも同じか。2 回ではどうか。
 
 ```bash
-sh cscl/domain.sh domain/account en 'why "session[all] : session { belongs_to[0](_, account { failed[5..](attempt, _) }) }", "session[all] : session { belongs_to[0](_, account { failed[2..](attempt, _) }) }"'
+sh cscl/run.sh domain domain/account en 'why "session[all] : session { belongs_to[0](_, account { failed[5..](attempt, _) }) }", "session[all] : session { belongs_to[0](_, account { failed[2..](attempt, _) }) }"'
 ```
 
 5 回のほうは `[YES]` と、その理由になった決まり（`reason`）が返ります。2 回のほうは `does_not_follow` と、そうならない例（`case`）が返ります。
@@ -73,12 +75,12 @@ sh cscl/domain.sh domain/account en 'why "session[all] : session { belongs_to[0]
 ### 2. プログラムを書いて、動かす
 
 ```bash
-sh cscl/new.sh domain/hello
-sh cscl/write.sh domain/hello .cache/hello
+sh cscl/run.sh new domain/hello
+sh cscl/run.sh write domain/hello .cache/hello
 .cache/hello; echo $?
 ```
 
-`new.sh` は、何もせずに 0 で終わるプログラムのひな形を置きます。中身は `domain/hello/main.cscl` です。
+`new` は、何もせずに 0 で終わるプログラムのひな形を置きます。中身は `domain/hello/main.cscl` です。
 
 ```
 exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
@@ -101,12 +103,12 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 
 | 命令 | すること |
 |---|---|
-| `sh cscl/domain.sh 領域` | 領域を読んで確かめる |
-| `sh cscl/domain.sh 領域 en 'why "文"'` | その文が何から出るか。出なければ、そうならない例 |
-| `sh cscl/domain.sh 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
-| `sh cscl/domain.sh 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
-| `sh cscl/new.sh domain/名前` | プログラムのひな形を置く |
-| `sh cscl/write.sh domain/名前 ファイル` | 確かめてから、実行ファイルを書き出す |
+| `sh cscl/run.sh domain 領域` | 領域を読んで確かめる |
+| `sh cscl/run.sh domain 領域 en 'why "文"'` | その文が何から出るか。出なければ、そうならない例 |
+| `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
+| `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
+| `sh cscl/run.sh new domain/名前` | プログラムのひな形を置く |
+| `sh cscl/run.sh write domain/名前 ファイル` | 確かめてから、実行ファイルを書き出す |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 
 出力は、どれも `[状態] 名前:値 / 名前:[値, 値]` の形です。`[OK]`・`[YES]` は通ったこと、`[FAIL]` は断ったこと、`[OPEN]`・`[UNPROVED]` は、道具には決められなかったことを表します。
@@ -154,7 +156,8 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 | | |
 |---|---|
 | `domain/` | 領域。数、CPU、アセンブラ、その間の解釈 |
-| `cscl/*.lean`、`cscl/dict/` | 原稿を読んで確かめる本体と、辞書 |
+| `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/` に CSCL で書いた役割から決まる |
+| `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
