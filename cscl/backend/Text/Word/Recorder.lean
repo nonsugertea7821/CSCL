@@ -21,6 +21,7 @@ def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := 
   let b : Book := entries.getState (← getEnv)
   if let some g ← grounds same (← r.what.term) (b.drawnAgainst · r.what) (of' := some r.what) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+    modifyEnv (following.addEntry · r.name)
 
 /-- Lay a statement down and give its text: its content must be new, and must not disagree with what is laid down. -/
 def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
@@ -65,6 +66,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   let new' := (!fine && many) || b.drawnAgainst same what || !many && (b.without same none what).isSome
   if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what) (of' := some what)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
+    modifyEnv (following.addEntry · new.name)
   unless what.norm do
     let norms := near.filter (·.what.norm)
     if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then

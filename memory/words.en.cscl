@@ -215,3 +215,6 @@ verb delivers "deliver" s
 verb houses "house" s
 verb heads "head" s
 noun header "header" with plural
+noun specification "specification" with plural
+verb bears_out "confirm" s
+verb describes "describe" s

@@ -1,11 +1,11 @@
-//! Where the files of the backend have to stand. Their parts are described in `domain/backend`: what each takes and gives. A directory is
+//! Where the files of the backend have to stand. Their parts are described in `domain/backend/lean`: what each takes and gives. A directory is
 //! the way through the classes of data down to a kind; a part stands in that of the last kind it speaks of, under its own name, and uses
 //! nothing of a kind that comes after its own.
 use crate::line::line;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const PLACE: &str = "domain/backend";
+const PLACE: &str = "domain/backend/lean";
 
 fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').filter(|w| !w.is_empty())

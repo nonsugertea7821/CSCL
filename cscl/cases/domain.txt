@@ -6,7 +6,7 @@
 [OK] domain:login / sentences:8 / same_as:need.cscl
 [INFO] domain:login_system / facts:18 / hold_together:yes
 [OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
-[INFO] domain:backend / facts:8 / hold_together:yes
+[INFO] domain:lean / facts:8 / hold_together:yes
 [YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[processor.law_1, processor.law_3, processor.law_11, processor.law_12]
 [YES] why:"every untouched cell is an untouched cell which contains a (number which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[processor.law_4, processor.law_7, processor.law_8, processor.law_9]
 [INFO] facts:4 / hold_together:yes
@@ -24,6 +24,10 @@ error: [FAIL] domain:box / code:norm_not_met / norm:supplied_apart / rests_on:[c
 error: [FAIL] domain:box / code:norm_not_met / norm:standard_apart / rests_on:[crate]
 [INFO] standing:twice / refused:yes
 error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standard]
+[INFO] standing:inward / refused:yes
+error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[crate]
+warning: [WARN] record:follows / code:already_follows / from:[crate.few]
+[INFO] facts:4 / hold_together:yes / size:1 / supposing:[box.guess]
 [OK] word:runnable / bytes:173 / determined:yes
 [OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
 [OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"
@@ -94,10 +98,12 @@ error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.on
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
-[OK] word:runnable / bytes:132 / determined:yes
+[OK] word:runnable / bytes:132 / determined:yes / supposing:[hello_assembly.interpretation_2]
 [INFO] program:met / exits_with:0
 error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece / against:[hello.need_1, hello_assembly.interpretation_3]
 [INFO] program:unmet / written:no
+error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
+[INFO] program:unborne / written:no
 [OK] word:runnable / bytes:132 / determined:yes
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled]

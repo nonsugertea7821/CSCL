@@ -80,7 +80,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       layDownCases
       return
     let laid ← match rules with
-      | some (b, rs) => some <$> withRef p (laidOut files b rs space fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
+      | some (b, rs) => some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library)) fun n => (domains.getD #[]).any fun d => d.name == n && d.inner)
       | none => pure none
     if let some l := laid then
       for (c, f, far, i) in l.claims do
@@ -105,6 +105,11 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
     logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
+    -- What is taken for granted: nothing it is said of is of the domain that says it, and it does not follow.
+    let supposing ← do
+      let (b, given) : Book × Array Name := (entries.getState (← getEnv), following.getState (← getEnv))
+      let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix r.what && !given.contains r.name
+      pure (if taken.isEmpty then "" else s!" / supposing:{names taken}")
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
     unless facts.isEmpty do
@@ -117,7 +122,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
           -- Of which no case was found, taken for itself: there the others may leave no room.
           let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.caseFor facts r.what.subject).isNone
           s!"unknown / no_case_of:{names none'}"
-      logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}"
+      logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}{if w.isSome then "" else supposing}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
       for (s, _) in ← readSigned q.getString "ask" `shape_said do
@@ -167,11 +172,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         let ms ← ms.mapM known
         unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
         let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
+        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]!
+        unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
         IO.FS.writeBinFile o.getString bytes
+        let supposing := if granted.isEmpty then "" else s!" / supposing:[{", ".intercalate (granted.toList.map (·.said))}]"
         let b : Book := entries.getState (← getEnv)
         let none' := b.unpromised (← known w)
         let without := if none'.isEmpty then "" else s!" / without:[{", ".intercalate (none'.map (·.said))}]"
-        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}"
+        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
       catch e => logErrorAt w e.toMessageData
     inside space
     setEnv env

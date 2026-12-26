@@ -57,4 +57,10 @@ def Statement.direct (s : Statement) : List Name :=
 
 def Statement.homs (b : Book) (s : Statement) : List Name := b.morphismsOf s.subject ++ b.morphismsOf s.says
 
+/-- Does a statement speak of nothing but what other domains brought in? Then it tells no meaning to a word of its own domain, but takes something
+of the others for granted. -/
+def Book.ofOthers (b : Book) (domain : Name) (s : Statement) : Bool :=
+  let brought := (b.flat s.subject).1 :: (b.flat s.says).1 :: (b.morphismsOf s.subject ++ b.morphismsOf s.says)
+  brought.all fun n => n.isAnonymous || n.getPrefix != domain
+
 end Cscl

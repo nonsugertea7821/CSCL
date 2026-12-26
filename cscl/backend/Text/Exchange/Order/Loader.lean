@@ -16,7 +16,7 @@ def keptAt : System.FilePath := ".." / ".cache" / "kept"
 /-- The backend and the dictionaries, as one number. -/
 def ground (tongue : String) : IO UInt64 := do
   let made := (← (← IO.appPath).metadata).modified
-  return hash (made.sec, made.nsec, ← IO.FS.readFile s!"dict/{tongue}.cscl", ← IO.FS.readFile "dict/lean.cscl", ← IO.FS.readFile "backend/layout.cscl", ← IO.FS.readFile s!"backend/layout.{tongue}.cscl")
+  return hash (made.sec, made.nsec, ← IO.FS.readFile s!"dict/{tongue}.cscl", ← IO.FS.readFile "dict/lean.cscl", ← IO.FS.readFile s!"{layoutAt}/layout.cscl", ← IO.FS.readFile s!"{layoutAt}/{tongue}.lexicon")
 
 /-- Whoever comes first makes it; the others wait for that. -/
 def once (lock : System.FilePath) (there : IO Bool) (make : IO Unit) : IO Unit := do

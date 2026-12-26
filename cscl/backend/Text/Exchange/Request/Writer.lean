@@ -160,4 +160,32 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       (.con byte [.mk .some has false (.outer 3 file)])])])) "may_share_a_place"
   return ⟨told.map fun (_, v, _) => v.toUInt8⟩
 
+/-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
+domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
+What the domain of the bytes says of its own words, and those below it of theirs, tells what these mean. -/
+def grantedIn (w has at' worth : Name) : CommandElabM (Array Name × Array Name) := do
+  let b := Book.bare (entries.getState (← getEnv))
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  let bytes (d : Drawing) : List (Nat × Nat) :=
+    let number (i : Nat) (r : Name) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) =>
+      if r == r' && !u then match (d.spots[j]? : Option Spot) with | some (Spot.number n) => some n | _ => none else none
+    let of := (d.at' 0).toList.filterMap fun (r, u, i) => if r == has && u then some ((number i at').getD 0, (number i worth).getD 256) else none
+    of.mergeSort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 ≤ y.2)
+  let some (whole, _) := b.drawing (.word w) (Book.rules facts b true) | return (#[], #[])
+  let whole := bytes whole
+  let below := (facts.filter (·.name.getPrefix == has.getPrefix)).foldl (init := [has.getPrefix]) fun l r =>
+    ((b.flat r.what.subject).1 :: b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says).foldl (fun l n => if l.contains n.getPrefix then l else n.getPrefix :: l) l
+  let far := facts.filter fun r => !below.contains r.name.getPrefix
+  let looks := far.map fun r => (r.name, Task.spawn fun _ => Id.run do
+    let left := facts.filter (·.name != r.name)
+    let some (d, _) := b.drawing (.word w) (Book.rules left b true) | return false
+    return bytes d == whole && (b.holdsIn d r.what != some true ||
+      left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false))
+  let found := looks.filterMap fun (n, l) => if l.get then some n else none
+  -- One that speaks of its own domain alone tells what is wanted, and it is not seen to be so. Else it says what one domain is in another.
+  let own (r : Record) := ((b.flat r.what.subject).1 :: (b.flat r.what.says).1 :: (b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says)).all fun n =>
+    n.isAnonymous || n.getPrefix == r.name.getPrefix || b.numeric (.word n) || b.isGiven n
+  return found.partition fun n => !(facts.find? (·.name == n)).any own
+
+
 end Cscl

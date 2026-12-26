@@ -14,3 +14,7 @@ standard       = library { bundles(language, _) }
 own            = domain { supplies[0](library, _) }
 supplied_apart = must(domain { supplies(library, _) }[all] : domain { rests_on[0](_, own) })
 standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(library { bundles[0](language, _) }, _) }) })
+
+describes     = morphism(domain, language)
+backend       = domain { describes(_, language) }
+backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_on[0](_, backend) })

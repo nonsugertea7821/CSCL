@@ -27,6 +27,10 @@ structure Record where
 initialize records : SimplePersistentEnvExtension Record (Array Record) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
+/-- Those of them that were seen to follow from others. -/
+initialize following : SimplePersistentEnvExtension Name (Array Name) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
 /-- Sentences spoken of, each with the word that does. -/
 initialize spoken : SimplePersistentEnvExtension (Name × Statement) (Array (Name × Statement)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
