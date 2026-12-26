@@ -2,6 +2,7 @@
 //! turn whether the memory was kept and the checks pass.
 mod guard;
 mod line;
+mod naming;
 mod parts;
 mod turn;
 use line::line;
@@ -114,6 +115,14 @@ fn kinds(root: &Path) -> (usize, usize) {
     (turn::count(&log, "interpretation"), turn::count(&log, "report"))
 }
 
+/// What is told of the names that are new since `base`, or since the last push.
+fn newly_named(root: &Path, base: &str) -> Vec<String> {
+    let git = |a: &[&str]| git(root, a);
+    let there = |r: &str| run(root, "git", &["rev-parse", "--verify", "-q", r]).0;
+    let base = if !base.is_empty() { base } else if there("@{upstream}") { "@{upstream}" } else { "origin/main" };
+    if there(base) { naming::told(root, &git, base) } else { vec![] }
+}
+
 fn hook() -> i32 {
     let mut s = String::new();
     let _ = std::io::stdin().read_to_string(&mut s);
@@ -158,6 +167,12 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
             } else if let Some(h) = Some(git(&root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"])).filter(|_| guard::pushes(c)).as_deref().and_then(guard::unheaded) {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unheaded"), ("header", h), ("wanted", "[BREAKING|EXTENDING|KEEPING] of:what / key:value")]));
+            } else if guard::pushes(c) {
+                // What is new since the last push is named as it is generally called: this holds nothing back, it is only told.
+                let told = newly_named(&root, "");
+                if !told.is_empty() {
+                    out("PreToolUse", told.join("\n"));
+                }
             }
         }
         "Stop" => {
@@ -233,6 +248,10 @@ fn main() {
             println!("{}", line(if bad.is_empty() { "OK" } else { "FAIL" }, &[("command", "parts"), ("failed", &bad.len().to_string())]));
             !bad.is_empty() as i32
         }
+        Some("naming") => {
+            newly_named(&root, &std::env::args().nth(2).unwrap_or_default()).iter().for_each(|l| println!("{l}"));
+            0
+        }
         Some("check") => {
             let (now, bad) = (tree(&root), check(&root, &newest()));
             for b in &bad {
@@ -245,7 +264,7 @@ fn main() {
             !bad.is_empty() as i32
         }
         _ => {
-            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts check")]));
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts naming check")]));
             1
         }
     };
