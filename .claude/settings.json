@@ -8,7 +8,7 @@
       { "hooks": [{ "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cscl.sh hook" }] }
     ],
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cscl.sh hook", "timeout": 60 }] }
+      { "matcher": "Bash|Agent", "hooks": [{ "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cscl.sh hook", "timeout": 60 }] }
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cscl.sh hook", "timeout": 300 }] }

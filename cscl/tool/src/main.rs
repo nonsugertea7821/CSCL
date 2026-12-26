@@ -115,12 +115,12 @@ fn kinds(root: &Path) -> (usize, usize) {
     (turn::count(&log, "interpretation"), turn::count(&log, "report"))
 }
 
-/// What is told of the names that are new since `base`, or since the last push.
-fn newly_named(root: &Path, base: &str) -> Vec<String> {
+/// What there is to ask of the names that are new since `base`, or since the last push.
+fn newly_named(root: &Path, base: &str) -> Option<naming::Asking> {
     let git = |a: &[&str]| git(root, a);
     let there = |r: &str| run(root, "git", &["rev-parse", "--verify", "-q", r]).0;
     let base = if !base.is_empty() { base } else if there("@{upstream}") { "@{upstream}" } else { "origin/main" };
-    if there(base) { naming::told(root, &git, base) } else { vec![] }
+    there(base).then(|| naming::asking(root, &git, base))
 }
 
 fn hook() -> i32 {
@@ -159,6 +159,19 @@ fn hook() -> i32 {
         "PreToolUse" => {
             let c = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
             let deny = |reason: String| println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
+            if d.pointer("/tool_input/subagent_type").and_then(|x| x.as_str()) == Some(naming::REVIEWER) {
+                // Whatever was written for the reviewer, it gets what the tool lays out: the one who gave the names has no word in it.
+                match newly_named(&root, "").filter(|a| !a.empty()) {
+                    None => deny(line("INFO", &[("hook", "naming"), ("to_ask", "0")])),
+                    Some(a) => {
+                        let mut input = d["tool_input"].clone();
+                        input["prompt"] = json!(a.question);
+                        input["run_in_background"] = json!(false);
+                        println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": input}}));
+                    }
+                }
+                return 0;
+            }
             // The person lifts this by laying down the file.
             let lifted = root.join(".claude/shared_write_released").exists();
             if let Some(what) = guard::denied(c).filter(|_| !lifted) {
@@ -167,10 +180,9 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
             } else if let Some(h) = Some(git(&root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"])).filter(|_| guard::pushes(c)).as_deref().and_then(guard::unheaded) {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unheaded"), ("header", h), ("wanted", "[BREAKING|EXTENDING|KEEPING] of:what / key:value")]));
-            } else if guard::pushes(c) && std::env::var("CSCL_NAMING").as_deref() == Ok("on") {
-                // It asks by the login of whoever works here, so it does so only where they have turned it on.
+            } else if guard::pushes(c) {
                 // What is new since the last push is named as it is generally called: this holds nothing back, it is only told.
-                let told = newly_named(&root, "");
+                let told = newly_named(&root, "").map_or(vec![], |a| a.told(&transcript()));
                 if !told.is_empty() {
                     out("PreToolUse", told.join("\n"));
                 }
@@ -250,7 +262,12 @@ fn main() {
             !bad.is_empty() as i32
         }
         Some("naming") => {
-            newly_named(&root, &std::env::args().nth(2).unwrap_or_default()).iter().for_each(|l| println!("{l}"));
+            if let Some(a) = newly_named(&root, &std::env::args().nth(2).unwrap_or_default()) {
+                if !a.empty() {
+                    println!("{}\n", a.question);
+                }
+                a.told(&newest()).iter().for_each(|l| println!("{l}"));
+            }
             0
         }
         Some("check") => {
@@ -262,6 +279,7 @@ fn main() {
             if bad.is_empty() {
                 pass(&root.join(".cache/passed"), &now);
             }
+            newly_named(&root, "").map_or(vec![], |a| a.told(&newest())).iter().for_each(|l| println!("{l}"));
             !bad.is_empty() as i32
         }
         _ => {

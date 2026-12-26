@@ -634,3 +634,6 @@ enlists      = morphism(release, reviewer)
 release_alone = interpretation { because(kernel_alone), saying(must(release[all] : release { enlists[0](_, reviewer) })) }
 enables      = morphism(human, reviewer)
 reviewer_held = report { because(release_alone), saying(reviewer[all] : reviewer { enables(human, _) }) }
+intercepts   = morphism(reviewer, evaluation)
+reviewer_inside = interpretation { because(release_alone), saying(must(evaluation[all] : evaluation { intercepts[..1](reviewer, _) })) }
+reviewer_moved = report { because(reviewer_inside), replacing(reviewer_held), saying(reviewer[all] : reviewer { enables[0](human, _) }) }
