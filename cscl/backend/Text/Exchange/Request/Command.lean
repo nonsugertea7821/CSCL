@@ -194,6 +194,18 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         let none' := b.unpromised (← known w)
         let without := if none'.isEmpty then "" else s!" / without:[{", ".intercalate (none'.map (·.said))}]"
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
+        -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
+        if let (some l, some ds) := (laid, domains) then
+          let inRow (ns : List String) := s!"[{", ".intercalate ns}]"
+          for (n, on, _) in l.libraries do logInfo m!"[INFO] library:{n} / domains:{inRow on.toList}"
+          logInfo m!"[INFO] own:{inRow ((ds.filter (·.library.isNone)).map (·.name)).toList}"
+          logInfo m!"[INFO] without:{inRow (none'.map (·.said))}"
+          logInfo m!"[INFO] supposing:{inRow (granted.toList.map (·.said))}"
+          let some reading := l.book.find? (·.name == space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+          let across := l.claims.filter fun (_, _, _, i) => l.is (.word reading.name) i
+          for d in ds do
+            let of := across.filter (·.2.1 == d.name)
+            unless of.isEmpty do logInfo m!"[INFO] interpretations:{inRow (of.map (·.1.said)).toList} / of:{d.name} / tested_here:no"
       catch e => logErrorAt w e.toMessageData
     inside space
     setEnv env

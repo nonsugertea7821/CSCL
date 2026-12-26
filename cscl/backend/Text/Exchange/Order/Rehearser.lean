@@ -110,11 +110,18 @@ def made (place : Path) : IO (Array String) := do
     if ← file.pathExists then IO.FS.removeFile file
     out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
+    let manifest ← IO.FS.lines (manifestOf file)
+    out := out ++ (manifest.filter fun l => ["library:", " own:", " without:", " supposing:"].any (has l) && !has l "bytes:").map (· ++ s!" / manifest_of:{settled}")
+    out := out.push s!"[INFO] manifest_of:{settled} / interpretations_of:[{", ".intercalate (manifest.toList.filterMap fun l => (between "] / of:" " / tested_here" l))}]"
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare
   IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { system_assembly.performs(_, hello.finish) }\n"
+  -- What is refused leaves neither the file nor the manifest that stood there.
+  let file := place / "hello_linux_7"
+  let _ ← again ["write", bare.toString, file.toString]
+  out := out.push s!"[INFO] program:hello_bare / written:{if ← file.pathExists then "yes" else "no"} / manifest:{if ← (manifestOf file).pathExists then "yes" else "no"}"
   return out ++ (keep (← askOf bare "") ["[FAIL]", "chosen:none"]).map (·.replace s!"{dir}/" "")
 
 /-- What is told of the numbers below one that is written, and that no number is held against one that is not written. -/

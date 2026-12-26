@@ -687,3 +687,4 @@ span_mended  = report { because(spans_located), saying(tool[1..] : tool { locate
 library_shown = report { because(verified_here), saying(library { bundles(language, _) }[all] : library { verifies(compiler, _) }) }
 gauges       = morphism(tool, change)
 change_compared = report { because(release_told), saying(change[1..] : change { sorts[1](genus, _), gauges(tool, _) }) }
+manifest_yielded = report { because(manifest_told), meeting(manifest_told), saying(program[all] : program { covers(manifest { yields(compiler, _) }, _) }) }

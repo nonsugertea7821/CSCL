@@ -100,6 +100,14 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
+実行ファイルの隣には、`hello.manifest.txt` のような一覧も置きます。ファイルを人に渡すときは、一緒に渡せます。書き出しが断られたときは、どちらも残りません。
+
+| 項目 | 中身 |
+|---|---|
+| `library`・`own` | 使ったライブラリとその領域、自分の領域 |
+| `without`・`supposing` | 付けていない保証、確かめずに信じている法則 |
+| `interpretations` | 使った解釈の法則。`tested_here:no` は、書き出すときに現実と比べていないという意味 |
+
 解釈そのものが現実と合っているかは、道具には確かめられません。思ったとおりに動かないときは、解釈を見直してください。
 
 共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/specified/`](cscl/cases/specified/) と、次の 3 つです。
@@ -119,7 +127,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
-| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルを書き出す。付けていない保証は `without` に出す |
+| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルと、それが頼っているものの一覧を書き出す。付けていない保証は `without` に出す |
 | `sh cscl/run.sh compare origin/main library` | ライブラリを前の版と比べ、使う人に関わる変更と、その種類を出す。前の版には、git の版かディレクトリを書く |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 
