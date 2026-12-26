@@ -1,0 +1,8 @@
+need_1 = change[all] : change { starts_at[1](_, state) }
+need_2 = change[all] : change { ends_at[1](_, state) }
+need_3 = change[all] : change { acts_on[1](_, account) }
+need_4 = change[all] : change { takes[1](_, password) }
+need_5 = state[all] : state { counts[1](_, number.integer) }
+need_6 = change { starts_at(_, locked) }[all] : change { ends_at(_, locked) }
+need_7 = failing { starts_at[0](_, locked) }[all] : rising
+need_8 = passing { starts_at[0](_, locked) }[all] : change { ends_at(_, clear) }

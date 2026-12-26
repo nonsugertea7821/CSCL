@@ -1,0 +1,8 @@
+Every execution stands for exactly one change and comes from exactly one state and leads to exactly one state.
+Every execution stands for a change that starts at a state that that execution comes from.
+Every execution stands for a change that ends at a state that that execution leads to.
+Every execution comes from a state that counts a number that that execution is given.
+Every execution leads to a state that counts a number that that execution exits with.
+Every execution that is fed 42 stands for a passing change.
+Every execution that is fed 120 stands for a failing change.
+Every execution that continues an execution comes from a state that an execution that that execution continues leads to.

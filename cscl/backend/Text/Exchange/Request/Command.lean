@@ -164,7 +164,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
         let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
         IO.FS.writeBinFile o.getString bytes
-        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes"
+        let b : Book := entries.getState (← getEnv)
+        let none' := b.unpromised (← known w)
+        let without := if none'.isEmpty then "" else s!" / without:[{", ".intercalate (none'.map (·.said))}]"
+        logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}"
       catch e => logErrorAt w e.toMessageData
     inside space
     setEnv env

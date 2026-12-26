@@ -1,0 +1,54 @@
+noun step "step" with plural
+noun cell "cell" with plural
+verb after "follow" s
+verb left_by "left" done before by
+verb placed "placed" done before at
+verb holds "contain" s
+verb renews "renew" s
+verb meets "meet" s
+verb writes "write" s
+verb reads "read" s
+verb fed "take" s
+verb kind "count" s before as
+verb gets "get" s
+noun loading "loading" of step
+noun copying "copying" of step
+noun choosing "choosing" of step
+noun comparing "comparing" of step
+noun decreasing "decreasing" of step
+noun fetching "fetching" of step
+noun addressing "addressing" of step
+noun later "later" of cell
+noun reading "reading" of step
+noun increasing "increasing" of step
+noun untouched "untouched" of cell
+noun written "written" of cell
+noun turning "turning" of step
+noun resting "resting" of step
+noun even "even" of step
+noun uneven "uneven" of step
+noun loaded "loaded" of cell
+noun copied "copied" of cell
+noun turned "turned" of cell
+noun kept "kept" of cell
+noun matched "matched" of cell
+noun missed "missed" of cell
+noun lowered "lowered" of cell
+noun raised "raised" of cell
+noun taken "taken" of cell
+verb leads "lead" s before to
+noun passed "passed" of cell
+noun crossing "crossing" of step
+noun stacking "stacking" of step
+noun parting "parting" of step
+noun staying "staying" of step
+noun parted "parted" of cell
+noun stayed "stayed" of cell
+noun stacked "stacked" of cell
+noun noted "noted" of cell
+noun proving "proving" of step
+noun sifting "sifting" of step
+noun small "small" of step
+noun large "large" of step
+noun sifted "sifted" of cell
+noun spared "spared" of cell

@@ -1,0 +1,11 @@
+stands_for = morphism(system.execution, login.change)
+comes_from, leads_to = morphism(system.execution, login.state)
+interpretation_1 = system.execution[all] : system.execution { stands_for[1](_, login.change), comes_from[1](_, login.state), leads_to[1](_, login.state) }
+interpretation_2 = system.execution[all] : system.execution { stands_for(_, login.change { login.starts_at(_, login.state { comes_from(_system.execution, _) }) }) }
+interpretation_3 = system.execution[all] : system.execution { stands_for(_, login.change { login.ends_at(_, login.state { leads_to(_system.execution, _) }) }) }
+interpretation_4 = system.execution[all] : system.execution { comes_from(_, login.state { login.counts(_, number.integer { system.is_given(_system.execution, _) }) }) }
+interpretation_5 = system.execution[all] : system.execution { leads_to(_, login.state { login.counts(_, number.integer { system.exits_with(_system.execution, _) }) }) }
+interpretation_6 = system.execution { system.is_fed(_, 42) }[all] : system.execution { stands_for(_, login.passing) }
+interpretation_7 = system.execution { system.is_fed(_, 120) }[all] : system.execution { stands_for(_, login.failing) }
+interpretation_8 = system.execution { system.continues(_, system.execution) }[all] : system.execution { comes_from(_, login.state { leads_to(system.execution { system.continues(_system.execution, _) }, _) }) }
+odd = shop.state { shop.sells(_, 3) }

@@ -1,0 +1,9 @@
+exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
+leaving = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }
+text = assembly.one { assembly.given(_, 58), assembly.before(_, leaving) }
+to_leave = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, text) }) }) }
+quoting = assembly.cited { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_leave) }) }) }
+code = assembly.citing { assembly.runs(_, _), assembly.before(_, quoting) }
+once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }
+goes_1 = to_leave[all] : to_leave { assembly.goes_to(_, leaving { assembly.piece_of(_, assembly.file { assembly.piece_of(_to_leave, _) }) }) }
+goes_2 = quoting[all] : quoting { assembly.goes_to(_, text { assembly.piece_of(_, assembly.file { assembly.piece_of(_quoting, _) }) }) }

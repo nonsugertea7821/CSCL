@@ -81,6 +81,14 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
+[OK] word:runnable / bytes:132 / determined:yes
+[INFO] program:met / exits_with:0
+error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece
+[INFO] program:unmet / written:no
+[OK] word:runnable / bytes:132 / determined:yes
+[OK] program:promised / exits_with:42
+[OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled]
+[OK] program:unpromised / exits_with:42
 [INFO] facts:194 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes
 [OK] program:echo / fed:0 / given_back:same

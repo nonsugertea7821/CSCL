@@ -227,6 +227,28 @@ def wrong (place : Path) (name file what : String) : IO (Array String) := do
   add (at' / file) [what]
   return #[s!"[INFO] put_in:\"{what}\" / file:{file}"] ++ ((← askOf (at' / "login_system") "").filter failed).extract 0 1
 
+/-- What a program is to do is told in a domain of its own, and the program is an interpretation of it: one that does otherwise is not written. -/
+def specified (place : Path) (name : String) (gives : Nat) : IO (Array String) := do
+  let at' ← tree place name
+  copyInto ("cases" / "specified") at'
+  let dir := at' / "hello_assembly"
+  IO.FS.writeFile (dir / "header.cscl") (← IO.FS.readFile (at' / "program" / "header.cscl"))
+  bared (at' / "program" / "en.lexicon") []
+  add (dir / "en.lexicon") (← IO.FS.lines (at' / "program" / "en.lexicon")).toList
+  edit (dir / "main.cscl") (·.map (·.replace "given(_, 0)" s!"given(_, {gives})"))
+  let file := place / s!"{name}.out"
+  let out := (← writtenOut dir file).map fun l => (l.splitOn " / thing:").headD ""
+  unless ← file.pathExists do return out.push s!"[INFO] program:{name} / written:no"
+  return out.push s!"[INFO] program:{name} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
+
+/-- A guarantee of which the genus of the file does not tell is named when it is written out; one of which it does, is not. The guarantee
+takes the place of the law that says the same of every file: beside that law it would tell nothing apart. -/
+def promised (place : Path) (name genus : String) : IO (Array String) :=
+  least place name 42 fun t => do
+    edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
+    add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
+    edit (t / "program" / "header.cscl") (·.map (·.replace "runnable = assembly.file" s!"runnable = assembly.{genus}"))
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
@@ -243,6 +265,7 @@ def rehearse (place : Path) : IO (Array String) := do
      limit place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
+     specified place "met" 0, specified place "unmet" 7, promised place "promised" "settled", promised place "unpromised" "file",
      echo place, tellIt place, pair place] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",

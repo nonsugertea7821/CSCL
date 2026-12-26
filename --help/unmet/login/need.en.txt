@@ -1,0 +1,8 @@
+Every change starts at exactly one state.
+Every change ends at exactly one state.
+Every change acts on exactly one account.
+Every change takes exactly one password.
+Every state counts exactly one number.
+Every change that starts at a locked state ends at a locked state.
+Every failing change that starts at no locked state is rising.
+Every passing change that starts at no locked state ends at a clear state.

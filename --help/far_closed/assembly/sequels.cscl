@@ -1,0 +1,7 @@
+sequels  = morphism(piece, piece)
+sequel_1 = fork[all] : fork { sequels(_, piece { before(jumping { closes(_fork, _) }, _) }) }
+sequel_2 = call[all] : call { sequels(_, piece { before(jumping { closes(_call, _) }, _) }) }
+one_sequel = piece[all] : piece { sequels[..1](_, piece), sequels[..1](piece, _), nears[..1](piece, _) }
+onward_1 = hop { nears(fork, _) }[all] : hop { goes_to(_, piece { sequels(fork { nears(_, _hop) }, _) }) }
+onward_2 = hop { nears(call, _) }[all] : hop { goes_to(_, piece { sequels(call { nears(_, _hop) }, _) }) }
+one_field = goer { piece_of(_, file) }[all] : goer { goes_to(_, piece { piece_of(_, file { piece_of(_goer, _) }) }) }

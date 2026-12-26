@@ -150,4 +150,21 @@ def root (t : Target) : CommandElabM Name := do
   let b : Book := entries.getState (← getEnv)
   return (b.above g).getLast!
 
+/-- What words of other domains promise by telling of nothing but what there is none of, and `w`, which is of the same genus, does not tell.
+One that tells no more than the others together is left out. -/
+def Book.unpromised (b : Book) (w : Name) : List Name :=
+  let (genus, own) := b.flat (.word w)
+  let own := own.map b.deepDif
+  let among (ds : List Dif) (d : Dif) := ds.any d.beq
+  let missing := b.toList.filterMap fun e => do
+    guard (e.form.isSome && e.name.getPrefix != w.getPrefix)
+    let (g, ds) := b.flat (.word e.name)
+    guard (g == genus && !ds.isEmpty && ds.all fun (.mk q ..) => q == .no)
+    let ds := ds.map b.deepDif
+    guard (!ds.all (among own))
+    return (e.name, ds)
+  (missing.filter fun (n, ds) =>
+    let parts := (missing.filter fun (m, es) => m != n && es.length < ds.length && es.all (among ds)).flatMap (·.2)
+    !(ds.filter (!among own ·)).all (among parts)).map (·.1)
+
 end Cscl

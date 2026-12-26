@@ -1,0 +1,18 @@
+noun exit "last" of assembly.piece
+verb closes_as "close" s before as
+noun telling "reporting" of assembly.piece
+noun again "repeated" of assembly.piece
+noun code "coded" of assembly.piece
+noun enter "entrant" of assembly.piece
+noun how_much "measuring" of assembly.piece
+noun kind "kindly" of assembly.piece
+noun no_table "tableless" of assembly.piece
+noun places "placed" of assembly.piece
+noun program "whole" of assembly.piece
+noun runnable "runnable" of assembly.file
+noun segment "segmented" of assembly.piece
+noun steps "stepped" of assembly.piece
+noun tables "tabled" of assembly.piece
+noun version "versioned" of assembly.piece
+noun where_to "aiming" of assembly.piece
+noun filling "filling" of assembly.piece

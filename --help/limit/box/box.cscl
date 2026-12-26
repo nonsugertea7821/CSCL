@@ -1,0 +1,11 @@
+box = object
+sized = morphism(box, number.integer)
+one_size = box[all] : box { sized[1](_, number.integer) }
+small = box { sized(_, number.integer { number.below(_, 32) }) }
+large = box { sized(_, number.integer { number.below[0](_, 32) }) }
+tiny = box { sized(_, number.integer { number.below(_, 5) }) }
+marked = morphism(box, box)
+law_1 = small[all] : box { marked(_, box) }
+law_2 = large[all] : box { marked[0](_, box) }
+law_3 = tiny[all] : box { marked[2..](_, box) }
+loose = box { sized(_, number.integer { number.below(_, number.integer) }) }

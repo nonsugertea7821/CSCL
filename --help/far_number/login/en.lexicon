@@ -1,0 +1,15 @@
+noun change "change" with plural
+noun state "state" with plural
+noun account "account" with plural
+noun password "password" with plural
+verb starts_at "start" s before at
+verb ends_at "end" s before at
+verb acts_on "act" s before on
+verb takes "take" s
+verb opens "open" s
+verb counts "count" s
+noun failing "failing" of change
+noun passing "passing" of change
+noun rising "rising" of change
+noun locked "locked" of state
+noun clear "clear" of state

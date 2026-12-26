@@ -193,3 +193,6 @@ verb omits "omit" s
 verb concedes "concede" s
 verb promises "promise" s
 verb chooses "choose" s
+noun compiler "compiler"
+verb lacks "lack" s
+verb informs_of "inform" s before of

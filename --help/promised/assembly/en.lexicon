@@ -1,0 +1,124 @@
+noun byte "byte" with plural
+noun file "file" with plural
+noun piece "piece" with plural
+verb part_of "belong" s before to
+verb stands_at "stand" s before at
+verb worth "amount" s before to
+verb followed_by "followed" done before by
+verb starts "start" s before at
+verb stops "stop" s before at
+verb takes "leave" s
+verb before "precede" s
+verb given "hold" s
+verb opens_with "open" s before with
+verb begins_at "begin" s before at
+verb over_at "finish" s before at
+verb spans "span" s
+verb ends_with "end" s before with
+verb piece_of "lie" s before in
+verb runs "run" s
+verb aims "aim" s before at
+verb measures "measure" s
+verb entered "entered" done before by
+verb enters_at "enter" s before at
+noun zero "zero" of byte
+noun one "narrow" of piece
+noun two "short" of piece
+noun four "wide" of piece
+noun eight "broad" of piece
+noun mov_di "handing" of piece
+noun mov_ax "calling" of piece
+noun syscall "asking" of piece
+noun magic "magic" of piece
+noun entry "entering" of piece
+noun size "sizing" of piece
+noun popping "popping" of piece
+noun lowering "lowering" of piece
+noun preparing "preparing" of piece
+noun pointing "pointing" of piece
+noun raising "raising" of piece
+noun matching "matching" of piece
+noun limiting "limiting" of piece
+noun clearing "clearing" of piece
+noun keeping "keeping" of piece
+noun answering "answering" of piece
+verb goes_to "go" es before to
+noun goer "going" of piece
+noun pushing "pushing" of piece
+noun testing "testing" of piece
+noun offering "offering" of piece
+noun swapping "swapping" of piece
+noun jumping "jumping" of piece
+noun high "high" of piece
+verb leaps "leap" s
+noun hop "leaping" of piece
+verb fills "fill" s
+verb needs "need" s
+verb bare "lack" s
+verb leads "pass" es before to
+noun idle "idle" of piece
+noun passing "followed" of piece
+noun asking "requesting" of piece
+noun taking "taking" of piece
+noun probing "probing" of piece
+noun looking "looking" of piece
+noun stepping "stepping" of piece
+verb awaits "await" s
+noun second "secondary" of hop
+noun on_count "counting" of offering
+noun on_end "ending" of offering
+noun on_value "valuing" of offering
+verb judges "judge" s
+verb denies "deny" s
+verb lands "land" s
+noun first "primary" of hop
+noun switched "switching" of swapping
+verb mistrusts "mistrust" s
+verb ends_at "end" s before at
+verb doubts "doubt" s
+verb exceeds "exceed" s
+verb hides "hide" s
+verb covers "cover" s
+verb levels "level" s
+verb sinks "sink" s
+verb swells "swell" s
+verb scants "scant" s
+verb nears "near" s
+verb fars "distance" s
+verb closes "close" s
+verb mids "part" s
+verb rests "rest" s
+noun far "distant" of hop
+noun fork "forking" of offering
+noun minding "minding" of piece
+noun citing "citing" of piece
+noun returning "returning" of piece
+noun home "homing" of hop
+noun resuming "resuming" of piece
+verb strays "stray" s
+verb spells "spell" s
+noun cited "cited" of hop
+noun letter "literal" of one
+noun going_on "continuing" of letter
+noun call "telling" of minding
+verb slots "slot" s
+verb pages "page" s
+verb turns "turn" s
+verb tails "tail" s
+verb heads "head" s
+verb tops "top" s
+noun full "full" of byte
+noun roomy "roomy" of byte
+noun topped "topped" of byte
+noun double "double" of piece
+verb finals "finalize" s
+verb slot_of "lodge" s before at
+verb page_of "range" s before at
+noun ending_on "ongoing" of file
+noun ending_up "brimming" of file
+noun saving "saving" of piece
+noun restoring "restoring" of piece
+noun ranging "ranging" of piece
+noun on_range "sorting" of piece
+verb sequels "continue" s before with
+noun settled "settled" of file

@@ -1,0 +1,3 @@
+ending = object
+gives  = morphism(ending, number.integer)
+need_1 = ending[all] : ending { gives[1](_, number.integer), gives(_, 0) }

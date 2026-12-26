@@ -1,0 +1,9 @@
+nears, mids, fars, rests, closes = morphism(piece, piece)
+one_way = piece[all] : piece { nears[..1](_, piece), mids[..1](_, piece), fars[..1](_, piece), rests[..1](_, piece), closes[..1](_, piece) }
+far     = hop { before(_, high { before(_, swapping { before(_, jumping) }) }) }
+fork    = offering { before(_, hop { before(_, high { before(_, preparing { before(_, far) }) }) }) }
+near_way  = fork[all] : fork { nears(_, hop { before(_fork, _) }) }
+mid_way   = fork[all] : fork { mids(_, preparing { before(high { before(hop { nears(_fork, _) }, _) }, _) }) }
+far_way   = fork[all] : fork { fars(_, far { before(preparing { mids(_fork, _) }, _) }) }
+rest_way  = fork[all] : fork { rests(_, swapping { before(high { before(hop { fars(_fork, _) }, _) }, _) }) }
+close_way = fork[all] : fork { closes(_, jumping { before(swapping { rests(_fork, _) }, _) }) }

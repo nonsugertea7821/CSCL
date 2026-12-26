@@ -1,0 +1,71 @@
+file, piece, byte = object
+part_of     = morphism(byte, file)
+stands_at, worth = morphism(byte, number.integer)
+followed_by = morphism(byte, byte)
+starts, stops = morphism(piece, byte)
+before      = morphism(piece, piece)
+opens_with  = morphism(file, piece)
+takes = morphism(piece, byte)
+given = morphism(piece, number.integer)
+
+one_place = byte[all] : byte { part_of[..1](_, file), stands_at[1](_, number.integer), worth[1](_, number.integer) }
+one_row   = byte[all] : byte { followed_by[..1](_, byte), followed_by[..1](byte, _) }
+one_end   = byte[all] : byte { starts[..1](piece, _), stops[..1](piece, _), takes[..1](piece, _) }
+one_piece = piece[all] : piece { starts[1](_, byte), stops[1](_, byte), takes[..1](_, byte), given[..1](_, number.integer) }
+one_line  = piece[all] : piece { before[..1](_, piece), before[..1](piece, _), opens_with[..1](file, _) }
+one_open  = file[all] : file { opens_with[..1](_, piece) }
+
+follower = byte { followed_by(byte, _) }
+counted  = follower[all] : byte { stands_at(_, number.integer { number.next(number.integer { stands_at(byte { followed_by(_, _byte) }, _) }, _) }) }
+together = follower[all] : byte { part_of(_, file { part_of(byte { followed_by(_, _byte) }, _) }) }
+
+opening   = byte { starts(piece { opens_with(file, _) }, _) }
+from_zero = opening[all] : byte { stands_at(_, 0) }
+in_file   = opening[all] : byte { part_of(_, file { opens_with(_, piece { starts(_, _byte) }) }) }
+
+led    = piece { before(piece, _) }
+joined = led[all] : piece { starts(_, byte { followed_by(byte { stops(piece { before(_, _piece) }, _) }, _) }) }
+final = byte { stops(piece { before[0](_, piece) }, _) }
+closed = final[all] : byte { followed_by[0](_, byte) }
+
+place_for = byte { takes(piece { given(_, number.integer) }, _) }
+filled = place_for[all] : byte { worth(_, number.integer { given(piece { takes(_, _byte) }, _) }) }
+
+headless   = byte { followed_by[0](byte, _) }
+none_loose = headless[all] : byte { stands_at(_, 0) }
+no_shared_place = file[all] : file { part_of[0](byte { stands_at(_, number.integer { stands_at[2..](byte { part_of(_, _file) }, _) }) }, _) }
+
+piece_of   = morphism(piece, file)
+ends_with  = morphism(file, piece)
+one_file   = piece[all] : piece { piece_of[..1](_, file), ends_with[..1](file, _) }
+opener     = piece { opens_with(file, _) }
+opener_in  = opener[all] : piece { piece_of(_, file { opens_with(_, _piece) }) }
+led_in     = led[all] : piece { piece_of(_, file { piece_of(piece { before(_, _piece) }, _) }) }
+last_piece = piece { before[0](_, piece), piece_of(_, file) }
+ending     = last_piece[all] : piece { ends_with(file { piece_of(_piece, _) }, _) }
+
+begins_at, over_at = morphism(piece, number.integer)
+spans     = morphism(file, number.integer)
+one_begin = piece[all] : piece { begins_at[..1](_, number.integer), over_at[..1](_, number.integer) }
+one_span  = file[all] : file { spans[..1](_, number.integer), ends_with[..1](_, piece) }
+begun = piece[all] : piece { begins_at(_, number.integer { stands_at(byte { starts(_piece, _) }, _) }) }
+over  = piece[all] : piece { over_at(_, number.integer { number.next(number.integer { stands_at(byte { stops(_piece, _) }, _) }, _) }) }
+ended = file { ends_with(_, piece) }
+sized = ended[all] : file { spans(_, number.integer { over_at(piece { ends_with(_file, _) }, _) }) }
+
+runs, aims, measures = morphism(piece, piece)
+entered   = morphism(file, piece)
+enters_at = morphism(file, number.integer)
+one_entry = file[all] : file { entered[..1](_, piece), enters_at[..1](_, number.integer) }
+runner  = piece { runs(_, _), piece_of(_, file) }
+run     = runner[all] : piece { entered(file { piece_of(_piece, _) }, _) }
+open    = file { entered(_, piece) }
+located = open[all] : file { enters_at(_, number.integer { begins_at(piece { entered(_file, _) }, _) }) }
+
+pointer  = piece { aims(_, _), piece_of(_, file) }
+pointed  = pointer[all] : piece { given(_, number.integer { enters_at(file { piece_of(_piece, _) }, _) }) }
+measure  = piece { measures(_, _), piece_of(_, file) }
+
+goes_to, leaps = morphism(piece, piece)
+one_goal = piece[all] : piece { goes_to[..1](_, piece) }
+goer     = piece { goes_to(_, piece) }
