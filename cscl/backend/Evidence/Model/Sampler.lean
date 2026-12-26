@@ -104,6 +104,11 @@ partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) (out : Li
   | t => return .count lo hi (← (w.things t).mapM fun j => return .and [line j, ← w.fits t j (i :: out)])
 end
 
+/-- How much there would be to write out for a thing that falls under the concept: all ways there are, for each that is spoken of within another. -/
+partial def World.weight (w : World) (t : Target) : Nat := match t with
+  | .word _ | .con .. => (w.book.flat t).2.foldl (init := 1) fun n (.mk _ _ _ x) => n + (match x with | .word _ | .con .. => (w.things x).length * w.weight x | _ => 1)
+  | _ => 1
+
 def World.says (w : World) (s : Statement) : Option Holds := do
   let each ← (w.things s.subject).mapM fun i => do
     let (a, b) := (← w.fits s.subject i, ← w.fits s.says i)
@@ -113,6 +118,7 @@ def World.says (w : World) (s : Statement) : Option Holds := do
 
 def sizeLimit : Nat := 4
 def tryLimit : Nat := 400
+def weightLimit : Nat := 100000
 
 /-- The least number of things of each object with which the premises hold and `more` too, and the pairs there. -/
 def World.find (b : Book) (premises : Array Statement) (more : World → Option (List Holds)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
@@ -127,6 +133,8 @@ def World.find (b : Book) (premises : Array Statement) (more : World → Option 
   ((List.range sizeLimit).map (· + 1)).findSome? fun size => do
     let others := ((List.range (written.length + size)).filter (!written.contains ·)).take size
     let w : World := { book := b, size, numbers := if homs.any fun (_, x, y) => b.numeric (.word x) || b.numeric (.word y) then (written ++ others).toArray else #[], homs := homs.toArray }
+    -- Where it speaks of more things within one another than can be written out, nothing is looked for.
+    guard (premises.all fun s => (w.things s.subject).length * (w.weight s.subject + w.weight s.says) ≤ weightLimit)
     -- What a morphism goes from and to may be a defined concept.
     let ends ← homs.zipIdx.flatMapM fun ((_, x, y), h) => (w.things (.word x)).flatMapM fun i => (w.things (.word y)).mapM fun j => do
       return Holds.or [.not (.link (w.pair h i j)), .and [← w.fits (.word x) i, ← w.fits (.word y) j]]
