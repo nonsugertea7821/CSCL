@@ -156,6 +156,8 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", what), ("decided_by", "person")]));
             } else if guard::pushes(c) && !read(&passed).lines().any(|l| l == tree(&root)) {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
+            } else if let Some(h) = Some(git(&root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"])).filter(|_| guard::pushes(c)).as_deref().and_then(guard::unheaded) {
+                deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unheaded"), ("header", h), ("wanted", "[BREAKING|EXTENDING|KEEPING] of:what / key:value")]));
             }
         }
         "Stop" => {
