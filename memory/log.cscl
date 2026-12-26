@@ -475,3 +475,6 @@ vouches = morphism(proof, tool)
 core_first  = interpretation { because(proof_kept), saying(must(tool { detects(swap) }[all] : tool { vouches(proof, _) })) }
 core_proved = report { because(core_first), saying(tool { detects(swap) }[all] : tool { vouches(proof, _) }) }
 core_told   = aim { because(core_first), saying(must(tool { refuses(explanation) }[all] : tool { vouches(proof, _) })) }
+content = object
+equates = morphism(proof, content)
+same_proved = report { because(core_told), saying(tool { refuses(explanation) }[1..] : tool { vouches(proof { equates(content) }, _) }) }

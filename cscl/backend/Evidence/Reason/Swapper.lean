@@ -1,4 +1,4 @@
-import Meaning.Statement
+import Evidence.Trait.Digester
 
 /-! Takes what is laid down and gives a way to swap names that leaves it as it is, if there is one: what is swapped is told apart by nothing but
 its name.
@@ -14,7 +14,7 @@ namespace Cscl
 /-- One thing laid down: what a morphism goes from and to, or a claim. All words that have a form are written out. -/
 inductive Told where
   | ends (f : Name) (x y : Target)
-  | claim (norm all denied : Bool) (x y : Target)
+  | claim (s : Target)
 
 /-! ## What it is to be the same but for the names -/
 
@@ -35,34 +35,11 @@ end
 
 def Told.rename (p : Name → Name) : Told → Told
   | .ends f x y => .ends (p f) (x.rename p) (y.rename p)
-  | .claim n a d x y => .claim n a d (x.rename p) (y.rename p)
-
-mutual
-/-- The same content: the order in which differentiae are told does not count, nor that one is told twice; and "exactly" is "at least" with
-"at most". -/
-inductive Target.Same : Target → Target → Prop where
-  | refl (t : Target) : Target.Same t t
-  | symm {s t : Target} : Target.Same s t → Target.Same t s
-  | trans {s t u : Target} : Target.Same s t → Target.Same t u → Target.Same s u
-  | bare (n : Name) : Target.Same (.word n) (.con n [])
-  /-- By what noun a thing further out was told does not count: which it is, is told by how far out. -/
-  | outer (k : Nat) (n m : Name) : Target.Same (.outer k n) (.outer k m)
-  | con (g : Name) {ds es : List Dif} : SameAll ds es → Target.Same (.con g ds) (.con g es)
-  | said (n a d : Bool) {s s' t t' : Target} : Target.Same s s' → Target.Same t t' → Target.Same (.said n a d s t) (.said n a d s' t')
-inductive SameAll : List Dif → List Dif → Prop where
-  | refl (ds : List Dif) : SameAll ds ds
-  | symm {ds es : List Dif} : SameAll ds es → SameAll es ds
-  | trans {ds es fs : List Dif} : SameAll ds es → SameAll es fs → SameAll ds fs
-  | swap (d e : Dif) (ds : List Dif) : SameAll (d :: e :: ds) (e :: d :: ds)
-  | twice (d : Dif) (ds : List Dif) : SameAll (d :: d :: ds) (d :: ds)
-  | just (n : Nat) (r : Name) (u : Bool) (t : Target) (ds : List Dif) :
-      SameAll (.mk (.just n) r u t :: ds) (.mk (.least n) r u t :: .mk (.most n) r u t :: ds)
-  | cons (q : Quant) (r : Name) (u : Bool) {s t : Target} {ds es : List Dif} : Target.Same s t → SameAll ds es → SameAll (.mk q r u s :: ds) (.mk q r u t :: es)
-end
+  | .claim s => .claim (s.rename p)
 
 inductive Told.Same : Told → Told → Prop where
   | ends (f : Name) {x x' y y' : Target} : x.Same x' → y.Same y' → Told.Same (.ends f x y) (.ends f x' y')
-  | claim (n a d : Bool) {x x' y y' : Target} : x.Same x' → y.Same y' → Told.Same (.claim n a d x y) (.claim n a d x' y')
+  | claim {s s' : Target} : s.Same s' → Told.Same (.claim s) (.claim s')
 
 /-- Names can be swapped by `p`: it takes names to names, each to its own; those of `ns` stay among these, a morphism stays a morphism; and what is
 laid down is, all in all, what was laid down before. -/
@@ -77,55 +54,13 @@ structure Swaps (ns : List Name) (kind : Name → Bool) (laid : List Told) (p : 
 Each name gets a number, its colour, by where it stands in what is laid down, until no more are told apart. Of two names of the same colour it is then
 tried whether one can be put for the other: each is marked, and so on with the names that are still alike. -/
 
-abbrev Colours := Name → UInt64
-
-def inOne (l : List UInt64) : UInt64 := l.foldl mixHash 7
-def inOrder' (l : List UInt64) : List UInt64 := l.mergeSort fun a b => decide (a ≤ b)
-def once' : List UInt64 → List UInt64
-  | [] => []
-  | a :: l => if a ∈ once' l then once' l else a :: once' l
-/-- The order and the repetition do not count. -/
-def inAny (l : List UInt64) : UInt64 := inOne (inOrder' (once' l))
-
-mutual
-def Target.look (c : Colours) : Target → UInt64
-  | .word n => inOne [5, c n, inAny []]
-  | .con g ds => inOne [5, c g, inAny (lookAll c ds)]
-  | .itself => 2
-  | .outer k _ => inOne [8, hash k]
-  | .lit n => inOne [3, hash n]
-  | .said n a d s t => inOne [4, hash n, hash a, hash d, s.look c, t.look c]
-def Dif.look (c : Colours) : Dif → List UInt64
-  | .mk q r u t =>
-    let one (k : Nat) := inOne [hash k, c r, hash u, t.look c]
-    match q with
-    | .no => [one 0] | .least n => [one (2 * n + 1)] | .most n => [one (2 * n + 2)]
-    | .just n => [one (2 * n + 1), one (2 * n + 2)]
-def lookAll (c : Colours) : List Dif → List UInt64
-  | [] => []
-  | d :: ds => d.look c ++ lookAll c ds
-end
-
 def Told.look (c : Colours) : Told → UInt64
   | .ends f x y => inOne [6, c f, x.look c, y.look c]
-  | .claim n a d x y => inOne [7, hash n, hash a, hash d, x.look c, y.look c]
-
-mutual
-def Target.names : Target → List Name
-  | .word n => [n]
-  | .con g ds => g :: namesAll ds
-  | .said _ _ _ s t => s.names ++ t.names
-  | _ => []
-def Dif.names : Dif → List Name
-  | .mk _ r _ t => r :: t.names
-def namesAll : List Dif → List Name
-  | [] => []
-  | d :: ds => d.names ++ namesAll ds
-end
+  | .claim s => inOne [7, s.look c]
 
 def Told.names : Told → List Name
   | .ends f x y => f :: (x.names ++ y.names)
-  | .claim _ _ _ x y => x.names ++ y.names
+  | .claim s => s.names
 
 /-- What is laid down, with the names in it at hand. -/
 structure Laid where
@@ -175,35 +110,16 @@ def swapped (ns : List Name) (kind : Name → Bool) (told : List Told) : Option 
 
 /-! ## The search misses none -/
 
-theorem inOrder_perm {l k : List UInt64} (h : l.Perm k) : inOrder' l = inOrder' k := by
-  have sorted (l : List UInt64) : (inOrder' l).Pairwise (fun a b => decide (a ≤ b) = true) :=
-    List.pairwise_mergeSort (fun a b c h h' => by simp at *; exact UInt64.le_trans h h') (fun a b => by simp; exact UInt64.le_total a b) l
-  exact List.Perm.eq_of_pairwise (fun a b _ _ h h' => UInt64.le_antisymm (by simpa using h) (by simpa using h')) (sorted l) (sorted k)
-    (((List.mergeSort_perm l _).trans h).trans (List.mergeSort_perm k _).symm)
-
-theorem mem_once {a : UInt64} : {l : List UInt64} → (a ∈ once' l ↔ a ∈ l)
-  | [] => Iff.rfl
-  | b :: l => by
-    unfold once'; split
-    · next h => rw [mem_once, List.mem_cons]; exact ⟨.inr, fun h' => h'.elim (fun e => e ▸ mem_once.1 h) id⟩
-    · rw [List.mem_cons, List.mem_cons, mem_once]
-
-theorem nodup_once : (l : List UInt64) → (once' l).Nodup
-  | [] => .nil
-  | b :: l => by
-    unfold once'; split
-    · exact nodup_once l
-    · next h => exact List.nodup_cons.2 ⟨h, nodup_once l⟩
-
-theorem inAny_same {l k : List UInt64} (h : ∀ a, a ∈ l ↔ a ∈ k) : inAny l = inAny k :=
-  congrArg inOne (inOrder_perm ((List.perm_ext_iff_of_nodup (nodup_once l) (nodup_once k)).2 fun a => by rw [mem_once, mem_once, h]))
-
 mutual
 theorem Target.look_rename (p : Name → Name) (c : Colours) : (t : Target) → (t.rename p).look c = t.look fun n => c (p n)
   | .word n => rfl
   | .con g ds => by simp only [Target.rename, Target.look, look_renameAll p c ds]
   | .itself | .outer .. | .lit _ => rfl
-  | .said n a d s t => by simp only [Target.rename, Target.look, Target.look_rename p c s, Target.look_rename p c t]
+  | .said n a d s t => by simp only [Target.rename, Target.look, Target.look_rename p c s, Target.look_rename p c t, Target.apart_rename p c s, Target.apart_rename p c t]
+theorem Target.apart_rename (p : Name → Name) (c : Colours) : (t : Target) → (t.rename p).apart c = t.apart fun n => c (p n)
+  | .word _ => rfl
+  | .con g ds => by simp only [Target.rename, Target.apart, look_renameAll p c ds]
+  | .said .. | .itself | .outer .. | .lit _ => rfl
 theorem Dif.look_rename (p : Name → Name) (c : Colours) : (d : Dif) → (d.rename p).look c = d.look fun n => c (p n)
   | .mk q r u t => by simp only [Dif.rename, Dif.look, Target.look_rename p c t]
 theorem look_renameAll (p : Name → Name) (c : Colours) : (ds : List Dif) → lookAll c (renameAll p ds) = lookAll (fun n => c (p n)) ds
@@ -224,58 +140,20 @@ theorem names_renameAll (p : Name → Name) : (ds : List Dif) → namesAll (rena
   | d :: ds => by simp only [renameAll, namesAll, Dif.names_rename p d, names_renameAll p ds, List.map_append]
 end
 
-mutual
-theorem Target.Same.look (c : Colours) {s t : Target} : s.Same t → s.look c = t.look c
-  | .refl _ => rfl
-  | .symm h => (Target.Same.look c h).symm
-  | .trans h h' => (Target.Same.look c h).trans (Target.Same.look c h')
-  | .bare n => rfl
-  | .outer .. => rfl
-  | .con g h => by simp only [Target.look, inAny_same (SameAll.look c h)]
-  | .said n a d h h' => by simp only [Target.look, Target.Same.look c h, Target.Same.look c h']
-theorem SameAll.look (c : Colours) {ds es : List Dif} : SameAll ds es → ∀ a, a ∈ lookAll c ds ↔ a ∈ lookAll c es
-  | .refl _ => fun _ => Iff.rfl
-  | .symm h => fun a => (SameAll.look c h a).symm
-  | .trans h h' => fun a => (SameAll.look c h a).trans (SameAll.look c h' a)
-  | .swap d e ds => fun a => by simp only [lookAll, List.mem_append]; exact ⟨fun | .inl h => .inr (.inl h) | .inr (.inl h) => .inl h | .inr (.inr h) => .inr (.inr h),
-      fun | .inl h => .inr (.inl h) | .inr (.inl h) => .inl h | .inr (.inr h) => .inr (.inr h)⟩
-  | .twice d ds => fun a => by simp only [lookAll, List.mem_append]; exact ⟨fun | .inl h => .inl h | .inr h => h, .inr⟩
-  | .just n r u t ds => fun a => by simp only [lookAll, Dif.look, List.cons_append, List.nil_append]
-  | .cons q r u h h' => fun a => by simp only [lookAll, Dif.look, List.mem_append, Target.Same.look c h, SameAll.look c h' a]
-end
-
-mutual
-theorem Target.Same.names {s t : Target} : s.Same t → ∀ n, n ∈ s.names ↔ n ∈ t.names
-  | .refl _ => fun _ => Iff.rfl
-  | .symm h => fun n => (Target.Same.names h n).symm
-  | .trans h h' => fun n => (Target.Same.names h n).trans (Target.Same.names h' n)
-  | .bare n => fun _ => Iff.rfl
-  | .outer .. => fun _ => Iff.rfl
-  | .con g h => fun n => by simp only [Target.names, List.mem_cons, SameAll.names h n]
-  | .said _ _ _ h h' => fun n => by simp only [Target.names, List.mem_append, Target.Same.names h n, Target.Same.names h' n]
-theorem SameAll.names {ds es : List Dif} : SameAll ds es → ∀ n, n ∈ namesAll ds ↔ n ∈ namesAll es
-  | .refl _ => fun _ => Iff.rfl
-  | .symm h => fun n => (SameAll.names h n).symm
-  | .trans h h' => fun n => (SameAll.names h n).trans (SameAll.names h' n)
-  | .swap d e ds => fun a => by simp only [namesAll, List.mem_append]; exact ⟨fun | .inl h => .inr (.inl h) | .inr (.inl h) => .inl h | .inr (.inr h) => .inr (.inr h),
-      fun | .inl h => .inr (.inl h) | .inr (.inl h) => .inl h | .inr (.inr h) => .inr (.inr h)⟩
-  | .twice d ds => fun a => by simp only [namesAll, List.mem_append]; exact ⟨fun | .inl h => .inl h | .inr h => h, .inr⟩
-  | .just n r u t ds => fun a => by simp only [namesAll, Dif.names, List.mem_append]; exact ⟨fun | .inl h => .inl h | .inr h => .inr (.inr h), fun | .inl h => .inl h | .inr h => h⟩
-  | .cons q r u h h' => fun a => by simp only [namesAll, Dif.names, List.mem_append, List.mem_cons, Target.Same.names h a, SameAll.names h' a]
-end
-
 /-- Seen after the names are swapped, a thing looks as it did before with the colours swapped back. -/
 theorem Told.same_look {p : Name → Name} {t t' : Told} (h : (t.rename p).Same t') (c : Colours) : t'.look c = t.look fun n => c (p n) := by
-  cases t <;> cases h with
-  | _ => next h h' => simp only [Told.look, ← h.look c, ← h'.look c, Target.look_rename]
+  cases h' : t <;> subst h' <;> cases h
+  · next h h' => simp only [Told.look, ← h.look c, ← h'.look c, Target.look_rename]
+  · next h => simp only [Told.look, ← h.look c, Target.look_rename]
 
 theorem Told.same_names {p : Name → Name} (own : ∀ a b, p a = p b → a = b) {t t' : Told} (h : (t.rename p).Same t') (n : Name) :
     t'.laid.names.contains (p n) = t.laid.names.contains n := by
   have back (l : List Name) : p n ∈ l.map p ↔ n ∈ l :=
     ⟨fun h => let ⟨_, h, e⟩ := List.mem_map.1 h; own _ _ e ▸ h, List.mem_map_of_mem⟩
   have : p n ∈ t'.names ↔ n ∈ t.names := by
-    cases t <;> cases h with
-    | _ => next h h' => simp only [Told.names, List.mem_cons, List.mem_append, ← h.names, ← h'.names, Target.names_rename, back, own _ _ |> fun h => (⟨h, congrArg p⟩ : _ ↔ _)]
+    cases h' : t <;> subst h' <;> cases h
+    · next h h' => simp only [Told.names, List.mem_cons, List.mem_append, ← h.names, ← h'.names, Target.names_rename, back, own _ _ |> fun h => (⟨h, congrArg p⟩ : _ ↔ _)]
+    · next h => simp only [Told.names, ← h.names, Target.names_rename, back]
   simp only [Told.laid, Std.HashSet.contains_ofList, List.contains_eq_mem, this]
 
 theorem table_get (ns : List Name) (f : Colours) (n : Name) : (table ns f).of n = if n ∈ ns then f n else 1 := by

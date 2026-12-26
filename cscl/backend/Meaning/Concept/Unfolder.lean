@@ -49,6 +49,17 @@ partial def Book.flat (b : Book) : Target → Name × List Dif
   | .con g ds => let (r, es) := b.flat (.word g); (r, es ++ ds)
   | _ => (.anonymous, [])
 
+mutual
+/-- With every word that has a form written out, also in a sentence that is spoken of. -/
+partial def Book.whole (b : Book) : Target → Target
+  | .word n => let (g, ds) := b.flat (.word n); if ds.isEmpty then .word g else .con g (ds.map b.wholeDif)
+  | .con g ds => let (g, ds) := b.flat (.con g ds); .con g (ds.map b.wholeDif)
+  | .said n a d s t => .said n a d (b.whole s) (b.whole t)
+  | t => t
+partial def Book.wholeDif (b : Book) : Dif → Dif
+  | .mk q r u t => .mk q r u (b.whole t)
+end
+
 /-- Is it numbers that are of this concept? -/
 def Book.numeric (b : Book) (t : Target) : Bool := (b.find? (·.name == (b.flat t).1)).any (·.number)
 

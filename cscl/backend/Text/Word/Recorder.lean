@@ -32,7 +32,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     | .error m => throwError "[FAIL] record:{i.getId} / code:{m}"
   let before ← getEnv
   let t ← what.term
-  if let some d := what.digest b (digests.getState before) then modifyEnv (digests.addEntry · (new.name, d))
+  modifyEnv (digests.addEntry · (new.name, Digests.claim (digests.getState before) b what))
   -- The content is a word of its own, so a second one of the same content is refused.
   elabCommand (← `(@[word] def $i : Prop := $(← if what.norm then `(ToHold $t) else pure t)))
   unless (words.getState (← getEnv)).contains new.name do
