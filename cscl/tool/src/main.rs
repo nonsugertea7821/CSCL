@@ -167,7 +167,8 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
             } else if let Some(h) = Some(git(&root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"])).filter(|_| guard::pushes(c)).as_deref().and_then(guard::unheaded) {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unheaded"), ("header", h), ("wanted", "[BREAKING|EXTENDING|KEEPING] of:what / key:value")]));
-            } else if guard::pushes(c) {
+            } else if guard::pushes(c) && std::env::var("CSCL_NAMING").as_deref() == Ok("on") {
+                // It asks by the login of whoever works here, so it does so only where they have turned it on.
                 // What is new since the last push is named as it is generally called: this holds nothing back, it is only told.
                 let told = newly_named(&root, "");
                 if !told.is_empty() {
