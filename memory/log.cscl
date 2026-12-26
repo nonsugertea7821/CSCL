@@ -533,3 +533,5 @@ library_lent    = interpretation { because(library_widened), replacing(library_j
 rival_nominated = interpretation { because(library_widened), saying(must(configuration[all] : configuration { admits[0](_, interpretation { construes(_, domain { construes[2..](interpretation { admits(_configuration, _) }, _) }) }) })) }
 rival_unpicked  = report { because(rival_nominated), saying(program[1..] : program { results_from[0](_, configuration { admits(_, interpretation { construes(_, domain) }) }) }) }
 rival_told      = aim { because(rival_nominated), saying(must(domain { construes[2..](interpretation, _) }[all] : domain { construes(interpretation { admits(configuration, _) }, _) })) }
+base_mended   = interpretation { because(library_widened), saying(must(me { mends(_, syntax) }[1..] : me { mends(_, syntax { carries(_, interpretation { supplies(library, _) }) }) })) }
+library_shelved = report { because(library_widened), meeting(library_told), saying(library { bundles(language, _) }[all] : library { defines[1](_, domain) }) }

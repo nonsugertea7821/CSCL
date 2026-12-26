@@ -14,7 +14,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   if name.isEmpty || name.any fun c => !(c.isLower || c == '_') then return fail "not_a_name" s!"name:{name}"
   let (_, places) ← placesOf dir
   for n in [name, s!"{name}_assembly"] do
-    if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{p.fileName.getD ""}"
+    if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{placeName p}"
   for n in ["assembly", "executable"] do
     if (← standing places n).isEmpty then return fail "no_such_domain" s!"name:{n}"
   let made := (dir.parent.getD ".") / s!"{name}_assembly"

@@ -13,3 +13,4 @@ verb bundles "bundle" s
 verb rests_on "rest" s before on
 verb describes "describe" s
 noun backend "inner" of domain
+verb bears "bear" s

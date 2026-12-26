@@ -24,7 +24,8 @@ def freshly (dir : Path) : IO Unit := do if ← dir.pathExists then IO.FS.remove
 
 /-- What the repository has: its own domains and those of the standard library, all in one place. -/
 def given' (dir : Path) : IO Unit := do
-  for p in ([".." / "domain" / "backend", ".." / "library" / "standard"] : List Path) do copyInto p dir
+  copyInto (".." / "domain" / "backend") dir
+  for l in ← (System.FilePath.mk ".." / "library" / "standard").readDir do copyInto l.path dir
 
 /-- The domains beside one another, to be changed at will. -/
 def tree (place : Path) (name : String) : IO Path := do
@@ -114,7 +115,7 @@ def made (place : Path) : IO (Array String) := do
 def limit (place : Path) : IO (Array String) := do
   let dir := place / "limit"
   freshly dir
-  copyInto (".." / "library" / "standard" / "number") (dir / "number")
+  copyInto (".." / "library" / "standard" / "number" / "number") (dir / "number")
   IO.FS.createDir (dir / "box")
   for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "limit" / f))
   let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "limit" / "below.why")}") ["FAIL", "why:", "hold_together"]
@@ -257,14 +258,15 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
     edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable.loadable {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
-and a name is that of one domain. -/
+a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
 def supplied (place : Path) : IO (Array String) := do
   let mut out := #[]
-  for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box", "domain/crate"), ("leaning", "library/standard/box", "library/other/crate"),
+  for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/shelf/box", "domain/crate"), ("leaning", "library/standard/shelf/box", "library/other/shelf/crate"),
+      ("lumped", "library/other/shelf/box", "library/other/shelf/crate"), ("shallow", "library/standard/box", ""),
       ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
-    copyInto (".." / "library" / "standard" / "number") (dir / "library" / "standard" / "number")
+    copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
     let lay (at' : String) (lines words : List String) : IO Unit := do
       let to' := System.FilePath.mk s!"{dir}/{at'}"
       IO.FS.createDirAll to'
@@ -275,7 +277,17 @@ def supplied (place : Path) : IO (Array String) := do
     if on.endsWith "crate" then lay on ["crate = object"] ["noun crate \"crate\" with plural"]
     if on.endsWith "number" then lay on ["zero = object"] ["noun zero \"zero\" with plural"]
     let said ← askOf (System.FilePath.mk s!"{dir}/{tried}") ""
-    out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ said.filter failed
+    out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
+  return out
+
+/-- The libraries the language comes with, read where they stand: there the laws of the layout hold them. Each is read with all it supplies. -/
+def housed : IO (Array String) := do
+  let mut out := #[]
+  for l in (← (System.FilePath.mk ".." / "library" / "standard").readDir).qsort (·.fileName < ·.fileName) do
+    for d in (← l.path.readDir).qsort (·.fileName < ·.fileName) do
+      let said ← askOf d.path ""
+      let end' := if said.any failed then "[FAIL]" else "[OK]"
+      out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName}" ++ said.filter failed
   return out
 
 /-- What a domain takes for granted of another is named; what it says of its own word, and what follows already, is not. -/
@@ -311,7 +323,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",

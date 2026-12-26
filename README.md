@@ -25,7 +25,7 @@ Windows では `sh cscl/run.sh` の代わりに `cscl\run.cmd` を使います�
 ```bash
 git clone https://github.com/nonsugertea7821/CSCL.git
 cd CSCL
-sh cscl/run.sh domain library/standard/processor
+sh cscl/run.sh domain library/standard/processor/processor
 ```
 
 最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と本体の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
@@ -137,7 +137,7 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 | 空の場所を使う、範囲の外に触るプログラムを、書き出す前に断る | OS から返る失敗（書けなかった、など）に備えたかを確かめる |
 | CPU の働きの記述を、実際の CPU の動きと突き合わせる | 言語サーバー、EBNF |
 
-プログラムは、今は命令の 1 つ上の高さで書きます。使える命令は、`library/standard/assembly` に書いてあるものだけです。
+プログラムは、今は命令の 1 つ上の高さで書きます。使える命令は、`library/standard/assembly/assembly` に書いてあるものだけです。
 
 ## 書き方
 
@@ -170,8 +170,8 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 |---|---|
 | `domain/` | 自分の領域 |
 | `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場 |
-| `library/standard/` | 標準ライブラリ。言語が備えている領域。数、CPU、アセンブラとその CPU への解釈、実行ファイルの形 |
-| `library/名前/` | ほかから取ってきたライブラリ |
+| `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。数（`number`）、CPU の働き（`processor`）、命令とその CPU への解釈（`assembly`）、実行ファイルの形（`executable`） |
+| `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
@@ -179,6 +179,8 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
 
 領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。同じ名前の領域は、2 か所に置けません。
+
+1 つのライブラリは、領域を多くても 1 つ定め、その領域から依存先への解釈を一緒に入れます。`library/standard/assembly/` には、領域 `assembly` と、解釈 `assembly_processor` があります。領域を定めず、ほかの領域への解釈だけを入れたものもライブラリです。
 
 ## このリポジトリで作業する
 

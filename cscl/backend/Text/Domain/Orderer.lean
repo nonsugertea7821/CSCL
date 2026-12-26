@@ -25,7 +25,7 @@ partial def inOrder (what : String) (left : List (String × List String)) (done 
 def readDomain (places : Array System.FilePath) (name : String) : CommandElabM Domain := do
   let dir ← match (← standing places name).toList with
     | [p] => pure s!"{p}/{name}"
-    | l => throwError "[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (l.filterMap (·.fileName))}]"
+    | l => throwError "[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (l.map placeName)}]"
   let entries ← System.FilePath.readDir dir
   let paths : Array String := ((entries.map fun e => e.path.toString).filter fun p => p.endsWith ".cscl").qsort fun a b => a < b
   if paths.isEmpty then throwError "[FAIL] domain:{name} / code:no_source"

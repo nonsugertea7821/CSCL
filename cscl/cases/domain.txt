@@ -22,10 +22,19 @@ error: file:box/box.cscl / line:11 / [FAIL] code:compared_with_open_number / at:
 error: [FAIL] domain:box / code:norm_not_met / norm:supplied_apart / rests_on:[crate]
 [INFO] standing:leaning / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:standard_apart / rests_on:[crate]
+[INFO] standing:lumped / refused:yes
+error: [FAIL] library:other/shelf / code:norm_not_met / norm:one_defined / supplies:[crate, box]
+[INFO] standing:shallow / refused:yes
+uncaught exception: [FAIL] place:library/standard/box / code:not_in_a_library / wanted:library/source/library/domain
 [INFO] standing:twice / refused:yes
-error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standard]
+error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standard/number]
 [INFO] standing:inward / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[crate]
+[OK] library:assembly / domain:assembly
+[OK] library:assembly / domain:assembly_processor
+[OK] library:executable / domain:executable
+[OK] library:number / domain:number
+[OK] library:processor / domain:processor
 warning: [WARN] record:follows / code:already_follows / from:[crate.few]
 [INFO] facts:4 / hold_together:yes / size:1 / supposing:[box.guess]
 error: file:shop/shop.cscl / line:5 / [FAIL] record:leaked / code:contradicts / of:[vault.carried, vault.kept]

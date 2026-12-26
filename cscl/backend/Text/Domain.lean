@@ -18,27 +18,37 @@ structure Domain where
   name : String
   files : Array (String × String)
 
-/-- Where the domains stand that one may rest on, and what is above them all. `domain` has those of one's own, and `library` a directory for each
-library, with those it supplies; `domain/backend` has those that describe the language itself; the words are those of `layout.cscl`. What stands in neither has beside it all there is. -/
+/-- Where the domains stand that one may rest on, and what is above them all. `domain` has those of one's own, and `library` those of
+each library, by where it comes from and its name: `library/standard/number/number`; `domain/backend` has those that describe the language itself; the words are those of `layout.cscl`. What stands in neither has beside it all there is. -/
 def placesOf (domain : System.FilePath) : IO (System.FilePath × Array System.FilePath) := do
   let near := domain.parent.getD "."
   let up := near.parent.getD "."
-  let root := if near.fileName == some "domain" then some up else if up.fileName == some "library" then some (up.parent.getD ".")
+  let over := up.parent.getD "."
+  if up.fileName == some "library" then throw <| .userError s!"[FAIL] place:{domain} / code:not_in_a_library / wanted:library/source/library/domain"
+  let root := if near.fileName == some "domain" then some up else if over.fileName == some "library" then some (over.parent.getD ".")
     else if near.fileName == some "backend" && up.fileName == some "domain" then some (up.parent.getD ".") else none
   let some root := root | return (near, #[near])
   let libraries := root / "library"
-  let there ← if ← libraries.isDir then (·.map (·.path)) <$> libraries.readDir else pure #[]
-  let there := there.qsort fun a b => a.toString < b.toString
+  let within (p : System.FilePath) : IO (Array System.FilePath) := do
+    if ← p.isDir then (← p.readDir).map (·.path) |>.filterM (·.isDir) else return #[]
+  let there := (← (← within libraries).mapM within).flatten.qsort fun a b => a.toString < b.toString
   return (root, ← (#[root / "domain", root / "domain" / "backend"] ++ there).filterM fun p => p.isDir)
+
+/-- What a place is called: `domain`, or where a library comes from and its name. -/
+def placeName (p : System.FilePath) : String :=
+  let (name, source) := (p.fileName.getD "", p.parent.getD ".")
+  if (source.parent.bind (·.fileName)) == some "library" then s!"{source.fileName.getD ""}/{name}" else name
 
 /-- The places among these in which a domain of this name stands. -/
 def standing (places : Array System.FilePath) (name : String) : IO (Array System.FilePath) :=
   places.filterM fun p => (p / name).isDir
 
-/-- The library that supplies a domain, by where its files stand. -/
+/-- The library that supplies a domain, by where its files stand: where it comes from, and its name. -/
 def Domain.library (d : Domain) : Option String := do
   let near ← (← (← d.files[0]?).1 |> System.FilePath.mk |>.parent).parent
-  if (← near.parent).fileName == some "library" then near.fileName else none
+  let source ← near.parent
+  guard ((← source.parent).fileName == some "library")
+  return s!"{← source.fileName}/{← near.fileName}"
 
 /-- The domains that were read into this environment, or into one it goes on from: the name, what was in the files, and what came of them. -/
 initialize kept : SimplePersistentEnvExtension (String × UInt64 × Source) (Array (String × UInt64 × Source)) ←

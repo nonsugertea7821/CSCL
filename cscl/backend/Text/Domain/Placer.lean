@@ -41,6 +41,7 @@ structure Placed where
   drawing : Drawing
   claims : Array (Name × String × Array String × Nat)
   domains : Array (String × Array String × Nat)
+  libraries : Array (String × Array String × Nat)
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
@@ -56,6 +57,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (spans, setIn) := (← word "spans", ← word "set_in")
   let (supplies, restsOn, bundles) := (← word "supplies", ← word "rests_on", ← word "bundles")
   let describes ← word "describes"
+  let bears ← word "bears"
   let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : Drawing := {}
@@ -67,12 +69,14 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   d := d'
   for (n, i) in domains do if inner n then d := d.line describes i tongue
   let supplied := domains.filterMap fun (n, i) => (library n).map (·, i)
+  let mut libraries := #[]
   for l in (supplied.map (·.1)).toList.eraseDups do
     let (d', j) := d.add (.thing (← word "library"))
     d := d'
     for (m, i) in supplied do if m == l then d := d.line supplies j i
-    -- The library the language comes with is called by the word for it.
-    if l == "standard" then d := d.line bundles tongue j
+    libraries := libraries.push (l, domains.filterMap (fun (n, _) => if library n == some l then some n else none), j)
+    -- The libraries the language comes with are called by the word for it.
+    if l.startsWith "standard/" then d := d.line bundles tongue j
   let mut under := #[]
   for (n, i) in domains do
     let on := domains.filter fun (m, _) => m != n && rests n m
@@ -89,9 +93,10 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       let far := used.filter fun g => !used.any (rests · g)
       let (d', j) := d.add (.thing record)
       d := d'.line setIn j i
+      for (n, k) in domains do if n == f.name then d := d.line bears k j
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
-  return { book, rules, drawing := d, claims, domains := under }
+  return { book, rules, drawing := d, claims, domains := under, libraries }
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=
