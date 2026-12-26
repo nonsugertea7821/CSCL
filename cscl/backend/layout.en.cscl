@@ -4,3 +4,10 @@ noun domain "domain" with plural
 noun interpretation "interpretation" with plural
 verb spans "span" s
 verb set_in "stand" s before in
+noun library "library" with plural
+noun language "language" with plural
+noun standard "standard" of library
+noun own "own" of domain
+verb supplies "supply" s
+verb bundles "bundle" s
+verb rests_on "rest" s before on

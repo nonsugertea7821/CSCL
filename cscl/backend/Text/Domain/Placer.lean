@@ -32,19 +32,20 @@ def layout : CommandElabM (Book × Array Record) := do
     return (all, (records.getState now).extract before)
   finally setEnv env
 
-/-- What is seen of the sources: in which file each sentence stands, and which domains it spans. These are the files whose words it uses, but its
+/-- `library`: the one that supplies a domain. What is seen of the sources: in which file each sentence stands, and which domains it spans. These are the files whose words it uses, but its
 own; of two of which one rests on the other, the one that rests on it. The sentences come with the domains, and what is of each. -/
 structure Placed where
   book : Book
   rules : Array Record
   drawing : Drawing
   claims : Array (Name × String × Array String × Nat)
+  domains : Array (String × Array String × Nat)
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
   b.sight.counts l.drawing (b.deep t) i [] == some true
 
-def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) : CommandElabM Placed := do
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) : CommandElabM Placed := do
   let env ← getEnv
   let ws := words.getState env
   let word (s : String) : CommandElabM Name := do
@@ -52,6 +53,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
     | some e => pure e.name | none => throwError "[FAIL] file:layout.cscl / code:no_word / wanted:{s}"
   let (record, file, domain) := (← word "record", ← word "file", ← word "domain")
   let (spans, setIn) := (← word "spans", ← word "set_in")
+  let (supplies, restsOn, bundles) := (← word "supplies", ← word "rests_on", ← word "bundles")
   let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : Drawing := {}
@@ -59,6 +61,20 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   for f in files do
     let (d', i) := d.add (.thing domain)
     d := d'; domains := domains.push (f.name, i)
+  let supplied := domains.filterMap fun (n, i) => (library n).map (·, i)
+  for l in (supplied.map (·.1)).toList.eraseDups do
+    let (d', j) := d.add (.thing (← word "library"))
+    d := d'
+    for (m, i) in supplied do if m == l then d := d.line supplies j i
+    -- The language comes with one library, which is called by the word for it.
+    if l == "standard" then
+      let (d', k) := d.add (.thing (← word "language"))
+      d := d'.line bundles k j
+  let mut under := #[]
+  for (n, i) in domains do
+    let on := domains.filter fun (m, _) => m != n && rests n m
+    for (_, k) in on do d := d.line restsOn i k
+    under := under.push (n, on.map (·.1), i)
   let mut claims := #[]
   for f in files do
     let (d', i) := d.add (.thing file)
@@ -72,7 +88,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       d := d'.line setIn j i
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
-  return { book, rules, drawing := d, claims }
+  return { book, rules, drawing := d, claims, domains := under }
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=

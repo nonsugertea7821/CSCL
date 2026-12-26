@@ -4,3 +4,10 @@ noun file "ファイル"
 verb set_in "置" ku after ni turned ga
 noun domain "領域"
 verb spans "渡" ru after ni turned ga
+noun library "ライブラリ"
+noun language "言語"
+noun standard "標準" of library
+noun own "自前" of domain
+verb supplies "供給" suru after o turned ga
+verb bundles "携え" iru after o turned ga
+verb rests_on "立脚" suru after ni turned ga

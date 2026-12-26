@@ -80,13 +80,17 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       layDownCases
       return
     let laid ← match rules with
-      | some (b, rs) => some <$> withRef p (laidOut files b rs space)
+      | some (b, rs) => some <$> withRef p (laidOut files b rs space fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
       | none => pure none
     if let some l := laid then
       for (c, f, far, i) in l.claims do
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
             logErrorAt p m!"[FAIL] file:{f} / of:{c.said} / code:norm_not_met / norm:{r.name.said} / spans:[{", ".intercalate far.toList}]"
+      for (n, on, i) in l.domains do
+        for r in l.rules do
+          if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
+            logErrorAt p m!"[FAIL] domain:{n} / code:norm_not_met / norm:{r.name.said} / rests_on:[{", ".intercalate on.toList}]"
     if let some moved ← automorphism then
       let one (p : Name × Name) := p.1.said ++ "->" ++ p.2.said
       logErrorAt p m!"[FAIL] code:automorphism / moves:[{", ".intercalate (moved.map one).toList}] / wanted:\"what holds of one and not of the other\""

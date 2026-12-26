@@ -11,19 +11,19 @@ def runnable (file : System.FilePath) : IO Unit :=
   let all : IO.AccessRight := { read := true, «write» := true, execution := true }
   IO.setAccessRights file { user := all, group := { all with «write» := false }, other := { all with «write» := false } }
 
-/-- Where the laws are written that a refusal names: "hello.need_1" is in a file of the domain beside this one. -/
+/-- Where the laws are written that a refusal names: "hello.need_1" is in a file of a domain this one may rest on. -/
 def located (domain : System.FilePath) (refusal : String) : IO (Array String) := do
-  let beside := domain.parent.getD "."
+  let (root, places) ← placesOf domain
   let after (key : String) := ((((refusal.splitOn key)[1]?).getD "").splitOn " / ").headD ""
   let named := after " / of:" :: ((after " / against:[").splitOn ", ")
   let names := named.filterMap fun n => match (n.replace "]" "").splitOn "." with | [d, law] => some (d, law) | _ => none
   let mut found := #[]
   for (d, law) in names do
-    unless ← (beside / d).isDir do continue
+    let some beside := (← standing places d)[0]? | continue
     for f in (← (beside / d).readDir).qsort (·.fileName < ·.fileName) do
       unless f.fileName.endsWith ".cscl" do continue
       for (l, i) in (← IO.FS.lines f.path).toList.zipIdx do
-        if ((l.splitOn " = ").headD "").trimAscii.toString == law then found := found.push s!"[INFO] law:{d}.{law} / file:{d}/{f.fileName} / line:{i + 1}"
+        if ((l.splitOn " = ").headD "").trimAscii.toString == law then found := found.push s!"[INFO] law:{d}.{law} / file:{f.path.toString.replace s!"{root}/" ""} / line:{i + 1}"
   return found
 
 def publish (domain file : System.FilePath) : IO (Array String) := do

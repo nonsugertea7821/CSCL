@@ -1,3 +1,4 @@
+import Text.Domain
 import Text.Exchange.Order
 
 /-! Lays down a new program: a domain that tells what it is to do, and beside it one that interprets this as a program of the machine. The
@@ -16,10 +17,11 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let fail (code rest : String) := #[s!"[FAIL] command:new / code:{code} / {rest}"]
   let name := dir.fileName.getD ""
   if name.isEmpty || name.any fun c => !(c.isLower || c == '_') then return fail "not_a_name" s!"name:{name}"
-  if ← dir.pathExists then return fail "already_there" s!"directory:{told}"
-  unless ← ((dir.parent.getD ".") / "assembly").isDir do return fail "not_beside_the_domains" s!"directory:{told}"
+  let (_, places) ← placesOf dir
+  for n in [name, s!"{name}_assembly"] do
+    if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{p.fileName.getD ""}"
+  if (← standing places "assembly").isEmpty then return fail "no_such_domain" "name:assembly"
   let made := (dir.parent.getD ".") / s!"{name}_assembly"
-  if ← made.pathExists then return fail "already_there" s!"directory:{told}_assembly"
   let own (s : String) := (s.replace "hello_assembly" s!"{name}_assembly").replace "hello." s!"{name}."
   let (program, least) : System.FilePath × System.FilePath := ("cases" / "domain" / "program", "cases" / "specified")
   IO.FS.createDir dir

@@ -22,8 +22,10 @@ partial def inOrder (what : String) (left : List (String × List String)) (done 
     .error s!"[FAIL] code:goes_in_a_circle / {what}:[{", ".intercalate (left.map (·.1))}]"
 
 /-- A directory is a domain: its name is that of the domain, and its files are read in the order they need. -/
-def readDomain (root name : String) : CommandElabM Domain := do
-  let dir := s!"{root}/{name}"
+def readDomain (places : Array System.FilePath) (name : String) : CommandElabM Domain := do
+  let dir ← match (← standing places name).toList with
+    | [p] => pure s!"{p}/{name}"
+    | l => throwError "[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (l.filterMap (·.fileName))}]"
   let entries ← System.FilePath.readDir dir
   let paths : Array String := ((entries.map fun e => e.path.toString).filter fun p => p.endsWith ".cscl").qsort fun a b => a < b
   if paths.isEmpty then throwError "[FAIL] domain:{name} / code:no_source"
@@ -38,17 +40,17 @@ def readDomain (root name : String) : CommandElabM Domain := do
   | .error m => throwError m
 
 /-- The domains a domain needs, and itself, those that are needed first. Which these are is seen from the names it uses: nothing else says it. -/
-def readDomains (root name : String) : CommandElabM (Array Domain) := do
+def readDomains (places : Array System.FilePath) (name : String) : CommandElabM (Array Domain) := do
   let mut open' := [name]
   let mut found : Array (Domain × List String) := #[]
   repeat
     let n :: rest := open' | break
     open' := rest
     if found.any (·.1.name == n) then continue
-    let d ← readDomain root n
+    let d ← readDomain places n
     let on := (d.files.toList.flatMap fun (_, t) => (wordsIn t).filterMap fun w => match w.splitOn "." with
       | x :: y :: _ => if x.isEmpty || y.isEmpty then none else some ((x.dropWhile (· == '_')).toString) | _ => none).eraseDups.filter (· != n)
-    for o in on do unless ← System.FilePath.isDir s!"{root}/{o}" do throwError "[FAIL] domain:{n} / code:no_such_domain / name:{o}"
+    for o in on do if (← standing places o).isEmpty then throwError "[FAIL] domain:{n} / code:no_such_domain / name:{o}"
     found := found.push (d, on)
     open' := open' ++ on
   match inOrder "domains" (found.toList.map fun (d, on) => (d.name, on)) with
@@ -72,7 +74,7 @@ def markOf (d : Domain) (tongue : String) : CommandElabM UInt64 := do
 def domainsAt (path : String) : CommandElabM (Option (Array Domain)) := do
   unless ← System.FilePath.isDir path do return none
   let path := System.FilePath.mk ((path.dropEndWhile (· == '/')).toString)
-  return some (← readDomains ((path.parent.map (·.toString)).getD ".") (path.fileName.getD ""))
+  return some (← readDomains (← placesOf path).2 (path.fileName.getD ""))
 
 /-- The domains that one needs, in the order they are read, each with a mark of all that is read up to it. -/
 elab "#domains " p:str " in " d:str : command => do

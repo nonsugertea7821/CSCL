@@ -25,7 +25,7 @@ Windows では `sh cscl/run.sh` の代わりに `cscl\run.cmd` を使います�
 ```bash
 git clone https://github.com/nonsugertea7821/CSCL.git
 cd CSCL
-sh cscl/run.sh domain domain/processor
+sh cscl/run.sh domain library/standard/processor
 ```
 
 最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と本体の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
@@ -92,8 +92,8 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 `main.cscl` の `code` は「`mov_di` の後に数 0、その後に `exit`」と読みます。`code` が始まりです。この `given(_, 0)` だけを `given(_, 7)` に変えると、仕様に反するので書き出されません。ぶつかっている仕様の行と解釈の行が出ます。
 
 ```
-[INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
-[INFO] law:hello_assembly.interpretation_3 / file:hello_assembly/interpretation.cscl / line:5
+[INFO] law:hello.need_1 / file:domain/hello/hello.cscl / line:3
+[INFO] law:hello_assembly.interpretation_3 / file:domain/hello_assembly/interpretation.cscl / line:5
 ```
 
 仕様の `gives(_, 0)` も `gives(_, 7)` に変えると、7 を返すプログラムになります。
@@ -135,7 +135,7 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 | 空の場所を使う、範囲の外に触るプログラムを、書き出す前に断る | OS から返る失敗（書けなかった、など）に備えたかを確かめる |
 | CPU の働きの記述を、実際の CPU の動きと突き合わせる | 言語サーバー、EBNF |
 
-プログラムは、今は命令の 1 つ上の高さで書きます。使える命令は、`domain/assembly` に書いてあるものだけです。
+プログラムは、今は命令の 1 つ上の高さで書きます。使える命令は、`library/standard/assembly` に書いてあるものだけです。
 
 ## 書き方
 
@@ -166,12 +166,16 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 
 | | |
 |---|---|
-| `domain/` | 領域。数、CPU、アセンブラ、その間の解釈 |
+| `domain/` | 自分の領域。このリポジトリでは、CSCL 自身の部品を書いた `backend` |
+| `library/standard/` | 標準ライブラリ。言語が備えている領域。数、CPU、アセンブラ、その間の解釈 |
+| `library/名前/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
+
+領域がどこに立ち、何に依ってよいかは、`cscl/backend/layout.cscl` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。同じ名前の領域は、2 か所に置けません。
 
 ## このリポジトリで作業する
 

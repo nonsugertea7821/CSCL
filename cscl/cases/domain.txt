@@ -17,6 +17,13 @@ error: [FAIL] why:"every box which measures 32 is a box which marks a box" / cod
 error: [FAIL] why:"every small box is a tiny box" / code:does_not_follow / case:[box.sized(box.box.1, 5), box.marked(box.box.1, box.box.2), box.sized(box.box.2, 24), box.marked(box.box.2, box.box.3), box.sized(box.box.3, 43)]
 [YES] why:"every large box is a box which marks no small box" / reason:[box.law_2]
 error: file:box/box.cscl / line:11 / [FAIL] code:compared_with_open_number / at:number.below
+[INFO] standing:resting / refused:no
+[INFO] standing:turned / refused:yes
+error: [FAIL] domain:box / code:norm_not_met / norm:supplied_apart / rests_on:[crate]
+[INFO] standing:leaning / refused:yes
+error: [FAIL] domain:box / code:norm_not_met / norm:standard_apart / rests_on:[crate]
+[INFO] standing:twice / refused:yes
+error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standard]
 [OK] word:runnable / bytes:173 / determined:yes
 [OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
 [OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"

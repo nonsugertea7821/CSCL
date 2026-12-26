@@ -4,3 +4,13 @@ set_in = morphism(record, file)
 
 interpretation = record { spans[2..](_, domain) }
 apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
+
+library, language = object
+supplies = morphism(library, domain)
+bundles  = morphism(language, library)
+rests_on = morphism(domain, domain)
+
+standard       = library { bundles(language, _) }
+own            = domain { supplies[0](library, _) }
+supplied_apart = must(domain { supplies(library, _) }[all] : domain { rests_on[0](_, own) })
+standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(library { bundles[0](language, _) }, _) }) })
