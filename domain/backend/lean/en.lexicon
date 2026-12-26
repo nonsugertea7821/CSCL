@@ -44,6 +44,7 @@ noun translator "translator" of part
 noun category "category" of part
 noun solver "solver" of part
 noun prover "prover" of part
+noun swapper "swapper" of part
 noun viewer "viewer" of part
 noun drawer "drawer" of part
 noun finder "finder" of part

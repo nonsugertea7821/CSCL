@@ -21,6 +21,7 @@ translator = part { takes(statement), gives(proposition) }
 category = part { takes[0](data), gives(reason) }
 solver   = part { takes(proposition), gives(reason) }
 prover   = part { takes[2..](statement), gives(reason) }
+swapper  = part { takes[2..](concept), gives(reason) }
 
 viewer   = part { takes(model), takes(concept), gives[0](data) }
 drawer   = part { takes(model), gives(model) }
