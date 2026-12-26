@@ -412,3 +412,7 @@ standard_buried = report { because(standard_open), saying(standard[1..] : standa
 serves_as = morphism(standard, genus)
 standard_genus = interpretation { because(standard_above), saying(must(standard[all] : standard { serves_as[1](_, genus) })) }
 genus_offered  = report { because(standard_genus), saying(standard[1..] : standard { serves_as(_, genus) }) }
+opposes = morphism(interpretation, guarantee)
+reveals = morphism(compiler, interpretation)
+opposition_shown = interpretation { because(reading_spans), saying(must(interpretation { opposes(_, guarantee) }[all] : interpretation { reveals(compiler, _) })) }
+opposition_tried = report { because(opposition_shown), saying(interpretation[1..] : interpretation { opposes(_, guarantee), reveals(compiler, _) }) }
