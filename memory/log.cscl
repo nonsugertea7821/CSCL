@@ -375,3 +375,6 @@ genus_tried  = report { because(genus_parted), saying(directory[1..] : directory
 genus_shown = report { because(genus_parted), saying(genus[1..] : genus { displays[1](directory, _) }) }
 proposal_agreed = interpretation { because(genus_shown), saying(must(proposal[1..] : proposal { submitted_by[1](_, human), gathers(_, change) })) }
 proposal_sent   = report { because(proposal_agreed), saying(proposal[1..] : proposal { submitted_by[1](_, human), gathers(_, change) }) }
+presents = morphism(proposal, observation)
+proposal_current = interpretation { because(proposal_wanted), saying(must(proposal[all] : proposal { presents(_, observation) })) }
+proposal_updated = report { because(proposal_current), saying(proposal[1..] : proposal { presents(_, observation) }) }
