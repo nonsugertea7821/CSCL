@@ -319,3 +319,9 @@ verb entrusts "entrust" s
 noun link "link" with plural
 verb lays "lay" s
 verb joins "join" s
+noun heartbeat "heartbeat" with plural
+noun merge "merge" with plural
+verb advances "advance" s
+verb requested_by "requested" done before by
+verb states "state" s
+verb restores "restore" s

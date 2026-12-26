@@ -196,7 +196,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 - ライブラリと同じ名前の領域（`library/standard/linux/linux`）
 - その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_system`）
 
-ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の端の少なくとも片方は、自分の `object` でなければなりません。両端ともほかの領域の `object` である `morphism` は、解釈に置きます。
+ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の始域か終域の少なくとも片方は、自分の `object` でなければなりません。始域も終域もほかの領域の `object` である `morphism` は、解釈に置きます。
 
 解釈は、名前の両側の領域に、実際に依っていなければなりません。どれかを破ると断られます。
 
