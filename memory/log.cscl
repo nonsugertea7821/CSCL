@@ -645,3 +645,4 @@ relays       = morphism(kernel, byte)
 relay_told   = aim { because(kernel_split), saying(must(kernel[all] : kernel { relays(_, byte) })) }
 encloses     = morphism(domain, byte)
 byte_told    = aim { because(posit_wanted), saying(must(domain { encloses(_, byte) }[all] : domain { presumes[0](_, processor) })) }
+plans_kept   = interpretation { because(kernel_alone), saying(must(open_aim[all] : open_aim { contains(language, _) })) }
