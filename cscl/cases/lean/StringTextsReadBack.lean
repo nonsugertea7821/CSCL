@@ -1,13 +1,13 @@
 import Lexicon
 
-/-! Examples of the notation, with what comes out of each. -/
+/-! The same for concepts about strings, and what a later word must not do to the text of an earlier one. -/
 
 set_option autoImplicit false
 
-namespace Cscl.Examples
+namespace Cscl.StringTextsReadBack
 
 #dictionary "dict/ja.cscl"
-#dictionary "dict/machine.ja.cscl"
+#dictionary "cases/lean/words.ja.cscl"
 
 given string "文字列" : List Char → Prop := fun _ => True
 given sentence "文" : List Char → Prop := fun s => ∃ t, s = t ++ ['。']
@@ -23,7 +23,7 @@ concept varied is string with least 2 letter part it
 concept uniform is string with most 1 letter part it
 concept palindrome "回文" is string with reverse itself
 -- A palindrome is in itself, so this adds nothing to its genus.
-/-- error: [FAIL] word:Cscl.Examples.inner / code:says_nothing -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.inner / code:says_nothing -/
 #guard_msgs in concept inner is palindrome with part palindrome
 concept long is string with longer (sentence with no space part it)
 
@@ -56,29 +56,29 @@ example : together = fun a b => (piece a ∧ piece b) ∧ ∃ o, (sentence o ∧
 example : palindrome "しんぶんし".toList := by unfold palindrome string reverse; decide
 example : ¬ palindrome "しんぶん".toList := by unfold palindrome string reverse; decide
 
-/-- info: [OK] readings:1 / word:Cscl.Examples.piece -/
+/-- info: [OK] readings:1 / word:Cscl.StringTextsReadBack.piece -/
 #guard_msgs in #read "ある文の中にあるどの空白も含まない文字列"
 /-- info: [OK] readings:1 / word:none -/
 #guard_msgs in #read "ある断片を含む文"
 /-- error: [FAIL] code:readings / count:0 -/
 #guard_msgs in #read "断片を含む文"
 
-/-- error: [FAIL] word:Cscl.Examples.token / code:same_content / as:Cscl.Examples.piece -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.token / code:same_content / as:Cscl.StringTextsReadBack.piece -/
 #guard_msgs in concept token is string with no space part it, part sentence
-/-- error: [FAIL] word:Cscl.Examples.shorter / code:turned_content / as:Cscl.Examples.longer -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.shorter / code:turned_content / as:Cscl.StringTextsReadBack.longer -/
 #guard_msgs in given shorter : List Char → List Char → Prop := fun a b => b.length > a.length
-/-- error: [FAIL] word:Cscl.Examples.mixed / code:given_uses_words / words:[Cscl.Examples.piece] -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.mixed / code:given_uses_words / words:[Cscl.StringTextsReadBack.piece] -/
 #guard_msgs in given mixed : List Char → Prop := fun s => piece s ∧ s = ['a']
-/-- error: [FAIL] word:Cscl.Examples.piece_sentence / code:text_made_of_other_texts / text:"断片文" -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.piece_sentence / code:text_made_of_other_texts / text:"断片文" -/
 #guard_msgs in concept piece_sentence "断片文" is sentence with piece part it
 
 
 /-! A later word must not give an earlier text a second reading. The first of the two is harmless alone. -/
 
 given inside "文の中" : List Char → Prop := fun s => s = ['中']
-/-- error: [FAIL] word:Cscl.Examples.located / code:breaks_earlier_word / of:Cscl.Examples.piece / code_there:readings / count:2 / text:"ある文の中にあるどの空白も含まない文字列" -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.located / code:breaks_earlier_word / of:Cscl.StringTextsReadBack.piece / code_there:readings / count:2 / text:"ある文の中にあるどの空白も含まない文字列" -/
 #guard_msgs in given located "にある" "にもない" : List Char → List Char → Prop := fun a b => a.length = b.length
-/-- error: [FAIL] word:Cscl.Examples.tail / code:breaks_earlier_word / of:Cscl.Examples.string / code_there:text_made_of_other_texts / text:"文字列" -/
+/-- error: [FAIL] word:Cscl.StringTextsReadBack.tail / code:breaks_earlier_word / of:Cscl.StringTextsReadBack.string / code_there:text_made_of_other_texts / text:"文字列" -/
 #guard_msgs in given tail "字列" : List Char → Prop := fun s => s = ['列']
 
-end Cscl.Examples
+end Cscl.StringTextsReadBack

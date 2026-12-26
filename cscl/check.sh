@@ -18,7 +18,7 @@ pids=""
 [ ! -d ../.cache/kept ] || find ../.cache/kept -type f -atime +1 -delete
 # The domains: what is said in sentences, a program written out and run, the processor of this machine, and what has to be refused.
 { sh domains.sh "$out/domains" > "$out/domains.txt" 2>&1 || true; } & pids="$pids $!:domains"
-for m in Words Trial Examples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
+for m in SameContentRefused NumberTextsReadBack StringTextsReadBack NoReservedWords; do lean cases/lean/$m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
   show=""; case "$1" in *outside*) show=" show";; esac
@@ -51,7 +51,7 @@ for f in shape shape_refused ends memory outside; do
   [ -f cases/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" cases/static/$f.ask > "$out/$f.n.ask"
   notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!:$f.n"
 done
-for p in $pids; do wait "${p%:*}" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Reserved.txt | grep error || true; echo "[FAIL] check:language / code:part_failed / of:${p#*:}"; exit 1; }; done
+for p in $pids; do wait "${p%:*}" || { cat "$out"/SameContentRefused.txt "$out"/NumberTextsReadBack.txt "$out"/StringTextsReadBack.txt "$out"/NoReservedWords.txt | grep error || true; echo "[FAIL] check:language / code:part_failed / of:${p#*:}"; exit 1; }; done
 diff cases/domain.txt "$out/domains.txt" || { echo "[FAIL] check:language / code:case_differs / of:domains"; exit 1; }
 for f in $shapes breaks; do
   diff cases/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
