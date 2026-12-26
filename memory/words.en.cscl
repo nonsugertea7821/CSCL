@@ -184,3 +184,6 @@ noun directory "directory"
 noun genus "genus"
 verb displays "display" s
 verb presents "present" s
+noun release "release" with plural
+verb sorts "sort" s
+verb announces "announce" s
