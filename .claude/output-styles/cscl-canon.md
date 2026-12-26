@@ -47,4 +47,19 @@ fresh                   = must(record[all] : record { because[0](replaced) })
 
 purpose = record { saying(must(concept[all] : concept { names[1](word, _) })) }
 norm    = record { saying(must(word[all] : word { reaches[..59](word) })) }
+
+technique, patent, claim, limitation, evidence = object
+adopts    = morphism(work, technique)
+examines  = morphism(record, technique)
+cites     = morphism(record, evidence)
+affirms   = morphism(evidence, patent)
+asserts   = morphism(patent, claim)
+recites   = morphism(claim, limitation)
+satisfies = morphism(technique, limitation)
+
+adopted    = technique { adopts(work, _) }
+live_claim = claim { asserts(patent { affirms(evidence, _) }, _) }
+examined   = must(adopted[all] : technique { examines(record { cites(_, evidence) }, _) })
+clear      = must(live_claim[all] : claim { recites(_, limitation { satisfies[0](adopted, _) }) })
+clearance  = record { saying(must(live_claim[all] : claim { recites(_, limitation { satisfies[0](adopted, _) }) })) }
 ```

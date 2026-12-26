@@ -38,9 +38,16 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 /// The content of the work tree, as one name.
 fn tree(root: &Path) -> String {
+    tree_without(root, &[])
+}
+
+/// What the check of the language does not read; of the memory it reads the canon alone.
+const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl"];
+
+fn tree_without(root: &Path, left_out: &[&str]) -> String {
     let index = std::env::temp_dir().join(format!("cscl_index_{}", std::process::id()));
     let with = |args: &[&str]| Command::new("git").args(args).current_dir(root).env("GIT_INDEX_FILE", &index).output().ok().filter(|o| o.status.success());
-    let t = with(&["add", "-A"]).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let t = with(&["add", "-A"]).filter(|_| left_out.is_empty() || with(&[&["rm", "-q", "--cached", "--ignore-unmatch", "--"], left_out].concat()).is_some()).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
     let _ = std::fs::remove_file(&index);
     t.unwrap_or_default()
 }
@@ -57,11 +64,18 @@ fn rows<'a>(out: &'a str, mark: &str) -> Vec<&'a str> {
 
 /// Everything a change has to pass before it leaves this machine.
 fn check(root: &Path, transcript: &str) -> Vec<String> {
+    // The same content was found good once: nothing is looked at again for a record that was added.
+    let (held, read_by_it) = (root.join(".cache/passed_language"), tree_without(root, UNREAD));
+    let known = !read_by_it.is_empty() && read(&held).lines().any(|l| l == read_by_it);
     let (code, mem) = std::thread::scope(|s| {
-        let code = s.spawn(|| run(root, "sh", &["cscl/run.sh", "check"]));
+        let code = s.spawn(|| if known { (true, String::new()) } else { run(root, "sh", &["cscl/run.sh", "check"]) });
         let mem = memory(root);
         (code.join().unwrap(), mem)
     });
+    // Only if nothing it reads was changed under it.
+    if code.0 && !known && read_by_it == tree_without(root, UNREAD) {
+        pass(&held, &read_by_it);
+    }
     let mut bad: Vec<String> = vec![];
     if !code.0 {
         bad.extend(rows(&code.1, "[FAIL]").iter().map(|l| l.to_string()));

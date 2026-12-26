@@ -303,3 +303,14 @@ verb intercepts "intercept" s
 verb inhabits "inhabit" s
 verb relays "relay" s
 verb encloses "enclose" s
+noun patent "patent" with plural
+noun claim "claim" with plural
+noun limitation "limitation" with plural
+noun evidence "evidence"
+verb adopts "adopt" s
+verb examines "examine" s
+verb cites "cite" s
+verb affirms "affirm" s
+verb asserts "assert" s
+verb recites "recite" s
+verb satisfies "satisfies"
