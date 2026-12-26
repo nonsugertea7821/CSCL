@@ -329,3 +329,6 @@ failure_learnt = interpretation { because(failure_led), because(by_history), say
 failure_told = aim { because(failure_learnt), saying(must(failure[all] : failure { recovers_by(_, recovery) })) }
 proposal_wanted = interpretation { because(gathered), saying(must(proposal[1..] : proposal { gathers(_, change) })) }
 limits_told = report { because(calls_told), saying(command { written_as(_, byte) }[1..] : command { compares[2..](_, value) }) }
+translated_from = morphism(explanation, source)
+guide_translated = interpretation { because(language_domain), saying(must(explanation[all] : explanation { translated_from(_, source) })) }
+guide_told = aim { because(guide_translated), saying(must(explanation[all] : explanation { translated_from(_, source) })) }
