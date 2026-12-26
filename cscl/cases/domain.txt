@@ -140,6 +140,8 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] word:runnable / bytes:132 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [INFO] program:hello_linux / exits_with:7
 [OK] word:runnable / bytes:368 / determined:yes
+error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[number, file, system, hello, system_assembly]
+[INFO] domain:system / chosen:none / one_of:[linux_system, windows_system]
 [OK] word:runnable / bytes:137 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose

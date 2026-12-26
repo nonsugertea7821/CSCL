@@ -80,8 +80,11 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       layDownCases
       return
     let laid ← match rules with
-      | some (b, rs) => some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
-        (fun n => (domains.getD #[]).any fun d => d.name == n && d.inner) fun n => (domains.getD #[]).any fun d => d.name == n && d.settling)
+      | some (b, rs) => do
+        let settled := (domains.getD #[]).any (·.settling)
+        let ways ← if settled then waysOf (← placesOf (System.FilePath.mk ((p.getString.dropEndWhile (· == '/')).toString))).2 ((domains.getD #[]).map (·.name)) else pure #[]
+        some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
+        (fun n => (domains.getD #[]).any fun d => d.name == n && d.inner) (fun n => (domains.getD #[]).any fun d => d.name == n && d.settling) ways)
       | none => pure none
     if let some l := laid then
       for (c, f, far, i) in l.claims do
@@ -92,6 +95,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
             logErrorAt p m!"[FAIL] domain:{n} / code:norm_not_met / norm:{r.name.said} / rests_on:[{", ".intercalate on.toList}]"
+      for (n, ways) in l.unchosen do logInfoAt p m!"[INFO] domain:{n} / chosen:none / one_of:[{", ".intercalate ways.toList}]"
       for (m, f, ends, i) in l.relations do
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then

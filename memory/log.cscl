@@ -680,3 +680,5 @@ heartbeats_at_once = report { because(heartbeat_answered), saying(work[1..] : wo
 continues    = morphism(work, merge)
 merge_continued = interpretation { because(merge_requested), saying(must(merge[all] : merge { continues(work, _) })) }
 byte_split   = report { because(byte_told), meeting(byte_told), saying(domain { encloses(_, byte) }[all] : domain { presumes[0](_, processor) }) }
+rival_held   = report { because(rival_told), meeting(rival_told), saying(domain { construes[2..](interpretation, _) }[all] : domain { construes(interpretation { admits(configuration, _) }, _) }) }
+heartbeat_kept = report { because(heartbeat_restores), saying(heartbeat[1..] : heartbeat { restores(_, interpretation), advances(_, aim) }) }

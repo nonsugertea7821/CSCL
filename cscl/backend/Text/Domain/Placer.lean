@@ -46,12 +46,15 @@ structure Placed where
   libraries : Array (String × Array String × Nat)
   /-- The morphisms that are declared, each with the file it is declared in and the two it goes between. -/
   relations : Array (Name × String × Array Name × Nat)
+  /-- Of what a configuration rests on: each domain that is interpreted in more than one way, none of which it admits, with the ways. -/
+  unchosen : Array (String × Array String)
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
   b.sight.counts l.model (b.deep t) i [] == some true
 
-def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool) : CommandElabM Placed := do
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool)
+    (ways : Array (String × Array String)) : CommandElabM Placed := do
   let env ← getEnv
   let ws := words.getState env
   let word (s : String) : CommandElabM Name := do
@@ -65,7 +68,9 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (calledAfter, opens, closes) := (← word "named_by", ← word "opens_with", ← word "closes_with")
   let (sort, relation) := (← word "sort", ← word "relation")
   let (declares, relates, joins) := (← word "declares", ← word "relates", ← word "joins")
-  let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
+  -- A configuration may declare and claim nothing: what it rests on is seen from the words it defines.
+  let told (f : Source) := f.declares ++ f.claims ++ if settling f.name then ws.filter (·.getPrefix == space ++ .mkSimple f.name) else #[]
+  let uses := files.map fun f => (f.name, (told f).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : PartialModel := {}
   let mut domains : Array (String × Nat) := #[]
@@ -128,7 +133,27 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       for (n, k) in domains do if n == f.name then d := d.line bears k j
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
-  return { book, rules, model := d, claims, domains := under, libraries, relations }
+  -- The ways in which a domain is interpreted that says nothing of files: what rests on the bytes already needs none to be in one. One's own
+  -- interpretation is a way too, and it is known by what it spans.
+  let (candidate, construes, admits) := (← word "candidate", ← word "construes", ← word "admits")
+  let mut unchosen := #[]
+  for (n, i) in domains do if (library n).isSome && !rests n "file" then
+    let own := (claims.filter fun (_, f, far, _) => (library f).isNone && !settling f && far.size ≥ 2 && rests f n).map (·.2.1)
+    let all := ((ways.filter (·.1 == n)).flatMap (·.2) ++ own).toList.eraseDups
+    for w in all do
+      let (d', j) := d.add (.thing candidate)
+      d := d'.line construes j i
+      for (c, k) in domains do if settling c && rests c w then d := d.line admits k j
+    if all.length ≥ 2 && domains.any fun (c, _) => settling c && rests c n && !all.any (rests c) then unchosen := unchosen.push (n, all.toArray)
+  return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen }
+
+/-- The interpretations that stand in the libraries, by the domain each is called by after its own: `linux_system` is one of `system`. -/
+def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array (String × Array String)) :=
+  domains.mapM fun n => do
+    let there ← places.filterMapM fun p => do
+      let name := s!"{p.fileName.getD ""}_{n}"
+      return if ← (p / name).isDir then some name else none
+    return (n, there)
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=

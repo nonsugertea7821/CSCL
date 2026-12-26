@@ -110,7 +110,11 @@ def made (place : Path) : IO (Array String) := do
     out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
-  return out
+  -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
+  let bare := dir / "configuration" / "hello_bare"
+  copyInto (dir / "configuration" / "hello_linux") bare
+  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { system_assembly.performs(_, hello.finish) }\n"
+  return out ++ (keep (← askOf bare "") ["[FAIL]", "chosen:none"]).map (·.replace s!"{dir}/" "")
 
 /-- What is told of the numbers below one that is written, and that no number is held against one that is not written. -/
 def limit (place : Path) : IO (Array String) := do

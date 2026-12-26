@@ -41,3 +41,10 @@ joins    = morphism(relation, sort)
 founding = defining { supplies(library, _) }
 founded  = must(founding[all] : founding { declares(_, sort) })
 rooted   = must(relation { relates(founding, _) }[all] : relation { joins(_, sort { declares(domain { relates(_, _relation) }, _) }) })
+
+candidate = object
+construes = morphism(candidate, domain)
+admits    = morphism(domain, candidate)
+settling  = domain { settles(configuration, _) }
+contested = domain { construes[2..](candidate, _) }
+chosen    = must(settling[all] : settling { rests_on[0](_, contested { construes[0](candidate { admits(_settling, _) }, _) }) })
