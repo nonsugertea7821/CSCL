@@ -28,10 +28,10 @@ fn last(name: &str) -> &str {
     name.rsplit('.').next().unwrap_or(name)
 }
 
-/// The code alone: no comment, and none of the tests, whose names say what they show.
+/// The code alone: no comment (one follows a space: within quotes the sign seldom does), and none of the tests, whose names say what they show.
 fn bare(source: &str) -> String {
     let source = source.split("\n#[cfg(test)]").next().unwrap_or("");
-    Regex::new(r"(?s)/-.*?-/|/\*.*?\*/|(?m)(--|//)[^\n]*").unwrap().replace_all(source, "").into_owned()
+    Regex::new(r"(?s)/-.*?-/|/\*.*?\*/|(?m)(^|\s)(--|//)[^\n]*").unwrap().replace_all(source, "").into_owned()
 }
 
 /// The definition that begins at the line, as far as it goes: up to an empty line, or the next one that is defined beside it.
@@ -92,6 +92,48 @@ fn new(git: &dyn Fn(&[&str]) -> String, base: &str, canon: &str) -> Vec<(String,
     found
 }
 
+/// What is told besides of a word of the library, whose meaning is in the laws it stands in.
+const SYNTAX: &str = "\n\nIn those that begin with `lines of a specification`: `a = object` is a kind of thing; `r = morphism(a, b)` is a relation from a to b; `c = a { r(_, b) }` is the kind of a with r to some b; \
+`r[0]` none, `r[..1]` at most one, `r[1]` exactly one; `p = a[all] : b` says that every a is a b; `_name` refers back to that thing. There the name is to be told in the field that the lines belong to.";
+/// A word that stands in fewer has too little said of it.
+const FEWEST: usize = 3;
+/// More lines than this add nothing to what a word is.
+const LINES: usize = 30;
+
+/// The words a line of the library brings in; a law is none, for it is not used as a word.
+fn words(l: &str) -> Vec<&str> {
+    let form = Regex::new(r"^([a-z]\w*(?:\s*,\s*[a-z]\w*)*)\s*=\s*(.*)").unwrap();
+    form.captures(l).filter(|c| !c.get(2).unwrap().as_str().contains("[all]") && !c[2].starts_with("must(")).map_or(vec![], |c| c.get(1).unwrap().as_str().split(',').map(str::trim).collect())
+}
+
+/// Every line of the domain that the word stands in, with only the word taken off: without the others nothing could be told.
+fn mentions(root: &Path, file: &str, word: &str) -> Vec<String> {
+    let mut files: Vec<_> = root.join(file).parent().and_then(|d| std::fs::read_dir(d).ok()).into_iter().flatten().flatten().map(|f| f.path()).filter(|p| p.extension().map_or(false, |e| e == "cscl")).collect();
+    files.sort();
+    let form = Regex::new(&format!(r"(^|\W)(_?){}\b", regex::escape(word))).unwrap();
+    // Twice, for two mentions can share the sign between them.
+    let mask = |l: &str| form.replace_all(&form.replace_all(l, "${1}${2}X"), "${1}${2}X").into_owned();
+    files.iter().flat_map(|f| std::fs::read_to_string(f).unwrap_or_default().lines().filter(|l| form.is_match(l)).map(mask).collect::<Vec<_>>()).take(LINES).collect()
+}
+
+/// Each word that the library has since `base` and had nowhere before.
+fn new_words(git: &dyn Fn(&[&str]) -> String, base: &str, canon: &str) -> Vec<(String, String)> {
+    let (mut file, mut found): (String, Vec<(String, String)>) = (String::new(), vec![]);
+    for l in git(&["diff", "--no-color", "-M", "-U0", base, "--", "library/*.cscl"]).lines() {
+        if let Some(f) = l.strip_prefix("+++ b/") {
+            file = f.into();
+        } else if let Some(l) = l.strip_prefix('+') {
+            for n in words(l) {
+                if !Regex::new(&format!(r"\b{n}\b")).unwrap().is_match(canon) && !found.iter().any(|(m, _)| m == n) {
+                    found.push((n.into(), file.clone()));
+                }
+            }
+        }
+    }
+    found.retain(|(n, _)| git(&["grep", "-lE", "-e", &format!("^([a-z][a-z_0-9]*, *)*{n} *(,[^=]*)?= "), base, "--", "library/*.cscl"]).is_empty());
+    found
+}
+
 /// What there is to ask since `base`.
 pub struct Asking {
     /// Each name that is asked of, with its file.
@@ -116,6 +158,22 @@ pub fn asking(root: &Path, git: &dyn Fn(&[&str]) -> String, base: &str) -> Askin
                 of.push((n, f));
             }
         }
+    }
+    let mut syntax = false;
+    for (n, f) in new_words(git, base, &read("memory/canon.cscl")) {
+        let l = mentions(root, &f, &n);
+        if l.len() < FEWEST {
+            short += 1;
+        } else if of.len() == MOST {
+            left += 1;
+        } else {
+            syntax = true;
+            question += &format!("\n\n{}: lines of a specification\n{}", of.len() + 1, l.join("\n").chars().take(LONGEST).collect::<String>());
+            of.push((n, f));
+        }
+    }
+    if syntax {
+        question += SYNTAX;
     }
     Asking { of, question, short, left }
 }
@@ -164,7 +222,8 @@ impl Asking {
                 None => silent += 1,
                 Some(t) if t.is_empty() => none += 1,
                 Some(t) if alike(n, &t) => same += 1,
-                Some(t) => unlike.push(line("WARN", &[("hook", "naming"), ("name", n), ("file", f), ("usual", &list(&t))])),
+                // Of a word of the library it can also be that too little tells it apart.
+                Some(t) => unlike.push(line("WARN", &[("hook", "naming"), ("name", n), ("file", f), ("usual", &list(&t)), ("doubt", if f.ends_with(".cscl") { "[name, differentia]" } else { "name" })])),
             }
         }
         let sum = say("INFO", &[("alike", same.to_string()), ("unlike", unlike.len().to_string()), ("no_usual_name", none.to_string()), ("unanswered", silent.to_string())]);
@@ -210,6 +269,13 @@ mod tests {
         assert_eq!(numbered(&a, 3), None);
         let back = serde_json::json!({"toolUseResult": {"status": "completed", "prompt": "q", "content": [{"text": "see there"}], "handbackReport": {"text": "1: chase"}}});
         assert_eq!(answer(&back.to_string(), "q").as_deref(), Some("1: chase"));
+    }
+
+    #[test]
+    fn what_words_a_line_brings_in() {
+        assert_eq!(words("starts, stops = morphism(piece, byte)"), ["starts", "stops"]);
+        assert_eq!(words("opening   = byte { starts(piece, _) }"), ["opening"]);
+        assert!(words("one_row   = byte[all] : byte { followed_by[..1](_, byte) }").is_empty());
     }
 
     #[test]
