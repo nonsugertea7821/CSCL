@@ -632,3 +632,5 @@ allowance_kept = interpretation { because(kernel_alone), saying(must(reviewer[al
 allowance_seen = report { because(allowance_kept), saying(reviewer[all] : reviewer { depletes(_, allowance) }) }
 enlists      = morphism(release, reviewer)
 release_alone = interpretation { because(kernel_alone), saying(must(release[all] : release { enlists[0](_, reviewer) })) }
+enables      = morphism(human, reviewer)
+reviewer_held = report { because(release_alone), saying(reviewer[all] : reviewer { enables(human, _) }) }
