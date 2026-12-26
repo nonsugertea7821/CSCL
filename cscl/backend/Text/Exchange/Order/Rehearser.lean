@@ -238,7 +238,7 @@ def specified (place : Path) (name : String) (gives : Nat) (leaving : String := 
   let at' ← tree place name
   copyInto ("cases" / "specified") at'
   let dir := at' / "hello_assembly"
-  IO.FS.writeFile (dir / "header.cscl") (← IO.FS.readFile (at' / "program" / "header.cscl"))
+  IO.FS.writeFile (dir / "runnable.cscl") (← IO.FS.readFile (at' / "program" / "runnable.cscl"))
   bared (at' / "program" / "en.lexicon") []
   add (dir / "en.lexicon") (← IO.FS.lines (at' / "program" / "en.lexicon")).toList
   edit (dir / "main.cscl") (·.map (·.replace "given(_, 0)" s!"given(_, {gives})"))
@@ -254,7 +254,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
-    edit (t / "program" / "header.cscl") (·.map (·.replace "runnable = assembly.file" s!"runnable = assembly.{genus}"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable.loadable {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 and a name is that of one domain. -/

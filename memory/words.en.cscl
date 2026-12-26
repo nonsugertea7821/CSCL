@@ -247,3 +247,7 @@ verb denotes "denote" s
 verb declares "declare" s
 verb provides "provide" s
 verb operates "operate" s
+verb defines "define" s
+noun preamble "preamble" with plural
+verb prepends "prepend" s
+verb embeds "embed" s

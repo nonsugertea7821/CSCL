@@ -112,7 +112,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled]
 [OK] program:unpromised / exits_with:42
-[INFO] facts:194 / hold_together:yes
+[INFO] facts:195 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -137,7 +137,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
-[INFO] facts:195 / hold_together:yes
+[INFO] facts:196 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
@@ -168,7 +168,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-[INFO] facts:201 / hold_together:yes
+[INFO] facts:202 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
@@ -204,9 +204,9 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.begins_at 130, assembly.over_at 132, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.slot_of 130, assembly.page_of 0]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.begins_at 137, assembly.over_at 139, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 137, assembly.over_at 139, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes
 [INFO] program:told / exits_with:5

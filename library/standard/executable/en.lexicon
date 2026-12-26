@@ -1,0 +1,7 @@
+noun extent "extended" of assembly.piece
+noun segment "segmented" of assembly.piece
+noun tables "tabled" of assembly.piece
+noun enter "entrant" of assembly.piece
+noun version "versioned" of assembly.piece
+noun preamble "preamble" of assembly.piece
+noun loadable "loadable" of assembly.file
