@@ -572,3 +572,6 @@ kernel_split = report { because(kernel_alone), meeting(kernel_told), saying(kern
 choice_kept  = report { because(choice_apart), meeting(choice_told), saying(configuration[all] : configuration { requires[0](domain, _) }) }
 trial_cut    = report { because(trial_apart), meeting(trial_told), saying(language[all] : self_standing) }
 common_hosted = report { because(common_twice), saying(program { mentions[0](_, kernel) }[1..] : program { hosts[2..](kernel, _) }) }
+seam_left    = report { because(seam_apart), saying(law { sways(kernel, _), shifts(processor, _) }[1..] : law { connects[0](_, interpretation) }) }
+seam_wanted  = interpretation { because(seam_left), saying(must(law { sways(kernel, _), shifts(processor, _) }[all] : law { connects[1..](_, interpretation) })) }
+seam_told    = aim { because(seam_wanted), saying(must(law { sways(kernel, _), shifts(processor, _) }[all] : law { connects[1..](_, interpretation) })) }
