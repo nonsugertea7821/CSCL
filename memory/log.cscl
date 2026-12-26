@@ -623,3 +623,6 @@ naming_begun = report { because(naming_wanted), saying(compiler[1..] : compiler 
 technique    = object
 matches      = morphism(evaluation, technique)
 technique_seen = report { because(route_wanted), saying(evaluation[1..] : evaluation { matches(_, technique) }) }
+submits_to   = morphism(library, reviewer)
+library_named = interpretation { because(kernel_alone), saying(must(library[all] : library { submits_to(_, reviewer) })) }
+library_tried = report { because(library_named), saying(library[1..] : library { submits_to(_, reviewer) }) }
