@@ -653,3 +653,6 @@ rule_order   = technique { matches(evaluation, _) }
 order_examined = report { because(patent_heeded), saying(rule_order[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
 detains      = morphism(evaluation, human)
 wait_spared  = interpretation { because(delta_wanted), saying(must(evaluation[all] : evaluation { detains[0](_, human) })) }
+entrusts     = morphism(human, trial)
+trial_carried = interpretation { because(plans_kept), saying(must(trial[all] : trial { entrusts(human, _) })) }
+count_mended = report { because(plans_kept), saying(record[all] : record { contains(language, _) }) }
