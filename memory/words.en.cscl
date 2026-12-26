@@ -164,3 +164,4 @@ verb recovers_by "recover" s before by
 verb adopted_from "adopted" done before from
 verb compares "compare" s
 verb translated_from "translated" done before from
+verb submitted_by "submitted" done before by

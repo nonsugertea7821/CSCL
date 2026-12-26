@@ -332,3 +332,6 @@ limits_told = report { because(calls_told), saying(command { written_as(_, byte)
 translated_from = morphism(explanation, source)
 guide_translated = interpretation { because(language_domain), saying(must(explanation[all] : explanation { translated_from(_, source) })) }
 guide_told = aim { because(guide_translated), saying(must(explanation[all] : explanation { translated_from(_, source) })) }
+submitted_by = morphism(proposal, human)
+proposal_closed = interpretation { because(proposal_wanted), saying(must(proposal[all] : proposal { submitted_by[..1](_, human) })) }
+proposal_made = report { because(proposal_wanted), saying(proposal[1..] : proposal { gathers(_, change) }) }
