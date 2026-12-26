@@ -218,3 +218,6 @@ noun header "header" with plural
 noun specification "specification" with plural
 verb bears_out "confirm" s
 verb describes "describe" s
+noun type "type" with plural
+verb embodies "embody" ies
+verb tests "test" s

@@ -217,3 +217,6 @@ noun header "ヘッダー"
 noun specification "仕様"
 verb bears_out "裏付け" iru after o turned ga
 verb describes "描写" suru after o turned ga
+noun type "型"
+verb embodies "体現" suru after o turned ga
+verb tests "検証" suru after o turned ga
