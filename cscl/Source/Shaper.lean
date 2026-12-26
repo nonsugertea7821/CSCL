@@ -56,11 +56,11 @@ def range (stx : Syntax) : CommandElabM (List Quant) := do
 /-- Is `w` the word for sentences, or below it? -/
 def saysSomething (w : Name) : CommandElabM Bool := do
   let env ← getEnv
-  return (above (entries.getState env) w).any fun n => ((env.find? n).bind (·.value?)).any fun v => v.getUsedConstants.contains ``Sentence && (v.isConst || v.eta.isConst)
+  return (Book.above (entries.getState env) w).any fun n => ((env.find? n).bind (·.value?)).any fun v => v.getUsedConstants.contains ``Sentence && (v.isConst || v.eta.isConst)
 
 /-- Is `n` of the genus the link has at this end? -/
 def fitsEnd (stx : Syntax) (link want n : Name) : CommandElabM Unit := do
-  unless (above (entries.getState (← getEnv)) n).contains want do
+  unless (Book.above (entries.getState (← getEnv)) n).contains want do
     throwErrorAt stx "[FAIL] code:wrong_kind / at:{link.said} / expected:{want.said} / found:{n.said}"
 
 mutual

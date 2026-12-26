@@ -1,0 +1,23 @@
+error: line:10 / [FAIL] entry:crocodile / code:more_than_one_word / text:"わに"
+[OK] record:turned / どの文字列も高々2つのわにからまる文字列だ
+[OK] record:once / どの文字列も高々1つの紙に載る文字列だ
+[OK] record:above / どの文字列も自分も超えない文字列だ
+error: [FAIL] word:Memory.token / code:same_content / as:Memory.piece
+error: line:19 / [FAIL] word:Memory.inner / code:says_nothing
+error: line:20 / [FAIL] word:crocodile / code:no_text
+[SHOW] word:contains / reads:[ある英字を含む文字列, ある文字列に含まれる英字]
+[SHOW] word:reverses / reads:[ある文字列を返す文字列, ある文字列に返される文字列]
+[SHOW] word:exceeds / reads:[ある文字列を超える文字列, ある文字列に超えられる文字列]
+[SHOW] word:stands_on / reads:[ある紙に載る文字列, ある文字列が載る紙]
+[SHOW] word:tangles_in / reads:[あるわにからまる文字列, ある文字列がからまるわ]
+[SHOW] word:unused / reads:どの紙にも載らない文字列 / such_as:[]
+[SHOW] word:piece / reads:ある紙に載るどの英字も含まない文字列 / such_as:[stands_on(string.1, page.1)]
+[SHOW] word:varied / reads:少なくとも2つの英字を含む文字列 / such_as:[contains(string.1, letter.1), contains(string.1, letter.2)]
+[SHOW] word:uniform / reads:高々1つの英字を含む文字列 / such_as:[]
+[SHOW] word:palindrome / reads:自分を返す文字列 / such_as:[reverses(string.1, string.1)]
+[SHOW] word:long / reads:ある「どの英字も含まない文字列」を超える文字列 / such_as:[exceeds(string.2, string.1)]
+[SHOW] word:knot / reads:あるわにからまる文字列 / such_as:[tangles_in(string.1, ring.1)]
+[INFO] uses:5 / limit:7 / of:piece / reaches:5 / limit:59 / of:piece
+[INFO] facts:3 / hold_together:yes / size:1
+[YES] どの回文もある回文を返す文字列だ / from:[]
+[NO] あるある紙に載るどの英字も含まない文字列はどの紙にも載らない文字列だ / from:[]

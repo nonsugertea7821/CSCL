@@ -248,16 +248,6 @@ def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
     word (.relation yes (b.join [e[2]!, bare, after]) none)
   | _ => throwUnsupportedSyntax
 
-/-- The two texts for "has it as its part named so", from the pieces of the dictionary. -/
-def partText (s : String) : CommandElabM (String × String) := do
-  let env ← getEnv
-  let all := pieces.getState env
-  let piece (kind key : String) (i : Nat) : CommandElabM String := do
-    let some (_, _, ts) := all.find? fun (k, n, _) => k == kind && n == key | throwError "[FAIL] code:no_{kind} / name:{key}"
-    return ts[i]!
-  let (o, denied, to_) := (← piece "particle" "o" 1, ← piece "particle" "o" 0, ← piece "particle" "to" 1)
-  let (does, not1) := (← piece "ending" "suru" 0, ← piece "ending" "suru" 1)
-  return (o ++ s ++ to_ ++ does, denied ++ s ++ to_ ++ not1 ++ (← piece "mark" "not" 0))
 
 /-- Read a file by a category, statement by statement, with the line of each. -/
 def readText (text path : String) (cat : Name) (tokens : Parser.TokenTable) : CommandElabM (Array (Syntax × Nat)) := do

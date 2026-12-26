@@ -140,11 +140,6 @@ partial def Book.under (b : Book) (x c : Target) : Bool :=
     (hi.all fun n => some' fun (_, m) t' => m.any (· ≤ n) && b.under t t')
 end
 
-/-- A word and the genera above it. -/
-partial def above (b : Book) (n : Name) : List Name := n :: match b.form? n with
-  | some (g, _) => above b g
-  | none => []
-
 def genus? : Target → Option Name
   | .word n => some n
   | .con g _ => some g
@@ -152,6 +147,7 @@ def genus? : Target → Option Name
 
 def root (t : Target) : CommandElabM Name := do
   let some g := genus? t | throwError "[FAIL] code:not_a_concept"
-  return (above (entries.getState (← getEnv)) g).getLast!
+  let b : Book := entries.getState (← getEnv)
+  return (b.above g).getLast!
 
 end Cscl

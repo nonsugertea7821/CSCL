@@ -352,3 +352,4 @@ title_decided = interpretation { because(file_named), saying(must(title[all] : t
 role_written = report { because(title_decided), saying(title[1..] : title { decided_by[1](_, work) }) }
 work_placed = interpretation { because(backend_parted), saying(must(work[all] : work { done_by(_, module) })) }
 backend_moved = report { because(work_placed), meeting(backend_parted), saying(work[all] : work { done_by[1](_, module) }) }
+syntax_joined = report { because(files_cleared), saying(source[all] : source { written_in[1](_, syntax) }) }

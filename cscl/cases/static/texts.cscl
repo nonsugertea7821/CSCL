@@ -1,0 +1,20 @@
+string, letter, page, ring = object
+contains = morphism(string, letter)
+reverses, exceeds = morphism(string, string)
+stands_on = morphism(string, page)
+tangles_in = morphism(string, ring)
+
+unused     = string { stands_on[0](page) }
+piece      = string { stands_on(page), contains[0](letter) }
+varied     = string { contains[2..](letter) }
+uniform    = string { contains[..1](letter) }
+palindrome = string { reverses(_, _) }
+long       = string { exceeds(string { contains[0](letter) }) }
+knot       = string { tangles_in(ring) }
+turned     = string[all] : string { tangles_in[..2](ring) }
+once       = string[all] : string { stands_on[..1](page) }
+above      = string[all] : string { exceeds[0](_, _) }
+
+token = string { contains[0](letter), stands_on(page) }
+inner = palindrome { reverses(palindrome) }
+crocodile = object

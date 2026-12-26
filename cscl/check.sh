@@ -19,18 +19,17 @@ pids=""
 # The domains: what is said in sentences, a program written out and run, the processor of this machine, and what has to be refused.
 { sh domains.sh "$out/domains" > "$out/domains.txt" 2>&1 || true; } & pids="$pids $!:domains"
 # The tests of the parts stand beside them.
-mkdir -p "$out/Word/Test"; lean -R . -o "$out/Word/Test/OldNotation.olean" Word/Test/OldNotation.lean
-for f in $(ls [A-Z]*/Test/*.lean | grep -v OldNotation); do m=$(basename "$f" .lean); lean "$f" > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
+for f in [A-Z]*/Test/*.lean; do m=$(basename "$f" .lean); lean "$f" > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
-  show=""; case "$1" in *outside*) show=" show";; esac
+  show=""; case "$1" in *outside*|*texts*) show=" show";; esac
   ask=""; [ -f "$4" ] && ask=" ask $(sed 's/.*/"&"/' "$4" | paste -sd,)"
   printf 'import Request.Command\nnamespace Memory\nopen Cscl\n#dictionary "dict/ja.cscl"\n#dictionary "%s"\n#shape "%s" in "%s"%s%s\nend Memory\n' "$3" "$1" "$2" "$show" "$ask" > "$5.lean"
   lean $load "$5.lean" 2>&1 | sed "s/^.*\.lean:[0-9:]* //" > "$5.txt" || true
 }
-shapes="shape comment shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
+shapes="texts shape comment shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
 for f in $shapes; do
-  notation cases/static/$f.cscl cases/static/shape.ja.cscl dict/lean.cscl cases/static/$f.ask "$out/$f" & pids="$pids $!:$f"
+  notation cases/static/$f.cscl "$(own="cases/static/$f.ja.cscl"; [ -f "$own" ] && echo "$own" || echo cases/static/shape.ja.cscl)" dict/lean.cscl cases/static/$f.ask "$out/$f" & pids="$pids $!:$f"
 done
 # A new word that makes an earlier one be read in another way is refused.
 notation cases/static/breaks.cscl cases/static/breaks.ja.cscl dict/lean.cscl none "$out/breaks" & pids="$pids $!:breaks"
@@ -53,7 +52,7 @@ for f in shape shape_refused ends memory outside; do
   [ -f cases/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" cases/static/$f.ask > "$out/$f.n.ask"
   notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!:$f.n"
 done
-for p in $pids; do wait "${p%:*}" || { cat "$out"/SameContentRefused.txt "$out"/NumberTextsReadBack.txt "$out"/StringTextsReadBack.txt "$out"/NoReservedWords.txt | grep error || true; echo "[FAIL] check:language / code:part_failed / of:${p#*:}"; exit 1; }; done
+for p in $pids; do wait "${p%:*}" || { cat "$out"/*Refused.txt | grep error || true; echo "[FAIL] check:language / code:part_failed / of:${p#*:}"; exit 1; }; done
 diff cases/domain.txt "$out/domains.txt" || { echo "[FAIL] check:language / code:case_differs / of:domains"; exit 1; }
 for f in $shapes breaks; do
   diff cases/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
