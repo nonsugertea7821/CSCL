@@ -571,3 +571,4 @@ trial_told   = aim { because(trial_apart), saying(must(language[all] : self_stan
 kernel_split = report { because(kernel_alone), meeting(kernel_told), saying(kernel[all] : kernel { portrays(domain { presumes[0](_, processor) }, _) }) }
 choice_kept  = report { because(choice_apart), meeting(choice_told), saying(configuration[all] : configuration { requires[0](domain, _) }) }
 trial_cut    = report { because(trial_apart), meeting(trial_told), saying(language[all] : self_standing) }
+common_hosted = report { because(common_twice), saying(program { mentions[0](_, kernel) }[1..] : program { hosts[2..](kernel, _) }) }
