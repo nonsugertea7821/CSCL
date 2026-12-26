@@ -227,6 +227,7 @@ partial def Sight.fill (b : Sight) (rules : List (Target × List Dif)) (d : Draw
     for i in b.places kinds s do
       if d.done.contains (k, i) then continue
       unless b.counts d s i [] true == some true do continue
+      unless d.met.contains k do d := { d with met := d.met.insert k }
       for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
       for .mk q r u t in ds do
         if let some most := q.bounds.2 then
@@ -240,10 +241,10 @@ partial def Sight.fill (b : Sight) (rules : List (Target × List Dif)) (d : Draw
   return if changed && 0 < tries then b.fill rules d (tries - 1) fresh else d
 
 /-- A law asks for a thing at a line of which there is at most one, there is no such line yet, and the thing is told by what it is itself:
-then there is no choice, and it is drawn. One that is told by where it stands is looked for among those that are there, not made. -/
-partial def Sight.fillMaking (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 60) : Drawing :=
+then there is no choice, and it is drawn. No more is drawn once there are more than `most`. One that is told by where it stands is looked for among those that are there, not made. -/
+partial def Sight.fillMaking (b : Sight) (rules : List (Target × List Dif)) (d : Drawing) (tries : Nat := 60) (most : Option Nat := none) : Drawing :=
   let d := b.fill rules d
-  if tries == 0 then d else
+  if tries == 0 || most.any (· < d.spots.size) then d else
   -- What may turn out to be one that comes by another way is made last.
   let made := [false, true].findSome? fun late => rules.findSome? fun (s, ds) => (List.range d.spots.size).findSome? fun i => do
     guard (ds.any fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t && !d.taken i r u)
@@ -254,7 +255,7 @@ partial def Sight.fillMaking (b : Sight) (rules : List (Target × List Dif)) (d 
       guard ((match t with | .con .. => true | _ => false) == true)
       let (d', j) := d.add (.thing (b.flat t).1)
       b.draw t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
-  match made with | some d => b.fillMaking rules d (tries - 1) | none => d
+  match made with | some d => b.fillMaking rules d (tries - 1) most | none => d
 
 def Sight.numericEnd (b : Sight) (r : Name) (u : Bool) : Bool :=
   !u && (b.ends[r]?).any fun (_, y) => b.numeric (.word y)

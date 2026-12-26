@@ -10,7 +10,7 @@ namespace Cscl
 
 /-- One drawing with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every drawing. -/
-def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) : Option Drawing := do
+def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option Drawing := do
   guard (!ss.any b.numeric)
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
@@ -29,7 +29,7 @@ def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (
   let (d, own) ← ss.foldlM (init := (({ apart, strict := !grown } : Drawing), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.draw s i [] d grown fresh rules, (s, i) :: own)
-  let d := if grown then b.grow rules d steps fresh (2000 + 2 * d.spots.size) else b.fillMaking rules d
+  let d := if grown then b.grow rules d steps fresh (2000 + 2 * d.spots.size) else b.fillMaking rules d (most := bound)
   -- A number that is not told of stands for all others.
   let most := d.spots.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
   let (d, _) := d.add (.number (most + 1))
@@ -40,11 +40,11 @@ def Book.drawingBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (
   guard (ends && (← own.allM fun (s, i) => b.counts d.numbered s i []))
   return d
 
-def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) : Option Drawing :=
-  b.drawingBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) grown fresh steps apart
+def Book.drawingOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option Drawing :=
+  b.drawingBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) grown fresh steps apart bound
 
-def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) : Option (Drawing × Nat) :=
-  (b.bare.drawingOf [s] rules grown fresh steps apart).map (·, 0)
+def Book.drawing (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (grown fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option (Drawing × Nat) :=
+  (b.bare.drawingOf [s] rules grown fresh steps apart bound).map (·, 0)
 
 /-- What to draw for a thing that is `s` and not `t`. -/
 def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=
