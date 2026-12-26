@@ -373,3 +373,5 @@ genus_missing   = report { because(genus_displayed), saying(genus[1..] : genus {
 genus_parted = interpretation { because(genus_displayed), saying(must(genus[all] : genus { displays[1](directory, _) })) }
 genus_tried  = report { because(genus_parted), saying(directory[1..] : directory { displays[0](_, genus) }) }
 genus_shown = report { because(genus_parted), saying(genus[1..] : genus { displays[1](directory, _) }) }
+proposal_agreed = interpretation { because(genus_shown), saying(must(proposal[1..] : proposal { submitted_by[1](_, human), gathers(_, change) })) }
+proposal_sent   = report { because(proposal_agreed), saying(proposal[1..] : proposal { submitted_by[1](_, human), gathers(_, change) }) }
