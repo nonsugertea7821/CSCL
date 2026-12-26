@@ -20,8 +20,8 @@ def showWords (old : Environment) : CommandElabM Unit := do
       let one (g t : Name) (u : Bool) := told (b.tell g [.mk .some e.name u (.word t)])
       logInfo m!"[SHOW] word:{e.name.said} / reads:[{one x y false}, {one y x true}]"
     else if let some (g, ds) := e.form then
-      let some' (w : World) := return [Holds.or (← (w.things (.word e.name)).mapM (w.fits (.word e.name)))]
-      let such := match World.find b facts some' (b.morphismsOf (.word e.name)) [.word e.name] with
+      let some' (w : FiniteModel) := return [Constraint.or (← (w.things (.word e.name)).mapM (w.fits (.word e.name)))]
+      let such := match FiniteModel.find b facts some' (b.morphismsOf (.word e.name)) [.word e.name] with
         | some (_, ls) => s!" / such_as:[{", ".intercalate ls}]"
         | none => " / such_as:none_found"
       logInfo m!"[SHOW] word:{e.name.said} / reads:{told (b.tell g ds)}{such}"

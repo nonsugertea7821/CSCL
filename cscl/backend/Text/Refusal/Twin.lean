@@ -31,7 +31,7 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
     if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
       let pairs := [(Target.word e.name, Target.word o.name), (.word o.name, .word e.name)]
       -- First what is quick, both ways.
-      if [true, false].any fun plain => pairs.any fun (s, t) => b.drawnApart s t (plain := plain) then continue
+      if [true, false].any fun plain => pairs.any fun (s, t) => b.hasModelApart s t (plain := plain) then continue
       let ids := ((← opened e.name) ++ (← opened o.name)).toList.eraseDups.toArray.map (mkCIdent ·)
       if ← attempt (← `(example : ∀ x, $(mkCIdent e.name) x ↔ $(mkCIdent o.name) x := by
           intro x; simp only [$[$ids:ident],*] <;> grind)) then return some o.name

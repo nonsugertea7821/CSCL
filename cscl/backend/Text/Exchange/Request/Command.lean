@@ -118,14 +118,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
     unless facts.isEmpty do
-      let there (w : World) := facts.toList.mapM fun r => do return Holds.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
+      let there (w : FiniteModel) := facts.toList.mapM fun r => do return Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
       let b : Book := entries.getState (← getEnv)
-      let beside ← b.drawnBeside facts
-      let found := match World.find b (facts.map (·.what)) there [] with
+      let beside ← b.satisfiableByParts facts
+      let found := match FiniteModel.find b (facts.map (·.what)) there [] with
         | some (n, _) => s!"yes / size:{n}"
-        | none => if beside || b.drawnTogether facts then "yes" else
+        | none => if beside || b.satisfiable facts then "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
-          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.caseFor facts r.what.subject).isNone
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject).isNone
           s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}{if w.isSome then "" else supposing}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]

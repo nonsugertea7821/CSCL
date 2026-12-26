@@ -19,7 +19,7 @@ def oneOfEach (ps : List (Name × Name)) : List (List Name) :=
 /-- What was found to follow already, and from which reasons. -/
 abbrev Found := Array (Record × List Name)
 
-/-- What a reason is sought among: a case against the statement is drawn from what was asked so far, and of what it breaks the one that is
+/-- What a reason is sought among: a case against the statement is built from what was asked so far, and of what it breaks the one that is
 nearest to what is spoken of already is asked for next, until no case is found soon. -/
 def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Array Record) := do
   let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
@@ -51,8 +51,8 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let refuse (tries : Nat) : CommandElabM Unit := do
     if let some d := b.without near none s tries then
       throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
-  -- Each is looked at for itself, so they are drawn at the same time.
-  let each (rs : Array Record) (tries : Nat := 40) : Array (Record × Drawing) :=
+  -- Each is looked at for itself, so they are built at the same time.
+  let each (rs : Array Record) (tries : Nat := 40) : Array (Record × PartialModel) :=
     (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)).filterMap fun (r, d) => d.get.map (r, ·)
   let enough (rs : Array Record) (long : Bool := false) : CommandElabM Bool := do
     let ns := rs.toList.map (·.name)
@@ -64,7 +64,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     if 1 < same.size then if ← joins same s then return true
     if !before.isEmpty then if ← joins (rs ++ before) s long then return true
     joins rs s long
-  let tell (cases : Array (Record × Drawing)) : CommandElabM Unit := for (r, d) in cases do
+  let tell (cases : Array (Record × PartialModel)) : CommandElabM Unit := for (r, d) in cases do
     logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
@@ -75,7 +75,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let stop : BaseIO Bool := do
       while (← proving.get) && !(← IO.checkCanceled) do IO.sleep 20
       IO.checkCanceled
-    let start (gone : Option Record) : BaseIO (Task (Option Drawing)) := BaseIO.asTask (prio := .dedicated) do
+    let start (gone : Option Record) : BaseIO (Task (Option PartialModel)) := BaseIO.asTask (prio := .dedicated) do
       let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
       for tries in [2, 12] do
         if let some d ← b.withoutM stop rs gone s tries then return some d
@@ -84,7 +84,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
 
     let whole ← start none
     let mut looks ← asked.mapM fun r => do return (r, ← start (some r))
-    let drop (looks : Array (Record × Task (Option Drawing))) : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
+    let drop (looks : Array (Record × Task (Option PartialModel))) : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
     let mut tried := 0
     let mut seen := 0
     let mut open' := true

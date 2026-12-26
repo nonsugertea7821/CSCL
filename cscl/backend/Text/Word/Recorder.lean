@@ -20,7 +20,7 @@ initialize waiting : IO.Ref (Option (Array (Ident × Record × Array Record))) �
 /-- Does it follow from what was laid down before it? -/
 def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
-  if let some g ← grounds same (← r.what.term) (b.drawnAgainst · r.what) (of' := some r.what) then
+  if let some g ← grounds same (← r.what.term) (b.hasCountermodel · r.what) (of' := some r.what) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
     modifyEnv (following.addEntry · r.name)
 
@@ -65,8 +65,8 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   -- What is found out here is but a warning. Where no case of the many was found, none is looked for against one of them: it would be as large.
   -- Nor are they looked for long where there are many: only what follows from one of them alone is told then.
   let many := 40 < same.size
-  let new' := (!fine && many) || b.drawnAgainst same what || !many && (b.without same none what).isSome
-  if let some g ← (if new' then pure none else grounds same t (b.drawnAgainst · what) (of' := some what)) then
+  let new' := (!fine && many) || b.hasCountermodel same what || !many && (b.without same none what).isSome
+  if let some g ← (if new' then pure none else grounds same t (b.hasCountermodel · what) (of' := some what)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
     modifyEnv (following.addEntry · new.name)
   unless what.norm do
@@ -86,7 +86,7 @@ def settled : CommandElabM Bool := do
   unless l.isEmpty do unless ← agree facts do return false
   if (← sameAsAbove ((b.filter (·.form.isSome)).map (·.name))).isSome then return false
   let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
-    b.drawnAgainst same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
+    b.hasCountermodel same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
   for (i, r, same, new) in looks do unless new.get do spare i same r
   return true
 

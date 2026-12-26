@@ -36,7 +36,7 @@ A word of one place over a type of its own (`number`) is that type, which is wha
 def saysNothing (e : Entry) : CommandElabM Bool := do
   match e.form with
   | some (g, _ :: _) =>
-    if Book.drawnApart (entries.getState (← getEnv)) (.word g) (.word e.name) then return false
+    if Book.hasModelApart (entries.getState (← getEnv)) (.word g) (.word e.name) then return false
     always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
   | some (_, []) => return false
   | none =>
@@ -45,7 +45,7 @@ def saysNothing (e : Entry) : CommandElabM Bool := do
 
 /-- Does the word hold of nothing at all, as when its differentia go against each other? -/
 def neverHolds (e : Entry) : CommandElabM Bool := do
-  if e.form.isSome && (Book.drawing (entries.getState (← getEnv)) (.word e.name)).isSome then return false
+  if e.form.isSome && (Book.findModel (entries.getState (← getEnv)) (.word e.name)).isSome then return false
   always e fun xs => `(¬ @$(mkCIdent e.name) $xs*)
 
 /-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/

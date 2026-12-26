@@ -1,7 +1,7 @@
 import Meaning.Concept.Unfolder
 import Evidence.Model
 
-/-! Takes a drawing and tells of a thing in it whether it falls under a concept. -/
+/-! Takes a model and tells of a thing in it whether it falls under a concept. -/
 
 set_option autoImplicit false
 
@@ -9,7 +9,7 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
-/-- What a drawing looks up of the words, laid out so that it is found at once: the forms, what is a number, what goes to the next one, and
+/-- What a model looks up of the words, laid out so that it is found at once: the forms, what is a number, what goes to the next one, and
 the ends of the morphisms. -/
 structure Sight where
   forms : Std.HashMap Name (Name × List Dif) := {}
@@ -44,38 +44,38 @@ def Sight.numeric (b : Sight) (t : Target) : Bool := b.numbers.contains (b.flat 
 def Sight.isWord (b : Sight) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
 def Sight.isNext (b : Sight) (r : Name) : Bool := b.nexts.contains r
 def Sight.isOrder (b : Sight) (r : Name) : Bool := b.orders.contains r
-/-- Such a line is not drawn: it is seen from the numbers themselves. -/
+/-- Such a line is not built: it is seen from the numbers themselves. -/
 def Sight.isGiven (b : Sight) (r : Name) : Bool := b.isNext r || b.isOrder r
 /-- The number that a successor line at `n` goes to, or comes from. -/
 def beside (n : Nat) (u : Bool) : Option Nat := if u then (if n == 0 then none else some (n - 1)) else some (n + 1)
 
 mutual
-/-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are drawn. -/
-partial def Sight.counts (b : Sight) (d : Drawing) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
+/-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are built. -/
+partial def Sight.counts (b : Sight) (d : PartialModel) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
   let (g, ds) := b.flat t
-  let kind := match d.spots[i]? with | some (.thing r) => r == g | some (.number _) => b.numeric (.word g) | none => false
+  let kind := match d.elements[i]? with | some (.thing r) => r == g | some (.number _) => b.numeric (.word g) | none => false
   if !kind then return false
   ds.allM (b.countsDif d · i out sure)
-partial def Sight.countsDif (b : Sight) (d : Drawing) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
+partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
   let .mk q r u t := dif
   guard (b.ends.contains r)
   if b.isOrder r then
-    let (some (.number n), .lit k) := (d.spots[i]?, t) | failure
+    let (some (.number n), .lit k) := (d.elements[i]?, t) | failure
     if sure && d.free.contains n then return false
     let hits := if (if u then k < n else n < k) then 1 else 0
     return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
-  -- Of the numbers a line goes to, where none is left to be drawn, it is seen which are not among them.
-  let seen := match t with | .lit _ => d.whole.contains (i, r, u) && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.spots[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
+  -- Of the numbers a line goes to, where none is left to be built, it is seen which are not among them.
+  let seen := match t with | .lit _ => d.whole.contains (i, r, u) && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.elements[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
   if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
   let around ← if b.isNext r then do
-      let some (.number n) := d.spots[i]? | failure
+      let some (.number n) := d.elements[i]? | failure
       match beside n u with
       | none => return q.bounds.1 == 0
-      | some m => match d.spots.findIdx? (· == .number m) with
+      | some m => match d.elements.findIdx? (· == .number m) with
         | some j => pure #[(r, u, j)]
-        -- The number beside it is not drawn: nothing but that it is a number is known of it.
+        -- The number beside it is not built: nothing but that it is a number is known of it.
         -- No line goes to it, so what has to have one is not it.
         | none => if b.isWord t then return q.bounds.1 ≤ 1 && q.bounds.2.all (1 ≤ ·) else if sure then return false else
           if (b.flat t).2.any (fun (.mk q r _ _) => 0 < q.bounds.1 && !b.isGiven r) then return q.bounds.1 == 0 else failure
@@ -96,7 +96,7 @@ partial def Sight.countsDif (b : Sight) (d : Drawing) (dif : Dif) (i : Nat) (out
       let hit ← match t with
         | .itself => some (j == i)
         | .outer k _ => some ((i :: out)[k]? == some j)
-        | .lit n => some (d.spots[j]? == some (.number n))
+        | .lit n => some (d.elements[j]? == some (.number n))
         | .said .. => none
         | t => b.counts d t j (i :: out) sure
       if hit then hits := hits + 1
@@ -129,7 +129,7 @@ partial def Sight.sureBy (b : Sight) (t : Target) : Dif → Bool
 end
 
 /-- The things that can be `t`, found from what is known already by going along lines. -/
-partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : StateM Drawing (List Nat) := do
+partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : StateM PartialModel (List Nat) := do
   match t with
   | .itself => return (out.head?.bind id).toList
   | .outer k _ => return ((out[k]?).bind id).toList
@@ -145,14 +145,14 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
       let mut ys : List Nat := []
       for z in zs do
         if b.isNext r then
-          if let some (.number n) := (← get).spots[z]? then
+          if let some (.number n) := (← get).elements[z]? then
             if let some m := beside n (!u) then
               let (d, j) := (← get).number m
               set d; ys := j :: ys
         else ys := ((← get).at' z).toList.filterMap (fun (r', u', y) => if r' == r && u' == !u then some y else none) ++ ys
       if ys.isEmpty then continue
       let d ← get
-      let far := out.map (·.getD d.spots.size)
+      let far := out.map (·.getD d.elements.size)
       let hit := (ys.filter fun y => b.counts d t y far true == some true).eraseDups
       if hit.isEmpty then continue
       if let some k := (if (← get).strict then b.kindOf t r !u else none) then
@@ -163,7 +163,7 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
     return []
 
 /-- Is there such a line at it already? Where each line is to have its own thing, a second one is not sent out from the same thing. -/
-def Drawing.taken (d : Drawing) (i : Nat) (r : Name) (u : Bool) : Bool := (d.at' i).any fun (x, y, _) => x == r && y == u
+def PartialModel.taken (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool := (d.at' i).any fun (x, y, _) => x == r && y == u
 
 mutual
 /-- All that is looked at to see whether something is so. -/

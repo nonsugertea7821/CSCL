@@ -40,14 +40,14 @@ own; of two of which one rests on the other, the one that rests on it. The sente
 structure Placed where
   book : Book
   rules : Array Record
-  drawing : Drawing
+  model : PartialModel
   claims : Array (Name × String × Array String × Nat)
   domains : Array (String × Array String × Nat)
   libraries : Array (String × Array String × Nat)
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
-  b.sight.counts l.drawing (b.deep t) i [] == some true
+  b.sight.counts l.model (b.deep t) i [] == some true
 
 def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool) : CommandElabM Placed := do
   let env ← getEnv
@@ -63,7 +63,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (calledAfter, opens, closes) := (← word "named_by", ← word "opens_with", ← word "closes_with")
   let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
-  let mut d : Drawing := {}
+  let mut d : PartialModel := {}
   let mut domains : Array (String × Nat) := #[]
   for f in files do
     let (d', i) := d.add (.thing domain)
@@ -107,7 +107,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       for (n, k) in domains do if n == f.name then d := d.line bears k j
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
-  return { book, rules, drawing := d, claims, domains := under, libraries }
+  return { book, rules, model := d, claims, domains := under, libraries }
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=

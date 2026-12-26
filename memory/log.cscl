@@ -613,3 +613,5 @@ route_told   = aim { because(route_wanted), saying(must(evaluation[all] : evalua
 excludes     = morphism(law, concept)
 misleads     = morphism(law, route)
 exclusion_seen = report { because(posit_wanted), saying(law { excludes(_, concept) }[1..] : law { misleads(_, route) }) }
+labels       = morphism(word, compiler)
+usual_applied = report { because(usual_wanted), saying(word { labels(_, compiler) }[1..] : usual) }

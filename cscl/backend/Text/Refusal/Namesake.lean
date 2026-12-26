@@ -24,12 +24,12 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
   let sight := b.bare.sight
   let rules : Thunk (List (Target × List Dif)) := .mk fun _ => Book.rules facts b
   let heads : Std.HashMap Name Name := b.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
-  -- Cases of all that is laid down that were drawn already, the largest first: in one of them there may be a thing that is the one and not the other.
-  let before ← drawnBefore.get
-  let known := facts.foldl (init := (#[] : Array Drawing)) fun l r => match before[toString r.name]? with
-    | some (d, seen) => if l.any (fun e => e.spots.size == d.spots.size) || !(unseen facts seen).isEmpty then l else l.push d
+  -- Cases of all that is laid down that were built already, the largest first: in one of them there may be a thing that is the one and not the other.
+  let before ← modelsFound.get
+  let known := facts.foldl (init := (#[] : Array PartialModel)) fun l r => match before[toString r.name]? with
+    | some (d, seen) => if l.any (fun e => e.elements.size == d.elements.size) || !(unseen facts seen).isEmpty then l else l.push d
     | none => l
-  let known := (known.qsort (·.spots.size > ·.spots.size)).extract 0 4
+  let known := (known.qsort (·.elements.size > ·.elements.size)).extract 0 4
   for n in ns do
     let mut up := heads[n]?
     -- What is the word above and not this one is also what is above that: one case is enough for all of them.
@@ -37,16 +37,16 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
     while up.isSome do
       let some m := up | break
       up := heads[m]?
-      -- A case that was drawn before settles it, if what is laid down since holds in it too.
+      -- A case that was built before settles it, if what is laid down since holds in it too.
       let key := s!"{m} / {n}"
-      if let some (d, seen) := (← drawnBefore.get)[key]? then
+      if let some (d, seen) := (← modelsFound.get)[key]? then
         let new := unseen facts seen
         if sight.allHold d new == some true then
-          unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
+          unless new.isEmpty do modelsFound.modify (·.insert key (d, seen ++ new))
           continue
-      let apart (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d (.word m) i [] == some true && sight.counts d (.word n) i [] == some false
-      if let some d := (found.find? apart).orElse fun _ => b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
-        drawnBefore.modify (·.insert key (d, facts.toList))
+      let apart (d : PartialModel) := (List.range d.elements.size).any fun i => sight.counts d (.word m) i [] == some true && sight.counts d (.word n) i [] == some false
+      if let some d := (found.find? apart).orElse fun _ => b.modelApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
+        modelsFound.modify (·.insert key (d, facts.toList))
         found := #[d] ++ found
         continue
       let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }

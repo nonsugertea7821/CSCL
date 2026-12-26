@@ -58,11 +58,11 @@ def readDomains (places : Array System.FilePath) (name : String) : CommandElabM 
   | .error m => throwError m
 
 def takeUpCases : CommandElabM Unit := do
-  for (k, x) in drawnFor.getState (← getEnv) do
-    unless (← drawnBefore.get).contains k do drawnBefore.modify (·.insert k x)
+  for (k, x) in modelsKept.getState (← getEnv) do
+    unless (← modelsFound.get).contains k do modelsFound.modify (·.insert k x)
 def layDownCases : CommandElabM Unit := do
-  for (k, d, seen) in (← drawnBefore.get).toArray do
-    modifyEnv (drawnFor.addEntry · (k, { spots := d.spots, lines := d.lines, none' := d.none' }, seen))
+  for (k, d, seen) in (← modelsFound.get).toArray do
+    modifyEnv (modelsKept.addEntry · (k, { elements := d.elements, lines := d.lines, none' := d.none' }, seen))
 
 def lexiconOf (d : Domain) (tongue : String) : String :=
   s!"{((System.FilePath.mk d.files[0]!.1).parent.map (·.toString)).getD "."}/{tongue}.lexicon"

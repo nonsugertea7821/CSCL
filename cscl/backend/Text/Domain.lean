@@ -54,8 +54,8 @@ def Domain.library (d : Domain) : Option String := do
 /-- The domains that were read into this environment, or into one it goes on from: the name, what was in the files, and what came of them. -/
 initialize kept : SimplePersistentEnvExtension (String × UInt64 × Source) (Array (String × UInt64 × Source)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
-/-- The cases that were drawn for them. What was seen to hold in a case is not looked at again. -/
-initialize drawnFor : SimplePersistentEnvExtension (String × Drawing × List Record) (Array (String × Drawing × List Record)) ←
+/-- The cases that were built for them. What was seen to hold in a case is not looked at again. -/
+initialize modelsKept : SimplePersistentEnvExtension (String × PartialModel × List Record) (Array (String × PartialModel × List Record)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
 /-- What is said of how sources are laid out, read before any domain: it has words of its own. -/

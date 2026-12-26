@@ -14,7 +14,7 @@ def Book.seen (b : Book) (s : Statement) : Target :=
 
 /-- Is there a case of what was seen in which all that is claimed holds? -/
 def Book.fits (b : Book) (facts : Array Record) (s : Statement) : Bool :=
-  let drawn (suppose : List (Target × List Dif)) := [false, true].any fun fresh => b.drawnWith facts (b.seen s) (fun d => b.holdsIn d s) fresh suppose
-  drawn [] || (b.cases facts).any fun c => drawn [c]
+  let built (suppose : List (Target × List Dif)) := [false, true].any fun fresh => b.hasModelWith facts (b.seen s) (fun d => b.holdsIn d s) fresh suppose
+  built [] || (b.cases facts).any fun c => built [c]
 
 end Cscl
