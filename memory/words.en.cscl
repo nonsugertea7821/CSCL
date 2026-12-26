@@ -256,3 +256,5 @@ noun kernel "kernel" with plural
 verb hosts "host" s
 verb portrays "portray" s
 verb presumes "presume" s
+verb mentions "mention" s
+noun kernel_library "hosting" of library

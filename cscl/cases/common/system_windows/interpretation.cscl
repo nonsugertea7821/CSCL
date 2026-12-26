@@ -1,0 +1,4 @@
+serves = morphism(windows.invocation, system.request)
+one_served = windows.invocation[all] : windows.invocation { serves[..1](_, system.request) }
+ends_by = windows.quitting[all] : windows.quitting { serves(_, system.ending) }
+same_number = windows.quitting[all] : windows.quitting { serves(_, system.request { system.hands(_, number.integer { windows.receives(_windows.quitting, _) }) }) }

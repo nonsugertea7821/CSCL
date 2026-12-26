@@ -1,0 +1,1 @@
+finish = system.ending { system.hands(_, 7) }

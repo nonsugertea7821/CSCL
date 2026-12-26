@@ -1,0 +1,6 @@
+request, program = object
+closes = morphism(request, program)
+hands  = morphism(request, number.integer)
+one_request = request[all] : request { closes[..1](_, program), hands[..1](_, number.integer) }
+ending = request { closes(_, program) }
+handed = ending[all] : ending { hands(_, number.integer) }

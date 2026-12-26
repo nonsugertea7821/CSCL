@@ -303,6 +303,22 @@ def granted (place : Path) : IO (Array String) := do
     IO.FS.writeFile (dir / name / "en.lexicon") ("\n".intercalate words ++ "\n")
   return keep (← askOf (dir / "box") "") ["FAIL", "already_follows", "hold_together"]
 
+/-- A program told in words that no system has of its own, and written out through the interpretation of these words: which commands it takes is told
+there and not in the program. With another number in the program, and nothing else changed, it gives that. The same words are interpreted for
+another system beside it. -/
+def common (place : Path) (gives : Nat) : IO (Array String) := do
+  let dir := place / s!"common_{gives}"
+  freshly dir
+  given' dir
+  copyInto ("cases" / "common") dir
+  edit (dir / "greet" / "greet.cscl") (·.map (·.replace "(_, 7)" s!"(_, {gives})"))
+  let file := place / s!"common_{gives}.out"
+  let out ← writtenOut (dir / "greet_linux") file
+  unless ← file.pathExists do return out.push "[INFO] program:common / written:no"
+  let there := ((← ran file []).map (·.2.toNat)).getD 256
+  let out := out.push s!"{if there == gives then "[OK]" else "[FAIL]"} program:common / exits_with:{there}"
+  return out ++ keep (← askOf (dir / "system_windows") "") ["FAIL", "hold_together"]
+
 /-- What a domain shields is not broken by another that uses it, however far round it goes about it. -/
 def shielded (place : Path) : IO (Array String) := do
   let dir := place / "shielded"
@@ -323,7 +339,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, housed, granted place, shielded place, common place 7, common place 3, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",
