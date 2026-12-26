@@ -428,3 +428,6 @@ bundles  = morphism(language, library)
 library_supplies = interpretation { because(reading_spans), saying(must(library[all] : library { supplies(_, interpretation) })) }
 library_bundled = interpretation { because(library_supplies), saying(must(language[all] : language { bundles(_, library) })) }
 supposing_hidden = report { because(library_supplies), saying(interpretation[1..] : interpretation { supposes(_, law), supplies(library, _), reveals[0](compiler, _) }) }
+employs = morphism(law, difference)
+difference_earned = interpretation { because(concept_earned), saying(must(difference[all] : difference { employs(law, _) })) }
+difference_idle   = report { because(difference_earned), saying(difference[1..] : difference { employs[0](law, _), brings(concept, _) }) }
