@@ -684,3 +684,4 @@ rival_held   = report { because(rival_told), meeting(rival_told), saying(domain 
 heartbeat_kept = report { because(heartbeat_restores), saying(heartbeat[1..] : heartbeat { restores(_, interpretation), advances(_, aim) }) }
 idle_held    = report { because(idle_told), saying(difference { employs[0](law, _) }[1..] : difference { brings[0](concept, _) }) }
 span_mended  = report { because(spans_located), saying(tool[1..] : tool { locates[0](_, interpretation { spans[..1](_, domain) }) }) }
+library_shown = report { because(verified_here), saying(library { bundles(language, _) }[all] : library { verifies(compiler, _) }) }

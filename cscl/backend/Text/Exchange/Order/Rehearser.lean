@@ -311,7 +311,8 @@ def joined (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] joined:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
   return out
 
-/-- The libraries the language comes with, read where they stand: there the laws of the layout hold them. Each is read with all it supplies. -/
+/-- The libraries the language comes with, read where they stand: there the laws of the layout hold them, and each has a case in which all
+of it holds. Each is read with all it supplies. -/
 def housed : IO (Array String) := do
   let ls := (← (System.FilePath.mk ".." / "library" / "standard").readDir).qsort (·.fileName < ·.fileName)
   let looks ← ls.mapM fun l => do
@@ -319,8 +320,11 @@ def housed : IO (Array String) := do
       let mut out := #[]
       for d in (← l.path.readDir).qsort (·.fileName < ·.fileName) do
         let said ← askOf d.path ""
-        let end' := if said.any failed then "[FAIL]" else "[OK]"
-        out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName}" ++ said.filter failed
+        -- Not refused is not enough: there has to be a case in which all of it holds.
+        let told (w : String) := said.any fun l => (l.splitOn w).length > 1
+        let held := if told "hold_together:yes" then "yes" else if told "hold_together:" then "unknown" else "nothing_claimed"
+        let end' := if held != "unknown" && !said.any failed then "[OK]" else "[FAIL]"
+        out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName} / hold_together:{held}" ++ said.filter failed
       return out
     return (l.fileName, one)
   looks.flatMapM fun (n, one) => do match ← IO.wait one with

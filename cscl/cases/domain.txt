@@ -56,28 +56,28 @@ error: [FAIL] domain:box_start / code:norm_not_met / norm:closes_other / rests_o
 [INFO] joined:box_number / refused:yes
 error: [FAIL] domain:box_number / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
 error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_on:[box, crate]
-[OK] library:assembly / domain:assembly
-[OK] library:assembly / domain:assembly_processor
-[OK] library:calling / domain:calling
-[OK] library:calling / domain:calling_assembly
-[OK] library:executable / domain:executable
-[OK] library:executable / domain:executable_assembly
-[OK] library:execution / domain:execution
-[OK] library:file / domain:file
-[OK] library:linux / domain:linux
-[OK] library:linux / domain:linux_assembly
-[OK] library:linux / domain:linux_executable
-[OK] library:linux / domain:linux_system
-[OK] library:number / domain:number
-[OK] library:portable / domain:portable
-[OK] library:portable / domain:portable_assembly
-[OK] library:processor / domain:processor
-[OK] library:system / domain:system
-[OK] library:system / domain:system_assembly
-[OK] library:system / domain:system_calling
-[OK] library:windows / domain:windows
-[OK] library:windows / domain:windows_assembly
-[OK] library:windows / domain:windows_system
+[OK] library:assembly / domain:assembly / hold_together:yes
+[OK] library:assembly / domain:assembly_processor / hold_together:yes
+[OK] library:calling / domain:calling / hold_together:yes
+[OK] library:calling / domain:calling_assembly / hold_together:yes
+[OK] library:executable / domain:executable / hold_together:yes
+[OK] library:executable / domain:executable_assembly / hold_together:yes
+[OK] library:execution / domain:execution / hold_together:yes
+[OK] library:file / domain:file / hold_together:yes
+[OK] library:linux / domain:linux / hold_together:yes
+[OK] library:linux / domain:linux_assembly / hold_together:yes
+[OK] library:linux / domain:linux_executable / hold_together:yes
+[OK] library:linux / domain:linux_system / hold_together:yes
+[OK] library:number / domain:number / hold_together:nothing_claimed
+[OK] library:portable / domain:portable / hold_together:yes
+[OK] library:portable / domain:portable_assembly / hold_together:yes
+[OK] library:processor / domain:processor / hold_together:yes
+[OK] library:system / domain:system / hold_together:yes
+[OK] library:system / domain:system_assembly / hold_together:yes
+[OK] library:system / domain:system_calling / hold_together:yes
+[OK] library:windows / domain:windows / hold_together:yes
+[OK] library:windows / domain:windows_assembly / hold_together:yes
+[OK] library:windows / domain:windows_system / hold_together:yes
 warning: [WARN] record:follows / code:already_follows / from:[crate.few]
 [INFO] facts:4 / hold_together:yes / size:1 / supposing:[box.guess]
 error: file:shop/shop.cscl / line:5 / [FAIL] record:leaked / code:contradicts / of:[vault.carried, vault.kept]
