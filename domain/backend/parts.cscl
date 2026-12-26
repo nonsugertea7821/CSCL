@@ -1,0 +1,23 @@
+part, data, tongue = object
+takes, gives = morphism(part, data)
+written_in   = morphism(data, tongue)
+once = data[all] : data { gives[..1](part, _) }
+meets, proves, denies = morphism(data, data)
+alone = data[all] : data { proves[..1](_, data) }
+unwritten = data { meets(data, _) }[all] : data { written_in[0](tongue) }
+
+concept  = data { written_in[0](tongue) }
+comparer = part { takes[2](concept) }
+
+text   = data { written_in(tongue) }
+reader = part { takes(text), gives(concept) }
+teller = part { takes(concept), gives(text) }
+
+model  = data { meets(concept) }
+finder = part { takes(concept), gives(model) }
+
+reason = data { proves(concept) }
+prover = part { takes(concept), gives(reason) }
+
+refusal = data { denies(text) }
+refuser = part { takes(concept), gives(refusal) }

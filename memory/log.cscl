@@ -346,3 +346,7 @@ files_renamed = report { because(file_named), saying(file[1..] : file { named_fo
 module = object
 done_by = morphism(work, module)
 backend_parted = aim { because(file_named), saying(must(work[all] : work { done_by[..1](_, module) })) }
+title = object
+decided_by = morphism(title, work)
+title_decided = interpretation { because(file_named), saying(must(title[all] : title { decided_by[1](_, work) })) }
+role_written = report { because(title_decided), saying(title[1..] : title { decided_by[1](_, work) }) }

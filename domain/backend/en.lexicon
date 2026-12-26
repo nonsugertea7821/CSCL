@@ -1,0 +1,20 @@
+noun part "part" with plural
+noun data "data"
+noun tongue "tongue" with plural
+verb takes "take" s
+verb gives "give" s
+verb written_in "written" done before in
+verb meets "meet" s
+verb proves "prove" s
+verb denies "deny" es
+noun concept "concept" of data
+noun comparer "comparer" of part
+noun text "text" of data
+noun reader "reader" of part
+noun teller "teller" of part
+noun model "model" of data
+noun finder "finder" of part
+noun reason "reason" of data
+noun prover "prover" of part
+noun refusal "refusal" of data
+noun refuser "refuser" of part
