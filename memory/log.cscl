@@ -436,3 +436,6 @@ idle_told    = aim { because(difference_idle), saying(must(difference { employs[
 surveys = morphism(human, work)
 rest_wanted   = interpretation { because(reading_spans), saying(must(work { tells[0](report, _) }[all] : work { surveys(human, _) })) }
 rest_surveyed = report { because(rest_wanted), saying(work[1..] : work { tells[0](report, _), surveys(human, _) }) }
+delivers = morphism(release, library)
+release_delivers = interpretation { because(library_supplies), saying(must(release[all] : release { delivers(_, library), announces(_, change) })) }
+library_unsent   = report { because(release_delivers), saying(library[1..] : library { bundles(language, _), delivers[0](release, _) }) }
