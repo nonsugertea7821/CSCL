@@ -15,4 +15,8 @@ error: line:22 / [FAIL] word:Memory.gone / code:never_holds
 error: [FAIL] word:Memory.idle / code:same_content / as:Memory.seen
 error: line:25 / [FAIL] word:Memory.fewer / code:same_by_proof / as:Memory.few
 error: line:26 / [FAIL] code:more_than_one_meant / of:push / can_be:[push, push]
-[INFO] uses:3 / limit:7 / of:plain / reaches:7 / limit:59 / of:one
+[OK] record:first / どの送信もある人が見た高々3つの人が見た送信でなければならない
+error: [FAIL] word:Memory.second / code:same_content / as:Memory.first
+[OK] record:third / ある少なくとも2つの人が見た送信は高々3つの人が見た送信でなければならない
+error: [FAIL] word:Memory.fourth / code:same_content / as:Memory.third
+[INFO] uses:4 / limit:7 / of:third / reaches:7 / limit:59 / of:one

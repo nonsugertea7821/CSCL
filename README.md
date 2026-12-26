@@ -25,7 +25,7 @@ Windows では `sh cscl/run.sh` の代わりに `cscl\run.cmd` を使います�
 ```bash
 git clone https://github.com/nonsugertea7821/CSCL.git
 cd CSCL
-sh cscl/run.sh domain domain/processor
+sh cscl/run.sh domain library/standard/processor/processor
 ```
 
 最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と本体の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
@@ -76,22 +76,33 @@ sh cscl/run.sh domain domain/account en 'why "session[all] : session { belongs_t
 
 ```bash
 sh cscl/run.sh new domain/hello
-sh cscl/run.sh write domain/hello .cache/hello
+sh cscl/run.sh write configuration/hello_linux .cache/hello
 .cache/hello; echo $?
 ```
 
-`new` は、何もせずに 0 で終わるプログラムのひな形を置きます。中身は `domain/hello/main.cscl` です。
+`new` は、0 を返して終わるだけのプログラムと、OS ごとの構成を置きます。
 
+| ファイル | 書くこと |
+|---|---|
+| `domain/hello/hello.cscl` | **プログラム**。何をするものか。OS も CPU も出てこない |
+| `configuration/hello_linux/runnable.cscl` | **構成**。どの解釈を使って、どの類のファイルにするか |
+| `configuration/hello_windows/runnable.cscl` | 同じプログラムの、Windows 向けの構成 |
+
+`hello.cscl` は「終わる。そのとき 0 を渡す」と読みます。`(_, 0)` を `(_, 7)` に変えて書き出し直すと、7 を返します。構成には触りません。
+
+Windows の実行ファイルは、どちらの OS からでも書き出せます。
+
+```bash
+sh cscl/run.sh write configuration/hello_windows hello.exe
 ```
-exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
-code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, exit) }) }
-```
 
-「`mov_di` の後に数 0、その後に `exit`」と読みます。`code` が始まりです。`given(_, 0)` を `given(_, 7)` に変えてもう一度書き出すと、7 で終わるプログラムになります。
+「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-安全でないプログラムは、書き出されません。たとえば `code` から `mov_di` を外すと、`di`（場所 7）に何も入れずに OS を呼ぶことになるので、`needs 7` と `bare 7` を示して断ります。
+書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_process.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
-もう少し大きい例は、検査に使っている次の 3 つです。
+解釈そのものが現実と合っているかは、道具には確かめられません。思ったとおりに動かないときは、解釈を見直してください。
+
+共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/specified/`](cscl/cases/specified/) と、次の 3 つです。
 
 | 原稿 | すること |
 |---|---|
@@ -107,8 +118,8 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 | `sh cscl/run.sh domain 領域 en 'why "文"'` | その文が何から出るか。出なければ、そうならない例 |
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
-| `sh cscl/run.sh new domain/名前` | プログラムのひな形を置く |
-| `sh cscl/run.sh write domain/名前 ファイル` | 確かめてから、実行ファイルを書き出す |
+| `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
+| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルを書き出す。付けていない保証は `without` に出す |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 
 出力は、どれも `[状態] 名前:値 / 名前:[値, 値]` の形です。`[OK]`・`[YES]` は通ったこと、`[FAIL]` は断ったこと、`[OPEN]`・`[UNPROVED]` は、道具には決められなかったことを表します。
@@ -119,12 +130,12 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 |---|---|
 | 状態の決まりを書き、矛盾・曖昧さ・同じものの重複を見つける | 日本語の普通の文を読む（英語は読める） |
 | 決まりから出ること、出ないことを、理由か例で示す | スレッド、並行 |
-| x86-64 Linux の実行ファイルを書き出す | ほかの CPU、ほかの OS |
+| 1 つのプログラムから、x86-64 の Linux と Windows の実行ファイルを書き出す（Windows は、数を渡して終わるものだけ） | ほかの CPU |
 | 繰り返し、分かれ道、呼び出し、引数、1 バイトずつの入出力 | ファイルを開く、メモリを借りる、2 バイト以上をまとめて読み書きする |
 | 空の場所を使う、範囲の外に触るプログラムを、書き出す前に断る | OS から返る失敗（書けなかった、など）に備えたかを確かめる |
 | CPU の働きの記述を、実際の CPU の動きと突き合わせる | 言語サーバー、EBNF |
 
-プログラムは、今は命令の 1 つ上の高さで書きます。使える命令は、`domain/assembly` に書いてあるものだけです。
+命令の高さで書くときに使える命令は、`library/standard/assembly/assembly` に書いてあるものだけです。
 
 ## 書き方
 
@@ -155,12 +166,38 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 
 | | |
 |---|---|
-| `domain/` | 領域。数、CPU、アセンブラ、その間の解釈 |
-| `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/` に CSCL で書いた役割から決まる |
+| `domain/` | 自分の領域 |
+| `configuration/` | 構成。作る実行ファイル 1 つにつき 1 つ。何も、構成には依れない |
+| `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場 |
+| `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。中身は下の表 |
+| `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
+| `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
+
+領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。同じ名前の領域は、2 か所に置けません。
+
+標準ライブラリは、OS を替えたら変わるか、CPU を替えたら変わるかで分けてあります。両方で変わるもの（終わる依頼の番号など）は、どちらの領域にも入れず、解釈に置きます。
+
+| ライブラリ | 言うこと |
+|---|---|
+| `system` | プログラムが頼むこと。OS の名は出ない |
+| `calling` | OS を呼ぶこと。どの OS にも共通 |
+| `linux`、`windows` | その OS の依頼と、CPU の上での呼び方 |
+| `linux_process` | Linux が CPU の上でプログラムを始め、見張るときの約束。Linux と CPU の両方で変わるので、解釈に書き直す予定 |
+| `processor`、`assembly` | CPU の働きと、命令 |
+| `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
+| `execution` | 動かして見たこと |
+| `number` | 数 |
+
+ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。
+
+- ライブラリと同じ名前の領域（`library/standard/linux/linux`）
+- その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_system`）
+
+名前の両側の領域に、実際に依っていなければなりません。どれかを破ると断られます。
 
 ## このリポジトリで作業する
 

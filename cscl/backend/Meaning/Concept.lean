@@ -8,12 +8,6 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
-/-- What the form of a word comes down to, for words made of forms only. Two of them have the same content just when these agree. -/
-initialize digests : SimplePersistentEnvExtension (Name × UInt64) (Std.HashMap Name UInt64) ←
-  registerSimplePersistentEnvExtension {
-    addEntryFn := fun m (n, d) => m.insert n d
-    addImportedFn := fun a => a.foldl (fun m l => l.foldl (fun m (n, d) => m.insert n d) m) {} }
-
 /-- How many targets there are: none, at least `n`, at most `n`, exactly `n`. -/
 inductive Quant where | no | least (n : Nat) | most (n : Nat) | just (n : Nat)
   deriving BEq, Repr

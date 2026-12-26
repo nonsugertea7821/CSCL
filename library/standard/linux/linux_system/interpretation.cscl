@@ -1,0 +1,4 @@
+begins   = system_assembly.begun[all] : system_assembly.begun { linux_process.runs(_, _) }
+answered = system.ending[all] : system.ending { system_calling.serves(linux.exiting, _) }
+hosted   = executable.loadable { system_assembly.performs(_, system.ending) }
+starting = linux_assembly.opening { assembly.piece_of(_, hosted) }

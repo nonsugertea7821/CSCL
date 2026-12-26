@@ -1,0 +1,3 @@
+noun exit "last" of assembly.piece
+verb closes_as "close" s before as
+noun telling "reporting" of assembly.piece

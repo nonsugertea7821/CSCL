@@ -1,29 +1,34 @@
+import Text.Domain
 import Text.Exchange.Order
 
-/-! Lays down a new program: a directory with the head of an executable file, the words for it, and the least there is to run, which ends
-with 0. What the program does is written in `main.cscl`. -/
+/-! Lays down a new program: a domain that tells what it is to do, in words that no system has of its own, and for each system a configuration
+that settles by which interpretations a file is made of it. The least there is: it ends, and gives 0. -/
 
 set_option autoImplicit false
 
 namespace Cscl
 
-/-- The words of the head stand up to `filling`; those after it are of another program. -/
-def headWords (lexicon : String) : List String :=
-  let l := lexicon.splitOn "\n"
-  l.take ((l.findIdx (·.startsWith "noun filling ")) + 1)
+/-- The systems there are interpretations for: each is chosen by a configuration of its own. -/
+def systems : List String := ["linux", "windows"]
 
 def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let fail (code rest : String) := #[s!"[FAIL] command:new / code:{code} / {rest}"]
   let name := dir.fileName.getD ""
   if name.isEmpty || name.any fun c => !(c.isLower || c == '_') then return fail "not_a_name" s!"name:{name}"
-  if ← dir.pathExists then return fail "already_there" s!"directory:{told}"
-  unless ← ((dir.parent.getD ".") / "assembly").isDir do return fail "not_beside_the_domains" s!"directory:{told}"
-  IO.FS.createDir dir
-  let program : System.FilePath := "cases" / "domain" / "program"
-  IO.FS.writeFile (dir / "header.cscl") (← IO.FS.readFile (program / "header.cscl"))
-  IO.FS.writeFile (dir / "main.cscl") ((← IO.FS.readFile ("cases" / "ending.cscl")).replace "assembly.given(_, 42)" "assembly.given(_, 0)")
-  let words := headWords (← IO.FS.readFile (program / "en.lexicon")) ++ ["noun exit \"last\" of assembly.piece", ""]
-  IO.FS.writeFile (dir / "en.lexicon") ("\n".intercalate words)
-  return #[s!"[OK] command:new / directory:{told} / files:[en.lexicon, header.cscl, main.cscl]"]
+  let near := dir.parent.getD "."
+  unless near.fileName == some "domain" do return fail "not_a_place" s!"place:{told} / wanted:domain/{name}"
+  let (root, places) ← placesOf dir
+  for n in name :: systems.map (s!"{name}_{·}") do
+    if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{placeName p}"
+  for n in "system" :: systems.map (s!"{·}_system") do
+    if (← standing places n).isEmpty then return fail "no_such_domain" s!"name:{n}"
+  let lay (at' : System.FilePath) (file line word : String) : IO Unit := do
+    IO.FS.createDirAll at'
+    IO.FS.writeFile (at' / file) (line ++ "\n")
+    IO.FS.writeFile (at' / "en.lexicon") (word ++ "\n")
+  lay dir s!"{name}.cscl" "finish = system.ending { system.hands(_, 0) }" "noun finish \"goodbye\" of system.request"
+  for s in systems do
+    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = {s}_system.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of assembly.file"
+  return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}]"]
 
 end Cscl

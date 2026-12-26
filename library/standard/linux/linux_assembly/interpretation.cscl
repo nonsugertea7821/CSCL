@@ -1,0 +1,6 @@
+trap     = assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }
+lasting  = assembly.four { assembly.before(_, assembly.mov_ax { assembly.before(_, trap) }) }
+opening  = assembly.mov_di { assembly.before(_, lasting) }
+lowered  = linux.exiting[all] : linux.exiting { calling_assembly.carried_by(_, opening) }
+leaving  = assembly.piece { calling_assembly.carried_by(linux.exiting, _) }
+filled   = lasting { assembly.before(leaving, _) }[all] : lasting { assembly.given(_, number.integer { calling_assembly.amounts(leaving { assembly.before(_, _lasting) }, _) }) }

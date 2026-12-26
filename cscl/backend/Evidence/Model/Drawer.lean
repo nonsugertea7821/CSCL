@@ -366,6 +366,13 @@ partial def Sight.growOn (b : Sight) (rules : List (Target × List Dif)) (d : Dr
     if full i r u || (b.theOne rules d i r u t).isSome then
       let d' := ((b.ask dif i [] rules fresh).run d).2
       if d'.lines != d.lines then return some (b.grow rules d' (tries - 1) fresh most)
+  -- Where that does not do, as it is to have what is not there yet, what is asked of it is drawn as what is asked of any.
+  -- The one that is there is also the one a line goes to where the rules allow no other line.
+  let there := within ++ open'.flatMap fun (i, .mk _ r u t) => if b.isWord t || !full i r u then [] else match (d.at' i).find? fun (r', u', _) => r' == r && u' == u with
+    | some (_, _, y) => ((b.flat t).2.filter fun (.mk q ..) => 0 < q.bounds.1).map (y, ·)
+    | none => []
+  let deeper := there.filter fun (y, dif) => match dif with | .mk _ r u _ => !b.isGiven r && !b.numericEnd r u && still d y dif
+  unless deeper.isEmpty do if let some d := b.growOn rules d deeper tries fresh false most then return some d
   -- A number is chosen only when nothing else is left to draw.
   unless numbers do return none
   if let some d := found true then return some (b.grow rules d (tries - 1) fresh most)

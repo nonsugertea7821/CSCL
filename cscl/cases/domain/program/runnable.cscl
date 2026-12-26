@@ -1,0 +1,1 @@
+runnable = executable.loadable { assembly.piece_of(code, _) }

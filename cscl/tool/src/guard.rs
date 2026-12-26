@@ -18,9 +18,25 @@ pub fn pushes(command: &str) -> bool {
     Regex::new(r"\bgit\s+push\b").unwrap().is_match(command)
 }
 
+/// The header of a commit is told as the output of a command is: what the change does to what is promised, of what, and what it is.
+/// Gives the first that is not.
+pub fn unheaded(headers: &str) -> Option<&str> {
+    let value = r#"(\[[^\[\]"]+\]|"[^"]+"|[^\s/,\[\]"]+)"#;
+    let form = Regex::new(&format!(r"^\[(BREAKING|EXTENDING|KEEPING)\] of:{value}( / [a-z_]+:{value})+$")).unwrap();
+    headers.lines().find(|h| !h.is_ascii() || !form.is_match(h))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn headers() {
+        assert_eq!(unheaded("[KEEPING] of:memory / adds:[a, b]\n[BREAKING] of:[library, tool] / moves:number / why:\"two words\""), None);
+        for h in ["new things", "[KEEPING] of:memory", "[OK] of:memory / adds:a", "[KEEPING] of:memory / adds:two words", "[KEEPING] of:memory / adds:語"] {
+            assert_eq!(unheaded(h), Some(h));
+        }
+    }
 
     #[test]
     fn shared_state() {

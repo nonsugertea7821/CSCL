@@ -1,0 +1,37 @@
+zero  = byte { worth(_, 0) }
+one   = piece { starts(_, byte { takes(_piece, _), stops(_piece, _) }) }
+two   = piece { starts(_, byte { takes(_piece, _), followed_by(_, zero { stops(_piece, _) }) }) }
+four  = piece { starts(_, byte { takes(_piece, _), followed_by(_, zero { followed_by(_, zero { followed_by(_, zero { stops(_piece, _) }) }) }) }) }
+eight = piece { starts(_, byte { takes(_piece, _), followed_by(_, zero { followed_by(_, zero { followed_by(_, zero { followed_by(_, zero {
+  followed_by(_, zero { followed_by(_, zero { followed_by(_, zero { stops(_piece, _) }) }) }) }) }) }) }) }) }
+
+mov_di  = one { given(_, 191) }
+mov_ax  = one { given(_, 184) }
+syscall = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_, 5), stops(_piece, _) }) }) }
+
+tops  = morphism(piece, byte)
+double = piece { starts(_, byte { takes(_piece, _), followed_by(_, byte { tops(_piece, _), stops(_piece, _) }) }) }
+popping = piece { starts(_, byte { stops(_piece, _), worth(_, 91) }) }
+lowering = piece { starts(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 203) }) }) }
+preparing = one { given(_, 186) }
+pointing = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 137), followed_by(_, byte { stops(_piece, _), worth(_, 230) }) }) }) }
+raising = piece { starts(_, byte { worth(_, 141), followed_by(_, byte { stops(_piece, _), worth(_, 75) }) }) }
+matching = piece { starts(_, byte { worth(_, 128), followed_by(_, byte { worth(_, 60), followed_by(_, byte { stops(_piece, _), worth(_, 36) }) }) }) }
+limiting = piece { starts(_, byte { worth(_, 131), followed_by(_, byte { stops(_piece, _), worth(_, 251) }) }) }
+clearing = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_, 68), followed_by(_, byte { stops(_piece, _), worth(_, 202) }) }) }) }
+keeping = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_, 68), followed_by(_, byte { stops(_piece, _), worth(_, 203) }) }) }) }
+answering = piece { starts(_, byte { worth(_, 137), followed_by(_, byte { stops(_piece, _), worth(_, 207) }) }) }
+pushing = piece { starts(_, byte { stops(_piece, _), worth(_, 80) }) }
+testing = piece { starts(_, byte { worth(_, 131), followed_by(_, byte { stops(_piece, _), worth(_, 248) }) }) }
+offering = one { given(_, 185) }
+swapping = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_, 69), followed_by(_, byte { stops(_piece, _), worth(_, 209) }) }) }) }
+jumping = piece { starts(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 226) }) }) }
+high = two { given(_, 64) }
+hop = double { leaps(_, _) }
+taking = piece { starts(_, byte { stops(_piece, _), worth(_, 94) }) }
+probing = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 133), followed_by(_, byte { stops(_piece, _), worth(_, 246) }) }) }) }
+looking = piece { starts(_, byte { worth(_, 128), followed_by(_, byte { stops(_piece, _), worth(_, 62) }) }) }
+saving = piece { starts(_, byte { worth(_, 73), followed_by(_, byte { worth(_, 137), followed_by(_, byte { stops(_piece, _), worth(_, 240) }) }) }) }
+restoring = piece { starts(_, byte { worth(_, 76), followed_by(_, byte { worth(_, 137), followed_by(_, byte { stops(_piece, _), worth(_, 198) }) }) }) }
+ranging = piece { starts(_, byte { worth(_, 246), followed_by(_, byte { worth(_, 6), followed_by(_, byte { stops(_piece, _), worth(_, 224) }) }) }) }
+stepping = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 198) }) }) }) }

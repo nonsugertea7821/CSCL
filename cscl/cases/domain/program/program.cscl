@@ -4,4 +4,4 @@ checking = assembly.matching { assembly.before(_, assembly.one { assembly.given(
 growing = assembly.raising { assembly.before(_, assembly.one { assembly.given(_, 1), assembly.before(_, assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, checking) }) }) }) }
 hearing = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, growing) }) }) }) }
 listening = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, hearing) }) }) }) }
-code = assembly.popping { assembly.runs(_, _), assembly.before(_, assembly.lowering { assembly.before(_, listening) }) }
+code = assembly.popping { linux_process.runs(_, _), assembly.before(_, assembly.lowering { assembly.before(_, listening) }) }

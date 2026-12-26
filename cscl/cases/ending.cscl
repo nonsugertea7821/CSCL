@@ -1,2 +1,2 @@
 exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
-code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 42), assembly.before(_, exit) }) }
+code = assembly.mov_di { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 42), assembly.before(_, exit) }) }

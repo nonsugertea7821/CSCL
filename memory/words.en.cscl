@@ -89,7 +89,6 @@ verb given_with "given" done before with
 verb turns_into "turn" s before into
 verb consists_of "consist" s before of
 verb worth "amount" s before to
-verb relies_on "rel" ies before on
 verb gives_back "return" s
 verb written_as "written" done before as
 verb points_to "point" s before to
@@ -184,3 +183,88 @@ noun directory "directory"
 noun genus "genus"
 verb displays "display" s
 verb presents "present" s
+noun release "release" with plural
+verb sorts "sort" s
+verb announces "announce" s
+noun guarantee "guarantee" with plural
+verb upholds "uphold" s
+verb omits "omit" s
+verb concedes "concede" s
+verb promises "promise" s
+verb chooses "choose" s
+noun compiler "compiler"
+verb lacks "lack" s
+verb informs_of "inform" s before of
+noun standard "standard" with plural
+verb realizes "realize" s
+verb selects "select" s
+verb serves_as "serve" s before as
+verb opposes "oppose" s
+verb reveals "reveal" s
+noun configuration "configuration" with plural
+verb results_from "result" s before from
+verb admits "admit" s
+noun library "library" with plural
+verb supplies "supply" s
+verb supposes "suppose" s
+verb bundles "bundle" s
+verb employs "employ" s
+verb surveys "survey" s
+verb delivers "deliver" s
+verb houses "house" s
+verb heads "head" s
+noun header "header" with plural
+noun specification "specification" with plural
+verb bears_out "confirm" s
+verb describes "describe" s
+noun type "type" with plural
+verb embodies "embody" ies
+verb tests "test" s
+verb inspects "inspect" s
+noun swap "swap" with plural
+verb detects "detect" s
+verb vouches "vouch" es before for
+verb displaces "displace" s
+noun content "content" with plural
+verb equates "equate" s
+verb shields "shield" s
+verb breaches "breach" es
+verb evinces "evince" s
+verb rejects "reject" s
+noun service "service" with plural
+verb welcomes "welcome" s
+noun version "version" with plural
+verb supplants "supplant" s
+verb forfeits "forfeit" s
+verb raises "raise" s
+verb verifies "verify" ies
+noun manifest "manifest" with plural
+verb yields "yield" s
+verb covers "cover" s
+verb itemizes "itemize" s
+verb denotes "denote" s
+verb declares "declare" s
+verb provides "provide" s
+verb operates "operate" s
+verb defines "define" s
+noun preamble "preamble" with plural
+verb prepends "prepend" s
+verb embeds "embed" s
+verb construes "construe" s
+noun kernel "kernel" with plural
+verb hosts "host" s
+verb portrays "portray" s
+verb presumes "presume" s
+verb mentions "mention" s
+noun kernel_library "hosting" of library
+verb sways "sway" s
+verb shifts "shift" s
+verb connects "connect" s
+verb titled_from "titled" done before from
+noun titled "titled" of directory
+verb requires "require" s
+verb sequences "sequence" s
+noun seam "seam" of law
+noun self_standing "autonomous" of language
+verb bolsters "bolster" s
+verb relies_on "rel" ies before on
