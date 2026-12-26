@@ -9,11 +9,8 @@ mov_di  = one { given(_, 191) }
 mov_ax  = one { given(_, 184) }
 syscall = piece { starts(_, byte { worth(_, 15), followed_by(_, byte { worth(_, 5), stops(_piece, _) }) }) }
 
-magic = piece { starts(_, byte { worth(_, 127), followed_by(_, byte { worth(_, 69), followed_by(_, byte { worth(_, 76), followed_by(_, byte { worth(_, 70), stops(_piece, _) }) }) }) }) }
-entry = two { aims(_, _) }
 tops  = morphism(piece, byte)
 double = piece { starts(_, byte { takes(_piece, _), followed_by(_, byte { tops(_piece, _), stops(_piece, _) }) }) }
-size  = double { measures(_, _) }
 popping = piece { starts(_, byte { stops(_piece, _), worth(_, 91) }) }
 lowering = piece { starts(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 203) }) }) }
 preparing = one { given(_, 186) }

@@ -98,7 +98,7 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 
 仕様の `gives(_, 0)` も `gives(_, 7)` に変えると、7 を返すプログラムになります。
 
-仕様を支える解釈が足りないときも、`not_borne_out` と出して断ります。書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
+仕様を支える解釈が足りないときも、`not_borne_out` と出して断ります。書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。OS の前提（`linux.at_first` など、`library/standard/linux/linux`）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
 解釈そのものが現実と合っているかは、道具には確かめられません。思ったとおりに動かないときは、`interpretation.cscl` を見直してください。
 
@@ -170,7 +170,7 @@ sh cscl/run.sh write domain/hello_assembly .cache/hello
 |---|---|
 | `domain/` | 自分の領域 |
 | `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場 |
-| `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。数（`number`）、CPU の働き（`processor`）、命令とその CPU への解釈（`assembly`）、実行ファイルの形（`executable`） |
+| `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。数（`number`）、CPU の働き（`processor`）、命令とその CPU への解釈（`assembly`）、OS の前提（`linux`）、実行ファイルの形（`executable`） |
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |

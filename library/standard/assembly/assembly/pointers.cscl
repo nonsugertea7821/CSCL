@@ -23,27 +23,19 @@ awaits_1 = hop { before(_, high { before(_, jumping) }) }[all] : piece { awaits(
 awaits_2 = first[all] : piece { awaits(_, number.integer { denies(piece { before(_, _piece) }, _) }) }
 awaits_3 = second[all] : piece { awaits(_, number.integer { judges(_piece, _) }) }
 
-mistrusts, ends_at, doubts, exceeds, hides, covers = morphism(piece, number.integer)
-mistrusts_1 = piece { before(taking, _) }[all] : piece { mistrusts(_, 6) }
+mistrusts, ends_at, exceeds, hides, covers = morphism(piece, number.integer)
 mistrusts_2 = piece { before(piece { mistrusts(_, 6), fills[0](_, 6), fills[0](_, 17) }, _) }[all] : piece { mistrusts(_, 6) }
 mistrusts_3 = piece { goes_to(piece { mistrusts(_, 6), awaits[0](_, 3) }, _) }[all] : piece { mistrusts(_, 6) }
 aimed_1 = looking[all] : piece { mistrusts[0](_, 6) }
 aimed_4 = saving[all] : piece { mistrusts[0](_, 6) }
 aimed_5 = ranging[all] : piece { mistrusts[0](_, 6) }
-aimed_2 = asking[all] : piece { mistrusts[0](_, 6), exceeds[0](_, 2) }
 aimed_3 = stepping[all] : piece { mistrusts[0](_, 6), ends_at[0](_, 6) }
 
-ends_1 = piece { before(taking, _) }[all] : piece { ends_at(_, 6) }
 ends_2 = piece { before(stepping, _) }[all] : piece { ends_at(_, 6) }
 ends_3 = piece { before(pointing, _) }[all] : piece { ends_at(_, 6) }
 ends_8 = piece { before(restoring, _) }[all] : piece { ends_at(_, 6) }
-ends_4 = piece { before(asking { doubts(_, 0) }, _) }[all] : piece { ends_at(_, 6) }
 ends_5 = piece { before(piece { ends_at(_, 6), fills[0](_, 6), fills[0](_, 17) }, _) }[all] : piece { ends_at(_, 6) }
 ends_6 = piece { goes_to(piece { ends_at(_, 6), awaits[0](_, 4) }, _) }[all] : piece { ends_at(_, 6) }
-
-doubts_1 = piece { before(mov_ax { before(_, piece { given[0](_, 1) }) }, _) }[all] : piece { doubts(_, 0) }
-doubts_2 = piece { before(syscall, _) }[all] : piece { doubts(_, 0) }
-doubts_3 = piece { leads(piece { doubts(_, 0), fills[0](_, 0) }, _) }[all] : piece { doubts(_, 0) }
 
 exceeds_1 = piece { before(preparing { before(_, piece { given[0](_, 1) }) }, _) }[all] : piece { exceeds(_, 2) }
 exceeds_2 = high { before(hop, _) }[all] : piece { exceeds(_, 2) }
@@ -52,7 +44,6 @@ exceeds_4 = piece { leads(piece { exceeds(_, 2), fills[0](_, 2) }, _) }[all] : p
 
 covers_1 = piece { before(pushing, _) }[all] : piece { covers(_, 4), hides(_, 4) }
 covers_2 = piece { leads(piece { covers(_, 4) }, _) }[all] : piece { covers(_, 4), hides(_, 4) }
-hides_1 = runner[all] : piece { hides(_, 4) }
 hides_2 = piece { leads(piece { hides(_, 4), fills[0](_, 3) }, _) }[all] : piece { hides(_, 4) }
 hides_3 = piece { before(lowering { hides(_, 4) }, _) }[all] : piece { hides(_, 4) }
 from_outside = taking[all] : piece { hides[0](_, 4) }

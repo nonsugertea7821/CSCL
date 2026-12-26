@@ -15,8 +15,6 @@ topped   = byte { tops(piece { turns(_, number.integer) }, _) }
 one_top  = byte[all] : byte { tops[..1](piece, _) }
 one_tops = piece[all] : piece { tops[..1](_, byte) }
 filled_2 = topped[all] : byte { worth(_, number.integer { turns(piece { tops(_, _byte) }, _) }) }
-measured_1 = measure[all] : piece { given(_, number.integer { tails(file { piece_of(_piece, _) }, _) }) }
-measured_2 = measure[all] : piece { turns(_, number.integer { heads(file { piece_of(_piece, _) }, _) }) }
 
 finals = morphism(file, byte)
 one_final = file[all] : file { finals[..1](_, byte) }

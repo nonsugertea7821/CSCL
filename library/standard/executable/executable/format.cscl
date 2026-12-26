@@ -1,0 +1,9 @@
+aims, measures = morphism(assembly.piece, assembly.piece)
+magic = assembly.piece { assembly.starts(_, assembly.byte { assembly.worth(_, 127), assembly.followed_by(_, assembly.byte { assembly.worth(_, 69), assembly.followed_by(_, assembly.byte { assembly.worth(_, 76), assembly.followed_by(_, assembly.byte { assembly.worth(_, 70), assembly.stops(_assembly.piece, _) }) }) }) }) }
+entry = assembly.two { aims(_, _) }
+size  = assembly.double { measures(_, _) }
+pointer  = assembly.piece { aims(_, _), assembly.piece_of(_, assembly.file) }
+pointed  = pointer[all] : assembly.piece { assembly.given(_, number.integer { linux.enters_at(assembly.file { assembly.piece_of(_assembly.piece, _) }, _) }) }
+measure  = assembly.piece { measures(_, _), assembly.piece_of(_, assembly.file) }
+measured_1 = measure[all] : assembly.piece { assembly.given(_, number.integer { assembly.tails(assembly.file { assembly.piece_of(_assembly.piece, _) }, _) }) }
+measured_2 = measure[all] : assembly.piece { assembly.turns(_, number.integer { assembly.heads(assembly.file { assembly.piece_of(_assembly.piece, _) }, _) }) }

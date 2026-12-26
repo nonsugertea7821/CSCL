@@ -53,19 +53,6 @@ over  = piece[all] : piece { over_at(_, number.integer { number.next(number.inte
 ended = file { ends_with(_, piece) }
 sized = ended[all] : file { spans(_, number.integer { over_at(piece { ends_with(_file, _) }, _) }) }
 
-runs, aims, measures = morphism(piece, piece)
-entered   = morphism(file, piece)
-enters_at = morphism(file, number.integer)
-one_entry = file[all] : file { entered[..1](_, piece), enters_at[..1](_, number.integer) }
-runner  = piece { runs(_, _), piece_of(_, file) }
-run     = runner[all] : piece { entered(file { piece_of(_piece, _) }, _) }
-open    = file { entered(_, piece) }
-located = open[all] : file { enters_at(_, number.integer { begins_at(piece { entered(_file, _) }, _) }) }
-
-pointer  = piece { aims(_, _), piece_of(_, file) }
-pointed  = pointer[all] : piece { given(_, number.integer { enters_at(file { piece_of(_piece, _) }, _) }) }
-measure  = piece { measures(_, _), piece_of(_, file) }
-
 goes_to, leaps = morphism(piece, piece)
 one_goal = piece[all] : piece { goes_to[..1](_, piece) }
 goer     = piece { goes_to(_, piece) }

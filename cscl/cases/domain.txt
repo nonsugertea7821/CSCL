@@ -1,6 +1,6 @@
 [INFO] domain:processor / facts:30 / hold_together:yes
 [OK] domain:processor / sentences:30 / same_as:processor.cscl
-[INFO] domain:assembly_processor / facts:250 / hold_together:yes
+[INFO] domain:assembly_processor / facts:231 / hold_together:yes
 [OK] domain:assembly_processor / sentences:28 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
@@ -33,6 +33,7 @@ error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[cr
 [OK] library:assembly / domain:assembly
 [OK] library:assembly / domain:assembly_processor
 [OK] library:executable / domain:executable
+[OK] library:linux / domain:linux
 [OK] library:number / domain:number
 [OK] library:processor / domain:processor
 warning: [WARN] record:follows / code:already_follows / from:[crate.few]
@@ -41,7 +42,7 @@ error: file:shop/shop.cscl / line:5 / [FAIL] record:leaked / code:contradicts / 
 error: file:shop/shop.cscl / line:6 / [FAIL] record:shown / code:contradicts / of:[vault.carried, vault.kept]
 [OK] record:went_round / some ticket which shows a secret is a ticket which posts to an output
 [INFO] facts:4 / hold_together:yes / size:2
-[OK] word:runnable / bytes:173 / determined:yes
+[OK] word:runnable / bytes:173 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.scant_1, linux.work_7, linux.level_2, linux.doubts_1, linux.doubts_2, linux.doubts_3]
 [OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
 [OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"
 [OK] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 0"
@@ -96,7 +97,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] off_by_one:yes / command:limiting / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:keeping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
-[OK] word:runnable / bytes:132 / determined:yes
+[OK] word:runnable / bytes:132 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [OK] program:least / exits_with:42
 [OK] command:new / wanted:hello/hello.cscl / done:hello_assembly/main.cscl / interpreted:hello_assembly/interpretation.cscl
 [INFO] program:made / exits_with:0
@@ -107,22 +108,22 @@ error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.on
 [FAIL] command:write / code:not_written / of:hello_assembly
 [INFO] program:made / written:no
 [INFO] program:made / exits_with:7
-[OK] word:runnable / bytes:137 / determined:yes
+[OK] word:runnable / bytes:137 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
-[OK] word:runnable / bytes:132 / determined:yes / supposing:[hello_assembly.interpretation_2]
+[OK] word:runnable / bytes:132 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3, hello_assembly.interpretation_2]
 [INFO] program:met / exits_with:0
 error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece / against:[hello.need_1, hello_assembly.interpretation_3]
 [INFO] program:unmet / written:no
 error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] program:unborne / written:no
-[OK] word:runnable / bytes:132 / determined:yes
+[OK] word:runnable / bytes:132 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [OK] program:promised / exits_with:42
-[OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled]
+[OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled] / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [OK] program:unpromised / exits_with:42
 [INFO] facts:195 / hold_together:yes
-[OK] word:runnable / bytes:210 / determined:yes
+[OK] word:runnable / bytes:210 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.work_7, linux.level_2, linux.doubts_1, linux.doubts_2, linux.doubts_3]
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
 [OK] program:echo / fed:long / given_back:same
@@ -147,11 +148,11 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
 [INFO] facts:196 / hold_together:yes
-[OK] word:runnable / bytes:198 / determined:yes
+[OK] word:runnable / bytes:198 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.scant_1, linux.mistrusts_1, linux.ends_1, linux.work_7, linux.level_2, linux.doubts_1, linux.doubts_2, linux.doubts_3]
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
 [OK] program:tell / told:9 / given_back:same
-[OK] program:tell / told:1775 / given_back:same
+[OK] program:tell / told:1772 / given_back:same
 [OK] program:tell / told:nothing / given_back:nothing
 [OK] command:popping / cases:5 / as_told:5
 [OK] command:taking / cases:10 / as_told:10
@@ -178,7 +179,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] facts:202 / hold_together:yes
-[OK] word:runnable / bytes:269 / determined:yes
+[OK] word:runnable / bytes:269 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.scant_1, linux.mistrusts_1, linux.ends_1, linux.work_7, linux.level_2, linux.doubts_1, linux.doubts_2, linux.doubts_3]
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
 [OK] program:pair / told:0 / given_back:""
@@ -213,24 +214,24 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux.at_first] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, linux.doubts 0, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 137, assembly.over_at 139, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux.at_first] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, linux.doubts 0, assembly.begins_at 137, assembly.over_at 139, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
 [INFO] program:skipped / written:no
-[OK] word:runnable / bytes:139 / determined:yes
+[OK] word:runnable / bytes:139 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [INFO] program:told / exits_with:5
 [INFO] program:far_none / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1 / against:[linux.mistrusts_1]
 [INFO] program:far_end / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_3
 [INFO] program:far_count / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside / against:[linux.hides_1]
 [INFO] program:far_under / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1 / against:[linux.scant_1]
 [INFO] program:far_long / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_2
+[FAIL] word:program.runnable / code:does_not_hold / of:linux.aimed_2 / against:[assembly.next_one, assembly.next_two, assembly.exceeds_1, assembly.exceeds_4]
 [INFO] program:far_short / written:yes
-[OK] word:runnable / bytes:152 / determined:yes
+[OK] word:runnable / bytes:152 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.work_7, linux.level_2, linux.doubts_1, linux.doubts_2, linux.doubts_3]
 [INFO] program:far_number / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing
 [INFO] program:far_home / written:no
@@ -240,7 +241,7 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / th
 [INFO] program:far_into / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing
 [INFO] program:far_closed / written:yes
-[OK] word:runnable / bytes:146 / determined:yes
+[OK] word:runnable / bytes:146 / determined:yes / supposing:[linux.at_first, linux.hides_1, linux.strays_1, linux.doubts_1, linux.doubts_3]
 [INFO] put_in:"stuck = login.locked" / file:login/login.cscl
 error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:login.locked
 [INFO] put_in:"odd = state" / file:login_system/interpretation.cscl

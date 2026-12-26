@@ -92,7 +92,7 @@ def least (place : Path) (name : String) (wanted : Nat) (change : Path → IO Un
 def more (at' : Path) : IO Unit := do
   edit (at' / "program" / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "code = " then
     ["first = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }",
-     "code = assembly.mov_ax { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
+     "code = assembly.mov_ax { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
 /-- What the README tells one to do first: lay a new program down, write it out and run it. Changed alone, what it does is refused; with what
@@ -182,10 +182,10 @@ def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.fo
 past the command that tells it, so only one of its two ways is told; going to that command, it is. -/
 def unsafely (place : Path) (name : String) : IO (Array String) := do
   let goal := if name == "told" then "telling" else "exit"
-  let rows := if name == "untold" then ["code = assembly.preparing { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }"] else
+  let rows := if name == "untold" then ["code = assembly.preparing { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }"] else
     ["telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }",
      "skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }",
-     "code = assembly.preparing { assembly.runs(_, _), assembly.before(_, skip) }",
+     "code = assembly.preparing { linux.runs(_, _), assembly.before(_, skip) }",
      s!"once_1 = assembly.file[all] : assembly.file \{ assembly.piece_of[..1]({goal}, _) }",
      s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_skip, _) }) }) }"]
   let (out, written) ← laid place name [("exit", "last"), ("telling", "reporting"), ("skip", "skipping")] (exiting :: rows)
@@ -199,29 +199,29 @@ def astray (place : Path) (name : String) : IO (Array String) := do
   let start (rest : String) := s!"code = assembly.{rest}"
   let writes (n : Nat) := ["telling = assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, leaving) }) }",
     s!"long = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, {n}), assembly.before(_, telling) }) }",
-    start "mov_di { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
+    start "mov_di { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
   let text (closed : Bool) (goal : String) :=
     let after := if closed then "assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }" else "leaving"
     let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_{w}, _) }) }) }"
     [s!"text = assembly.one \{ assembly.given(_, 58), assembly.before(_, {after}) }",
      "to_leave = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, text) }) }) }",
      "quoting = assembly.cited { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_leave) }) }) }",
-     start "citing { assembly.runs(_, _), assembly.before(_, quoting) }",
+     start "citing { linux.runs(_, _), assembly.before(_, quoting) }",
      "once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
      goes 1 "to_leave" goal, goes 2 "quoting" "text"]
   let rows := match name with
     | "none" => ["look = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }) }",
-        start "popping { assembly.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, look) }) }"]
-    | "end" => [start "pointing { assembly.runs(_, _), assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }"]
-    | "count" => [start "taking { assembly.runs(_, _), assembly.before(_, leaving) }"]
-    | "under" => [start "popping { assembly.runs(_, _), assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }"]
+        start "popping { linux.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, look) }) }"]
+    | "end" => [start "pointing { linux.runs(_, _), assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }"]
+    | "count" => [start "taking { linux.runs(_, _), assembly.before(_, leaving) }"]
+    | "under" => [start "popping { linux.runs(_, _), assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }"]
     | "long" => writes 2
     | "short" => writes 1
-    | "home" => [start "popping { assembly.runs(_, _), assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }"]
+    | "home" => [start "popping { linux.runs(_, _), assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }"]
     | "open" => text false "leaving"
     | "into" => text true "text"
     | "closed" => text true "leaving"
-    | _ => [start "preparing { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }"]
+    | _ => [start "preparing { linux.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }"]
   let nouns := [("exit", "last"), ("leaving", "leaving"), ("telling", "reporting"), ("long", "lengthy"), ("look", "peering"), ("text", "letter"), ("to_leave", "heading"), ("quoting", "quoting")]
   let (out, written) ← laid place s!"far_{name}" nouns
     (exiting :: "leaving = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }" :: rows)

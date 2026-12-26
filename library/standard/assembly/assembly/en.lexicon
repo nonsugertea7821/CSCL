@@ -16,11 +16,6 @@ verb over_at "finish" s before at
 verb spans "span" s
 verb ends_with "end" s before with
 verb piece_of "lie" s before in
-verb runs "run" s
-verb aims "aim" s before at
-verb measures "measure" s
-verb entered "entered" done before by
-verb enters_at "enter" s before at
 noun zero "zero" of byte
 noun one "narrow" of piece
 noun two "short" of piece
@@ -29,9 +24,6 @@ noun eight "broad" of piece
 noun mov_di "handing" of piece
 noun mov_ax "calling" of piece
 noun syscall "asking" of piece
-noun magic "magic" of piece
-noun entry "entering" of piece
-noun size "sizing" of piece
 noun popping "popping" of piece
 noun lowering "lowering" of piece
 noun preparing "preparing" of piece
@@ -58,7 +50,6 @@ verb bare "lack" s
 verb leads "pass" es before to
 noun idle "idle" of piece
 noun passing "followed" of piece
-noun asking "requesting" of piece
 noun taking "taking" of piece
 noun probing "probing" of piece
 noun looking "looking" of piece
@@ -75,7 +66,6 @@ noun first "primary" of hop
 noun switched "switching" of swapping
 verb mistrusts "mistrust" s
 verb ends_at "end" s before at
-verb doubts "doubt" s
 verb exceeds "exceed" s
 verb hides "hide" s
 verb covers "cover" s

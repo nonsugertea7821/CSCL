@@ -15,7 +15,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let (_, places) ← placesOf dir
   for n in [name, s!"{name}_assembly"] do
     if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{placeName p}"
-  for n in ["assembly", "executable"] do
+  for n in ["assembly", "linux", "executable"] do
     if (← standing places n).isEmpty then return fail "no_such_domain" s!"name:{n}"
   let made := (dir.parent.getD ".") / s!"{name}_assembly"
   let own (s : String) := (s.replace "hello_assembly" s!"{name}_assembly").replace "hello." s!"{name}."

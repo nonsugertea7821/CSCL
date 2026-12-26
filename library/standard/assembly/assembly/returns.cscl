@@ -12,7 +12,6 @@ resumed    = resuming[all] : resuming { leads(returning { piece_of(_, file { pie
 awaits_4   = home[all] : piece { awaits(_, 0) }
 
 strays, spells = morphism(piece, number.integer)
-strays_1 = runner[all] : piece { strays(_, 3) }
 strays_2 = piece { before(popping, _) }[all] : piece { strays(_, 3) }
 strays_3 = piece { before(lowering, _) }[all] : piece { strays(_, 3) }
 strays_4 = piece { leads(piece { strays(_, 3), fills[0](_, 3) }, _) }[all] : piece { strays(_, 3) }
