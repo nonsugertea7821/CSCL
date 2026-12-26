@@ -656,3 +656,4 @@ wait_spared  = interpretation { because(delta_wanted), saying(must(evaluation[al
 entrusts     = morphism(human, trial)
 trial_carried = interpretation { because(plans_kept), saying(must(trial[all] : trial { entrusts(human, _) })) }
 count_mended = report { because(plans_kept), saying(record[all] : record { contains(language, _) }) }
+order_adopted = report { because(order_examined), saying(technique { adopts(work, _) }[1..] : technique { examines(record, _) }) }

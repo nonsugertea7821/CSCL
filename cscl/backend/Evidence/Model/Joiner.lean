@@ -1,5 +1,6 @@
 import Evidence.Model.Holder
 import Evidence.Model.Sampler
+import Evidence.Trait.Counter
 
 /-! Takes many statements and gives one model in which all of them hold and each is about something. -/
 
@@ -102,11 +103,13 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
           good := good.push d
       else left := left.push r
     | none => left := left.push r
-  -- What the longest word stands for is built as it is, with nothing chosen: if all holds in it, it is a case of all that it is about.
+  -- What the word that stands on the most words stands for is built as it is, with nothing chosen: if all holds in it, it is a case of all that it is about.
   if 1 < left.size then
-    let sizes := (b.filter (·.form.isSome)).map fun e => ((b.deep (.word e.name)).parts, e.name)
-    if let some (_, w) := sizes.foldl (init := none) fun (m : Option (Nat × Name)) x => if m.any (x.1 ≤ ·.1) then m else some x then
-      if let some (d, _) := b.bare.findModel (.word w) (Book.rules rs b.bare true) then
+    let (env, ws) := (← getEnv, b.map (·.name))
+    let sizes := (b.filter (·.form.isSome)).map fun e => ((reach env ws e.name).size, (b.deep (.word e.name)).parts, e.name)
+    -- One that goes on without end has no such case: it is left when it is far larger than what the word speaks of.
+    if let some (_, n, w) := sizes.foldl (init := none) fun (m : Option (Nat × Nat × Name)) x => if m.any (fun y => x.1 < y.1 || x.1 == y.1 && x.2.1 ≤ y.2.1) then m else some x then
+      if let some (d, _) := b.bare.findModel (.word w) (Book.rules rs b.bare true) (bound := some (200 + 8 * n)) then
         if sight.allHold d rs.toList == some true then good := good.push d
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do

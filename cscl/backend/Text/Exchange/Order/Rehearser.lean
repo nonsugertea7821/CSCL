@@ -256,7 +256,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _), linux_assembly.executes(linux.process, _),"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/

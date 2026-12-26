@@ -8,6 +8,11 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
+/-- How many things it speaks of, one within the other. -/
+partial def Target.things : Target → Nat
+  | .con _ ds => ds.foldl (fun n (.mk _ _ _ t) => n + t.things) 1
+  | _ => 0
+
 /-- One model with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every model. -/
 def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option PartialModel := do
@@ -26,10 +31,12 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
     let (lack, has) := ds.partition fun (.mk q _ _ t) => q == .no && !b.isWord t
     if lack.isEmpty then none else some (.con g has, lack)
   let b := b.sorted rules
+  -- What one rule writes out is built in as many steps as it is long: they are given beside those for what is chosen.
+  let long := rules.foldl (fun m (_, ds) => ds.foldl (fun m (.mk _ _ _ t) => max m t.things) m) 0
   let (d, own) ← ss.foldlM (init := (({ apart, strict := !branching } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.construct s i [] d branching fresh rules, (s, i) :: own)
-  let d := if branching then b.branch rules d steps fresh (2000 + 2 * d.elements.size) else b.propagateMaking rules d (most := bound)
+  let d := if branching then b.branch rules d (steps + 2 * long) fresh (2000 + 2 * d.elements.size) else b.propagateMaking rules d (60 + long) bound
   -- A number that is not told of stands for all others.
   let most := d.elements.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
   let (d, _) := d.add (.number (most + 1))
