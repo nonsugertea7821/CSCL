@@ -1,3 +1,4 @@
 exits   = morphism(calling.call, calling.call)
 exiting = calling.call { exits(_, _) }
 exit_passes = exiting[all] : exiting { calling.conveys(_, number.integer) }
+process = object

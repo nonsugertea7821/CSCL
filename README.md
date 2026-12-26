@@ -98,7 +98,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_process.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
+書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
 解釈そのものが現実と合っているかは、道具には確かめられません。思ったとおりに動かないときは、解釈を見直してください。
 
@@ -185,8 +185,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 |---|---|
 | `system` | プログラムが頼むこと。OS の名は出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
-| `linux`、`windows` | その OS の依頼と、CPU の上での呼び方 |
-| `linux_process` | Linux が CPU の上でプログラムを始め、見張るときの約束。Linux と CPU の両方で変わるので、解釈に書き直す予定 |
+| `linux`、`windows` | その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
 | `processor`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |

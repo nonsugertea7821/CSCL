@@ -92,7 +92,7 @@ def least (place : Path) (name : String) (wanted : Nat) (change : Path → IO Un
 def more (at' : Path) : IO Unit := do
   edit (at' / "program" / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "code = " then
     ["first = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }",
-     "code = assembly.mov_ax { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
+     "code = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
 /-- What the README tells one to do first: lay a new program down, write it out and run it. It is told in words that no system has of its own:
@@ -147,14 +147,14 @@ def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UI
 
 /-- It goes back to where it was: it repeats what it is fed, one byte at a time, until there is no more. -/
 def echo (place : Path) : IO (Array String) :=
-  told place "echo" [("finish", "finish"), ("to_turn", "rejoining"), ("to_finish", "exiting"), ("leaving", "leaving"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("ask", "ask"), ("turn", "turn")] fun file => do
+  told place "echo" [("finish", "finish"), ("to_turn", "rejoining"), ("to_finish", "outgoing"), ("leaving", "departing"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("ask", "ask"), ("turn", "turn")] fun file => do
     let long := (← IO.FS.readBinFile ("cases" / "processor" / "watch.rs")) ++ (← IO.FS.readBinFile file)
     #[("0", ByteArray.empty), ("256", ⟨(Array.range 256).map (·.toUInt8)⟩), ("long", long)].mapM fun (n, fed) => do
       return if ends (← ran file [] fed) fed (some 0) then s!"[OK] program:echo / fed:{n} / given_back:same" else s!"[FAIL] program:echo / fed:{n}"
 
 /-- It reads what it is told when it is started: it goes along it, a byte at a time, to the zero at its end. -/
 def tellIt (place : Path) : IO (Array String) :=
-  told place "tell" [("finish", "finish"), ("to_judge", "rejoining"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("at_start", "beginning"), ("at_byte", "parting")] fun file => do
+  told place "tell" [("finish", "finish"), ("to_judge", "rejoining"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("at_start", "starting"), ("at_byte", "parting")] fun file => do
     let long := ((← IO.FS.readFile ("cases" / "tell.cscl")).dropEndWhile (· == '\n')).toString
     let all ← #["", "x", "two words", long].mapM fun w => do
       let state := if ends (← ran file [w, "further"]) w.toUTF8 then ("[OK]", " / given_back:same") else ("[FAIL]", "")
@@ -165,7 +165,7 @@ def tellIt (place : Path) : IO (Array String) :=
 colon stands in the file itself. -/
 def pair (place : Path) : IO (Array String) :=
   told place "pair" [("finish", "parting"), ("colon", "colon"), ("back", "backing"), ("to_tell", "heading"), ("send", "send"), ("answer", "answer"), ("tell", "tell"), ("between", "middling"), ("more", "further"), ("later", "later"),
-      ("at_start", "beginning"), ("at_later", "following"), ("at_byte", "biting"), ("opening", "first"), ("middle", "central"), ("closing", "final"), ("to_finish", "exiting"), ("leaving", "leaving")] fun file =>
+      ("at_start", "starting"), ("at_later", "following"), ("at_byte", "biting"), ("opening", "first"), ("middle", "central"), ("closing", "final"), ("to_finish", "outgoing"), ("leaving", "departing")] fun file =>
     #[("key:value", ["key", "value"]), ("key:", ["key"]), ("", []), (":b c", ["", "b c", "further"])].mapM fun (want, args) => do
       return if ends (← ran file args) want.toUTF8 (some 0) then s!"[OK] program:pair / told:{args.length} / given_back:\"{want}\"" else s!"[FAIL] program:pair / told:{args.length}"
 
@@ -183,10 +183,10 @@ def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.fo
 past the command that tells it, so only one of its two ways is told; going to that command, it is. -/
 def unsafely (place : Path) (name : String) : IO (Array String) := do
   let goal := if name == "told" then "telling" else "exit"
-  let rows := if name == "untold" then ["code = assembly.preparing { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }"] else
+  let rows := if name == "untold" then ["code = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }"] else
     ["telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }",
      "skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }",
-     "code = assembly.preparing { linux_process.runs(_, _), assembly.before(_, skip) }",
+     "code = assembly.preparing { assembly.before(_, skip) }",
      s!"once_1 = assembly.file[all] : assembly.file \{ assembly.piece_of[..1]({goal}, _) }",
      s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_skip, _) }) }) }"]
   let (out, written) ← laid place name [("exit", "last"), ("telling", "reporting"), ("skip", "skipping")] (exiting :: rows)
@@ -200,30 +200,30 @@ def astray (place : Path) (name : String) : IO (Array String) := do
   let start (rest : String) := s!"code = assembly.{rest}"
   let writes (n : Nat) := ["telling = assembly.pointing { assembly.before(_, assembly.syscall { assembly.before(_, leaving) }) }",
     s!"long = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, {n}), assembly.before(_, telling) }) }",
-    start "mov_di { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
+    start "mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
   let text (closed : Bool) (goal : String) :=
     let after := if closed then "assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }" else "leaving"
     let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_{w}, _) }) }) }"
     [s!"text = assembly.one \{ assembly.given(_, 58), assembly.before(_, {after}) }",
      "to_leave = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, text) }) }) }",
      "quoting = assembly.cited { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_leave) }) }) }",
-     start "citing { linux_process.runs(_, _), assembly.before(_, quoting) }",
+     start "citing { assembly.before(_, quoting) }",
      "once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
      goes 1 "to_leave" goal, goes 2 "quoting" "text"]
   let rows := match name with
     | "none" => ["look = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }) }",
-        start "popping { linux_process.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, look) }) }"]
-    | "end" => [start "pointing { linux_process.runs(_, _), assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }"]
-    | "count" => [start "taking { linux_process.runs(_, _), assembly.before(_, leaving) }"]
-    | "under" => [start "popping { linux_process.runs(_, _), assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }"]
+        start "popping { assembly.before(_, assembly.taking { assembly.before(_, look) }) }"]
+    | "end" => [start "pointing { assembly.before(_, assembly.stepping { assembly.before(_, leaving) }) }"]
+    | "count" => [start "taking { assembly.before(_, leaving) }"]
+    | "under" => [start "popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, assembly.popping { assembly.before(_, leaving) }) }) }) }"]
     | "long" => writes 2
     | "short" => writes 1
-    | "home" => [start "popping { linux_process.runs(_, _), assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }"]
+    | "home" => [start "popping { assembly.before(_, assembly.returning { assembly.before(_, leaving) }) }"]
     | "open" => text false "leaving"
     | "into" => text true "text"
     | "closed" => text true "leaving"
-    | _ => [start "preparing { linux_process.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }"]
-  let nouns := [("exit", "last"), ("leaving", "leaving"), ("telling", "reporting"), ("long", "lengthy"), ("look", "peering"), ("text", "letter"), ("to_leave", "heading"), ("quoting", "quoting")]
+    | _ => [start "preparing { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.jumping { assembly.before(_, leaving) }) }) }"]
+  let nouns := [("exit", "last"), ("leaving", "departing"), ("telling", "reporting"), ("long", "lengthy"), ("look", "peering"), ("text", "letter"), ("to_leave", "heading"), ("quoting", "quoting")]
   let (out, written) ← laid place s!"far_{name}" nouns
     (exiting :: "leaving = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }" :: rows)
   let short := out.map fun l => ((if l.startsWith "error: " then (l.drop 7).toString else l).splitOn " / thing:").headD ""
@@ -256,7 +256,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable.loadable {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _),"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _), linux_assembly.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/

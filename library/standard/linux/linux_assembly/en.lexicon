@@ -2,3 +2,9 @@ noun trap "trapped" of assembly.piece
 noun lasting "lasting" of assembly.piece
 noun opening "beginning" of assembly.piece
 noun leaving "leaving" of assembly.piece
+verb starts_with "start" s before with
+verb executes "execute" s
+verb doubts "doubt" s
+noun runner "running" of assembly.piece
+noun watched "watched" of assembly.piece
+noun asking "requesting" of assembly.piece

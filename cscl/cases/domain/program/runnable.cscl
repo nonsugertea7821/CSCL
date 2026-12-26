@@ -1,1 +1,1 @@
-runnable = executable.loadable { assembly.piece_of(code, _) }
+runnable = linux_executable.loaded { executable.entered(_, code) }

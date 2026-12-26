@@ -5,4 +5,6 @@ segment  = assembly.eight { assembly.given(_, 0), assembly.before(assembly.four 
 extent   = assembly.four { assembly.given(_, 0), assembly.before(assembly.two { assembly.given(_, 0), assembly.before(size { assembly.before(assembly.four { assembly.given(_, 0), assembly.before(assembly.two { assembly.given(_, 0), assembly.before(size { assembly.before(assembly.two { assembly.given(_, 0), assembly.before(assembly.four { assembly.given(_, 64), assembly.before(assembly.two { assembly.given(_, 0), assembly.before(assembly.two { assembly.given(_, 0), assembly.before(assembly.four { assembly.given(_, 64), assembly.before(assembly.two { assembly.given(_, 0), assembly.before(segment, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }
 preamble  = assembly.four { assembly.given(_, 0), assembly.before(assembly.two { assembly.given(_, 0), assembly.before(assembly.one { assembly.given(_, 16), assembly.before(assembly.one { assembly.given(_, 0), assembly.before(extent, _) }, _) }, _) }, _) }
 loadable = assembly.file { assembly.piece_of(preamble, _) }
-followed = linux_process.runner[all] : assembly.piece { assembly.before(preamble, _) }
+entrance = assembly.piece { entered(assembly.file, _) }
+held     = entrance[all] : entrance { assembly.piece_of(_, assembly.file { entered(_, _entrance) }) }
+followed = entrance[all] : entrance { assembly.before(preamble, _) }

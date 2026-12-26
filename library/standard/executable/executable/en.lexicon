@@ -10,3 +10,7 @@ verb measures "measure" s
 noun magic "magic" of assembly.piece
 noun entry "entering" of assembly.piece
 noun size "sizing" of assembly.piece
+verb entered "entered" done before by
+verb enters_at "enter" s before at
+noun open "open" of assembly.file
+noun entrance "entered" of assembly.piece
