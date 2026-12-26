@@ -165,3 +165,6 @@ verb compares "比べ" iru after o turned ga
 verb translated_from "訳" su after kara done turned o
 verb submitted_by "出" su after ga done turned o
 verb used_by "用い" iru after ga done turned o
+verb named_for "因" mu after ni turned ga
+noun module "部品"
+verb done_by "こな" su after ga done turned o

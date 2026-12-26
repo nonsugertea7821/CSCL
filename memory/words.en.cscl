@@ -166,3 +166,6 @@ verb compares "compare" s
 verb translated_from "translated" done before from
 verb submitted_by "submitted" done before by
 verb used_by "used" done before by
+verb named_for "named" done before for
+noun module "module" with s
+verb done_by "done" done before by
