@@ -673,3 +673,4 @@ proposal_usual = interpretation { because(usual_wanted), saying(must(word { stat
 proposal_reworded = report { because(proposal_usual), saying(word { states(proposal, _) }[1..] : usual) }
 restores     = morphism(heartbeat, record)
 heartbeat_restores = interpretation { because(heartbeat_works), saying(must(heartbeat[all] : heartbeat { restores(_, interpretation) })) }
+merge_requested = report { because(merge_proposed), saying(merge[1..] : merge { requested_by(_, proposal) }) }
