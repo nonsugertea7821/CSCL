@@ -335,3 +335,5 @@ guide_told = aim { because(guide_translated), saying(must(explanation[all] : exp
 submitted_by = morphism(proposal, human)
 proposal_closed = interpretation { because(proposal_wanted), saying(must(proposal[all] : proposal { submitted_by[..1](_, human) })) }
 proposal_made = report { because(proposal_wanted), saying(proposal[1..] : proposal { gathers(_, change) }) }
+proposal_alone = interpretation { because(proposal_wanted), saying(must(proposal[1..] : proposal { gathers[1](_, change) })) }
+proposal_split = report { because(proposal_alone), saying(proposal[1..] : proposal { gathers[1](_, change) }) }
