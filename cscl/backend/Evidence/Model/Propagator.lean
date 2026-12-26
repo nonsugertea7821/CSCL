@@ -211,8 +211,9 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
       for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh true
 
 /-- Propagation: build what follows by the rules, as far as each time only one thing is left that a line can go to. Nothing new is thought up:
-a thing that is not there yet is not made. -/
-partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 400 + 2 * d.elements.size) (fresh : Bool := false) : PartialModel := Id.run do
+a thing that is not there yet is not made. `close`: only what lies beside something that was told since is looked at; when that comes to rest, all is
+looked at once more, so nothing is missed. -/
+partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 400 + 2 * d.elements.size) (fresh : Bool := false) (close : Bool := d.strict) : PartialModel := Id.run do
   let start := d
   let mut d := d
   let mut changed := false
@@ -221,12 +222,14 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
     if seen != d.elements.size then
       kinds := d.byKind seen kinds
       seen := d.elements.size
-    let last := d.looked.getD k 0
+    let last := if close then max (d.looked.getD k 0) (d.glanced.getD k 0) else d.looked.getD k 0
     if let some ns := b.views[k]? then if 0 < last && d.base ≤ last && ns.all (d.changed.getD · 0 ≤ last) then continue
-    d := { d with looked := d.looked.insert k d.clock }
+    let beside := close && 0 < last && d.base ≤ last
+    d := if close then { d with glanced := d.glanced.insert k d.clock } else { d with looked := d.looked.insert k d.clock }
     -- To and fro: what is told along a row is passed on in one go, whichever way it was built.
     let places := b.places kinds s
     for i in (if tries % 2 == 0 then places else places.reverse) do
+      if beside && d.near.getD i 0 ≤ last && d.base ≤ last then continue
       if d.done.contains (k, i) then continue
       unless b.counts d s i [] true == some true do continue
       unless d.met.contains k do d := { d with met := d.met.insert k }
@@ -240,7 +243,9 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
   d := b.merge rules d
   let size (d : PartialModel) := d.whole.size + d.none'.size + d.elements.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
-  return if changed && 0 < tries then b.propagate rules d (tries - 1) fresh else d
+  if tries == 0 then return d
+  if changed then return b.propagate rules d (tries - 1) fresh d.strict
+  return if close then b.propagate rules d (tries - 1) fresh false else d
 
 /-- A law asks for a thing at a line of which there is at most one, there is no such line yet, and the thing is told by what it is itself:
 then there is no choice, and it is built. No more is built once there are more than `most`. One that is told by where it stands is looked for among those that are there, not made. -/

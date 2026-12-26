@@ -662,3 +662,4 @@ joins        = morphism(link, notion)
 link_wanted = interpretation { because(posit_wanted), saying(must(link { lays(domain, _) }[all] : link { joins(_, notion { posits(domain, _) }) })) }
 order_adopted = report { because(order_examined), saying(technique { adopts(work, _) }[1..] : technique { examines(record, _) }) }
 posit_kept = report { because(posit_wanted), meeting(posit_told), saying(domain { defines(library, _) }[all] : domain { posits(_, notion) }) }
+wait_cut = report { because(wait_spared), saying(evaluation[1..] : evaluation { detains[0](_, human) }) }

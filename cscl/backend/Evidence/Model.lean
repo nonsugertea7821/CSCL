@@ -33,21 +33,32 @@ structure PartialModel where
   changed : Std.HashMap Name Nat := {}
   base : Nat := 0
   looked : Std.HashMap Nat Nat := {}
+  /-- When something was last told at each thing or at one beside it; and when each rule was last looked at for these only. -/
+  near : Array Nat := #[]
+  glanced : Std.HashMap Nat Nat := {}
   /-- Two that have to be one are left as two: so it is seen what each was built for, where they cannot be one. -/
   apart : Bool := false
   /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be built, as long as there is a way that is sure. -/
   strict : Bool := false
 
 def PartialModel.touch (d : PartialModel) (r : Name) : PartialModel := { d with clock := d.clock + 1, changed := d.changed.insert r (d.clock + 1) }
+/-- Beside more than so many, one is not gone on from: a file is beside each of its bytes. -/
+def besideLimit : Nat := 16
+/-- Something is told at `i`: it and those beside it are marked. -/
+def PartialModel.mark (d : PartialModel) (i : Nat) : PartialModel :=
+  let near := if d.near.size < d.elements.size then d.near ++ Array.replicate (d.elements.size - d.near.size) 0 else d.near
+  let near := near.setIfInBounds i d.clock
+  let here := d.lines.getD i #[]
+  { d with near := if here.size ≤ besideLimit then here.foldl (fun a (_, _, j) => a.setIfInBounds j d.clock) near else near }
 /-- Everything may have changed. -/
 def PartialModel.anew (d : PartialModel) : PartialModel := { d with clock := d.clock + 1, base := d.clock + 1 }
 def PartialModel.add (d : PartialModel) (s : ModelElement) : PartialModel × Nat :=
   let d := d.touch (match s with | .thing n => n | _ => .anonymous)
-  ({ d with elements := d.elements.push s, lines := d.lines.push #[] }, d.elements.size)
+  (({ d with elements := d.elements.push s, lines := d.lines.push #[] } : PartialModel).mark d.elements.size, d.elements.size)
 def PartialModel.at' (d : PartialModel) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
 def PartialModel.line (d : PartialModel) (r : Name) (i j : Nat) : PartialModel :=
   if (d.at' i).contains (r, false, j) then d
-  else { d.touch r with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) }
+  else (({ d.touch r with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) } : PartialModel).mark i).mark j
 def PartialModel.number (d : PartialModel) (n : Nat) : PartialModel × Nat := match d.elements.findIdx? (· == .number n) with
   | some j => (d, j)
   | none => d.add (.number n)
@@ -95,7 +106,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
   | _, _ => none
 
 def PartialModel.never (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : PartialModel :=
-  if d.none'.contains (i, r, u) then d else { d.touch r with none' := d.none'.insert (i, r, u) }
+  if d.none'.contains (i, r, u) then d else ({ d.touch r with none' := d.none'.insert (i, r, u) } : PartialModel).mark i
 
 /-- The numbers that are built, and so many below and above each. -/
 def PartialModel.nearby (d : PartialModel) (below above : Nat) : List Nat :=
