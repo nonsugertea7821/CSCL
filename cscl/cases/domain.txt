@@ -23,7 +23,10 @@ error: [FAIL] domain:box / code:norm_not_met / norm:supplied_apart / rests_on:[n
 [INFO] standing:leaning / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:standard_apart / rests_on:[number, crate]
 [INFO] standing:lumped / refused:yes
-error: [FAIL] library:other/shelf / code:norm_not_met / norm:one_defined / supplies:[crate, box]
+error: [FAIL] domain:crate / code:norm_not_met / norm:own_name / rests_on:[]
+error: [FAIL] library:other/box / code:norm_not_met / norm:one_defined / supplies:[crate, box]
+[INFO] standing:misnamed / refused:yes
+error: [FAIL] domain:box / code:norm_not_met / norm:own_name / rests_on:[number]
 [INFO] standing:shallow / refused:yes
 uncaught exception: [FAIL] place:library/standard/box / code:not_in_a_library / wanted:library/source/library/domain
 [INFO] standing:twice / refused:yes
@@ -32,6 +35,15 @@ error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standar
 error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[number, crate]
 [INFO] standing:settled / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:settled_apart / rests_on:[number, crate]
+[INFO] joined:box_crate / refused:no
+[INFO] joined:crate_box / refused:yes
+error: [FAIL] domain:crate_box / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
+[INFO] joined:box_start / refused:yes
+error: [FAIL] domain:box_start / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
+error: [FAIL] domain:box_start / code:norm_not_met / norm:closes_other / rests_on:[box, crate]
+[INFO] joined:box_number / refused:yes
+error: [FAIL] domain:box_number / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
+error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_on:[box, crate]
 [OK] library:assembly / domain:assembly
 [OK] library:assembly / domain:assembly_processor
 [OK] library:calling / domain:calling
@@ -40,8 +52,7 @@ error: [FAIL] domain:box / code:norm_not_met / norm:settled_apart / rests_on:[nu
 [OK] library:execution / domain:execution
 [OK] library:linux / domain:linux
 [OK] library:linux / domain:linux_assembly
-[OK] library:linux / domain:linux_start
-[OK] library:linux / domain:system_linux
+[OK] library:linux / domain:linux_system
 [OK] library:linux_process / domain:linux_process
 [OK] library:number / domain:number
 [OK] library:portable / domain:portable
@@ -49,10 +60,9 @@ error: [FAIL] domain:box / code:norm_not_met / norm:settled_apart / rests_on:[nu
 [OK] library:system / domain:system
 [OK] library:system / domain:system_assembly
 [OK] library:system / domain:system_calling
-[OK] library:windows / domain:system_windows
 [OK] library:windows / domain:windows
 [OK] library:windows / domain:windows_assembly
-[OK] library:windows / domain:windows_start
+[OK] library:windows / domain:windows_system
 warning: [WARN] record:follows / code:already_follows / from:[crate.few]
 [INFO] facts:4 / hold_together:yes / size:1 / supposing:[box.guess]
 error: file:shop/shop.cscl / line:5 / [FAIL] record:leaked / code:contradicts / of:[vault.carried, vault.kept]

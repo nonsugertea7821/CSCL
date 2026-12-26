@@ -575,3 +575,7 @@ common_hosted = report { because(common_twice), saying(program { mentions[0](_, 
 seam_left    = report { because(seam_apart), saying(law { sways(kernel, _), shifts(processor, _) }[1..] : law { connects[0](_, interpretation) }) }
 seam_wanted  = interpretation { because(seam_left), saying(must(law { sways(kernel, _), shifts(processor, _) }[all] : law { connects[1..](_, interpretation) })) }
 seam_told    = aim { because(seam_wanted), saying(must(law { sways(kernel, _), shifts(processor, _) }[all] : law { connects[1..](_, interpretation) })) }
+titled_from  = morphism(directory, domain)
+titled       = directory { titled_from[2](_, domain) }
+title_wanted = interpretation { because(seam_left), saying(must(directory[all] : titled)) }
+title_held   = report { because(title_wanted), saying(directory[1..] : titled) }

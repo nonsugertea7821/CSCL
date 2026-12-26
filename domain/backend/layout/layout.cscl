@@ -20,7 +20,15 @@ backend       = domain { describes(_, language) }
 backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_on[0](_, backend) })
 
 bears       = morphism(domain, record)
-one_defined = must(library[all] : library { supplies[..1](_, domain { bears[0](_, interpretation) }) })
+defining    = domain { bears[0](_, interpretation) }
+one_defined = must(library[all] : library { supplies[..1](_, defining) })
+
+named_by    = morphism(domain, library)
+opens_with, closes_with = morphism(domain, domain)
+own_name    = must(defining { supplies(library, _) }[all] : defining { named_by(_, library { supplies(_, _defining) }) })
+crossing    = domain { supplies(library, _), bears(_, interpretation) }
+opens_own   = must(crossing[all] : crossing { opens_with(_, domain { rests_on(_crossing, _), supplies(library { supplies(_, _crossing) }, _) }) })
+closes_other = must(crossing[all] : crossing { closes_with(_, domain { rests_on(_crossing, _) }) })
 
 configuration = object
 settles       = morphism(configuration, domain)

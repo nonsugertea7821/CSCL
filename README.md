@@ -186,13 +186,18 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `system` | プログラムが頼むこと。OS の名は出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
 | `linux`、`windows` | その OS の依頼と、CPU の上での呼び方 |
-| `linux_process` | Linux が CPU の上でプログラムを始め、見張るときの約束 |
+| `linux_process` | Linux が CPU の上でプログラムを始め、見張るときの約束。Linux と CPU の両方で変わるので、解釈に書き直す予定 |
 | `processor`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
 | `number` | 数 |
 
-1 つのライブラリは、領域を多くても 1 つ定め、その領域から依存先への解釈を一緒に入れます。`library/standard/assembly/` には、領域 `assembly` と、解釈 `assembly_processor` があります。領域を定めず、ほかの領域への解釈だけを入れたものもライブラリです。
+ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。
+
+- ライブラリと同じ名前の領域（`library/standard/linux/linux`）
+- その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_system`）
+
+名前の両側の領域に、実際に依っていなければなりません。どれかを破ると断られます。
 
 ## このリポジトリで作業する
 

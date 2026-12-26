@@ -20,7 +20,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let (root, places) ← placesOf dir
   for n in name :: systems.map (s!"{name}_{·}") do
     if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{placeName p}"
-  for n in "system" :: systems.map (s!"system_{·}") do
+  for n in "system" :: systems.map (s!"{·}_system") do
     if (← standing places n).isEmpty then return fail "no_such_domain" s!"name:{n}"
   let lay (at' : System.FilePath) (file line word : String) : IO Unit := do
     IO.FS.createDirAll at'
@@ -28,7 +28,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
     IO.FS.writeFile (at' / "en.lexicon") (word ++ "\n")
   lay dir s!"{name}.cscl" "finish = system.ending { system.hands(_, 0) }" "noun finish \"goodbye\" of system.request"
   for s in systems do
-    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = system_{s}.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of assembly.file"
+    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = {s}_system.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of assembly.file"
   return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}]"]
 
 end Cscl

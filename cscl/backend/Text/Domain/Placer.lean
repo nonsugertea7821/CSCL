@@ -60,6 +60,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (supplies, restsOn, bundles) := (← word "supplies", ← word "rests_on", ← word "bundles")
   let describes ← word "describes"
   let (bears, settles) := (← word "bears", ← word "settles")
+  let (calledAfter, opens, closes) := (← word "named_by", ← word "opens_with", ← word "closes_with")
   let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : Drawing := {}
@@ -78,10 +79,15 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   for l in (supplied.map (·.1)).toList.eraseDups do
     let (d', j) := d.add (.thing (← word "library"))
     d := d'
-    for (m, i) in supplied do if m == l then d := d.line supplies j i
+    for (m, i) in supplied do if m == l then
+      d := d.line supplies j i
+      for (n, k) in domains do if k == i && l.endsWith s!"/{n}" then d := d.line calledAfter i j
     libraries := libraries.push (l, domains.filterMap (fun (n, _) => if library n == some l then some n else none), j)
     -- The libraries the language comes with are called by the word for it.
     if l.startsWith "standard/" then d := d.line bundles tongue j
+  -- What the name of a domain is made of: the names of two others.
+  for (n, i) in supplied.filterMap (fun (_, i) => domains.find? (·.2 == i)) do
+    for (a, j) in domains do for (b, k) in domains do if n == s!"{a}_{b}" then d := (d.line opens i j).line closes i k
   let mut under := #[]
   for (n, i) in domains do
     let on := domains.filter fun (m, _) => m != n && rests n m

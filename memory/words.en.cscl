@@ -260,6 +260,8 @@ noun kernel_library "hosting" of library
 verb sways "sway" s
 verb shifts "shift" s
 verb connects "connect" s
+verb titled_from "titled" done before from
+noun titled "titled" of directory
 verb requires "require" s
 verb sequences "sequence" s
 noun seam "seam" of law

@@ -262,8 +262,8 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
 def supplied (place : Path) : IO (Array String) := do
   let mut out := #[]
-  for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/shelf/box", "domain/crate"), ("leaning", "library/standard/shelf/box", "library/other/shelf/crate"),
-      ("lumped", "library/other/shelf/box", "library/other/shelf/crate"), ("shallow", "library/standard/box", ""),
+  for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box/box", "domain/crate"), ("leaning", "library/standard/box/box", "library/other/crate/crate"),
+      ("lumped", "library/other/box/box", "library/other/box/crate"), ("misnamed", "library/other/shelf/box", ""), ("shallow", "library/standard/box", ""),
       ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
@@ -279,6 +279,25 @@ def supplied (place : Path) : IO (Array String) := do
     if on.endsWith "number" then lay on ["zero = object"] ["noun zero \"zero\" with plural"]
     let said ← askOf (System.FilePath.mk s!"{dir}/{tried}") ""
     out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
+  return out
+
+/-- An interpretation in a library is called by the two domains it joins, that of its library before the other; and it rests on both. -/
+def joined (place : Path) : IO (Array String) := do
+  let mut out := #[]
+  for name in ["box_crate", "crate_box", "box_start", "box_number"] do
+    let dir := place / s!"joined_{name}"
+    freshly dir
+    copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
+    let lay (at' : String) (lines words : List String) : IO Unit := do
+      let to' := System.FilePath.mk s!"{dir}/library/other/{at'}"
+      IO.FS.createDirAll to'
+      IO.FS.writeFile (to' / "it.cscl") ("\n".intercalate lines ++ "\n")
+      IO.FS.writeFile (to' / "en.lexicon") ("\n".intercalate words ++ "\n")
+    lay "box/box" ["box = object"] ["noun box \"box\" with plural"]
+    lay "crate/crate" ["crate = object"] ["noun crate \"crate\" with plural"]
+    lay s!"box/{name}" ["lies_in = morphism(box.box, crate.crate)", "each = box.box[all] : box.box { lies_in[1](_, crate.crate) }"] ["verb lies_in \"lie\" s before in"]
+    let said ← askOf (dir / "library" / "other" / "box" / name) ""
+    out := out.push s!"[INFO] joined:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
   return out
 
 /-- The libraries the language comes with, read where they stand: there the laws of the layout hold them. Each is read with all it supplies. -/
@@ -330,7 +349,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, joined place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",

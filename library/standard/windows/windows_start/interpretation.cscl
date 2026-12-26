@@ -1,2 +1,0 @@
-begins   = system_assembly.begun[all] : system_assembly.begun { assembly.before(portable.preamble, _) }
-started  = portable.loadable { system_assembly.performs(_, system.request) }

@@ -16,3 +16,8 @@ noun backend "inner" of domain
 verb bears "bear" s
 noun configuration "configuration" with plural
 verb settles "settle" s
+noun defining "defining" of domain
+noun crossing "crossing" of domain
+verb named_by "named" done before by
+verb opens_with "open" s before with
+verb closes_with "close" s before with
