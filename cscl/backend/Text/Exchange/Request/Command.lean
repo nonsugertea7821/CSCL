@@ -92,6 +92,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
             logErrorAt p m!"[FAIL] domain:{n} / code:norm_not_met / norm:{r.name.said} / rests_on:[{", ".intercalate on.toList}]"
+      for (m, f, ends, i) in l.relations do
+        for r in l.rules do
+          if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
+            logErrorAt p m!"[FAIL] file:{f} / of:{m.said} / code:norm_not_met / norm:{r.name.said} / between:[{", ".intercalate (ends.map (·.said)).toList}]"
       for (n, on, i) in l.libraries do
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then

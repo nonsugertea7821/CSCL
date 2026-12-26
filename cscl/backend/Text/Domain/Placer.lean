@@ -44,6 +44,8 @@ structure Placed where
   claims : Array (Name × String × Array String × Nat)
   domains : Array (String × Array String × Nat)
   libraries : Array (String × Array String × Nat)
+  /-- The morphisms that are declared, each with the file it is declared in and the two it goes between. -/
+  relations : Array (Name × String × Array Name × Nat)
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
@@ -61,6 +63,8 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let describes ← word "describes"
   let (bears, settles) := (← word "bears", ← word "settles")
   let (calledAfter, opens, closes) := (← word "named_by", ← word "opens_with", ← word "closes_with")
+  let (sort, relation) := (← word "sort", ← word "relation")
+  let (declares, relates, joins) := (← word "declares", ← word "relates", ← word "joins")
   let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : PartialModel := {}
@@ -93,6 +97,23 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
     let on := domains.filter fun (m, _) => m != n && rests n m
     for (_, k) in on do d := d.line restsOn i k
     under := under.push (n, on.map (·.1), i)
+  -- What each source declares: its objects, and its morphisms with the two objects they go between. The word for numbers is an object too.
+  let known : Book := entries.getState env
+  let mut objects : Array (Name × Nat) := #[]
+  for (n, i) in domains do
+    let mine := (files.filter (·.name == n)).flatMap (·.declares) ++ (known.filter fun e => e.number && e.name.getPrefix.componentsRev.head? == some (.mkSimple n)).map (·.name)
+    for o in mine do if (known.find? (·.name == o)).any (·.ends.isNone) then
+      let (d', j) := d.add (.thing sort)
+      d := d'.line declares i j
+      objects := objects.push (o, j)
+  let mut relations := #[]
+  for f in files do for (n, i) in domains do if n == f.name then for r in f.declares do
+    if let some (x, y) := (known.find? (·.name == r)).bind (·.ends) then
+      let ends := #[x, y].map fun e => (known.above e).getLast?.getD e
+      let (d', j) := d.add (.thing relation)
+      d := d'.line relates i j
+      for (o, k) in objects do if ends.contains o then d := d.line joins j k
+      relations := relations.push (r, n, ends, j)
   let mut claims := #[]
   for f in files do
     let (d', i) := d.add (.thing file)
@@ -107,7 +128,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       for (n, k) in domains do if n == f.name then d := d.line bears k j
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
-  return { book, rules, model := d, claims, domains := under, libraries }
+  return { book, rules, model := d, claims, domains := under, libraries, relations }
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=

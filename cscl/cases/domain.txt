@@ -35,6 +35,11 @@ error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standar
 error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[number, crate]
 [INFO] standing:settled / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:settled_apart / rests_on:[number, crate]
+[INFO] standing:barren / refused:yes
+error: [FAIL] domain:box / code:norm_not_met / norm:founded / rests_on:[number]
+error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:rooted / between:[number.integer, number.integer]
+[INFO] standing:borrowed / refused:yes
+error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:rooted / between:[number.integer, number.integer]
 [INFO] joined:box_crate / refused:no
 [INFO] joined:crate_box / refused:yes
 error: [FAIL] domain:crate_box / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
@@ -152,7 +157,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / without:[assembly.settled] / supposing:[linux_assembly.doubts_1, linux_assembly.doubts_3]
 [OK] program:unpromised / exits_with:42
-[INFO] facts:231 / hold_together:yes
+[INFO] facts:232 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.work_7, linux_assembly.level_2, linux_assembly.doubts_1, linux_assembly.doubts_2, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -177,7 +182,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
-[INFO] facts:232 / hold_together:yes
+[INFO] facts:233 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.scant_1, linux_assembly.mistrusts_1, linux_assembly.ends_1, linux_assembly.work_7, linux_assembly.level_2, linux_assembly.doubts_1, linux_assembly.doubts_2, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
@@ -208,7 +213,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-[INFO] facts:238 / hold_together:yes
+[INFO] facts:239 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.scant_1, linux_assembly.mistrusts_1, linux_assembly.ends_1, linux_assembly.work_7, linux_assembly.level_2, linux_assembly.doubts_1, linux_assembly.doubts_2, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
