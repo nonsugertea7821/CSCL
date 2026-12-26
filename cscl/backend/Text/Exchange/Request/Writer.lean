@@ -111,10 +111,10 @@ theorem idle_left_out {R D : Type} [DecidableEq R] (act : R → D → D) (on : D
     · next g => exact idle_left_out act on r rs n _ (h.2 g)
     · rfl
 
-/-- Of which of these is it known without drawing again that the drawing is the same without them? Those under which nothing ever came, by `idle_left_out`:
-drawing is to go through the rules time and again, and such a one does nothing at its turn. One that gives a limit, or tells of what is shared, is asked
+/-- Of which of these is it known without building again that the model is the same without them? Those under which nothing ever came, by `idle_left_out`:
+building is to go through the rules time and again, and such a one does nothing at its turn. One that gives a limit, or tells of what is shared, is asked
 of by the others too, so it is not counted here. -/
-def Book.idleIn (b : Book) (facts : Array Record) (d : Drawing) : Array Name :=
+def Book.idleIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Name :=
   let ruling := facts.filter fun r => r.what.all && !r.what.denied
   let speaks (t : Target) := match b.deep t with
     | .con _ es => es.any fun (.mk _ _ _ x) => (match x with | .con _ fs => fs.any fun (.mk _ _ _ y) => (match y with | .outer .. => true | _ => false) | _ => false)
@@ -143,7 +143,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
   unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
     fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let some (d, _) := b.drawing (.word w) (Book.rules facts b true) | fail "code:not_drawn"
+  let some (d, _) := b.findModel (.word w) (Book.rules facts b true) | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
   let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
   -- Each way a line was found by leads to one thing only.
@@ -155,7 +155,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     let (x, y) ← ends r
     needed (each (if u then y else x) (if u then y else x) (.mk (.most 1) r u k)) s!"code:may_have_two / of:{r.said} / at:{(root (if u then y else x)).said}"
   let along (i : Nat) (r : Name) (u : Bool) := (d.at' i).toList.filterMap fun (r', u', j) => if r == r' && u == u' then some j else none
-  let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => match (d.spots[j]? : Option Spot) with | some (Spot.number n) => some n | _ => none
+  let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => match (d.elements[j]? : Option ModelElement) with | some (ModelElement.number n) => some n | _ => none
   -- What is told of each byte: one place and one value, as numbers.
   let mut told : Array (Nat × Nat × Nat) := #[]
   for i in along 0 has true do
@@ -174,15 +174,15 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       -- The first thing of which it does not hold, by the numbers that are told of it.
       let sight := b.bare.sight
       let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
-      let at' := (List.range d.spots.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
-      let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.spots[j]? with
-        | some (Spot.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
+      let at' := (List.range d.elements.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
+      let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.elements[j]? with
+        | some (ModelElement.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
       -- Of the other domains, those without which it would hold: what is wanted, and how it is interpreted, are looked at first.
       let idle := b.idleIn facts d
       let looks := (facts.filter fun c => c.name.getPrefix != r.name.getPrefix).map fun c => (c, Task.spawn fun _ => Id.run do
         if idle.contains c.name then return false
         let left := facts.filter (·.name != c.name)
-        let some (e, _) := b.drawing (.word w) (Book.rules left b true) (bound := some (2 * d.spots.size)) | return false
+        let some (e, _) := b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size)) | return false
         return left.all fun x => b.holdsIn e x.what != some false)
       let against := looks.filterMap fun (c, l) => if l.get then some c else none
       let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
@@ -218,19 +218,19 @@ What the domain of the bytes says of its own words, and those below it of theirs
 def grantedIn (w has at' worth : Name) : CommandElabM (Array Name × Array Name) := do
   let b := Book.bare (entries.getState (← getEnv))
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let bytes (d : Drawing) : List (Nat × Nat) :=
+  let bytes (d : PartialModel) : List (Nat × Nat) :=
     let number (i : Nat) (r : Name) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) =>
-      if r == r' && !u then match (d.spots[j]? : Option Spot) with | some (Spot.number n) => some n | _ => none else none
+      if r == r' && !u then match (d.elements[j]? : Option ModelElement) with | some (ModelElement.number n) => some n | _ => none else none
     let of := (d.at' 0).toList.filterMap fun (r, u, i) => if r == has && u then some ((number i at').getD 0, (number i worth).getD 256) else none
     of.mergeSort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 ≤ y.2)
-  let some (whole, _) := b.drawing (.word w) (Book.rules facts b true) | return (#[], #[])
+  let some (whole, _) := b.findModel (.word w) (Book.rules facts b true) | return (#[], #[])
   let (idle, all, whole) := (b.idleIn facts whole, whole, bytes whole)
   let below := (facts.filter (·.name.getPrefix == has.getPrefix)).foldl (init := [has.getPrefix]) fun l r =>
     ((b.flat r.what.subject).1 :: b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says).foldl (fun l n => if l.contains n.getPrefix then l else n.getPrefix :: l) l
   let far := facts.filter fun r => !below.contains r.name.getPrefix
   let looks := far.map fun r => (r.name, Task.spawn fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
-    let some (d, _) := if idle.contains r.name then some (all, 0) else b.drawing (.word w) (Book.rules left b true) (bound := some (2 * all.spots.size)) | return false
+    let some (d, _) := if idle.contains r.name then some (all, 0) else b.findModel (.word w) (Book.rules left b true) (bound := some (2 * all.elements.size)) | return false
     return bytes d == whole && (b.holdsIn d r.what != some true ||
       left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false))
   let found := looks.filterMap fun (n, l) => if l.get then some n else none

@@ -13,7 +13,7 @@ namespace Cscl
 /-- A case in which the premises hold, and `s` does (`holds`) or does not. Where there is one, no proof of the opposite can be. -/
 def case (rs : Array Record) (s : Statement) (holds : Bool) : CommandElabM (Option (Nat × List String)) := do
   let b : Book := entries.getState (← getEnv)
-  return World.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b) [s.subject, s.says]
+  return FiniteModel.find b (rs.map (·.what)) (fun w => do let f ← w.says s; return [if holds then f else .not f]) (s.homs b) [s.subject, s.says]
 
 /-- Look for a case against the statement and for one of it; a proof is looked for only where there is none.
 `UNPROVED`: no proof was found, which does not say that there is none, unless there is a case in which it fails. -/

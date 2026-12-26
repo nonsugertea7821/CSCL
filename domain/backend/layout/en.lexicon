@@ -21,3 +21,9 @@ noun crossing "crossing" of domain
 verb named_by "named" done before by
 verb opens_with "open" s before with
 verb closes_with "close" s before with
+noun sort "sort" with plural
+noun relation "relation" with plural
+verb declares "declare" s
+verb relates "relate" s
+verb joins "join" s
+noun founding "founding" of domain

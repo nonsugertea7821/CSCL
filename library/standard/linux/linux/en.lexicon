@@ -1,3 +1,5 @@
+noun service "service" with plural
+verb invokes "invoke" s
 verb exits "exit" s
 noun exiting "exiting" of calling.call
 noun process "process" with plural

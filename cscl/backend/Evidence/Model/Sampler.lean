@@ -10,19 +10,19 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- That a morphism goes from one thing to another, by the number of the pair; or how many of some hold. -/
-inductive Holds where
+inductive Constraint where
   | link (v : Nat)
-  | not (f : Holds)
-  | count (lo : Nat) (hi : Option Nat) (fs : List Holds)
+  | not (f : Constraint)
+  | count (lo : Nat) (hi : Option Nat) (fs : List Constraint)
   deriving Inhabited
 
-def Holds.and (fs : List Holds) : Holds := .count fs.length none fs
-def Holds.or (fs : List Holds) : Holds := .count 1 none fs
+def Constraint.and (fs : List Constraint) : Constraint := .count fs.length none fs
+def Constraint.or (fs : List Constraint) : Constraint := .count 1 none fs
 
 /-- What is settled so far of each pair. -/
-abbrev Settled := Array (Option Bool)
+abbrev Assignment := Array (Option Bool)
 
-partial def Holds.known (a : Settled) : Holds → Option Bool
+partial def Constraint.known (a : Assignment) : Constraint → Option Bool
   | .link v => a[v]!
   | .not f => (f.known a).map (!·)
   | .count lo hi fs =>
@@ -31,7 +31,7 @@ partial def Holds.known (a : Settled) : Holds → Option Bool
     else if lo ≤ yes && hi.all (yes + open' ≤ ·) then some true else none
 
 /-- Settle what has to be so for `f` to be `want`; `none` when it cannot be. -/
-partial def Holds.force (want : Bool) (a : Settled) : Holds → Option Settled
+partial def Constraint.force (want : Bool) (a : Assignment) : Constraint → Option Assignment
   | .link v => match a[v]! with
     | none => some (a.set! v (some want))
     | some b => if b == want then some a else none
@@ -52,20 +52,20 @@ partial def Holds.force (want : Bool) (a : Settled) : Holds → Option Settled
         if yes + left.length == lo then all true else if hi == some yes then all false else some a
 
 /-- A pair that is still open and bears on `f`. -/
-partial def Holds.open? (a : Settled) : Holds → Option Nat
+partial def Constraint.open? (a : Assignment) : Constraint → Option Nat
   | .link v => if a[v]!.isNone then some v else none
   | .not f => f.open? a
   | f@(.count _ _ fs) => if (f.known a).isSome then none else fs.findSome? (·.open? a)
 
-partial def settleAll (fs : List Holds) (a : Settled) : Option Settled := do
+partial def propagateAll (fs : List Constraint) (a : Assignment) : Option Assignment := do
   let b ← fs.foldlM (fun a f => f.force true a) a
-  if b == a then return b else settleAll fs b
+  if b == a then return b else propagateAll fs b
 
 /-- A way for all to hold, within so many tries. -/
-partial def search (fs : List Holds) (a : Settled) : StateM Nat (Option Settled) := do
+partial def search (fs : List Constraint) (a : Assignment) : StateM Nat (Option Assignment) := do
   if (← get) == 0 then return none
   modify (· - 1)
-  let some a := settleAll fs a | return none
+  let some a := propagateAll fs a | return none
   match fs.findSome? (·.open? a) with
   | none => return if fs.all (·.known a == some true) then some a else none
   | some v =>
@@ -74,24 +74,24 @@ partial def search (fs : List Holds) (a : Settled) : StateM Nat (Option Settled)
 
 /-- `size` things of each object, some numbers, and the pairs of each morphism. The numbers are those that are written, and as many
 others as there are things: of a number that is not written, nothing is said but that it is another. -/
-structure World where
+structure FiniteModel where
   book : Book
   size : Nat
   numbers : Array Nat := #[]
   homs : Array (Name × Name × Name)
 
-def World.wide (w : World) : Nat := max w.size w.numbers.size
-def World.pair (w : World) (h i j : Nat) : Nat := (h * w.wide + i) * w.wide + j
-def World.things (w : World) (t : Target) : List Nat := List.range (if w.book.numeric t then w.numbers.size else w.size)
+def FiniteModel.wide (w : FiniteModel) : Nat := max w.size w.numbers.size
+def FiniteModel.pair (w : FiniteModel) (h i j : Nat) : Nat := (h * w.wide + i) * w.wide + j
+def FiniteModel.things (w : FiniteModel) (t : Target) : List Nat := List.range (if w.book.numeric t then w.numbers.size else w.size)
 
 mutual
 /-- That the `i`th thing falls under the concept. `none`: it speaks of sentences, which are not looked at here. -/
-partial def World.fits (w : World) (t : Target) (i : Nat) (out : List Nat := []) : Option Holds := do
+partial def FiniteModel.fits (w : FiniteModel) (t : Target) (i : Nat) (out : List Nat := []) : Option Constraint := do
   return .and (← (w.book.flat t).2.mapM (w.fitsDif (w.book.flat t).1 · i out))
-partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) (out : List Nat) : Option Holds := do
+partial def FiniteModel.fitsDif (w : FiniteModel) (own : Name) (d : Dif) (i : Nat) (out : List Nat) : Option Constraint := do
   let .mk q f turned t := d
   let h ← w.homs.findIdx? (·.1 == f)
-  let line (j : Nat) := Holds.link (if turned then w.pair h j i else w.pair h i j)
+  let line (j : Nat) := Constraint.link (if turned then w.pair h j i else w.pair h i j)
   let (lo, hi) := q.bounds
   match t with
   | .itself =>
@@ -104,18 +104,24 @@ partial def World.fitsDif (w : World) (own : Name) (d : Dif) (i : Nat) (out : Li
   | t => return .count lo hi (← (w.things t).mapM fun j => return .and [line j, ← w.fits t j (i :: out)])
 end
 
-def World.says (w : World) (s : Statement) : Option Holds := do
+/-- How much there would be to write out for a thing that falls under the concept: all ways there are, for each that is spoken of within another. -/
+partial def FiniteModel.weight (w : FiniteModel) (t : Target) : Nat := match t with
+  | .word _ | .con .. => (w.book.flat t).2.foldl (init := 1) fun n (.mk _ _ _ x) => n + (match x with | .word _ | .con .. => (w.things x).length * w.weight x | _ => 1)
+  | _ => 1
+
+def FiniteModel.says (w : FiniteModel) (s : Statement) : Option Constraint := do
   let each ← (w.things s.subject).mapM fun i => do
     let (a, b) := (← w.fits s.subject i, ← w.fits s.says i)
     let b := if s.denied then .not b else b
-    return if s.all then Holds.or [.not a, b] else .and [a, b]
+    return if s.all then Constraint.or [.not a, b] else .and [a, b]
   return if s.all then .and each else .or each
 
 def sizeLimit : Nat := 4
 def tryLimit : Nat := 400
+def weightLimit : Nat := 100000
 
 /-- The least number of things of each object with which the premises hold and `more` too, and the pairs there. -/
-def World.find (b : Book) (premises : Array Statement) (more : World → Option (List Holds)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
+def FiniteModel.find (b : Book) (premises : Array Statement) (more : FiniteModel → Option (List Constraint)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
   let grow (hs : List Name) := (hs ++ hs.flatMap fun h => match (b.find? (·.name == h)).bind (·.ends) with
     | some (x, y) => b.morphismsOf (.word x) ++ b.morphismsOf (.word y)
     | none => []).eraseDups
@@ -126,10 +132,12 @@ def World.find (b : Book) (premises : Array Statement) (more : World → Option 
   let written := (told ++ premises.toList.flatMap fun s => [s.subject, s.says]).flatMap b.numbersIn |>.eraseDups
   ((List.range sizeLimit).map (· + 1)).findSome? fun size => do
     let others := ((List.range (written.length + size)).filter (!written.contains ·)).take size
-    let w : World := { book := b, size, numbers := if homs.any fun (_, x, y) => b.numeric (.word x) || b.numeric (.word y) then (written ++ others).toArray else #[], homs := homs.toArray }
+    let w : FiniteModel := { book := b, size, numbers := if homs.any fun (_, x, y) => b.numeric (.word x) || b.numeric (.word y) then (written ++ others).toArray else #[], homs := homs.toArray }
+    -- Where it speaks of more things within one another than can be written out, nothing is looked for.
+    guard (premises.all fun s => (w.things s.subject).length * (w.weight s.subject + w.weight s.says) ≤ weightLimit)
     -- What a morphism goes from and to may be a defined concept.
     let ends ← homs.zipIdx.flatMapM fun ((_, x, y), h) => (w.things (.word x)).flatMapM fun i => (w.things (.word y)).mapM fun j => do
-      return Holds.or [.not (.link (w.pair h i j)), .and [← w.fits (.word x) i, ← w.fits (.word y) j]]
+      return Constraint.or [.not (.link (w.pair h i j)), .and [← w.fits (.word x) i, ← w.fits (.word y) j]]
     let all := (← more w) ++ (← premises.toList.mapM w.says) ++ ends
     let a ← ((search all (Array.replicate (homs.length * w.wide * w.wide) none)).run tryLimit).1
     -- What is left open does not matter; without it, all has to hold still.

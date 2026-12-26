@@ -73,7 +73,7 @@ partial def Book.numbersIn (b : Book) (t : Target) : List Nat := match t with
 def Quant.bounds : Quant → Nat × Option Nat
   | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
 
-/-- The entries that say what a word is, without the texts and the rules of the grammar: all that a drawing asks for. -/
+/-- The entries that say what a word is, without the texts and the rules of the grammar: all that a model asks for. -/
 def Book.bare (b : Book) : Book := b.filter fun e => e.form.isSome || e.ends.isSome || e.number || e.successor || e.order
 
 def Book.isWord (b : Book) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false

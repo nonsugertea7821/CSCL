@@ -46,7 +46,7 @@ noun solver "solver" of part
 noun prover "prover" of part
 noun swapper "swapper" of part
 noun viewer "viewer" of part
-noun drawer "drawer" of part
+noun propagator "propagator" of part
 noun finder "finder" of part
 noun holder "holder" of part
 noun sampler "sampler" of part

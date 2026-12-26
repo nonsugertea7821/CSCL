@@ -53,10 +53,10 @@ pub fn said(transcript: &str) -> Vec<String> {
     out
 }
 
-/// Is it a notice of the system, and nothing the person said?
+/// Is it a notice of the system or the answer of an agent, and nothing the person said?
 pub fn notice(prompt: &str) -> bool {
     let p = prompt.trim_start();
-    p.starts_with("<task-notification>") || p.starts_with("[SYSTEM NOTIFICATION")
+    ["<task-notification>", "[SYSTEM NOTIFICATION", "<agent-message "].iter().any(|s| p.starts_with(s))
 }
 
 pub fn asks(message: &str) -> bool {
@@ -114,7 +114,7 @@ mod tests {
     }
     #[test]
     fn a_notice_is_no_utterance() {
-        assert!(notice(" <task-notification>\n<task-id>x") && notice("[SYSTEM NOTIFICATION - NOT USER INPUT]") && !notice("通知を直して"));
+        assert!(notice(" <task-notification>\n<task-id>x") && notice("[SYSTEM NOTIFICATION - NOT USER INPUT]") && notice("<agent-message from=\"a1\">\n[Subagent hand-back] x") && !notice("通知を直して"));
     }
     #[test]
     fn asking() {

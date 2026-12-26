@@ -256,7 +256,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ assembly.piece_of(executable.preamble, _), linux_assembly.executes(linux.process, _),"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -264,7 +264,8 @@ def supplied (place : Path) : IO (Array String) := do
   let mut out := #[]
   for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box/box", "domain/crate"), ("leaning", "library/standard/box/box", "library/other/crate/crate"),
       ("lumped", "library/other/box/box", "library/other/box/crate"), ("misnamed", "library/other/shelf/box", ""), ("shallow", "library/standard/box", ""),
-      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate")] do
+      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate"),
+      ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", "")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
     copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
@@ -274,7 +275,10 @@ def supplied (place : Path) : IO (Array String) := do
       IO.FS.writeFile (to' / "it.cscl") ("\n".intercalate lines ++ "\n")
       IO.FS.writeFile (to' / "en.lexicon") ("\n".intercalate words ++ "\n")
     let under := if on.endsWith "crate" then ["lies_in = morphism(box, crate.crate)"] else []
-    lay tried (["box = object", "sized = morphism(box, number.integer)"] ++ under) (["noun box \"box\" with plural", "verb sized \"measure\" s"] ++ under.map fun _ => "verb lies_in \"lie\" s before in")
+    -- One that declares no object of its own, and one whose morphism goes between what others declare.
+    let own := if name == "barren" then [] else ["box = object"]
+    let sized := if ["barren", "borrowed"].contains name then "sized = morphism(number.integer, number.integer)" else "sized = morphism(box, number.integer)"
+    lay tried (own ++ [sized] ++ under) ((own.map fun _ => "noun box \"box\" with plural") ++ ["verb sized \"measure\" s"] ++ under.map fun _ => "verb lies_in \"lie\" s before in")
     if on.endsWith "crate" then lay on ["crate = object"] ["noun crate \"crate\" with plural"]
     if on.endsWith "number" then lay on ["zero = object"] ["noun zero \"zero\" with plural"]
     let said ← askOf (System.FilePath.mk s!"{dir}/{tried}") ""

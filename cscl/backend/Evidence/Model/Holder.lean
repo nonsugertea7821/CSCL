@@ -1,7 +1,7 @@
 import Evidence.Model.Finder
 import Meaning.Statement
 
-/-! Takes a drawing and tells whether statements hold in it; gives one in which they do. -/
+/-! Takes a model and tells whether statements hold in it; gives one in which they do. -/
 
 set_option autoImplicit false
 
@@ -23,20 +23,20 @@ def Book.rules (rs : Array Record) (b : Book) (each : Bool := false) : List (Tar
     | d => [d])
   joined
 
-/-- Does the statement, its words written out, hold in the drawing? -/
-def Sight.holdsIn (b : Sight) (d : Drawing) (s : Statement) : Option Bool := do
-  let each ← (List.range d.spots.size).mapM fun i => do
+/-- Does the statement, its words written out, hold in the model? -/
+def Sight.holdsIn (b : Sight) (d : PartialModel) (s : Statement) : Option Bool := do
+  let each ← (List.range d.elements.size).mapM fun i => do
     if !(← b.counts d s.subject i []) then return s.all
     return (← b.counts d s.says i []) != s.denied
   return if s.all then each.all id else each.any id
 
-/-- Does the statement hold in the drawing? -/
-def Book.holdsIn (b : Book) (d : Drawing) (s : Statement) : Option Bool :=
+/-- Does the statement hold in the model? -/
+def Book.holdsIn (b : Book) (d : PartialModel) (s : Statement) : Option Bool :=
   b.sight.holdsIn d { s with subject := b.deep s.subject, says := b.deep s.says }
 
 /-- Do they all hold in it? What the words stand for is looked up once for all of them. -/
-def Sight.allHold (sight : Sight) (d : Drawing) (rs : List Record) : Option Bool := rs.allM fun r => sight.holdsIn d r.what
-def Book.allHold (b : Book) (d : Drawing) (rs : List Record) : Option Bool := b.sight.allHold d rs
+def Sight.allHold (sight : Sight) (d : PartialModel) (rs : List Record) : Option Bool := rs.allM fun r => sight.holdsIn d r.what
+def Book.allHold (b : Book) (d : PartialModel) (rs : List Record) : Option Bool := b.sight.allHold d rs
 
 /-- How many things and numbers it speaks of. -/
 partial def Target.parts : Target → Nat
@@ -52,7 +52,7 @@ partial def Dif.unbarred : Dif → Dif
   | .mk q r u t => .mk (if q == .no then .some else q) r u t.unbarred
 end
 
-/-- Where laws tell two cases apart of which one denies what the other says, a drawing falls into the one that denies, as nothing is drawn
+/-- Where laws tell two cases apart of which one denies what the other says, a model falls into the one that denies, as nothing is built
 that is not asked for. These are the other ones: what is of the genus is of that kind. -/
 def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
   let heads := (rs.toList.filter (·.what.all)).filterMap fun r => match r.what.subject with
@@ -62,17 +62,17 @@ def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
     let one := Target.con g ds
     if heads.any fun (h, es) => !one.beq (.con h es) && one.beq (Target.con h es).unbarred then some (.word g, ds) else none
 
-/-- Is there a drawing of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. `suppose` only
-guides the drawing: that it holds is not asked. -/
-def Book.drawnWith (b : Book) (rs : Array Record) (s : Target) (more : Drawing → Option Bool := fun _ => some true) (fresh : Bool := false)
+/-- Is there a model of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. `suppose` only
+guides the model: that it holds is not asked. -/
+def Book.hasModelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)
     (suppose : List (Target × List Dif) := []) : Bool :=
   let b := b.bare
-  ((b.drawing s (suppose ++ Book.rules rs b) (grown := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
+  ((b.findModel s (suppose ++ Book.rules rs b) (branching := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
 
-/-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be drawn. -/
-def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × Drawing) :=
+/-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be built. -/
+def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × PartialModel) :=
   let b := b.bare
-  let found := [false, true].filterMap fun fresh => (b.drawing s (Book.rules rs b) (grown := true) (fresh := fresh) (apart := true)).map fun (d, _) =>
+  let found := [false, true].filterMap fun fresh => (b.findModel s (Book.rules rs b) (branching := true) (fresh := fresh) (apart := true)).map fun (d, _) =>
     ((rs.toList.filter fun r => b.holdsIn d r.what != some true).map (·.name), b.holdsIn d also != some true, d)
   found.foldl (fun least x => match least with | some y => if x.1.length < y.1.length then some x else least | none => some x) none
 

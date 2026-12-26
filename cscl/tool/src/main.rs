@@ -2,6 +2,7 @@
 //! turn whether the memory was kept and the checks pass.
 mod guard;
 mod line;
+mod naming;
 mod parts;
 mod turn;
 use line::line;
@@ -37,9 +38,16 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 /// The content of the work tree, as one name.
 fn tree(root: &Path) -> String {
+    tree_without(root, &[])
+}
+
+/// What the check of the language does not read; of the memory it reads the canon alone.
+const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl"];
+
+fn tree_without(root: &Path, left_out: &[&str]) -> String {
     let index = std::env::temp_dir().join(format!("cscl_index_{}", std::process::id()));
     let with = |args: &[&str]| Command::new("git").args(args).current_dir(root).env("GIT_INDEX_FILE", &index).output().ok().filter(|o| o.status.success());
-    let t = with(&["add", "-A"]).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let t = with(&["add", "-A"]).filter(|_| left_out.is_empty() || with(&[&["rm", "-q", "--cached", "--ignore-unmatch", "--"], left_out].concat()).is_some()).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
     let _ = std::fs::remove_file(&index);
     t.unwrap_or_default()
 }
@@ -56,11 +64,18 @@ fn rows<'a>(out: &'a str, mark: &str) -> Vec<&'a str> {
 
 /// Everything a change has to pass before it leaves this machine.
 fn check(root: &Path, transcript: &str) -> Vec<String> {
+    // The same content was found good once: nothing is looked at again for a record that was added.
+    let (held, read_by_it) = (root.join(".cache/passed_language"), tree_without(root, UNREAD));
+    let known = !read_by_it.is_empty() && read(&held).lines().any(|l| l == read_by_it);
     let (code, mem) = std::thread::scope(|s| {
-        let code = s.spawn(|| run(root, "sh", &["cscl/run.sh", "check"]));
+        let code = s.spawn(|| if known { (true, String::new()) } else { run(root, "sh", &["cscl/run.sh", "check"]) });
         let mem = memory(root);
         (code.join().unwrap(), mem)
     });
+    // Only if nothing it reads was changed under it.
+    if code.0 && !known && read_by_it == tree_without(root, UNREAD) {
+        pass(&held, &read_by_it);
+    }
     let mut bad: Vec<String> = vec![];
     if !code.0 {
         bad.extend(rows(&code.1, "[FAIL]").iter().map(|l| l.to_string()));
@@ -114,6 +129,14 @@ fn kinds(root: &Path) -> (usize, usize) {
     (turn::count(&log, "interpretation"), turn::count(&log, "report"))
 }
 
+/// What there is to ask of the names that are new since `base`, or since the last push.
+fn newly_named(root: &Path, base: &str) -> Option<naming::Asking> {
+    let git = |a: &[&str]| git(root, a);
+    let there = |r: &str| run(root, "git", &["rev-parse", "--verify", "-q", r]).0;
+    let base = if !base.is_empty() { base } else if there("@{upstream}") { "@{upstream}" } else { "origin/main" };
+    there(base).then(|| naming::asking(root, &git, base))
+}
+
 fn hook() -> i32 {
     let mut s = String::new();
     let _ = std::io::stdin().read_to_string(&mut s);
@@ -150,6 +173,19 @@ fn hook() -> i32 {
         "PreToolUse" => {
             let c = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
             let deny = |reason: String| println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
+            if d.pointer("/tool_input/subagent_type").and_then(|x| x.as_str()) == Some(naming::REVIEWER) {
+                // Whatever was written for the reviewer, it gets what the tool lays out: the one who gave the names has no word in it.
+                match newly_named(&root, "").filter(|a| !a.empty()) {
+                    None => deny(line("INFO", &[("hook", "naming"), ("to_ask", "0")])),
+                    Some(a) => {
+                        let mut input = d["tool_input"].clone();
+                        input["prompt"] = json!(a.question);
+                        input["run_in_background"] = json!(false);
+                        println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": input}}));
+                    }
+                }
+                return 0;
+            }
             // The person lifts this by laying down the file.
             let lifted = root.join(".claude/shared_write_released").exists();
             if let Some(what) = guard::denied(c).filter(|_| !lifted) {
@@ -158,6 +194,12 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unchecked"), ("run", "sh .claude/hooks/cscl.sh check")]));
             } else if let Some(h) = Some(git(&root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"])).filter(|_| guard::pushes(c)).as_deref().and_then(guard::unheaded) {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_unheaded"), ("header", h), ("wanted", "[BREAKING|EXTENDING|KEEPING] of:what / key:value")]));
+            } else if guard::pushes(c) {
+                // What is new since the last push is named as it is generally called: this holds nothing back, it is only told.
+                let told = newly_named(&root, "").map_or(vec![], |a| a.told(&transcript()));
+                if !told.is_empty() {
+                    out("PreToolUse", told.join("\n"));
+                }
             }
         }
         "Stop" => {
@@ -233,6 +275,15 @@ fn main() {
             println!("{}", line(if bad.is_empty() { "OK" } else { "FAIL" }, &[("command", "parts"), ("failed", &bad.len().to_string())]));
             !bad.is_empty() as i32
         }
+        Some("naming") => {
+            if let Some(a) = newly_named(&root, &std::env::args().nth(2).unwrap_or_default()) {
+                if !a.empty() {
+                    println!("{}\n", a.question);
+                }
+                a.told(&newest()).iter().for_each(|l| println!("{l}"));
+            }
+            0
+        }
         Some("check") => {
             let (now, bad) = (tree(&root), check(&root, &newest()));
             for b in &bad {
@@ -242,10 +293,11 @@ fn main() {
             if bad.is_empty() {
                 pass(&root.join(".cache/passed"), &now);
             }
+            newly_named(&root, "").map_or(vec![], |a| a.told(&newest())).iter().for_each(|l| println!("{l}"));
             !bad.is_empty() as i32
         }
         _ => {
-            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts check")]));
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts naming check")]));
             1
         }
     };

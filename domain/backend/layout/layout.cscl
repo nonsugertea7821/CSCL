@@ -33,3 +33,11 @@ closes_other = must(crossing[all] : crossing { closes_with(_, domain { rests_on(
 configuration = object
 settles       = morphism(configuration, domain)
 settled_apart = must(domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) })
+
+sort, relation = object
+declares = morphism(domain, sort)
+relates  = morphism(domain, relation)
+joins    = morphism(relation, sort)
+founding = defining { supplies(library, _) }
+founded  = must(founding[all] : founding { declares(_, sort) })
+rooted   = must(relation { relates(founding, _) }[all] : relation { joins(_, sort { declares(domain { relates(_, _relation) }, _) }) })

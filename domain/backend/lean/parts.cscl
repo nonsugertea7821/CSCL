@@ -24,7 +24,7 @@ prover   = part { takes[2..](statement), gives(reason) }
 swapper  = part { takes[2..](concept), gives(reason) }
 
 viewer   = part { takes(model), takes(concept), gives[0](data) }
-drawer   = part { takes(model), gives(model) }
+propagator = part { takes(model), gives(model) }
 finder   = part { takes[2](concept), gives(model) }
 holder   = part { takes(model), takes(statement), gives[0](data) }
 sampler  = part { takes(statement), gives[2..](model) }

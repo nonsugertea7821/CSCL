@@ -1,6 +1,6 @@
 import Evidence.Model.Holder
 
-/-! Takes statements and one more, and gives a drawing in which the first hold and the last does not. -/
+/-! Takes statements and one more, and gives a model in which the first hold and the last does not. -/
 
 set_option autoImplicit false
 
@@ -17,7 +17,7 @@ def Sight.edgesOf (s : Sight) (ts : List (Target × Bool)) : List Nat := Id.run 
     return if ts.all fun | (.lit m, yes) => (n == m) == yes | _ => false then [n] else []
   let lits := ts.filterMap fun | (.lit n, _) => some n | _ => none
   let top := lits.foldl max 9 + 3
-  let d : Drawing := (List.range (top + 1)).foldl (fun d n => (d.number n).1) {}
+  let d : PartialModel := (List.range (top + 1)).foldl (fun d n => (d.number n).1) {}
   let ok (n : Nat) := ts.all fun | (.lit m, yes) => (n == m) == yes | (t, yes) => s.counts d t n [] == some yes
   let all := (List.range top).map ok
   let at' (n : Nat) := all.getD n false
@@ -79,15 +79,15 @@ def Book.against (b : Book) (s : Statement) : List Target :=
   let (_, es) := b.flat (b.deep s.says)
   if s.denied then [.con g (ds ++ es)] else (es.flatMap Dif.denials).map fun e => .con g (ds ++ [e])
 
-/-- The same drawing with every number one later. -/
-def Drawing.later (d : Drawing) : Drawing :=
-  { d with spots := d.spots.map fun | .number n => .number (n + 1) | s => s }
+/-- The same model with every number one later. -/
+def PartialModel.later (d : PartialModel) : PartialModel :=
+  { d with elements := d.elements.map fun | .number n => .number (n + 1) | s => s }
 
-/-- The same drawing with one line going to another number. -/
-def Drawing.moved (d : Drawing) (b : Book) : List Drawing :=
+/-- The same model with one line going to another number. -/
+def PartialModel.moved (d : PartialModel) (b : Book) : List PartialModel :=
   let near := d.nearby 1 1
-  (List.range d.spots.size).flatMap fun i => (d.at' i).toList.flatMap fun (r, u, j) => match d.spots[j]? with
-    | some (Spot.number n) => if u || b.isGiven r then [] else (near.filter (· != n)).map fun m =>
+  (List.range d.elements.size).flatMap fun i => (d.at' i).toList.flatMap fun (r, u, j) => match d.elements[j]? with
+    | some (ModelElement.number n) => if u || b.isGiven r then [] else (near.filter (· != n)).map fun m =>
       let less := { d with lines := (d.lines.modify i (·.erase (r, false, j))).modify j (·.erase (r, true, i)) }
       let (e, k) := less.number m
       e.line r i k
@@ -125,8 +125,8 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
     | _ => []
   | t => [t]
 
-/-- A case in which `rs` hold and `s` does not, drawn from what breaks `gone`. -/
-@[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : m (Option Drawing) :=
+/-- A case in which `rs` hold and `s` does not, built from what breaks `gone`. -/
+@[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : m (Option PartialModel) :=
   let b := b.bare
   let rules := Book.rules rs b
   let seen := b.sight
@@ -162,42 +162,42 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
   let goal := (laid s).1
   let rests := rs.map fun (r : Record) => laid r.what
   -- `first`: what is most likely not to hold is looked at first.
-  let broken (d : Drawing) (first : Array (Statement × Bool) := #[]) : Option Drawing := do
+  let broken (d : PartialModel) (first : Array (Statement × Bool) := #[]) : Option PartialModel := do
     let e := d.numbered
     -- One thing that is spoken of and of which it is not so.
-    let fails (s : Statement) := s.all && (List.range e.spots.size).any fun i =>
+    let fails (s : Statement) := s.all && (List.range e.elements.size).any fun i =>
       sight.counts e s.subject i [] == some true && sight.counts e s.says i [] == some s.denied
     guard (fails goal)
-    -- Of the numbers themselves only what is drawn is told.
+    -- Of the numbers themselves only what is built is told.
     guard (← first.allM fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r)
     guard (← rests.allM fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r)
     -- The numbers that were put in to count over break nothing either.
     guard (!rests.any fun (r, ofNumber) => ofNumber && fails r)
     return d
-  -- Of what there is at most one, all that is told of it is told together; what is told against itself is not drawn.
+  -- Of what there is at most one, all that is told of it is told together; what is told against itself is not built.
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
   let sorted (told : List (List Target)) := told.flatMap fun ts =>
     let ts := ((ts.take (tries * 10)).map (Target.joined one)).filter fun t => !b.cannotBe (one · false) t
     (ts.foldl (fun out t => if out.any t.beq then out else out ++ [t]) []).take tries
-  -- As it is drawn; or, where several numbers would do, with another one in one place. Each is drawn once.
-  let rec look (ts : List (Target × Bool)) (drawn : List Drawing) : m (Option Drawing) := match ts with
-    | [] => pure (drawn.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
+  -- As it is built; or, where several numbers would do, with another one in one place. Each is built once.
+  let rec look (ts : List (Target × Bool)) (built : List PartialModel) : m (Option PartialModel) := match ts with
+    | [] => pure (built.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
       -- With one number moved, what did not hold before is what has to hold now.
       let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else d.numbered) r != some true
       (d.moved b).findSome? (broken · bad))
     | (t, fresh) :: ts => do
       if ← stop then return none
-      match b.bare.drawingBy roots [t] whole (grown := true) (fresh := fresh) (steps := 100) with
-      | none => look ts drawn
+      match b.bare.findModelBy roots [t] whole (branching := true) (fresh := fresh) (steps := 100) with
+      | none => look ts built
       | some d => match broken d with
         | some d => return some d
-        | none => look ts (d :: drawn)
+        | none => look ts (d :: built)
   let search (told : List (List Target)) := look ((sorted told).flatMap fun t => [(t, false), (t, true)]) []
   do
     if let some d ← search told then return some d
     search more
 
-def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option Drawing :=
+def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option PartialModel :=
   Id.run (b.withoutM (pure false) rs gone s tries)
 
 end Cscl
