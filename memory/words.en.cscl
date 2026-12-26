@@ -202,3 +202,6 @@ verb selects "select" s
 verb serves_as "serve" s before as
 verb opposes "oppose" s
 verb reveals "reveal" s
+noun configuration "configuration" with plural
+verb results_from "result" s before from
+verb admits "admit" s
