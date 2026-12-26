@@ -37,6 +37,8 @@ def object (n : Nat) (x : Element) : Prop := objectOf x = some n
 def Number (x : Element) : Prop := objectOf x = none
 /-- `y` is the number that comes next after `x`. -/
 def Successor (x y : Element) : Prop := ∃ n, x = .number n ∧ y = .number (n + 1)
+/-- `x` is a number that comes some steps before `y`. No sentence can say it with the one step alone, so it is given with it. -/
+def Below (x y : Element) : Prop := ∃ m n, x = .number m ∧ y = .number n ∧ m < n
 opaque morphism : Nat → Element → Element → Prop
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
 def Sentence (x : Element) : Prop := object 0 x
@@ -50,7 +52,7 @@ opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``morphism, ``ToHold, ``Sentence, ``content, ``Many].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``Below, ``morphism, ``ToHold, ``Sentence, ``content, ``Many].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 
@@ -199,8 +201,11 @@ def atOnce (env : Environment) (ws : Array Name) (n : Name) : Array Name :=
 def usesLimit : Nat := 7
 def reachLimit : Nat := 59
 
+def aNumber : Nat := 2 ^ 32
+
 /-- The open words a word comes down to, by their numbers. The same content has the same ones, for a link or a kind equals
-no other. `none`: they cannot be read off, so nothing is concluded from them. -/
+no other, and so for the numbers that are named in it, which are counted on from `aNumber`. `none`: they cannot be read off, so nothing is
+concluded from them. -/
 partial def openWords (env : Environment) (n : Name) : Option (Array Nat) :=
   let rec go (todo : List Name) (seen : NameSet) (hit : Array Nat) : Option (Array Nat) :=
     match todo with
@@ -209,6 +214,7 @@ partial def openWords (env : Environment) (n : Name) : Option (Array Nat) :=
       if seen.contains c then go todo seen hit else
       let seen := seen.insert c
       if c == ``Sentence then go todo seen (if hit.contains 0 then hit else hit.push 0) else
+      if c == ``Number then go todo seen (if hit.contains (aNumber - 1) then hit else hit.push (aNumber - 1)) else
       if (env.getModuleIdxFor? c).any (env.header.moduleNames[·.toNat]!.getRoot == `Init) then go todo seen hit else
       match (env.find? c).bind (·.value?) with
       | none => go todo seen hit
@@ -226,6 +232,7 @@ where
       let f := e.getAppFn
       let args := e.getAppArgs
       let r := args.foldl (fun r a => collect a r) (if f.isConst then r else collect f r)
+      if f.isConstOf ``Element.number then match (args[0]?).bind (·.nat?) with | some k => r.push (some (aNumber + k)) | none => r else
       if f.isConstOf ``object || f.isConstOf ``morphism then r.push ((args[0]?).bind (·.nat?)) else
       if f.isConstOf ``objectOf then r.push none else r
     | .const n _ => if n == ``object || n == ``morphism || n == ``objectOf then r.push none else r
@@ -233,6 +240,16 @@ where
     | .letE _ t v b _ => collect b (collect v (collect t r))
     | .mdata _ b | .proj _ _ b => collect b r
     | _ => r
+
+/-- What was read off already, by the word and what it stands for: a name can be given again after a word was refused. -/
+initialize readOff : IO.Ref (Std.HashMap (Name × UInt64) (Option (Array Nat))) ← IO.mkRef {}
+
+def openWordsOf (env : Environment) (n : Name) : BaseIO (Option (Array Nat)) := do
+  let key := (n, (((env.find? n).bind (·.value?)).map (·.hash)).getD 0)
+  if let some r := (← readOff.get)[key]? then return r
+  let r := openWords env n
+  readOff.modify (·.insert key r)
+  return r
 
 /-- What the form of a word comes down to, for words made of forms only. Two of them have the same content just when these agree. -/
 initialize digests : SimplePersistentEnvExtension (Name × UInt64) (Std.HashMap Name UInt64) ←
@@ -272,13 +289,13 @@ initialize registerBuiltinAttribute {
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
     let form := (digests.getState env)[n]?
-    let mine := openWords env n
+    let mine ← openWordsOf env n
     MetaM.run' do
       for w in ws do
         if let (some a, some b) := (form, (digests.getState env)[w]?) then
           if a != b then continue
         if let some a := mine then
-          if let some b := openWords env w then
+          if let some b := ← openWordsOf env w then
             if a != b then continue
         match ← sameWord ws n w with
         | some false => throwError "[FAIL] word:{n} / code:same_content / as:{w}"

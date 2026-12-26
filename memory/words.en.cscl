@@ -7,6 +7,7 @@ noun form "form" with plural
 noun state "state" with plural
 noun statement "statement" with plural
 noun record "record" with plural
+noun fact "fact" with plural
 noun utterance "utterance" with plural
 noun work "work" with plural
 noun human "human" with plural
@@ -18,7 +19,6 @@ noun processor "processor" with plural
 noun proposal "proposal" with plural
 noun me "assistant" with plural
 noun precedent "precedent" with plural
-noun reading "reading" with plural
 noun explanation "explanation" with plural
 noun example "example" with plural
 noun condition "condition" with plural
@@ -46,7 +46,8 @@ noun writer "writer" with plural
 
 verb names "name" s
 verb having "ha" have
-verb moves_to "move" s before to
+verb starts_at "start" s before at
+verb ends_at "end" s before at
 verb uses "use" s
 verb reaches "reach" es
 verb saying "say" s
@@ -115,3 +116,52 @@ verb drafted_by "drafted" done before by
 verb gathers "gather" s
 verb tried_by "tried" done before by
 verb checked_by "checked" done before by
+noun quality "quality" with plural
+verb told_by "told" done before by
+verb merged_into "merged" done before into
+noun observation "observation" with plural
+verb stands_for "stand" s before for
+verb taken_from "taken" done before from
+verb contradicts "contradict" s
+noun proof "proof" with plural
+verb made_with "made" done before with
+noun input "input" with plural
+verb depends_on "depend" s before on
+verb mends "mend" s
+verb founded_on "founded" done before on
+noun reason "reason" with plural
+verb backs "back" s
+verb stands_on "stand" s before on
+verb reviews "review" s
+verb departs_from "depart" s before from
+verb set_in "set" done before in
+verb barred_by "barred" done before by
+verb found_in "found" done before in
+verb noted_in "noted" done before in
+verb locates "locate" s
+noun law "law" with plural
+verb supports "support" s
+noun domain "domain" with plural
+verb spans "span" s
+verb constitutes "constitute" s
+verb holds "hold" s
+verb preserves "preserve" s
+verb checks "check" s
+verb appears_in "appear" s before in
+verb builds "build" s
+verb fills "fill" s
+verb stands_in "live" s before in
+verb borrowed_into "borrowed" done before into
+verb labelled_with "labelled" done before with
+verb calls "call" s
+verb reads_from "read" s before from
+verb stopped_by "stopped" done before by
+verb owned_by "owned" done before by
+verb precedes "precede" s
+noun failure "failure" with plural
+noun recovery "recovery"
+verb recovers_by "recover" s before by
+verb adopted_from "adopted" done before from
+verb compares "compare" s
+verb translated_from "translated" done before from
+verb submitted_by "submitted" done before by

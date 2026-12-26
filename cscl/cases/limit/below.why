@@ -1,0 +1,6 @@
+box { sized(_, 31) }[all] : box { marked(_, box) }
+box { sized(_, 32) }[all] : box { marked[0](_, box) }
+box { sized(_, 32) }[all] : box { marked(_, box) }
+tiny[all] : small
+small[all] : tiny
+large[all] : box { marked[0](_, small) }

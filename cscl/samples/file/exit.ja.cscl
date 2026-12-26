@@ -1,6 +1,0 @@
-noun byte "バイト"
-noun file "ファイル"
-noun integer "数"
-verb part_of "属" suru after ni turned ga
-verb stands_at "位置" suru after ni turned ga
-verb worth "当た" ru after ni

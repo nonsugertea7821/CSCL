@@ -1,7 +1,0 @@
-request, human = object
-made_by, approved_by = morphism(request, human)
-one_maker = request[all] : request { made_by[1](_, human) }
-
-self_made = request { approved_by(_, human { made_by(_request, _) }) }
-
-proper    = request[all] : not(self_made)

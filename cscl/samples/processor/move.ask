@@ -1,4 +1,0 @@
-state { moves_to(state { at(_, byte { worth(_, 191), followed_by(_, byte { worth(_, 42) }) }) }, _) }[all] : state { di(_, 42) }
-state { moves_to(state { at(_, byte { worth(_, 191), given(_, 42) }) }, _) }[all] : state { di(_, 43) }
-is_191[all] : loads_ax
-loads_di[all] : is_191

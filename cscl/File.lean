@@ -100,24 +100,27 @@ def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
 def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM ByteArray := do
-  let b : Book := entries.getState (← getEnv)
-  let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.getString!} / {m}"
+  let b := Book.bare (entries.getState (← getEnv))
+  let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
-    let some e := (b.find? (·.name == r)).bind (·.ends) | fail s!"code:not_a_morphism / of:{r.getString!}"
+    let some e := (b.find? (·.name == r)).bind (·.ends) | fail s!"code:not_a_morphism / of:{r.said}"
     return e
   let ((byte, file), (byte', place), (byte'', value)) := (← ends has, ← ends at', ← ends worth)
   let root (n : Name) := (b.flat (.word n)).1
   unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
     fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let some (d, _) := b.drawing (.word w) (Book.rules facts b) | fail "code:not_drawn"
+  let some (d, _) := b.drawing (.word w) (Book.rules facts b true) | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
   let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
   -- Each way a line was found by leads to one thing only.
   for (r, u) in d.steps do
     let (x, y) ← ends r
     let (x, y) := if u then (y, x) else (x, y)
-    needed (each x x (.mk (.most 1) r u (.word y))) s!"code:may_have_two / of:{r.getString!} / at:{(root x).getString!}"
+    needed (each x x (.mk (.most 1) r u (.word y))) s!"code:may_have_two / of:{r.said} / at:{(root x).said}"
+  for (r, u, k) in d.kinds do
+    let (x, y) ← ends r
+    needed (each (if u then y else x) (if u then y else x) (.mk (.most 1) r u k)) s!"code:may_have_two / of:{r.said} / at:{(root (if u then y else x)).said}"
   let along (i : Nat) (r : Name) (u : Bool) := (d.at' i).toList.filterMap fun (r', u', j) => if r == r' && u == u' then some j else none
   let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => match (d.spots[j]? : Option Spot) with | some (Spot.number n) => some n | _ => none
   -- What is told of each byte: one place and one value, as numbers.
@@ -134,9 +137,16 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     if i < n then fail s!"code:told_twice / place:{i}"
     if v > 255 then fail s!"code:not_a_byte / place:{i} / value:{v}"
   for r in facts do
-    if b.holdsIn d r.what == some false then fail s!"code:does_not_hold / of:{r.name.getString!}"
+    if b.holdsIn d r.what == some false then
+      -- The first thing of which it does not hold, by the numbers that are told of it.
+      let sight := b.bare.sight
+      let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
+      let at' := (List.range d.spots.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
+      let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.spots[j]? with
+        | some (Spot.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
+      fail s!"code:does_not_hold / of:{r.name.said} / thing:[{", ".intercalate its}]"
   for (r, n) in [(at', place), (worth, value)] do
-    needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.getString!}"
+    needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
   -- No more bytes than are told; what is not written is not known to be absent.
   let counted := (b.flat (.word w)).2.any fun (.mk q r u t) => r == has && u && (match q with | .just n | .most n => n == told.size | _ => false) &&
       (match t with | .word n => n == root byte | _ => false)
@@ -151,8 +161,8 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     let before (k : Nat) : Target := .con byte [.mk .some f false (.outer k byte)]
     let chained (s : Target) (t : Name) (dif : Dif) (m : String) : CommandElabM Unit :=
       needed { norm := false, all := true, denied := false, subject := s, says := .con t [dif] } s!"code:{m}"
-    needed (each byte byte (.mk (.most 1) f true (.word byte))) s!"code:may_have_two / of:{f.getString!}"
-    needed (each byte byte (.mk (.most 1) has false (.word file))) s!"code:may_have_two / of:{has.getString!}"
+    needed (each byte byte (.mk (.most 1) f true (.word byte))) s!"code:may_have_two / of:{f.said}"
+    needed (each byte byte (.mk (.most 1) has false (.word file))) s!"code:may_have_two / of:{has.said}"
     chained after byte (.mk .some at' false (.con place [.mk .some next.name true (.con place [.mk .some at' true (before 3)])])) "places_not_in_order"
     chained after byte (.mk .some has false (.con file [.mk .some has true (before 2)])) "file_not_the_same"
     chained (.con byte [.mk .no f true (.word byte)]) byte (.mk .some at' false (.lit 0)) "may_be_loose"

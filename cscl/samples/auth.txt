@@ -1,9 +1,0 @@
-[OK] record:one_owner / どのセッションもちょうど1つのアカウントに属するセッションだ
-[OK] record:one_password / どのセッションもちょうど1つのパスワードを使ったセッションだ
-[OK] record:right_password / どのセッションもある「どの「そのセッションが使ったパスワード」も開かないアカウント」に属するセッションでない
-[OK] record:cut_off / どの少なくとも3つの失敗が起きたアカウントもどのセッションも属しないアカウントだ
-[INFO] uses:6 / limit:7 / of:stolen / reaches:7 / limit:59 / of:right_password
-[INFO] facts:4 / hold_together:yes / size:3
-[NO] あるセッションはある「少なくとも3つの失敗が起きたアカウント」に属するセッションだ / from:[cut_off]
-[YES] どのセッションもある「高々2つの失敗が起きたアカウント」に属するセッションだ / from:[one_owner, cut_off]
-[YES] どのセッションもある「あるパスワードが開くアカウント」に属するセッションだ / from:[one_owner, right_password]

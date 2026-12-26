@@ -1,0 +1,13 @@
+finish = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }) }) }
+to_judge = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, finish) }) }) }
+send = assembly.syscall { assembly.before(_, assembly.stepping { assembly.before(_, assembly.preparing { assembly.before(_, to_judge) }) }) }
+answer = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, send) }) }) }) }) }) }
+judge = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, assembly.fork) }) }
+code = assembly.popping { assembly.runs(_, _), assembly.before(_, assembly.taking { assembly.before(_, assembly.taking { assembly.before(_, assembly.probing { assembly.before(_, assembly.fork) }) }) }) }
+at_start = assembly.fork { assembly.before(assembly.probing, _) }
+at_byte = assembly.fork { assembly.before(assembly.one { assembly.before(assembly.looking, _) }, _) }
+then_1 = at_start[all] : at_start { assembly.sequels(_, judge) }
+then_2 = at_byte[all] : at_byte { assembly.sequels(_, answer) }
+once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](finish, _), assembly.piece_of[..1](judge, _) }
+goes_1 = assembly.hop { assembly.fars(assembly.fork, _) }[all] : assembly.hop { assembly.goes_to(_, finish) }
+goes_2 = to_judge[all] : to_judge { assembly.goes_to(_, judge) }

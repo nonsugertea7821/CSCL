@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compiles the notation, reads the samples, and holds the x86 sources against the processor of this machine.
+# Compiles the notation, and holds it against the cases under cases/ and the domains.
 # Usage: cscl/check.sh [output directory]
 set -eu
 cd "$(dirname "$0")"
@@ -7,11 +7,19 @@ cd "$(dirname "$0")"
 out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export out
+# What was compiled from the very same sources is not compiled again; build.sh looks at the sum of them.
+kept=../.cache/lean
+if [ ! -e "$out/sum" ] && [ -e $kept/sum ]; then
+  for m in Word Category Notation Lexicon Instance Static File Shape; do cp $kept/$m.olean "$out/"; done; cp $kept/libcscl.so $kept/sum "$out/"
+fi
 . ./build.sh
-for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
 pids=""
-for m in Words Trial Examples Samples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!"; done
-
+# Domains that were read are kept by what is in them and by the tool; what was not asked for in a day goes.
+[ ! -d ../.cache/kept ] || find ../.cache/kept -type f -atime +1 -delete
+# The domains: what is said in sentences, a program written out and run, the processor of this machine, and what has to be refused.
+{ sh domains.sh "$out/domains" > "$out/domains.txt" 2>&1 || true; } & pids="$pids $!:domains"
+for m in Front Dict; do lean -o "$out/$m.olean" $m.lean > "$out/$m.txt" || { cat "$out/$m.txt"; exit 1; }; done
+for m in Words Trial Examples Reserved; do lean $m.lean > "$out/$m.txt" 2>&1 & pids="$pids $!:$m"; done
 # The sources of the state side, and what is to come out of each. Sentences to ask, one on a line, are no part of the source.
 notation() { # source, words, words for Lean, file of sentences to ask, output
   show=""; case "$1" in *outside*) show=" show";; esac
@@ -21,34 +29,10 @@ notation() { # source, words, words for Lean, file of sentences to ask, output
 }
 shapes="shape comment shape_refused ends memory invariant outside moved_pair moved_group moved_turn"
 for f in $shapes; do
-  notation samples/static/$f.cscl samples/static/shape.ja.cscl dict/lean.cscl samples/static/$f.ask "$out/$f" & pids="$pids $!"
+  notation cases/static/$f.cscl cases/static/shape.ja.cscl dict/lean.cscl cases/static/$f.ask "$out/$f" & pids="$pids $!:$f"
 done
-notation samples/approval.cscl samples/approval.ja.cscl dict/lean.cscl none "$out/approval" & pids="$pids $!"
-notation samples/auth.cscl samples/auth.ja.cscl dict/lean.cscl samples/auth.ask "$out/auth" & pids="$pids $!"
-(set -f; IFS='
-'; sh hear.sh en samples/auth.cscl samples/auth.en.cscl $(cat samples/auth.en.hear)) > "$out/heard.txt" & pids="$pids $!"
-# What it proposes to add for an unknown word, added, makes the sentence be read.
-(cat samples/auth.cscl; echo 'user = object'; echo 'owns = morphism(user, account)') > "$out/owns.cscl"
-(cat samples/auth.en.cscl; echo 'noun user "user" with plural'; echo 'verb owns "own" s') > "$out/owns.en.cscl"
-sh hear.sh en "$out/owns.cscl" "$out/owns.en.cscl" "Every user owns exactly one account." > "$out/owns.txt" & pids="$pids $!"
-# What an instruction does, said in sentences: the laws of the sample come out of them.
-grep -v '^\(loads\|keeps\|goes\|is_\|law\)' samples/processor/move.cscl > "$out/moves.cscl"
-(set -f; IFS='
-'; sh hear.sh en "$out/moves.cscl" samples/processor/move.en.cscl $(cat samples/processor/move.en.hear)) 2>&1 | grep ' text:"' > "$out/moves.txt" & pids="$pids $!"
-notation samples/number/byte.cscl samples/number/byte.ja.cscl dict/lean.cscl samples/number/byte.ask "$out/byte" & pids="$pids $!"
-notation samples/processor/move.cscl samples/processor/move.ja.cscl dict/lean.cscl samples/processor/move.ask "$out/move" & pids="$pids $!"
-# Programs told as files: written out, the system itself runs them. With "at least" in place of "exactly" it is not one file.
-sed "s/\[132\]/[132..]/" samples/file/exit.cscl > "$out/open.cscl"
-# One instruction and its number more: no other line changes, and the places come out anew.
-sed 's/^code = .*/first = mov_di { before(_, four { given(_, 7), before(_, exit) }) }\ncode = mov_ax { runs(_, _), before(_, four { given(_, 9), before(_, first) }) }/' samples/assembly/exit.cscl > "$out/more.cscl"
-grep -v "^none_loose" samples/assembly/rules.cscl > "$out/loose.cscl"
-rm -f "$out/exit" "$out/open" "$out/laid" "$out/more" "$out/loose"
-bytes="samples/file/exit.ja.cscl"; pieces="samples/assembly/rules.ja.cscl samples/assembly/words.ja.cscl samples/assembly/words.cscl"
-sh write.sh "$out/exit" ends_with_42 "part_of stands_at worth" samples/file/exit.cscl $bytes > "$out/exit.txt" & written="$!"
-sh write.sh "$out/open" ends_with_42 "part_of stands_at worth" "$out/open.cscl" $bytes > "$out/open.txt" & written="$written $!"
-sh write.sh "$out/laid" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces samples/assembly/exit.cscl > "$out/laid.txt" & written="$written $!"
-sh write.sh "$out/more" exit_42 "part_of stands_at worth followed_by" samples/assembly/rules.cscl $pieces "$out/more.cscl" > "$out/more.txt" & written="$written $!"
-sh write.sh "$out/loose" exit_42 "part_of stands_at worth followed_by" "$out/loose.cscl" $pieces samples/assembly/exit.cscl > "$out/loose.txt" & written="$written $!"
+# A new word that makes an earlier one be read in another way is refused.
+notation cases/static/breaks.cscl cases/static/breaks.ja.cscl dict/lean.cscl none "$out/breaks" & pids="$pids $!:breaks"
 # The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has
 # to be the same but for the names. What English (or Japanese) makes one feel in a name has no part in it.
 sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl | awk '{printf "s/\\b%s\\b/t%d/g\n", $1, NR}' > "$out/tie.sed"
@@ -60,80 +44,19 @@ s/\.\./*/g; s/=/~/g; s/{/</g; s/}/>/g; s/(/%/g; s/)/^/g; s/\[/;/g; s/\]/|/g; s/:
 S
 sed -i -e '/^sign /{s/"_"/"@"/;s/"\.\."/"*"/;s/"="/"~"/;s/"{"/"<"/;s/"}"/">"/;s/"("/"%"/;s/")"/"^"/;s/"\["/";"/;s/"\]"/"|"/;s/":"/"\&"/;s/","/"+"/;s/"--"/"!!"/}' "$out/lean.n.cscl"
 for f in shape shape_refused ends memory outside; do
-  sed -nE '/^--/d; s/^([a-z0-9_, ]+[a-z0-9_]) *=.*/\1/p' samples/static/$f.cscl | tr -d ' ' | tr ',' '\n' | grep -vxF "$(sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl)" | sort -u | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
-  sed -e '/^--/d' -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.cscl > "$out/$f.n.cscl"
+  sed -nE '/^--/d; s/^([a-z0-9_, ]+[a-z0-9_]) *=.*/\1/p' cases/static/$f.cscl | tr -d ' ' | tr ',' '\n' | grep -vxF "$(sed -n 's/^tie \([a-z]*\) .*/\1/p' dict/lean.cscl)" | sort -u | awk '{printf "s/\\b%s\\b/n%d/g\n", $1, NR}' > "$out/$f.sed"
+  sed -e '/^--/d' -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" cases/static/$f.cscl > "$out/$f.n.cscl"
   # In the dictionary only the word an entry is for is a name.
   sed 's,/\\b,/^\\([a-z]* \\),; s,\\b/, /\\1,; s,/g$, /,' "$out/$f.sed" > "$out/$f.ja.sed"
-  sed -f "$out/$f.ja.sed" samples/static/shape.ja.cscl > "$out/$f.n.ja.cscl"
-  [ -f samples/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" samples/static/$f.ask > "$out/$f.n.ask"
-  notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!"
+  sed -f "$out/$f.ja.sed" cases/static/shape.ja.cscl > "$out/$f.n.ja.cscl"
+  [ -f cases/static/$f.ask ] && sed -f "$out/sign.sed" -f "$out/$f.sed" -f "$out/tie.sed" cases/static/$f.ask > "$out/$f.n.ask"
+  notation "$out/$f.n.cscl" "$out/$f.n.ja.cscl" "$out/lean.n.cscl" "$out/$f.n.ask" "$out/$f.n" & pids="$pids $!:$f.n"
 done
-
-# The Lean that comes out of the CSCL sources, and from it what each code should do.
-printf 'import Dict\nnamespace Cscl\n#cscl "samples/x86/login.cscl" to "%s/X86Out.lean"\nend Cscl\n' "$out" > "$out/x86.lean"
-lean "$out/x86.lean" > "$out/x86.txt" 2>&1 || true
-hex=$(grep -o 'code:[0-9A-F]\{8,\}' "$out/x86.txt" | head -1 | cut -c6-)
-[ -n "$hex" ] || { cat "$out/x86.txt"; exit 1; }
-(cd "$out" && lean -o X86Out.olean X86Out.lean > X86Out.txt)
-{
-  cat <<'L'
-import X86Out
-open Cscl
-abbrev Cpu := BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64 × BitVec 64
-def list : Cpu → List (BitVec 64) | (a, b, c, d, e, f, g, h, i, j) => [a, b, c, d, e, f, g, h, i, j]
-def next (n : UInt64) : UInt64 := n * 6364136223846793005 + 1442695040888963407
-def edge : Array UInt64 := #[0, 1, 2, 3, 4, 1234, 9223372036854775807, 9223372036854775808, 18446744073709551584, 18446744073709551586, 18446744073709551615]
-def draw : StateM UInt64 (BitVec 64) := do
-  modify next; let n ← get
-  if n >>> 60 < 11 then return (edge[((n >>> 32) % 11).toNat]!).toBitVec
-  modify next; return (← get).toBitVec
-def cpu : StateM UInt64 Cpu := do
-  return (← draw, ← draw, ← draw, ← draw, ← draw, ← draw, ← draw, ← draw, ← draw, ← draw)
-def text (l : List (BitVec 64)) : String := " ".intercalate (l.map fun x => toString x.toNat)
-def lines (hex : String) (f : Cpu → Cpu) : IO Unit := do
-  let mut g : UInt64 := hex.hash
-  for _ in [0:2000] do
-    let (c, g') := cpu.run g
-    g := g'
-    IO.println s!"{hex} | {text (list c)} | {text ((list (f c)).take 8)}"
-def main : IO Unit := do
-L
-  sed -n 's/^code \([a-z0-9_]*\) "\(.*\)"$/\1 \2/p' samples/x86/cpu.cscl | while read -r name bytes; do
-    printf '  lines "%s" x86.%s\n' "$(echo "$bytes" | tr -d ' ')" "$name"
-  done
-  # A comparison shows only in what follows it.
-  code() { sed -n "s/^code $1 \"\(.*\)\"\$/\1/p" samples/x86/cpu.cscl | tr -d ' '; }
-  for c in cmp_di_ax cmp_cx_3; do for m in cmovne_r8_dx cmovne_r10_r9 cmovae_r8_dx cmovae_r10_r9; do
-    printf '  lines "%s" (fun s => x86.%s (x86.%s s))\n' "$(code $c)$(code $m)" $m $c
-  done; done
-  printf '  lines "%s" login_code\n' "$hex"
-} > "$out/vectors.lean"
-rustc -O -o "$out/run" samples/x86/run.rs
-lean --run "$out/vectors.lean" > "$out/vectors.txt"
-"$out/run" < "$out/vectors.txt"
-for p in $pids; do wait "$p" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Samples.txt "$out"/Reserved.txt; exit 1; }; done
-for f in $shapes; do
-  diff samples/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
+for p in $pids; do wait "${p%:*}" || { cat "$out"/Words.txt "$out"/Trial.txt "$out"/Examples.txt "$out"/Reserved.txt | grep error || true; echo "[FAIL] check:language / code:part_failed / of:${p#*:}"; exit 1; }; done
+diff cases/domain.txt "$out/domains.txt" || { echo "[FAIL] check:language / code:case_differs / of:domains"; exit 1; }
+for f in $shapes breaks; do
+  diff cases/static/$f.txt "$out/$f.txt" || { echo "[FAIL] check:language / code:shape_differs / of:$f"; exit 1; }
 done
-if grep -q FAIL "$out/approval.txt"; then cat "$out/approval.txt"; echo '[FAIL] check:language / code:sample_refused / of:approval'; exit 1; fi
-diff samples/auth.txt "$out/auth.txt" || { echo "[FAIL] check:language / code:sample_differs / of:auth"; exit 1; }
-diff samples/auth.en.txt "$out/heard.txt" || { echo "[FAIL] check:language / code:sample_differs / of:heard"; exit 1; }
-grep -qF '[OK] text:"Every user owns exactly one account." / source:"user[all] : user { owns[1](_, account) }"' "$out/owns.txt" || { cat "$out/owns.txt"; echo "[FAIL] check:language / code:proposal_not_read"; exit 1; }
-diff samples/processor/move.en.txt "$out/moves.txt" || { echo "[FAIL] check:language / code:sample_differs / of:moves"; exit 1; }
-diff samples/number/byte.txt "$out/byte.txt" || { echo "[FAIL] check:language / code:sample_differs / of:byte"; exit 1; }
-diff samples/processor/move.txt "$out/move.txt" || { echo "[FAIL] check:language / code:sample_differs / of:move"; exit 1; }
-for p in $written; do wait "$p" || true; done
-runs() { # file, what it is to give back
-  [ -f "$out/$1" ] || { cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_written / of:$1"; exit 1; }
-  code=0; "$out/$1" || code=$?
-  [ $code = "$2" ] || { echo "[FAIL] check:language / code:ran_otherwise / of:$1 / status:$code"; exit 1; }
-}
-refused() { # file, why
-  if [ -e "$out/$1" ] || ! grep -q "code:$2" "$out/$1.txt"; then cat "$out/$1.txt"; echo "[FAIL] check:language / code:not_refused / of:$1"; exit 1; fi
-}
-runs exit 42; runs laid 42; runs more 7
-cmp "$out/exit" "$out/laid" || { echo "[FAIL] check:language / code:counted_otherwise / of:laid"; exit 1; }
-refused open may_have_more; refused loose may_be_loose
 for f in shape shape_refused ends memory outside; do
   # Lines are not the same: the comments are left out. A label is no name.
   sed -e "s/line:[0-9]*/line/; s/\\[\\[all\\], \\[1\\.\\.\\]\\]/[;all|, ;1*|]/; s/\\([a-z]*\\):/\\1_:/g" -f "$out/$f.sed" -f "$out/tie.sed" "$out/$f.txt" | sed "s/_:/:/g" > "$out/$f.want"

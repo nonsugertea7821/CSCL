@@ -1,0 +1,214 @@
+[INFO] domain:processor / facts:30 / hold_together:yes
+[OK] domain:processor / sentences:30 / same_as:processor.cscl
+[INFO] domain:assembly_processor / facts:250 / hold_together:yes
+[OK] domain:assembly_processor / sentences:28 / same_as:interpretation.cscl
+[INFO] domain:login / facts:8 / hold_together:yes
+[OK] domain:login / sentences:8 / same_as:need.cscl
+[INFO] domain:login_system / facts:18 / hold_together:yes
+[OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
+[YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[processor.law_1, processor.law_3, processor.law_11, processor.law_12]
+[YES] why:"every untouched cell is an untouched cell which contains a (number which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[processor.law_4, processor.law_7, processor.law_8, processor.law_9]
+[INFO] facts:4 / hold_together:yes
+[YES] why:"every box which measures 31 is a box which marks a box" / reason:[box.law_1]
+[YES] why:"every box which measures 32 is a box which marks no box" / reason:[box.law_2]
+error: [FAIL] why:"every box which measures 32 is a box which marks a box" / code:does_not_follow / case:[box.sized(box.box.1, 32)]
+[YES] why:"every tiny box is a small box" / reason:[]
+error: [FAIL] why:"every small box is a tiny box" / code:does_not_follow / case:[box.sized(box.box.1, 5), box.marked(box.box.1, box.box.2), box.sized(box.box.2, 24), box.marked(box.box.2, box.box.3), box.sized(box.box.3, 43)]
+[YES] why:"every large box is a box which marks no small box" / reason:[box.law_2]
+error: file:box/box.cscl / line:11 / [FAIL] code:compared_with_open_number / at:number.below
+[OK] word:runnable / bytes:173 / determined:yes
+[OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"
+[OK] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which is given 1 is an execution which exits with 2"
+[OK] fits:"some execution which is fed 42 and which is given 2 is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which is given 2 is an execution which exits with 3"
+[OK] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 3"
+[OK] fits:"some execution which is fed 120 and which is given 3 is an execution which exits with 3"
+error: [FAIL] fits:"some execution which is fed 120 and which is given 1 is an execution which exits with 3" / code:no_case / against:[login.need_7]
+error: [FAIL] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 0" / code:no_case / against:[login_system.interpretation_5]
+error: [FAIL] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 2" / code:no_case / against:[login.need_8]
+error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 0" / code:no_case / against:[login.need_7]
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 0 and which exits with 1) is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 0 and which exits with 1) is an execution which exits with 2"
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 1 and which exits with 2) is an execution which exits with 0"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 1 and which exits with 2) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 2 and which exits with 3) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 2 and which exits with 3) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 3 and which exits with 3) is an execution which exits with 3"
+[OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 3 and which exits with 3) is an execution which exits with 3"
+[INFO] interpretation:login_system.interpretation_1 / passes_without:[seen_9, seen_10, seen_11, seen_12]
+[INFO] interpretation:login_system.interpretation_2 / passes_without:[seen_9, seen_10]
+[INFO] interpretation:login_system.interpretation_3 / passes_without:[seen_9, seen_10, seen_11, seen_12]
+[INFO] interpretation:login_system.interpretation_4 / passes_without:[seen_9, seen_10]
+[INFO] interpretation:login_system.interpretation_5 / passes_without:[seen_9, seen_10, seen_11, seen_12]
+[INFO] interpretation:login_system.interpretation_6 / passes_without:[seen_11]
+[INFO] interpretation:login_system.interpretation_7 / passes_without:[seen_12]
+[INFO] interpretation:login_system.interpretation_8 / passes_without:[]
+[OK] command:popping / cases:5 / as_told:5
+[OK] command:lowering / cases:5 / as_told:5
+[OK] command:mov_ax / cases:10 / as_told:10
+[OK] command:mov_di / cases:5 / as_told:5
+[OK] command:preparing / cases:10 / as_told:10
+[OK] command:pointing / cases:5 / as_told:5
+[OK] command:syscall / cases:1 / as_told:1
+[OK] command:raising / cases:5 / as_told:5
+[OK] command:matching / cases:5 / as_told:5
+[OK] command:clearing / cases:5 / as_told:5
+[OK] command:limiting / cases:5 / as_told:5
+[OK] command:keeping / cases:5 / as_told:5
+[OK] command:answering / cases:5 / as_told:5
+[INFO] off_by_one:yes / command:popping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:lowering / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:pointing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:raising / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:matching / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:clearing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:limiting / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:keeping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
+[OK] word:runnable / bytes:132 / determined:yes
+[OK] program:least / exits_with:42
+[OK] command:new / / files:[en.lexicon, header.cscl, main.cscl]
+[OK] program:made / exits_with:0
+[OK] program:made / exits_with:7
+[OK] word:runnable / bytes:137 / determined:yes
+[OK] program:more / exits_with:7
+error: [FAIL] word:program.runnable / code:may_be_loose
+[INFO] program:loose / written:no
+[INFO] facts:194 / hold_together:yes
+[OK] word:runnable / bytes:210 / determined:yes
+[OK] program:echo / fed:0 / given_back:same
+[OK] program:echo / fed:256 / given_back:same
+[OK] program:echo / fed:long / given_back:same
+[OK] command:mov_ax / cases:21 / as_told:21
+[OK] command:pushing / cases:5 / as_told:5
+[OK] command:mov_di / cases:16 / as_told:16
+[OK] command:preparing / cases:27 / as_told:27
+[OK] command:pointing / cases:11 / as_told:11
+[OK] command:syscall / cases:3 / as_told:3
+[OK] command:testing / cases:6 / as_told:6
+[OK] command:offering / cases:6 / as_told:6
+[OK] command:swapping / cases:6 / as_told:6
+[OK] command:jumping / cases:16 / as_told:16
+[INFO] off_by_one:yes / command:mov_ax / cases:4 / as_told:0
+[INFO] off_by_one:yes / command:pushing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:5 / as_told:0
+[INFO] off_by_one:yes / command:pointing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:testing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
+[INFO] facts:195 / hold_together:yes
+[OK] word:runnable / bytes:198 / determined:yes
+[OK] program:tell / told:0 / given_back:same
+[OK] program:tell / told:1 / given_back:same
+[OK] program:tell / told:9 / given_back:same
+[OK] program:tell / told:1775 / given_back:same
+[OK] program:tell / told:nothing / given_back:nothing
+[OK] command:popping / cases:5 / as_told:5
+[OK] command:taking / cases:10 / as_told:10
+[OK] command:probing / cases:5 / as_told:5
+[OK] command:offering / cases:11 / as_told:11
+[OK] command:preparing / cases:21 / as_told:21
+[OK] command:swapping / cases:11 / as_told:11
+[OK] command:jumping / cases:16 / as_told:16
+[OK] command:looking / cases:6 / as_told:6
+[OK] command:mov_di / cases:10 / as_told:10
+[OK] command:mov_ax / cases:10 / as_told:10
+[OK] command:syscall / cases:1 / as_told:1
+[OK] command:stepping / cases:5 / as_told:5
+[INFO] off_by_one:yes / command:popping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:taking / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:probing / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:offering / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:4 / as_told:0
+[INFO] off_by_one:yes / command:swapping / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:looking / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
+[INFO] facts:201 / hold_together:yes
+[OK] word:runnable / bytes:269 / determined:yes
+[OK] program:pair / told:2 / given_back:"key:value"
+[OK] program:pair / told:1 / given_back:"key:"
+[OK] program:pair / told:0 / given_back:""
+[OK] program:pair / told:3 / given_back:":b c"
+[OK] command:popping / cases:5 / as_told:5
+[OK] command:taking / cases:15 / as_told:15
+[OK] command:probing / cases:10 / as_told:10
+[OK] command:offering / cases:22 / as_told:22
+[OK] command:preparing / cases:60 / as_told:60
+[OK] command:swapping / cases:22 / as_told:22
+[OK] command:jumping / cases:51 / as_told:51
+[OK] command:minding / cases:15 / as_told:15
+[OK] command:looking / cases:14 / as_told:14
+[OK] command:mov_di / cases:14 / as_told:14
+[OK] command:mov_ax / cases:14 / as_told:14
+[OK] command:syscall / cases:3 / as_told:3
+[OK] command:stepping / cases:9 / as_told:9
+[OK] command:returning / cases:9 / as_told:9
+[OK] command:citing / cases:5 / as_told:5
+[INFO] off_by_one:yes / command:popping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:taking / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:probing / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:offering / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:preparing / cases:9 / as_told:0
+[INFO] off_by_one:yes / command:swapping / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:jumping / cases:8 / as_told:0
+[INFO] off_by_one:yes / command:minding / cases:3 / as_told:0
+[INFO] off_by_one:yes / command:looking / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:mov_di / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
+[INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
+[INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.begins_at 130, assembly.over_at 132, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.slot_of 130, assembly.page_of 0]
+[INFO] program:untold / written:no
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.begins_at 137, assembly.over_at 139, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.doubts 0, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
+[INFO] program:skipped / written:no
+[OK] word:runnable / bytes:139 / determined:yes
+[INFO] program:told / exits_with:5
+[INFO] program:far_none / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1
+[INFO] program:far_end / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_3
+[INFO] program:far_count / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside
+[INFO] program:far_under / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1
+[INFO] program:far_long / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_2
+[INFO] program:far_short / written:yes
+[OK] word:runnable / bytes:152 / determined:yes
+[INFO] program:far_number / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing
+[INFO] program:far_home / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.homeward
+[INFO] program:far_open / written:no
+[FAIL] word:program.runnable / code:not_drawn
+[INFO] program:far_into / written:no
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing
+[INFO] program:far_closed / written:yes
+[OK] word:runnable / bytes:146 / determined:yes
+[INFO] put_in:"stuck = login.locked" / file:login/login.cscl
+error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:login.locked
+[INFO] put_in:"odd = state" / file:login_system/interpretation.cscl
+error: [FAIL] code:refused / file:login_system/interpretation.cscl / line:11 / Unknown constant `state`
+[INFO] put_in:"odd = shop.state { shop.sells(_, 3) }" / file:login_system/interpretation.cscl
+error: [FAIL] domain:login_system / code:no_such_domain / name:shop
+[INFO] put_in:"odd = login.state" / file:number/number.cscl
+error: [FAIL] code:goes_in_a_circle / domains:[login, number]
+[INFO] put_in:"number.zero = object" / file:login/login.cscl
+error: file:login/login.cscl / line:13 / [FAIL] word:number.zero / code:other_domain_named
+[INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }" / file:login_system/interpretation.cscl
+error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]

@@ -27,6 +27,7 @@ contains  = morphism(source, lean_text)          # 射: 両端の間の関係
 statement = sentence                             # 何かを述べるもの
 integer   = number                               # 数。ほかの数と違うことは、宣言しなくても決まっている
 next      = successor(integer, integer)          # 数と、その次の数
+below     = magnitude(integer, integer)          # 数と、それより大きい数。`{ below(_, 32) }` は 32 未満。相手は、書いた数だけ
 nop       = byte { worth(_, 144) }               # `( )` の中には、数をそのまま書ける
 plain     = source { contains[0](lean_text) }    # 類と種差。書いた語はそのまま次の類になる
 rule      = must(source[all] : plain)            # 規範: そうであるべき
@@ -43,7 +44,7 @@ noted     = entry { saying(must(source[all] : plain)) }  # 文を述べるもの
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
 
 射のどちらの端かは `_` の位置で書く。`f(b)` は `f(_, b)` の略。
-`_` は一番内側の `{ }` のもの、`_request` はその外側にある一番近い `request`。外側に無ければ拒む（`none_outside`）。
+`_` は一番内側の `{ }` のもの、`_request` はその外側にある `request`。外側に無いか（`none_outside`）、2 つ以上あれば（`more_than_one_meant`）拒む。どちらのつもりかが、書いたものから分からないため。間の語に分けるか、外側に 1 つだけになるように書き直す。
 
 ```
 seen = push  { seen_by(human) }     # 人が見た送信
@@ -66,6 +67,7 @@ seer = human { seen_by(push, _) }   # 送信を見た人
 | `same_by_claim` | 事実の主張により、名の付いた 2 語が同じものになった。語を使わず、主張の右に種差を書けばよい |
 | `automorphism` | 名前でしか区別できない語がある |
 | `never_holds` `says_nothing` | 何にも当てはまらない、または類に何も足さない |
+| `none_outside` `more_than_one_meant` | `_request` の指すものが、外側に無い、または 2 つ以上ある |
 | `different_kinds` `wrong_kind` | 種類の取り違え |
 | `contradicts` | 置いてある主張と両立しない |
 | `no_text` `readings` | 日本語にならない、または 2 通りに読める |
@@ -73,6 +75,27 @@ seer = human { seen_by(push, _) }   # 送信を見た人
 | `norm_not_met` `norm_broken` `points_at_none` | 書かれた記録が規範に背く |
 
 警告に留めるもの: `disagrees`（記録どうしの食い違い。どちらも主張ではない）、`already_follows`、`breaks`（事実が規範に背く。背いた事実は書けなければならない）、`built_on_empty`。
+
+## 領域
+
+ディレクトリ 1 つが、領域 1 つである。領域の名前は、ディレクトリの名前。原稿の中で宣言はしない。
+
+| ファイル | 中身 |
+|---|---|
+| `*.cscl` | 原稿。1 つの領域を、いくつに分けてもよい。順番は道具が決める |
+| `en.lexicon` など | 辞書。ファイル名が言語 |
+| `*.en.txt` | 同じことを普通の文で書いたもの |
+
+- **ほかの領域の語は、必ず領域の名前を付けて書く**（`login.state`）。同じ領域の語には付けない（`state`）。どちらも、違えば拒む。
+- 使う領域は、隣のディレクトリから名前で見つける。使い合って輪になる領域は拒む。
+- ほかの領域の語は、宣言できない。
+
+| code | 何が起きているか |
+|---|---|
+| `own_domain_named` | 自分の領域の名前を付けた |
+| `no_such_domain` | その名のディレクトリが無い |
+| `goes_in_a_circle` | 領域、またはファイルが、使い合っている |
+| `other_domain_named` | ほかの領域の語を宣言した |
 
 ## 記録と規範
 
@@ -98,7 +121,7 @@ fresh     = must(record[all] : record { because[0](replaced) })   # 置き換え
 - 問いには、先に例を探し、例が無い向きだけを証明する。`[UNPROVED]` は証明が見つからなかったことだけを言う。
   `fails_when` が付いていれば、前提が全部成り立つのにその文が破れる例があるので、前提からは導けない。付いていなければ、何も言えない。
 - `hold_together:yes` は、書いた事実が全部成り立つ例が見つかったこと、つまり事実どうしに矛盾が無いことを言う。`unknown` は何も言わない。
-- 数の書き方（`integer = number`、`successor`、`( )` の中の数）は、よいと言える根拠がまだ無い。確定とせず、使いながら様子を見る。
+- 数の書き方（`integer = number`、`successor`、`magnitude`、`( )` の中の数）は、よいと言える根拠がまだ無い。確定とせず、使いながら様子を見る。
 - 例は 1 種類につき 4 個までで探し、数や、文を述べる語を含むものは探さない。探し方の正しさは証明していない（見つけた例は、もう一度数え直して確かめる）。
 - 矛盾は、事実が全部成り立つ例が無い時だけ証明で探す。探す深さには上限があり、見つからなかった矛盾は通る。
 - 記録どうしの食い違いは、種差を並べて比べて探す（証明では探さない）。証明しないと見えない食い違いは警告されない。

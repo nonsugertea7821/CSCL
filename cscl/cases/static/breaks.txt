@@ -1,0 +1,3 @@
+error: line:1 / [FAIL] word:Memory.staff / code:breaks_earlier_word / of:Memory.member / code_there:text_made_of_other_texts / text:"会員"
+error: [FAIL] code:automorphism / moves:[member->meeting, meeting->member] / wanted:"what holds of one and not of the other"
+[INFO] uses:0 / limit:7 / of: / reaches:0 / limit:59 / of:

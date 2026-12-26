@@ -2,6 +2,7 @@ noun concept "概念"
 noun word "語"
 noun form "形"
 noun state "状態"
+noun fact "事実"
 noun utterance "発言"
 noun work "作業"
 noun statement "言明"
@@ -12,7 +13,8 @@ noun aim "目標"
 noun human "人"
 verb names "表" su after o turned ga
 verb having "持" tsu after o turned ga
-verb moves_to "移" ru after ni
+verb starts_at "発" tsu after o turned ga
+verb ends_at "着" ku after ni turned ga
 verb uses "使" u after o turned ga
 verb reaches "至" ru after ni
 verb saying "述べ" iru after o turned ni passive
@@ -40,7 +42,6 @@ verb watched_by "見" iru after ga turned o
 noun precedent "先例"
 verb rests_on "拠" ru after ni
 verb shown_by "示" su after ga done turned o
-noun reading "読み"
 verb carries "伴" u after o turned ga
 noun explanation "説明"
 verb needs "要" suru after o turned ga
@@ -114,3 +115,52 @@ verb drafted_by "練" ru after de done turned o
 verb gathers "集め" iru after o turned ga
 verb tried_by "試" su after de done turned o
 verb checked_by "確かめ" iru after de done turned o
+noun quality "性質"
+verb told_by "分か" ru after de
+verb merged_into "混ざ" ru after ni
+noun observation "観測"
+verb stands_for "映" su after o
+verb taken_from "採" ru after kara
+verb contradicts "背" ku after ni
+noun proof "証明"
+verb made_with "築" ku after de done turned o
+noun input "入力"
+verb depends_on "因" ru after ni turned ga
+verb mends "直" su after o turned ga
+verb founded_on "踏" mu after o turned ga
+noun reason "理由"
+verb backs "担" u after o turned ga
+verb stands_on "立脚" suru after ni
+verb reviews "見直" su after o turned ga
+verb departs_from "遠ざか" ru after kara
+verb set_in "置" ku after ni turned ga
+verb barred_by "阻" mu after ni done turned o
+verb found_in "見つか" ru after ni turned ga
+verb noted_in "留め" ru after ni done turned ga
+verb locates "探" su after o turned ga
+noun law "法則"
+verb supports "支え" ru after o turned ga
+noun domain "領域"
+verb spans "渡" ru after ni turned ga
+verb constitutes "成" su after o turned ga
+verb holds "抱え" ru after o turned ga
+verb preserves "守" ru after o turned ga
+verb checks "調べ" iru after o turned ga
+verb appears_in "出" iru after ni turned ga
+verb builds "組み立て" iru after o turned ga
+verb fills "埋め" iru after o turned ga
+verb stands_in "住" mu after ni turned ga
+verb borrowed_into "借り" iru after ni turned ga
+verb labelled_with "名乗" ru after o turned ga
+verb calls "呼" bu after o turned ga
+verb reads_from "読み取" ru after kara turned ga
+verb stopped_by "止められ" iru after ni turned ga
+verb owned_by "持たれ" iru after ni turned ga
+verb precedes "先立" tsu after ni turned ga
+noun failure "失敗"
+noun recovery "回復"
+verb recovers_by "立ち直" ru after de turned ga
+verb adopted_from "学" bu after kara turned ga
+verb compares "比べ" iru after o turned ga
+verb translated_from "訳" su after kara done turned o
+verb submitted_by "出" su after ga done turned o
