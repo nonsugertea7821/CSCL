@@ -2,7 +2,6 @@
 //! turn whether the memory was kept and the checks pass.
 mod guard;
 mod line;
-mod scene;
 mod turn;
 use line::line;
 use serde_json::{json, Value};
@@ -231,17 +230,8 @@ fn main() {
             }
             !bad.is_empty() as i32
         }
-        Some("scene") => {
-            let a: Vec<String> = std::env::args().skip(2).collect();
-            let marks = scene::Marks::read(&read(&root.join("cscl/dict/lean.cscl")));
-            match a.first().map(|f| scene::source(&read(Path::new(f)), a.get(1).map_or("scene", |s| s), &marks)) {
-                Some(Ok(s)) => { print!("{s}"); 0 }
-                Some(Err(e)) => { println!("{e}"); 1 }
-                None => { println!("{}", line("FAIL", &[("command", "scene"), ("usage", "scene file [name]")])); 1 }
-            }
-        }
         _ => {
-            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory check scene")]));
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory check")]));
             1
         }
     };

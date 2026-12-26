@@ -124,15 +124,30 @@ code = assembly.mov_di { assembly.runs(_, _), assembly.before(_, assembly.four {
 
 プログラムは、今は命令の 1 つ上の高さで書きます。使える命令は、`domain/assembly` に書いてあるものだけです。
 
-## 文書
+## 書き方
 
-| | |
+| 書くもの | 例 |
 |---|---|
-| [`cscl/guide.md`](cscl/guide.md) | プログラマ向けの入門 |
-| [`cscl/state.md`](cscl/state.md) | 構文の説明 |
-| [`cscl/ground.md`](cscl/ground.md) | 領域と、プログラムの書き出し |
-| [`cscl/proof.md`](cscl/proof.md) | `why` の読み方 |
-| [`cscl/change.md`](cscl/change.md)、[`cscl/syntax.md`](cscl/syntax.md) | 変わることの書き方と、記法の案 |
+| 対象 | `session, account = object` |
+| 射（2 つのものの間の関係） | `belongs_to = morphism(session, account)` |
+| 類と種差に名を付ける | `locked = account { failed[3..](attempt, _) }` |
+| そうである | `no_entry = session[all] : session { belongs_to[0](_, locked) }` |
+| そうであるべき | `rule = must(session[all] : session { belongs_to[0](_, locked) })` |
+| 数 | `integer = number`、`below = magnitude(integer, integer)` |
+
+| 記号 | 役目 |
+|---|---|
+| `=` | 名を付ける |
+| `{ }` | 種差。並べたものは全部成り立つ |
+| `( )` | 射の両端。`_` は、今言っているもの自身。`_account` は、外側にある `account` |
+| `[ ]` | いくつか。`[0]` `[1]` `[1..]` `[..3]`。種差で省くと 1 つ以上 |
+| `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
+
+- 語は、前に置いたものだけを使える。ほかの領域の語は `login.state` のように領域名を付け、自分の領域の語には付けない。
+- コメントは書けない。名前とコメントを消して区別が消えるなら、種差が足りていない。
+- 辞書の 1 項目は、1 つの形態素。
+- 1 つの語が一度に使う語は 7 つまで、辿って届く語は 59 まで。
+- 断られたときは、`code` が何が起きたかを言う。よく出るのは、`same_content`（同じ中身に 2 つ目の名）、`automorphism`（名前でしか区別できない）、`readings`（2 通りに読める）、`contradicts`（前の主張と合わない）。
 
 ## 置き場所
 

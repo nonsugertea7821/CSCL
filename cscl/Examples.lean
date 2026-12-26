@@ -1,6 +1,6 @@
 import Lexicon
 
-/-! The examples of `syntax.md`. Every output shown there is checked here. -/
+/-! Examples of the notation, with what comes out of each. -/
 
 set_option autoImplicit false
 
