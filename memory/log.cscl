@@ -337,3 +337,6 @@ proposal_closed = interpretation { because(proposal_wanted), saying(must(proposa
 proposal_made = report { because(proposal_wanted), saying(proposal[1..] : proposal { gathers(_, change) }) }
 proposal_alone = interpretation { because(proposal_wanted), saying(must(proposal[1..] : proposal { gathers[1](_, change) })) }
 proposal_split = report { because(proposal_alone), saying(proposal[1..] : proposal { gathers[1](_, change) }) }
+used_by = morphism(file, tool)
+files_needed = interpretation { because(guide_translated), saying(must(file[all] : file { used_by(_, tool) })) }
+files_cleared = report { because(files_needed), saying(file[all] : file { used_by(_, tool) }) }

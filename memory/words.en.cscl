@@ -165,3 +165,4 @@ verb adopted_from "adopted" done before from
 verb compares "compare" s
 verb translated_from "translated" done before from
 verb submitted_by "submitted" done before by
+verb used_by "used" done before by
