@@ -23,3 +23,6 @@ Every stepping piece makes an increasing step that writes exactly two numbers an
 Every minding piece makes a loading step that writes exactly one number and that writes 3.
 Every citing piece makes a loading step that writes exactly one number and that writes 6.
 Every returning piece makes a copying step that writes exactly one number and that writes 17 and that reads 3.
+Every saving piece makes a copying step that writes exactly one number and that writes 8 and that reads 6.
+Every restoring piece makes a copying step that writes exactly one number and that writes 6 and that reads 8.
+Every ranging piece makes a sifting step that writes exactly one number and that writes 16 and that reads 18.

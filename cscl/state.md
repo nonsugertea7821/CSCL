@@ -27,6 +27,7 @@ contains  = morphism(source, lean_text)          # 射: 両端の間の関係
 statement = sentence                             # 何かを述べるもの
 integer   = number                               # 数。ほかの数と違うことは、宣言しなくても決まっている
 next      = successor(integer, integer)          # 数と、その次の数
+below     = magnitude(integer, integer)          # 数と、それより大きい数。`{ below(_, 32) }` は 32 未満。相手は、書いた数だけ
 nop       = byte { worth(_, 144) }               # `( )` の中には、数をそのまま書ける
 plain     = source { contains[0](lean_text) }    # 類と種差。書いた語はそのまま次の類になる
 rule      = must(source[all] : plain)            # 規範: そうであるべき
@@ -120,7 +121,7 @@ fresh     = must(record[all] : record { because[0](replaced) })   # 置き換え
 - 問いには、先に例を探し、例が無い向きだけを証明する。`[UNPROVED]` は証明が見つからなかったことだけを言う。
   `fails_when` が付いていれば、前提が全部成り立つのにその文が破れる例があるので、前提からは導けない。付いていなければ、何も言えない。
 - `hold_together:yes` は、書いた事実が全部成り立つ例が見つかったこと、つまり事実どうしに矛盾が無いことを言う。`unknown` は何も言わない。
-- 数の書き方（`integer = number`、`successor`、`( )` の中の数）は、よいと言える根拠がまだ無い。確定とせず、使いながら様子を見る。
+- 数の書き方（`integer = number`、`successor`、`magnitude`、`( )` の中の数）は、よいと言える根拠がまだ無い。確定とせず、使いながら様子を見る。
 - 例は 1 種類につき 4 個までで探し、数や、文を述べる語を含むものは探さない。探し方の正しさは証明していない（見つけた例は、もう一度数え直して確かめる）。
 - 矛盾は、事実が全部成り立つ例が無い時だけ証明で探す。探す深さには上限があり、見つからなかった矛盾は通る。
 - 記録どうしの食い違いは、種差を並べて比べて探す（証明では探さない）。証明しないと見えない食い違いは警告されない。

@@ -110,7 +110,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
   unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
     fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let some (d, _) := b.drawing (.word w) (Book.rules facts b) | fail "code:not_drawn"
+  let some (d, _) := b.drawing (.word w) (Book.rules facts b true) | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
   let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
   -- Each way a line was found by leads to one thing only.

@@ -22,6 +22,14 @@ name=3_login; part said login need need
 name=4_interpretation; part said login_system interpretation interpretation
 why() { sh domain.sh "$at/processor" en "why $(quoted cases/processor/gets.why),$(quoted cases/processor/keeps.why)" | grep "FAIL\|why:"; }
 name=5_why; part why
+# What is told of the numbers below one that is written, and that no number is held against one that is not written.
+limit() {
+  mkdir -p "$to/limit"; rm -rf "$to/limit/box"; cp -r ../domain/number "$to/limit/"; mkdir "$to/limit/box"; cp cases/limit/box.cscl cases/limit/en.lexicon "$to/limit/box/"
+  sh domain.sh "$to/limit/box" en "why $(quoted cases/limit/below.why)" | grep "FAIL\|why:\|hold_together"
+  echo 'loose = box { sized(_, number.integer { number.below(_, number.integer) }) }' >> "$to/limit/box/box.cscl"
+  sh domain.sh "$to/limit/box" en | grep FAIL | head -1
+}
+name=5_zlimit; part limit
 # The program: written out, watched by the command, and held against what is wanted of a login; four things not seen are put in.
 bytes="assembly.part_of assembly.stands_at assembly.worth assembly.followed_by"
 program() {
@@ -46,6 +54,14 @@ least() { # name, what it is to give back, what is changed: a command that is ru
   echo "$([ $code = "$2" ] && echo "[OK]" || echo "[FAIL]") program:$1 / exits_with:$code"
 }
 name=7_least; part least least 42 :
+# What the README tells one to do first: lay a new program down, change what it ends with, write it out and run it.
+made() {
+  rm -rf "$to/made"; mkdir "$to/made"; cp -r ../domain/* "$to/made/"
+  sh new.sh "$to/made/hello" | sed 's/ directory:[^ ]*//'; sh write.sh "$to/made/hello" "$to/made.out" | grep FAIL || true
+  sed -i 's/given(_, 0)/given(_, 7)/' "$to/made/hello/main.cscl"; sh write.sh "$to/made/hello" "$to/made.more" | grep FAIL || true
+  for n in out:0 more:7; do code=0; "$to/made.${n%:*}" || code=$?; [ $code = "${n#*:}" ] && echo "[OK] program:made / exits_with:$code" || echo "[FAIL] program:made / exits_with:$code"; done
+}
+name=7_made; part made
 more='sed -i "s/^code = .*/first = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, exit) }) }\ncode = assembly.mov_ax { assembly.runs(_, _), assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }/" program/ending.cscl; echo "noun first \"former\" of assembly.piece" >> program/en.lexicon'
 name=8_more; part least more 7 "$more"
 name=9_loose; part least loose 42 'sed -i /^none_loose/d assembly/rules.cscl'
@@ -53,7 +69,7 @@ name=9_loose; part least loose 42 'sed -i /^none_loose/d assembly/rules.cscl'
 echoes() {
   tree echo; rm -f "$to/echo.out"; mv "$to/echo/program" "$to/echo/echo"; rm "$to/echo/echo/program.cscl"; cp cases/echo.cscl "$to/echo/echo/"
   sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$to/echo/echo/en.lexicon"
-  for w in finish to_turn:rejoining send answer judge ask turn; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/echo/echo/en.lexicon"
+  for w in finish to_turn:rejoining to_finish:exiting leaving send answer judge ask turn; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/echo/echo/en.lexicon"
   sh domain.sh "$to/echo/echo" en "write runnable by $bytes to \"$to/echo.out\"" | grep "FAIL\|bytes:\|hold_together" || true
   chmod +x "$to/echo.out"; : > "$to/echo.0"; i=0; while [ $i -lt 256 ]; do printf "\\$(printf %o $i)"; i=$((i + 1)); done > "$to/echo.256"; cat cases/processor/watch.rs "$to/echo.out" > "$to/echo.long"
   for n in 0 256 long; do
@@ -82,7 +98,7 @@ name=9zy_tell; part tells
 pairs() {
   tree pair; rm -f "$to/pair.out"; mv "$to/pair/program" "$to/pair/pair"; rm "$to/pair/pair/program.cscl"; cp cases/pair.cscl "$to/pair/pair/"
   sed -i '/ of assembly.piece$/{/"closing"\|"bounding"\|"checking"\|"growing"\|"hearing"\|"listening"/d}' "$to/pair/pair/en.lexicon"
-  for w in finish:parting colon:colon back:backing to_tell:heading send:send answer:answer tell:tell between:middling more:further later:later at_start:beginning at_later:following at_byte:biting opening:first middle:central closing:final quoting:quoting; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/pair/pair/en.lexicon"
+  for w in finish:parting colon:colon back:backing to_tell:heading send:send answer:answer tell:tell between:middling more:further later:later at_start:beginning at_later:following at_byte:biting opening:first middle:central closing:final to_finish:exiting leaving:leaving; do echo "noun ${w%:*} \"${w#*:}\" of assembly.piece"; done >> "$to/pair/pair/en.lexicon"
   sh domain.sh "$to/pair/pair" en "write runnable by $bytes to \"$to/pair.out\"" | grep "FAIL\|bytes:\|hold_together" || true
   chmod +x "$to/pair.out"
   back() { want=$1; shift; got=$(timeout 10 "$to/pair.out" "$@"; echo ".$?"); [ "$got" = "$want.0" ] && echo "[OK] program:pair / told:$# / given_back:\"$want\"" || echo "[FAIL] program:pair / told:$# / given_back:\"$got\""; }

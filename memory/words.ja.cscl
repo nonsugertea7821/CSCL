@@ -157,3 +157,8 @@ verb reads_from "読み取" ru after kara turned ga
 verb stopped_by "止められ" iru after ni turned ga
 verb owned_by "持たれ" iru after ni turned ga
 verb precedes "先立" tsu after ni turned ga
+noun failure "失敗"
+noun recovery "回復"
+verb recovers_by "立ち直" ru after de turned ga
+verb adopted_from "学" bu after kara turned ga
+verb compares "比べ" iru after o turned ga

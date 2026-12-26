@@ -34,4 +34,7 @@ hop = double { leaps(_, _) }
 taking = piece { starts(_, byte { stops(_piece, _), worth(_, 94) }) }
 probing = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 133), followed_by(_, byte { stops(_piece, _), worth(_, 246) }) }) }) }
 looking = piece { starts(_, byte { worth(_, 128), followed_by(_, byte { stops(_piece, _), worth(_, 62) }) }) }
+saving = piece { starts(_, byte { worth(_, 73), followed_by(_, byte { worth(_, 137), followed_by(_, byte { stops(_piece, _), worth(_, 240) }) }) }) }
+restoring = piece { starts(_, byte { worth(_, 76), followed_by(_, byte { worth(_, 137), followed_by(_, byte { stops(_piece, _), worth(_, 198) }) }) }) }
+ranging = piece { starts(_, byte { worth(_, 246), followed_by(_, byte { worth(_, 6), followed_by(_, byte { stops(_piece, _), worth(_, 224) }) }) }) }
 stepping = piece { starts(_, byte { worth(_, 72), followed_by(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 198) }) }) }) }

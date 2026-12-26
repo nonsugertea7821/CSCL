@@ -6,7 +6,7 @@ passing  = piece { fills[0](_, 17), before(_, piece) }
 next_one = passing { fills(_, number.integer) }[all] : piece { leads(_, piece { before(_piece, _) }) }
 next_two = idle { before(_, piece), leads(piece, _) }[all] : piece { leads(_, piece { before(_piece, _) }) }
 far_one  = goer[all] : piece { leads(_, piece { goes_to(_piece, _) }) }
-at_first = runner[all] : piece { bare(_, 0), bare(_, 1), bare(_, 2), bare(_, 3), bare(_, 6), bare(_, 7), bare(_, 16) }
+at_first = runner[all] : piece { bare(_, 0), bare(_, 1), bare(_, 2), bare(_, 3), bare(_, 6), bare(_, 7), bare(_, 8), bare(_, 16) }
 kept     = piece[all] : piece { needs[0](_, number.integer { bare(_piece, _) }) }
 
 carried_0 = piece { leads(piece { bare(_, 0), fills[0](_, 0) }, _) }[all] : piece { bare(_, 0) }
@@ -15,6 +15,7 @@ carried_2 = piece { leads(piece { bare(_, 2), fills[0](_, 2) }, _) }[all] : piec
 carried_3 = piece { leads(piece { bare(_, 3), fills[0](_, 3) }, _) }[all] : piece { bare(_, 3) }
 carried_6 = piece { leads(piece { bare(_, 6), fills[0](_, 6) }, _) }[all] : piece { bare(_, 6) }
 carried_7 = piece { leads(piece { bare(_, 7), fills[0](_, 7) }, _) }[all] : piece { bare(_, 7) }
+carried_8 = piece { leads(piece { bare(_, 8), fills[0](_, 8) }, _) }[all] : piece { bare(_, 8) }
 carried_16 = piece { leads(piece { bare(_, 16), fills[0](_, 16) }, _) }[all] : piece { bare(_, 16) }
 
 asking = syscall { before(_, piece) }
@@ -42,3 +43,6 @@ work_21 = taking[all] : piece { fills[2](_, number.integer), fills(_, 6), fills(
 work_22 = probing[all] : piece { fills[1](_, number.integer), fills(_, 16), needs(_, 6) }
 work_23 = looking[all] : piece { fills[1](_, number.integer), fills(_, 16), needs(_, 6), needs(_, 18), before(_, idle) }
 work_24 = stepping[all] : piece { fills[2](_, number.integer), fills(_, 6), fills(_, 16), needs(_, 6) }
+work_28 = saving[all] : piece { fills[1](_, number.integer), fills(_, 8), needs(_, 6) }
+work_29 = restoring[all] : piece { fills[1](_, number.integer), fills(_, 6), needs(_, 8) }
+work_30 = ranging[all] : piece { fills[1](_, number.integer), fills(_, 16), needs(_, 6), needs(_, 18) }

@@ -1,6 +1,6 @@
 //! Has the processor run a program one command at a time, and prints what each command found and what it left.
 //! Usage: watch program byte arguments...   `byte` is what the program is fed.
-//! A line: `the fifteen bytes from it on | ax cx dx bx top di even next si there | the same after`. `next` is where the command to come stands. `top` is the byte that the stack pointer points to, or all that stands there for the command that takes an address from it, `there` the byte that si points to, `even` the mark that
+//! A line: `the fifteen bytes from it on | ax cx dx bx top di even next si there held | the same after`. `next` is where the command to come stands. `top` is the byte that the stack pointer points to, or all that stands there for the command that takes an address from it, `there` the byte that si points to, `held` what r8 holds, `even` the mark that
 //! the last comparison was met. After the line of what happened in the program come those of the same command with other values put in
 //! before it; a call to the system is not tried with others.
 use std::io::Write;
@@ -24,6 +24,7 @@ const DX: usize = 12;
 const BX: usize = 5;
 const DI: usize = 14;
 const SI: usize = 13;
+const HELD: usize = 9;
 const IP: usize = 16;
 const FLAGS: usize = 18;
 const SP: usize = 19;
@@ -58,7 +59,7 @@ impl Watched {
     fn seen(&self, whole: bool) -> String {
         let r = self.registers();
         let top = self.word(r[SP]) & if whole { u64::MAX } else { 255 };
-        format!("{} {} {} {} {top} {} {} {} {} {}", r[AX], r[CX], r[DX], r[BX], r[DI], r[FLAGS] >> 6 & 1, r[IP], r[SI], self.word(r[SI]) & 255)
+        format!("{} {} {} {} {top} {} {} {} {} {} {}", r[AX], r[CX], r[DX], r[BX], r[DI], r[FLAGS] >> 6 & 1, r[IP], r[SI], self.word(r[SI]) & 255, r[HELD])
     }
 }
 
@@ -87,8 +88,9 @@ fn main() {
             for (n, o) in others.iter().enumerate() {
                 let mut r = start;
                 (r[AX], r[CX], r[DX], r[BX], r[DI]) = (o[0], o[1], o[2], o[3], o[5]);
-                // Where it points to is looked at by one command only: there it is a place that can be looked at.
-                r[SI] = if code[..2] == [128, 62] || n % 2 == 0 { start[SP] } else { n as u64 - 1 };
+                // Where it points to is looked at by two commands only: there it is a place that can be looked at.
+                r[HELD] = 21 + n as u64;
+                r[SI] = if code[..2] == [128, 62] || code[..2] == [246, 6] || n % 2 == 0 { start[SP] } else { n as u64 - 1 };
                 r[FLAGS] = r[FLAGS] & !64 | o[6] << 6;
                 p.set(&r);
                 p.put(start[SP], o[4]);

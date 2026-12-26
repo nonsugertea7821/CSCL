@@ -12,9 +12,10 @@ awk -F' \\| ' '{ call = $1 ~ /^15 5 / } !call && !first[$1]++ { next } !told[$1]
   split($2, x, " "); split($3, y, " "); at = 6; for (i = 1; i <= 7; i++) if (x[i] != y[i]) at = i
   if (x[4] != y[4]) at = 4
   if (x[9] != y[9]) at = 9
+  if (x[11] != y[11]) at = 11
   if ($1 ~ /^255 22[67] /) at = 8
   y[at] = at == 7 ? 1 - y[7] : y[at] + 1
-  print $1 " | " $2 " | " y[1] " " y[2] " " y[3] " " y[4] " " y[5] " " y[6] " " y[7] " " y[8] " " y[9] " " y[10] " | off" }' "$place/true" > "$place/off"
+  print $1 " | " $2 " | " y[1] " " y[2] " " y[3] " " y[4] " " y[5] " " y[6] " " y[7] " " y[8] " " y[9] " " y[10] " " y[11] " | off" }' "$place/true" > "$place/off"
 # How long the number after a command is, as the source has it: where the next command stands is counted from it, not taken from what was seen.
 # What the assembly puts together itself counts like what the program does.
 cat "$domains/$of"/*.cscl "$domains/assembly"/*.cscl | sed 's/assembly\.//g' > "$place/source"
@@ -38,10 +39,10 @@ awk -v fed="$fed" '
     for (b in known) if (known[b] in does && index(p[1] " ", b " ") == 1 && length(b) > length(best)) best = b
     if (best == "") { print "? " p[1]; next }
     k = split(substr(p[1], length(best) + 2), r, " "); given = 0; k = long[known[best]] + 0; size = split(best, z, " ") + k; for (i = k; i > 0; i--) given = given * 256 + r[i]
-    split(p[2], x, " "); split(p[3], y, " "); split("0 1 2 3 4 7 16 17 6 18", at, " ")
+    split(p[2], x, " "); split(p[3], y, " "); split("0 1 2 3 4 7 16 17 6 18 8", at, " ")
     if (known[best] == "syscall") { k = 1; given = x[1] == 0 ? fed : x[5] }
     a = b2 = ""
-    for (i = 1; i <= 10; i++) {
+    for (i = 1; i <= 11; i++) {
       b2 = b2 (i > 1 ? ", " : "") "left_by(cell { placed(_, " at[i] "), holds(_, " x[i] ") }, _)"
       a = a ", left_by(cell { placed(_, " at[i] "), holds(_, " y[i] ") }, _)"
     }

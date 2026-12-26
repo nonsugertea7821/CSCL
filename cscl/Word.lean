@@ -37,6 +37,8 @@ def object (n : Nat) (x : Element) : Prop := objectOf x = some n
 def Number (x : Element) : Prop := objectOf x = none
 /-- `y` is the number that comes next after `x`. -/
 def Successor (x y : Element) : Prop := ∃ n, x = .number n ∧ y = .number (n + 1)
+/-- `x` is a number that comes some steps before `y`. No sentence can say it with the one step alone, so it is given with it. -/
+def Below (x y : Element) : Prop := ∃ m n, x = .number m ∧ y = .number n ∧ m < n
 opaque morphism : Nat → Element → Element → Prop
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
 def Sentence (x : Element) : Prop := object 0 x
@@ -50,7 +52,7 @@ opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``morphism, ``ToHold, ``Sentence, ``content, ``Many].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``Below, ``morphism, ``ToHold, ``Sentence, ``content, ``Many].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 

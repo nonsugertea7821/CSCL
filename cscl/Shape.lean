@@ -151,9 +151,13 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
     let fit := out.filter fun g => (book.above g).contains want
     if 1 < fit.length then throwErrorAt t "[FAIL] code:more_than_one_meant / of:{want.said} / can_be:[{", ".intercalate (fit.map (·.said))}]"
     if let some (_, b) := ends then fitsEnd stx r b out[k]!
+    if Book.isOrder (entries.getState (← getEnv)) r then throwErrorAt stx "[FAIL] code:compared_with_open_number / at:{r.said}"
     unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
     return qs.map fun q => .mk q r turned (.outer (k + 1) want)
   let t ← match (t.getArg 0).isNatLit? with | some n => pure (.lit n) | none => shapeCon (t.getArg 0) (g :: out)
+  -- Before or after which number has to be written: of one that is not known it could not always be seen.
+  if Book.isOrder (entries.getState (← getEnv)) r then unless t matches .lit _ do
+    throwErrorAt stx "[FAIL] code:compared_with_open_number / at:{r.said}"
   if let some (_, b) := ends then
     if let some h := genus? t then fitsEnd stx r b h
     if let .lit _ := t then
@@ -232,6 +236,12 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
   let sight := b.bare.sight
   let rules : Thunk (List (Target × List Dif)) := .mk fun _ => Book.rules facts b
   let heads : Std.HashMap Name Name := b.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
+  -- Cases of all that is laid down that were drawn already, the largest first: in one of them there may be a thing that is the one and not the other.
+  let before ← drawnBefore.get
+  let known := facts.foldl (init := (#[] : Array Drawing)) fun l r => match before[toString r.name]? with
+    | some (d, seen) => if l.any (fun e => e.spots.size == d.spots.size) || !(unseen facts seen).isEmpty then l else l.push d
+    | none => l
+  let known := (known.qsort (·.spots.size > ·.spots.size)).extract 0 4
   for n in ns do
     let mut up := heads[n]?
     while up.isSome do
@@ -244,7 +254,8 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
         if sight.allHold d new == some true then
           unless new.isEmpty do drawnBefore.modify (·.insert key (d, seen ++ new))
           continue
-      if let some d := b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
+      let apart (d : Drawing) := (List.range d.spots.size).any fun i => sight.counts d (.word m) i [] == some true && sight.counts d (.word n) i [] == some false
+      if let some d := (known.find? apart).orElse fun _ => b.caseApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
         drawnBefore.modify (·.insert key (d, facts.toList)); continue
       let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
       -- What has a case against it is not proved, so a long look for one would change nothing.
@@ -487,11 +498,13 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
       define (.word (← known ⟨stx.getArg 2⟩))
   else if k == ``shapeMorphism then
     let ends := (← known ⟨stx.getArg 4⟩, ← known ⟨stx.getArg 6⟩)
-    if (← tied (stx.getArg 2)) == some ``Successor then
+    let tie ← tied (stx.getArg 2)
+    if tie == some ``Successor || tie == some ``Below then
       let b : Book := entries.getState (← getEnv)
       unless ids.size == 1 && b.isWord (.word ends.1) && b.numeric (.word ends.1) && ends.1 == ends.2 do throwErrorAt stx "[FAIL] word:{i.getId} / code:wrong_kind / expected:number"
-      make { name := ← fresh i, ends := some ends, successor := true } (← `(@[word] def $i : Element → Element → Prop :=
-        fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ Successor x y))
+      let next := tie == some ``Successor
+      make { name := ← fresh i, ends := some ends, successor := next, order := !next } (← `(@[word] def $i : Element → Element → Prop :=
+        fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ $(mkCIdent (if next then ``Successor else ``Below)) x y))
       return
     need (stx.getArg 2) ``morphism
     for i in ids do
