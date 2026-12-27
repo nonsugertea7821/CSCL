@@ -80,8 +80,11 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       layDownCases
       return
     let laid ← match rules with
-      | some (b, rs) => some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
-        (fun n => (domains.getD #[]).any fun d => d.name == n && d.inner) fun n => (domains.getD #[]).any fun d => d.name == n && d.settling)
+      | some (b, rs) => do
+        let settled := (domains.getD #[]).any (·.settling)
+        let ways ← if settled then waysOf (← placesOf (System.FilePath.mk ((p.getString.dropEndWhile (· == '/')).toString))).2 ((domains.getD #[]).map (·.name)) else pure #[]
+        some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
+        (fun n => (domains.getD #[]).any fun d => d.name == n && d.inner) (fun n => (domains.getD #[]).any fun d => d.name == n && d.settling) ways)
       | none => pure none
     if let some l := laid then
       for (c, f, far, i) in l.claims do
@@ -92,6 +95,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
             logErrorAt p m!"[FAIL] domain:{n} / code:norm_not_met / norm:{r.name.said} / rests_on:[{", ".intercalate on.toList}]"
+      unless l.idle.isEmpty do logInfoAt p m!"[INFO] idle:[{", ".intercalate (l.idle.map (·.said)).toList}] / code:no_law_speaks_of"
+      for (n, ways) in l.unchosen do logInfoAt p m!"[INFO] domain:{n} / chosen:none / one_of:[{", ".intercalate ways.toList}]"
       for (m, f, ends, i) in l.relations do
         for r in l.rules do
           if r.what.all && l.is r.what.subject i && l.is r.what.says i == r.what.denied then
@@ -118,7 +123,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     let supposing ← do
       let (b, given) : Book × Array Name := (entries.getState (← getEnv), following.getState (← getEnv))
       let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix r.what && !given.contains r.name
-      pure (if taken.isEmpty then "" else s!" / supposing:{names taken}")
+      pure (if taken.isEmpty then "" else s!" / assumptions:{names taken}")
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
     unless facts.isEmpty do
@@ -139,23 +144,25 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     -- What was seen: is there a case of it in which all that is claimed holds?
     let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
     let mut refused : Array (Nat × Statement) := #[]
+    let mut tried : Array Name := #[]
     let mut count := 0
     for f in seen do
       for (s, _) in ← readSigned f.getString "fit" `shape_said do
         count := count + 1
-        try refused ← withRef f <| do
+        try (refused, tried) ← withRef f <| do
           let s ← shapeSaid s
           let b : Book := entries.getState (← getEnv)
           let text := match b.say s with | .ok t => t | .error m => m
           let whole := b.seen s
-          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return refused
+          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
           else
-            let against := match b.breaks facts whole s with
+            let broken := b.breaks facts whole s
+            let against := match broken with
               | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.said)}]"
               | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.said) ++ ["itself"])}]"
               | none => ""
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
-            return refused.push (count, s)
+            return (refused.push (count, s), tried ++ (broken.map (·.1.toArray)).getD #[])
         catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
     if review.isSome then
@@ -166,8 +173,19 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
+        if shut.any (·.2.get) then tried := tried.push r.name
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
         logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
+    -- What no observation that was told here has put to the test: each by its name if it is one's own, and by its domain if a library has it.
+    if let (some l, some ds, none, none) := (laid, domains, w, hs) then
+      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let left := l.claims.filter fun (c, _, _, i) => !tried.contains c && l.is (.word reading.name) i
+      let last := (ds.back?.map (·.name)).getD ""
+      let own (f : String) := f == last || (ds.find? (·.name == f)).any (·.library.isNone)
+      let (mine, theirs) := left.partition fun (_, f, _, _) => own f
+      let theirs := (theirs.map (·.2.1)).toList.eraseDups
+      unless left.isEmpty do
+        logInfo m!"[INFO] untested:[{", ".intercalate (mine.map (·.1.said)).toList}] / untested_in:[{", ".intercalate theirs}]"
     let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
     let mut found : Found := #[]
     for y in whys do
@@ -179,16 +197,28 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
         let ms ← ms.mapM known
-        unless ms.size == 3 || ms.size == 4 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by\""
+        unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
         let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
-        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]!
+        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
         IO.FS.writeBinFile o.getString bytes
-        let supposing := if granted.isEmpty then "" else s!" / supposing:[{", ".intercalate (granted.toList.map (·.said))}]"
+        let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
         let b : Book := entries.getState (← getEnv)
         let none' := b.unpromised (← known w)
-        let without := if none'.isEmpty then "" else s!" / without:[{", ".intercalate (none'.map (·.said))}]"
+        let without := if none'.isEmpty then "" else s!" / unclaimed:[{", ".intercalate (none'.map (·.said))}]"
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
+        -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
+        if let (some l, some ds) := (laid, domains) then
+          let some reading := l.book.find? (·.name == space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+          let across := l.claims.filter fun (_, _, _, i) => l.is (.word reading.name) i
+          let said (ns : List Name) : Json := toJson (ns.map (·.said))
+          let laws := ds.filterMap fun d =>
+            let of := across.filter (·.2.1 == d.name)
+            if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
+          let rests := Json.mkObj [("definition", toString w.getId), ("dependencies", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
+            ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("assumptions", said granted.toList),
+            ("interpretations", Json.arr laws), ("interpretationsValidated", false)]
+          logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData
     inside space
     setEnv env

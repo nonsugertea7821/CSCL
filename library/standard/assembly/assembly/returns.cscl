@@ -1,14 +1,14 @@
 minding   = one { given(_, 187) }
 citing    = one { given(_, 190) }
-returning = piece { starts(_, byte { worth(_, 255), followed_by(_, byte { stops(_piece, _), worth(_, 227) }) }) }
+returning = piece { starts(_, file.byte { file.worth(_, 255), file.followed_by(_, file.byte { stops(_piece, _), file.worth(_, 227) }) }) }
 work_25 = minding[all] : piece { fills[1](_, number.integer), fills(_, 3), before(_, idle) }
 work_26 = citing[all] : piece { fills[1](_, number.integer), fills(_, 6), before(_, idle) }
 work_27 = returning[all] : piece { fills[1](_, number.integer), fills(_, 17), needs(_, 3) }
 
 home       = hop { before(minding, _) }
 resuming   = piece { goes_to(home, _) }
-one_return = file[all] : file { piece_of[..1](returning, _) }
-resumed    = resuming[all] : resuming { leads(returning { piece_of(_, file { piece_of(_resuming, _) }) }, _) }
+one_return = file.file[all] : file.file { piece_of[..1](returning, _) }
+resumed    = resuming[all] : resuming { leads(returning { piece_of(_, file.file { piece_of(_resuming, _) }) }, _) }
 awaits_4   = home[all] : piece { awaits(_, 0) }
 
 strays, spells = morphism(piece, number.integer)

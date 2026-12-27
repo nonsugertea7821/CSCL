@@ -326,3 +326,49 @@ verb requested_by "requested" done before by
 verb states "state" s
 verb restores "restore" s
 verb answers "answer" s
+verb continues "continue" s
+verb gauges "gauge" s
+noun practice "practice" with plural
+noun milestone "milestone" with plural
+verb prescribes "prescribe" s
+verb awaits "await" s
+verb regulates "regulate" s
+verb conducts "conduct" s
+verb distributes "distribute" s
+verb composes "compose" s
+verb validates "validate" s
+noun version_control "version control" of practice
+noun release_process "release process" of practice
+noun supply_chain "supply chain" of practice
+verb handles "handle" s
+noun contribution_process "contribution process" of practice
+verb clashes "clash" s before with
+verb presupposes "presuppose" s
+noun criterion "criterion" plural "criteria"
+verb graduates_by "graduate" s before by
+verb stipulates "stipulate" s
+noun major_line "major release line" with plural
+verb opens_line "inaugurate" s
+verb ships_in "ship" s before in
+verb surrenders "surrender" s
+noun repository "repository" plural "repositories"
+verb houses_language "accommodate" s
+verb resides_in "reside" s before in
+verb draws_on "draw" s before on
+noun doom "Doom" with plural
+verb recreates "recreate" s
+verb suffices_for "suffice" s before for
+verb authored_by "authored" done before by
+verb maintains "maintain" s
+noun outsider "outsider" of human
+verb executes "execute" s
+noun schema "schema" with plural
+verb prescribes_form "define" s
+noun digest "digest" with plural
+verb conforms_to "conform" s before to
+verb identifies "identify" s
+verb embeds_digest "enclose" s
+noun statement_form "statement form" of technique
+verb leans_on "rely" s before on
+verb bears_witness "evidence" s
+noun assumption "assumption" with plural of law

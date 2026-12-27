@@ -46,12 +46,17 @@ structure Placed where
   libraries : Array (String × Array String × Nat)
   /-- The morphisms that are declared, each with the file it is declared in and the two it goes between. -/
   relations : Array (Name × String × Array Name × Nat)
+  /-- Of what a configuration rests on: each domain that is interpreted in more than one way, none of which it admits, with the ways. -/
+  unchosen : Array (String × Array String)
+  /-- The morphisms of one's own domains that a word is defined by and no law speaks of: such a word tells nothing apart. -/
+  idle : Array Name
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book.bare
   b.sight.counts l.model (b.deep t) i [] == some true
 
-def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool) : CommandElabM Placed := do
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool)
+    (ways : Array (String × Array String)) : CommandElabM Placed := do
   let env ← getEnv
   let ws := words.getState env
   let word (s : String) : CommandElabM Name := do
@@ -65,7 +70,9 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (calledAfter, opens, closes) := (← word "named_by", ← word "opens_with", ← word "closes_with")
   let (sort, relation) := (← word "sort", ← word "relation")
   let (declares, relates, joins) := (← word "declares", ← word "relates", ← word "joins")
-  let uses := files.map fun f => (f.name, (f.declares ++ f.claims).flatMap (filesOf env ws files) |>.filter (· != f.name))
+  -- A configuration may declare and claim nothing: what it rests on is seen from the words it defines.
+  let told (f : Source) := f.declares ++ f.claims ++ if settling f.name then ws.filter (·.getPrefix == space ++ .mkSimple f.name) else #[]
+  let uses := files.map fun f => (f.name, (told f).flatMap (filesOf env ws files) |>.filter (· != f.name))
   let rests (g h : String) := uses.any fun (n, us) => n == g && us.contains h
   let mut d : PartialModel := {}
   let mut domains : Array (String × Nat) := #[]
@@ -114,21 +121,50 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       d := d'.line relates i j
       for (o, k) in objects do if ends.contains o then d := d.line joins j k
       relations := relations.push (r, n, ends, j)
+  let employs ← word "employs"
   let mut claims := #[]
+  let mut employed : Array Name := #[]
   for f in files do
     let (d', i) := d.add (.thing file)
     d := d'
     for c in f.claims do
-      -- A word that is declared between two domains spans both, and so does what is said with it.
+      -- A word that is declared between two domains spans both, and so does what is said with it. Where a domain has objects of its own, its
+      -- morphisms start or end there: what is said with them spans what it speaks of, not all that the domain rests on.
       let own := filesOf env ws files c
-      let used := (own ++ if own.contains f.name then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
+      let between := own.contains f.name && !f.declares.any fun r => (known.find? (·.name == r)).any (·.ends.isNone)
+      let used := (own ++ if between then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
       let far := used.filter fun g => !used.any (rests · g)
       let (d', j) := d.add (.thing record)
       d := d'.line setIn j i
       for (n, k) in domains do if n == f.name then d := d.line bears k j
       for (n, k) in domains do if far.contains n then d := d.line spans j k
       claims := claims.push (c, f.name, far, j)
-  return { book, rules, model := d, claims, domains := under, libraries, relations }
+      let reached := reach env ws c
+      employed := employed ++ (relations.filter fun (r, _, _) => reached.contains r).map (·.1)
+      for (r, n, _, k) in relations do if n == f.name && reached.contains r then d := d.line employs j k
+  -- The ways in which a domain is interpreted that says nothing of files: what rests on the bytes already needs none to be in one. One's own
+  -- interpretation is a way too, and it is known by what it spans.
+  let (candidate, construes, admits) := (← word "candidate", ← word "construes", ← word "admits")
+  let mut unchosen := #[]
+  for (n, i) in domains do if (library n).isSome && !rests n "file" then
+    let own := (claims.filter fun (_, f, far, _) => (library f).isNone && !settling f && far.size ≥ 2 && rests f n).map (·.2.1)
+    let all := ((ways.filter (·.1 == n)).flatMap (·.2) ++ own).toList.eraseDups
+    for w in all do
+      let (d', j) := d.add (.thing candidate)
+      d := d'.line construes j i
+      for (c, k) in domains do if settling c && rests c w then d := d.line admits k j
+    if all.length ≥ 2 && domains.any fun (c, _) => settling c && rests c n && !all.any (rests c) then unchosen := unchosen.push (n, all.toArray)
+  let defined := (files.filter fun f => (library f.name).isNone).flatMap fun f => (ws.filter (·.getPrefix == space ++ .mkSimple f.name)).filter fun w => !f.declares.contains w && !f.claims.contains w
+  let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
+  return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
+
+/-- The interpretations that stand in the libraries, by the domain each is called by after its own: `linux_system` is one of `system`. -/
+def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array (String × Array String)) :=
+  domains.mapM fun n => do
+    let there ← places.filterMapM fun p => do
+      let name := s!"{p.fileName.getD ""}_{n}"
+      return if ← (p / name).isDir then some name else none
+    return (n, there)
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=

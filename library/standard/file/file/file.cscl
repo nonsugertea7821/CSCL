@@ -1,0 +1,19 @@
+file, byte  = object
+part_of     = morphism(byte, file)
+stands_at, worth = morphism(byte, number.integer)
+followed_by = morphism(byte, byte)
+spans       = morphism(file, number.integer)
+
+one_place = byte[all] : byte { part_of[..1](_, file), stands_at[1](_, number.integer), worth[1](_, number.integer) }
+one_row   = byte[all] : byte { followed_by[..1](_, byte), followed_by[..1](byte, _) }
+one_span  = file[all] : file { spans[..1](_, number.integer) }
+
+follower = byte { followed_by(byte, _) }
+counted  = follower[all] : byte { stands_at(_, number.integer { number.next(number.integer { stands_at(byte { followed_by(_, _byte) }, _) }, _) }) }
+together = follower[all] : byte { part_of(_, file { part_of(byte { followed_by(_, _byte) }, _) }) }
+
+headless   = byte { followed_by[0](byte, _) }
+none_loose = headless[all] : byte { stands_at(_, 0) }
+no_shared_place = file[all] : file { part_of[0](byte { stands_at(_, number.integer { stands_at[2..](byte { part_of(_, _file) }, _) }) }, _) }
+
+zero = byte { worth(_, 0) }

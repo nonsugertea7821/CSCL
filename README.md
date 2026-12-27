@@ -98,9 +98,21 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
+書き出したときの `unclaimed` は、付けていない保証です。`assumptions` は、確かめずに信じている法則です。その法則を外しても書き出すバイト列は同じなのに、外すと、その法則かほかの領域の法則が成り立つと言えなくなるものを指します。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
-解釈そのものが現実と合っているかは、道具には確かめられません。思ったとおりに動かないときは、解釈を見直してください。
+実行ファイルの隣には、`hello.manifest.json` のようなマニフェストも置きます。形は [in-toto の Statement v1](https://in-toto.io/Statement/v1) です。署名は付いていません。書き出しが断られたときは、どちらも残りません。
+
+| 項目 | 中身 |
+|---|---|
+| `subject` | 実行ファイルの名前と SHA-256 |
+| `dependencies`・`sources` | 使ったライブラリの領域と、自分の領域。それぞれのソースの SHA-256 も付く |
+| `unclaimed` | ライブラリに定義があるが、このプログラムには付けていない保証 |
+| `assumptions` | 確かめずに信じている法則 |
+| `interpretations` | 読み込んだ領域にある解釈の法則（2 つ以上の領域にまたがる法則）のすべて。プログラムに効いたものだけではない |
+| `interpretationsValidated` | 解釈の法則を、書き出すときに現実と比べたか。今はいつも `false` |
+| `definition` | 書き出した定義の名前 |
+
+解釈そのものが現実と合っているかは、道具には確かめられません。`domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
 
 共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/specified/`](cscl/cases/specified/) と、次の 3 つです。
 
@@ -119,10 +131,13 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
-| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルを書き出す。付けていない保証は `without` に出す |
+| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルと、それが頼っているものの一覧を書き出す。付けていない保証は `unclaimed` に出す |
+| `sh cscl/run.sh compare origin/main library` | ライブラリを前の版と比べ、使う人に関わる変更と、その種類を出す。前の版には、git の版かディレクトリを書く |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 
 出力は、どれも `[状態] 名前:値 / 名前:[値, 値]` の形です。`[OK]`・`[YES]` は通ったこと、`[FAIL]` は断ったこと、`[OPEN]`・`[UNPROVED]` は、道具には決められなかったことを表します。
+
+変更の種類は 3 つです。`BREAKING` は、前にあった語や法則が消えたか変わった、または、通っていたものが断られうる変更です。`EXTENDING` は、増えただけの変更です。`KEEPING` は、使う人には何も変わらない変更です。断られないと言い切れないものは、`BREAKING` に入れます。
 
 ## 今できること
 
@@ -177,7 +192,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
 
-領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。同じ名前の領域は、2 か所に置けません。
+領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`system` には `linux_system` と `windows_system` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。
 
 標準ライブラリは、OS を替えたら変わるか、CPU を替えたら変わるかで分けてあります。両方で変わるもの（終わる依頼の番号など）は、どちらの領域にも入れず、解釈に置きます。
 
@@ -186,6 +201,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `system` | プログラムが頼むこと。OS の名は出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
 | `linux`、`windows` | その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
+| `file` | ファイルと、その中のバイト。CPU も OS も出ない |
 | `processor`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
@@ -196,7 +212,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 - ライブラリと同じ名前の領域（`library/standard/linux/linux`）
 - その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_system`）
 
-ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の始域か終域の少なくとも片方は、自分の `object` でなければなりません。始域も終域もほかの領域の `object` である `morphism` は、解釈に置きます。
+ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の始域か終域の少なくとも片方は、自分の `object` でなければなりません。始域も終域もほかの領域の `object` である `morphism` は、解釈に置きます。ライブラリが宣言する `morphism` は、どれも、その領域の法則の少なくとも 1 つに使われていなければなりません。法則が何も言わない `morphism` で概念を分けても、何も違いが出ないからです。自分の領域では断らず、`idle` に出します。
 
 解釈は、名前の両側の領域に、実際に依っていなければなりません。どれかを破ると断られます。
 

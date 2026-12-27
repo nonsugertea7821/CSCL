@@ -1,3 +1,4 @@
+import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Watcher
@@ -61,7 +62,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
 /-- A program written out as the file it is; what is said of it. -/
 def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
-  let out ← askOf domain s!"write runnable by assembly.part_of assembly.stands_at assembly.worth assembly.followed_by to {file.toString.quote}"
+  let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}"
   if ← file.pathExists then runnable file
   return keep out words
 
@@ -95,6 +96,38 @@ def more (at' : Path) : IO Unit := do
      "code = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
+/-- What is told in the manifest that stands beside a file. -/
+def checkedManifest (name : String) (file : Path) : IO (Array String) := do
+  let bad (code : String) := #[s!"[FAIL] manifest_of:{name} / code:{code}"]
+  let .ok told := Json.parse (← IO.FS.readFile (manifestOf file)) | return bad "no_json"
+  let at' (j : Json) (keys : List String) : Json := keys.foldl (fun j k => (j.getObjVal? k).toOption.getD .null) j
+  let each (j : Json) : List Json := (j.getArr?.toOption.getD #[]).toList
+  let text (j : Json) : String := (j.getStr?).toOption.getD j.compress
+  let inRow (l : List Json) : String := s!"[{", ".intercalate (l.map text)}]"
+  let subject := (each (at' told ["subject"])).map fun s => text (at' s ["digest", "sha256"])
+  unless subject == [sha256 (← IO.FS.readBinFile file)] do return bad "other_file"
+  let said := at' told ["predicate"]
+  let named (j : Json) := (each j).map (at' · ["name"])
+  let digests := (each (at' said ["dependencies"])).flatMap (fun l => each (at' l ["domains"])) ++ each (at' said ["sources"]) |>.flatMap fun d => each (at' d ["files"])
+  if digests.isEmpty || digests.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "source_without_digest"
+  let mut out := #[s!"[INFO] manifest_of:{name} / type:{text (at' told ["_type"])} / subject:{inRow (named (at' told ["subject"]))} / predicate:{inRow [at' told ["predicateType"]]}"]
+  for l in each (at' said ["dependencies"]) do out := out.push s!"[INFO] manifest_of:{name} / dependency:{text (at' l ["name"])} / domains:{inRow (named (at' l ["domains"]))}"
+  return out.push s!"[INFO] manifest_of:{name} / sources:{inRow (named (at' said ["sources"]))} / unclaimed:{inRow (each (at' said ["unclaimed"]))} / assumptions:{inRow (each (at' said ["assumptions"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
+
+/-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/
+def knownAnswers : IO (Array String) := do
+  let same (n : Nat) (want : String) : String :=
+    let got := sha256 ⟨Array.replicate n 97⟩
+    s!"[{if got == want then "OK" else "FAIL"}] sha256:{n}_bytes"
+  return #[same 0 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    same 1 "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+    same 55 "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318",
+    same 56 "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a",
+    same 63 "7d3e74a05d7db15bce4ad9ec0658ea98e3f06eeecf16b4c6fff2da457ddc2f34",
+    same 64 "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+    same 65 "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0",
+    same 1000 "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"]
+
 /-- What the README tells one to do first: lay a new program down, write it out and run it. It is told in words that no system has of its own:
 which commands it takes is told in the interpretations. With another number in it, and nothing else changed, it gives that. For the other
 system it is written out too; it is run where that system is. -/
@@ -109,8 +142,17 @@ def made (place : Path) : IO (Array String) := do
     if ← file.pathExists then IO.FS.removeFile file
     out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
+    out := out ++ (← checkedManifest settled file)
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
-  return out
+  -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
+  let bare := dir / "configuration" / "hello_bare"
+  copyInto (dir / "configuration" / "hello_linux") bare
+  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { system_assembly.performs(_, hello.finish) }\n"
+  -- What is refused leaves neither the file nor the manifest that stood there.
+  let file := place / "hello_linux_7"
+  let _ ← again ["write", bare.toString, file.toString]
+  out := out.push s!"[INFO] program:hello_bare / written:{if ← file.pathExists then "yes" else "no"} / manifest:{if ← (manifestOf file).pathExists then "yes" else "no"}"
+  return out ++ (keep (← askOf bare "") ["[FAIL]", "chosen:none"]).map (·.replace s!"{dir}/" "")
 
 /-- What is told of the numbers below one that is written, and that no number is held against one that is not written. -/
 def limit (place : Path) : IO (Array String) := do
@@ -133,7 +175,7 @@ def login (place at' : Path) : IO (Array String) := do
   let none' : Array Seen := #[{ fed := 120, given := 1, exits := 3 }, { fed := 42, given := 3, exits := 0 }, { fed := 42, given := 1, exits := 2 }, { fed := 120, given := 0, exits := 0 }]
   let asked := ", ".intercalate ((alone ++ none' ++ after).toList.map (·.stated.quote))
   let held ← askOf (at' / "login_system") s!"fit {asked} review"
-  return out ++ keep held ["FAIL", " fits:", " interpretation:"] ++ (← IO.ofExcept (← IO.wait watching))
+  return out ++ keep held ["FAIL", " fits:", " interpretation:", " untested:"] ++ (← IO.ofExcept (← IO.wait watching))
 
 /-- A program of its own domain, what it is to give back for what it is told and fed, and each of its commands. -/
 def told (place : Path) (name : String) (nouns : List (String × String)) (tries : Path → IO (Array String)) : IO (Array String) := do
@@ -187,8 +229,8 @@ def unsafely (place : Path) (name : String) : IO (Array String) := do
     ["telling = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 5), assembly.before(_, exit) }) }",
      "skip = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, telling) }) }) }",
      "code = assembly.preparing { assembly.before(_, skip) }",
-     s!"once_1 = assembly.file[all] : assembly.file \{ assembly.piece_of[..1]({goal}, _) }",
-     s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_skip, _) }) }) }"]
+     s!"once_1 = file.file[all] : file.file \{ assembly.piece_of[..1]({goal}, _) }",
+     s!"goes_1 = skip[all] : skip \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_skip, _) }) }) }"]
   let (out, written) ← laid place name [("exit", "last"), ("telling", "reporting"), ("skip", "skipping")] (exiting :: rows)
   unless written do return out.push s!"[INFO] program:{name} / written:no"
   return out.push s!"[INFO] program:{name} / exits_with:{((← ran (place / s!"{name}.out") []).map (·.2.toNat)).getD 256}"
@@ -203,12 +245,12 @@ def astray (place : Path) (name : String) : IO (Array String) := do
     start "mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, long) }) }) }) }"]
   let text (closed : Bool) (goal : String) :=
     let after := if closed then "assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }" else "leaving"
-    let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, assembly.file \{ assembly.piece_of(_{w}, _) }) }) }"
+    let goes (n : Nat) (w goal : String) := s!"goes_{n} = {w}[all] : {w} \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_{w}, _) }) }) }"
     [s!"text = assembly.one \{ assembly.given(_, 58), assembly.before(_, {after}) }",
      "to_leave = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, text) }) }) }",
      "quoting = assembly.cited { assembly.before(_, assembly.high { assembly.before(_, assembly.preparing { assembly.before(_, to_leave) }) }) }",
      start "citing { assembly.before(_, quoting) }",
-     "once_1 = assembly.file[all] : assembly.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
+     "once_1 = file.file[all] : file.file { assembly.piece_of[..1](leaving, _), assembly.piece_of[..1](text, _) }",
      goes 1 "to_leave" goal, goes 2 "quoting" "text"]
   let rows := match name with
     | "none" => ["look = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, leaving) }) }",
@@ -254,9 +296,9 @@ def specified (place : Path) (name : String) (gives : Nat) (leaving : String := 
 takes the place of the law that says the same of every file: beside that law it would tell nothing apart. -/
 def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
-    edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
-    add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"assembly.{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
+    edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
+    add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -265,7 +307,7 @@ def supplied (place : Path) : IO (Array String) := do
   for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box/box", "domain/crate"), ("leaning", "library/standard/box/box", "library/other/crate/crate"),
       ("lumped", "library/other/box/box", "library/other/box/crate"), ("misnamed", "library/other/shelf/box", ""), ("shallow", "library/standard/box", ""),
       ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate"),
-      ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", "")] do
+      ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", ""), ("lawless", "library/other/box/box", ""), ("idle", "domain/box", "")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
     copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
@@ -278,11 +320,14 @@ def supplied (place : Path) : IO (Array String) := do
     -- One that declares no object of its own, and one whose morphism goes between what others declare.
     let own := if name == "barren" then [] else ["box = object"]
     let sized := if ["barren", "borrowed"].contains name then "sized = morphism(number.integer, number.integer)" else "sized = morphism(box, number.integer)"
-    lay tried (own ++ [sized] ++ under) ((own.map fun _ => "noun box \"box\" with plural") ++ ["verb sized \"measure\" s"] ++ under.map fun _ => "verb lies_in \"lie\" s before in")
+    -- One of which no law speaks.
+    let laws := if name == "lawless" then [] else if name == "idle" then ["small = box { sized(_, 1) }"] else
+      [s!"one_size = {if ["barren", "borrowed"].contains name then "number.integer[all] : number.integer" else "box[all] : box"} \{ sized[..1](_, number.integer) }"]
+    lay tried (own ++ [sized] ++ under ++ laws) ((own.map fun _ => "noun box \"box\" with plural") ++ (if name == "idle" then ["noun small \"small\" of box"] else []) ++ ["verb sized \"measure\" s"] ++ under.map fun _ => "verb lies_in \"lie\" s before in")
     if on.endsWith "crate" then lay on ["crate = object"] ["noun crate \"crate\" with plural"]
     if on.endsWith "number" then lay on ["zero = object"] ["noun zero \"zero\" with plural"]
     let said ← askOf (System.FilePath.mk s!"{dir}/{tried}") ""
-    out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
+    out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter fun l => failed l || (l.splitOn "idle:").length > 1).map (·.replace s!"{dir}/" "")
   return out
 
 /-- An interpretation in a library is called by the two domains it joins, that of its library before the other; and it rests on both. -/
@@ -304,7 +349,8 @@ def joined (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] joined:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter failed).map (·.replace s!"{dir}/" "")
   return out
 
-/-- The libraries the language comes with, read where they stand: there the laws of the layout hold them. Each is read with all it supplies. -/
+/-- The libraries the language comes with, read where they stand: there the laws of the layout hold them, and each has a case in which all
+of it holds. Each is read with all it supplies. -/
 def housed : IO (Array String) := do
   let ls := (← (System.FilePath.mk ".." / "library" / "standard").readDir).qsort (·.fileName < ·.fileName)
   let looks ← ls.mapM fun l => do
@@ -312,8 +358,11 @@ def housed : IO (Array String) := do
       let mut out := #[]
       for d in (← l.path.readDir).qsort (·.fileName < ·.fileName) do
         let said ← askOf d.path ""
-        let end' := if said.any failed then "[FAIL]" else "[OK]"
-        out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName}" ++ said.filter failed
+        -- Not refused is not enough: there has to be a case in which all of it holds.
+        let told (w : String) := said.any fun l => (l.splitOn w).length > 1
+        let held := if told "hold_together:yes" then "yes" else if told "hold_together:" then "unknown" else "nothing_claimed"
+        let end' := if held != "unknown" && !said.any failed then "[OK]" else "[FAIL]"
+        out := out.push s!"{end'} library:{l.fileName} / domain:{d.fileName} / hold_together:{held}" ++ said.filter failed
       return out
     return (l.fileName, one)
   looks.flatMapM fun (n, one) => do match ← IO.wait one with
@@ -340,6 +389,28 @@ def shielded (place : Path) : IO (Array String) := do
   for d in ["vault", "shop"] do copyInto ("cases" / "shielded" / d) (dir / d)
   return keep (← askOf (dir / "shop") "") ["FAIL", "record:went_round", "hold_together"]
 
+/-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
+def compared (place : Path) : IO (Array String) := do
+  let words := ["noun box \"box\" with plural", "verb holds \"hold\" s", "noun wide \"wide\" of box"]
+  let base := ["box = object", "holds = morphism(box, number.integer)", "one_held = box[all] : box { holds[..1](_, number.integer) }", "wide = box { holds(_, 9) }"]
+  let lay (name : String) (lines words : List String) : IO Path := do
+    let dir := place / "compared" / name / "box"
+    IO.FS.createDirAll dir
+    IO.FS.writeFile (dir / "box.cscl") ("\n".intercalate lines ++ "\n")
+    IO.FS.writeFile (dir / "en.lexicon") ("\n".intercalate words ++ "\n")
+    return place / "compared" / name
+  freshly (place / "compared")
+  let old ← lay "first" base words
+  let swap (a b : String) := base.map (·.replace a b)
+  let mut out := #[]
+  for (name, lines, words) in [("reordered", base.reverse, words), ("set_apart", swap " { " "  {\n  ", words), ("renamed", swap "one_held" "held_once", words),
+      ("more", base ++ ["flat = box { holds(_, 1) }"], words), ("bounded", base ++ ["nears = morphism(box, box)", "one_near = box[all] : box { nears[..1](_, box) }"], words),
+      ("forced", base ++ ["nears = morphism(box, box)", "one_near = box[all] : box { nears(_, box) }"], words), ("narrowed", base ++ ["none_wide = box[all] : box { holds[0](_, 9) }"], words),
+      ("loosened", base.filter (!·.startsWith "one_held"), words), ("changed", swap "9" "8", words), ("respelled", base, words.map (·.replace "\"wide\"" "\"broad\""))] do
+    let new ← lay name lines words
+    out := out.push s!"[INFO] compared:{name} / {((← versionDiff old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
+  return out
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
@@ -353,10 +424,10 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, joined place, housed, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
-     least place "loose" 42 fun t => edit (t / "assembly" / "rules.cscl") (·.filter (!·.startsWith "none_loose")),
-     specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "settled", promised place "unpromised" "file",
+     least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
+     specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",

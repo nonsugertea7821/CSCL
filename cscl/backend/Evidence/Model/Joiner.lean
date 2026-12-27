@@ -92,6 +92,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
   let sight := b.bare.sight
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]
+  let mut kept : Array PartialModel := #[]
   let mut left : Array Record := #[]
   for r in rs do
     match (← modelsFound.get)[toString r.name]? with
@@ -101,6 +102,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
         unless new.isEmpty do
           modelsFound.modify (·.insert (toString r.name) (d, seen ++ new))
           good := good.push d
+        kept := kept.push d
       else left := left.push r
     | none => left := left.push r
   -- What the word that stands on the most words stands for is built as it is, with nothing chosen: if all holds in it, it is a case of all that it is about.
@@ -114,7 +116,9 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do
     let there (d : PartialModel) := (List.range d.elements.size).any fun i => sight.counts d r.what.subject i [] == some true
-    let some d := (good.find? there).orElse fun _ => b.modelFor rs r.what.subject | return false
+    let some d := (good.find? there).orElse fun _ => (b.modelFor rs r.what.subject).orElse fun _ =>
+      -- One that has no case for itself may have one in a case of another that was kept.
+      kept.find? there | return false
     unless good.any there do good := good.push d
     modelsFound.modify (·.insert (toString r.name) (d, rs.toList))
   return true

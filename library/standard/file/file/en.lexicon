@@ -1,0 +1,17 @@
+noun byte "byte" with plural
+noun file "file" with plural
+verb part_of "belong" s before to
+verb stands_at "stand" s before at
+verb worth "amount" s before to
+verb followed_by "followed" done before by
+verb spans "span" s
+noun zero "zero" of byte
+verb slots "slot" s
+verb pages "page" s
+verb tails "tail" s
+verb heads "head" s
+noun full "full" of byte
+noun roomy "roomy" of byte
+verb finals "finalize" s
+noun ending_on "ongoing" of file
+noun ending_up "brimming" of file

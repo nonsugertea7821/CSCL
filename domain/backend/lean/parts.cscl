@@ -1,6 +1,7 @@
 part = object
 takes, gives = morphism(part, data)
 gives_once   = data[all] : data { gives[..1](part, _) }
+takes_some   = part[all] : part { takes[1..](_, data) }
 
 comparer = part { takes[2](concept), gives[0](data) }
 unfolder = part { takes(concept), gives(concept) }
@@ -67,4 +68,6 @@ publisher = part { takes(order), takes(domain), takes(model), gives(text) }
 watcher   = part { takes(order), takes(text), gives(statement) }
 rehearser = part { takes(order), takes(domain), gives(refusal) }
 tester    = part { takes(order), gives(refusal) }
+hasher    = part { takes(order), gives(evidence) }
+announcer = part { takes(order), takes(source), gives(statement) }
 chooser   = part { takes(order), gives(request) }
