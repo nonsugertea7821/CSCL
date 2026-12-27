@@ -785,3 +785,4 @@ revealed_settled = interpretation { reveals(compiler, _) }[all] : interpretation
 clash_settled = interpretation { because(decision_wanted), saying(must(standing[all] : interpretation { settles(compiler, _) })) }
 clash_shown  = report { because(clash_settled), saying(interpretation { clashes(_, standing) }[1..] : interpretation { reveals(compiler, _) }) }
 clash_unsettled = report { because(clash_settled), saying(standing[1..] : interpretation { settles[0](compiler, _) }) }
+quote_settled = report { because(clash_settled), meeting(clash_told), saying(standing[all] : interpretation { settles(compiler, _) }) }

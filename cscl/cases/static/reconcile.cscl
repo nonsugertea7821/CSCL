@@ -15,3 +15,12 @@ always_stands  = record { saying(must(shelf[all] : shelf { stands_on[1](_, shelf
 stamped_once   = record { saying(must(receipt[all] : receipt { bears[1](_, stamp) })) }
 stamped_twice  = record { saying(must(receipt[all] : receipt { bears[2](_, stamp) })) }
 stamped_so     = record { replacing(stamped_twice), saying(must(stamp[all] : stamp { bears(receipt, _) })) }
+
+notice, clerk = object
+quotes      = morphism(notice, statement)
+reads       = morphism(clerk, notice)
+stamp_rule  = notice { quotes(must(receipt[all] : receipt { bears(_, stamp) })) }
+owner_rule  = notice { quotes(must(order[all] : order { owns(_, receipt) })) }
+reads_stamp = record { saying(must(clerk[all] : clerk { reads(_, stamp_rule) })) }
+reads_one   = record { saying(must(clerk[all] : clerk { reads[1](_, notice) })) }
+reads_none  = record { saying(must(clerk[all] : clerk { reads[0](_, notice { quotes(must(receipt[all] : receipt { bears(_, stamp) })) }) })) }

@@ -43,6 +43,50 @@ def Book.narrowed (b : Book) (near : Array Record) (r : Record) : Array Record :
     if keep.size > 8 then return keep
   return keep
 
+mutual
+/-- The morphisms that lead to something else than a sentence. -/
+partial def Target.plainly : Target → List Name
+  | .con _ ds => ds.flatMap Dif.plainly
+  | _ => []
+partial def Dif.plainly : Dif → List Name
+  | .mk _ _ _ (.said ..) => []
+  | .mk _ r _ t => r :: t.plainly
+end
+
+mutual
+/-- In the place of each sentence that is spoken of, a morphism of its own to one thing: nothing is asked of a sentence here but which one it is.
+`plain`: those morphisms of which more is asked, which are left as they are. -/
+partial def Target.quoted (b : Book) (plain : List Name) : Target → StateM (Array (Name × Target)) Target
+  | .con g ds => return .con g (← ds.mapM (Dif.quoted b plain))
+  | t => return t
+partial def Dif.quoted (b : Book) (plain : List Name) : Dif → StateM (Array (Name × Target)) Dif
+  | .mk q r u t => do
+    let .said .. := t | return .mk q r u (← t.quoted b plain)
+    -- There are no two sentences that say the same, so what asks for two of them is not to be told in this way.
+    if plain.contains r || 1 < q.bounds.1 then return .mk q r u t
+    let t := b.whole t
+    let known ← get
+    let i := (known.findIdx? fun (r', t') => r == r' && t.beq t').getD known.size
+    if i == known.size then set (known.push (r, t))
+    return .mk q (r.num i) u (.word ((r.str "sentence").num i))
+end
+
+/-- The words and the statements with each sentence that is spoken of as one thing. -/
+def Book.quoting (b : Book) (rs : Array Record) : Book × Array Record :=
+  let forms := b.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.flatMap Dif.plainly).getD []
+  let plain := forms ++ rs.toList.flatMap fun r => r.what.subject.plainly ++ r.what.says.plainly
+  let ((words, told), quotes) := (do
+    let words ← b.mapM fun e => do match e.form with
+      | some (g, ds) => return { e with form := some (g, ← ds.mapM (Dif.quoted b plain)) }
+      | none => return e
+    let told ← rs.mapM fun r => do
+      return { r with what := { r.what with subject := ← r.what.subject.quoted b plain, says := ← r.what.says.quoted b plain } }
+    return (words, told) : StateM (Array (Name × Target)) (Book × Array Record)).run #[]
+  let new := quotes.zipIdx.flatMap fun ((r, _), i) => match (b.find? (·.name == r)).bind (·.ends) with
+    | some (x, _) => let s := (r.str "sentence").num i; #[{ name := s }, { name := r.num i, ends := some (x, s) }]
+    | none => #[]
+  (words ++ new, told)
+
 /-- `rs`: what each says, taken to be so. Those that cannot be so together, and those of which it is not seen that they can. -/
 def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array Record) := do
   let b : Book := entries.getState (← getEnv)
@@ -51,15 +95,22 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   let laws := rs.filter (·.what.all)
   let nears ← rs.mapM fun r => return (← bearing (laws.filter (·.name != r.name)) r.what).push r
   -- What goes round in a ring has no case that is built from one thing on; it may have a small one.
+  let (b, told) := b.quoting rs
   let small (near : Array Record) (r : Record) : Bool :=
     (FiniteModel.find b (near.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []).isSome
+  let as (r : Record) := (told.find? (·.name == r.name)).getD r
   let looks := (rs.zip nears).map fun (r, near) => (r, Task.spawn fun _ =>
+    let (r, near) := (as r, near.map as)
     if (b.modelFor near (b.seen r.what)).isSome || small near r then #[] else b.narrowed near r)
   let mut clashes : Array (Array Record) := #[]
   let mut open' : Array Record := #[]
   for (r, look) in looks do
     let few := look.get
     if few.isEmpty || clashes.any (·.any (·.name == r.name)) then continue
+    -- What is proved is proved of what was said, and not of what stands for it here.
+    let few := rs.filter fun q => few.any (·.name == q.name)
+    -- What leaves room for none was found already: it is told once.
+    if clashes.any (·.all fun q => few.any (·.name == q.name)) then continue
     match ← (do if few.size < 2 then return none else Record.core few) with
     | some core => clashes := clashes.push core
     | none => open' := open'.push r
