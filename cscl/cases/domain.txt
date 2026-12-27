@@ -366,4 +366,3 @@ error: [FAIL] code:goes_in_a_circle / domains:[login, number]
 error: file:login/login.cscl / line:13 / [FAIL] word:number.zero / code:other_domain_named
 [INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }" / file:login_system/interpretation.cscl
 error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]
-[OK] domains / allocations_within:cases/allocations.txt

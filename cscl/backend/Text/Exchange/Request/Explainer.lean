@@ -50,8 +50,9 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     if let some d := b.without near none s tries then
       throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
   -- Each is looked at for itself, so they are built at the same time.
-  let each (rs : Array Record) (tries : Nat := 40) : Array (Record × PartialModel) :=
-    (rs.map fun r => (r, Task.spawn fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)).filterMap fun (r, d) => d.get.map (r, ·)
+  let each (rs : Array Record) (tries : Nat := 40) : CommandElabM (Array (Record × PartialModel)) := do
+    let looks ← rs.mapM fun r => return (r, ← meteredTask fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)
+    return looks.filterMap fun (r, d) => d.get.map (r, ·)
   let enough (rs : Array Record) (long : Bool := false) : CommandElabM Bool := do
     let ns := rs.toList.map (·.name)
     let before := (found.filter (·.2.all ns.contains)).map (·.1.what)
@@ -78,7 +79,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         built.modify (· + 1)
         while (← proving.get) && !(← IO.checkCanceled) do IO.sleep 5
         IO.checkCanceled
-      let look ← BaseIO.asTask (prio := .dedicated) do
+      let look ← BaseIO.asTask (prio := .dedicated) <| metered do
         let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
         for tries in [2, 12] do
           if let some d ← b.withoutM stop rs gone s tries then return some d
@@ -131,7 +132,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         looks := looks ++ (← rest.mapM fun r => do return (r, ← start (some r)))
         open' := true
   refuse 40
-  let cases := each near
+  let cases ← each near
   let own := cases.map (·.1)
   -- A sentence that was found stands for its reasons. Which of them are asked for is seen from the cases: each time what the case breaks is added.
   let settled := (found.filter fun f => !f.1.what.norm && f.1.what.all).filterMap fun (r, ns) => match b.say r.what with
@@ -154,7 +155,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     if few && !asked.any (fun f => f.2.any fun n => !own.any (·.name == n)) then return none
     let stood := asked.toList.flatMap (·.2)
     let all := (near.filter fun r => !stood.contains r.name || again.contains r.name) ++ asked.map (·.1)
-    let cases := each all
+    let cases ← each all
     let own := cases.map (·.1)
     if ← joins (own.map (·.what)) s then
       for (r, d) in cases do logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"

@@ -180,7 +180,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
         | some (ModelElement.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
       -- Of the other domains, those without which it would hold: what is wanted, and how it is interpreted, are looked at first.
       let idle := b.idleIn facts d
-      let looks := (facts.filter fun c => c.name.getPrefix != r.name.getPrefix).map fun c => (c, Task.spawn fun _ => Id.run do
+      let looks ← (facts.filter fun c => c.name.getPrefix != r.name.getPrefix).mapM fun c => return (c, ← meteredTask fun _ => Id.run do
         if idle.contains c.name then return false
         let left := facts.filter (·.name != c.name)
         let some (e, _) := b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size)) | return false

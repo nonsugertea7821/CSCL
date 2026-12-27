@@ -129,31 +129,12 @@ def knownAnswers : IO (Array String) := do
     same 65 "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0",
     same 1000 "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"]
 
-/-- What may be allocated, for each program that is written and each domain that is read. -/
-def ceilings : IO (Array (String × Nat)) := do
-  return (← IO.FS.lines ("cases" / "allocations.txt")).filterMap fun l => match l.splitOn " " with | [p, n] => n.toNat?.map (p, ·) | _ => none
-
 /-- Is what writing a program allocates within what is allowed for it? That is told of the input and the backend alone, and time is not. Where it
 is above, to make it less comes before what else there is to do; more is allowed only by who changes the number. -/
 def withinCeiling (program : String) (lines : Array String) : IO String := do
-  let some (_, ceiling) := (← ceilings).find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/allocations.txt"
+  let some (_, ceiling, _) := (← ceilings).find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/allocations.txt"
   let some found := lines.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return s!"[FAIL] program:{program} / code:not_counted"
   return if found ≤ ceiling then s!"[OK] program:{program} / allocations_within:{ceiling}" else s!"[FAIL] program:{program} / code:above_ceiling / allocations:{found} / ceiling:{ceiling}"
-
-/-- Is what reading a domain allocates within what is allowed for it, each time one was read with this backend? One that is not named may take
-as much as `domain:other`. -/
-def allocationBoundCheck : IO (Array String) := do
-  let ceilings ← ceilings
-  let named (n : String) := (ceilings.find? (·.1 == s!"domain:{n}")).map (·.2)
-  let some other := named "other" | return #["[FAIL] domain:other / code:no_ceiling / file:cases/allocations.txt"]
-  let mut most : Std.HashMap String Nat := {}
-  for f in ← (← cacheDir).readDir do if f.path.extension == some "cost" then
-    for l in ← IO.FS.lines f.path do
-      if let [n, found] := (l.replace "[INFO] domain:" "").splitOn " / allocations:" then most := most.insert n (max (most.getD n 0) (found.toNat?.getD 0))
-  if most.isEmpty then return #["[FAIL] domain:none / code:not_counted"]
-  let above := (most.toList.filter fun (n, found) => (named n).getD other < found).mergeSort fun x y => x.1 ≤ y.1
-  if above.isEmpty then return #["[OK] domains / allocations_within:cases/allocations.txt"]
-  return (above.map fun (n, found) => s!"[FAIL] domain:{n} / code:above_ceiling / allocations:{found} / ceiling:{(named n).getD other}").toArray
 
 /-- What the README tells one to do first: lay a new program down, write it out and run it. It is told in words that no system has of its own:
 which commands it takes is told in the interpretations. With another number in it, and nothing else changed, it gives that. For the other
@@ -508,6 +489,6 @@ def rehearse (place : Path) : IO (Array String) := do
   let outs ← tasks.mapM fun t => do match ← IO.wait t with
     | .ok l => pure l
     | .error e => pure #[s!"[FAIL] code:part_failed / said:{toString e}"]
-  return outs.toArray.flatten ++ (← allocationBoundCheck)
+  return outs.toArray.flatten
 
 end Cscl

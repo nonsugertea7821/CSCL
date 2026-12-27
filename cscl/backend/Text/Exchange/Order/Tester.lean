@@ -133,6 +133,8 @@ def test (place : Path) : IO (Array String) := do
     ["shape", "shape_refused", "ends", "memory", "outside"].map (nameless place) ++ (files.toList.filter inTest).map tested
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one
   let mut bad := (← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).toArray.flatten
+  -- Every answer that was given with this backend, here or before.
+  bad := bad ++ (← allocationBoundCheck (((← (← cacheDir).readDir).map (·.path)).filter (·.extension == some "cost")))
   for f in files do
     if !inTest f && (← IO.FS.readFile f).toList.any japanese then bad := bad.push s!"[FAIL] check:language / code:language_in_lean / file:{f}"
   -- The canon that a session is given is the canon of the memory.

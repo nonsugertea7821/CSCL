@@ -81,7 +81,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         modifyEnv (kept.addEntry · (name, m, s))
     if upto.isSome then
       layDownCases
-      if let some s := files.back? then logInfoAt p m!"[INFO] domain:{s.name} / allocations:{(← allocations) - started}"
+      if let some s := files.back? then logInfoAt p m!"[COST] of:domain:{s.name} / allocations:{(← allocations) - started} / words:{(words.getState (← getEnv)).size}"
       return
     let laid ← match rules with
       | some (b, rs) => do
@@ -186,7 +186,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
       let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
       let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
-      let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
+      let tasks ← across.mapM fun r => return (r, ← refused.mapM fun (i, s) => return (i, ← meteredTask fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
         if shut.any (·.2.get) then tried := tried.push r.name
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
@@ -239,7 +239,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
           logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData
     inside space
+    let size := (words.getState (← getEnv)).size
     setEnv env
+    let kind := if w.isSome then "write" else if rc.isSome then "reconcile" else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else "read"
+    logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 
 end Cscl

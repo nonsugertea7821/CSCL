@@ -42,3 +42,4 @@ ring_examined = report { because(patent_heeded), saying(technique { stabilizes[2
 search_barred = report { because(purpose), saying(evaluation[1..] : evaluation { revisits[..1](_, law), incurs(_, quantity { reduces(method, _) }) }) }
 gauged_by = morphism(domain, evaluation)
 reading_guarded = report { because(cost_confined), saying(domain[1..] : domain { gauged_by(_, evaluation { incurs(_, cost { confines[1](ceiling, _) }) }) }) }
+cost_bounded = report { because(cost_told), saying(evaluation[1..] : evaluation { incurs(_, cost { confines[1](ceiling, _) }) }), meeting(cost_told) }

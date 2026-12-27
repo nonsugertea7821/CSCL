@@ -70,7 +70,7 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   let small (near : Array Record) (r : Record) : Bool :=
     (FiniteModel.find b (near.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []).isSome
   let as (r : Record) := (told.find? (·.name == r.name)).getD r
-  let looks := (rs.zip nears).map fun (r, near) => (r, Task.spawn fun _ =>
+  let looks ← (rs.zip nears).mapM fun (r, near) => return (r, ← meteredTask fun _ =>
     let (r, near) := (as r, near.map as)
     -- A small case is looked for first: whether there is one is soon known, and where many laws bear on it none may be built from one thing on.
     if small near r || (b.modelFor near (b.seen r.what)).isSome then #[] else b.narrowed near r)
