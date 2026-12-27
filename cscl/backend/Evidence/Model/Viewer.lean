@@ -28,7 +28,7 @@ structure Sight where
   /-- What each rule looks at: morphisms, and kinds of things; numbers are under no name. -/
   views : Array (List Name) := #[]
 
-def Book.sight (b : Book) : Sight := b.foldl (init := {}) fun s e =>
+def Book.sight (b : Book) : Sight := b.all.foldl (init := {}) fun s e =>
   let s := if e.form.isSome then { s with forms := s.forms.insert e.name (b.flat (.word e.name)) } else s
   let s := if e.number then { s with numbers := s.numbers.insert e.name } else s
   let s := if e.successor then { s with nexts := s.nexts.insert e.name } else s

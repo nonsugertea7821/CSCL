@@ -48,6 +48,7 @@ noun swapper "swapper" of part
 noun viewer "viewer" of part
 noun propagator "propagator" of part
 noun finder "finder" of part
+noun quoter "quoter" of part
 noun holder "holder" of part
 noun sampler "sampler" of part
 noun joiner "joiner" of part

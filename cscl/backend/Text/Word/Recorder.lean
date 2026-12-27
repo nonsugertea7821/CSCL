@@ -71,7 +71,8 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     modifyEnv (following.addEntry · new.name)
   unless what.norm do
     let norms := near.filter (·.what.norm)
-    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
+    -- Where there is a case in which all of them are kept and it holds, it breaks none.
+    if let some g ← (do if norms.isEmpty then return none else if ← agree (norms.push new) then return none else grounds norms (← `(¬ $t))) then
       logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
   modifyEnv (records.addEntry · new)
   return some text
@@ -84,7 +85,7 @@ def settled : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   unless l.isEmpty do unless ← agree facts do return false
-  if (← sameAsAbove ((b.filter (·.form.isSome)).map (·.name))).isSome then return false
+  if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
   let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
     b.hasCountermodel same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
   for (i, r, same, new) in looks do unless new.get do spare i same r

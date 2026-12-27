@@ -83,7 +83,7 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
       | false, true => pure (true, some a)
       | false, false => throwErrorAt stx "[FAIL] code:itself_missing / at:{r.said}"
     | _ => throwErrorAt stx "[FAIL] code:too_many_ends / at:{r.said}"
-  let ends := ((entries.getState (← getEnv)).find? (·.name == r)).bind (·.ends)
+  let ends := ((entries.getState (← getEnv)).entry? r).bind (·.ends)
   let ends := if turned then ends.map fun (a, b) => (b, a) else ends
   if let some (a, _) := ends then fitsEnd stx r a g
   let some t := t | do

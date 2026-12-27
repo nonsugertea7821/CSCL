@@ -19,7 +19,6 @@ def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2
 
 /-- One model in which all of them hold, and each is about something. -/
 def Book.satisfiable (b : Book) (rs : Array Record) : Bool :=
-  let b := b.bare
   [false, true].any fun fresh =>
     ((b.findModelOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (branching := true) (fresh := fresh)).bind fun d => b.allHold d rs.toList).getD false
 
@@ -34,7 +33,7 @@ partial def Book.alone (b : Book) (t : Target) : Bool := match t with
   | _ => true
 partial def Book.aloneDif (b : Book) : Dif → Bool
   | .mk q r u t =>
-    let ofNumber := u && ((b.find? (·.name == r)).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
+    let ofNumber := u && ((b.entry? r).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
     b.alone t && (!ofNumber || b.isGiven r || b.tied t)
 partial def Book.tied (b : Book) (t : Target) : Bool := match t with
   | .outer _ n => n != .anonymous && !b.numeric (.word n)
@@ -54,23 +53,22 @@ end
 /-- Do all hold in the model, and is there an `s` in it? -/
 def Book.stillModel (b : Book) (rs : Array Record) (s : Target) (d : PartialModel) : Bool :=
   let s := b.deep s
-  let sight := b.bare.sight
-  ((List.range d.elements.size).any fun i => sight.counts d s i [] == some true) && b.bare.allHold d rs.toList == some true
+  let sight := b.sight
+  ((List.range d.elements.size).any fun i => sight.counts d s i [] == some true) && b.allHold d rs.toList == some true
 
 /-- Is there a case of `s` in which all hold? Built for itself first; else as a part of what is defined by it, the last defined first: what
 stands in a row with others may have no case but there. -/
 def Book.modelFor (b : Book) (rs : Array Record) (s : Target) : Option PartialModel :=
-  let bare := b.bare
-  let rules := Book.rules rs bare
-  let alone := [false, true].findSome? fun fresh => (bare.findModel s rules (branching := true) (fresh := fresh)).bind fun (d, _) =>
-    if bare.allHold d rs.toList == some true then some d else none
+  let rules := Book.rules rs b
+  let alone := [false, true].findSome? fun fresh => (b.findModel s rules (branching := true) (fresh := fresh)).bind fun (d, _) =>
+    if b.allHold d rs.toList == some true then some d else none
   alone.orElse fun _ => Id.run do
     let head := match s with | .word n | .con n _ => n | _ => .anonymous
-    let wider := b.foldl (init := [head]) fun ns e => match e.form with
+    let wider := b.all.foldl (init := [head]) fun ns e => match e.form with
       | some (g, ds) => if (Target.con g ds).speaksOf ns then e.name :: ns else ns
       | none => ns
     return (wider.filter (· != head)).take 2 |>.findSome? fun w => [false, true].findSome? fun branching =>
-      (bare.findModel (.word w) rules (branching := branching)).bind fun (d, _) => if b.stillModel rs s d then some d else none
+      (b.findModel (.word w) rules (branching := branching)).bind fun (d, _) => if b.stillModel rs s d then some d else none
 
 /-- The same words, telling the same: a name can be given again after what had it was refused. -/
 def Record.same (r q : Record) : Bool :=
@@ -89,7 +87,7 @@ def unseen (rs : Array Record) (seen : List Record) : List Record :=
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
   unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
-  let sight := b.bare.sight
+  let sight := b.sight
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]
   let mut kept : Array PartialModel := #[]
@@ -107,11 +105,11 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
     | none => left := left.push r
   -- What the word that stands on the most words stands for is built as it is, with nothing chosen: if all holds in it, it is a case of all that it is about.
   if 1 < left.size then
-    let (env, ws) := (← getEnv, b.map (·.name))
-    let sizes := (b.filter (·.form.isSome)).map fun e => ((reach env ws e.name).size, (b.deep (.word e.name)).parts, e.name)
+    let (env, ws) := (← getEnv, b.all.map (·.name))
+    let sizes := (b.all.filter (·.form.isSome)).map fun e => ((reach env ws e.name).size, (b.deep (.word e.name)).parts, e.name)
     -- One that goes on without end has no such case: it is left when it is far larger than what the word speaks of.
     if let some (_, n, w) := sizes.foldl (init := none) fun (m : Option (Nat × Nat × Name)) x => if m.any (fun y => x.1 < y.1 || x.1 == y.1 && x.2.1 ≤ y.2.1) then m else some x then
-      if let some (d, _) := b.bare.findModel (.word w) (Book.rules rs b.bare true) (bound := some (200 + 8 * n)) then
+      if let some (d, _) := b.findModel (.word w) (Book.rules rs b true) (bound := some (200 + 8 * n)) then
         if sight.allHold d rs.toList == some true then good := good.push d
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do

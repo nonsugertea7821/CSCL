@@ -1,4 +1,5 @@
 import Evidence.Model.Finder
+import Meaning.Concept.Quoter
 import Evidence.Reason.Solver
 import Evidence.Trait.Counter
 
@@ -36,7 +37,7 @@ A word of one place over a type of its own (`number`) is that type, which is wha
 def saysNothing (e : Entry) : CommandElabM Bool := do
   match e.form with
   | some (g, _ :: _) =>
-    if Book.hasModelApart (entries.getState (← getEnv)) (.word g) (.word e.name) then return false
+    if let (b, [s, t]) := Book.folded (entries.getState (← getEnv)) [.word g, .word e.name] then if b.hasModelApart s t then return false
     always e fun xs => `($(mkCIdent g) $xs* → $(mkCIdent e.name) $xs*)
   | some (_, []) => return false
   | none =>
@@ -45,13 +46,14 @@ def saysNothing (e : Entry) : CommandElabM Bool := do
 
 /-- Does the word hold of nothing at all, as when its differentia go against each other? -/
 def neverHolds (e : Entry) : CommandElabM Bool := do
-  if e.form.isSome && (Book.findModel (entries.getState (← getEnv)) (.word e.name)).isSome then return false
+  if e.form.isSome then if let (b, [t]) := Book.folded (entries.getState (← getEnv)) [.word e.name] then if (b.findModel t).isSome then return false
   always e fun xs => `(¬ @$(mkCIdent e.name) $xs*)
 
 /-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/
 def warnEmpty (e : Entry) : CommandElabM Unit := do
   let t := (← getConstInfo e.name).type
-  if t.isForall && t.getForallBody.isProp then
+  -- A morphism is declared between things that there can be, and nothing more is said of it: some are joined by it in one case, and none in another.
+  unless e.ends.isSome && e.form.isNone do if t.isForall && t.getForallBody.isProp then
     let code ← if ← saysNothing e then pure (some "says_nothing")
       else if ← neverHolds e then pure (some "never_holds") else pure none
     -- Nothing can be such a thing, or the differentia adds nothing to the genus: the word is refused.

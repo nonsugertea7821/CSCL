@@ -133,10 +133,10 @@ def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
 def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM ByteArray := do
-  let b := Book.bare (entries.getState (← getEnv))
+  let b := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
-    let some e := (b.find? (·.name == r)).bind (·.ends) | fail s!"code:not_a_morphism / of:{r.said}"
+    let some e := (b.entry? r).bind (·.ends) | fail s!"code:not_a_morphism / of:{r.said}"
     return e
   let ((byte, file), (byte', place), (byte'', value)) := (← ends has, ← ends at', ← ends worth)
   let root (n : Name) := (b.flat (.word n)).1
@@ -172,7 +172,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
   for r in facts do
     if b.holdsIn d r.what == some false then
       -- The first thing of which it does not hold, by the numbers that are told of it.
-      let sight := b.bare.sight
+      let sight := b.sight
       let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
       let at' := (List.range d.elements.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
       let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.elements[j]? with
@@ -195,7 +195,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
   unless counted do
     let more := s!"code:may_have_more / expected:\"exactly {told.size} bytes\""
     let some f := follows | fail more
-    let some next := b.find? (·.successor) | fail more
+    let some next := b.all.find? (·.successor) | fail more
     let some last := told.back? | fail more
     unless d.none'.contains (last.2.2, f, false) do fail s!"code:may_go_on / after:{last.1}"
     let (byte, file, place) := (root byte, root file, root place)
@@ -232,7 +232,7 @@ def allocations : BaseIO Nat := return (← IO.getNumHeartbeats) + (← allocate
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
 What the domain of the bytes, or that of what is told to start at them, says of its own words, and those below it of theirs, tells what these mean. -/
 def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM (Array Name × Array Name) := do
-  let b := Book.bare (entries.getState (← getEnv))
+  let b := entries.getState (← getEnv)
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   let bytes (d : PartialModel) : List (Nat × Nat) :=
     let number (i : Nat) (r : Name) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) =>

@@ -18,7 +18,7 @@ def readBack (s : Option Syntax) : CommandElabM String := do
   let has (n : Name) := n.getString! == i.getId.toString
   let told : Except String String → String := fun | .ok t => s!" / reads:{t}" | .error _ => ""
   if let some r := (records.getState (← getEnv)).find? (has ·.name) then return s!" / of:{i.getId}{told (b.say r.what)}"
-  let some e := b.find? (has ·.name) | return s!" / of:{i.getId}"
+  let some e := b.all.find? (has ·.name) | return s!" / of:{i.getId}"
   return s!" / of:{i.getId}{match e.form with | some (g, ds) => told (b.tell g ds) | none => ""}"
 
 /-- The words of the notation for what a text says. -/
@@ -63,7 +63,7 @@ def suppose (w : String) (rest ws : List String) : CommandElabM (List Supposed) 
   let b : Book := entries.getState (← getEnv)
   let rest := if rest.head? == some (b.mark? "only") then rest.drop 1 else rest
   -- "A locked account": of what kind the thing is.
-  let nouns := b.toList.filterMap fun e => match e.text with | some (.noun t) => if (t.splitOn b.gap).length == 1 then some (e.name, t) else none | _ => none
+  let nouns := b.all.toList.filterMap fun e => match e.text with | some (.noun t) => if (t.splitOn b.gap).length == 1 then some (e.name, t) else none | _ => none
   let has (l : List String) := nouns.filter fun (_, t) => l.contains t || l.contains (b.many t)
   let genera := if (has (rest.take 1)).isEmpty then has ws else has (rest.take 1)
   let kinds : List Supposed := genera.map fun (g, t) =>
@@ -122,7 +122,7 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
   let gap := `something
   let mut found : List (Nat × String) := []
   for s in sets do
-    let book : Book := b ++ (s.flatMap (·.entries)).toArray ++ (if s.any (·.open') then #[{ name := gap, text := some (.noun "something") }] else #[])
+    let book : Book := b ++ (s.flatMap (·.entries)).toArray ++ (if s.any (·.open') then #[{ name := gap, text := some (.noun "something") }] else #[] : Array Entry)
     -- What a verb goes to, where it is not said, is put in.
     let ws' := (List.range ws.length).flatMap fun i =>
       let w := ws[i]!
@@ -138,7 +138,7 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
         s!"{x.name} {eq} morphism({e.1}, {e.2})"
       -- What is there already between the same two: the new one has to differ from each.
       let like := (s.filter (·.verb)).flatMap fun x => match (endsIn book x.name t []).head? with
-        | some e => b.toList.filterMap fun y => match y.ends with
+        | some e => b.all.toList.filterMap fun y => match y.ends with
           | some (g, h) => if (g.getString!, h.getString!) == e then some y.name.getString! else none
           | none => none
         | none => []
@@ -148,7 +148,7 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
   return ((found.filter (·.1 == least)).map (·.2)).eraseDups
 
 /-- The noun of a word, as the dictionary has it. -/
-def _root_.Cscl.Book.nameOf (b : Book) (n : Name) : String := match (b.find? (·.name == n)).bind (·.text) with
+def _root_.Cscl.Book.nameOf (b : Book) (n : Name) : String := match (b.entry? n).bind (·.text) with
   | some (.noun t) => t
   | _ => n.getString!
 
@@ -168,7 +168,7 @@ def hearFreely (s : String) : CommandElabM Unit := do
   -- "A failing change is a change that ...": a new word, and what sets it apart.
   if let m1 :: w :: n :: m2 :: m3 :: rest := ((b.normal s true).splitOn b.gap).filter (!·.isEmpty) then
     if b.nounFirst && m1 == b.mark "one" && m3 == m1 && m2 == b.mark "is" then
-      if let some k := b.find? fun e => match e.text with | some (.noun t) => t == n | _ => false then
+      if let some k := b.all.find? fun e => match e.text with | some (.noun t) => t == n | _ => false then
         let read : List Target := (b.readCon (b.gap.intercalate rest).toList [] { free := true }).filterMap fun ((g, ds), r) =>
           let t := b.place [] (.con g ds)
           if r.isEmpty && !ds.isEmpty && (b.above g).contains k.name && t.loose.isEmpty && b.sound t then some t else none
@@ -199,7 +199,7 @@ def hearFreely (s : String) : CommandElabM Unit := do
       logInfo m!"[OPEN] text:\"{s}\" / code:ends_differ / of:[{", ".intercalate (l.map fun (r, (x, y), (g, h)) => s!"{last r}: is morphism({last x}, {last y}), said of ({last g}, {last h})")}]"
       return
     let ws := ((b.normal s true).splitOn " ").filter (!·.isEmpty)
-    let known := b.toList.flatMap fun e => match e.text with
+    let known := b.all.toList.flatMap fun e => match e.text with
       | some (.rule _) | none => []
       | some t => (t.all ++ t.all.map b.many).flatMap (·.splitOn " ")
     let small := (pieces.getState (← getEnv)).toList.filterMap fun (k, _, ts) => if k == "preposition" then ts.back? else none

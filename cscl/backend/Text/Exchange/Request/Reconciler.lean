@@ -1,5 +1,6 @@
 import Evidence.Model.Observer
 import Evidence.Model.Joiner
+import Meaning.Concept.Quoter
 import Evidence.Reason.Prover
 import Text.Exchange.Request.Shower
 import Text.Refusal.Clasher
@@ -44,49 +45,18 @@ def Book.narrowed (b : Book) (near : Array Record) (r : Record) : Array Record :
     if keep.size > 8 then return keep
   return keep
 
-mutual
-/-- The morphisms that lead to something else than a sentence. -/
-partial def Target.plainly : Target → List Name
-  | .con _ ds => ds.flatMap Dif.plainly
-  | _ => []
-partial def Dif.plainly : Dif → List Name
-  | .mk _ _ _ (.said ..) => []
-  | .mk _ r _ t => r :: t.plainly
-end
-
-mutual
-/-- In the place of each sentence that is spoken of, a morphism of its own to one thing: nothing is asked of a sentence here but which one it is.
-`plain`: those morphisms of which more is asked, which are left as they are. -/
-partial def Target.quoted (b : Book) (plain : List Name) : Target → StateM (Array (Name × Target)) Target
-  | .con g ds => return .con g (← ds.mapM (Dif.quoted b plain))
-  | t => return t
-partial def Dif.quoted (b : Book) (plain : List Name) : Dif → StateM (Array (Name × Target)) Dif
-  | .mk q r u t => do
-    let .said .. := t | return .mk q r u (← t.quoted b plain)
-    -- There are no two sentences that say the same, so what asks for two of them is not to be told in this way.
-    if plain.contains r || 1 < q.bounds.1 then return .mk q r u t
-    let t := b.whole t
-    let known ← get
-    let i := (known.findIdx? fun (r', t') => r == r' && t.beq t').getD known.size
-    if i == known.size then set (known.push (r, t))
-    return .mk q (r.num i) u (.word ((r.str "sentence").num i))
-end
-
 /-- The words and the statements with each sentence that is spoken of as one thing. -/
 def Book.quoting (b : Book) (rs : Array Record) : Book × Array Record :=
-  let forms := b.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.flatMap Dif.plainly).getD []
+  let forms := b.all.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.flatMap Dif.plainly).getD []
   let plain := forms ++ rs.toList.flatMap fun r => r.what.subject.plainly ++ r.what.says.plainly
   let ((words, told), quotes) := (do
-    let words ← b.mapM fun e => do match e.form with
+    let words ← b.all.mapM fun e => do match e.form with
       | some (g, ds) => return { e with form := some (g, ← ds.mapM (Dif.quoted b plain)) }
       | none => return e
     let told ← rs.mapM fun r => do
       return { r with what := { r.what with subject := ← r.what.subject.quoted b plain, says := ← r.what.says.quoted b plain } }
-    return (words, told) : StateM (Array (Name × Target)) (Book × Array Record)).run #[]
-  let new := quotes.zipIdx.flatMap fun ((r, _), i) => match (b.find? (·.name == r)).bind (·.ends) with
-    | some (x, _) => let s := (r.str "sentence").num i; #[{ name := s }, { name := r.num i, ends := some (x, s) }]
-    | none => #[]
-  (words ++ new, told)
+    return (words, told) : StateM (Array (Name × Target)) (Array Entry × Array Record)).run #[]
+  (words ++ b.quotes quotes, told)
 
 /-- `rs`: what each says, taken to be so. Those that cannot be so together, and those of which it is not seen that they can. -/
 def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array Record) := do

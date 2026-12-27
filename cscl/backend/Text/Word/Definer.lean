@@ -43,7 +43,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
     let before ← getEnv
     let some text ← enter i what | return
     if !what.norm && what.all && !what.denied && (← waiting.get).isNone then
-      let defined := ((entries.getState (← getEnv)).filter (·.form.isSome)).map (·.name)
+      let defined := ((entries.getState (← getEnv)).all.filter (·.form.isSome)).map (·.name)
       if let some (n, m, g) ← sameAsAbove defined then
         setEnv before
         throwError "[FAIL] record:{i.getId} / code:same_by_claim / words:[{m.said}, {n.said}] / from:{names g}"

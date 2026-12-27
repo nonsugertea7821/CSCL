@@ -122,13 +122,13 @@ def weightLimit : Nat := 100000
 
 /-- The least number of things of each object with which the premises hold and `more` too, and the pairs there. -/
 def FiniteModel.find (b : Book) (premises : Array Statement) (more : FiniteModel → Option (List Constraint)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
-  let grow (hs : List Name) := (hs ++ hs.flatMap fun h => match (b.find? (·.name == h)).bind (·.ends) with
+  let grow (hs : List Name) := (hs ++ hs.flatMap fun h => match (b.entry? h).bind (·.ends) with
     | some (x, y) => b.morphismsOf (.word x) ++ b.morphismsOf (.word y)
     | none => []).eraseDups
   let names := (List.range 5).foldl (fun hs _ => grow hs) (about ++ premises.toList.flatMap fun s => b.morphismsOf s.subject ++ b.morphismsOf s.says).eraseDups
   -- Among a few numbers each cannot have one that comes next, so nothing is looked for.
   guard (!names.any fun n => b.isNext n || b.isOrder n)
-  let homs ← names.mapM fun h => do let (x, y) ← (← b.find? (·.name == h)).ends; return (h, x, y)
+  let homs ← names.mapM fun h => do let (x, y) ← (← b.entry? h).ends; return (h, x, y)
   let written := (told ++ premises.toList.flatMap fun s => [s.subject, s.says]).flatMap b.numbersIn |>.eraseDups
   ((List.range sizeLimit).map (· + 1)).findSome? fun size => do
     let others := ((List.range (written.length + size)).filter (!written.contains ·)).take size

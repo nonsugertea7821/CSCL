@@ -36,10 +36,9 @@ def Book.broken (b : Book) (new : Option Entry := none) : Option (Name × String
     | some n, some l => e.name != n.name && !(l.any fun t => ((b.normal s).splitOn t).length > 1)
     | _, _ => false
   -- The ends of a sentence are put together from marks, so they are no pieces of their own.
-  let own : Book := b.filter fun e => !(e.name.getPrefix == `Mark && e.name.getString!.startsWith "end_")
-  own.findSome? fun e =>
-    let others : Book := own.filter (·.name != e.name)
-    match ((e.text.map Text.all).getD []).find? fun t => !same e t && others.cuts t.toList with
+  let ending (e : Entry) : Bool := e.name.getPrefix == `Mark && e.name.getString!.startsWith "end_"
+  b.all.findSome? fun e => if ending e then none else
+    match ((e.text.map Text.all).getD []).find? fun t => !same e t && b.cuts t.toList (fun o => o.name == e.name || ending o) with
     | some t => some (e.name, s!"text_made_of_other_texts / text:\"{t}\"")
     | none => e.form.bind fun (g, ds) =>
       let (g', ds') := b.openCon g ds true

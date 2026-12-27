@@ -182,7 +182,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
       let env ← getEnv
       let b : Book := entries.getState env
       let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
-      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
@@ -191,7 +191,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
     -- What no observation that was told here has put to the test: each by its name if it is one's own, and by its domain if a library has it.
     if let (some l, some ds, none, none) := (laid, domains, w, hs) then
-      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let left := l.claims.filter fun (c, _, _, i) => !tried.contains c && l.is (.word reading.name) i
       let last := (ds.back?.map (·.name)).getD ""
       let own (f : String) := f == last || (ds.find? (·.name == f)).any (·.library.isNone)
@@ -224,7 +224,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         logInfo m!"[INFO] word:{w.getId} / allocations:{(← allocations) - before}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
-          let some reading := l.book.find? (·.name == space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+          let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
           let across := l.claims.filter fun (_, _, _, i) => l.is (.word reading.name) i
           let said (ns : List Name) : Json := toJson (ns.map (·.said))
           let laws := ds.filterMap fun d =>

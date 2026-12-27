@@ -27,7 +27,7 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
   let near := b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
   let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
   modifyEnv (marksOf.addEntry · (e.name, mine))
-  for o in b do
+  for o in b.all do
     if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
       let pairs := [(Target.word e.name, Target.word o.name), (.word o.name, .word e.name)]
       -- First what is quick, both ways.
