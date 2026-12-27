@@ -327,3 +327,15 @@ verb restores "復元" suru after o turned ga
 verb answers "応答" suru after ni turned ga
 verb continues "継続" suru after o turned ga
 verb gauges "測定" suru after o turned ga
+noun practice "慣行"
+noun milestone "節目"
+verb prescribes "制定" suru after o turned ga
+verb awaits "必須と" suru after o turned ga
+verb regulates "統制" suru after o turned ga
+verb conducts "実施" suru after o turned ga
+verb distributes "配布" suru after o turned ga
+verb composes "作成" suru after o turned ga
+verb validates "照合" suru after o turned ga
+noun version_control "バージョン管理" of practice
+noun release_process "リリースプロセス" of practice
+noun supply_chain "サプライチェーン" of practice

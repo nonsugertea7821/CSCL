@@ -328,3 +328,15 @@ verb restores "restore" s
 verb answers "answer" s
 verb continues "continue" s
 verb gauges "gauge" s
+noun practice "practice" with plural
+noun milestone "milestone" with plural
+verb prescribes "prescribe" s
+verb awaits "await" s
+verb regulates "regulate" s
+verb conducts "conduct" s
+verb distributes "distribute" s
+verb composes "compose" s
+verb validates "validate" s
+noun version_control "version control" of practice
+noun release_process "release process" of practice
+noun supply_chain "supply chain" of practice
