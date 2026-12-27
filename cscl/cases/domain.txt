@@ -123,6 +123,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] interpretation:login_system.interpretation_6 / passes_without:[seen_11]
 [INFO] interpretation:login_system.interpretation_7 / passes_without:[seen_12]
 [INFO] interpretation:login_system.interpretation_8 / passes_without:[]
+[INFO] untested:[login_system.interpretation_8] / untested_in:[]
 [OK] command:popping / cases:5 / as_told:5
 [OK] command:lowering / cases:5 / as_told:5
 [OK] command:mov_ax / cases:10 / as_told:10

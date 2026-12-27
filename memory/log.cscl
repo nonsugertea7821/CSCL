@@ -688,3 +688,4 @@ library_shown = report { because(verified_here), saying(library { bundles(langua
 gauges       = morphism(tool, change)
 change_compared = report { because(release_told), saying(change[1..] : change { sorts[1](genus, _), gauges(tool, _) }) }
 manifest_yielded = report { because(manifest_told), meeting(manifest_told), saying(program[all] : program { covers(manifest { yields(compiler, _) }, _) }) }
+unobserved_seen = report { because(unobserved_told), meeting(unobserved_told), saying(interpretation { tests[0](observation, _) }[all] : interpretation { reveals(compiler, _) }) }

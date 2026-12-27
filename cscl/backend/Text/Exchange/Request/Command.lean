@@ -144,23 +144,25 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     -- What was seen: is there a case of it in which all that is claimed holds?
     let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
     let mut refused : Array (Nat × Statement) := #[]
+    let mut tried : Array Name := #[]
     let mut count := 0
     for f in seen do
       for (s, _) in ← readSigned f.getString "fit" `shape_said do
         count := count + 1
-        try refused ← withRef f <| do
+        try (refused, tried) ← withRef f <| do
           let s ← shapeSaid s
           let b : Book := entries.getState (← getEnv)
           let text := match b.say s with | .ok t => t | .error m => m
           let whole := b.seen s
-          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return refused
+          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
           else
-            let against := match b.breaks facts whole s with
+            let broken := b.breaks facts whole s
+            let against := match broken with
               | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.said)}]"
               | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.said) ++ ["itself"])}]"
               | none => ""
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
-            return refused.push (count, s)
+            return (refused.push (count, s), tried ++ (broken.map (·.1.toArray)).getD #[])
         catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
     if review.isSome then
@@ -171,8 +173,19 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
+        if shut.any (·.2.get) then tried := tried.push r.name
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
         logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
+    -- What no observation that was told here has put to the test: each by its name if it is one's own, and by its domain if a library has it.
+    if let (some l, some ds, none, none) := (laid, domains, w, hs) then
+      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let left := l.claims.filter fun (c, _, _, i) => !tried.contains c && l.is (.word reading.name) i
+      let last := (ds.back?.map (·.name)).getD ""
+      let own (f : String) := f == last || (ds.find? (·.name == f)).any (·.library.isNone)
+      let (mine, theirs) := left.partition fun (_, f, _, _) => own f
+      let theirs := (theirs.map (·.2.1)).toList.eraseDups
+      unless left.isEmpty do
+        logInfo m!"[INFO] untested:[{", ".intercalate (mine.map (·.1.said)).toList}] / untested_in:[{", ".intercalate theirs}]"
     let whys : Array (TSyntax `str) := (ys.map (·.getElems)).getD #[]
     let mut found : Found := #[]
     for y in whys do
