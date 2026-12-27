@@ -30,3 +30,4 @@ cost_derived = interpretation { because(purpose), saying(must(quantity { confine
 excess_ends  = interpretation { because(purpose), saying(must(quantity { exceeds(_, ceiling), reduces[0](method, _) }[all] : quantity { attains(_, bound) })) }
 derived_told = aim { because(cost_derived), saying(must(quantity { confines(ceiling, _) }[all] : quantity { derives_from(_, source) })) }
 round_lightened = report { because(purpose), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }) }) }
+case_sought  = report { because(purpose), saying(problem[1..] : problem { optimizes(method, _) }) }

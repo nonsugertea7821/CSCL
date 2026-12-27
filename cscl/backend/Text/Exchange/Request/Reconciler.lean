@@ -72,7 +72,8 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   let as (r : Record) := (told.find? (·.name == r.name)).getD r
   let looks := (rs.zip nears).map fun (r, near) => (r, Task.spawn fun _ =>
     let (r, near) := (as r, near.map as)
-    if (b.modelFor near (b.seen r.what)).isSome || small near r then #[] else b.narrowed near r)
+    -- A small case is looked for first: whether there is one is soon known, and where many laws bear on it none may be built from one thing on.
+    if small near r || (b.modelFor near (b.seen r.what)).isSome then #[] else b.narrowed near r)
   let mut clashes : Array (Array Record) := #[]
   let mut open' : Array Record := #[]
   for (r, look) in looks do
