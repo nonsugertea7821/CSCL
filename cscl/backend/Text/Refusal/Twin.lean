@@ -27,8 +27,12 @@ def sameByProof (e : Entry) : CommandElabM (Option Name) := do
   let near := b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
   let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
   modifyEnv (marksOf.addEntry · (e.name, mine))
+  -- One case of it is built and held against each of the others: in most it is no case of them, and none has to be built for the pair.
+  let sight := b.sight
+  let case := Thunk.mk fun _ => b.findModel (.word e.name) (branching := true)
   for o in b.all do
     if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
+      if (case.get.bind fun (d, i) => sight.counts d (.word o.name) i []) == some false then continue
       let pairs := [(Target.word e.name, Target.word o.name), (.word o.name, .word e.name)]
       -- First what is quick, both ways.
       if [true, false].any fun plain => pairs.any fun (s, t) => b.hasModelApart s t (plain := plain) then continue

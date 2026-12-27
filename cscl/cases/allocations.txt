@@ -12,7 +12,7 @@ domain:lean 75000000
 domain:processor 75000000
 domain:echo 70000000
 domain:tell 50000000
-domain:portable 50000000
+domain:portable 27000000
 domain:hello_windows 35000000
 domain:linux_assembly 30000000
 domain:windows_assembly 25000000
