@@ -23,3 +23,4 @@ expectation_drafted = interpretation { because(outer_tested), saying(must(expect
 attests     = morphism(manifest, run)
 manifest_built = interpretation { because(manifest_made), replacing(manifest_doubts), saying(must(manifest[all] : manifest { attests[0](_, run) })) }
 manifest_bare  = aim { because(manifest_built), saying(must(manifest[all] : manifest { attests[0](_, run) })) }
+manifest_split = report { because(manifest_bare), meeting(manifest_bare), saying(manifest[1..] : manifest { attests[0](_, run) }) }

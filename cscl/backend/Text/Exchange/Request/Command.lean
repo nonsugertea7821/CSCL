@@ -190,7 +190,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
         logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
     -- What no observation that was told here has put to the test: each by its name if it is one's own, and by its domain if a library has it.
-    if let (some l, some ds, none, none) := (laid, domains, w, hs) then
+    -- What is observed is a program in its surroundings, so it is told of a configuration only: a domain by itself does not run.
+    if let (some l, some ds, none, none) := (laid, domains, w, hs) then if ds.back?.any (·.settling) then
       let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let left := l.claims.filter fun (c, _, _, i) => !tried.contains c && l.is (.word reading.name) i
       let last := (ds.back?.map (·.name)).getD ""
@@ -232,7 +233,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
             if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
           let rests := Json.mkObj [("definition", toString w.getId), ("dependencies", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
             ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("assumptions", said granted.toList),
-            ("interpretations", Json.arr laws), ("interpretationsValidated", false)]
+            ("interpretations", Json.arr laws)]
           logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData
     inside space

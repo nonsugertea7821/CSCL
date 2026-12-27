@@ -49,7 +49,7 @@ def manifestFor (domain file : System.FilePath) (rests : Json) : IO Json := do
   let libraries ← (((rests.getObjValAs? (Array Json) "dependencies").toOption).getD #[]).mapM fun l => return l.setObjVal! "domains" (← sources (names l "domains"))
   let said := (rests.setObjVal! "dependencies" (Json.arr libraries)).setObjVal! "sources" (← sources (names rests "sources"))
   return Json.mkObj [("_type", "https://in-toto.io/Statement/v1"), ("subject", Json.arr #[← described (file.fileName.getD "") file]),
-    ("predicateType", "https://github.com/nonsugertea7821/CSCL/manifest/v0.1"), ("predicate", said)]
+    ("predicateType", "https://github.com/nonsugertea7821/CSCL/manifest/v0.2"), ("predicate", said)]
 
 def publish (domain file : System.FilePath) : IO (Array String) := do
   let manifest := manifestOf file

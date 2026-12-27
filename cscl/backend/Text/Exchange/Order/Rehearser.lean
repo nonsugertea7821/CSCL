@@ -152,6 +152,7 @@ def made (place : Path) : IO (Array String) := do
     out := (out ++ keep told ["FAIL", "bytes:"]).push (← withinCeiling settled told)
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     out := out ++ (← checkedManifest settled file)
+    if gives == 7 then out := out ++ keep (← askOf (dir / "configuration" / settled) "") [" untested:"]
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
