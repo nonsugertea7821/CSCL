@@ -51,9 +51,12 @@ def manifestFor (domain file : System.FilePath) (rests : Json) : IO Json := do
   return Json.mkObj [("_type", "https://in-toto.io/Statement/v1"), ("subject", Json.arr #[← described (file.fileName.getD "") file]),
     ("predicateType", "https://github.com/nonsugertea7821/CSCL/manifest/v0.2"), ("predicate", said)]
 
+/-- What came of running a file is laid down beside it. -/
+def attestationOf (file : System.FilePath) : System.FilePath := file.addExtension "test-result.json"
+
 def publish (domain file : System.FilePath) : IO (Array String) := do
   let manifest := manifestOf file
-  for f in [file, manifest] do if ← f.pathExists then IO.FS.removeFile f
+  for f in [file, manifest, attestationOf file] do if ← f.pathExists then IO.FS.removeFile f
   let all ← load domain "en" s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
   let mark := "[MANIFEST] "
   let rests := (all.find? (·.startsWith mark)).bind fun l => (Json.parse (l.drop mark.length).toString).toOption

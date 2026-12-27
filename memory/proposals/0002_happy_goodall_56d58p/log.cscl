@@ -29,3 +29,4 @@ shaped_by   = morphism(run, schema)
 permits     = morphism(license, schema)
 schema_borrowed = interpretation { because(run_traced), saying(must(run[all] : run { shaped_by(_, schema { permits(license, _) }) })) }
 schema_surveyed = report { because(schema_borrowed), saying(schema[1..] : schema { permits(license, _) }) }
+run_begun   = report { because(run_told), meeting(run_told), saying(run[1..] : run { observes[1](_, binary), occurs_in[1](_, environment), holds_against[1](_, expectation) }) }

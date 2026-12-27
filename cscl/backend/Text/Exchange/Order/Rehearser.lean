@@ -1,3 +1,4 @@
+import Text.Exchange.Order.Attester
 import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Publisher
@@ -154,6 +155,20 @@ def made (place : Path) : IO (Array String) := do
     out := out ++ (← checkedManifest settled file)
     if gives == 7 then out := out ++ keep (← askOf (dir / "configuration" / settled) "") [" untested:"]
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
+  -- What each gives is held against what is expected of it. The one for the other system is not run here: that is neither good nor bad.
+  let expected := dir / "expectation" / "hello_linux"
+  let tried (settled : String) : IO (Array String) := do
+    let file := place / s!"{settled}_7"
+    let said ← again ["test", (dir / "configuration" / settled).toString, file.toString]
+    let result := (← (try some <$> IO.FS.readFile (attestationOf file) catch _ => pure none)).bind fun t => (Json.parse t).toOption
+    let told := (result.bind fun j => ((j.getObjVal? "predicate").bind (·.getObjValAs? String "result")).toOption).getD "none"
+    return said.push s!"[INFO] program:{settled} / attested:{told}"
+  if !System.Platform.isWindows then
+    out := out ++ (← tried "hello_linux")
+    IO.FS.writeFile (expected / "ends.json") "{ \"exitCode\": 7 }\n"
+    out := out ++ (← tried "hello_linux") ++ (← tried "hello_windows")
+    IO.FS.writeFile (expected / "slip.json") "{ \"exitcode\": 7 }\n"
+    out := out ++ (← tried "hello_linux")
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare

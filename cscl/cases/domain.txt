@@ -164,7 +164,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:least / exits_with:42
-[OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows]
+[OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows] / expected:[expectation/hello_linux, expectation/hello_windows]
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:hello_linux / allocations_within:390000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
@@ -202,6 +202,18 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_windows / dependency:standard/windows / domains:[windows, windows_assembly, windows_system]
 [INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[] / interpretations_of:[portable_assembly, calling_assembly, system_calling, system_assembly, windows_assembly, windows_system]
 [INFO] untested:[] / untested_in:[portable_assembly, calling_assembly, system_calling, system_assembly, windows_assembly, windows_system]
+[FAIL] expectation:hello_linux/ends / code:differs / of:exitCode / wanted:0 / found:7
+[INFO] assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
+[INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] program:hello_linux / attested:FAILED
+[OK] expectation:hello_linux/ends
+[INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] program:hello_linux / attested:PASSED
+[OPEN] command:test / code:not_run / made_for:windows/amd64 / here:linux/amd64
+[FAIL] command:test / code:not_all_run
+[INFO] program:hello_windows / attested:none
+[FAIL] expectation:hello_linux/slip.json / code:unknown_field / field:exitcode
+[INFO] program:hello_linux / attested:none
 [INFO] program:hello_bare / written:no / manifest:no
 error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[number, file, system, system_assembly, hello]
 [INFO] domain:system / chosen:none / one_of:[linux_system, windows_system]
