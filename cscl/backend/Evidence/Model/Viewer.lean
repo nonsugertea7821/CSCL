@@ -27,6 +27,8 @@ structure Sight where
   fellows : Std.HashMap (Name × Bool) (List (Target × Name)) := {}
   /-- What each rule looks at: morphisms, and kinds of things; numbers are under no name. -/
   views : Array (List Name) := #[]
+  /-- The strongly connected components of the rules: each rule by its place. -/
+  components : Array (Array Nat) := #[]
 
 def Book.sight (b : Book) : Sight := b.all.foldl (init := {}) fun s e =>
   let s := if e.form.isSome then { s with forms := s.forms.insert e.name (b.flat (.word e.name)) } else s

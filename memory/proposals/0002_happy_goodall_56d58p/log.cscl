@@ -36,3 +36,6 @@ proof_spared = report { because(purpose), saying(proof[1..] : proof { founded_on
 waits_for    = morphism(release, record)
 release_last = interpretation { because(milestone_wanted), saying(must(release[all] : release { waits_for(_, settled_processors), waits_for(_, settled_words) })) }
 search_ordered = report { because(purpose), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }), reads_clock[0](_, clock) }) }
+stabilizes = morphism(technique, law)
+ring_settled  = report { because(purpose), saying(technique { stabilizes(_, law) }[1..] : technique { stabilizes[2..](_, law), matches(evaluation, _) }) }
+ring_examined = report { because(patent_heeded), saying(technique { stabilizes[2..](_, law) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
