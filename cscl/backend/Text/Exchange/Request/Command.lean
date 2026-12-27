@@ -21,11 +21,11 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -35,6 +35,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
     let domains : Option (Array Domain) ← withRef p do domainsAt (← sign "names") p.getString
     let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
     takeUpCases
+    let store : Option System.FilePath := (store.bind id).map fun s => .mk s.getString
+    if let some f := store then deserializeModels f
     let before := kept.getState (← getEnv)
     for x in domains.getD #[] do
       if let some (_, m, _) := before.find? (·.1 == x.name) then
@@ -81,6 +83,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         modifyEnv (kept.addEntry · (name, m, s))
     if upto.isSome then
       layDownCases
+      if let (some f, some s) := (store, files.back?) then serializeModels f s.claims
       if let some s := files.back? then logInfoAt p m!"[COST] of:domain:{s.name} / allocations:{(← allocations) - started} / words:{(words.getState (← getEnv)).size}"
       return
     let laid ← match rules with

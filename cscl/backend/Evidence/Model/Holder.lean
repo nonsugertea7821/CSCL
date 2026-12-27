@@ -62,11 +62,14 @@ def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
     let one := Target.con g ds
     if heads.any fun (h, es) => !one.beq (.con h es) && one.beq (Target.con h es).unbarred then some (.word g, ds) else none
 
-/-- Is there a model of a thing that is `s`, in which all of them hold, and what else is asked? `false` says nothing. `suppose` only
+/-- A model of a thing that is `s`, in which all of them hold, and what else is asked. That there is none says nothing. `suppose` only
 guides the model: that it holds is not asked. -/
+def Book.modelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)
+    (suppose : List (Target × List Dif) := []) : Option PartialModel :=
+  (b.findModel s (suppose ++ Book.rules rs b) (branching := true) (fresh := fresh)).bind fun (d, _) => do if (← b.allHold d rs.toList) && (← more d) then some d else none
+
 def Book.hasModelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)
-    (suppose : List (Target × List Dif) := []) : Bool :=
-  ((b.findModel s (suppose ++ Book.rules rs b) (branching := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
+    (suppose : List (Target × List Dif) := []) : Bool := (b.modelWith rs s more fresh suppose).isSome
 
 /-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be built. -/
 def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × PartialModel) :=

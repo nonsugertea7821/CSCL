@@ -89,9 +89,13 @@ def settled : CommandElabM Bool := do
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   unless l.isEmpty do unless ← agree facts do return false
   if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
+  let earlier ← modelsBefore.get
   let looks ← l.mapM fun (i, r, same) => return (i, r, same, ← meteredTask fun _ =>
-    b.hasCountermodel same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
-  for (i, r, same, new) in looks do unless new.get do spare i same r
+    ((earlier[s!"¬ {r.name}"]?).filter (b.refutes same r.what)).orElse fun _ => (b.countermodel same r.what).orElse fun _ =>
+      if same.size ≤ 40 then b.without same none r.what else none)
+  for (i, r, same, new) in looks do match new.get with
+    | some d => countermodels.modify (·.insert s!"¬ {r.name}" d)
+    | none => spare i same r
   return true
 
 end Cscl

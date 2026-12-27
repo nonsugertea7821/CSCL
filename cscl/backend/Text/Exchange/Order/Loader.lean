@@ -40,7 +40,7 @@ def incrementalBuild (ground : List String) (needed : Array (String × String ×
     let file (end' : String) := cacheDir / s!"{one}.{end'}"
     let there := (file "olean").pathExists <||> (file "not").pathExists
     once (file "lock") there do
-      let lines ← run (asking s!"{before}{shape s!" first {i + 1}"}" after) (.mkSimple one) (some (file "new"))
+      let lines ← run (asking s!"{before}{shape s!" first {i + 1} models {(cacheDir / s!"{name}.models").toString.quote}"}" after) (.mkSimple one) (some (file "new"))
       IO.FS.writeFile (file "txt") (String.join ((short lines).toList.map (· ++ "\n")))
       if !(← (file "new").pathExists) then IO.FS.writeFile (file "not") ""
       else IO.FS.rename (file "new") (file "olean")

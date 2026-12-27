@@ -76,6 +76,32 @@ def layDownCases : CommandElabM Unit := do
   for (k, d, seen) in (← modelsFound.get).toArray do
     modifyEnv (modelsKept.addEntry · (k, { elements := d.elements, lines := d.lines, none' := d.none' }, seen))
 
+unsafe def writeModels' (f : System.FilePath) (all : Array (String × PartialModel)) : IO Unit :=
+  saveModuleData f `models { (default : ModuleData) with entries := #[(`models, #[unsafeCast all])] }
+unsafe def readModels' (f : System.FilePath) : IO (Array (String × PartialModel)) := do
+  let (data, _) ← readModuleData f
+  let some (_, l) := data.entries[0]? | return #[]
+  let some (x : EnvExtensionEntry) := l[0]? | return #[]
+  return unsafeCast x
+/-- Models are laid down for the version of a domain that is read next, as Lean lays down a module. The place is one of this backend alone, so what is
+read has the form in which it was written. -/
+@[implemented_by writeModels'] opaque writeModels (f : System.FilePath) (all : Array (String × PartialModel)) : IO Unit
+@[implemented_by readModels'] opaque readModels (f : System.FilePath) : IO (Array (String × PartialModel))
+
+def deserializeModels (f : System.FilePath) : IO Unit := do
+  if ← f.pathExists then modelsBefore.set (Std.HashMap.ofList (← readModels f).toList)
+/-- `laws`: those of the domain that was read. It is moved to its place when it is whole, as others may be reading there. -/
+def serializeModels (f : System.FilePath) (laws : Array Name) : IO Unit := do
+  let (found, against) := (← modelsFound.get, ← countermodels.get)
+  let bare (d : PartialModel) : PartialModel := { elements := d.elements, lines := d.lines, none' := d.none' }
+  let all : Array (String × PartialModel) := laws.flatMap fun (n : Name) =>
+    let (at', not') := (toString n, s!"¬ {n}")
+    (match found[at']? with | some (d, _) => #[(at', bare d)] | none => #[]) ++ (match against[not']? with | some d => #[(not', bare d)] | none => #[])
+  if all.isEmpty then return
+  let new := f.addExtension s!"{← IO.Process.getPID}"
+  writeModels new all
+  IO.FS.rename new f
+
 def lexiconOf (d : Domain) (tongue : String) : String :=
   s!"{((System.FilePath.mk d.files[0]!.1).parent.map (·.toString)).getD "."}/{tongue}.lexicon"
 
