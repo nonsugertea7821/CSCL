@@ -60,7 +60,7 @@ def grounds (rs : Array Record) (goal : Term) (never : Array Record → Bool := 
   let mut keep := rs
   for r in rs do
     let less := keep.filter (·.name != r.name)
-    if ← follows less goal then keep := less
+    if !never less then if ← follows less goal then keep := less
   return some keep
 
 def names (rs : Array Record) : String := "[" ++ ", ".intercalate (rs.toList.map (·.name.said)) ++ "]"
