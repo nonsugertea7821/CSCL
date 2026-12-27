@@ -66,7 +66,8 @@ def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
 guides the model: that it holds is not asked. -/
 def Book.modelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)
     (suppose : List (Target × List Dif) := []) : Option PartialModel :=
-  (b.findModel s (suppose ++ Book.rules rs b) (branching := true) (fresh := fresh)).bind fun (d, _) => do if (← b.allHold d rs.toList) && (← more d) then some d else none
+  -- One that is left half built is thrown away whole, and the next way is tried: a few more steps cost less than that.
+  (b.findModel s (suppose ++ Book.rules rs b) (branching := true) (fresh := fresh) (steps := 400)).bind fun (d, _) => do if (← b.allHold d rs.toList) && (← more d) then some d else none
 
 def Book.hasModelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)
     (suppose : List (Target × List Dif) := []) : Bool := (b.modelWith rs s more fresh suppose).isSome

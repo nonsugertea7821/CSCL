@@ -1,6 +1,6 @@
 hello_linux 375000000
 hello_windows 1000000000
-domain:portable_assembly 355000000
+domain:portable_assembly 280000000
 domain:program 215000000
 domain:assembly 110000000
 domain:executable_assembly 105000000

@@ -48,3 +48,4 @@ refutes = morphism(model, law)
 rechecks    = morphism(evaluation, model)
 model_reused = report { because(purpose), saying(evaluation[1..] : evaluation { rechecks(_, model { refutes(_, law) }) }) }
 reuse_examined = report { because(patent_heeded), saying(technique { matches(evaluation { rechecks(_, model) }, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
+steps_doubled = report { because(purpose), saying(evaluation[1..] : evaluation { rechecks(_, model { refutes(_, law) }), revisits[..1](_, law) }) }
