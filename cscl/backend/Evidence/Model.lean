@@ -110,11 +110,16 @@ def PartialModel.never (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Part
 
 /-- The numbers that are built, and so many below and above each. -/
 def PartialModel.nearby (d : PartialModel) (below above : Nat) : List Nat :=
-  (d.elements.toList.flatMap fun | .number n => (List.range (below + above + 1)).filterMap (fun k => if below ≤ n + k then some (n + k - below) else none) | .thing _ => []).eraseDups
+  let all := d.elements.toList.flatMap fun | .number n => (List.range (below + above + 1)).filterMap (fun k => if below ≤ n + k then some (n + k - below) else none) | .thing _ => []
+  let (_, found) := all.foldl (init := (({} : Std.HashSet Nat), #[])) fun (seen, found) n => if seen.contains n then (seen, found) else (seen.insert n, found.push n)
+  found.toList
 
 /-- With the numbers that come a few steps before those that are built: what comes how many steps after another is seen only where those
 between are there. Where it takes more, nothing is said. -/
-def PartialModel.numbered (d : PartialModel) : PartialModel := (d.nearby 8 0).foldl (fun d n => (d.number n).1) d
+def PartialModel.numbered (d : PartialModel) : PartialModel :=
+  let there := d.elements.foldl (fun s e => match e with | .number n => s.insert n | .thing _ => s) ({} : Std.HashSet Nat)
+  -- Each is told of once, so what is added on the way is not met again.
+  (d.nearby 8 0).foldl (fun d n => if there.contains n then d else (d.add (.number n)).1) d
 
 /-- The lines of a model, each thing by its concept and its place among those of the concept. -/
 def PartialModel.told (d : PartialModel) : List String :=

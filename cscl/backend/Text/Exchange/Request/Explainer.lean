@@ -31,8 +31,9 @@ def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Arra
     while waited < 40 && !(← IO.hasFinished look) do IO.sleep 25; waited := waited + 1
     if !(← IO.hasFinished look) then IO.cancel look; break
     let some d := look.get | break
+    let e := d.numbered
     let broken := near.filter fun r => !asked.any (·.name == r.name) &&
-      b.holdsIn (if b.numeric r.what.subject then d else d.numbered) r.what == some false
+      b.holdsIn (if b.numeric r.what.subject then d else e) r.what == some false
     let far (r : Record) := ((links r.what).filter (!seen.contains ·)).length
     let next := broken.foldl (init := none) fun (m : Option Record) r => match m with
       | some m => if far r < far m then some r else some m
@@ -133,7 +134,8 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       let gone := (if asked.isEmpty then settled else asked).toList.flatMap (·.2)
       let less := near.filter fun r => !gone.contains r.name || again.contains r.name
       let some d := b.without (less ++ asked.map (·.1)) none s | open' := asked.isEmpty; break
-      let breaks (r : Record) := b.holdsIn (if b.numeric r.what.subject then d else d.numbered) r.what == some false
+      let e := d.numbered
+      let breaks (r : Record) := b.holdsIn (if b.numeric r.what.subject then d else e) r.what == some false
       if let some f := settled.reverse.find? fun f => breaks f.1 && !asked.any (·.1.name == f.1.name) then asked := asked.push f
       else if let some r := near.find? fun r => breaks r && !less.any (·.name == r.name) then again := r.name :: again
       else break

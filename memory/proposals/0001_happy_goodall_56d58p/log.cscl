@@ -41,3 +41,4 @@ answers_kept = report { because(reuse_wanted), saying(evaluation[1..] : evaluati
 designates   = morphism(word, cache)
 key_usual    = interpretation { because(usual_wanted), saying(must(word { designates(_, cache) }[all] : usual)) }
 key_renamed  = report { because(key_usual), saying(word { designates(_, cache) }[1..] : usual) }
+degree_tried = report { because(cost_derived), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _), derives_from(_, source) }) }) }

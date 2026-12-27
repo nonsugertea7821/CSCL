@@ -44,7 +44,9 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
     if u then return true
     let (x, y) ← b.ends[r]?
     return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
-  guard (ends && (← own.allM fun (s, i) => b.counts d.numbered s i []))
+  guard ends
+  let e := d.numbered
+  guard (← own.allM fun (s, i) => b.counts e s i [])
   return d
 
 def Book.findModelOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option PartialModel :=

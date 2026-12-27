@@ -182,7 +182,8 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
   let rec look (ts : List (Target × Bool)) (built : List PartialModel) : m (Option PartialModel) := match ts with
     | [] => pure (built.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
       -- With one number moved, what did not hold before is what has to hold now.
-      let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else d.numbered) r != some true
+      let e := d.numbered
+      let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r != some true
       (d.moved b).findSome? (broken · bad))
     | (t, fresh) :: ts => do
       if ← stop then return none
