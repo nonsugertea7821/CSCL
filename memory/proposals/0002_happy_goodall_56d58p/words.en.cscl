@@ -1,0 +1,3 @@
+verb schedules "schedule" s
+noun clock "clock" with plural
+verb reads_clock "time" s

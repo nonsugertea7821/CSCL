@@ -21,6 +21,18 @@ partial def inOrder (what : String) (left : List (String × List String)) (done 
     let left := core left left.length
     .error s!"[FAIL] code:goes_in_a_circle / {what}:[{", ".intercalate (left.map (·.1))}]"
 
+/-- All that `name` rests on, and itself, in a topological order: the dependency with the most to read below it comes first, in the very order in which it is
+read for itself. What was read for one domain is then what the next one starts from. No circle may be in `on`; it has the size of each as well. -/
+partial def sharedOrder (on : List (String × List String × Nat)) (name : String) : List String :=
+  let below (n : String) : List String := ((on.find? (·.1 == n)).map (·.2.1)).getD []
+  let rec closure (seen : List String) (n : String) : List String := if seen.contains n then seen else (below n).foldl closure (n :: seen)
+  let weight (n : String) : Nat := (closure [] n).foldl (fun k x => k + ((on.find? (·.1 == x)).map (·.2.2)).getD 0) 0
+  let rec order (done : List String) (n : String) : List String :=
+    if done.contains n then done else
+    let next := ((below n).map fun x => (weight x, x)).mergeSort fun (k, x) (l, y) => k > l || (k == l && x ≤ y)
+    (next.foldl (fun d (_, x) => order d x) done) ++ [n]
+  order [] name
+
 /-- A directory is a domain: its name is that of the domain, and its files are read in the order they need. -/
 def readDomain (places : Array System.FilePath) (name : String) : CommandElabM Domain := do
   let dir ← match (← standing places name).toList with
@@ -54,7 +66,7 @@ def readDomains (places : Array System.FilePath) (name : String) : CommandElabM 
     found := found.push (d, on)
     open' := open' ++ on
   match inOrder "domains" (found.toList.map fun (d, on) => (d.name, on)) with
-  | .ok l => return (l.filterMap fun n => (found.find? (·.1.name == n)).map (·.1)).toArray
+  | .ok _ => return ((sharedOrder (found.toList.map fun (d, on) => (d.name, on, d.files.foldl (fun n f => n + f.2.utf8ByteSize) 0)) name).filterMap fun n => (found.find? (·.1.name == n)).map (·.1)).toArray
   | .error m => throwError m
 
 def takeUpCases : CommandElabM Unit := do

@@ -1,0 +1,7 @@
+schedules    = morphism(technique, domain)
+clock        = object
+reads_clock  = morphism(evaluation, clock)
+order_shared = report { because(delta_wanted), saying(technique { schedules(_, domain) }[1..] : technique { populates(_, cache) }) }
+clock_apart  = interpretation { because(time_outside), saying(must(evaluation[all] : evaluation { reads_clock[0](_, clock) })) }
+clock_told   = aim { because(purpose), saying(must(evaluation[all] : evaluation { reads_clock[0](_, clock) })) }
+order_heeded = report { because(patent_heeded), saying(technique { schedules(_, domain) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
