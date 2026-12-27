@@ -39,3 +39,4 @@ search_ordered = report { because(purpose), saying(evaluation[1..] : evaluation 
 stabilizes = morphism(technique, law)
 ring_settled  = report { because(purpose), saying(technique { stabilizes(_, law) }[1..] : technique { stabilizes[2..](_, law), matches(evaluation, _) }) }
 ring_examined = report { because(patent_heeded), saying(technique { stabilizes[2..](_, law) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
+search_barred = report { because(purpose), saying(evaluation[1..] : evaluation { revisits[..1](_, law), incurs(_, quantity { reduces(method, _) }) }) }
