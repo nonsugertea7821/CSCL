@@ -361,3 +361,10 @@ verb authored_by "著作者と" suru after o turned ga
 verb maintains "保守" suru after o turned ga
 noun outsider "外部の人" of human
 verb executes "実行" suru after o turned ga
+noun schema "既存の書式"
+verb prescribes_form "規範化" suru after o turned ga
+noun digest "ハッシュ"
+verb conforms_to "準拠" suru after ni turned ga
+verb identifies "識別" suru after o turned ga
+verb embeds_digest "内包" suru after o turned ga
+noun statement_form "証明の書式" of technique

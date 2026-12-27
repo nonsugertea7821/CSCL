@@ -96,6 +96,38 @@ def more (at' : Path) : IO Unit := do
      "code = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 9), assembly.before(_, first) }) }"] else [x]
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
+/-- What is told in the manifest that stands beside a file. -/
+def manifested (name : String) (file : Path) : IO (Array String) := do
+  let bad (code : String) := #[s!"[FAIL] manifest_of:{name} / code:{code}"]
+  let .ok told := Json.parse (← IO.FS.readFile (manifestOf file)) | return bad "no_json"
+  let at' (j : Json) (keys : List String) : Json := keys.foldl (fun j k => (j.getObjVal? k).toOption.getD .null) j
+  let each (j : Json) : List Json := (j.getArr?.toOption.getD #[]).toList
+  let text (j : Json) : String := (j.getStr?).toOption.getD j.compress
+  let inRow (l : List Json) : String := s!"[{", ".intercalate (l.map text)}]"
+  let subject := (each (at' told ["subject"])).map fun s => text (at' s ["digest", "sha256"])
+  unless subject == [sha256 (← IO.FS.readBinFile file)] do return bad "other_file"
+  let said := at' told ["predicate"]
+  let named (j : Json) := (each j).map (at' · ["name"])
+  let digests := (each (at' said ["libraries"])).flatMap (fun l => each (at' l ["domains"])) ++ each (at' said ["own"]) |>.flatMap fun d => each (at' d ["files"])
+  if digests.isEmpty || digests.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "source_without_digest"
+  let mut out := #[s!"[INFO] manifest_of:{name} / type:{text (at' told ["_type"])} / subject:{inRow (named (at' told ["subject"]))} / predicate:{inRow [at' told ["predicateType"]]}"]
+  for l in each (at' said ["libraries"]) do out := out.push s!"[INFO] manifest_of:{name} / library:{text (at' l ["name"])} / domains:{inRow (named (at' l ["domains"]))}"
+  return out.push s!"[INFO] manifest_of:{name} / own:{inRow (named (at' said ["own"]))} / without:{inRow (each (at' said ["without"]))} / supposing:{inRow (each (at' said ["supposing"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
+
+/-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/
+def hashed : IO (Array String) := do
+  let same (n : Nat) (want : String) : String :=
+    let got := sha256 ⟨Array.replicate n 97⟩
+    s!"[{if got == want then "OK" else "FAIL"}] sha256:{n}_bytes"
+  return #[same 0 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    same 1 "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+    same 55 "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318",
+    same 56 "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a",
+    same 63 "7d3e74a05d7db15bce4ad9ec0658ea98e3f06eeecf16b4c6fff2da457ddc2f34",
+    same 64 "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+    same 65 "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0",
+    same 1000 "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"]
+
 /-- What the README tells one to do first: lay a new program down, write it out and run it. It is told in words that no system has of its own:
 which commands it takes is told in the interpretations. With another number in it, and nothing else changed, it gives that. For the other
 system it is written out too; it is run where that system is. -/
@@ -110,9 +142,7 @@ def made (place : Path) : IO (Array String) := do
     if ← file.pathExists then IO.FS.removeFile file
     out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
-    let manifest ← IO.FS.lines (manifestOf file)
-    out := out ++ (manifest.filter fun l => ["library:", " own:", " without:", " supposing:"].any (has l) && !has l "bytes:").map (· ++ s!" / manifest_of:{settled}")
-    out := out.push s!"[INFO] manifest_of:{settled} / interpretations_of:[{", ".intercalate (manifest.toList.filterMap fun l => (between "] / of:" " / tested_here" l))}]"
+    out := out ++ (← manifested settled file)
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
@@ -394,7 +424,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, joined place, housed, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, joined place, housed, hashed, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",

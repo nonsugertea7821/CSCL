@@ -209,16 +209,16 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
-          let inRow (ns : List String) := s!"[{", ".intercalate ns}]"
-          for (n, on, _) in l.libraries do logInfo m!"[INFO] library:{n} / domains:{inRow on.toList}"
-          logInfo m!"[INFO] own:{inRow ((ds.filter (·.library.isNone)).map (·.name)).toList}"
-          logInfo m!"[INFO] without:{inRow (none'.map (·.said))}"
-          logInfo m!"[INFO] supposing:{inRow (granted.toList.map (·.said))}"
           let some reading := l.book.find? (·.name == space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
           let across := l.claims.filter fun (_, _, _, i) => l.is (.word reading.name) i
-          for d in ds do
+          let said (ns : List Name) : Json := toJson (ns.map (·.said))
+          let laws := ds.filterMap fun d =>
             let of := across.filter (·.2.1 == d.name)
-            unless of.isEmpty do logInfo m!"[INFO] interpretations:{inRow (of.map (·.1.said)).toList} / of:{d.name} / tested_here:no"
+            if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
+          let rests := Json.mkObj [("word", toString w.getId), ("libraries", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
+            ("own", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("without", said none'), ("supposing", said granted.toList),
+            ("interpretations", Json.arr laws), ("testedHere", false)]
+          logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData
     inside space
     setEnv env

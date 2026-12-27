@@ -78,6 +78,14 @@ error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_
 [OK] library:windows / domain:windows / hold_together:yes
 [OK] library:windows / domain:windows_assembly / hold_together:yes
 [OK] library:windows / domain:windows_system / hold_together:yes
+[OK] sha256:0_bytes
+[OK] sha256:1_bytes
+[OK] sha256:55_bytes
+[OK] sha256:56_bytes
+[OK] sha256:63_bytes
+[OK] sha256:64_bytes
+[OK] sha256:65_bytes
+[OK] sha256:1000_bytes
 [INFO] compared:reordered / KEEPING of:nothing
 [INFO] compared:set_apart / KEEPING of:nothing
 [INFO] compared:renamed / KEEPING of:box / renamed:1
@@ -154,43 +162,37 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] program:least / exits_with:42
 [OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows]
 [OK] word:runnable / bytes:132 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
-[INFO] library:standard/number / domains:[number] / manifest_of:hello_linux
-[INFO] library:standard/file / domains:[file] / manifest_of:hello_linux
-[INFO] library:standard/assembly / domains:[assembly] / manifest_of:hello_linux
-[INFO] library:standard/system / domains:[system, system_calling, system_assembly] / manifest_of:hello_linux
-[INFO] library:standard/calling / domains:[calling, calling_assembly] / manifest_of:hello_linux
-[INFO] library:standard/linux / domains:[linux, linux_assembly, linux_executable, linux_system] / manifest_of:hello_linux
-[INFO] library:standard/executable / domains:[executable, executable_assembly] / manifest_of:hello_linux
-[INFO] own:[hello, hello_linux] / manifest_of:hello_linux
-[INFO] without:[] / manifest_of:hello_linux
-[INFO] supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / manifest_of:hello_linux
-[INFO] manifest_of:hello_linux / interpretations_of:[system_calling, calling_assembly, system_assembly, linux_assembly, executable_assembly, linux_executable, linux_system]
+[INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.1]
+[INFO] manifest_of:hello_linux / library:standard/number / domains:[number]
+[INFO] manifest_of:hello_linux / library:standard/file / domains:[file]
+[INFO] manifest_of:hello_linux / library:standard/assembly / domains:[assembly]
+[INFO] manifest_of:hello_linux / library:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_linux / library:standard/calling / domains:[calling, calling_assembly]
+[INFO] manifest_of:hello_linux / library:standard/linux / domains:[linux, linux_assembly, linux_executable, linux_system]
+[INFO] manifest_of:hello_linux / library:standard/executable / domains:[executable, executable_assembly]
+[INFO] manifest_of:hello_linux / own:[hello, hello_linux] / without:[] / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[system_calling, calling_assembly, system_assembly, linux_assembly, executable_assembly, linux_executable, linux_system]
 [INFO] program:hello_linux / exits_with:0
 [OK] word:runnable / bytes:132 / determined:yes / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
-[INFO] library:standard/number / domains:[number] / manifest_of:hello_linux
-[INFO] library:standard/file / domains:[file] / manifest_of:hello_linux
-[INFO] library:standard/assembly / domains:[assembly] / manifest_of:hello_linux
-[INFO] library:standard/system / domains:[system, system_calling, system_assembly] / manifest_of:hello_linux
-[INFO] library:standard/calling / domains:[calling, calling_assembly] / manifest_of:hello_linux
-[INFO] library:standard/linux / domains:[linux, linux_assembly, linux_executable, linux_system] / manifest_of:hello_linux
-[INFO] library:standard/executable / domains:[executable, executable_assembly] / manifest_of:hello_linux
-[INFO] own:[hello, hello_linux] / manifest_of:hello_linux
-[INFO] without:[] / manifest_of:hello_linux
-[INFO] supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / manifest_of:hello_linux
-[INFO] manifest_of:hello_linux / interpretations_of:[system_calling, calling_assembly, system_assembly, linux_assembly, executable_assembly, linux_executable, linux_system]
+[INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.1]
+[INFO] manifest_of:hello_linux / library:standard/number / domains:[number]
+[INFO] manifest_of:hello_linux / library:standard/file / domains:[file]
+[INFO] manifest_of:hello_linux / library:standard/assembly / domains:[assembly]
+[INFO] manifest_of:hello_linux / library:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_linux / library:standard/calling / domains:[calling, calling_assembly]
+[INFO] manifest_of:hello_linux / library:standard/linux / domains:[linux, linux_assembly, linux_executable, linux_system]
+[INFO] manifest_of:hello_linux / library:standard/executable / domains:[executable, executable_assembly]
+[INFO] manifest_of:hello_linux / own:[hello, hello_linux] / without:[] / supposing:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[system_calling, calling_assembly, system_assembly, linux_assembly, executable_assembly, linux_executable, linux_system]
 [INFO] program:hello_linux / exits_with:7
 [OK] word:runnable / bytes:368 / determined:yes
-[INFO] library:standard/number / domains:[number] / manifest_of:hello_windows
-[INFO] library:standard/file / domains:[file] / manifest_of:hello_windows
-[INFO] library:standard/assembly / domains:[assembly] / manifest_of:hello_windows
-[INFO] library:standard/system / domains:[system, system_calling, system_assembly] / manifest_of:hello_windows
-[INFO] library:standard/calling / domains:[calling, calling_assembly] / manifest_of:hello_windows
-[INFO] library:standard/windows / domains:[windows, windows_assembly, windows_system] / manifest_of:hello_windows
-[INFO] library:standard/portable / domains:[portable, portable_assembly] / manifest_of:hello_windows
-[INFO] own:[hello, hello_windows] / manifest_of:hello_windows
-[INFO] without:[] / manifest_of:hello_windows
-[INFO] supposing:[] / manifest_of:hello_windows
-[INFO] manifest_of:hello_windows / interpretations_of:[system_calling, calling_assembly, system_assembly, windows_assembly, portable_assembly, windows_system]
+[INFO] manifest_of:hello_windows / type:https://in-toto.io/Statement/v1 / subject:[hello_windows_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.1]
+[INFO] manifest_of:hello_windows / library:standard/number / domains:[number]
+[INFO] manifest_of:hello_windows / library:standard/file / domains:[file]
+[INFO] manifest_of:hello_windows / library:standard/assembly / domains:[assembly]
+[INFO] manifest_of:hello_windows / library:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_windows / library:standard/calling / domains:[calling, calling_assembly]
+[INFO] manifest_of:hello_windows / library:standard/windows / domains:[windows, windows_assembly, windows_system]
+[INFO] manifest_of:hello_windows / library:standard/portable / domains:[portable, portable_assembly]
+[INFO] manifest_of:hello_windows / own:[hello, hello_windows] / without:[] / supposing:[] / interpretations_of:[system_calling, calling_assembly, system_assembly, windows_assembly, portable_assembly, windows_system]
 [INFO] program:hello_bare / written:no / manifest:no
 error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[number, file, system, hello, system_assembly]
 [INFO] domain:system / chosen:none / one_of:[linux_system, windows_system]
