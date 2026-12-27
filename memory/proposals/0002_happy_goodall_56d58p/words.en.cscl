@@ -11,3 +11,6 @@ verb holds_against "compare" s before with
 verb targets "target" s
 verb drafts "draft" s
 verb attests "attest" s
+noun license "license" with plural
+verb shaped_by "shaped" done before by
+verb permits "permit" s
