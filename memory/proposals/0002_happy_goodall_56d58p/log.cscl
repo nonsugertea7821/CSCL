@@ -60,3 +60,5 @@ speed_told   = aim { because(order_sways), saying(must(latency[all] : latency { 
 retains    = morphism(optimization, law)
 order_proven = interpretation { because(order_sways), saying(must(optimization[all] : optimization { retains(_, law) })) }
 latency_unmet = report { because(order_sways), saying(latency[1..] : latency { minimizes[0](optimization, _) }) }
+laws_grouped = report { because(purpose), saying(evaluation[1..] : evaluation { alters[0](dormant, _), revisits[..1](_, dormant) }) }
+group_examined = report { because(patent_heeded), saying(technique { matches(evaluation { revisits[..1](_, dormant) }, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }

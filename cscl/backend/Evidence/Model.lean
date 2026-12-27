@@ -26,6 +26,10 @@ structure PartialModel where
   done : Std.HashSet (Nat × Nat) := {}
   /-- The rules under which something came at some time. -/
   met : Std.HashSet Nat := {}
+  /-- Those of them that told something which was not there yet. -/
+  acted : Std.HashSet Nat := {}
+  /-- The lines for which a thing was made, as there is at most one at each. -/
+  made : Array (Name × Bool) := #[]
   /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
   free : List Nat := []
   /-- When the lines of a morphism were last changed, things of a kind added, or everything; and when each rule was last looked at. -/

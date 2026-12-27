@@ -248,7 +248,9 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
           if d.done.contains (k, i) then continue
           unless b.counts d s i [] true == some true do continue
           unless d.met.contains k do d := { d with met := d.met.insert k }
+          let still := d.clock
           for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
+          if d.clock != still && !d.acted.contains k then d := { d with acted := d.acted.insert k }
           for .mk q r u t in ds do
             if let some most := q.bounds.2 then
               if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size && !d.whole.contains (i, r, u) then d := { d.touch r with whole := d.whole.insert (i, r, u) }
@@ -271,22 +273,22 @@ partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)
   if tries == 0 || most.any (· < d.elements.size) then d else
   -- What a rule can ever have made is seen from the rule alone.
   let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t
-  let asks := rules.filterMap fun (s, ds) => match ds.filter canMake with | [] => none | es => some (s, es)
+  let asks := rules.zipIdx.filterMap fun ((s, ds), k) => match ds.filter canMake with | [] => none | es => some (k, s, es)
   let kinds := d.byKind
   -- What may turn out to be one that comes by another way is made last.
-  let make (late : Bool) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
+  let make (late : Bool) (k : Nat) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
     guard (es.any fun (.mk _ r u _) => !d.taken i r u)
     guard (b.counts d s i [] true == some true)
     es.findSome? fun (.mk _ r u t) => do
       guard (!d.taken i r u && !d.none'.contains (i, r, u))
       guard (b.fellows.contains (r, u) == late)
       guard ((match t with | .con .. => true | _ => false) == true)
-      let (d', j) := d.add (.thing (b.flat t).1)
+      let (d', j) := { d with acted := d.acted.insert k, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.flat t).1)
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.
-  let made := [false, true].findSome? fun late => asks.findSome? fun (s, es) =>
+  let made := [false, true].findSome? fun late => asks.findSome? fun (k, s, es) =>
     let (d', left) := (b.places kinds s).foldl (init := (d, tries)) fun (d, left) i =>
-      if left == 0 then (d, left) else match make late s es d i with | some d => (d, left - 1) | none => (d, left)
+      if left == 0 then (d, left) else match make late k s es d i with | some d => (d, left - 1) | none => (d, left)
     if left < tries then some (d', left) else none
   match made with | some (d, left) => b.propagateMaking rules d left most | none => d
 

@@ -112,6 +112,21 @@ theorem idle_left_out {R D : Type} [DecidableEq R] (act : R → D → D) (on : D
     · next g => exact idle_left_out act on r rs n _ (h.2 g)
     · rfl
 
+/-- What comes of rules, each of which tells something once all that it needs is there. -/
+inductive Comes {A : Type} (rs : List (List A × A)) : A → Prop where
+  | by' (r : List A × A) : r ∈ rs → (∀ a ∈ r.1, Comes rs a) → Comes rs r.2
+theorem comes_of_more {A : Type} {rs ss : List (List A × A)} (h : ∀ r ∈ rs, r ∈ ss) {a : A} (c : Comes rs a) : Comes ss a := by
+  induction c with | by' r m _ ih => exact .by' r (h r m) ih
+/-- If without many of them the same comes as with all, then also without any few of those many. -/
+theorem same_between {A : Type} {few some' all : List (List A × A)} (h : ∀ r ∈ few, r ∈ some') (h' : ∀ r ∈ some', r ∈ all)
+    (same : ∀ a, Comes all a → Comes few a) (a : A) : Comes some' a ↔ Comes all a :=
+  ⟨comes_of_more h', fun c => comes_of_more h (same a c)⟩
+
+/-- Those of them that can be left out all at once, found by halves: one that is alone is not looked at here. -/
+partial def leftOut (same : Array Record → Bool) (l : Array Record) : Array Name :=
+  if l.size < 2 then #[] else if same l then l.map (·.name) else
+  leftOut same (l.extract 0 (l.size / 2)) ++ leftOut same (l.extract (l.size / 2) l.size)
+
 /-- Of which of these is it known without building again that the model is the same without them? Those under which nothing ever came, by `idle_left_out`:
 building is to go through the rules time and again, and such a one does nothing at its turn. One that gives a limit, or tells of what is shared, is asked
 of by the others too, so it is not counted here. -/
@@ -123,6 +138,18 @@ def Book.idleIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Nam
   let others := (Book.rules facts b true).zipIdx.filterMap fun ((s, ds), k) =>
     if d.met.contains k || speaks s || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then none else ruling[k]?.map (·.name)
   others.toArray
+
+/-- Those that told nothing which was not there yet, and that give no limit by which a thing was made: most likely the model is the same without them. -/
+def Book.quietIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Record :=
+  (facts.filter fun r => r.what.all && !r.what.denied).zipIdx.filterMap fun (r, k) => if d.acted.contains k ||
+    (b.flat r.what.says).2.any (fun (.mk q x y _) => q.bounds.2.isSome && d.made.contains (x, y)) then none else some r
+
+/-- The model of `w` built without some of them, if it is as large as `d`, the one with all. -/
+def Book.asLargeWithout (b : Book) (w : Name) (facts l : Array Record) (d : PartialModel) : Option PartialModel := do
+  let size (d : PartialModel) := (d.elements.size, d.lines.foldl (· + ·.size) 0)
+  let left := facts.filter fun (r : Record) => !l.any (·.name == r.name)
+  let (e, _) ← b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size))
+  if size e == size d then some e else none
 
 /-- Is the statement one of those laid down, as it stands or by going into what they are defined by? Else a proof is looked for. -/
 def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
@@ -180,8 +207,11 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
         | some (ModelElement.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
       -- Of the other domains, those without which it would hold: what is wanted, and how it is interpreted, are looked at first.
       let idle := b.idleIn facts d
+      -- Those without which the model is the same are left out together, by `same_between`: there it does not hold either.
+      let quiet := (b.quietIn facts d).filter fun c => c.name.getPrefix != r.name.getPrefix && !idle.contains c.name
+      let spared := (← meteredTask fun _ => leftOut (fun l => (b.asLargeWithout w facts l d).any fun e => b.holdsIn e r.what == some false) quiet).get
       let looks ← (facts.filter fun c => c.name.getPrefix != r.name.getPrefix).mapM fun c => return (c, ← meteredTask fun _ => Id.run do
-        if idle.contains c.name then return false
+        if idle.contains c.name || spared.contains c.name then return false
         let left := facts.filter (·.name != c.name)
         let some (e, _) := b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size)) | return false
         return left.all fun x => b.holdsIn e x.what != some false)
@@ -230,7 +260,13 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   let below := (facts.filter (base.contains ·.name.getPrefix)).foldl (init := base) fun l r =>
     ((b.flat r.what.subject).1 :: b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says).foldl (fun l n => if l.contains n.getPrefix then l else n.getPrefix :: l) l
   let far := facts.filter fun r => !below.contains r.name.getPrefix
-  let looks ← far.mapM fun r => return (r.name, ← meteredTask fun _ => Id.run do
+  -- Most of the others tell nothing that is not told without them. They are left out together: where the model is the same then, it is the same without
+  -- any one of them, by `same_between`. Those that told something, and those by which a thing was made as there is at most one, are looked at one by one.
+  let quiet := (b.quietIn facts all).filter fun r => !idle.contains r.name && !below.contains r.name.getPrefix
+  let without (l : Array Record) : Bool := (b.asLargeWithout w facts l all).any fun d =>
+    bytes d == whole && facts.all fun r => b.holdsIn d r.what == some true || b.holdsIn d r.what == none && !l.any (·.name == r.name)
+  let spared := (← meteredTask fun _ => leftOut without quiet).get
+  let looks ← far.mapM fun r => return (r.name, ← if spared.contains r.name then pure (.pure false) else meteredTask fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
     let some (d, _) := if idle.contains r.name then some (all, 0) else b.findModel (.word w) (Book.rules left b true) (bound := some (2 * all.elements.size)) | return false
     return bytes d == whole && (b.holdsIn d r.what != some true ||

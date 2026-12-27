@@ -51,6 +51,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
       | some ds => for x in ds do unless before.any (·.1 == x.name) do dictionary (lexiconOf x d.getString) (.mkSimple x.name)
       | none => for l in ls'.getElems do dictionary l.getString
     let mut files : Array Source := #[]
+    let mut twice := false
     for (at', name, texts) in sources do
       inside at'
       if let some (_, _, s) := before.find? (·.1 == name) then
@@ -74,6 +75,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
       if ← withRef p settled then modify fun s => { s with messages := start.messages ++ s.messages }
       else
         set start
+        twice := true
         layDown
       let env ← getEnv
       let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
@@ -244,7 +246,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
     inside space
     let size := (words.getState (← getEnv)).size
     setEnv env
-    let kind := if w.isSome then "write" else if rc.isSome then "reconcile" else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else "read"
+    let kind := if w.isSome then "write" else if rc.isSome then "reconcile" else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if twice then "read_twice" else "read"
     logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 
