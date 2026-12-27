@@ -1,3 +1,4 @@
+import Evidence.Model.Joiner
 import Evidence.Model.Holder
 import Evidence.Reason.Solver
 
@@ -127,7 +128,7 @@ def Book.idleIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Nam
 def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   if rs.any fun r => r.what.all && !r.what.denied && b.under s.subject r.what.subject && b.under (.con (b.flat s.subject).1 ((b.flat s.subject).2 ++ (b.flat r.what.says).2)) s.says then return true
-  return (← grounds (← bearing rs s) (← s.term)).isSome
+  return (← grounds (← bearing rs s) (← s.term) (b.hasCountermodel · s)).isSome
 
 /-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
