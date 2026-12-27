@@ -709,3 +709,7 @@ header_composed    = interpretation { because(milestone_wanted), saying(must(hea
 manifest_validated = interpretation { because(verified_here), saying(must(manifest { covers(_, program { operates(service, _) }) }[all] : manifest { validates(compiler, _) })) }
 practice_missing = report { because(practice_wanted), saying(practice { awaits(milestone, _) }[1..] : practice { prescribes[0](domain, _) }) }
 practice_told    = aim { because(practice_wanted), saying(must(practice { awaits(milestone, _) }[all] : practice { prescribes(domain, _) })) }
+handles = morphism(practice, proposal)
+contribution_process = practice { handles(_, proposal) }
+milestone_widened = interpretation { because(practice_wanted), saying(must(milestone[all] : milestone { awaits(_, contribution_process) })) }
+contribution_unready = report { because(milestone_widened), saying(contribution_process[1..] : practice { prescribes[0](domain, _) }) }
