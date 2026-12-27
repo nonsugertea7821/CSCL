@@ -44,10 +44,11 @@ def follows (rs : Array Record) (goal : Term) (more : Array Term := #[]) : Comma
   attempt (← `(set_option maxHeartbeats 30000 in example : $all := by intros; simp only [$[$ids:ident],*] at *; grind (instances := 300) [objectOf]))
 
 /-- The fewest statements from which it follows, taking away one after the other. `never`: from these it does not, a case against it is known. `of`:
-the statement it is asked of. Where there are many, one alone is tried only if it speaks of the same as that. -/
-def grounds (rs : Array Record) (goal : Term) (never : Array Record → Bool := fun _ => false) (of' : Option Statement := none) : CommandElabM (Option (Array Record)) := do
+the statement it is asked of. Where there are many, one alone is tried only if it speaks of the same as that. `together`: all of them are tried at once
+first; without it only what follows from a few is found. -/
+def grounds (rs : Array Record) (goal : Term) (never : Array Record → Bool := fun _ => false) (of' : Option Statement := none) (together : Bool := true) : CommandElabM (Option (Array Record)) := do
   let mut rs := rs
-  unless ← follows rs goal do
+  unless ← (if together then follows rs goal else pure false) do
     -- Premises that have no part in it can use up the search, so the few are tried for themselves.
     let l := rs.toList.filter fun r => rs.size ≤ 40 || of'.all fun s => r.what.direct.any s.direct.contains
     let few := l.map (#[·]) ++ (if l.length ≤ 6 then l.zipIdx.flatMap fun (a, i) => (l.drop (i + 1)).map (#[a, ·]) else [])
