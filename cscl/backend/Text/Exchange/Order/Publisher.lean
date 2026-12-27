@@ -46,8 +46,8 @@ def manifestFor (domain file : System.FilePath) (rests : Json) : IO Json := do
     return Json.arr (← there.mapM fun f => described ((f.path.toString.replace s!"{root}/" "").replace "\\" "/") f.path)
   let sources (names : Array String) : IO Json := return Json.arr (← names.mapM fun d => return Json.mkObj [("name", d), ("files", ← files d)])
   let names (j : Json) (key : String) : Array String := ((j.getObjValAs? (Array String) key).toOption).getD #[]
-  let libraries ← (((rests.getObjValAs? (Array Json) "libraries").toOption).getD #[]).mapM fun l => return l.setObjVal! "domains" (← sources (names l "domains"))
-  let said := (rests.setObjVal! "libraries" (Json.arr libraries)).setObjVal! "own" (← sources (names rests "own"))
+  let libraries ← (((rests.getObjValAs? (Array Json) "dependencies").toOption).getD #[]).mapM fun l => return l.setObjVal! "domains" (← sources (names l "domains"))
+  let said := (rests.setObjVal! "dependencies" (Json.arr libraries)).setObjVal! "sources" (← sources (names rests "sources"))
   return Json.mkObj [("_type", "https://in-toto.io/Statement/v1"), ("subject", Json.arr #[← described (file.fileName.getD "") file]),
     ("predicateType", "https://github.com/nonsugertea7821/CSCL/manifest/v0.1"), ("predicate", said)]
 

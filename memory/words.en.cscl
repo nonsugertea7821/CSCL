@@ -369,3 +369,6 @@ verb conforms_to "conform" s before to
 verb identifies "identify" s
 verb embeds_digest "enclose" s
 noun statement_form "statement form" of technique
+verb leans_on "rely" s before on
+verb bears_witness "evidence" s
+noun assumption "assumption" with plural of law

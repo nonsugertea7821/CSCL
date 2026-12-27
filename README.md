@@ -98,16 +98,19 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-書き出したときの `without` は、付けていない保証です。`supposing` は、ほかの領域について、確かめずに信じている法則です。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
+書き出したときの `unclaimed` は、付けていない保証です。`assumptions` は、確かめずに信じている法則です。その法則を外しても書き出すバイト列は同じなのに、外すと、その法則かほかの領域の法則が成り立つと言えなくなるものを指します。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
 実行ファイルの隣には、`hello.manifest.json` のようなマニフェストも置きます。形は [in-toto の Statement v1](https://in-toto.io/Statement/v1) です。署名は付いていません。書き出しが断られたときは、どちらも残りません。
 
 | 項目 | 中身 |
 |---|---|
 | `subject` | 実行ファイルの名前と SHA-256 |
-| `libraries`・`own` | 使ったライブラリの領域と、自分の領域。それぞれのソースの SHA-256 も付く |
-| `without`・`supposing` | 付けていない保証、確かめずに信じている法則 |
-| `interpretations` | 使った解釈の法則。`testedHere` が `false` なのは、書き出すときに現実と比べていないという意味 |
+| `dependencies`・`sources` | 使ったライブラリの領域と、自分の領域。それぞれのソースの SHA-256 も付く |
+| `unclaimed` | ライブラリに定義があるが、このプログラムには付けていない保証 |
+| `assumptions` | 確かめずに信じている法則 |
+| `interpretations` | 読み込んだ領域にある解釈の法則（2 つ以上の領域にまたがる法則）のすべて。プログラムに効いたものだけではない |
+| `interpretationsValidated` | 解釈の法則を、書き出すときに現実と比べたか。今はいつも `false` |
+| `definition` | 書き出した定義の名前 |
 
 解釈そのものが現実と合っているかは、道具には確かめられません。`domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
 
@@ -128,7 +131,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
-| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルと、それが頼っているものの一覧を書き出す。付けていない保証は `without` に出す |
+| `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルと、それが頼っているものの一覧を書き出す。付けていない保証は `unclaimed` に出す |
 | `sh cscl/run.sh compare origin/main library` | ライブラリを前の版と比べ、使う人に関わる変更と、その種類を出す。前の版には、git の版かディレクトリを書く |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
 

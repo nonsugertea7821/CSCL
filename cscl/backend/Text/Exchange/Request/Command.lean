@@ -123,7 +123,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     let supposing ← do
       let (b, given) : Book × Array Name := (entries.getState (← getEnv), following.getState (← getEnv))
       let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix r.what && !given.contains r.name
-      pure (if taken.isEmpty then "" else s!" / supposing:{names taken}")
+      pure (if taken.isEmpty then "" else s!" / assumptions:{names taken}")
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
     unless facts.isEmpty do
@@ -202,10 +202,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
         IO.FS.writeBinFile o.getString bytes
-        let supposing := if granted.isEmpty then "" else s!" / supposing:[{", ".intercalate (granted.toList.map (·.said))}]"
+        let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
         let b : Book := entries.getState (← getEnv)
         let none' := b.unpromised (← known w)
-        let without := if none'.isEmpty then "" else s!" / without:[{", ".intercalate (none'.map (·.said))}]"
+        let without := if none'.isEmpty then "" else s!" / unclaimed:[{", ".intercalate (none'.map (·.said))}]"
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
@@ -215,9 +215,9 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
           let laws := ds.filterMap fun d =>
             let of := across.filter (·.2.1 == d.name)
             if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
-          let rests := Json.mkObj [("word", toString w.getId), ("libraries", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
-            ("own", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("without", said none'), ("supposing", said granted.toList),
-            ("interpretations", Json.arr laws), ("testedHere", false)]
+          let rests := Json.mkObj [("definition", toString w.getId), ("dependencies", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
+            ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("assumptions", said granted.toList),
+            ("interpretations", Json.arr laws), ("interpretationsValidated", false)]
           logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData
     inside space

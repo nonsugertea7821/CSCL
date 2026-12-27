@@ -62,7 +62,7 @@ partial def filesBelow (dir : System.FilePath) : IO (Array (System.FilePath × S
   return found
 
 /-- The same as git has them in a version. -/
-def filesAt (version : String) (dir : System.FilePath) : IO (Option (Array (System.FilePath × String))) := do
+def snapshotAt (version : String) (dir : System.FilePath) : IO (Option (Array (System.FilePath × String))) := do
   let git (args : Array String) := IO.Process.output { cmd := "git", args, cwd := dir }
   if version.startsWith "-" then return none
   let there ← git #["ls-tree", "-r", "--name-only", version, "--", "."]
@@ -77,7 +77,7 @@ def filesAt (version : String) (dir : System.FilePath) : IO (Option (Array (Syst
   return some found
 
 /-- The statements in these files, and the words of a tongue for them. -/
-def toldBelow (files : Array (System.FilePath × String)) : List Line × List (String × String) := Id.run do
+def parseSources (files : Array (System.FilePath × String)) : List Line × List (String × String) := Id.run do
   let mut (lines, words) := (([] : List Line), ([] : List (String × String)))
   for (p, text) in files do
     let domain := (p.parent.bind (·.fileName)).getD ""
@@ -94,7 +94,7 @@ def Line.words (l : Line) : List String :=
 
 /-- Is it seen from a law that nothing is refused by it that passed before? So it is when it speaks of what was not there: of a thing told
 apart by a new word, or by how many there may be at most along a new morphism. -/
-def Line.harmless (l : Line) (fresh : List String) : Bool :=
+def Line.isConservative (l : Line) (fresh : List String) : Bool :=
   let (about, says) := l.says.span (· != ":")
   let names (w : String) := (w.dropWhile (· == '_')).toString
   if about.any (fresh.contains <| names ·) then true else
@@ -108,11 +108,11 @@ def Line.harmless (l : Line) (fresh : List String) : Bool :=
   most (says.drop 1)
 
 /-- What is told of the change from the one to the other. The one before is a directory, or a version that git has of the other. -/
-def announced (told : String) (old new : System.FilePath) : IO (Array String) := do
+def versionDiff (told : String) (old new : System.FilePath) : IO (Array String) := do
   unless ← new.isDir do return #[s!"[FAIL] command:compare / code:no_such_directory / name:{new}"]
-  let some before ← (if ← old.isDir then some <$> filesBelow old else filesAt told new)
+  let some before ← (if ← old.isDir then some <$> filesBelow old else snapshotAt told new)
     | return #[s!"[FAIL] command:compare / code:no_such_version / name:{told}"]
-  let ((was, wasWords), (now, nowWords)) := (toldBelow before, toldBelow (← filesBelow new))
+  let ((was, wasWords), (now, nowWords)) := (parseSources before, parseSources (← filesBelow new))
   if was.isEmpty then return #[s!"[FAIL] command:compare / code:no_source / name:{told}"]
   let at' (ls : List Line) : Std.HashMap String Line := ls.foldl (fun m l => m.insert l.name l) {}
   let (before, after) := (at' was, at' now)
@@ -127,7 +127,7 @@ def announced (told : String) (old new : System.FilePath) : IO (Array String) :=
   -- What is defined with a new word is new too.
   let fresh := now.foldl (init := (come.filter (·.what == .declared)).map (·.name)) fun fs l =>
     if l.what == .defined && !before.contains l.name && l.words.any fs.contains then l.name :: fs else fs
-  let tightened := (come.filter fun l => l.what == .claimed && !l.harmless fresh).map (·.name)
+  let tightened := (come.filter fun l => l.what == .claimed && !l.isConservative fresh).map (·.name)
   let added := (come.filter fun l => !tightened.contains l.name).map (·.name)
   let kept (key : String) := after.contains (((key.splitOn ":").getD 1 ""))
   let reworded := wasWords.filterMap fun (k, t) => if kept k && nowWords.lookup k != some t then some k else none

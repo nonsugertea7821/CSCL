@@ -97,7 +97,7 @@ def more (at' : Path) : IO Unit := do
   add (at' / "program" / "en.lexicon") ["noun first \"former\" of assembly.piece"]
 
 /-- What is told in the manifest that stands beside a file. -/
-def manifested (name : String) (file : Path) : IO (Array String) := do
+def checkedManifest (name : String) (file : Path) : IO (Array String) := do
   let bad (code : String) := #[s!"[FAIL] manifest_of:{name} / code:{code}"]
   let .ok told := Json.parse (← IO.FS.readFile (manifestOf file)) | return bad "no_json"
   let at' (j : Json) (keys : List String) : Json := keys.foldl (fun j k => (j.getObjVal? k).toOption.getD .null) j
@@ -108,14 +108,14 @@ def manifested (name : String) (file : Path) : IO (Array String) := do
   unless subject == [sha256 (← IO.FS.readBinFile file)] do return bad "other_file"
   let said := at' told ["predicate"]
   let named (j : Json) := (each j).map (at' · ["name"])
-  let digests := (each (at' said ["libraries"])).flatMap (fun l => each (at' l ["domains"])) ++ each (at' said ["own"]) |>.flatMap fun d => each (at' d ["files"])
+  let digests := (each (at' said ["dependencies"])).flatMap (fun l => each (at' l ["domains"])) ++ each (at' said ["sources"]) |>.flatMap fun d => each (at' d ["files"])
   if digests.isEmpty || digests.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "source_without_digest"
   let mut out := #[s!"[INFO] manifest_of:{name} / type:{text (at' told ["_type"])} / subject:{inRow (named (at' told ["subject"]))} / predicate:{inRow [at' told ["predicateType"]]}"]
-  for l in each (at' said ["libraries"]) do out := out.push s!"[INFO] manifest_of:{name} / library:{text (at' l ["name"])} / domains:{inRow (named (at' l ["domains"]))}"
-  return out.push s!"[INFO] manifest_of:{name} / own:{inRow (named (at' said ["own"]))} / without:{inRow (each (at' said ["without"]))} / supposing:{inRow (each (at' said ["supposing"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
+  for l in each (at' said ["dependencies"]) do out := out.push s!"[INFO] manifest_of:{name} / dependency:{text (at' l ["name"])} / domains:{inRow (named (at' l ["domains"]))}"
+  return out.push s!"[INFO] manifest_of:{name} / sources:{inRow (named (at' said ["sources"]))} / unclaimed:{inRow (each (at' said ["unclaimed"]))} / assumptions:{inRow (each (at' said ["assumptions"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
 
 /-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/
-def hashed : IO (Array String) := do
+def knownAnswers : IO (Array String) := do
   let same (n : Nat) (want : String) : String :=
     let got := sha256 ⟨Array.replicate n 97⟩
     s!"[{if got == want then "OK" else "FAIL"}] sha256:{n}_bytes"
@@ -142,7 +142,7 @@ def made (place : Path) : IO (Array String) := do
     if ← file.pathExists then IO.FS.removeFile file
     out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
-    out := out ++ (← manifested settled file)
+    out := out ++ (← checkedManifest settled file)
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
@@ -408,7 +408,7 @@ def compared (place : Path) : IO (Array String) := do
       ("forced", base ++ ["nears = morphism(box, box)", "one_near = box[all] : box { nears(_, box) }"], words), ("narrowed", base ++ ["none_wide = box[all] : box { holds[0](_, 9) }"], words),
       ("loosened", base.filter (!·.startsWith "one_held"), words), ("changed", swap "9" "8", words), ("respelled", base, words.map (·.replace "\"wide\"" "\"broad\""))] do
     let new ← lay name lines words
-    out := out.push s!"[INFO] compared:{name} / {((← announced old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
+    out := out.push s!"[INFO] compared:{name} / {((← versionDiff old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
   return out
 
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
@@ -424,7 +424,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, joined place, housed, hashed, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
