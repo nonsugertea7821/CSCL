@@ -1,3 +1,13 @@
 verb schedules "schedule" s
 noun clock "clock" with plural
 verb reads_clock "time" s
+noun binary "binary" with plural_ies
+noun environment "environment" with plural
+noun expectation "expectation" with plural
+noun run "run" of observation
+verb observes "observe" s
+verb occurs_in "occur" s before in
+verb holds_against "compare" s before with
+verb targets "target" s
+verb drafts "draft" s
+verb attests "attest" s

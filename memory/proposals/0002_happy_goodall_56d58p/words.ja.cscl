@@ -1,3 +1,13 @@
 verb schedules "スケジュール" suru after o turned ga
 noun clock "時計"
 verb reads_clock "計時" suru after de turned ga
+noun binary "バイナリ"
+noun environment "環境"
+noun expectation "期待値"
+noun run "実機実行"
+verb observes "観測" suru after o turned ga
+verb occurs_in "実測" suru after de turned ga
+verb holds_against "比較" suru after to turned ga
+verb targets "対象に" suru after o turned ga
+verb drafts "起草" suru after o turned ga
+verb attests "証言" suru after o turned ga
