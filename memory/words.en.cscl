@@ -361,3 +361,4 @@ verb suffices_for "suffice" s before for
 verb authored_by "authored" done before by
 verb maintains "maintain" s
 noun outsider "outsider" of human
+verb executes "execute" s
