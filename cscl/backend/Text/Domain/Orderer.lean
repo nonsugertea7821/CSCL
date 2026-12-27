@@ -33,15 +33,15 @@ partial def sharedOrder (on : List (String × List String × Nat)) (name : Strin
     (next.foldl (fun d (_, x) => order d x) done) ++ [n]
   order [] name
 
-/-- A directory is a domain: its name is that of the domain, and its files are read in the order they need. -/
-def readDomain (places : Array System.FilePath) (name : String) : CommandElabM Domain := do
+/-- A directory is a domain: its name is that of the domain, and its files are read in the order they need. `names`: what stands between a word and
+what it is the name of. -/
+def readDomain (names : String) (places : Array System.FilePath) (name : String) : IO Domain := do
   let dir ← match (← standing places name).toList with
     | [p] => pure s!"{p}/{name}"
-    | l => throwError "[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (l.map placeName)}]"
+    | l => throw <| .userError s!"[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (l.map placeName)}]"
   let entries ← System.FilePath.readDir dir
   let paths : Array String := ((entries.map fun e => e.path.toString).filter fun p => p.endsWith ".cscl").qsort fun a b => a < b
-  if paths.isEmpty then throwError "[FAIL] domain:{name} / code:no_source"
-  let names ← sign "names"
+  if paths.isEmpty then throw <| .userError s!"[FAIL] domain:{name} / code:no_source"
   let texts : Array (String × String) ← paths.mapM fun p => do let t ← IO.FS.readFile (System.FilePath.mk p); return (p, t)
   let told (text : String) : List String := (text.splitOn "\n").flatMap fun l => match l.splitOn names with
     | h :: _ :: _ => wordsIn h | _ => []
@@ -49,25 +49,25 @@ def readDomain (places : Array System.FilePath) (name : String) : CommandElabM D
   let on := all.map fun (p, _, used) => (p, (all.filter fun (q, says, _) => q != p && says.any used.contains).toList.map (·.1))
   match inOrder "files" on.toList with
   | .ok l => return { name, files := (l.filterMap fun p => texts.find? (·.1 == p)).toArray }
-  | .error m => throwError m
+  | .error m => throw <| .userError m
 
 /-- The domains a domain needs, and itself, those that are needed first. Which these are is seen from the names it uses: nothing else says it. -/
-def readDomains (places : Array System.FilePath) (name : String) : CommandElabM (Array Domain) := do
+def readDomains (names : String) (places : Array System.FilePath) (name : String) : IO (Array Domain) := do
   let mut open' := [name]
   let mut found : Array (Domain × List String) := #[]
   repeat
     let n :: rest := open' | break
     open' := rest
     if found.any (·.1.name == n) then continue
-    let d ← readDomain places n
+    let d ← readDomain names places n
     let on := (d.files.toList.flatMap fun (_, t) => (wordsIn t).filterMap fun w => match w.splitOn "." with
       | x :: y :: _ => if x.isEmpty || y.isEmpty then none else some ((x.dropWhile (· == '_')).toString) | _ => none).eraseDups.filter (· != n)
-    for o in on do if (← standing places o).isEmpty then throwError "[FAIL] domain:{n} / code:no_such_domain / name:{o}"
+    for o in on do if (← standing places o).isEmpty then throw <| .userError s!"[FAIL] domain:{n} / code:no_such_domain / name:{o}"
     found := found.push (d, on)
     open' := open' ++ on
   match inOrder "domains" (found.toList.map fun (d, on) => (d.name, on)) with
   | .ok _ => return ((sharedOrder (found.toList.map fun (d, on) => (d.name, on, d.files.foldl (fun n f => n + f.2.utf8ByteSize) 0)) name).filterMap fun n => (found.find? (·.1.name == n)).map (·.1)).toArray
-  | .error m => throwError m
+  | .error m => throw <| .userError m
 
 def takeUpCases : CommandElabM Unit := do
   for (k, x) in modelsKept.getState (← getEnv) do
@@ -83,15 +83,13 @@ def lexiconOf (d : Domain) (tongue : String) : String :=
 def contentHash (d : Domain) (tongue : String) : CommandElabM UInt64 := do
   return hash (d.name, (← IO.FS.readFile (lexiconOf d tongue)), d.files.map (·.2))
 
-def domainsAt (path : String) : CommandElabM (Option (Array Domain)) := do
+def domainsAt (names path : String) : IO (Option (Array Domain)) := do
   unless ← System.FilePath.isDir path do return none
   let path := System.FilePath.mk ((path.dropEndWhile (· == '/')).toString)
-  return some (← readDomains (← placesOf path).2 (path.fileName.getD ""))
+  return some (← readDomains names (← placesOf path).2 (path.fileName.getD ""))
 
-/-- The domains that one needs, in the order they are read, each with the directory its files stand in. -/
-elab "#domains " p:str " in " d:str : command => do
-  for x in (← withRef p (domainsAt p.getString)).getD #[] do
-    logInfo m!"[DOMAIN] {x.name} {(((x.files[0]?).bind fun f => (System.FilePath.mk f.1).parent).map (·.toString)).getD ""}"
+/-- The sign that stands for a word of the grammar in the language that was read. -/
+elab "#sign " w:str : command => do logInfo m!"[SIGN] {← sign w.getString}"
 
 /-- What is in a domain is read in the space of that name. -/
 def inside (space : Name) : CommandElabM Unit := modifyScope fun s => { s with currNamespace := space }

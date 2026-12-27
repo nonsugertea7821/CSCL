@@ -7,3 +7,4 @@ clock_told   = aim { because(purpose), saying(must(evaluation[all] : evaluation 
 order_heeded = report { because(patent_heeded), saying(technique { schedules(_, domain) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
 clock_gone   = report { because(clock_told), saying(evaluation[1..] : evaluation { reads_clock[0](_, clock) }), meeting(clock_told) }
 refuted_early = report { because(cost_derived), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }) }) }
+model_measured = report { because(delta_wanted), saying(evaluation[1..] : evaluation { revisits[0](_, law), incurs(_, quantity { reduces(method, _) }) }) }

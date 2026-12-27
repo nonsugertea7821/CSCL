@@ -31,7 +31,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
     let p : TSyntax `str := ps.getElems.back!
     let d : TSyntax `str := ls'.getElems[0]!
     -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
-    let domains : Option (Array Domain) ← withRef p (domainsAt p.getString)
+    let domains : Option (Array Domain) ← withRef p do domainsAt (← sign "names") p.getString
     let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
     takeUpCases
     let before := kept.getState (← getEnv)
