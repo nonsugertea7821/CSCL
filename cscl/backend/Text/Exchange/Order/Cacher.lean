@@ -1,13 +1,14 @@
 import Text.Exchange.Order
 
-/-! The cache of what the backend answered. The key is a hash of all that the answer is made of: the backend, what is asked, and what is read for it.
-What is asked again with none of that changed is not worked out again. -/
+/-! The cache of what the backend answered. The key is one hash of the whole text of all that the answer is made
+of: what is asked, and the contents of what is read for it. Each backend has a cache of its own. What is asked again with none of that changed is not
+worked out again. No part has a hash of its own from which the key would be made. -/
 
 set_option autoImplicit false
 
 namespace Cscl
 
-def cacheDir : System.FilePath := ".." / ".cache" / "kept"
+def cacheRoot : System.FilePath := ".." / ".cache" / "kept"
 
 /-- The backend that reads, as one hash: of the sources of the module that reads and of all it rests on, and of the Lean they are built with.
 A theorem is in none of the files that are run, so when these were made does not tell whether it is still the same. What only orders the
@@ -19,6 +20,11 @@ def backendHash : IO String := do
     | [_, l] => return (l.takeWhile Char.isAlphanum).toString
     | _ => throw <| .userError s!"[FAIL] tool:backend / code:not_known_what_it_is_made_of / file:{trace}"
 
+def cacheDir : IO System.FilePath := return cacheRoot / (← backendHash)
+
+/-- The parts of a key as one text, in which it can be seen where each ends. -/
+def joinedInputs (parts : List String) : String := String.join (parts.map fun s => s!"{s.utf8ByteSize}:{s}")
+
 /-- A file is there whole or not at all, whoever else lays it down. -/
 def atomicWrite (file : System.FilePath) (bytes : ByteArray) : IO Unit := do
   let new := file.addExtension s!"{← IO.monoNanosNow}_{← IO.Process.getPID}"
@@ -29,10 +35,11 @@ def atomicWrite (file : System.FilePath) (bytes : ByteArray) : IO Unit := do
 def cacheable (lines : Array String) : Bool :=
   !lines.any fun l => ["ended_by_the_system", "INTERNAL PANIC", "uncaught exception", "Stack overflow"].any fun w => (l.splitOn w).length > 1
 
-/-- `of`: the cache key: a hash of all the answer is made of but the backend. `out`: the file that is written with it, if there is one; it is kept as well. -/
-def memoized (of : UInt64) (out : Option System.FilePath) (make : IO (Array String)) : IO (Array String) := do
+/-- `of`: all the answer is made of but the backend, as one text. `out`: the file that is written with it, if there is one; it is kept as well. -/
+def memoized (of : String) (out : Option System.FilePath) (make : IO (Array String)) : IO (Array String) := do
+  let cacheDir ← cacheDir
   IO.FS.createDirAll cacheDir
-  let one := s!"answer_{← backendHash}_{of}"
+  let one := s!"answer_{hash of}"
   let (lines, written) := (cacheDir / s!"{one}.txt", cacheDir / s!"{one}.out")
   if ← lines.pathExists then
     if let some f := out then if ← written.pathExists then IO.FS.writeBinFile f (← IO.FS.readBinFile written)
@@ -46,9 +53,9 @@ def memoized (of : UInt64) (out : Option System.FilePath) (make : IO (Array Stri
 
 /-- What another backend read is of no use any more. -/
 def evictStale : IO Unit := do
-  unless ← cacheDir.pathExists do return
+  unless ← cacheRoot.pathExists do return
   let now ← backendHash
-  for f in ← cacheDir.readDir do
-    unless (f.fileName.splitOn s!"_{now}_").length > 1 do try IO.FS.removeFile f.path catch _ => pure ()
+  for f in ← cacheRoot.readDir do
+    unless f.fileName == now do try if ← f.path.isDir then IO.FS.removeDirAll f.path else IO.FS.removeFile f.path catch _ => pure ()
 
 end Cscl

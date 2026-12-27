@@ -195,12 +195,12 @@ def cacheInvalidation (place : Path) : IO (Array String) := do
     IO.FS.writeFile file before
     out := out.push s!"[INFO] reused:{what} / changed:{if changed == original then "same" else "other"} / taken_back:{if (← answer) == original then "same" else "other"}"
   let file := place / "reused.out"
-  let made (text : String) (of : UInt64) := do
+  let made (text : String) (of : String) := do
     if ← file.pathExists then IO.FS.removeFile file
     let _ ← memoized of file (do IO.FS.writeFile file text; return #["[INFO] made"])
     IO.FS.readFile file
-  let number := hash ("reused", ← IO.monoNanosNow)
-  let (a, b, c) := (← made "one" number, ← made "two" number, ← made "two" (number + 1))
+  let key := s!"reused {← IO.monoNanosNow}"
+  let (a, b, c) := (← made "one" key, ← made "two" key, ← made "two" (key ++ "1"))
   return out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
 
 /-- The program: written out, watched by the command, and held against what is wanted of a login; four things not seen are put in. -/

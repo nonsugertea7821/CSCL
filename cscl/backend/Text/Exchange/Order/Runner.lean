@@ -34,7 +34,7 @@ unsafe def allowed' : IO Unit := enableInitializersExecution
 gigabytes. `keep`: where what was read is laid down, if nothing in it was refused. -/
 def readOnce (text : String) (name : Name) (keep : Option System.FilePath) : IO (Array String) := do
   allowed
-  initSearchPath (← findSysroot) [(← IO.appDir) / ".." / "lib" / "lean", ".." / ".cache" / "kept"]
+  initSearchPath (← findSysroot) [(← IO.appDir) / ".." / "lib" / "lean", ← cacheDir]
   let ctx := Parser.mkInputContext text name.toString
   let (header, start, messages) ← Parser.parseHeader ctx
   let (env, messages) ← processHeader header {} messages ctx (mainModule := name)
@@ -64,8 +64,8 @@ def run (text : String) (name : Name := `asked) (keep : Option System.FilePath :
 def shaped (tongues sources words : List System.FilePath) (then' : String) : IO (Array String) := do
   let text := asking s!"{String.join (tongues.map fun d => s!"#dictionary {paths [d]}\n")}#shape {paths sources} in {paths words}{then'}"
   let there ← (tongues ++ sources ++ words).mapM fun f => do
-    if ← f.pathExists then return some (← IO.FS.readFile f) else return none
-  memoized (hash (text, there)) none (run text)
+    if ← f.pathExists then return s!"there {← IO.FS.readFile f}" else return "none"
+  memoized (joinedInputs (text :: there)) none (run text)
 
 def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]
 
@@ -98,8 +98,9 @@ def heardInMemory (sentences : List String) : IO (Array String) := do
   let lines := (← (← memoryFiles "log.cscl").mapM fun f => return (← IO.FS.readFile f).splitOn "\n").flatten
   let told := "\n".intercalate (lines.filter fun l => (l.splitOn "{ because(").length < 2) ++ "\n"
   -- Named by what is in it: the same words are the same file the next time.
+  let cacheDir ← cacheDir
   IO.FS.createDirAll cacheDir
-  let words := cacheDir / s!"words_{← backendHash}_{hash told}.cscl"
+  let words := cacheDir / s!"words_{hash told}.cscl"
   atomicWrite words told.toUTF8
   heard "en" [memoryAt / "canon.cscl", words] (← memoryFiles "words.en.cscl") sentences
 

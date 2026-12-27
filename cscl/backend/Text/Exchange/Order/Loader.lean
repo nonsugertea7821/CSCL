@@ -11,9 +11,14 @@ open Lean
 
 namespace Cscl
 
-/-- The dictionaries and what is said of how sources are laid out, as one hash. -/
-def dictionaryHash (tongue : String) : IO UInt64 := do
-  return hash (← IO.FS.readFile s!"dict/{tongue}.cscl", ← IO.FS.readFile "dict/lean.cscl", ← IO.FS.readFile s!"{layoutAt}/layout.cscl", ← IO.FS.readFile s!"{layoutAt}/{tongue}.lexicon")
+/-- The dictionaries and what is said of how sources are laid out. -/
+def groundInputs (tongue : String) : IO (List String) :=
+  [s!"dict/{tongue}.cscl", "dict/lean.cscl", s!"{layoutAt}/layout.cscl", s!"{layoutAt}/{tongue}.lexicon"].mapM fun (f : String) => IO.FS.readFile f
+
+/-- What is read of a domain: its name, and each file with its name. -/
+def domainInputs (dir name tongue : String) : IO (List String) := do
+  let files := (← (System.FilePath.mk dir).readDir).filter fun f => f.fileName.endsWith ".cscl" || f.fileName == s!"{tongue}.lexicon"
+  return name :: (← (files.qsort (·.fileName < ·.fileName)).toList.mapM fun f => return [f.fileName, ← IO.FS.readFile f.path]).flatten
 
 /-- Whoever comes first makes it; the others wait for that. -/
 def once (lock : System.FilePath) (there : IO Bool) (make : IO Unit) : IO Unit := do
@@ -23,13 +28,15 @@ def once (lock : System.FilePath) (there : IO Bool) (make : IO Unit) : IO Unit :
   try unless ← there do make finally h.unlock
 
 /-- Reads the domains that are needed one after the other, each after what is kept of those before it, and then does what is asked. -/
-def incrementalBuild (needed : Array (String × String × String)) (tongue asked : String) (shape : String → String) (short : Array String → Array String) : IO (Array String) := do
-  let (dictionaryHash, backend) := (← dictionaryHash tongue, ← backendHash)
+def incrementalBuild (ground : List String) (needed : Array (String × String × List String)) (tongue asked : String) (shape : String → String) (short : Array String → Array String) : IO (Array String) := do
+  let cacheDir ← cacheDir
+  let mut inputs := ground
   let mut said := #[]
   let mut after := `Text.Exchange.Request.Command
   let mut before := dictionaries tongue
-  for ((name, hashed, _), i) in needed.zipIdx do
-    let one := s!"{name}_{backend}_{hash (dictionaryHash, hashed)}"
+  for ((name, _, own), i) in needed.zipIdx do
+    inputs := inputs ++ own
+    let one := s!"{name}_{hash (joinedInputs inputs)}"
     let file (end' : String) := cacheDir / s!"{one}.{end'}"
     let there := (file "olean").pathExists <||> (file "not").pathExists
     once (file "lock") there do
@@ -50,18 +57,18 @@ def directoryEntries (places : Array System.FilePath) : IO (Array String) := do
 
 /-- `asked`: what comes after the domain on the line of the command. `out`: the file that this has written, if it has one written. -/
 def load (place : System.FilePath) (tongue asked : String) (out : Option System.FilePath := none) : IO (Array String) := do
-  IO.FS.createDirAll cacheDir
+  IO.FS.createDirAll (← cacheDir)
   let place := (place.toString.dropEndWhile (· == '/')).toString
   let (root, places) ← placesOf place
   let above := s!"{root}/"
   let shape (rest : String) := s!"#shape {place.quote} in {tongue.quote}{rest}"
   let short (l : Array String) := l.map (·.replace above "")
-  let dictionaryHash ← dictionaryHash tongue
+  let ground ← groundInputs tongue
   let told ← run (asking s!"{dictionaries tongue}#domains {place.quote} in {tongue.quote}")
-  let needed := told.filterMap fun l =>
-    match l.splitOn " " with | ["[DOMAIN]", name, hashed, files] => some (name, hashed, files) | _ => none
-  let work := incrementalBuild needed tongue asked shape short
-  -- Where not all that is needed has a hash, the answer is not kept: it is of something that is not told here.
-  if needed.isEmpty || needed.size != told.size then work else memoized (hash (dictionaryHash, tongue, place, asked, needed.toList, (← directoryEntries places).toList)) out work
+  let found := told.filterMap fun l => match l.splitOn " " with | "[DOMAIN]" :: name :: dir => some (name, " ".intercalate dir) | _ => none
+  let needed ← found.mapM fun (name, dir) => return (name, dir, ← domainInputs dir name tongue)
+  let work := incrementalBuild ground needed tongue asked shape short
+  -- Where not all that is needed is told, the answer is not kept: it is of something that is not told here.
+  if needed.isEmpty || needed.size != told.size then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList)) out work
 
 end Cscl

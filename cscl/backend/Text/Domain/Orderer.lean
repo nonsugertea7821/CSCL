@@ -76,12 +76,10 @@ def domainsAt (path : String) : CommandElabM (Option (Array Domain)) := do
   let path := System.FilePath.mk ((path.dropEndWhile (· == '/')).toString)
   return some (← readDomains (← placesOf path).2 (path.fileName.getD ""))
 
-/-- The domains that one needs, in the order they are read, each with a hash of all that is read up to it, and one of where its files stand. -/
+/-- The domains that one needs, in the order they are read, each with the directory its files stand in. -/
 elab "#domains " p:str " in " d:str : command => do
-  let mut hashed : UInt64 := 7
   for x in (← withRef p (domainsAt p.getString)).getD #[] do
-    hashed := hash (hashed, ← contentHash x d.getString)
-    logInfo m!"[DOMAIN] {x.name} {hashed} {hash (x.files.map (·.1))}"
+    logInfo m!"[DOMAIN] {x.name} {(((x.files[0]?).bind fun f => (System.FilePath.mk f.1).parent).map (·.toString)).getD ""}"
 
 /-- What is in a domain is read in the space of that name. -/
 def inside (space : Name) : CommandElabM Unit := modifyScope fun s => { s with currNamespace := space }
