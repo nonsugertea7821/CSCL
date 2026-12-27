@@ -21,6 +21,7 @@ def spelled (o : Order) (w : String) : IO String := if w.startsWith "@" then IO.
 def choose (o : Order) : IO UInt32 := do
   match o.command, o.words with
   | "memory", more => tell (← memory (more.map o.path))
+  | "reconcile", more => tell (← reconciled (more.map o.path))
   | "domain", [p] => tell (← load (o.path p) "en" "")
   | "domain", [p, t] => tell (← load (o.path p) t "")
   | "domain", [p, t, w] => tell (← load (o.path p) t (← spelled o w))
@@ -48,7 +49,7 @@ def choose (o : Order) : IO UInt32 := do
   | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
   | "domains", [out] => tell (← rehearse (o.path out))
   | "check", [] => tell (← test (".." / ".cache" / "check"))
-  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, design, domain, domains, hear, memory, new, note, observe, try, write]"]
+  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, design, domain, domains, hear, memory, new, note, observe, reconcile, try, write]"]
 
 end Cscl
 

@@ -53,8 +53,9 @@ fn tree_without(root: &Path, left_out: &[&str]) -> String {
 }
 
 /// Hold the memory against Lean: is it CSCL, does it keep its norms, which aims are open?
-fn memory(root: &Path) -> (bool, String) {
-    let (ran, out) = run(root, "sh", &["cscl/run.sh", "memory"]);
+/// `reconcile` asks beside that whether all that is decided can be kept at once, and takes longer.
+fn memory(root: &Path, command: &str) -> (bool, String) {
+    let (ran, out) = run(root, "sh", &["cscl/run.sh", command]);
     (ran && !out.lines().any(|l| l.contains("[FAIL]") || l.starts_with("error")), out)
 }
 
@@ -69,7 +70,7 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
     let known = !read_by_it.is_empty() && read(&held).lines().any(|l| l == read_by_it);
     let (code, mem) = std::thread::scope(|s| {
         let code = s.spawn(|| if known { (true, String::new()) } else { run(root, "sh", &["cscl/run.sh", "check"]) });
-        let mem = memory(root);
+        let mem = memory(root, "reconcile");
         (code.join().unwrap(), mem)
     });
     // Only if nothing it reads was changed under it.
@@ -85,7 +86,7 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
     }
     if !mem.0 {
         bad.extend(rows(&mem.1, "[FAIL]").iter().map(|l| l.to_string()));
-        bad.push(line("FAIL", &[("check", "memory"), ("run", "sh cscl/run.sh memory")]));
+        bad.push(line("FAIL", &[("check", "memory"), ("run", "sh cscl/run.sh reconcile")]));
     }
     bad.extend(parts::astray(root));
     let said = turn::said(transcript);
@@ -168,7 +169,7 @@ fn hook() -> i32 {
     };
     match get("hook_event_name").as_str() {
         "SessionStart" => {
-            let (ok, mem) = memory(&root);
+            let (ok, mem) = memory(&root, "memory");
             let mut t = vec![line("INFO", &[("hook", "SessionStart"), ("source", &get("source"))]), line("INFO", &[("section", "canon"), ("file", CANON)]), read(&root.join(CANON))];
             t.push(line("INFO", &[("section", "memory"), ("file", LOG), ("passes", if ok { "yes" } else { "no" })]));
             t.extend(rows(&mem, "[LIST]").iter().chain(rows(&mem, "[FAIL]").iter()).map(|l| l.to_string()));
@@ -280,7 +281,7 @@ fn main() {
         Some("hook" | "canon-hook" | "shared-write-guard") => hook(),
         Some("lean-warn" | "adr-warn") => 0,
         Some("memory") => {
-            let (ok, o) = memory(&root);
+            let (ok, o) = memory(&root, "memory");
             print!("{o}");
             println!("{}", line(if ok { "OK" } else { "FAIL" }, &[("command", "memory")]));
             !ok as i32

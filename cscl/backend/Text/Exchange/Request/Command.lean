@@ -5,6 +5,7 @@ import Text.Refusal.Breaker
 import Text.Refusal.Mirror
 import Text.Exchange.Request.Asker
 import Text.Exchange.Request.Guesser
+import Text.Exchange.Request.Reconciler
 import Text.Exchange.Request.Shower
 import Text.Exchange.Request.Writer
 
@@ -20,11 +21,11 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[first $upto]? $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $d:str $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
@@ -115,6 +116,17 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     for l in (ls.map (·.getElems)).getD #[] do
       let c := Target.word (← known l)
       logInfo m!"[LIST] of:{l.getId} / records:[{", ".intercalate ((m.texts.filter fun w => m.meets (.word w) c).map (·.said)).toList}]"
+    -- What the records of this kind say is to hold together, though each only speaks of it.
+    if let some k := rc then
+      let c := Target.word (← known k)
+      let of := (spoken.getState (← getEnv)).filter fun (n, _) => m.meets (.word n) c
+      let mut unsettled := #[]
+      -- That something is not as it must be is no clash: what must be is held against what must be, and what is against what is.
+      for norm in [true, false] do
+        let (clashes, left) ← withRef k <| reconcile ((of.filter (·.2.norm == norm)).map fun (n, s) => { name := n, what := { s with norm := false } })
+        for l in clashes do logErrorAt k m!"[FAIL] of:{k.getId} / code:clashes / between:{names l}"
+        unsettled := unsettled ++ left
+      logInfo m!"[INFO] of:{k.getId} / reconciled:{of.size} / unsettled:{names unsettled}"
     let (e, ws) := (← getEnv, words.getState (← getEnv))
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)

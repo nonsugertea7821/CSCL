@@ -59,10 +59,13 @@ def run (text : String) (name : Name := `asked) (keep : Option System.FilePath :
   again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList)
 
 /-- Holds the memory against its own norms, and lists the aims that are open. -/
-def memory (more : List System.FilePath) : IO (Array String) := do
+def memory (more : List System.FilePath) (then' : String := "list open_aim") : IO (Array String) := do
   let dir : System.FilePath := ".." / "memory"
   let sources := [dir / "canon.cscl", dir / "log.cscl"] ++ more
-  return ← run (asking s!"{dictionaries "ja"}#shape {paths sources} in {paths [dir / "words.ja.cscl"]} list open_aim")
+  return ← run (asking s!"{dictionaries "ja"}#shape {paths sources} in {paths [dir / "words.ja.cscl"]} {then'}")
+
+/-- Can all that is decided and not replaced be kept at once? Apart from `memory`, as it takes longer. -/
+def reconciled (more : List System.FilePath) : IO (Array String) := memory more "reconcile standing"
 
 /-- What the notation makes of sentences written freely: a statement, several, or what it lacks. -/
 def heard (tongue : String) (sources : List System.FilePath) (words : System.FilePath) (sentences : List String) : IO (Array String) := do

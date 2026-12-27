@@ -1,0 +1,68 @@
+import Evidence.Model.Observer
+import Evidence.Model.Joiner
+import Evidence.Reason.Prover
+import Text.Exchange.Request.Shower
+
+/-! Takes what several records say and tells which of them cannot be so together. Records are only held to speak of what they say, so that
+nothing they say is held against anything else when they are laid down; here it is all taken to be so at once. For each there has to be a case of
+what it speaks of in which all the others hold too. Where none is found, the fewest are looked for of which it is proved that they leave no room. -/
+
+set_option autoImplicit false
+
+open Lean Meta Elab Command
+
+namespace Cscl
+
+/-- The fewest of these that leave no room for what one of them speaks of, if it is proved of all of them. -/
+def Record.core (rs : Array Record) : CommandElabM (Option (Array Record)) := do
+  if (← crowdedOut rs).isNone then return none
+  let mut keep := rs
+  for r in rs do
+    let less := keep.filter (·.name != r.name)
+    if 1 < less.size then if (← crowdedOut less).isSome then keep := less
+  return some keep
+
+/-- The fewest of these beside which no case of what `r` says is found. That none is found is no proof that there is none. -/
+def Book.narrowed (b : Book) (near : Array Record) (r : Record) : Array Record := Id.run do
+  let found (rs : Array Record) := (b.modelFor rs (b.seen r.what)).isSome
+  let mut keep := #[r]
+  if !found keep then return keep
+  -- Halves first: most of them have no part in it.
+  let rest := near.filter (·.name != r.name)
+  let mut left := rest
+  while true do
+    -- The first so many with which it is found no more: the last of these has a part in it.
+    if !found keep then return keep
+    let mut (low, high) := (0, left.size)
+    while low < high do
+      let mid := (low + high) / 2
+      if found (keep ++ left.extract 0 (mid + 1)) then low := mid + 1 else high := mid
+    let some one := left[low]? | return keep
+    keep := keep.push one
+    left := left.extract 0 low
+    if keep.size > 8 then return keep
+  return keep
+
+/-- `rs`: what each says, taken to be so. Those that cannot be so together, and those of which it is not seen that they can. -/
+def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array Record) := do
+  let b : Book := entries.getState (← getEnv)
+  -- Cases laid side by side are one case, in which each law holds that holds in all of them, and something is there that is there in one. So
+  -- what is said to be there has to be there in its own case alone, beside the laws.
+  let laws := rs.filter (·.what.all)
+  let nears ← rs.mapM fun r => return (← bearing (laws.filter (·.name != r.name)) r.what).push r
+  -- What goes round in a ring has no case that is built from one thing on; it may have a small one.
+  let small (near : Array Record) (r : Record) : Bool :=
+    (FiniteModel.find b (near.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []).isSome
+  let looks := (rs.zip nears).map fun (r, near) => (r, Task.spawn fun _ =>
+    if (b.modelFor near (b.seen r.what)).isSome || small near r then #[] else b.narrowed near r)
+  let mut clashes : Array (Array Record) := #[]
+  let mut open' : Array Record := #[]
+  for (r, look) in looks do
+    let few := look.get
+    if few.isEmpty || clashes.any (·.any (·.name == r.name)) then continue
+    match ← (do if few.size < 2 then return none else Record.core few) with
+    | some core => clashes := clashes.push core
+    | none => open' := open'.push r
+  return (clashes, open')
+
+end Cscl

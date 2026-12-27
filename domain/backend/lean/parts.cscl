@@ -56,6 +56,7 @@ asker     = part { takes(request), gives(text) }
 explainer = part { takes(request), gives(reason) }
 shower    = part { takes(request), takes(word), gives(text) }
 guesser   = part { takes(request), takes(text), gives(source) }
+reconciler = part { takes(request), takes[2..](statement), gives(refusal) }
 writer    = part { takes(request), takes(model), gives(text) }
 command   = part { takes(source), gives(request) }
 
