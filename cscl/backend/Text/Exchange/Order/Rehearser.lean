@@ -128,6 +128,14 @@ def knownAnswers : IO (Array String) := do
     same 65 "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0",
     same 1000 "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"]
 
+/-- Is what writing a program allocates within what is allowed for it? That is told of the input and the backend alone, and time is not. Where it
+is above, to make it less comes before what else there is to do; more is allowed only by who changes the number. -/
+def withinCeiling (program : String) (lines : Array String) : IO String := do
+  let ceilings := (← IO.FS.lines ("cases" / "allocations.txt")).filterMap fun l => match l.splitOn " " with | [p, n] => n.toNat?.map (p, ·) | _ => none
+  let some (_, ceiling) := ceilings.find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/allocations.txt"
+  let some found := lines.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return s!"[FAIL] program:{program} / code:not_counted"
+  return if found ≤ ceiling then s!"[OK] program:{program} / allocations_within:{ceiling}" else s!"[FAIL] program:{program} / code:above_ceiling / allocations:{found} / ceiling:{ceiling}"
+
 /-- What the README tells one to do first: lay a new program down, write it out and run it. It is told in words that no system has of its own:
 which commands it takes is told in the interpretations. With another number in it, and nothing else changed, it gives that. For the other
 system it is written out too; it is run where that system is. -/
@@ -140,7 +148,8 @@ def made (place : Path) : IO (Array String) := do
     edit (dir / "domain" / "hello" / "hello.cscl") (·.map (·.replace "(_, 0)" s!"(_, {gives})"))
     let file := place / s!"{settled}_{gives}"
     if ← file.pathExists then IO.FS.removeFile file
-    out := out ++ keep (← again ["write", (dir / "configuration" / settled).toString, file.toString]) ["FAIL", "bytes:"]
+    let told ← again ["write", (dir / "configuration" / settled).toString, file.toString]
+    out := (out ++ keep told ["FAIL", "bytes:"]).push (← withinCeiling settled told)
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     out := out ++ (← checkedManifest settled file)
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"

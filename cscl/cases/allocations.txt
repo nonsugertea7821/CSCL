@@ -1,0 +1,2 @@
+hello_linux 490000000
+hello_windows 1450000000

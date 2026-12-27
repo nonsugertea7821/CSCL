@@ -212,6 +212,22 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       (.con byte [.mk .some has false (.outer 3 file)])])])) "may_share_a_place"
   return ⟨told.map fun (_, v, _) => v.toUInt8⟩
 
+/-- What the tasks have allocated: Lean counts it for each thread, and the thread that waits for them does not know of it. -/
+initialize allocatedByTasks : IO.Ref Nat ← IO.mkRef 0
+
+/-- Looks for it beside other things, and adds what that took to the count. -/
+def meteredTask (look : Unit → Bool) : BaseIO (Task Bool) := do
+  let task ← IO.asTask do
+    let before ← IO.getNumHeartbeats
+    let found ← IO.lazyPure look
+    let after ← IO.getNumHeartbeats
+    allocatedByTasks.modify (· + (after - before))
+    return found
+  return task.map fun | .ok found => found | .error _ => false
+
+/-- How often was something laid down in memory by this thread and by the tasks so far? The same for the same input, however fast the computer is. -/
+def allocations : BaseIO Nat := return (← IO.getNumHeartbeats) + (← allocatedByTasks.get)
+
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
 What the domain of the bytes, or that of what is told to start at them, says of its own words, and those below it of theirs, tells what these mean. -/
@@ -229,7 +245,7 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   let below := (facts.filter (base.contains ·.name.getPrefix)).foldl (init := base) fun l r =>
     ((b.flat r.what.subject).1 :: b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says).foldl (fun l n => if l.contains n.getPrefix then l else n.getPrefix :: l) l
   let far := facts.filter fun r => !below.contains r.name.getPrefix
-  let looks := far.map fun r => (r.name, Task.spawn fun _ => Id.run do
+  let looks ← far.mapM fun r => return (r.name, ← meteredTask fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
     let some (d, _) := if idle.contains r.name then some (all, 0) else b.findModel (.word w) (Book.rules left b true) (bound := some (2 * all.elements.size)) | return false
     return bytes d == whole && (b.holdsIn d r.what != some true ||
