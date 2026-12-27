@@ -191,7 +191,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
-| `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
+| `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
 領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`system` には `linux_system` と `windows_system` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。
 

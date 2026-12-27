@@ -21,7 +21,7 @@ def design (source words wanted : System.FilePath) (made : String) (seen : Optio
   let fail (code : String) (l : List String) := (l ++ [s!"[FAIL] command:design / code:{code}"]).toArray
   -- The words alone may not be told apart yet: that is looked at when all is in.
   let said (l : List String) : IO (List String) := do
-    return (← heard "en" [book] lexicon l).toList.filter fun l => ((l.splitOn " text:\"").length > 1 || failed l) && (l.splitOn "code:automorphism").length < 2
+    return (← heard "en" [book] [lexicon] l).toList.filter fun l => ((l.splitOn " text:\"").length > 1 || failed l) && (l.splitOn "code:automorphism").length < 2
   let isOpen (l : String) := failed l || l.startsWith "[OPEN]"
   IO.FS.writeFile book (← IO.FS.readFile source)
   IO.FS.writeFile lexicon (← IO.FS.readFile words)

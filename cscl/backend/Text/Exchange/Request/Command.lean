@@ -21,14 +21,15 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
+    let d : TSyntax `str := ls'.getElems[0]!
     -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
     let domains : Option (Array Domain) ← withRef p (domainsAt p.getString)
     let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
@@ -45,7 +46,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     if let some r := rules then if upto.isSome && before.isEmpty then modifyEnv (laidDownFor.addEntry · r)
     match domains with
       | some ds => for x in ds do unless before.any (·.1 == x.name) do dictionary (lexiconOf x d.getString) (.mkSimple x.name)
-      | none => dictionary d.getString
+      | none => for l in ls'.getElems do dictionary l.getString
     let mut files : Array Source := #[]
     for (at', name, texts) in sources do
       inside at'

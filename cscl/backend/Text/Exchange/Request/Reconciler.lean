@@ -2,6 +2,7 @@ import Evidence.Model.Observer
 import Evidence.Model.Joiner
 import Evidence.Reason.Prover
 import Text.Exchange.Request.Shower
+import Text.Refusal.Clasher
 
 /-! Takes what several records say and tells which of them cannot be so together. Records are only held to speak of what they say, so that
 nothing they say is held against anything else when they are laid down; here it is all taken to be so at once. For each there has to be a case of
@@ -89,13 +90,13 @@ def Book.quoting (b : Book) (rs : Array Record) : Book × Array Record :=
 
 /-- `rs`: what each says, taken to be so. Those that cannot be so together, and those of which it is not seen that they can. -/
 def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array Record) := do
-  let b : Book := entries.getState (← getEnv)
+  let whole : Book := entries.getState (← getEnv)
   -- Cases laid side by side are one case, in which each law holds that holds in all of them, and something is there that is there in one. So
   -- what is said to be there has to be there in its own case alone, beside the laws.
   let laws := rs.filter (·.what.all)
   let nears ← rs.mapM fun r => return (← bearing (laws.filter (·.name != r.name)) r.what).push r
   -- What goes round in a ring has no case that is built from one thing on; it may have a small one.
-  let (b, told) := b.quoting rs
+  let (b, told) := whole.quoting rs
   let small (near : Array Record) (r : Record) : Bool :=
     (FiniteModel.find b (near.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []).isSome
   let as (r : Record) := (told.find? (·.name == r.name)).getD r
@@ -105,14 +106,26 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   let mut clashes : Array (Array Record) := #[]
   let mut open' : Array Record := #[]
   for (r, look) in looks do
-    let few := look.get
+    let mut few := look.get
     if few.isEmpty || clashes.any (·.any (·.name == r.name)) then continue
-    -- What is proved is proved of what was said, and not of what stands for it here.
-    let few := rs.filter fun q => few.any (·.name == q.name)
-    -- What leaves room for none was found already: it is told once.
-    if clashes.any (·.all fun q => few.any (·.name == q.name)) then continue
-    match ← (do if few.size < 2 then return none else Record.core few) with
-    | some core => clashes := clashes.push core
+    let mut near := (as r, ((rs.zip nears).find? (·.1.name == r.name)).elim #[] (·.2.map as))
+    -- What is seen to disagree by its differentiae is held against it first.
+    let mut hit ← match rs.find? fun q => q.name != r.name && whole.disagree r.what q.what with
+      | some q => Record.core (rs.filter fun x => x.name == q.name || x.name == r.name)
+      | none => pure none
+    for _ in List.range 4 do
+      if hit.isSome || few.size < 2 then break
+      -- What is proved is proved of what was said, and not of what stands for it here.
+      let said := rs.filter fun q => few.any (·.name == q.name)
+      -- What leaves room for none was found already: it is told once.
+      hit := clashes.find? (·.all fun q => said.any (·.name == q.name))
+      if hit.isSome then break
+      hit ← Record.core said
+      -- That no case was found with these may be for want of looking: without them others may be found of which it is proved.
+      near := (near.1, near.2.filter fun q => q.name == r.name || !few.any (·.name == q.name))
+      if hit.isNone then few := b.narrowed near.2 near.1
+    match hit with
+    | some core => unless clashes.any fun c => c.map (·.name) == core.map (·.name) do clashes := clashes.push core
     | none => open' := open'.push r
   return (clashes, open')
 

@@ -13,6 +13,8 @@ use std::process::Command;
 
 const CANON: &str = "memory/canon.cscl";
 const LOG: &str = "memory/log.cscl";
+/// What was put into the memory with each proposal, in a directory of its own.
+const PROPOSALS: &str = "memory/proposals";
 
 fn root() -> PathBuf {
     std::env::var("CLAUDE_PROJECT_DIR").map(PathBuf::from).ok().filter(|p| p.join(CANON).exists()).unwrap_or_else(|| {
@@ -42,12 +44,12 @@ fn tree(root: &Path) -> String {
 }
 
 /// What the check of the language does not read; of the memory it reads the canon alone.
-const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl"];
+const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl", PROPOSALS];
 
 fn tree_without(root: &Path, left_out: &[&str]) -> String {
     let index = std::env::temp_dir().join(format!("cscl_index_{}", std::process::id()));
     let with = |args: &[&str]| Command::new("git").args(args).current_dir(root).env("GIT_INDEX_FILE", &index).output().ok().filter(|o| o.status.success());
-    let t = with(&["add", "-A"]).filter(|_| left_out.is_empty() || with(&[&["rm", "-q", "--cached", "--ignore-unmatch", "--"], left_out].concat()).is_some()).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let t = with(&["add", "-A"]).filter(|_| left_out.is_empty() || with(&[&["rm", "-r", "-q", "--cached", "--ignore-unmatch", "--"], left_out].concat()).is_some()).and_then(|_| with(&["write-tree"])).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
     let _ = std::fs::remove_file(&index);
     t.unwrap_or_default()
 }
@@ -126,7 +128,10 @@ fn block(reason: String) -> i32 {
 }
 
 fn kinds(root: &Path) -> (usize, usize) {
-    let log = read(&root.join(LOG));
+    let mut log = read(&root.join(LOG));
+    for own in std::fs::read_dir(root.join(PROPOSALS)).into_iter().flatten().flatten() {
+        log = format!("{log}\n{}", read(&own.path().join("log.cscl")));
+    }
     (turn::count(&log, "interpretation"), turn::count(&log, "report"))
 }
 
@@ -171,7 +176,7 @@ fn hook() -> i32 {
         "SessionStart" => {
             let (ok, mem) = memory(&root, "memory");
             let mut t = vec![line("INFO", &[("hook", "SessionStart"), ("source", &get("source"))]), line("INFO", &[("section", "canon"), ("file", CANON)]), read(&root.join(CANON))];
-            t.push(line("INFO", &[("section", "memory"), ("file", LOG), ("passes", if ok { "yes" } else { "no" })]));
+            t.push(line("INFO", &[("section", "memory"), ("file", LOG), ("and", PROPOSALS), ("passes", if ok { "yes" } else { "no" })]));
             t.extend(rows(&mem, "[LIST]").iter().chain(rows(&mem, "[FAIL]").iter()).map(|l| l.to_string()));
             t.push(line("INFO", &[("section", "worktrees"), ("uncommitted", &git(&root, &["status", "--porcelain"]).lines().count().to_string())]));
             t.push(git(&root, &["worktree", "list"]));
@@ -245,7 +250,7 @@ fn hook() -> i32 {
             let before = (load()["interpretation"].as_u64().unwrap_or(0) as usize, load()["report"].as_u64().unwrap_or(0) as usize);
             let owed = turn::owed(&turn::last(&transcript()), now != tree0, before, kinds(&root));
             if !owed.is_empty() {
-                return again(line("FAIL", &[("hook", "Stop"), ("code", "no_record"), ("add", &owed.join(" and ")), ("file", LOG), ("content", "what was understood or done, in CSCL"), ("forbidden", "verbatim_utterance")]));
+                return again(line("FAIL", &[("hook", "Stop"), ("code", "no_record"), ("add", &owed.join(" and ")), ("run", "sh cscl/run.sh note"), ("content", "what was understood or done, in CSCL"), ("forbidden", "verbatim_utterance")]));
             }
             if now != tree0 && !read(&passed).lines().any(|l| l == now) {
                 let bad = check(&root, &transcript());
