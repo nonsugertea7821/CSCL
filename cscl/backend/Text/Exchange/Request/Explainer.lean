@@ -20,17 +20,14 @@ def oneOfEach (ps : List (Name × Name)) : List (List Name) :=
 abbrev Found := Array (Record × List Name)
 
 /-- What a reason is sought among: a case against the statement is built from what was asked so far, and of what it breaks the one that is
-nearest to what is spoken of already is asked for next, until no case is found soon. -/
+nearest to what is spoken of already is asked for next, until no case is found among the first few that are built. -/
 def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Array Record) := do
   let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
   let mut asked : Array Record := #[]
   let mut seen := links s
   for _ in near do
-    let look ← BaseIO.asTask (prio := .dedicated) (b.withoutM IO.checkCanceled asked none s 2)
-    let mut waited := 0
-    while waited < 40 && !(← IO.hasFinished look) do IO.sleep 25; waited := waited + 1
-    if !(← IO.hasFinished look) then IO.cancel look; break
-    let some d := look.get | break
+    let built ← IO.mkRef 0
+    let some d ← b.withoutM (built.modifyGet fun n => (8 ≤ n, n + 1)) asked none s 2 | break
     let e := d.numbered
     let broken := near.filter fun r => !asked.any (·.name == r.name) &&
       b.holdsIn (if b.numeric r.what.subject then d else e) r.what == some false
@@ -71,54 +68,68 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
   if byTurn && !found.isEmpty then refuse 2 else
-    -- All go on side by side, so that what is found soon does not wait for what is not there; while a proof is tried, they rest.
+    -- All go on side by side, and rest while a proof is tried.
+    -- A proof is tried as soon as there is a new case. Each reason that has one is needed, so only one set of them can do, whichever comes first:
+    -- the answer is the same on a fast machine and on a slow one.
     let proving ← IO.mkRef false
-    let stop : BaseIO Bool := do
-      while (← proving.get) && !(← IO.checkCanceled) do IO.sleep 20
-      IO.checkCanceled
-    let start (gone : Option Record) : BaseIO (Task (Option PartialModel)) := BaseIO.asTask (prio := .dedicated) do
-      let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
-      for tries in [2, 12] do
-        if let some d ← b.withoutM stop rs gone s tries then return some d
-      return none
+    let start (gone : Option Record) : BaseIO (IO.Ref Nat × Task (Option PartialModel)) := do
+      let built ← IO.mkRef 0
+      let stop : BaseIO Bool := do
+        built.modify (· + 1)
+        while (← proving.get) && !(← IO.checkCanceled) do IO.sleep 5
+        IO.checkCanceled
+      let look ← BaseIO.asTask (prio := .dedicated) do
+        let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
+        for tries in [2, 12] do
+          if let some d ← b.withoutM stop rs gone s tries then return some d
+        return none
+      return (built, look)
     let asked ← b.askedOf near s
-
     let whole ← start none
     let mut looks ← asked.mapM fun r => do return (r, ← start (some r))
-    let drop (looks : Array (Record × Task (Option PartialModel))) : BaseIO Unit := do IO.cancel whole; looks.forM fun (_, l) => IO.cancel l
     let mut tried := 0
-    let mut seen := 0
+    let mut triedLong := false
     let mut open' := true
-    let mut calm := 0
     while open' do
-      if (← IO.hasFinished whole) then if let some d := whole.get then
-        drop looks
+      -- What is waited for is a new case, the end of all that were begun, or, for the long proof, that each has built many.
+      let mut many := false
+      let mut waiting := true
+      while waiting do
+        let all := (looks.map (·.2)).push whole
+        let found ← looks.filterM fun (_, _, l) => do if ← IO.hasFinished l then return l.get.isSome else return false
+        many := !(← all.anyM fun (built, look) => return !(← IO.hasFinished look) && (← built.get) < 32)
+        let ended := !(← looks.anyM fun (_, _, l) => return !(← IO.hasFinished l))
+        waiting := !(tried < found.size || many && !triedLong && 5 < found.size ||
+          ended && (looks.size < near.size || (← IO.hasFinished whole.2)))
+        if ← IO.hasFinished whole.2 then if whole.2.get.isSome then waiting := false
+        if waiting then IO.sleep 5
+      let ended ← looks.filterM fun (_, _, l) => IO.hasFinished l
+      let wholeEnded ← IO.hasFinished whole.2
+      let drop : BaseIO Unit := do IO.cancel whole.2; looks.forM fun (_, _, l) => IO.cancel l
+      if wholeEnded then if let some d := whole.2.get then
+        drop
         throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
-      let ended ← looks.filterM fun (_, l) => IO.hasFinished l
-      let cases := near.filterMap fun r => (ended.find? (·.1.name == r.name)).bind fun (_, l) => l.get.map (r, ·)
-      open' := ended.size < looks.size || !(← IO.hasFinished whole)
-      -- A proof is tried when no new case has come for a moment.
-      calm := if cases.size == seen then calm + 1 else 0
-      -- The long one is tried once, when none has come for longer.
-      let long := calm == 30 || !open' && calm < 30
-      if cases.size == seen && tried < seen || !open' && tried < cases.size || long && 5 < cases.size then
+      let cases := near.filterMap fun r => (ended.find? (·.1.name == r.name)).bind fun (_, _, l) => l.get.map (r, ·)
+      open' := ended.size < looks.size || !wholeEnded
+      -- The long proof is tried once, when many were built.
+      let long := !triedLong && 5 < cases.size && (many || !open')
+      if tried < cases.size || long then
         tried := cases.size
+        triedLong := triedLong || long
         let own := cases.map (·.1)
         proving.set true
-        let e ← enough own (long && 5 < own.size)
+        let done ← enough own long
         proving.set false
-        if e then
-          drop looks
+        if done then
+          drop
           tell cases
           logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
           return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
-      seen := cases.size
       -- Those that were asked for are not enough: the others are looked at too.
-      if ended.size == looks.size && looks.size < near.size && tried == cases.size then
+      if ended.size == looks.size && looks.size < near.size then
         let rest := near.filter fun r => !looks.any (·.1.name == r.name)
         looks := looks ++ (← rest.mapM fun r => do return (r, ← start (some r)))
         open' := true
-      if open' then IO.sleep 100
   refuse 40
   let cases := each near
   let own := cases.map (·.1)
