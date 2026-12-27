@@ -69,3 +69,7 @@ warrants     = morphism(proof, pattern)
 pattern_wanted  = interpretation { because(purpose), saying(must(pattern { instantiates[2..](law, _) }[all] : pattern { discovers(tool, _), warrants(proof, _) })) }
 pattern_told    = aim { because(pattern_wanted), saying(must(pattern { instantiates[2..](law, _) }[all] : pattern { discovers(tool, _), warrants(proof, _) })) }
 pattern_counted = report { because(pattern_wanted), saying(pattern[1..] : pattern { instantiates[2..](law, _), discovers[0](tool, _) }) }
+shelters = morphism(directory, example)
+example_placed = interpretation { because(outer_tested), saying(must(example[all] : example { shelters[1](directory, _) })) }
+example_told   = aim { because(example_placed), saying(must(example[all] : example { shelters[1](directory, _) })) }
+example_missed = report { because(example_placed), saying(example[1..] : example { shelters[0](directory, _) }) }
