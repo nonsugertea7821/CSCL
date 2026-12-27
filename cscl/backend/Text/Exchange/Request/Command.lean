@@ -37,7 +37,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
     let before := kept.getState (← getEnv)
     for x in domains.getD #[] do
       if let some (_, m, _) := before.find? (·.1 == x.name) then
-        unless m == (← markOf x d.getString) do throwErrorAt p "[FAIL] domain:{x.name} / code:changed_since"
+        unless m == (← contentHash x d.getString) do throwErrorAt p "[FAIL] domain:{x.name} / code:changed_since"
     let sources : Array (Name × String × Array (String × String)) ← match domains with
       | some ds => pure (ds.map fun d => (space ++ .mkSimple d.name, d.name, d.files))
       | none => ps.getElems.mapM fun p => return (space, p.getString, #[(p.getString, ← IO.FS.readFile p.getString)])
@@ -76,7 +76,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
       let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
       files := files.push s
       if let some x := (domains.getD #[]).find? (·.name == name) then
-        let m ← markOf x d.getString
+        let m ← contentHash x d.getString
         modifyEnv (kept.addEntry · (name, m, s))
     if upto.isSome then
       layDownCases

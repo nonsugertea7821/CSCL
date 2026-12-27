@@ -62,7 +62,7 @@ structure Case where
 
 def Case.outcome (c : Case) : IO (Array String) := do
   let more := (c.asked.map fun a => s!" ask {", ".intercalate (((a.splitOn "\n").filter (!·.isEmpty)).map String.quote)}").getD ""
-  run (asking s!"#dictionary \"dict/ja.cscl\"\n#dictionary {paths [c.lean]}\n#shape {paths [c.source]} in {paths [c.words]}{if c.shown then " show" else ""}{(c.kind.map (" reconcile " ++ ·)).getD ""}{more}")
+  shaped ["dict/ja.cscl", c.lean] [c.source] [c.words] s!"{if c.shown then " show" else ""}{(c.kind.map (" reconcile " ++ ·)).getD ""}{more}"
 
 def static : Path := "cases" / "static"
 
@@ -120,7 +120,7 @@ def japanese (c : Char) : Bool := (0x3041 ≤ c.val && c.val ≤ 0x30F6) || (0x4
 
 /-- `place`: where what is made on the way is laid down. -/
 def test (place : Path) : IO (Array String) := do
-  forget
+  evictStale
   freshly place
   IO.FS.createDirAll place
   let place ← IO.FS.realPath place

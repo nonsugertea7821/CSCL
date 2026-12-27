@@ -50,7 +50,7 @@ def design (source words wanted : System.FilePath) (made : String) (seen : Optio
       let s ← said (← lines f)
       if s.any isOpen then return fail "open" (s.filter isOpen)
       pure s!" fit {", ".intercalate ((stated s).map String.quote)}"
-  let held ← run (asking s!"{dictionaries "en"}#shape {paths [book]} in {paths [lexicon]}{asked}")
+  let held ← shaped (tongueFiles "en") [book] [lexicon] asked
   if held.any failed then return held.push "[FAIL] command:design / code:does_not_hold"
   -- A need of which no case can be made, in the words it was said in.
   let none' := (held.toList.filterMap (between " / no_case_of:[" "]")).flatMap (·.splitOn ", ")

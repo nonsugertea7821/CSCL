@@ -17,3 +17,7 @@ verb derives_from "deriv" es before from
 noun bound "bound" with plural
 verb attains "attain" s
 verb delimits "delimit" s
+noun cache "cache" with plural
+verb reuses "reuse" s
+verb keyed_by "keyed" done before by
+verb designates "designate" s

@@ -17,3 +17,7 @@ verb derives_from "導出" suru after kara turned o
 noun bound "下界"
 verb attains "到達" suru after ni turned ga
 verb delimits "画定" suru after o turned ga
+noun cache "キャッシュ"
+verb reuses "再利用" suru after o turned ga
+verb keyed_by "索引" suru after o turned ga
+verb designates "命名" suru after o turned ga

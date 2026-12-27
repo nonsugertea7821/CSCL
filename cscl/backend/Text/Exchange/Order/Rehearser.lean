@@ -62,7 +62,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
 /-- A program written out as the file it is; what is said of it. -/
 def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
-  let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}"
+  let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
   if ← file.pathExists then runnable file
   return keep out words
 
@@ -173,6 +173,35 @@ def limit (place : Path) : IO (Array String) := do
   let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "limit" / "below.why")}") ["FAIL", "why:", "hold_together"]
   add (dir / "box" / "box.cscl") ["loose = box { sized(_, number.integer { number.below(_, number.integer) }) }"]
   return out ++ ((← askOf (dir / "box") "").filter failed).extract 0 1
+
+/-- An answer that is kept is given again only while nothing it is made of has changed: neither the domain nor one it rests on. When that is
+taken back, it is the first answer again; a file that was written with it is there again too. -/
+def cacheInvalidation (place : Path) : IO (Array String) := do
+  let dir := place / "reused"
+  freshly dir
+  for d in ["base", "box"] do IO.FS.createDirAll (dir / d)
+  IO.FS.writeFile (dir / "base" / "base.cscl") "thing = object\nholds = morphism(thing, thing)\nlaw = thing[all] : thing { holds[1..](_, thing) }\n"
+  IO.FS.writeFile (dir / "base" / "en.lexicon") "noun thing \"thing\" with plural\nverb holds \"hold\" s\n"
+  IO.FS.writeFile (dir / "box" / "box.cscl") "box = base.thing { base.holds[2..](_, base.thing) }\n"
+  IO.FS.writeFile (dir / "box" / "en.lexicon") "noun box \"box\" with plural\n"
+  -- A box is told of with a number, so that each of the three makes the answer another.
+  let answer := askOf (dir / "box") "why \"base.thing[all] : base.thing { base.holds(_, base.thing) }\", \"box[all] : base.thing { base.holds[2..](_, base.thing) }\""
+  let original ← answer
+  let mut out := #[s!"[INFO] reused:first / follows:{original.any (·.startsWith "[YES]")}"]
+  for (what, file, line) in [("below", dir / "base" / "base.cscl", "law = "), ("words", dir / "base" / "en.lexicon", "verb holds"), ("own", dir / "box" / "box.cscl", "box = ")] do
+    let before ← IO.FS.readFile file
+    edit file (·.map fun l => if l.startsWith line then (l.replace "[1..]" "[..1]").replace "\"hold\"" "\"keep\"" |>.replace "[2..]" "" else l)
+    let changed ← answer
+    IO.FS.writeFile file before
+    out := out.push s!"[INFO] reused:{what} / changed:{if changed == original then "same" else "other"} / taken_back:{if (← answer) == original then "same" else "other"}"
+  let file := place / "reused.out"
+  let made (text : String) (of : UInt64) := do
+    if ← file.pathExists then IO.FS.removeFile file
+    let _ ← memoized of file (do IO.FS.writeFile file text; return #["[INFO] made"])
+    IO.FS.readFile file
+  let number := hash ("reused", ← IO.monoNanosNow)
+  let (a, b, c) := (← made "one" number, ← made "two" number, ← made "two" (number + 1))
+  return out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
 
 /-- The program: written out, watched by the command, and held against what is wanted of a login; four things not seen are put in. -/
 def login (place at' : Path) : IO (Array String) := do
@@ -433,7 +462,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
-     limit place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",

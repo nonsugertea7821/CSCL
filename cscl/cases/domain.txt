@@ -17,6 +17,11 @@ error: [FAIL] why:"every box which measures 32 is a box which marks a box" / cod
 error: [FAIL] why:"every small box is a tiny box" / code:does_not_follow / case:[box.sized(box.box.1, 5), box.marked(box.box.1, box.box.2), box.sized(box.box.2, 24), box.marked(box.box.2, box.box.3), box.sized(box.box.3, 43)]
 [YES] why:"every large box is a box which marks no small box" / reason:[box.law_2]
 error: file:box/box.cscl / line:11 / [FAIL] code:compared_with_open_number / at:number.below
+[INFO] reused:first / follows:true
+[INFO] reused:below / changed:other / taken_back:same
+[INFO] reused:words / changed:other / taken_back:same
+[INFO] reused:own / changed:other / taken_back:same
+[INFO] reused:file / again:true / of_another:other
 [INFO] standing:resting / refused:no
 [INFO] standing:turned / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:supplied_apart / rests_on:[number, crate]
@@ -31,7 +36,7 @@ error: [FAIL] library:other/box / code:norm_not_met / norm:one_defined / supplie
 [INFO] standing:misnamed / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:own_name / rests_on:[number]
 [INFO] standing:shallow / refused:yes
-uncaught exception: [FAIL] place:library/standard/box / code:not_in_a_library / wanted:library/source/library/domain
+[FAIL] place:library/standard/box / code:not_in_a_library / wanted:library/source/library/domain
 [INFO] standing:twice / refused:yes
 error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standard/number]
 [INFO] standing:inward / refused:yes

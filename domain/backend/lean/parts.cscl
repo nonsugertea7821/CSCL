@@ -62,6 +62,7 @@ writer    = part { takes(request), takes(model), gives(text) }
 command   = part { takes(source), gives(request) }
 
 runner    = part { takes(order), gives(text) }
+cacher    = part { takes(order), takes(text), gives(text) }
 loader    = part { takes(order), takes(domain), gives(text) }
 noter     = part { takes(order), gives(statement) }
 designer  = part { takes(order), gives(source) }
