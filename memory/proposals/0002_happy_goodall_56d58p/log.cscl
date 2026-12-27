@@ -59,3 +59,4 @@ speed_after  = interpretation { because(release_last), saying(must(optimization 
 speed_told   = aim { because(order_sways), saying(must(latency[all] : latency { minimizes(optimization, _) })) }
 retains    = morphism(optimization, law)
 order_proven = interpretation { because(order_sways), saying(must(optimization[all] : optimization { retains(_, law) })) }
+latency_unmet = report { because(order_sways), saying(latency[1..] : latency { minimizes[0](optimization, _) }) }
