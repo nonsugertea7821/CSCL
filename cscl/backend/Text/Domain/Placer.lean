@@ -24,7 +24,7 @@ def layout : CommandElabM (Book × Array Record) := do
   let before := (records.getState env).size
   -- Of the language only its grammar is taken: a source may have the same words.
   let grammar : Array (String × String × Array String) := (pieces.getState env).filter fun (k, _) => !["noun", "verb"].contains k
-  let forms : Array Entry := (entries.getState env).filter fun e => !["many", "single", "bare"].contains e.name.getPrefix.toString
+  let forms : Array Entry := (entries.getState env).all.filter fun e => !["many", "single", "bare"].contains e.name.getPrefix.toString
   setEnv (lexicon.setState (entries.setState (pieces.setState env grammar) forms) #[])
   try
     dictionary s!"{layoutAt}/{if b.nounFirst then "en" else "ja"}.lexicon"
@@ -52,7 +52,7 @@ structure Placed where
   idle : Array Name
 
 def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
-  let b := l.book.bare
+  let b := l.book
   b.sight.counts l.model (b.deep t) i [] == some true
 
 def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool)
@@ -60,7 +60,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let env ← getEnv
   let ws := words.getState env
   let word (s : String) : CommandElabM Name := do
-    match book.find? (·.name == space ++ .mkSimple s) with
+    match book.entry? (space ++ .mkSimple s) with
     | some e => pure e.name | none => throwError "[FAIL] file:layout.cscl / code:no_word / wanted:{s}"
   let (record, file, domain) := (← word "record", ← word "file", ← word "domain")
   let (spans, setIn) := (← word "spans", ← word "set_in")
@@ -108,14 +108,14 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let known : Book := entries.getState env
   let mut objects : Array (Name × Nat) := #[]
   for (n, i) in domains do
-    let mine := (files.filter (·.name == n)).flatMap (·.declares) ++ (known.filter fun e => e.number && e.name.getPrefix.componentsRev.head? == some (.mkSimple n)).map (·.name)
-    for o in mine do if (known.find? (·.name == o)).any (·.ends.isNone) then
+    let mine := (files.filter (·.name == n)).flatMap (·.declares) ++ (known.all.filter fun e => e.number && e.name.getPrefix.componentsRev.head? == some (.mkSimple n)).map (·.name)
+    for o in mine do if (known.entry? o).any (·.ends.isNone) then
       let (d', j) := d.add (.thing sort)
       d := d'.line declares i j
       objects := objects.push (o, j)
   let mut relations := #[]
   for f in files do for (n, i) in domains do if n == f.name then for r in f.declares do
-    if let some (x, y) := (known.find? (·.name == r)).bind (·.ends) then
+    if let some (x, y) := (known.entry? r).bind (·.ends) then
       let ends := #[x, y].map fun e => (known.above e).getLast?.getD e
       let (d', j) := d.add (.thing relation)
       d := d'.line relates i j
@@ -131,7 +131,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       -- A word that is declared between two domains spans both, and so does what is said with it. Where a domain has objects of its own, its
       -- morphisms start or end there: what is said with them spans what it speaks of, not all that the domain rests on.
       let own := filesOf env ws files c
-      let between := own.contains f.name && !f.declares.any fun r => (known.find? (·.name == r)).any (·.ends.isNone)
+      let between := own.contains f.name && !f.declares.any fun r => (known.entry? r).any (·.ends.isNone)
       let used := (own ++ if between then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
       let far := used.filter fun g => !used.any (rests · g)
       let (d', j) := d.add (.thing record)

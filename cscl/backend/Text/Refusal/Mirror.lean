@@ -21,7 +21,7 @@ def automorphism : CommandElabM (Option (Array (Name × Name))) := do
   let ns := (declared.getState env).toList
   let b : Book := entries.getState env
   let out := Target.filled (Digests.known (digests.getState env))
-  let ends := b.toList.filterMap fun e => if ns.contains e.name then e.ends.map (e.name, ·) else none
+  let ends := b.all.toList.filterMap fun e => if ns.contains e.name then e.ends.map (e.name, ·) else none
   let told := (ends.map fun (f, x, y) => Told.ends f (out (.word x)) (out (.word y))) ++
     (records.getState env).toList.map fun r => .claim (.said r.what.norm r.what.all r.what.denied (out r.what.subject) (out r.what.says))
   return (swapped ns (fun n => ends.any (·.1 == n)) told).map fun p => (p.filter fun (a, b) => a != b).toArray

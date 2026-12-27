@@ -5,6 +5,7 @@ import Text.Refusal.Breaker
 import Text.Refusal.Mirror
 import Text.Exchange.Request.Asker
 import Text.Exchange.Request.Guesser
+import Text.Exchange.Request.Reconciler
 import Text.Exchange.Request.Shower
 import Text.Exchange.Request.Writer
 
@@ -20,14 +21,15 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")? (" list " ident,+)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $d:str $[first $upto]? $[show%$shown]? $[list $ls,*]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let env ← getEnv
     let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
+    let d : TSyntax `str := ls'.getElems[0]!
     -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
     let domains : Option (Array Domain) ← withRef p (domainsAt p.getString)
     let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
@@ -35,7 +37,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     let before := kept.getState (← getEnv)
     for x in domains.getD #[] do
       if let some (_, m, _) := before.find? (·.1 == x.name) then
-        unless m == (← markOf x d.getString) do throwErrorAt p "[FAIL] domain:{x.name} / code:changed_since"
+        unless m == (← contentHash x d.getString) do throwErrorAt p "[FAIL] domain:{x.name} / code:changed_since"
     let sources : Array (Name × String × Array (String × String)) ← match domains with
       | some ds => pure (ds.map fun d => (space ++ .mkSimple d.name, d.name, d.files))
       | none => ps.getElems.mapM fun p => return (space, p.getString, #[(p.getString, ← IO.FS.readFile p.getString)])
@@ -44,7 +46,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     if let some r := rules then if upto.isSome && before.isEmpty then modifyEnv (laidDownFor.addEntry · r)
     match domains with
       | some ds => for x in ds do unless before.any (·.1 == x.name) do dictionary (lexiconOf x d.getString) (.mkSimple x.name)
-      | none => dictionary d.getString
+      | none => for l in ls'.getElems do dictionary l.getString
     let mut files : Array Source := #[]
     for (at', name, texts) in sources do
       inside at'
@@ -74,7 +76,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
       files := files.push s
       if let some x := (domains.getD #[]).find? (·.name == name) then
-        let m ← markOf x d.getString
+        let m ← contentHash x d.getString
         modifyEnv (kept.addEntry · (name, m, s))
     if upto.isSome then
       layDownCases
@@ -115,6 +117,17 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     for l in (ls.map (·.getElems)).getD #[] do
       let c := Target.word (← known l)
       logInfo m!"[LIST] of:{l.getId} / records:[{", ".intercalate ((m.texts.filter fun w => m.meets (.word w) c).map (·.said)).toList}]"
+    -- What the records of this kind say is to hold together, though each only speaks of it.
+    if let some k := rc then
+      let c := Target.word (← known k)
+      let of := (spoken.getState (← getEnv)).filter fun (n, _) => m.meets (.word n) c
+      let mut unsettled := #[]
+      -- That something is not as it must be is no clash: what must be is held against what must be, and what is against what is.
+      for norm in [true, false] do
+        let (clashes, left) ← withRef k <| reconcile ((of.filter (·.2.norm == norm)).map fun (n, s) => { name := n, what := { s with norm := false } })
+        for l in clashes do logErrorAt k m!"[FAIL] of:{k.getId} / code:clashes / between:{names l}"
+        unsettled := unsettled ++ left
+      logInfo m!"[INFO] of:{k.getId} / reconciled:{of.size} / unsettled:{names unsettled}"
     let (e, ws) := (← getEnv, words.getState (← getEnv))
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
@@ -169,7 +182,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
       let env ← getEnv
       let b : Book := entries.getState env
       let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
-      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
       let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
@@ -178,7 +191,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
     -- What no observation that was told here has put to the test: each by its name if it is one's own, and by its domain if a library has it.
     if let (some l, some ds, none, none) := (laid, domains, w, hs) then
-      let some reading := l.book.find? (·.name == space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+      let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let left := l.claims.filter fun (c, _, _, i) => !tried.contains c && l.is (.word reading.name) i
       let last := (ds.back?.map (·.name)).getD ""
       let own (f : String) := f == last || (ds.find? (·.name == f)).any (·.library.isNone)
@@ -196,6 +209,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
     if let (some w, some ms, some o) := (w, ms, o) then
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
+        let before ← allocations
         let ms ← ms.mapM known
         unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
         let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
@@ -207,9 +221,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str (" first " num)? (&" show")
         let none' := b.unpromised (← known w)
         let without := if none'.isEmpty then "" else s!" / unclaimed:[{", ".intercalate (none'.map (·.said))}]"
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
+        logInfo m!"[INFO] word:{w.getId} / allocations:{(← allocations) - before}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
-          let some reading := l.book.find? (·.name == space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
+          let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
           let across := l.claims.filter fun (_, _, _, i) => l.is (.word reading.name) i
           let said (ns : List Name) : Json := toJson (ns.map (·.said))
           let laws := ds.filterMap fun d =>

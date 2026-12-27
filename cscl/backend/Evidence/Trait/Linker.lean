@@ -10,12 +10,12 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- A word that speaks a certain sentence is a record: the text that stands here is the thing itself. -/
-def Book.written (b : Book) (n : Name) : Bool := ((b.find? (·.name == n)).bind (·.record)).isSome
+def Book.written (b : Book) (n : Name) : Bool := ((b.entry? n).bind (·.record)).isSome
 
 /-- The records that the word is not built on by its genus. -/
 def Book.others (b : Book) (n : Name) : Array Name :=
   let own := b.above n
-  b.filterMap fun e => if e.record.isSome && !own.contains e.name then some e.name else none
+  b.all.filterMap fun e => if e.record.isSome && !own.contains e.name then some e.name else none
 
 mutual
 /-- The links a target speaks with, the words in it written out. -/

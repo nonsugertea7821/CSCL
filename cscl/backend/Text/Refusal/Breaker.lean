@@ -77,7 +77,7 @@ end
 
 def written : CommandElabM Model := do
   let b : Book := entries.getState (← getEnv)
-  return { book := b, texts := (b.filter (·.record.isSome)).map (·.name) }
+  return { book := b, texts := (b.all.filter (·.record.isSome)).map (·.name) }
 
 /-- The records and norms that do not go together, each with a code. -/
 def breaches : CommandElabM (Array (Name × String × Name)) := do

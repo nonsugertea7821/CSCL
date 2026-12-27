@@ -44,14 +44,16 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
     if u then return true
     let (x, y) ← b.ends[r]?
     return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])
-  guard (ends && (← own.allM fun (s, i) => b.counts d.numbered s i []))
+  guard ends
+  let e := d.numbered
+  guard (← own.allM fun (s, i) => b.counts e s i [])
   return d
 
 def Book.findModelOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option PartialModel :=
   b.findModelBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) branching fresh steps apart bound
 
 def Book.findModel (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option (PartialModel × Nat) :=
-  (b.bare.findModelOf [s] rules branching fresh steps apart bound).map (·, 0)
+  (b.findModelOf [s] rules branching fresh steps apart bound).map (·, 0)
 
 /-- What to build for a thing that is `s` and not `t`. -/
 def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=
@@ -60,7 +62,6 @@ def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Targe
 
 /-- Is there a model in which a thing is `s` and not `t`, and what is laid down holds? `true` settles it; `false` says nothing. -/
 def Book.modelApart (b : Book) (s t : Target) (laid : PartialModel → Option Bool := fun _ => some true) (rules : List (Target × List Dif) := []) (plain : Bool := false) : Option PartialModel :=
-  let b := b.bare
   (if plain then [s] else b.denying s t).findSome? fun x => (if plain then [false] else [false, true]).findSome? fun fresh =>
     (b.findModel x rules (branching := true) (fresh := fresh)).bind fun (d, i) => do if !(← b.sight.counts d t i []) && (← laid d) then some d else none
 

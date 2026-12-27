@@ -10,9 +10,10 @@ namespace Cscl
 
 /-- What a record says, if no other record says it: then "the one that says so" is this one and none else. -/
 def Book.brief? (b : Book) (n : Name) : Option (Name × List Dif) := do
-  let (g, ds) ← (← b.find? (·.name == n)).record
+  let (g, ds) ← (← b.entry? n).record
   let same (es : List Dif) := ds.length == es.length && (ds.zip es).all fun (d, e) => Dif.beq d e
-  if b.any fun e => e.name != n && (e.record.map fun (_, es) => same es).getD false then none else some (g, ds)
+  let alike := (b.sayings[Dif.digest ds]?).getD []
+  if alike.any fun m => m != n && (((b.entry? m).bind (·.record)).map fun (_, es) => same es).getD false then none else some (g, ds)
 
 mutual
 /-- Words without a text are written out. In `brief`, a record that is pointed at is given by what it says, without its own
@@ -61,7 +62,7 @@ partial def Book.wholeDif (b : Book) : Dif → Dif
 end
 
 /-- Is it numbers that are of this concept? -/
-def Book.numeric (b : Book) (t : Target) : Bool := (b.find? (·.name == (b.flat t).1)).any (·.number)
+def Book.numeric (b : Book) (t : Target) : Bool := (b.entry? ((b.flat t).1)).any (·.number)
 
 /-- The numbers written in it. -/
 partial def Book.numbersIn (b : Book) (t : Target) : List Nat := match t with
@@ -69,17 +70,10 @@ partial def Book.numbersIn (b : Book) (t : Target) : List Nat := match t with
   | .said _ _ _ x y => b.numbersIn x ++ b.numbersIn y
   | t => (b.flat t).2.flatMap fun (.mk _ _ _ t) => b.numbersIn t
 
-/-- The least and the most that a differentia allows. -/
-def Quant.bounds : Quant → Nat × Option Nat
-  | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
-
-/-- The entries that say what a word is, without the texts and the rules of the grammar: all that a model asks for. -/
-def Book.bare (b : Book) : Book := b.filter fun e => e.form.isSome || e.ends.isSome || e.number || e.successor || e.order
-
 def Book.isWord (b : Book) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
-def Book.isNext (b : Book) (r : Name) : Bool := (b.find? (·.name == r)).any (·.successor)
-def Book.isOrder (b : Book) (r : Name) : Bool := (b.find? (·.name == r)).any (·.order)
-def Book.isGiven (b : Book) (r : Name) : Bool := (b.find? (·.name == r)).any fun e => e.successor || e.order
+def Book.isNext (b : Book) (r : Name) : Bool := (b.entry? r).any (·.successor)
+def Book.isOrder (b : Book) (r : Name) : Bool := (b.entry? r).any (·.order)
+def Book.isGiven (b : Book) (r : Name) : Bool := (b.entry? r).any fun e => e.successor || e.order
 
 mutual
 /-- Every word that has a form is put in the place of what it stands for, all the way down. -/
@@ -118,7 +112,7 @@ partial def Target.joined (one : Name → Bool → Bool) : Target → Target
 
 /-- What is still looked up once all is put in: morphisms, numbers, and the forms at the ends of morphisms. -/
 def Book.roots (b : Book) : Book :=
-  let ends := b.flatMap fun e => match e.ends with | some (x, y) => #[x, y] | none => #[]
+  let ends := b.all.flatMap fun e => match e.ends with | some (x, y) => #[x, y] | none => #[]
   b.filter fun e => e.ends.isSome || e.number || e.successor || e.order || (e.form.isSome && ends.contains e.name)
 
 def Dif.speaks : Dif → Bool
@@ -167,7 +161,7 @@ def Book.unpromised (b : Book) (w : Name) : List Name :=
   let (genus, own) := b.flat (.word w)
   let own := own.map b.deepDif
   let among (ds : List Dif) (d : Dif) := ds.any d.beq
-  let missing := b.toList.filterMap fun e => do
+  let missing := b.all.toList.filterMap fun e => do
     guard (e.form.isSome && e.name.getPrefix != w.getPrefix)
     let (g, ds) := b.flat (.word e.name)
     guard (g == genus && !ds.isEmpty && ds.all fun (.mk q ..) => q == .no)

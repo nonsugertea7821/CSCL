@@ -151,7 +151,7 @@ def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
       let words : Array (String × String) := all.filterMap fun (k, n, ts) => if k == "ending" then none else some (n, ts.back!)
       if let some (n, _) := words.find? (·.2 == whole) then
         throwError "[FAIL] entry:{key} / code:same_text / as:{n} / text:\"{whole}\""
-      let b : Book := words.map fun (n, t) => { name := n.toName, text := some (.noun t) }
+      let b : Book := (words.map fun (n, t) => { name := n.toName, text := some (.noun t) } : Array Entry)
       -- Where words are set apart, one that is written as one is one.
       let gap := Book.gap (entries.getState env)
       if (if gap.isEmpty then b.cuts whole.toList else ["noun", "particle"].contains kind && (whole.splitOn gap).length > 1) then throwError "[FAIL] entry:{key} / code:more_than_one_word / text:\"{whole}\""

@@ -1,0 +1,6 @@
+warning: [WARN] word:stamped_twice / code:disagrees / with:[stamped_once]
+warning: [WARN] word:reads_none / code:disagrees / with:[reads_stamp]
+error: [FAIL] of:standing / code:clashes / between:[always_owned, always_stamped, never_stamped]
+error: [FAIL] of:standing / code:clashes / between:[reads_stamp, reads_none]
+[INFO] of:standing / reconciled:10 / unsettled:[]
+[INFO] uses:5 / limit:7 / of:stamped_so / reaches:11 / limit:59 / of:reads_stamp

@@ -67,8 +67,8 @@ def layDownCases : CommandElabM Unit := do
 def lexiconOf (d : Domain) (tongue : String) : String :=
   s!"{((System.FilePath.mk d.files[0]!.1).parent.map (·.toString)).getD "."}/{tongue}.lexicon"
 
-/-- What is in the files of a domain, as one number: another domain of the same name is another. -/
-def markOf (d : Domain) (tongue : String) : CommandElabM UInt64 := do
+/-- What is in the files of a domain, as one hash: another domain of the same name is another. -/
+def contentHash (d : Domain) (tongue : String) : CommandElabM UInt64 := do
   return hash (d.name, (← IO.FS.readFile (lexiconOf d tongue)), d.files.map (·.2))
 
 def domainsAt (path : String) : CommandElabM (Option (Array Domain)) := do
@@ -76,12 +76,10 @@ def domainsAt (path : String) : CommandElabM (Option (Array Domain)) := do
   let path := System.FilePath.mk ((path.dropEndWhile (· == '/')).toString)
   return some (← readDomains (← placesOf path).2 (path.fileName.getD ""))
 
-/-- The domains that one needs, in the order they are read, each with a mark of all that is read up to it. -/
+/-- The domains that one needs, in the order they are read, each with the directory its files stand in. -/
 elab "#domains " p:str " in " d:str : command => do
-  let mut mark : UInt64 := 7
   for x in (← withRef p (domainsAt p.getString)).getD #[] do
-    mark := hash (mark, ← markOf x d.getString)
-    logInfo m!"[DOMAIN] {x.name} {mark}"
+    logInfo m!"[DOMAIN] {x.name} {(((x.files[0]?).bind fun f => (System.FilePath.mk f.1).parent).map (·.toString)).getD ""}"
 
 /-- What is in a domain is read in the space of that name. -/
 def inside (space : Name) : CommandElabM Unit := modifyScope fun s => { s with currNamespace := space }

@@ -54,10 +54,10 @@ def manifestFor (domain file : System.FilePath) (rests : Json) : IO Json := do
 def publish (domain file : System.FilePath) : IO (Array String) := do
   let manifest := manifestOf file
   for f in [file, manifest] do if ← f.pathExists then IO.FS.removeFile f
-  let all ← load domain "en" s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}"
+  let all ← load domain "en" s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
   let mark := "[MANIFEST] "
   let rests := (all.find? (·.startsWith mark)).bind fun l => (Json.parse (l.drop mark.length).toString).toOption
-  let said := (all.filter (!·.startsWith mark)).filter fun l => ["FAIL", "OPEN", "error", "bytes:", "hold_together", "chosen:none"].any fun w => (l.splitOn w).length > 1
+  let said := (all.filter (!·.startsWith mark)).filter fun l => ["FAIL", "OPEN", "error", "bytes:", "allocations:", "hold_together", "chosen:none"].any fun w => (l.splitOn w).length > 1
   let places := (← said.mapM (located domain)).flatten
   unless ← file.pathExists do return (said ++ places).push s!"[FAIL] command:write / code:not_written / of:{domain}"
   let some rests := rests | IO.FS.removeFile file; return said.push s!"[FAIL] command:write / code:no_manifest / of:{domain}"

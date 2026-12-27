@@ -48,6 +48,7 @@ noun swapper "swapper" of part
 noun viewer "viewer" of part
 noun propagator "propagator" of part
 noun finder "finder" of part
+noun quoter "quoter" of part
 noun holder "holder" of part
 noun sampler "sampler" of part
 noun joiner "joiner" of part
@@ -72,9 +73,11 @@ noun asker "asker" of part
 noun explainer "explainer" of part
 noun shower "shower" of part
 noun guesser "guesser" of part
+noun reconciler "reconciler" of part
 noun writer "writer" of part
 noun command "command" of part
 noun runner "runner" of part
+noun cacher "cacher" of part
 noun loader "loader" of part
 noun noter "noter" of part
 noun designer "designer" of part

@@ -14,8 +14,8 @@ def showWords (old : Environment) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   let facts := ((records.getState (← getEnv)).filter (!·.what.norm)).map (·.what)
   let told : Except String String → String := fun | .ok s => s | .error m => m
-  for e in b do
-    if (entries.getState old).any (·.name == e.name) then continue
+  for e in b.all do
+    if (entries.getState old).all.any (·.name == e.name) then continue
     if let some (x, y) := e.ends then
       let one (g t : Name) (u : Bool) := told (b.tell g [.mk .some e.name u (.word t)])
       logInfo m!"[SHOW] word:{e.name.said} / reads:[{one x y false}, {one y x true}]"

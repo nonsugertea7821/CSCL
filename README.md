@@ -98,6 +98,8 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
+`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違っても同じ値になります。
+
 書き出したときの `unclaimed` は、付けていない保証です。`assumptions` は、確かめずに信じている法則です。その法則を外しても書き出すバイト列は同じなのに、外すと、その法則かほかの領域の法則が成り立つと言えなくなるものを指します。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
 実行ファイルの隣には、`hello.manifest.json` のようなマニフェストも置きます。形は [in-toto の Statement v1](https://in-toto.io/Statement/v1) です。署名は付いていません。書き出しが断られたときは、どちらも残りません。
@@ -133,7 +135,8 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
 | `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルと、それが頼っているものの一覧を書き出す。付けていない保証は `unclaimed` に出す |
 | `sh cscl/run.sh compare origin/main library` | ライブラリを前の版と比べ、使う人に関わる変更と、その種類を出す。前の版には、git の版かディレクトリを書く |
-| `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（数分） |
+| `sh cscl/run.sh reconcile` | 記憶のうち、置き換えられていない判断が、全部いっしょに守れるかを確かめる。守れない組は、できるだけ少ない数にして `clashes` で断る。どちらとも決まらなかったものは `unsettled` に出す |
+| `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（初回は数分。次からは、変えたものに関わる分だけをやり直す） |
 
 出力は、どれも `[状態] 名前:値 / 名前:[値, 値]` の形です。`[OK]`・`[YES]` は通ったこと、`[FAIL]` は断ったこと、`[OPEN]`・`[UNPROVED]` は、道具には決められなかったことを表します。
 
@@ -190,7 +193,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査の入力と、期待する結果 |
 | `cscl/tool/` | フックと検査の道具（Rust） |
-| `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある |
+| `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
 領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`system` には `linux_system` と `windows_system` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。
 

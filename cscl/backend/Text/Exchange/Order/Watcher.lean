@@ -1,4 +1,4 @@
-import Text.Exchange.Order.Runner
+import Text.Exchange.Order.Loader
 
 /-! What is seen of a program when it runs: what it exits with, and what each of its commands leaves behind. What was seen is said as
 statements, so that it can be held against what is claimed. -/
@@ -11,11 +11,9 @@ namespace Cscl
 
 def has (l w : String) : Bool := (l.splitOn w).length > 1
 
-/-- What is asked of a domain; it may be longer than the line of a command can be. -/
-def askOf (domain : System.FilePath) (asked : String) : IO (Array String) := IO.FS.withTempFile fun h f => do
-  h.putStr asked
-  h.flush
-  again ["domain", domain.toString, "en", s!"@{f}"]
+/-- What is asked of a domain; where it cannot be read at all, that is the answer. `out`: the file that this has written. -/
+def askOf (domain : System.FilePath) (asked : String) (out : Option System.FilePath := none) : IO (Array String) := do
+  try load domain "en" asked out catch e => return #[toString e]
 
 /-- Runs a program: what it gives back and what it exits with, or nothing if it goes on for ten seconds. -/
 def ran (program : System.FilePath) (args : List String) (fed : ByteArray := .empty) : IO (Option (ByteArray × UInt32)) := do

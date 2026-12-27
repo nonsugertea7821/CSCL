@@ -21,7 +21,7 @@ def design (source words wanted : System.FilePath) (made : String) (seen : Optio
   let fail (code : String) (l : List String) := (l ++ [s!"[FAIL] command:design / code:{code}"]).toArray
   -- The words alone may not be told apart yet: that is looked at when all is in.
   let said (l : List String) : IO (List String) := do
-    return (← heard "en" [book] lexicon l).toList.filter fun l => ((l.splitOn " text:\"").length > 1 || failed l) && (l.splitOn "code:automorphism").length < 2
+    return (← heard "en" [book] [lexicon] l).toList.filter fun l => ((l.splitOn " text:\"").length > 1 || failed l) && (l.splitOn "code:automorphism").length < 2
   let isOpen (l : String) := failed l || l.startsWith "[OPEN]"
   IO.FS.writeFile book (← IO.FS.readFile source)
   IO.FS.writeFile lexicon (← IO.FS.readFile words)
@@ -50,7 +50,7 @@ def design (source words wanted : System.FilePath) (made : String) (seen : Optio
       let s ← said (← lines f)
       if s.any isOpen then return fail "open" (s.filter isOpen)
       pure s!" fit {", ".intercalate ((stated s).map String.quote)}"
-  let held ← run (asking s!"{dictionaries "en"}#shape {paths [book]} in {paths [lexicon]}{asked}")
+  let held ← shaped (tongueFiles "en") [book] [lexicon] asked
   if held.any failed then return held.push "[FAIL] command:design / code:does_not_hold"
   -- A need of which no case can be made, in the words it was said in.
   let none' := (held.toList.filterMap (between " / no_case_of:[" "]")).flatMap (·.splitOn ", ")

@@ -66,12 +66,10 @@ def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
 guides the model: that it holds is not asked. -/
 def Book.hasModelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)
     (suppose : List (Target × List Dif) := []) : Bool :=
-  let b := b.bare
   ((b.findModel s (suppose ++ Book.rules rs b) (branching := true) (fresh := fresh)).bind fun (d, _) => do return (← b.allHold d rs.toList) && (← more d)).getD false
 
 /-- What does not hold in the case that comes nearest: those of `rs`, and whether what else is asked does not. Nothing, if none can be built. -/
 def Book.breaks (b : Book) (rs : Array Record) (s : Target) (also : Statement) : Option (List Name × Bool × PartialModel) :=
-  let b := b.bare
   let found := [false, true].filterMap fun fresh => (b.findModel s (Book.rules rs b) (branching := true) (fresh := fresh) (apart := true)).map fun (d, _) =>
     ((rs.toList.filter fun r => b.holdsIn d r.what != some true).map (·.name), b.holdsIn d also != some true, d)
   found.foldl (fun least x => match least with | some y => if x.1.length < y.1.length then some x else least | none => some x) none

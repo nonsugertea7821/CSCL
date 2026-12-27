@@ -98,7 +98,7 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : Com
   let turns := (b.flat goal.subject).2.filterMap fun (.mk q r u t) => match q with
     | .some => if !u && b.numeric t && b.isWord t && !b.isNext r then some r else none
     | _ => none
-  let follow := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any fun e => e.successor || e.order || e.number).map (mkCIdent ·)
+  let follow := ((words.getState (← getEnv)).filter fun w => (b.entry? w).any fun e => e.successor || e.order || e.number).map (mkCIdent ·)
   let onward (ss : List Statement) : CommandElabM Bool := turns.anyM fun r => do
     let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← (ss.getLastD goal).term)
     attempt (← `(set_option maxHeartbeats 40000 in example : $all := by
@@ -111,9 +111,9 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : Com
         | succ n ih => have := goes_next n; simp only [exists_imp, and_imp, $[$follow:ident],*, next_is, below_is, goes_below, is_number, true_and] at *; grind (branches := 30) [is_number, → came_from]
       · simp only [$[$follow:ident],*]; grind))
   let write (ws : List Name) (ss : List Statement) := b.apart (ss.map fun s => { s with subject := b.open' ws s.subject, says := b.open' ws s.says })
-  let ids := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any fun e => e.successor || e.order).map (mkCIdent ·)
+  let ids := ((words.getState (← getEnv)).filter fun w => (b.entry? w).any fun e => e.successor || e.order).map (mkCIdent ·)
   let deep := ss.map fun s => { s with subject := b.deep s.subject, says := b.deep s.says }
-  let nums := ((words.getState (← getEnv)).filter fun w => (b.find? (·.name == w)).any (·.number)).map (mkCIdent ·)
+  let nums := ((words.getState (← getEnv)).filter fun w => (b.entry? w).any (·.number)).map (mkCIdent ·)
   let byNumbers := try' deep (← `(tactic| (simp only [$[$(ids ++ nums):ident],*, next_is, below_is, goes_below, before_it, after_it, is_number, at_least, at_least_more, Element.number.injEq, true_and, and_true] at *; grind (branches := 30) [at_num, is_number, goes_below, → number_form])))
   let mut now := b.apart ss
   -- What is told of things that are there is told of each of them, one after the other: that takes longer, and goes further.

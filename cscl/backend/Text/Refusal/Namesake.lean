@@ -21,9 +21,9 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
   let facts := (records.getState env).filter fun r => !r.what.norm && r.what.all && !r.what.denied
   if facts.isEmpty then return none
   -- What is the same for every word is looked up once.
-  let sight := b.bare.sight
+  let sight := b.sight
   let rules : Thunk (List (Target × List Dif)) := .mk fun _ => Book.rules facts b
-  let heads : Std.HashMap Name Name := b.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
+  let heads : Std.HashMap Name Name := b.all.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
   -- Cases of all that is laid down that were built already, the largest first: in one of them there may be a thing that is the one and not the other.
   let before ← modelsFound.get
   let known := facts.foldl (init := (#[] : Array PartialModel)) fun l r => match before[toString r.name]? with

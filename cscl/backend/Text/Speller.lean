@@ -41,10 +41,7 @@ def Book.normal (b : Book) (s : String) (free : Bool := false) : String :=
   let s := (s.replace (b.mark "open") (b.gap ++ b.mark "open" ++ b.gap)).replace (b.mark "close") (b.gap ++ b.mark "close" ++ b.gap)
   let s := if free then s.replace "," "" else s
   let s := if free then (if s.endsWith "." then (s.dropEnd 1).toString else s).decapitalize else s
-  let sounds := b.toList.filterMap fun e => match e.name, e.text with
-    | .str (.str .anonymous "sound") w, some (.rule r) => (r.splitOn " ")[1]?.map (·, w)
-    | _, _ => none
-  let back (w : String) := match sounds.find? (·.1 == w) with
+  let back (w : String) := match b.sounds.find? (·.1 == w) with
     | some (_, w) => w
     | none => if free then (b.rule "same" w).getD w else w
   b.gap.intercalate (((s.splitOn b.gap).filter (!·.isEmpty)).map back)

@@ -1,6 +1,7 @@
 import Text.Refusal.Keeper
 import Text.Refusal.Namesake
 import Text.Sayer
+import Evidence.Model.Observer
 import Evidence.Reason.Prover
 import Evidence.Trait.Digester
 
@@ -45,20 +46,22 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     waiting.set (some (l.push (i, new, same)))
     modifyEnv (records.addEntry · new)
     return some text
-  -- First whether its denial follows, which is found where the longer way below gives out; then against what is said in the same mood,
-  -- every subject taken to be there, or "every" would never disagree.
+  -- What is soonest known is asked first: whether there is room for each; then against what is said in the same mood, every subject taken
+  -- to be there, or "every" would never disagree; and last whether its denial follows, which is found where the others give out.
   let no ← `(False)
   let denied ← `(¬ $t)
   let against (rs : Array Record) : CommandElabM Bool := do
-    if (← grounds rs denied (of' := some what)).isSome then return true
+    if (← crowdedOut (rs.push new)).isSome then return true
     if ← follows (rs.push new) no (← (rs.push new).mapM (·.what.there)) then return true
-    return (← crowdedOut (rs.push new)).isSome
+    -- From those beside which there is a case of it, its denial does not follow.
+    let beside (few : Array Record) : Bool := (b.modelFor (few.push new) (b.seen what)).isSome
+    return (← grounds rs denied beside (of' := some what)).isSome
   let fine ← agree (same.push new)
   if ← (do if fine then return false else against same) then
     let mut keep := same
     for r in same do
       let less := keep.filter (·.name != r.name)
-      if ← against less then keep := less
+      if ← (do if ← agree (less.push new) then return false else against less) then keep := less
     setEnv before
     throwError "[FAIL] record:{i.getId} / code:contradicts / of:{names keep}"
   -- Where there is a case against it, it does not follow.
@@ -71,7 +74,8 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     modifyEnv (following.addEntry · new.name)
   unless what.norm do
     let norms := near.filter (·.what.norm)
-    if let some g ← (do if norms.isEmpty then return none else grounds norms (← `(¬ $t))) then
+    -- Where there is a case in which all of them are kept and it holds, it breaks none.
+    if let some g ← (do if norms.isEmpty then return none else if ← agree (norms.push new) then return none else grounds norms (← `(¬ $t))) then
       logWarning m!"[WARN] record:{i.getId} / code:breaks / of:{names g}"
   modifyEnv (records.addEntry · new)
   return some text
@@ -84,7 +88,7 @@ def settled : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   unless l.isEmpty do unless ← agree facts do return false
-  if (← sameAsAbove ((b.filter (·.form.isSome)).map (·.name))).isSome then return false
+  if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
   let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
     b.hasCountermodel same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
   for (i, r, same, new) in looks do unless new.get do spare i same r

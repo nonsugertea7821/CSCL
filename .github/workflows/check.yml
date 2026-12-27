@@ -8,6 +8,7 @@ on:
 concurrency:
   group: check-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
+# PR では github.sha が main と合わせた版を指す。別々には正しい 2 つの変更が、合わせると矛盾することがあるため、合わせた版を確かめる
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,8 +18,8 @@ jobs:
         run: |
           git init --object-format=sha256 .
           git remote add origin "https://github.com/${{ github.repository }}"
-          git fetch origin main:refs/remotes/origin/main "${{ github.event.pull_request.head.sha || github.sha }}"
-          git checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+          git fetch origin main:refs/remotes/origin/main "${{ github.sha }}"
+          git checkout --detach "${{ github.sha }}"
       - run: cargo test --release --locked --manifest-path cscl/tool/Cargo.toml
       - run: sh .claude/hooks/cscl.sh check
   # Windows の入口は、ここでしか確かめられない
@@ -31,7 +32,7 @@ jobs:
           git init --object-format=sha256 .
           git config core.autocrlf false
           git remote add origin "https://github.com/${{ github.repository }}"
-          git fetch origin "${{ github.event.pull_request.head.sha || github.sha }}"
+          git fetch origin "${{ github.sha }}"
           git checkout --detach FETCH_HEAD
       - shell: cmd
         run: |

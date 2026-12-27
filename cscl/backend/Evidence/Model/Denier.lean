@@ -127,7 +127,6 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
 
 /-- A case in which `rs` hold and `s` does not, built from what breaks `gone`. -/
 @[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : m (Option PartialModel) :=
-  let b := b.bare
   let rules := Book.rules rs b
   let seen := b.sight
   let starts := (b.against s).flatMap seen.ways
@@ -183,11 +182,12 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
   let rec look (ts : List (Target × Bool)) (built : List PartialModel) : m (Option PartialModel) := match ts with
     | [] => pure (built.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
       -- With one number moved, what did not hold before is what has to hold now.
-      let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else d.numbered) r != some true
+      let e := d.numbered
+      let bad := rests.filter fun (r, ofNumber) => sight.holdsIn (if ofNumber then d else e) r != some true
       (d.moved b).findSome? (broken · bad))
     | (t, fresh) :: ts => do
       if ← stop then return none
-      match b.bare.findModelBy roots [t] whole (branching := true) (fresh := fresh) (steps := 100) with
+      match b.findModelBy roots [t] whole (branching := true) (fresh := fresh) (steps := 100) with
       | none => look ts built
       | some d => match broken d with
         | some d => return some d

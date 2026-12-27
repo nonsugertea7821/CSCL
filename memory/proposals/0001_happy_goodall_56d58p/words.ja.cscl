@@ -1,0 +1,30 @@
+verb deposits "預け" iru after o turned ga
+noun quantity "量"
+noun ceiling "閾値"
+noun cost "計算量" of quantity
+verb fixes "確定" suru after o turned ga
+verb incurs "計上" suru after o turned ga
+verb confines "制約" suru after o turned ga
+verb exceeds "超過" suru after o turned ga
+verb prompts "促進" suru after o turned ga
+noun size "規模"
+noun problem "課題"
+noun method "解法"
+verb varies_with "変動" suru after de turned ga
+verb optimizes "最適化" suru after o turned ga
+verb reduces "削減" suru after o turned ga
+verb derives_from "導出" suru after kara turned o
+noun bound "下界"
+verb attains "到達" suru after ni turned ga
+verb delimits "画定" suru after o turned ga
+noun cache "キャッシュ"
+verb reuses "再利用" suru after o turned ga
+verb keyed_by "索引" suru after o turned ga
+verb designates "命名" suru after o turned ga
+verb populates "充填" suru after o turned ga
+verb estimates "推定" suru after o turned ga
+noun caching "キャッシング" of technique
+noun costing "計算量解析" of technique
+verb discloses "開示" suru after o turned ga
+verb resolves_by "解決" suru after de turned o
+noun lapsed "失効" of patent

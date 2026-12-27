@@ -1,4 +1,4 @@
-import Text.Exchange.Order
+import Text.Exchange.Order.Cacher
 import Text.Exchange.Request.Command
 
 /-! Has Lean read what is asked, and gives what came out line by line. -/
@@ -34,7 +34,7 @@ unsafe def allowed' : IO Unit := enableInitializersExecution
 gigabytes. `keep`: where what was read is laid down, if nothing in it was refused. -/
 def readOnce (text : String) (name : Name) (keep : Option System.FilePath) : IO (Array String) := do
   allowed
-  initSearchPath (← findSysroot) [(← IO.appDir) / ".." / "lib" / "lean", ".." / ".cache" / "kept"]
+  initSearchPath (← findSysroot) [(← IO.appDir) / ".." / "lib" / "lean", ← cacheDir]
   let ctx := Parser.mkInputContext text name.toString
   let (header, start, messages) ← Parser.parseHeader ctx
   let (env, messages) ← processHeader header {} messages ctx (mainModule := name)
@@ -50,7 +50,9 @@ def again (words : List String) : IO (Array String) := do
   let o ← IO.Process.output { cmd := (← IO.appPath).toString, args := words.toArray }
   let all := o.stdout ++ o.stderr
   if all.isEmpty then return if o.exitCode == 0 then #[] else #[s!"[FAIL] command:{words.headD ""} / code:ended_by_the_system / exit:{o.exitCode}"]
-  return ((if all.endsWith "\n" then (all.dropEnd 1).toString else all).splitOn "\n").toArray
+  let said := ((if all.endsWith "\n" then (all.dropEnd 1).toString else all).splitOn "\n").toArray
+  -- The backend itself ends with 0 or 1.
+  return if o.exitCode ≤ 1 then said else said.push s!"[FAIL] command:{words.headD ""} / code:ended_by_the_system / exit:{o.exitCode}"
 
 /-- Each source is read by a process of its own. -/
 def run (text : String) (name : Name := `asked) (keep : Option System.FilePath := none) : IO (Array String) := IO.FS.withTempFile fun h f => do
@@ -58,19 +60,59 @@ def run (text : String) (name : Name := `asked) (keep : Option System.FilePath :
   h.flush
   again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList)
 
+/-- Has sources read in the words of some dictionaries, and `then'` done with them. The answer is of nothing but these files and what is asked. -/
+def shaped (tongues sources words : List System.FilePath) (then' : String) : IO (Array String) := do
+  let text := asking s!"{String.join (tongues.map fun d => s!"#dictionary {paths [d]}\n")}#shape {paths sources} in {paths words}{then'}"
+  let there ← (tongues ++ sources ++ words).mapM fun f => do
+    if ← f.pathExists then return s!"there {← IO.FS.readFile f}" else return "none"
+  memoized (joinedInputs (text :: there)) none (run text)
+
+def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]
+
+def memoryAt : System.FilePath := ".." / "memory"
+
+/-- What was put into the memory with each proposal, in a directory of its own: two that are made beside each other change no file of each other.
+They are read in the order of their numbers, so a record stands after those that were there when it was made. -/
+def proposals : IO (List String) := do
+  let dir := memoryAt / "proposals"
+  unless ← dir.pathExists do return []
+  let found ← (← dir.readDir).filterM (·.path.isDir)
+  return (found.map (·.fileName)).qsort (· < ·) |>.toList
+
+/-- The files of that name: the one of the memory itself, and those of the proposals that have one. -/
+def memoryFiles (name : String) : IO (List System.FilePath) := do
+  let own : List System.FilePath := (← proposals).map fun (p : String) => ((memoryAt / "proposals") / p) / name
+  return (memoryAt / name) :: (← own.filterM fun f => f.pathExists)
+
 /-- Holds the memory against its own norms, and lists the aims that are open. -/
-def memory (more : List System.FilePath) : IO (Array String) := do
-  let dir : System.FilePath := ".." / "memory"
-  let sources := [dir / "canon.cscl", dir / "log.cscl"] ++ more
-  return ← run (asking s!"{dictionaries "ja"}#shape {paths sources} in {paths [dir / "words.ja.cscl"]} list open_aim")
+def memory (more : List System.FilePath) (then' : String := "list open_aim") : IO (Array String) := do
+  let sources := [memoryAt / "canon.cscl"] ++ (← memoryFiles "log.cscl") ++ more
+  return ← shaped (tongueFiles "ja") sources (← memoryFiles "words.ja.cscl") s!" {then'}"
 
 /-- What the notation makes of sentences written freely: a statement, several, or what it lacks. -/
-def heard (tongue : String) (sources : List System.FilePath) (words : System.FilePath) (sentences : List String) : IO (Array String) := do
-  return ← run (asking s!"{dictionaries tongue}#shape {paths sources} in {paths [words]} hear {", ".intercalate (sentences.map String.quote)}")
+def heard (tongue : String) (sources : List System.FilePath) (words : List System.FilePath) (sentences : List String) : IO (Array String) := do
+  return ← shaped (tongueFiles tongue) sources words s!" hear {", ".intercalate (sentences.map String.quote)}"
+
+/-- What sentences come to that are written freely in the words of the memory. Its records are left out: the words are enough to read them. -/
+def heardInMemory (sentences : List String) : IO (Array String) := do
+  let lines := (← (← memoryFiles "log.cscl").mapM fun f => return (← IO.FS.readFile f).splitOn "\n").flatten
+  let told := "\n".intercalate (lines.filter fun l => (l.splitOn "{ because(").length < 2) ++ "\n"
+  -- Named by what is in it: the same words are the same file the next time.
+  let cacheDir ← cacheDir
+  IO.FS.createDirAll cacheDir
+  let words := cacheDir / s!"words_{hash told}.cscl"
+  atomicWrite words told.toUTF8
+  heard "en" [memoryAt / "canon.cscl", words] (← memoryFiles "words.en.cscl") sentences
+
+/-- Can all that is decided and not replaced be kept at once? Apart from `memory`, as it takes longer. -/
+def reconciled (more : List System.FilePath) : IO (Array String) := do
+  -- The memory is held in one language and written into in the other: whether it can be read in that one would not be seen else.
+  let other ← heardInMemory ["every word must be a word"]
+  return other.filter failed ++ (← memory more "reconcile standing")
 
 /-- How each word of a source reads, the least case of it, and the answers to sentences asked. -/
 def try' (source words : System.FilePath) (asked : List String) : IO (Array String) := do
   let rest := if asked.isEmpty then "" else s!" ask {", ".intercalate (asked.map String.quote)}"
-  return ← run (asking s!"{dictionaries "ja"}#shape {paths [source]} in {paths [words]} show{rest}")
+  return ← shaped (tongueFiles "ja") [source] [words] s!" show{rest}"
 
 end Cscl
