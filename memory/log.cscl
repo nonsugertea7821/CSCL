@@ -713,3 +713,7 @@ handles = morphism(practice, proposal)
 contribution_process = practice { handles(_, proposal) }
 milestone_widened = interpretation { because(practice_wanted), saying(must(milestone[all] : milestone { awaits(_, contribution_process) })) }
 contribution_unready = report { because(milestone_widened), saying(contribution_process[1..] : practice { prescribes[0](domain, _) }) }
+clashes = morphism(interpretation, interpretation)
+decision_wanted = interpretation { because(readings_kept), saying(must(interpretation { replacing[0](record, _) }[all] : interpretation { clashes[0](_, interpretation { replacing[0](record, _) }) })) }
+clash_missed = report { because(decision_wanted), saying(interpretation { clashes(_, interpretation) }[1..] : interpretation { reveals[0](compiler, _) }) }
+clash_told   = aim { because(decision_wanted), saying(must(interpretation { clashes(_, interpretation) }[all] : interpretation { reveals(compiler, _) })) }
