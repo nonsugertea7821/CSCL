@@ -12,7 +12,7 @@ namespace Cscl
 
 /-- Is there a model in which the premises hold and `s`, said of every thing, does not? Then it does not follow from them. -/
 def Book.hasCountermodel (b : Book) (rs : Array Record) (s : Statement) : Bool :=
-  s.all && (b.denying s.subject s.says s.denied).any fun x => [false, true].any fun fresh => b.hasModelWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
+  s.all && [false, true].any fun fresh => (b.denying s.subject s.says s.denied).any fun x => b.hasModelWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
 
 /-- "Every number": there are numbers in every model, so none has to be made for it. -/
 def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2.isEmpty

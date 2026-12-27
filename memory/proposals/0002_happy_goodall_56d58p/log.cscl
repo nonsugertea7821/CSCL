@@ -33,3 +33,6 @@ run_begun   = report { because(run_told), meeting(run_told), saying(run[1..] : r
 outranks    = morphism(quantity, milestone)
 cost_resumed = interpretation { because(cost_confined), saying(must(quantity { exceeds(_, ceiling) }[all] : quantity { outranks(_, milestone) })) }
 proof_spared = report { because(purpose), saying(proof[1..] : proof { founded_on[..1](_, statement) }) }
+waits_for    = morphism(release, record)
+release_last = interpretation { because(milestone_wanted), saying(must(release[all] : release { waits_for(_, settled_processors), waits_for(_, settled_words) })) }
+search_ordered = report { because(purpose), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }), reads_clock[0](_, clock) }) }
