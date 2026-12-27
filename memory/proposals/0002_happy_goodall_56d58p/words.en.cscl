@@ -17,3 +17,4 @@ verb permits "permit" s
 verb outranks "outrank" s
 verb waits_for "wait" s before for
 verb stabilizes "stabilize" s
+verb gauged_by "measured" done before by

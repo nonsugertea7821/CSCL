@@ -40,3 +40,5 @@ stabilizes = morphism(technique, law)
 ring_settled  = report { because(purpose), saying(technique { stabilizes(_, law) }[1..] : technique { stabilizes[2..](_, law), matches(evaluation, _) }) }
 ring_examined = report { because(patent_heeded), saying(technique { stabilizes[2..](_, law) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
 search_barred = report { because(purpose), saying(evaluation[1..] : evaluation { revisits[..1](_, law), incurs(_, quantity { reduces(method, _) }) }) }
+gauged_by = morphism(domain, evaluation)
+reading_guarded = report { because(cost_confined), saying(domain[1..] : domain { gauged_by(_, evaluation { incurs(_, cost { confines[1](ceiling, _) }) }) }) }

@@ -89,7 +89,7 @@ def settled : CommandElabM Bool := do
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   unless l.isEmpty do unless ← agree facts do return false
   if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
-  let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
+  let looks ← l.mapM fun (i, r, same) => return (i, r, same, ← meteredTask fun _ =>
     b.hasCountermodel same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
   for (i, r, same, new) in looks do unless new.get do spare i same r
   return true

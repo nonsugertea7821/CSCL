@@ -26,6 +26,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
 
 @[command_elab shapeCmd] def elabShape : CommandElab
   | `(#shape $ps,* in $ls':str,* $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+    let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
@@ -80,6 +81,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         modifyEnv (kept.addEntry · (name, m, s))
     if upto.isSome then
       layDownCases
+      if let some s := files.back? then logInfoAt p m!"[INFO] domain:{s.name} / allocations:{(← allocations) - started}"
       return
     let laid ← match rules with
       | some (b, rs) => do

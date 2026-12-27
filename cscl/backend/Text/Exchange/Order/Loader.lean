@@ -41,7 +41,10 @@ def incrementalBuild (ground : List String) (needed : Array (String × String ×
     let there := (file "olean").pathExists <||> (file "not").pathExists
     once (file "lock") there do
       let lines ← run (asking s!"{before}{shape s!" first {i + 1}"}" after) (.mkSimple one) (some (file "new"))
-      IO.FS.writeFile (file "txt") (String.join ((short lines).toList.map (· ++ "\n")))
+      -- What it took is for the one who watches over the backend, not for whoever asks about the domain.
+      let (cost, lines) := (short lines).partition (·.contains " / allocations:")
+      IO.FS.writeFile (file "cost") (String.join (cost.toList.map (· ++ "\n")))
+      IO.FS.writeFile (file "txt") (String.join (lines.toList.map (· ++ "\n")))
       if !(← (file "new").pathExists) then IO.FS.writeFile (file "not") ""
       else IO.FS.rename (file "new") (file "olean")
     -- What is refused is read once more with what is asked, to say why.

@@ -166,7 +166,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] program:least / exits_with:42
 [OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows] / expected:[expectation/hello_linux, expectation/hello_windows]
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
-[OK] program:hello_linux / allocations_within:390000000
+[OK] program:hello_linux / allocations_within:375000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/number / domains:[number]
 [INFO] manifest_of:hello_linux / dependency:standard/file / domains:[file]
@@ -178,7 +178,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[executable_assembly, calling_assembly, linux_assembly, linux_executable, system_calling, system_assembly, linux_system]
 [INFO] program:hello_linux / exits_with:0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
-[OK] program:hello_linux / allocations_within:390000000
+[OK] program:hello_linux / allocations_within:375000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/number / domains:[number]
 [INFO] manifest_of:hello_linux / dependency:standard/file / domains:[file]
@@ -191,7 +191,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] untested:[] / untested_in:[executable_assembly, calling_assembly, linux_assembly, linux_executable, system_calling, system_assembly, linux_system]
 [INFO] program:hello_linux / exits_with:7
 [OK] word:runnable / bytes:368 / determined:yes
-[OK] program:hello_windows / allocations_within:1230000000
+[OK] program:hello_windows / allocations_within:1000000000
 [INFO] manifest_of:hello_windows / type:https://in-toto.io/Statement/v1 / subject:[hello_windows_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_windows / dependency:standard/number / domains:[number]
 [INFO] manifest_of:hello_windows / dependency:standard/file / domains:[file]
@@ -366,3 +366,4 @@ error: [FAIL] code:goes_in_a_circle / domains:[login, number]
 error: file:login/login.cscl / line:13 / [FAIL] word:number.zero / code:other_domain_named
 [INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }" / file:login_system/interpretation.cscl
 error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]
+[OK] domains / allocations_within:cases/allocations.txt

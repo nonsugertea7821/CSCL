@@ -9,6 +9,22 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
+/-- What the tasks have allocated: Lean counts it for each thread, and the thread that waits for them does not know of it. -/
+initialize allocatedByTasks : IO.Ref Nat ← IO.mkRef 0
+
+/-- Looks for it beside other things, and adds what that took to the count. -/
+def meteredTask (look : Unit → Bool) : BaseIO (Task Bool) := do
+  let task ← IO.asTask do
+    let before ← IO.getNumHeartbeats
+    let found ← IO.lazyPure look
+    let after ← IO.getNumHeartbeats
+    allocatedByTasks.modify (· + (after - before))
+    return found
+  return task.map fun | .ok found => found | .error _ => false
+
+/-- How often was something laid down in memory by this thread and by the tasks so far? The same for the same input, however fast the computer is. -/
+def allocations : BaseIO Nat := return (← IO.getNumHeartbeats) + (← allocatedByTasks.get)
+
 /-- Elaborate; on an error put the environment back. Says whether it went through. -/
 def attempt (stx : TSyntax `command) : CommandElabM Bool := do
   let env ← getEnv
