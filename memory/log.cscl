@@ -761,3 +761,4 @@ doom_carried  = doom_apart { hosts[2..](kernel, _), executes[2..](processor, _),
 borne_breadth = record { saying(must(program[1..] : doom_carried)) }
 breadth_line  = interpretation { because(purpose), saying(must(criterion[all] : criterion { stipulates(_, borne_scale), stipulates(_, borne_breadth) })) }
 breadth_told  = aim { because(purpose), saying(must(program[1..] : doom_carried)) }
+breadth_partial = report { because(breadth_told), saying(program { hosts[2..](kernel, _) }[1..] : program { executes[..1](processor, _) }) }
