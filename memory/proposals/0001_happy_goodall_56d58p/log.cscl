@@ -32,3 +32,4 @@ derived_told = aim { because(cost_derived), saying(must(quantity { confines(ceil
 round_lightened = report { because(purpose), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }) }) }
 case_sought  = report { because(purpose), saying(problem[1..] : problem { optimizes(method, _) }) }
 clash_hastened = report { because(purpose), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _), derives_from[0](_, source) }) }) }
+build_lightened = report { because(purpose), saying(cost[1..] : quantity { reduces(method, _), confines(ceiling, _) }) }

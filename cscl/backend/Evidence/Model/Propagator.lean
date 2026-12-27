@@ -28,7 +28,8 @@ def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
 def PartialModel.byKind (d : PartialModel) (from' : Nat := 0) (m : Std.HashMap Name (Array Nat) := {}) : Std.HashMap Name (Array Nat) :=
   (List.range' from' (d.elements.size - from')).foldl (init := m) fun m i =>
     let k := match d.elements[i]? with | some (.thing n) => n | _ => .anonymous
-    m.insert k ((m.getD k #[]).push i)
+    -- Taken out and put back: an array that the map still held would be copied each time.
+    m.alter k fun l => some ((l.getD #[]).push i)
 def Sight.places (b : Sight) (m : Std.HashMap Name (Array Nat)) (s : Target) : List Nat :=
   (m.getD (if b.numeric s then .anonymous else (b.flat s).1) #[]).toList
 
@@ -66,9 +67,10 @@ partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : Par
   for i in List.range d.elements.size do
     let here := d.at' i
     if here.size < 2 then continue
-    let (_, twice) := here.foldl (init := (({} : Std.HashSet (Name × Bool)), ([] : List (Name × Bool)))) fun (seen, twice) (r, u, _) =>
-      if seen.contains (r, u) then (seen, if twice.contains (r, u) then twice else (r, u) :: twice)
-      else if b.limits.contains (r, u) then (seen.insert (r, u), twice) else (seen, twice)
+    -- However many lines there are at a thing, they are of few morphisms.
+    let (_, twice) := here.foldl (init := (([] : List (Name × Bool)), ([] : List (Name × Bool)))) fun (seen, twice) (r, u, _) =>
+      if seen.contains (r, u) then (seen, if twice.contains (r, u) then twice else (r, u) :: twice) else ((r, u) :: seen, twice)
+    let twice := twice.filter b.limits.contains
     if twice.isEmpty then continue
     let bound := (twice.flatMap fun x => b.limits.getD x []).toArray.qsort (·.1 < ·.1)
     for (_, s, ds) in bound do
@@ -252,20 +254,24 @@ then there is no choice, and it is built. No more is built once there are more t
 partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 60) (most : Option Nat := none) : PartialModel :=
   let d := b.propagate rules d
   if tries == 0 || most.any (· < d.elements.size) then d else
+  -- What a rule can ever have made is seen from the rule alone.
+  let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t
+  let asks := rules.filterMap fun (s, ds) => match ds.filter canMake with | [] => none | es => some (s, es)
+  let kinds := d.byKind
   -- What may turn out to be one that comes by another way is made last.
-  let make (late : Bool) (s : Target) (ds : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
-    guard (ds.any fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t && !d.taken i r u)
+  let make (late : Bool) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
+    guard (es.any fun (.mk _ r u _) => !d.taken i r u)
     guard (b.counts d s i [] true == some true)
-    ds.findSome? fun (.mk q r u t) => do
-      guard (q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t && !d.taken i r u && !d.none'.contains (i, r, u))
+    es.findSome? fun (.mk _ r u t) => do
+      guard (!d.taken i r u && !d.none'.contains (i, r, u))
       guard (b.fellows.contains (r, u) == late)
       guard ((match t with | .con .. => true | _ => false) == true)
       let (d', j) := d.add (.thing (b.flat t).1)
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.
-  let made := [false, true].findSome? fun late => rules.findSome? fun (s, ds) =>
-    let (d', left) := (List.range d.elements.size).foldl (init := (d, tries)) fun (d, left) i =>
-      if left == 0 then (d, left) else match make late s ds d i with | some d => (d, left - 1) | none => (d, left)
+  let made := [false, true].findSome? fun late => asks.findSome? fun (s, es) =>
+    let (d', left) := (b.places kinds s).foldl (init := (d, tries)) fun (d, left) i =>
+      if left == 0 then (d, left) else match make late s es d i with | some d => (d, left - 1) | none => (d, left)
     if left < tries then some (d', left) else none
   match made with | some (d, left) => b.propagateMaking rules d left most | none => d
 
