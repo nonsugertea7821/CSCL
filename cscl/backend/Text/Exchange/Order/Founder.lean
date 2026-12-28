@@ -29,7 +29,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
     IO.FS.writeFile (at' / "en.lexicon") (word ++ "\n")
   lay dir s!"{name}.cscl" "finish = os.ending { os.hands(_, 0) }" "noun finish \"goodbye\" of os.request"
   for s in systems do
-    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = os_{s}.hosted \{ assembly_os.performs(_, {name}.finish) }" "noun runnable \"runnable\" of file.file"
+    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = os_{s}.hosted \{ os_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of file.file"
     IO.FS.createDirAll (root / "expectation" / s!"{name}_{s}")
     IO.FS.writeFile (root / "expectation" / s!"{name}_{s}" / "ends.json") "{ \"exitCode\": 0 }\n"
   return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}] / expected:[{", ".intercalate (systems.map fun s => s!"expectation/{name}_{s}")}]"]

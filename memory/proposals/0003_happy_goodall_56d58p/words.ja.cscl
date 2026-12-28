@@ -16,3 +16,8 @@ verb encoded_by "符号化" suru after o turned ga
 noun integer "整数"
 verb valued_in "数値化" suru after to turned ga
 verb conceptualizes "抽象化" suru after o turned ga
+verb originates_in "由来" suru after ni turned ga
+noun bit_string "ビット列"
+verb operates_on "演算" suru after o turned ga
+verb signifies "意味" suru after o turned ga
+verb split_into "分割" suru after ni turned ga

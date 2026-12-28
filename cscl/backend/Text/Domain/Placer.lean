@@ -158,16 +158,20 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
   return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
 
-/-- The interpretations that stand in the libraries, by the domain each is called by before its own: `os_linux` is one of `os`. -/
+/-- The names written in a source, each as it stands there. -/
+def wordsIn (text : String) : List String :=
+  ((text.map fun c => if nameChar c || c == '.' then c else ' ').splitOn " ").filter fun w => !w.isEmpty && !w.front.isDigit
+
+/-- The interpretations that stand in the libraries, by the domain each is called by before its own: `os_linux` is one of `os`. One that another
+of them rests on is a step on the way there, and none to be chosen. -/
 def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array (String × Array String)) :=
   domains.mapM fun n => do
     let there ← places.filterMapM fun p => do
       let name := s!"{n}_{p.fileName.getD ""}"
-      return if ← (p / name).isDir then some name else none
-    return (n, there)
-
-/-- The names written in a source, each as it stands there. -/
-def wordsIn (text : String) : List String :=
-  ((text.map fun c => if nameChar c || c == '.' then c else ' ').splitOn " ").filter fun w => !w.isEmpty && !w.front.isDigit
+      if !(← (p / name).isDir) then return none
+      let sources := (← (p / name).readDir).filter (·.path.extension == some "cscl")
+      let on := (← sources.mapM fun f => return (wordsIn (← IO.FS.readFile f.path)).map fun w => (w.splitOn ".").headD "").toList.flatten.eraseDups
+      return some (name, on)
+    return (n, (there.filter fun (w, _) => !there.any fun (v, on) => v != w && on.contains w).map (·.1))
 
 end Cscl

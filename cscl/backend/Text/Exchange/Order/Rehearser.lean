@@ -171,7 +171,7 @@ def made (place : Path) : IO (Array String) := do
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare
-  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { assembly_os.performs(_, hello.finish) }\n"
+  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { os_assembly.performs(_, hello.finish) }\n"
   -- What is refused leaves neither the file nor the manifest that stood there.
   let file := place / "hello_linux_7"
   let _ ← again ["write", bare.toString, file.toString]
