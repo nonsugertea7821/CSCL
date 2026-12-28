@@ -173,7 +173,7 @@ def commands (domains program : System.FilePath) (fed : Nat) (of : String) : IO 
       unless wrong.contains one.wrong do wrong := wrong.push one.wrong
   let own ← sources (domains / "assembly")
   let long := lengths ((← sources (domains / of)) ++ own)
-  let does := meanings (← sources (domains / "assembly_cpu"))
+  let does := meanings (← sources (domains / "cpu_assembly"))
   let known := (commandsOf own).filter fun (_, n) => (does.lookup n).isSome
   let mut asked : Array (String × Bool × String) := #[]
   let mut there : Std.HashSet String := {}

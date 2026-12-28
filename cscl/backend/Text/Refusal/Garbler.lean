@@ -13,12 +13,6 @@ def newText (n : Name) (ts : List String) : CommandElabM Unit := do
   for t in ts do
     if b.cuts t.toList then throwError "[FAIL] word:{n} / code:text_made_of_other_texts / text:\"{t}\""
 
-def Text.all : Text → List String
-  | .noun t => [t]
-  | .mark t => [t]
-  | .rule _ => []
-  | .relation y n o => y :: n :: (o.map fun (a, b) => [a, b]).getD []
-
 /-- All that the text of a word can be seen as in a longer one. Nothing is said of the marks and the rules: they are everywhere. -/
 def Book.shapesOf (b : Book) (e : Entry) : Option (List String) := do
   let ts ← match ← e.text with
@@ -37,7 +31,7 @@ def Book.broken (b : Book) (new : Option Entry := none) : Option (Name × String
     | _, _ => false
   -- The ends of a sentence are put together from marks, so they are no pieces of their own.
   let ending (e : Entry) : Bool := e.name.getPrefix == `Mark && e.name.getString!.startsWith "end_"
-  b.all.findSome? fun e => if ending e then none else
+  ((shapes.bind b.showing).getD b.all).findSome? fun e => if ending e then none else
     match ((e.text.map Text.all).getD []).find? fun t => !same e t && b.cuts t.toList (fun o => o.name == e.name || ending o) with
     | some t => some (e.name, s!"text_made_of_other_texts / text:\"{t}\"")
     | none => e.form.bind fun (g, ds) =>

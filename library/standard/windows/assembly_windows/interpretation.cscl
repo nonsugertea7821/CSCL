@@ -1,0 +1,6 @@
+routine  = assembly.vaulting { assembly.before[0](_, assembly.piece) }
+lasting  = assembly.four { assembly.before(_, routine) }
+opening  = assembly.offering { assembly.before(_, lasting) }
+lowered  = windows.quitting[all] : windows.quitting { assembly_calling.carried_by(_, opening) }
+leaving  = assembly.piece { assembly_calling.carried_by(windows.quitting, _) }
+filled   = lasting { assembly.before(leaving, _) }[all] : lasting { assembly.given(_, number.integer { assembly_calling.amounts(leaving { assembly.before(_, _lasting) }, _) }) }

@@ -171,7 +171,7 @@ def made (place : Path) : IO (Array String) := do
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare
-  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { os_assembly.performs(_, hello.finish) }\n"
+  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { assembly_os.performs(_, hello.finish) }\n"
   -- What is refused leaves neither the file nor the manifest that stood there.
   let file := place / "hello_linux_7"
   let _ ← again ["write", bare.toString, file.toString]
@@ -351,7 +351,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(executable.image, _), assembly_linux.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -383,10 +383,10 @@ def supplied (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter fun l => failed l || (l.splitOn "idle:").length > 1).map (·.replace s!"{dir}/" "")
   return out
 
-/-- An interpretation in a library is called by the two domains it joins, that of its library before the other; and it rests on both. -/
+/-- An interpretation in a library is called by the two domains it joins, that of its library after the other; and it rests on both. -/
 def joined (place : Path) : IO (Array String) := do
   let mut out := #[]
-  for name in ["box_crate", "crate_box", "box_start", "box_number"] do
+  for name in ["crate_box", "box_crate", "start_box", "number_box"] do
     let dir := place / s!"joined_{name}"
     freshly dir
     copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
@@ -545,7 +545,7 @@ def rehearse (place : Path) : IO (Array String) := do
   let fars := ["none", "end", "count", "under", "long", "short", "number", "home", "open", "into", "closed"]
   let system := "login_system/interpretation.cscl"
   let all : List (IO (Array String)) :=
-    [said at' "cpu" "cpu" "law", said at' "assembly_cpu" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
+    [said at' "cpu" "cpu" "law", said at' "cpu_assembly" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "cpu") s!"why {← quoted ("cases" / "cpu" / "gets.why")}, {← quoted ("cases" / "cpu" / "keeps.why")}") ["FAIL", "why:"],

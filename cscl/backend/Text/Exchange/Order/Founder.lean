@@ -21,7 +21,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let (root, places) ← placesOf dir
   for n in name :: systems.map (s!"{name}_{·}") do
     if let some p := (← standing places n)[0]? then return fail "already_there" s!"domain:{n} / place:{placeName p}"
-  for n in "os" :: systems.map (s!"{·}_os") do
+  for n in "os" :: systems.map (s!"os_{·}") do
     if (← standing places n).isEmpty then return fail "no_such_domain" s!"name:{n}"
   let lay (at' : System.FilePath) (file line word : String) : IO Unit := do
     IO.FS.createDirAll at'
@@ -29,7 +29,7 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
     IO.FS.writeFile (at' / "en.lexicon") (word ++ "\n")
   lay dir s!"{name}.cscl" "finish = os.ending { os.hands(_, 0) }" "noun finish \"goodbye\" of os.request"
   for s in systems do
-    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = {s}_os.hosted \{ os_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of file.file"
+    lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = os_{s}.hosted \{ assembly_os.performs(_, {name}.finish) }" "noun runnable \"runnable\" of file.file"
     IO.FS.createDirAll (root / "expectation" / s!"{name}_{s}")
     IO.FS.writeFile (root / "expectation" / s!"{name}_{s}" / "ends.json") "{ \"exitCode\": 0 }\n"
   return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}] / expected:[{", ".intercalate (systems.map fun s => s!"expectation/{name}_{s}")}]"]
