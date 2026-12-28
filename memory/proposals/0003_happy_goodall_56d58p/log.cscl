@@ -101,3 +101,5 @@ title_reached = report { because(title_derived), saying(directory { titled_from(
 axis_apart = interpretation { because(title_derived), saying(must(genus[all] : genus { classified_by[..1](_, axis) })) }
 axis_held = report { because(axis_apart), saying(genus[1..] : genus { classified_by[1](_, axis) }) }
 axis_told = aim { because(axis_held), saying(must(genus { embodies(type, _) }[all] : genus { classified_by[..1](_, axis) })) }
+place_self = interpretation { because(title_reached), saying(must(directory { titled_from(_, domain) }[all] : directory { determines[1](genus, _) })) }
+place_checked = report { because(place_self), saying(directory { titled_from(_, domain) }[1..] : directory { determines[1](genus, _) }) }

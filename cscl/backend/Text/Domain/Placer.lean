@@ -82,6 +82,9 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (d', tongue) := d.add (.thing (← word "language"))
   d := d'
   for (n, i) in domains do if inner n then d := d.line describes i tongue
+  -- What tells the place of the domains tells its own.
+  let locates ← word "locates"
+  for (n, i) in domains do if inner n && n == (← word "layout").getString! then for (_, k) in domains do d := d.line locates i k
   for (n, i) in domains do if settling n then
     let (d', j) := d.add (.thing (← word "configuration"))
     d := d'.line settles j i

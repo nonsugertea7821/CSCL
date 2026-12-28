@@ -21,7 +21,8 @@ error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / 
 [YES] why:"every surviving cell which renews a (cell which holds a content) is a surviving cell which holds a content" / reason:[storage.survives]
 [YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
 error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
-[OK] directories:[domain, domain/backend, library, library/standard, configuration]
+[OK] directories:[domain, domain/backend, domain/backend/layout, library, library/standard, configuration]
+[FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
 [OK] cases:73 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]

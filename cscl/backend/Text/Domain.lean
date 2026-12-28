@@ -10,7 +10,8 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
-/-- Where it is told what may stand where. This alone is known beforehand: the names of all other directories are told there. -/
+/-- Where it is told what may stand where. Reading starts here, so this is known beforehand; what is read tells the names
+of all directories, its own too, and that has to be this one. -/
 def layoutAt : System.FilePath := ".." / "domain" / "backend" / "layout"
 
 /-- The directories, by what they show: an object of the layout has one of its name, and a species stands in that of its genus. So a directory is called

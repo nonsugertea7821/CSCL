@@ -64,3 +64,5 @@ noun count "count"
 verb follows "follow" s
 verb allows "allow" s
 noun analysis "analysis" of suite
+verb locates "locate" s
+noun layout "layout" of domain
