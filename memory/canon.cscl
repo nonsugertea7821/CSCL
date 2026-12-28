@@ -53,3 +53,10 @@ live_claim = claim { asserts(patent { affirms(evidence, _) }, _) }
 examined   = must(adopted[all] : technique { examines(record { cites(_, evidence) }, _) })
 clear      = must(live_claim[all] : claim { recites(_, limitation { satisfies[0](adopted, _) }) })
 clearance  = record { saying(must(live_claim[all] : claim { recites(_, limitation { satisfies[0](adopted, _) }) })) }
+
+evaluation, quantity, size, coefficient = object
+incurs      = morphism(evaluation, quantity)
+rated_by    = morphism(quantity, coefficient)
+relates_to  = morphism(coefficient, size)
+
+scaled = must(quantity { incurs(evaluation, _) }[all] : quantity { rated_by[1](_, coefficient { relates_to(_, size) }) })

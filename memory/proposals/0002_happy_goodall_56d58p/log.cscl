@@ -83,3 +83,5 @@ twin_domains = report { because(pattern_wanted), saying(pattern[1..] : pattern {
 growth_wanted = interpretation { because(purpose), saying(must(quantity { varies_with(_, size) }[all] : quantity { estimates(technique, _) })) }
 growth_told = aim { because(growth_wanted), saying(must(quantity { varies_with(_, size) }[all] : quantity { estimates(technique, _) })) }
 growth_measured = report { because(growth_wanted), saying(cost[1..] : quantity { varies_with(_, size), confines[0](ceiling, _) }) }
+scale_wanted = interpretation { because(purpose), saying(must(quantity { incurs(evaluation, _) }[all] : quantity { rated_by[1](_, coefficient { relates_to(_, size) }) })) }
+twin_scaled = report { because(scale_wanted), saying(quantity { incurs(evaluation, _) }[1..] : quantity { reduces(method, _), rated_by(_, coefficient) }) }
