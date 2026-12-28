@@ -326,6 +326,10 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
+[OK] growth:chain / of:read / coefficient_within:215000 / when_doubled_within:125
+[OK] growth:chain / of:write / coefficient_within:6800000 / when_doubled_within:125
+[OK] growth:jumps / of:read / coefficient_within:23000000 / when_doubled_within:205
+[OK] growth:jumps / of:write / coefficient_within:121000000 / when_doubled_within:205
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, linux_assembly.doubts 0, assembly.strays 3, assembly.hides 4, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, linux_assembly.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.strays 3, assembly.hides 4, assembly.begins_at 137, assembly.over_at 139, assembly.slot_of 137, assembly.page_of 0, assembly.exceeds 2]

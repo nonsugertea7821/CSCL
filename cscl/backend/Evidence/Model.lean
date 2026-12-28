@@ -80,16 +80,17 @@ def PartialModel.any (d : PartialModel) (above : Nat := 0) : PartialModel × Nat
   let n := d.unused + 2 * openSpan
   { d with free := n :: d.free }.number (n + above)
 
-/-- What is built as two is one: all lines at `j` are at `i` now. -/
+/-- What is built as two is one: all lines at `j` are at `i` now. Only these two and what is beside `j` are changed. -/
 def PartialModel.join (d : PartialModel) (i j : Nat) : PartialModel :=
   if i == j then d else
   let goes (k : Nat) := if k == j then i else k
-  let lines := d.lines.map fun l => l.map fun (r, u, k) => (r, u, goes k)
-  let both := ((lines.getD i #[]) ++ (lines.getD j #[])).foldl (fun l x => if l.contains x then l else l.push x) #[]
-  let lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+  let once (l : Array (Name × Bool × Nat)) := l.foldl (fun l (r, u, k) => let x := (r, u, goes k); if l.contains x then l else l.push x) #[]
+  let there := d.at' j
+  let both := once (d.at' i ++ there)
+  let lines := there.foldl (fun ls (_, _, k) => if k == i || k == j then ls else ls.modify k once) d.lines
   { d.anew with elements := d.elements.setIfInBounds j (.thing .anonymous), done := {}, whole := {}
-                lines := lines.map fun l => l.foldl (fun l x => if l.contains x then l else l.push x) #[]
-                none' := d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} }
+                lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+                none' := if d.none'.any (·.1 == j) then d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} else d.none' }
 
 /-- Take two for one, if they can be: things of one kind; numbers, if one of them is still open. -/
 def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := do

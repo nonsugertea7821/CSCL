@@ -66,10 +66,11 @@ def Sight.theFellow (b : Sight) (d : PartialModel) (i : Nat) (out : List Nat) (r
     guard (b.counts (if u then d.line r j i else d.line r i j) s i [] true == some true)
     return (j, r', k)
 
-/-- Merging: where the rules allow one line only and there are two, the two things they go to are one. -/
-partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100) : PartialModel := Id.run do
+/-- Merging: where the rules allow one line only and there are two, the two things they go to are one. After
+that it is gone on from the first of what was changed; when the end is reached, all is looked at once more, until nothing is one with another. -/
+partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) : PartialModel := Id.run do
   if tries == 0 || d.apart then return d
-  for i in List.range d.elements.size do
+  for i in List.range' first (d.elements.size - first) do
     let here := d.at' i
     if here.size < 2 then continue
     -- However many lines there are at a thing, they are of few morphisms.
@@ -85,8 +86,8 @@ partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : Par
         if ends.size < 2 || b.counts d s i [] != some true then continue
         let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] == some true
         if let x :: ys := ends.toList then
-          if let some d' := ys.findSome? fun y => d.unify x.2.2 y.2.2 then return b.merge rules d' (tries - 1)
-  return d
+          if let some (d', j) := ys.findSome? fun y => (d.unify x.2.2 y.2.2).map (·, min x.2.2 y.2.2) then return b.merge rules d' (tries - 1) (min i j) true
+  return if again then b.merge rules d (tries - 1) else d
 
 mutual
 /-- Is it told of by something outside of it? -/
