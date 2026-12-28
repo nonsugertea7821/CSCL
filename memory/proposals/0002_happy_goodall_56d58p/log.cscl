@@ -78,3 +78,5 @@ building_resumed = report { because(purpose), saying(technique { resumes(_, mode
 resuming_examined = report { because(patent_heeded), saying(technique { resumes(_, model) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
 settled_examples = record { saying(must(example[all] : example { shelters[1](directory, _) })) }
 order_agreed = interpretation { because(release_last), saying(must(release[all] : release { waits_for(_, settled_examples) })) }
+governs = morphism(law, domain)
+twin_domains = report { because(pattern_wanted), saying(pattern[1..] : pattern { instantiates[2..](law { governs(_, domain) }, _) }) }
