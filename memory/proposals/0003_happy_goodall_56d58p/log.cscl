@@ -108,3 +108,4 @@ growth_narrowed = report { because(laws_revisited), saying(quantity { varies_wit
 cases_reused = report { because(growth_narrowed), saying(evaluation[1..] : evaluation { rechecks(_, model { refutes[0](_, law) }) }) }
 axes_crossed = report { because(axis_apart), saying(species[1..] : species { contrasts[2..](_, species), characterized_by(_, law) }) }
 address_wanted = interpretation { because(axes_crossed), saying(must(species { contrasts(_, species) }[all] : species { characterized_by(_, law) })) }
+address_told = report { because(address_wanted), saying(species { contrasts(_, species) }[1..] : species { characterized_by[2..](_, law) }) }

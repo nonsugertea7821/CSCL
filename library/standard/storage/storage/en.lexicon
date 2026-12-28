@@ -31,3 +31,11 @@ noun volatile "volatile" of memory
 noun ram "RAM" with plural
 noun rom "ROM" with plural
 noun unlocked "unlocked" of place
+noun address "address" with plural
+noun read "read" with plural
+verb located_by "located" done before by
+verb asks_for "ask" s before for
+verb aims_at "aim" s before at
+verb reaches "reach" es
+verb yields "yield" s
+noun direct "direct" of read
