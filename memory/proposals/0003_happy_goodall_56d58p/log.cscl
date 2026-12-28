@@ -21,6 +21,7 @@ operates_on = morphism(processor, bit_string)
 signifies = morphism(bit_string, integer)
 split_into = morphism(bit_string, byte)
 reserved_by = morphism(word, dictionary)
+characterized_by = morphism(species, law)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -73,3 +74,6 @@ title_told = aim { because(title_apart), saying(must(word { reserved_by(_, dicti
 title_doubled = report { because(title_apart), saying(word { reserved_by(_, dictionary) }[1..] : word { names[2..](_, concept) }) }
 canon_held = interpretation { because(title_apart), saying(must(conflict[all] : conflict { rejects(tool, _) })) }
 conflict_missed = report { because(canon_held), saying(conflict[1..] : conflict { rejects[0](tool, _) }) }
+reserved_least = interpretation { because(reserved_apart), saying(must(word { reaches(_, word) }[all] : word { reserved_by[0](_, dictionary) })) }
+species_laws = interpretation { because(reserved_least), saying(must(species[all] : species { characterized_by(_, law) })) }
+species_tried = report { because(species_laws), saying(species[1..] : species { characterized_by(_, law) }) }
