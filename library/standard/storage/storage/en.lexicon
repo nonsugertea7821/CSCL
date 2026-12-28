@@ -21,3 +21,13 @@ noun durable "durable" of storage
 noun survivor "surviving" of cell
 noun idle "idle" of cell
 noun lasting "lasting" of place
+noun name "name" with plural
+verb found_by "found" done before by
+noun memory "memor" with plural_ies
+noun file "file" with plural
+noun writable "writable" of memory
+noun read_only "read-only" of memory
+noun volatile "volatile" of memory
+noun ram "RAM" with plural
+noun rom "ROM" with plural
+noun unlocked "unlocked" of place

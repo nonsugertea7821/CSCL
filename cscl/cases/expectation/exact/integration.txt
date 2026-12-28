@@ -17,15 +17,21 @@ error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / 
 [YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[cpu.law_1, cpu.law_3, cpu.law_11, cpu.law_12]
 [YES] why:"every untouched cell is an untouched cell which contains a (number which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_9]
 [INFO] asked_of:storage
-[INFO] facts:10 / hold_together:yes
+[INFO] facts:11 / hold_together:yes
 [YES] why:"every surviving cell which renews a (cell which holds a content) is a surviving cell which holds a content" / reason:[storage.survives]
 [YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
+[YES] why:"every RAM is a writable memory" / reason:[]
+[YES] why:"every cell which stands at a (place which lies in a read-only memory) is a cell which no write fills" / reason:[storage.unwritten]
+error: [FAIL] why:"every read-only memory is a volatile memory" / code:does_not_follow / case:[storage.endures(storage.storage.1, storage.outage.1), storage.locks(storage.storage.1, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
+error: [FAIL] why:"every read-only memory is a ROM" / code:does_not_follow / case:[storage.locks(storage.storage.1, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
 error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
+error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1)]
+error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / case:[storage.lies_in(storage.place.1, storage.storage.1)]
 [OK] directories:[domain, domain/backend, domain/backend/layout, library, library/standard, configuration]
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
-[OK] cases:73 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:79 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
