@@ -49,6 +49,8 @@ structure Snapshot where
   glanced : Std.HashMap Nat Nat := {}
   /-- When it was last looked whether two of them are one. -/
   joined : Nat := 0
+  /-- What a thing is told to lack, and what is around it, where that is seen only when all else is told. -/
+  barring : Array (Nat × Dif × List Nat) := #[]
   /-- When it was last looked what each rule has to have made; one that is made last has the odd number. -/
   sought : Std.HashMap Nat Nat := {}
   /-- The things by what they are, and how many of them were laid out so. -/
@@ -161,6 +163,7 @@ def PartialModel.join (d : PartialModel) (i j : Nat) : PartialModel :=
   let d : PartialModel := { d with
     clock, changed, unified := clock, elements := d.elements.setIfInBounds j (.thing .anonymous)
     lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+    barring := if d.barring.isEmpty then d.barring else d.barring.map fun (k, e, out) => (goes k, e, out.map goes)
     none' := if lacks.isEmpty then d.none' else d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} }
   (d.mark i).lose i
 

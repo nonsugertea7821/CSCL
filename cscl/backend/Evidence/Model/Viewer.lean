@@ -75,6 +75,8 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
     return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
   -- Most of what is looked at has no such line at all: that is seen first.
   if q.wantsSome && !b.isNext r && !lineFrom (d.at' i) r u 0 then return false
+  -- What it was told to lack it lacks, whatever is still to come.
+  if sure && q == .no && !d.barring.isEmpty && d.barring.any (fun (k, e, _) => k == i && (Target.con .anonymous [e]).beq (.con .anonymous [dif])) then return true
   -- Of the numbers a line goes to, where none is left to be built, it is seen which are not among them.
   let seen := match t with | .lit _ => d.isWhole i r u && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.elements[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
   if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen then

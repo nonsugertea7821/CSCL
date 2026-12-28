@@ -57,6 +57,15 @@ def Sight.places (b : Sight) (d : PartialModel) (k : Nat) (s : Target) (close : 
     if l.size < few.size then (l, true) else (few, rarer)
   if rarer then few.qsort (· < ·) else few
 
+mutual
+/-- Is a thing of this kind for what it does not have? -/
+partial def Sight.lacking (b : Sight) (t : Target) : Bool := match t with
+  | .word _ | .con .. => (b.flat t).2.any b.lackingDif
+  | _ => false
+partial def Sight.lackingDif (b : Sight) : Dif → Bool
+  | .mk q _ _ t => (q == .no && b.isWord t && !b.numeric t) || b.lacking t
+end
+
 /-- Are as many lines there as the rules allow? Then what is asked is asked of the one that is there, and no line is added. -/
 def Sight.fullAt (b : Sight) (_rules : List (Target × List Dif)) (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool :=
   let here := ((d.at' i).filter fun (x, y, _) => x == r && y == u).size
@@ -70,7 +79,7 @@ def Sight.theOne (b : Sight) (_rules : List (Target × List Dif)) (d : PartialMo
   let same (x y : Dif) := (Target.con (b.flat t).1 [x]).beq (.con (b.flat t).1 [y])
   (b.limits.getD (r, u) []).findSome? fun (_, s, ds) => ds.findSome? fun (.mk q r' u' t') =>
     if r' == r && u' == u && q.bounds.2 == some 1 && !b.isWord t' && (b.flat t').2.all (fun x => has.any (same x)) && b.counts d s i [] == some true then
-      (d.at' i).toList.findSome? fun (x, y, j) => if x == r && y == u && b.counts d t' j [i] == some true then some j else none
+      (d.at' i).toList.findSome? fun (x, y, j) => if x == r && y == u && b.counts d t' j [i] (b.lacking t') == some true then some j else none
     else none
 
 /-- What a line leads to shares a third thing with where it comes from, and of its kind the rules allow that thing one only: if it is
@@ -86,8 +95,9 @@ def Sight.theFellow (b : Sight) (d : PartialModel) (i : Nat) (out : List Nat) (r
     return (j, r', k)
 
 /-- Merging: where the rules allow one line only and there are two, the two things they go to are one. After
-that it is gone on from the first of what was changed; when the end is reached, all is looked at once more, until nothing is one with another. -/
-partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) (close : Bool := false) : PartialModel := Id.run do
+that it is gone on from the first of what was changed; when the end is reached, all is looked at once more, until nothing is one with another.
+`late`: what a thing does not have by now it is without. -/
+partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) (close : Bool := false) (late : Bool := false) : PartialModel := Id.run do
   if tries == 0 || d.apart then return d
   let close := close && 0 < d.joined && d.base ≤ d.joined
   for i in [first:d.elements.size] do
@@ -106,10 +116,11 @@ partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : Par
         if q.bounds.2 != some 1 || !twice.contains (r, u) then continue
         let ends := here.filter fun (x, y, _) => x == r && y == u
         if ends.size < 2 || b.counts d s i [] != some true then continue
-        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] == some true
+        -- What is one of them only for not having something is so once that is told: as yet it may still come to have it.
+        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] (!late && b.lacking t) == some true
         if let x :: ys := ends.toList then
-          if let some (d', j) := ys.findSome? fun y => (d.unify x.2.2 y.2.2).map (·, min x.2.2 y.2.2) then return b.merge rules d' (tries - 1) (min i j) true close
-  return if again then b.merge rules d (tries - 1) (close := close) else { d with joined := d.clock }
+          if let some (d', j) := ys.findSome? fun y => (d.unify x.2.2 y.2.2).map (·, min x.2.2 y.2.2) then return b.merge rules d' (tries - 1) (min i j) true close late
+  return if again then b.merge rules d (tries - 1) (close := close) (late := late) else { d with joined := d.clock }
 
 mutual
 /-- Is it told of by something outside of it? -/
@@ -145,6 +156,8 @@ partial def Sight.construct (b : Sight) (t : Target) (i : Nat) (out : List Nat) 
   -- How many numbers there are is told last: those that are told of count among them.
   let (counted, told) := told.partition fun (.mk q _ _ t) => 0 < q.bounds.1 && b.isWord t && b.numeric t
   let lacks := (b.flat t).2.filter fun (.mk q _ _ t) => q == .no && !b.isWord t
+  let open' := lacks.filter fun (.mk _ _ _ t) => !b.numeric t && b.lacking t
+  let d := if branching && !open'.isEmpty then { d with barring := d.barring ++ open'.toArray.map (i, ·, out) } else d
   (exact ++ told ++ counted ++ plain).foldlM (init := d) fun d (.mk q r u t) => do
     guard (b.ends.contains r)
     if b.isOrder r then
@@ -332,14 +345,13 @@ partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)
 def Sight.numericEnd (b : Sight) (r : Name) (u : Bool) : Bool :=
   !u && (b.ends[r]?).any fun (_, y) => b.numeric (.word y)
 
-mutual
-/-- Is a thing of this kind for what it does not have? -/
-partial def Sight.lacking (b : Sight) (t : Target) : Bool := match t with
-  | .word _ | .con .. => (b.flat t).2.any b.lackingDif
-  | _ => false
-partial def Sight.lackingDif (b : Sight) : Dif → Bool
-  | .mk q _ _ t => (q == .no && b.isWord t && !b.numeric t) || b.lacking t
-end
+/-- Of what `i` falls under it only for not having it: at which thing, and along which line. -/
+partial def Sight.lacks (b : Sight) (d : PartialModel) (t : Target) (i : Nat) : List (Nat × Name × Bool) := match t with
+  | .word _ | .con .. => (b.flat t).2.flatMap fun (.mk q r u t) =>
+    if q == .no && b.isWord t && !b.numeric t then [(i, r, u)]
+    else if 0 < q.bounds.1 && b.lacking t then (d.at' i).toList.flatMap fun (r', u', j) => if r' == r && u' == u then b.lacks d t j else []
+    else []
+  | _ => []
 
 /-- All that is before `i` along a line, or after it. -/
 partial def PartialModel.along (d : PartialModel) (r : Name) (u : Bool) (i : Nat) (seen : List Nat := []) : List Nat :=
@@ -371,6 +383,15 @@ def Sight.joined (b : Sight) (rules : List (Target × List Dif)) (d : PartialMod
           b.counts d t j [i] == some true && !b.barred rules (if u then d.line r j i else d.line r i j) j
         return if u then d.line r j i else d.line r i j
 
+/-- What is told not to go to such a thing goes to one as long as that does not have something: then it is given the first that it may still have. -/
+def Sight.apartBy (b : Sight) (d : PartialModel) : Option PartialModel :=
+  d.barring.toList.findSome? fun (i, .mk _ r u t, out) => (d.at' i).toList.findSome? fun (r', u', j) => do
+    guard (r' == r && u' == u && b.counts d t j (i :: out) == some true)
+    let (y, r2, u2) ← (b.lacks d t j).find? fun x => !d.none'.contains x
+    let (x, z) ← b.ends[r2]?
+    let (d', n) := d.add (.thing (b.flat (.word (if u2 then x else z))).1)
+    return if u2 then d'.line r2 n y else d'.line r2 y n
+
 mutual
 /-- Branching: propagate, and where a rule asks for something that nothing tells of, make it up: first by what holds as long as there is no
 more than is built, then a new thing, then a number. What comes out is one case of many; it has to be looked at whether the rules hold. -/
@@ -379,37 +400,55 @@ partial def Sight.branch (b : Sight) (rules : List (Target × List Dif)) (d : Pa
   if tries == 0 || most < d.elements.size then return d
   let d := d.sorted
   -- What a rule still asks for, and of what. A rule for what has none of something waits until all else is built: till then there may be one.
-  let asked (late : Bool) := rules.zipIdx.flatMap fun ((s, ds), k) => let lacks := b.lacking s
+  let asked (late : Bool) : List (Target × Nat × Dif × List Nat) := rules.zipIdx.flatMap fun ((s, ds), k) => let lacks := b.lacking s
     if late && !lacks then [] else
     -- Only for what is still asked for something is laid down: most are done, and to list them each time would grow with the square of how many are.
     (b.places d k s).foldr (init := []) fun i rest =>
       if !d.isDone k i false && b.counts d s i [] == some true && (!lacks || (b.counts d s i [] true == some true) != late) then
         ds.foldr (init := rest) fun e@(.mk q r u t) rest =>
-          if 0 < q.bounds.1 && !b.isGiven r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false then (i, e, []) :: rest else rest
+          if 0 < q.bounds.1 && !b.isGiven r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false then (s, i, e, []) :: rest else rest
       else rest
-  let first := asked false
+  let first := (asked false).map (·.2)
   if let some d := b.branchOn rules d first tries fresh false most then return d
   let late := asked true
+  -- What holds only for something that is not there waits as long as that is asked for as well: else it is laid down and does not hold any more.
+  let places := Std.HashSet.ofList (late.map fun (_, i, .mk _ r u _, _) => (i, r, u))
+  let ready := late.filter fun (s, i, .mk _ r u _, _) => (b.lacks d s i).all fun x => x == (i, r, u) || !places.contains x
+  let late := (if ready.isEmpty then late else ready).map (·.2)
   -- What is told to have none comes before what has none as yet.
   let sure (i : Nat) := rules.any fun (s, _) => b.lacking s && b.counts d s i [] == some true &&
     (b.flat s).2.any fun (.mk q r u t) => q == .no && b.isWord t && !b.numeric t && d.none'.contains (i, r, u)
   let (told, open') := late.partition fun (i, _, _) => sure i
   if let some d := b.branchOn rules d told tries fresh false most then return d
   if let some d := b.joined rules d then return b.branch rules d (tries - 1) fresh most
-  return (b.branchOn rules d (first ++ told ++ open') tries fresh (most := most)).getD d
+  if let some d := b.branchOn rules d (first ++ told ++ open') tries fresh (most := most) then return d
+  -- Nothing more comes to them: what has not got something by now is without it.
+  let e := b.merge rules d (late := true)
+  if e.unified != d.unified then return b.branch rules e (tries - 1) fresh most
+  return match b.apartBy d with | some d => b.branch rules d (tries - 1) fresh most | none => d
 /-- The next choice for what is asked for, and what comes after it. -/
 partial def Sight.branchOn (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (asks : List (Nat × Dif × List Nat)) (tries : Nat) (fresh : Bool) (numbers : Bool := true) (most : Nat := 150) : Option PartialModel := Id.run do
   let still (d : PartialModel) (i : Nat) (out : List Nat) : Dif → Bool := fun (.mk q r u t) => b.countsDif d (.mk (.least q.bounds.1) r u t) i out false == some false
   -- Where the rules allow no other thing than the one that is there, what is asked of it is asked in its place.
+  let there (i : Nat) (r : Name) (u : Bool) (t : Target) : Option Nat := if b.isWord t then none else (b.theOne rules d i r u t).orElse fun _ =>
+    if d.apart || !b.fullAt rules d i r u then none else ((d.at' i).find? fun (r', u', _) => r' == r && u' == u).map (·.2.2)
   let rec within (deep : Nat) (i : Nat) (dif : Dif) (out : List Nat) : List (Nat × Dif × List Nat) := match deep, dif with
     | deep + 1, .mk _ r u t =>
-      let y := if b.isWord t then none else (b.theOne rules d i r u t).orElse fun _ => if d.apart || !b.fullAt rules d i r u then none else
-        ((d.at' i).find? fun (r', u', _) => r' == r && u' == u).map (·.2.2)
-      match y with
+      match there i r u t with
       | some y => if b.numericEnd r u then [(i, dif, out)] else
         ((b.flat t).2.filter fun e => (match e with | .mk q r' _ _ => 0 < q.bounds.1 && !b.isGiven r') && still d y (i :: out) e).flatMap (within deep y · (i :: out))
       | none => [(i, dif, out)]
     | 0, _ => [(i, dif, out)]
+  -- What it is asked not to have is told of it as well.
+  let rec bare (deep : Nat) (i : Nat) (dif : Dif) : List (Nat × Name × Bool) := match deep, dif with
+    | deep + 1, .mk _ r u t => match there i r u t with
+      | some y => if b.numericEnd r u then [] else (b.flat t).2.flatMap fun e@(.mk q r' u' t') =>
+        if q == .no && b.isWord t' && !b.numeric t' then (if d.none'.contains (y, r', u') then [] else [(y, r', u')])
+        else if 0 < q.bounds.1 && !b.isGiven r' then bare deep y e else []
+      | none => []
+    | 0, _ => []
+  let bared := asks.flatMap fun (i, dif, _) => bare 9 i dif
+  if !bared.isEmpty then return some (b.branch rules (bared.foldl (fun d (y, r, u) => d.never y r u) d) (tries - 1) fresh most)
   let open' := asks.flatMap fun (i, dif, out) => within 9 i dif out
   let one (d : PartialModel) (i : Nat) (out : List Nat) (r : Name) (u : Bool) (t : Target) : Option PartialModel :=
     match (b.solve t (some i :: out.map some)).run d with
