@@ -41,3 +41,9 @@ verb runs "run" s
 verb probes "probe" s
 verb targets "target" s
 noun asking "asking" of case
+verb feeds "feed" s
+verb judges "judge" s
+verb limits "limit" s
+verb expects "answer" s before for
+noun input "input" of case
+noun exact "exact" of case

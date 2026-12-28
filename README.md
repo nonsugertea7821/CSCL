@@ -113,9 +113,9 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違ってもほぼ同じ値になります（同じ計算機での差は 0.01% 未満）。リポジトリの検査は、書き出し、領域を 1 つ読むこと、質問への答え、記録の突き合わせの計算量を、`cscl/cases/ceiling/allocations.txt` の上限と比べ、超えたら落とします。行に数が 2 つあるものは、固定の分と、読んだ語 1 つごとの分です。`why` だけは、答えが出た時点で残りの仕事を打ち切るので、同じ入力でも値が変わります。
+`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違ってもほぼ同じ値になります（同じ計算機での差は 0.01% 未満）。リポジトリの検査は、書き出し、領域を 1 つ読むこと、質問への答え、記録の突き合わせの計算量を、`cscl/cases/expectation/bound/allocations.txt` の上限と比べ、超えたら落とします。行に数が 2 つあるものは、固定の分と、読んだ語 1 つごとの分です。`why` だけは、答えが出た時点で残りの仕事を打ち切るので、同じ入力でも値が変わります。
 
-増え方も確かめます。命令の数（16・32・64）と分岐の数（2・4・8）を倍にしながら読み取りと書き出しの計算量を測り、1 つ増えるごとの計算量（比例係数）と、大きさを倍にしたときにその係数が何倍になるか（100 分の 1 単位。比例なら 100、2 乗なら 200）を、`cscl/cases/ceiling/growth.txt` の上限と比べます。
+増え方も確かめます。命令の数（16・32・64）と分岐の数（2・4・8）を倍にしながら読み取りと書き出しの計算量を測り、1 つ増えるごとの計算量（比例係数）と、大きさを倍にしたときにその係数が何倍になるか（100 分の 1 単位。比例なら 100、2 乗なら 200）を、`cscl/cases/expectation/bound/growth.txt` の上限と比べます。
 
 部品がファイルに高々 1 つであることは、法則に書かなくても、次に来る部品が 1 つであることから導きます（`Sight.single`）。使う前提は、各部品の前に来るものは高々 1 つ、続く部品は同じファイルに入る、部品の入るファイルは高々 1 つ、の 3 つです。次の部品の中身は見ません。導ける法則を書くと、`already_follows` と告げます。
 
@@ -135,13 +135,13 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 解釈そのものが現実と合っているかは、道具には確かめられません。マニフェストは、ファイルをどう作ったかだけを語り、動かしてどうだったかは語りません。構成（`configuration/` の領域）を `domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。領域やライブラリは単独では動かないので、それだけを読んだときは出ません。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
 
-共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/program/hello/`](cscl/cases/program/hello/) と、次の 3 つです。
+共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/input/domain/write/hello/`](cscl/cases/input/domain/write/hello/) と、次の 3 つです。
 
 | 原稿 | すること |
 |---|---|
-| [`cscl/cases/program/echo.cscl`](cscl/cases/program/echo.cscl) | 標準入力を、尽きるまで標準出力に写す（繰り返しと分かれ道） |
-| [`cscl/cases/program/tell.cscl`](cscl/cases/program/tell.cscl) | 渡された引数を書く（文字の列を終わりまで辿る） |
-| [`cscl/cases/program/pair.cscl`](cscl/cases/program/pair.cscl) | 2 つの引数を `:` でつないで書く（呼び出しと、ファイルの中の文字） |
+| [`cscl/cases/input/domain/write/echo.cscl`](cscl/cases/input/domain/write/echo.cscl) | 標準入力を、尽きるまで標準出力に写す（繰り返しと分かれ道） |
+| [`cscl/cases/input/domain/write/tell.cscl`](cscl/cases/input/domain/write/tell.cscl) | 渡された引数を書く（文字の列を終わりまで辿る） |
+| [`cscl/cases/input/domain/write/pair.cscl`](cscl/cases/input/domain/write/pair.cscl) | 2 つの引数を `:` でつないで書く（呼び出しと、ファイルの中の文字） |
 
 ### 命令の一覧
 
@@ -222,7 +222,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
-| `cscl/cases/` | 検査の入力と、期待する結果。`source`（原稿 1 つを読む検査）、`question`（標準ライブラリの領域への質問。領域の名前のディレクトリに置けば聞かれる）、`domain`（検査用の領域）、`program`（書き出して動かすもの）、`result`（領域の検査全体の期待値）、`ceiling`（計算量の上限）。この置き方も `domain/backend/layout/` の規範で確かめる |
+| `cscl/cases/` | 検査のテストケース。`input` は与えるもの（`source` は原稿 1 つ、`domain` は領域で、`read` は読む、`ask` は質問する、`write` は書き出して動かす）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`ask/領域名/` に置いた質問は、そのまま聞かれる。この置き方も `domain/backend/layout/` の規範で確かめる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 

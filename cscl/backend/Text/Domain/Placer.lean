@@ -158,10 +158,10 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
   return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
 
-/-- Where the cases of the checks stand is held against the same norms. `cases`: the files, each by its way from where they all are, the first step of
-which is its suite. `suites`: those that the checks run. What stands in the suite `asked` is put to the domain its directory has the name of; `domains`:
-those that the standard library supplies. -/
-def casesPlaced (cases suites : Array String) (asked : String) (domains : Array String) : CommandElabM Unit := do
+/-- Where the cases of the checks stand is held against the same norms. `cases`: the files, each by its way from where they all are. `suites`: those
+that the checks run, by theirs: each step on it is a difference, and tells what the suite does. What is asked is put to the domain that the
+directory has the name of; `domains`: those that the standard library supplies. An exact expectation has the way of the input it is of. -/
+def casesPlaced (cases suites domains : Array String) : CommandElabM Unit := do
   let space ← getCurrNamespace
   let (book, rules) ← layout
   let word (s : String) : CommandElabM Name := do
@@ -176,27 +176,37 @@ def casesPlaced (cases suites : Array String) (asked : String) (domains : Array 
     let (d', i) := d.add (.thing (← word "domain"))
     d := d'.line (← word "supplies") library i
     supplied := supplied.push (n, i)
+  let steps (s : String) : List String := s.splitOn "/"
   let mut there : Array (String × Nat) := #[]
   let mut placed : Array (String × Nat) := #[]
   for c in cases do
     let (d', i) := d.add (.thing (← word "case"))
     d := d'
-    placed := placed.push (s!"case:{c}", i)
-    let s :: next :: below := c.splitOn "/" | continue
-    let j ← match there.find? (·.1 == s) with
+    placed := placed.push (c, i)
+    let known := suites.find? fun s => c.startsWith s!"{s}/"
+    let own := known.getD ("/".intercalate (steps c).dropLast)
+    if own.isEmpty then continue
+    let j ← match there.find? (·.1 == own) with
       | some (_, j) => pure j
       | none =>
         let (d', j) := d.add (.thing (← word "suite"))
         d := d'
-        if suites.contains s then d := d.line (← word "runs") tongue j
-        if s == asked then d := d.line (← word "probes") j library
-        there := there.push (s, j)
+        if known.isSome then d := d.line (← word "runs") tongue j
+        for (step, does) in [("input", "feeds"), ("expectation", "judges"), ("bound", "limits")] do
+          if (steps own).contains step then d := d.line (← word does) j tongue
+        if (steps own).contains "ask" then d := d.line (← word "probes") j library
+        there := there.push (own, j)
         pure j
     d := d.line (← word "belongs_to") i j
-    if s == asked && !below.isEmpty then if let some (_, k) := supplied.find? (·.1 == next) then d := d.line (← word "targets") i k
+    if (steps own).contains "ask" then
+      if let some (_, k) := supplied.find? (·.1 == (steps c).getD (steps own).length "") then d := d.line (← word "targets") i k
+  for (e, i) in placed do if e.startsWith "expectation/exact/" then
+    let way := (((e.drop "expectation/exact/".length).toString.splitOn ".").headD "")
+    for (c, j) in placed do
+      if c.startsWith s!"input/{way}." || c.startsWith s!"input/{way}/" then d := d.line (← word "expects") i j
   let placement : Placed := { book, rules, model := d, claims := #[], domains := #[], libraries := #[], relations := #[], unchosen := #[], idle := #[] }
   let mut broken := false
-  for (what, i) in placed ++ there.map fun (s, j) => (s!"suite:{s}", j) do for r in rules do
+  for (what, i) in (placed.map fun (c, i) => (s!"case:{c}", i)) ++ there.map fun (s, j) => (s!"suite:{s}", j) do for r in rules do
     if r.what.all && placement.is r.what.subject i && placement.is r.what.says i == r.what.denied then
       broken := true
       logError m!"[FAIL] {what} / code:norm_not_met / norm:{r.name.said}"

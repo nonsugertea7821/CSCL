@@ -64,7 +64,7 @@ def Case.outcome (c : Case) : IO (Array String) := do
   let more := (c.asked.map fun a => s!" ask {", ".intercalate (((a.splitOn "\n").filter (!·.isEmpty)).map String.quote)}").getD ""
   shaped ["dict/ja.cscl", c.lean] [c.source] [c.words] s!"{if c.shown then " show" else ""}{(c.kind.map (" reconcile " ++ ·)).getD ""}{more}"
 
-def sourceCases : Path := "cases" / "source"
+def sourceCases : Path := "cases" / "input" / "source"
 
 def caseOf (name : String) : IO Case := do
   let own := sourceCases / s!"{name}.ja.cscl"
@@ -80,7 +80,7 @@ def differing (code of : String) (want found : Array String) : Array String :=
     (bad.extract 0 10).flatMap (fun i => #[s!"wanted:{want[i]?.getD "nothing"}", s!"found:{found[i]?.getD "nothing"}"]) |>.push s!"[FAIL] check:language / code:{code} / of:{of} / lines:{bad.size}"
 
 /-- What is to come out of a source. -/
-def expected (name : String) : IO (Array String) := IO.FS.lines (sourceCases / s!"{name}.txt")
+def expected (name : String) : IO (Array String) := IO.FS.lines ("cases" / "expectation" / "exact" / "source" / s!"{name}.txt")
 
 /-- The same with every name replaced by one that means nothing in any language, also those of the words of Lean: the outcome has to be the same
 but for the names. What English (or Japanese) makes one feel in a name has no part in it. -/
@@ -128,7 +128,7 @@ def test (place : Path) : IO (Array String) := do
   let inTest (f : Path) := f.components.contains "Test"
   let shapes := ["texts", "shape", "comment", "shape_refused", "ends", "memory", "invariant", "outside", "moved_pair", "moved_group", "moved_turn", "breaks", "reconcile"]
   let all : List (IO (Array String)) :=
-    (do return differing "case_differs" "domains" (← IO.FS.lines ("cases" / "result" / "domains.txt")) (← rehearse (place / "domains"))) ::
+    (do return differing "case_differs" "domains" (← IO.FS.lines ("cases" / "expectation" / "exact" / "domain.txt")) (← rehearse (place / "domains"))) ::
     shapes.map (fun n => do return differing "shape_differs" n (← expected n) (← (← caseOf n).outcome)) ++
     ["shape", "shape_refused", "ends", "memory", "outside"].map (nameless place) ++ (files.toList.filter inTest).map tested
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one

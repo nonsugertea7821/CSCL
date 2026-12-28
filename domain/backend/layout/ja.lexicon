@@ -41,3 +41,9 @@ verb runs "実行" suru after o turned ga
 verb probes "調べ" iru after o turned ga
 verb targets "対象と" suru after o turned ga
 noun asking "質問する" of case
+verb feeds "入力" suru after ni turned ga
+verb judges "判定" suru after o turned ga
+verb limits "制限" suru after o turned ga
+verb expects "期待" suru after o turned ga
+noun input "入力用の" of case
+noun exact "一致を求める" of case

@@ -68,7 +68,7 @@ def run (text : String) (name : Name := `asked) (keep : Option System.FilePath :
 
 /-- What may be allocated, for each program that is written, each domain that is read and each kind of question: so much, and so much more for each word that is read. -/
 def ceilings : IO (Array (String × Nat × Nat)) := do
-  return (← IO.FS.lines ("cases" / "ceiling" / "allocations.txt")).filterMap fun l => match l.splitOn " " with
+  return (← IO.FS.lines ("cases" / "expectation" / "bound" / "allocations.txt")).filterMap fun l => match l.splitOn " " with
     | [p, n] => n.toNat?.map (p, ·, 0)
     | [p, n, k] => return (p, ← n.toNat?, ← k.toNat?)
     | _ => none
@@ -83,7 +83,7 @@ def allocationBoundCheck (files : Array System.FilePath) : IO (Array String) := 
     let ceiling := (ceilings.find? (·.1 == of)).orElse fun _ => if of.startsWith "domain:" then ceilings.find? (·.1 == "domain:other") else none
     match ceiling, found with
     | some (_, base, each), some found => if base + each * size < found then out := out.push s!"[FAIL] of:{of} / code:above_ceiling / allocations:{found} / ceiling:{base + each * size}"
-    | none, _ => out := out.push s!"[FAIL] of:{of} / code:no_ceiling / file:cases/ceiling/allocations.txt"
+    | none, _ => out := out.push s!"[FAIL] of:{of} / code:no_ceiling / file:cases/expectation/bound/allocations.txt"
     | _, none => out := out.push s!"[FAIL] of:{of} / code:not_counted"
   return out
 
@@ -95,8 +95,9 @@ def shaped (tongues sources words : List System.FilePath) (then' : String) (boun
   let said ← memoized (joinedInputs (text :: there)) none (run text)
   if bounded then return said ++ (← allocationBoundCheck #[← costFile text]) else return said
 
-/-- The suites that the checks run, each a directory of `cases`; in the second the domains of the standard library are asked. -/
-def suites : List String := ["source", "question", "domain", "program", "result", "ceiling"]
+/-- The suites that the checks run, each by its way down from `cases`, one difference at a time: what is given or what is to come of it; then a
+source or a domain, and what is done with it; or whether it is to be the same or no more. -/
+def suites : List String := ["input/source", "input/domain/read", "input/domain/ask", "input/domain/write", "expectation/exact", "expectation/bound"]
 
 /-- Holds where the cases stand against the layout: those that are there, and `more`. What is there is a part of what is asked, so that no answer is
 kept of what stood otherwise. -/
@@ -110,7 +111,7 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let domains := sorted (← libraries.flatMapM fun l => return (← l.path.readDir).map (·.fileName))
   let quoted (l : List String) : String := ", ".intercalate (l.map String.quote)
   let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", ".." / "domain" / "backend" / "layout" / "layout.cscl", ".." / "domain" / "backend" / "layout" / "en.lexicon"]
-  let text := asking s!"{dictionaries "en"}#cases {quoted cases} run {quoted suites} ask {(suites.getD 1 "").quote} of {quoted domains}"
+  let text := asking s!"{dictionaries "en"}#cases {quoted cases} run {quoted suites} of {quoted domains}"
   return (← memoized (joinedInputs (text :: (← read.mapM IO.FS.readFile))) none (run text)).filter fun l => !l.startsWith "[OK] record:"
 
 def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]

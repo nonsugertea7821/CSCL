@@ -90,3 +90,5 @@ cases_apart = interpretation { because(purpose), saying(must(directory { shelter
 cases_sorted = report { because(cases_apart), saying(directory { shelters(_, example) }[1..] : directory { displays[1](_, genus) }) }
 cases_governed = interpretation { because(cases_apart), saying(must(directory { shelters(_, example) }[all] : directory { constrains(law, _) })) }
 cases_held = report { because(cases_governed), saying(directory { shelters(_, example) }[all] : directory { constrains(law, _) }) }
+genus_first = interpretation { because(cases_governed), saying(must(directory[all] : directory { displays[1](_, genus) })) }
+genus_followed = report { because(genus_first), saying(directory { shelters(_, example) }[all] : directory { displays[1](_, genus) }) }

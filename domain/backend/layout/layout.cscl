@@ -24,6 +24,8 @@ belongs_to = morphism(case, suite)
 runs    = morphism(language, suite)
 probes  = morphism(suite, library)
 targets = morphism(case, domain)
+feeds, judges, limits = morphism(suite, language)
+expects = morphism(case, case)
 
 interpretation = record { spans[2..](_, domain) }
 apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
@@ -57,7 +59,11 @@ chosen    = must(settling[all] : settling { rests_on[0](_, contested { construes
 supplied = relation { relates(domain { supplies(library, _) }, _) }
 earned   = must(supplied[all] : supplied { employs(record { bears(domain { relates(_, _supplied) }, _) }, _) })
 
+input   = case { belongs_to(_, suite { feeds(_, language) }) }
+exact   = case { belongs_to(_, suite { judges(_, language), limits[0](_, language) }) }
 asking  = case { belongs_to(_, suite { probes(_, library) }) }
 grouped = must(case[all] : case { belongs_to[1](_, suite) })
 planned = must(suite[all] : suite { runs(language, _) })
 aimed   = must(asking[all] : asking { targets[1](_, domain { supplies(standard, _) }) })
+awaited = must(input[all] : input { expects[1](exact, _) })
+justified = must(exact[all] : exact { expects(_, input) })
