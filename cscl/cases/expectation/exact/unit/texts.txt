@@ -18,6 +18,6 @@ error: line:20 / [FAIL] word:Memory.inner / code:says_nothing
 [SHOW] word:long / reads:ある「どの英字も含まない文字列」を超える文字列 / such_as:[exceeds(string.2, string.1)]
 [SHOW] word:knot / reads:あるわにからまる文字列 / such_as:[tangles_in(string.1, ring.1)]
 [INFO] uses:5 / limit:7 / of:piece / reaches:5 / limit:59 / of:piece
-[INFO] facts:3 / hold_together:yes / size:1
+[INFO] facts:3 / hold_together:yes
 [YES] どの回文もある回文を返す文字列だ / from:[]
 [NO] あるある紙に載るどの英字も含まない文字列はどの紙にも載らない文字列だ / from:[]

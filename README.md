@@ -61,7 +61,7 @@ sh cscl/run.sh domain domain/account
 
 ```
 [OK] record:no_entry / every session is a session which belongs to no locked account
-[INFO] facts:1 / hold_together:yes / size:1
+[INFO] facts:1 / hold_together:yes
 ```
 
 書いたことから、別のことが出るかを問えます。5 回失敗した口座でも同じか。2 回ではどうか。

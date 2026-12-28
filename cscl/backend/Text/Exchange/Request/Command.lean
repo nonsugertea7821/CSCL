@@ -155,13 +155,13 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
     unless facts.isEmpty do
       let there (w : FiniteModel) := facts.toList.mapM fun r => do return Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
       let b : Book := entries.getState (← getEnv)
-      let beside ← b.satisfiableByParts facts
-      let found := match FiniteModel.find b (facts.map (·.what)) there [] with
-        | some (n, _) => s!"yes / size:{n}"
-        | none => if beside || b.satisfiable facts then "yes" else
+      -- One small case for each of them settles it. One case of all of them at once grows with all, so it is looked for only where that does not.
+      let found ← if ← b.satisfiableByParts facts then pure "yes" else match FiniteModel.find b (facts.map (·.what)) there [] with
+        | some (n, _) => pure s!"yes / size:{n}"
+        | none => if b.satisfiable facts then pure "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
           let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject).isNone
-          s!"unknown / no_case_of:{names none'}"
+          pure s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}{if w.isSome then "" else supposing}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do

@@ -115,3 +115,5 @@ order_held = report { because(order_wanted), saying(law { characterized_by(speci
 content_wanted = interpretation { because(bits_between), saying(must(content[all] : content { represents(bit_string { split_into(_, byte) }, _) })) }
 content_spelled = report { because(content_wanted), saying(content[1..] : content { represents[1](bit_string, _) }) }
 byte_unproved = report { because(growth_told), saying(quantity { varies_with(_, size) }[1..] : quantity { incurs(evaluation, _), estimates[0](technique, _) }) }
+case_once = interpretation { because(byte_unproved), saying(must(evaluation[all] : evaluation { rechecks[0](_, model { refutes[0](_, law) }) })) }
+case_settled = report { because(case_once), saying(evaluation[1..] : evaluation { rechecks[0](_, model { refutes[0](_, law) }) }) }
