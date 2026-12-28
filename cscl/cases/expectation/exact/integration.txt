@@ -9,9 +9,9 @@
 [INFO] domain:lean / facts:9 / hold_together:yes
 [INFO] asked_of:bits
 [INFO] facts:19 / hold_together:yes
-error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / case:[bits.part_of(bits.bit.1, bits.string.1), bits.renews(bits.bit.1, bits.bit.2), bits.carries(bits.string.1, bits.bit.1), bits.increments(bits.string.2, bits.string.1), bits.part_of(bits.bit.2, bits.string.3), bits.sets(bits.string.3, bits.bit.2), bits.carries(bits.string.4, bits.bit.1)]
-[YES] why:"every lowest bit which renews a set bit is a clear bit" / reason:[bits.starts, bits.turned_down]
-[YES] why:"every lowest bit which renews a clear bit is a set bit" / reason:[bits.starts, bits.turned_up]
+error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / case:[bits.part_of(bits.bit.1, bits.string.1), bits.corresponds_to(bits.bit.1, bits.bit.2), bits.carries(bits.string.1, bits.bit.1), bits.increments(bits.string.2, bits.string.1), bits.part_of(bits.bit.2, bits.string.3), bits.sets(bits.string.3, bits.bit.2), bits.carries(bits.string.4, bits.bit.1)]
+[YES] why:"every lowest bit which corresponds to a set bit is a clear bit" / reason:[bits.starts, bits.turned_down]
+[YES] why:"every lowest bit which corresponds to a clear bit is a set bit" / reason:[bits.starts, bits.turned_up]
 [INFO] asked_of:cpu
 [INFO] facts:30 / hold_together:yes
 [YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[cpu.law_1, cpu.law_3, cpu.law_11, cpu.law_12]
@@ -36,11 +36,15 @@ error: [FAIL] why:"every read-only memory is a ROM" / code:does_not_follow / cas
 error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.exists_at(storage.cell.2, storage.moment.2), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1), storage.follows(storage.moment.1, storage.moment.2)]
 error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / case:[storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+[INFO] asked_of:storage_bits
+[INFO] facts:52 / hold_together:yes
+error: [FAIL] why:"every address is an address which is spelled by a byte" / code:does_not_follow / case:[storage_bits.spelled_by(storage.address.1, bits.string.1), bits.part_of(bits.bit.1, bits.string.1), bits.precedes(bits.bit.2, bits.bit.1), bits.part_of(bits.bit.2, bits.string.1), bits.precedes(bits.bit.3, bits.bit.2), bits.part_of(bits.bit.3, bits.string.1), bits.precedes(bits.bit.4, bits.bit.3), bits.part_of(bits.bit.4, bits.string.1), bits.precedes(bits.bit.5, bits.bit.4), bits.part_of(bits.bit.5, bits.string.1), bits.precedes(bits.bit.6, bits.bit.5), bits.part_of(bits.bit.6, bits.string.1), bits.precedes(bits.bit.7, bits.bit.6), bits.part_of(bits.bit.7, bits.string.1), bits.precedes(bits.bit.8, bits.bit.7), bits.part_of(bits.bit.8, bits.string.1), bits.precedes(bits.bit.9, bits.bit.8), bits.part_of(bits.bit.9, bits.string.1)]
+[YES] why:"every onward place is a place which is located by an (address which is spelled by a (string which a string increments to))" / reason:[storage_bits.in_order, storage_bits.one_more]
 [OK] directories:[domain, domain/backend, domain/backend/layout, library, library/standard, configuration]
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
-[OK] cases:88 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:90 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
@@ -104,6 +108,7 @@ error: [FAIL] domain:number_box / code:norm_not_met / norm:opens_other / rests_o
 [OK] library:assembly / domain:cpu_assembly / hold_together:yes
 [OK] library:assembly / domain:os_assembly / hold_together:yes
 [OK] library:bits / domain:bits / hold_together:yes
+[OK] library:bits / domain:storage_bits / hold_together:yes
 [OK] library:calling / domain:calling / hold_together:yes
 [OK] library:calling / domain:os_calling / hold_together:yes
 [OK] library:cpu / domain:cpu / hold_together:yes

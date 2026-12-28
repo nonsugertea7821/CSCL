@@ -26,6 +26,7 @@ constrains = morphism(law, directory)
 determines = morphism(genus, directory)
 axis = object
 classified_by = morphism(genus, axis)
+represents = morphism(bit_string, content)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -111,3 +112,6 @@ address_wanted = interpretation { because(axes_crossed), saying(must(species { c
 address_told = report { because(address_wanted), saying(species { contrasts(_, species) }[1..] : species { characterized_by[2..](_, law) }) }
 order_wanted = interpretation { because(address_told), saying(must(species { characterized_by(_, law) }[all] : species { characterized_by(_, law { refutes[0](model, _) }) })) }
 order_held = report { because(order_wanted), saying(law { characterized_by(species, _) }[1..] : law { implies(_, law), refutes[0](model, _) }) }
+content_wanted = interpretation { because(bits_between), saying(must(content[all] : content { represents(bit_string { split_into(_, byte) }, _) })) }
+content_spelled = report { because(content_wanted), saying(content[1..] : content { represents[1](bit_string, _) }) }
+byte_unproved = report { because(growth_told), saying(quantity { varies_with(_, size) }[1..] : quantity { incurs(evaluation, _), estimates[0](technique, _) }) }

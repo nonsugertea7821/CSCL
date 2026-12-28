@@ -1,1 +1,1 @@
-lowest { renews(_, set_bit) }[all] : clear_bit
+lowest { corresponds_to(_, set_bit) }[all] : clear_bit
