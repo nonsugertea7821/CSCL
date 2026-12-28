@@ -126,3 +126,5 @@ proof_checker = tool { inspects(_, proof) }
 checker_wanted = interpretation { because(core_told), saying(must(proof_checker[all] : proof_checker { specified_by(_, domain) })) }
 checker_told = aim { because(checker_wanted), saying(must(proof_checker[all] : proof_checker { specified_by(_, domain), agrees_with(_, proof_checker), vouches(proof, _) })) }
 checker_unspecified = report { because(checker_wanted), saying(proof_checker[1..] : proof_checker { specified_by[0](_, domain) }) }
+lapsed_heeded = interpretation { because(checker_told), saying(must(technique { discloses(lapsed, _) }[all] : technique { examines(record { cites(_, evidence) }, _) })) }
+lapsed_examined = report { because(lapsed_heeded), saying(technique { discloses(lapsed, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
