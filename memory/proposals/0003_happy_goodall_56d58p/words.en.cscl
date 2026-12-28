@@ -3,3 +3,5 @@ noun machine_law "machine" of law
 noun operand "operand" with plural
 verb completes "complete" s
 verb implies "impl" ies
+noun abstraction "abstraction" with plural
+verb implements "implement" s

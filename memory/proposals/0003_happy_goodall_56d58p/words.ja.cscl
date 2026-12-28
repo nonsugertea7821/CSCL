@@ -3,3 +3,5 @@ noun machine_law "機械についての法則" of law
 noun operand "オペランド"
 verb completes "補完" suru after o turned ga
 verb implies "含意" suru after o turned ga
+noun abstraction "抽象"
+verb implements "実装" suru after o turned ga
