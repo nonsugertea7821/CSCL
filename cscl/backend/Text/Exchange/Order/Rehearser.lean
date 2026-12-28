@@ -552,6 +552,8 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      do return keep (← askOf (of "cpu") s!"why {← quoted ("cases" / "cpu" / "gets.why")}, {← quoted ("cases" / "cpu" / "keeps.why")}") ["FAIL", "why:"],
+     -- What a string of bits becomes when one is added: told by its bits alone, no number is spoken of.
+     do return keep (← askOf (of "bits") s!"why {← quoted ("cases" / "bits" / "set.why")}, {← quoted ("cases" / "bits" / "clear.why")}, {← quoted ("cases" / "bits" / "always.why")}") ["FAIL", "why:", "hold_together"],
      limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),

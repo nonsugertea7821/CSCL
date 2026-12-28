@@ -1,0 +1,18 @@
+noun string "string" with plural
+noun bit "bit" with plural
+verb part_of "belong" s before to
+verb precedes "precede" s
+verb increments "increment" s before to
+verb renews "renew" s
+verb sets "set" s
+verb carries "carr" ies
+noun incremented "incremented" of bit
+noun set_bit "set" of bit
+noun clear_bit "clear" of bit
+noun lowest "lowest" of bit
+noun carried "carried" of bit
+noun keeping "keeping" of bit
+noun passing "passing" of bit
+noun stopping "stopping" of bit
+noun zero "zero" of string
+noun byte "byte" with plural

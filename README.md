@@ -239,6 +239,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cpu`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
+| `bits` | ビット列。1 を足すと各ビットがどうなるかと、幅。数も CPU も出ない |
 | `number` | 数 |
 
 ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。
