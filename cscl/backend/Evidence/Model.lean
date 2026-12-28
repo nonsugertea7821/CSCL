@@ -49,6 +49,8 @@ structure Snapshot where
   glanced : Std.HashMap Nat Nat := {}
   /-- When it was last looked whether two of them are one. -/
   joined : Nat := 0
+  /-- When it was last looked what each rule has to have made; one that is made last has the odd number. -/
+  sought : Std.HashMap Nat Nat := {}
   /-- The things by what they are, and how many of them were laid out so. -/
   sorts : Std.HashMap Name (Array Nat) := {}
   laid : Nat := 0

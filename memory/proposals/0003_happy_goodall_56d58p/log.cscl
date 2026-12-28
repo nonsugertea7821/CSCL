@@ -145,3 +145,4 @@ neighbors_kept = report { because(cone_kept), saying(evaluation[1..] : evaluatio
 watch_examined = report { because(patent_heeded), saying(technique { matches(evaluation { rechecks[0](_, model { refutes[0](_, law) }) }, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
 lapsed_sought = interpretation { because(lapsed_useful), saying(must(technique { matches(evaluation, _) }[1..] : technique { discloses(lapsed, _) })) }
 lapsed_applied = report { because(lapsed_sought), saying(technique { matches(evaluation, _) }[1..] : technique { discloses(lapsed, _) }) }
+bits_proportional = report { because(neighbors_kept), saying(evaluation[1..] : evaluation { incurs(_, quantity { rated_by[1](_, coefficient { relates_to(_, size) }) }) }) }

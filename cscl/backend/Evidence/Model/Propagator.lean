@@ -90,7 +90,7 @@ that it is gone on from the first of what was changed; when the end is reached, 
 partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) (close : Bool := false) : PartialModel := Id.run do
   if tries == 0 || d.apart then return d
   let close := close && 0 < d.joined && d.base ≤ d.joined
-  for i in List.range' first (d.elements.size - first) do
+  for i in [first:d.elements.size] do
     -- Two lines are where there was one only if one was told there since.
     if close && d.near.getD i 0 ≤ d.joined then continue
     let here := d.at' i
@@ -251,7 +251,7 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
   -- The rules of one component are looked at until they come to rest, before the next: what is told along a row does not wait for all the others.
   for component in b.components do
     let mut again := false
-    for turn in List.range (tries + 1) do
+    for turn in [0:tries + 1] do
       let before := d.clock
       for k in component do
         let some (s, ds) := all[k]? | continue
@@ -292,18 +292,19 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
 
 /-- A law asks for a thing at a line of which there is at most one, there is no such line yet, and the thing is told by what it is itself:
 then there is no choice, and it is built. No more is built once there are more than `most`. One that is told by where it stands is looked for among those that are there, not made.
-`since`: only what lies beside something that was told since is looked at, as in `propagate`; where that asks for nothing, all is looked at. -/
-partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 60) (most : Option Nat := none) (since : Nat := 0) : PartialModel :=
+Each rule looks only beside what was told since it last looked, as in `propagate`; where that asks for nothing, all is looked at. -/
+partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 60) (most : Option Nat := none) : PartialModel := Id.run do
   -- To look at all once more for each thing that is made would grow with the square of how many are: it is done when nothing is left to make.
   let d := b.propagate rules d (far := false)
-  if tries == 0 || most.any (· < d.elements.size) then b.propagate rules d else
+  if tries == 0 || most.any (· < d.elements.size) then return b.propagate rules d
   -- What a rule can ever have made is seen from the rule alone.
   let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t
   let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, ds), k) =>
     match ds.filter fun e@(.mk _ r u t) => canMake e && b.fellows.contains (r, u) == late && (match t with | .con .. => true | _ => false) with
     | [] => none | es => some (k, s, es)
-  let d := d.sorted
-  let (before, now) := (d, d.clock)
+  let before := d.sorted
+  let mut d := before
+  let mut near := false
   -- What may turn out to be one that comes by another way is made last.
   let make (k : Nat) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
     guard (es.any fun (.mk _ r u _) => !d.taken i r u && !d.none'.contains (i, r, u))
@@ -313,18 +314,20 @@ partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)
       let (d', j) := { d with acted := d.acted.insert k, first := if d.traced && !d.acted.contains k then d.first.push (k, d.toSnapshot) else d.first, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.flat t).1)
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.
-  let close := 0 < since && d.base ≤ since
-  let still (k i : Nat) := close && d.toldNear (b.reaches.getD k 1) i ≤ since
-  let made := (if close then [false] else [false, true]).findSome? fun late => (asks late).findSome? fun (k, s, es) =>
-    let (d', left) := (b.places before k s close).foldl (init := (d, tries)) fun (d, left) i =>
-      if left == 0 || still k i then (d, left) else match make k s es d i with | some d => (d, left - 1) | none => (d, left)
-    if left < tries then some (d', left) else none
-  match made with
-  | some (d, left) => b.propagateMaking rules d left most now
-  | none =>
-    if close then b.propagateMaking rules d tries most else
-    let e := b.propagate rules d
-    if e.clock == d.clock then e else b.propagateMaking rules e (tries - 1) most
+  for late in [false, true] do
+    for (k, s, es) in asks late do
+      let key := 2 * k + if late then 1 else 0
+      let last := d.sought.getD key 0
+      let close := 0 < last && d.base ≤ last
+      near := near || close
+      let reach := b.reaches.getD k 1
+      let (e, left) := (b.places before k s close).foldl (init := ({ d with sought := d.sought.insert key before.clock }, tries)) fun so i =>
+        if so.2 == 0 || (close && so.1.toldNear reach i ≤ last) then so else match make k s es so.1 i with | some d => (d, so.2 - 1) | none => so
+      d := e
+      if left < tries then return b.propagateMaking rules d left most
+  if near then return b.propagateMaking rules { d with sought := {} } tries most
+  let e := b.propagate rules d
+  return if e.clock == d.clock then e else b.propagateMaking rules { e with sought := {} } (tries - 1) most
 
 def Sight.numericEnd (b : Sight) (r : Name) (u : Bool) : Bool :=
   !u && (b.ends[r]?).any fun (_, y) => b.numeric (.word y)
