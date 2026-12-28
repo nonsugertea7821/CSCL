@@ -76,3 +76,5 @@ example_missed = report { because(example_placed), saying(example[1..] : example
 resumes = morphism(technique, model)
 building_resumed = report { because(purpose), saying(technique { resumes(_, model) }[1..] : technique { matches(evaluation { revisits[..1](_, law) }, _) }) }
 resuming_examined = report { because(patent_heeded), saying(technique { resumes(_, model) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
+settled_examples = record { saying(must(example[all] : example { shelters[1](directory, _) })) }
+order_agreed = interpretation { because(release_last), saying(must(release[all] : release { waits_for(_, settled_examples) })) }
