@@ -13,3 +13,5 @@ noun import "輸入"
 verb fronts "前置" suru after ni turned ga
 noun code "符号"
 verb encoded_by "符号化" suru after o turned ga
+noun integer "整数"
+verb valued_in "数値化" suru after to turned ga

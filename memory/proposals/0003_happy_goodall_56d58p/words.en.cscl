@@ -13,3 +13,5 @@ noun import "import" with plural
 verb fronts "front" s
 noun code "code" with plural
 verb encoded_by "encoded" done before by
+noun integer "integer" with plural
+verb valued_in "valued" done before in

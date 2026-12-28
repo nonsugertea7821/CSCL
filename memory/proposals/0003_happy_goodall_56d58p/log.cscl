@@ -12,6 +12,8 @@ headed_by = morphism(domain, domain)
 fronts = morphism(import, source)
 code = object
 encoded_by = morphism(concept, code)
+integer = object
+valued_in = morphism(quantity, integer)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -39,3 +41,5 @@ import_composed = interpretation { because(import_wanted), saying(must(source { 
 import_fronted = report { because(purpose), meeting(import_told), saying(source[all] : source { fronts(import, _) }) }
 code_apart = interpretation { because(purpose), saying(must(concept[all] : concept { encoded_by[0](_, code) })) }
 code_found = report { because(code_apart), saying(concept[1..] : concept { encoded_by(_, code) }) }
+integer_plain = interpretation { because(purpose), saying(must(quantity[all] : quantity { valued_in[1](_, integer) })) }
+integer_found = report { because(integer_plain), saying(quantity[1..] : quantity { valued_in(_, integer) }) }
