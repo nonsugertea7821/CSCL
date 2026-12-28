@@ -62,3 +62,4 @@ bits_told = aim { because(bits_between), saying(must(bit_string[all] : bit_strin
 bits_missing = report { because(bits_between), saying(processor[1..] : processor { operates_on[0](_, bit_string) }) }
 bytes_through = interpretation { because(bits_between), saying(must(byte[all] : byte { split_into(bit_string, _) })) }
 bits_tried = report { because(bits_between), saying(bit_string[1..] : bit_string { signifies(_, integer) }) }
+bits_rowed = report { because(bits_told), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }) }) }
