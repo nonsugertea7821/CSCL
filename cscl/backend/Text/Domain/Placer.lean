@@ -158,7 +158,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
   return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
 
-/-- The interpretations that stand in the libraries, by the domain each is called by after its own: `linux_system` is one of `system`. -/
+/-- The interpretations that stand in the libraries, by the domain each is called by after its own: `linux_os` is one of `os`. -/
 def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array (String × Array String)) :=
   domains.mapM fun n => do
     let there ← places.filterMapM fun p => do

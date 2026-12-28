@@ -25,7 +25,7 @@ Windows では `sh cscl/run.sh` の代わりに `cscl\run.cmd` を使います�
 ```bash
 git clone https://github.com/nonsugertea7821/CSCL.git
 cd CSCL
-sh cscl/run.sh domain library/standard/processor/processor
+sh cscl/run.sh domain library/standard/cpu/cpu
 ```
 
 最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と本体の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
@@ -215,17 +215,17 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
-領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`system` には `linux_system` と `windows_system` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。
+領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `linux_os` と `windows_os` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。
 
 標準ライブラリは、OS を替えたら変わるか、CPU を替えたら変わるかで分けてあります。両方で変わるもの（終わる依頼の番号など）は、どちらの領域にも入れず、解釈に置きます。
 
 | ライブラリ | 言うこと |
 |---|---|
-| `system` | プログラムが頼むこと。OS の名は出ない |
+| `os` | プログラムが OS に頼むこと。どの OS かは出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
 | `linux`、`windows` | その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
 | `file` | ファイルと、その中のバイト。CPU も OS も出ない |
-| `processor`、`assembly` | CPU の働きと、命令 |
+| `cpu`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
 | `number` | 数 |
@@ -233,7 +233,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。
 
 - ライブラリと同じ名前の領域（`library/standard/linux/linux`）
-- その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_system`）
+- その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_os`）
 
 ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の始域か終域の少なくとも片方は、自分の `object` でなければなりません。始域も終域もほかの領域の `object` である `morphism` は、解釈に置きます。ライブラリが宣言する `morphism` は、どれも、その領域の法則の少なくとも 1 つに使われていなければなりません。法則が何も言わない `morphism` で概念を分けても、何も違いが出ないからです。自分の領域では断らず、`idle` に出します。
 

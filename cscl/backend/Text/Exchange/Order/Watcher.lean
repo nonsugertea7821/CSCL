@@ -93,7 +93,7 @@ def Step.wrong (s : Step) : Step :=
 /-- The processor runs the program one command at a time. That is asked of the system, by a program of its own. -/
 def watched (program : System.FilePath) (fed : Nat) : IO (Array Step) := do
   let dir : System.FilePath := ".." / ".cache"
-  let source : System.FilePath := "cases" / "processor" / "watch.rs"
+  let source : System.FilePath := "cases" / "cpu" / "watch.rs"
   let watch := dir / s!"watch_{hash (← IO.FS.readFile source)}"
   let h ← IO.FS.Handle.mk (dir / "watch.lock") .write
   h.lock
@@ -150,7 +150,7 @@ def meanings (lines : Array String) : List (String × String) :=
     guard (l.startsWith "does_" && l.endsWith " }) }")
     let name ← between "= assembly." "[all]" ((l.splitOn " : ").headD "")
     let what ← between "[all] : assembly.piece { makes(_, " " }) }" l
-    return (name, what.replace "processor." "")
+    return (name, what.replace "cpu." "")
 
 /-- A step as a statement: what the command is said to do, with the number it was given, from what was there before to what was there after. -/
 def Step.stated (s : Step) (fed : Nat) (command does : String) (size long : Nat) : String :=
@@ -173,7 +173,7 @@ def commands (domains program : System.FilePath) (fed : Nat) (of : String) : IO 
       unless wrong.contains one.wrong do wrong := wrong.push one.wrong
   let own ← sources (domains / "assembly")
   let long := lengths ((← sources (domains / of)) ++ own)
-  let does := meanings (← sources (domains / "assembly_processor"))
+  let does := meanings (← sources (domains / "assembly_cpu"))
   let known := (commandsOf own).filter fun (_, n) => (does.lookup n).isSome
   let mut asked : Array (String × Bool × String) := #[]
   let mut there : Std.HashSet String := {}
@@ -185,7 +185,7 @@ def commands (domains program : System.FilePath) (fed : Nat) (of : String) : IO 
     unless there.contains s!"{s.off} {t}" do
       there := there.insert s!"{s.off} {t}"
       asked := asked.push (name, s.off, t)
-  let said ← askOf (domains / "processor") s!"fit {", ".intercalate (asked.toList.map (·.2.2.quote))}"
+  let said ← askOf (domains / "cpu") s!"fit {", ".intercalate (asked.toList.map (·.2.2.quote))}"
   let fits := said.filter (has · " fits:")
   let mut out := said.filter fun l => failed l && !has l " fits:"
   if fits.size != asked.size || asked.isEmpty then out := out.push "[FAIL] command:commands / code:cases_missing"

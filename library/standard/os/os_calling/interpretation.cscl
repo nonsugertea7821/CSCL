@@ -1,0 +1,5 @@
+serves = morphism(calling.call, os.request)
+one_served = calling.call[all] : calling.call { serves[..1](_, os.request) }
+one_server = os.request[all] : os.request { serves[..1](calling.call, _) }
+ending  = calling.call { serves(_, os.ending) }
+handed  = ending[all] : ending { calling.conveys(_, number.integer { os.hands(os.ending { serves(_ending, _) }, _) }) }

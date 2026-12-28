@@ -38,7 +38,7 @@ jobs:
         run: |
           call cscl\run.cmd memory
           if errorlevel 1 exit /b 1
-          call cscl\run.cmd domain library\standard\processor\processor
+          call cscl\run.cmd domain library\standard\cpu\cpu
       # 共通の語で書いたプログラムから作った .exe が、本物の Windows で動くか
       - shell: cmd
         run: |

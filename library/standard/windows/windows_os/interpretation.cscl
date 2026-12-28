@@ -1,0 +1,4 @@
+begins   = os_assembly.begun[all] : os_assembly.begun { portable_assembly.entered(file.file { assembly.piece_of(_os_assembly.begun, _) }, _) }
+answered = os.ending[all] : os.ending { os_calling.serves(windows.quitting, _) }
+hosted   = portable_assembly.loadable { os_assembly.performs(_, os.ending) }
+starting = windows_assembly.opening { assembly.piece_of(_, hosted) }

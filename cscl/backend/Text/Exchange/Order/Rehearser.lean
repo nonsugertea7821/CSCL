@@ -171,7 +171,7 @@ def made (place : Path) : IO (Array String) := do
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare
-  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { system_assembly.performs(_, hello.finish) }\n"
+  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { os_assembly.performs(_, hello.finish) }\n"
   -- What is refused leaves neither the file nor the manifest that stood there.
   let file := place / "hello_linux_7"
   let _ ← again ["write", bare.toString, file.toString]
@@ -243,7 +243,7 @@ def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UI
 /-- It goes back to where it was: it repeats what it is fed, one byte at a time, until there is no more. -/
 def echo (place : Path) : IO (Array String) :=
   told place "echo" [("finish", "finish"), ("to_turn", "rejoining"), ("to_finish", "outgoing"), ("leaving", "departing"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("ask", "ask"), ("turn", "turn")] fun file => do
-    let long := (← IO.FS.readBinFile ("cases" / "processor" / "watch.rs")) ++ (← IO.FS.readBinFile file)
+    let long := (← IO.FS.readBinFile ("cases" / "cpu" / "watch.rs")) ++ (← IO.FS.readBinFile file)
     #[("0", ByteArray.empty), ("256", ⟨(Array.range 256).map (·.toUInt8)⟩), ("long", long)].mapM fun (n, fed) => do
       return if ends (← ran file [] fed) fed (some 0) then s!"[OK] program:echo / fed:{n} / given_back:same" else s!"[FAIL] program:echo / fed:{n}"
 
@@ -545,10 +545,10 @@ def rehearse (place : Path) : IO (Array String) := do
   let fars := ["none", "end", "count", "under", "long", "short", "number", "home", "open", "into", "closed"]
   let system := "login_system/interpretation.cscl"
   let all : List (IO (Array String)) :=
-    [said at' "processor" "processor" "law", said at' "assembly_processor" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
+    [said at' "cpu" "cpu" "law", said at' "assembly_cpu" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
-     do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
+     do return keep (← askOf (of "cpu") s!"why {← quoted ("cases" / "cpu" / "gets.why")}, {← quoted ("cases" / "cpu" / "keeps.why")}") ["FAIL", "why:"],
      limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),

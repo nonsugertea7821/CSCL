@@ -246,7 +246,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
     inside space
     let size := (words.getState (← getEnv)).size
     setEnv env
-    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if twice then "read_twice" else "read"
+    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if ls.isSome then "list" else if twice then "read_twice" else "read"
     logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 
