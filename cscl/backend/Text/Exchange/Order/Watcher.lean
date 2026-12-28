@@ -93,7 +93,7 @@ def Step.wrong (s : Step) : Step :=
 /-- The processor runs the program one command at a time. That is asked of the system, by a program of its own. -/
 def watched (program : System.FilePath) (fed : Nat) : IO (Array Step) := do
   let dir : System.FilePath := ".." / ".cache"
-  let source : System.FilePath := "cases" / "cpu" / "watch.rs"
+  let source : System.FilePath := "cases" / "program" / "watch.rs"
   let watch := dir / s!"watch_{hash (← IO.FS.readFile source)}"
   let h ← IO.FS.Handle.mk (dir / "watch.lock") .write
   h.lock

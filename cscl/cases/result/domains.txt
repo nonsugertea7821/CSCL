@@ -7,12 +7,20 @@
 [INFO] domain:login_system / facts:18 / hold_together:yes
 [OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
 [INFO] domain:lean / facts:9 / hold_together:yes
+[INFO] asked_of:bits
+[INFO] facts:19 / hold_together:yes
+error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / case:[bits.part_of(bits.bit.1, bits.string.1), bits.renews(bits.bit.1, bits.bit.2), bits.carries(bits.string.1, bits.bit.1), bits.increments(bits.string.2, bits.string.1), bits.part_of(bits.bit.2, bits.string.3), bits.sets(bits.string.3, bits.bit.2), bits.carries(bits.string.4, bits.bit.1)]
+[YES] why:"every lowest bit which renews a set bit is a clear bit" / reason:[bits.starts, bits.turned_down]
+[YES] why:"every lowest bit which renews a clear bit is a set bit" / reason:[bits.starts, bits.turned_up]
+[INFO] asked_of:cpu
+[INFO] facts:30 / hold_together:yes
 [YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[cpu.law_1, cpu.law_3, cpu.law_11, cpu.law_12]
 [YES] why:"every untouched cell is an untouched cell which contains a (number which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_9]
-[INFO] facts:19 / hold_together:yes
-[YES] why:"every lowest bit which renews a clear bit is a set bit" / reason:[bits.starts, bits.turned_up]
-[YES] why:"every lowest bit which renews a set bit is a clear bit" / reason:[bits.starts, bits.turned_down]
-error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / case:[bits.part_of(bits.bit.1, bits.string.1), bits.renews(bits.bit.1, bits.bit.2), bits.carries(bits.string.1, bits.bit.1), bits.increments(bits.string.2, bits.string.1), bits.part_of(bits.bit.2, bits.string.3), bits.sets(bits.string.3, bits.bit.2), bits.carries(bits.string.4, bits.bit.1)]
+[INFO] asked_of:storage
+[INFO] facts:10 / hold_together:yes
+[YES] why:"every surviving cell which renews a (cell which holds a content) is a surviving cell which holds a content" / reason:[storage.survives]
+[YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
+error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
 [INFO] facts:4 / hold_together:yes
 [YES] why:"every box which measures 31 is a box which marks a box" / reason:[box.law_1]
 [YES] why:"every box which measures 32 is a box which marks no box" / reason:[box.law_2]
@@ -85,6 +93,7 @@ error: [FAIL] domain:number_box / code:norm_not_met / norm:opens_other / rests_o
 [OK] library:os / domain:os / hold_together:yes
 [OK] library:portable / domain:assembly_portable / hold_together:yes
 [OK] library:portable / domain:portable / hold_together:yes
+[OK] library:storage / domain:storage / hold_together:yes
 [OK] library:windows / domain:assembly_windows / hold_together:yes
 [OK] library:windows / domain:os_windows / hold_together:yes
 [OK] library:windows / domain:windows / hold_together:yes

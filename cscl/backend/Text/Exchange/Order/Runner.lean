@@ -68,7 +68,7 @@ def run (text : String) (name : Name := `asked) (keep : Option System.FilePath :
 
 /-- What may be allocated, for each program that is written, each domain that is read and each kind of question: so much, and so much more for each word that is read. -/
 def ceilings : IO (Array (String × Nat × Nat)) := do
-  return (← IO.FS.lines ("cases" / "allocations.txt")).filterMap fun l => match l.splitOn " " with
+  return (← IO.FS.lines ("cases" / "ceiling" / "allocations.txt")).filterMap fun l => match l.splitOn " " with
     | [p, n] => n.toNat?.map (p, ·, 0)
     | [p, n, k] => return (p, ← n.toNat?, ← k.toNat?)
     | _ => none
@@ -83,7 +83,7 @@ def allocationBoundCheck (files : Array System.FilePath) : IO (Array String) := 
     let ceiling := (ceilings.find? (·.1 == of)).orElse fun _ => if of.startsWith "domain:" then ceilings.find? (·.1 == "domain:other") else none
     match ceiling, found with
     | some (_, base, each), some found => if base + each * size < found then out := out.push s!"[FAIL] of:{of} / code:above_ceiling / allocations:{found} / ceiling:{base + each * size}"
-    | none, _ => out := out.push s!"[FAIL] of:{of} / code:no_ceiling / file:cases/allocations.txt"
+    | none, _ => out := out.push s!"[FAIL] of:{of} / code:no_ceiling / file:cases/ceiling/allocations.txt"
     | _, none => out := out.push s!"[FAIL] of:{of} / code:not_counted"
   return out
 

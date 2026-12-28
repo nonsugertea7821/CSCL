@@ -84,3 +84,6 @@ tool_gone = report { because(tool_absent), saying(program[1..] : program { calls
 kinds_divide = interpretation { because(purpose), saying(must(species[all] : species { contrasts(_, species), characterized_by(_, law) })) }
 kinds_missed = report { because(kinds_divide), saying(species[1..] : species { contrasts(_, species), characterized_by[0](_, law) }) }
 width_told = report { because(kinds_divide), saying(species[1..] : species { contrasts(_, species), characterized_by(_, law) }) }
+storage_told = report { because(kinds_divide), saying(species[1..] : species { characterized_by(_, law) }) }
+cases_apart = interpretation { because(purpose), saying(must(directory { shelters(_, example) }[all] : directory { displays[1](_, genus) })) }
+cases_sorted = report { because(cases_apart), saying(directory { shelters(_, example) }[1..] : directory { displays[1](_, genus) }) }

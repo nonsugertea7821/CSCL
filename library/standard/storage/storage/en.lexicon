@@ -1,0 +1,23 @@
+noun storage "storage" with plural
+noun place "place" with plural
+noun cell "cell" with plural
+noun content "content" with plural
+noun write "write" with plural
+noun outage "outage" with plural
+verb lies_in "lie" s before in
+verb stands_at "stand" s before at
+verb holds "hold" s
+verb renews "renew" s
+verb stores "store" s
+verb fills "fill" s
+verb crosses "cross" es
+verb locks "lock" s
+verb endures "endure" s
+noun later "later" of cell
+noun written "written" of cell
+noun steady "steady" of cell
+noun locked "locked" of place
+noun durable "durable" of storage
+noun survivor "surviving" of cell
+noun idle "idle" of cell
+noun lasting "lasting" of place
