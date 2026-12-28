@@ -21,12 +21,12 @@ error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / 
 [YES] why:"every surviving cell which renews a (cell which holds a content) is a surviving cell which holds a content" / reason:[storage.survives]
 [YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
 error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
-[OK] cases:73 / suites:[expectation/bound, expectation/exact, input/domain/ask, input/domain/read, input/domain/write, input/source]
+[OK] cases:73 / suites:[input/unit, input/integration/reading, input/integration/question, input/integration/program, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
-error: [FAIL] suite:temp / code:norm_not_met / norm:planned
-error: [FAIL] case:input/domain/ask/nowhere/stray.why / code:norm_not_met / norm:aimed
-error: [FAIL] case:input/source/unexpected.cscl / code:norm_not_met / norm:awaited
-error: [FAIL] case:expectation/exact/source/unfounded.txt / code:norm_not_met / norm:justified
+error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
+error: [FAIL] case:input/integration/question/nowhere/stray.why / code:norm_not_met / norm:aimed
+error: [FAIL] case:input/unit/unexpected.cscl / code:norm_not_met / norm:awaited
+error: [FAIL] case:expectation/exact/unit/unfounded.txt / code:norm_not_met / norm:justified
 [INFO] facts:4 / hold_together:yes
 [YES] why:"every box which measures 31 is a box which marks a box" / reason:[box.law_1]
 [YES] why:"every box which measures 32 is a box which marks no box" / reason:[box.law_2]

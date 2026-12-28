@@ -37,13 +37,24 @@ noun supplied "提供済" of relation
 noun case "テストケース"
 noun suite "テストスイート"
 verb belongs_to "属" suru after ni turned ga
-verb runs "実行" suru after o turned ga
-verb probes "調べ" iru after o turned ga
 verb targets "対象と" suru after o turned ga
-noun asking "質問する" of case
 verb feeds "入力" suru after ni turned ga
 verb judges "判定" suru after o turned ga
 verb limits "制限" suru after o turned ga
 verb expects "期待" suru after o turned ga
-noun input "入力用の" of case
-noun exact "一致を求める" of case
+noun genus "類"
+verb assembles "構成" suru after o turned ga
+verb queries "質問" suru after ni turned ga
+verb produces "書き出" su after o turned ga
+verb displays "表示" suru after o turned ga
+noun input "入力の" of suite
+noun unit "単体の" of suite
+noun integration "結合の" of suite
+noun reading "読み取りの" of suite
+noun question "質問の" of suite
+noun program "プログラムの" of suite
+noun expectation "期待値の" of suite
+noun exact "一致の" of suite
+noun bound "上限の" of suite
+noun given "入力となる" of case
+noun standing "一致を求める" of case

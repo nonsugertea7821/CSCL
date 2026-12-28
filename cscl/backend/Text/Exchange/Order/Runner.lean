@@ -90,14 +90,12 @@ def allocationBoundCheck (files : Array System.FilePath) : IO (Array String) := 
 /-- Has sources read in the words of some dictionaries, and `then'` done with them. The answer is of nothing but these files and what is asked. -/
 def shaped (tongues sources words : List System.FilePath) (then' : String) (bounded : Bool := false) : IO (Array String) := do
   let text := asking s!"{String.join (tongues.map fun d => s!"#dictionary {paths [d]}\n")}#shape {paths sources} in {paths words}{then'}"
-  let there ← (tongues ++ sources ++ words).mapM fun f => do
+  -- Several sources are held against the layout too, so the answer is of that as well.
+  let laid := if sources.length < 2 then [] else ["layout.cscl", "en.lexicon", "ja.lexicon"].map fun (f : String) => layoutAt / f
+  let there ← (tongues ++ sources ++ words ++ laid).mapM fun f => do
     if ← f.pathExists then return s!"there {← IO.FS.readFile f}" else return "none"
   let said ← memoized (joinedInputs (text :: there)) none (run text)
   if bounded then return said ++ (← allocationBoundCheck #[← costFile text]) else return said
-
-/-- The suites that the checks run, each by its way down from `cases`, one difference at a time: what is given or what is to come of it; then a
-source or a domain, and what is done with it; or whether it is to be the same or no more. -/
-def suites : List String := ["input/source", "input/domain/read", "input/domain/ask", "input/domain/write", "expectation/exact", "expectation/bound"]
 
 /-- Holds where the cases stand against the layout: those that are there, and `more`. What is there is a part of what is asked, so that no answer is
 kept of what stood otherwise. -/
@@ -111,7 +109,7 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let domains := sorted (← libraries.flatMapM fun l => return (← l.path.readDir).map (·.fileName))
   let quoted (l : List String) : String := ", ".intercalate (l.map String.quote)
   let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", ".." / "domain" / "backend" / "layout" / "layout.cscl", ".." / "domain" / "backend" / "layout" / "en.lexicon"]
-  let text := asking s!"{dictionaries "en"}#cases {quoted cases} run {quoted suites} of {quoted domains}"
+  let text := asking s!"{dictionaries "en"}#cases {quoted cases} of {quoted domains}"
   return (← memoized (joinedInputs (text :: (← read.mapM IO.FS.readFile))) none (run text)).filter fun l => !l.startsWith "[OK] record:"
 
 def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]

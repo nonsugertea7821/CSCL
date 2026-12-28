@@ -135,13 +135,13 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 解釈そのものが現実と合っているかは、道具には確かめられません。マニフェストは、ファイルをどう作ったかだけを語り、動かしてどうだったかは語りません。構成（`configuration/` の領域）を `domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。領域やライブラリは単独では動かないので、それだけを読んだときは出ません。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
 
-共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/input/domain/write/hello/`](cscl/cases/input/domain/write/hello/) と、次の 3 つです。
+共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/input/integration/program/hello/`](cscl/cases/input/integration/program/hello/) と、次の 3 つです。
 
 | 原稿 | すること |
 |---|---|
-| [`cscl/cases/input/domain/write/echo.cscl`](cscl/cases/input/domain/write/echo.cscl) | 標準入力を、尽きるまで標準出力に写す（繰り返しと分かれ道） |
-| [`cscl/cases/input/domain/write/tell.cscl`](cscl/cases/input/domain/write/tell.cscl) | 渡された引数を書く（文字の列を終わりまで辿る） |
-| [`cscl/cases/input/domain/write/pair.cscl`](cscl/cases/input/domain/write/pair.cscl) | 2 つの引数を `:` でつないで書く（呼び出しと、ファイルの中の文字） |
+| [`cscl/cases/input/integration/program/echo.cscl`](cscl/cases/input/integration/program/echo.cscl) | 標準入力を、尽きるまで標準出力に写す（繰り返しと分かれ道） |
+| [`cscl/cases/input/integration/program/tell.cscl`](cscl/cases/input/integration/program/tell.cscl) | 渡された引数を書く（文字の列を終わりまで辿る） |
+| [`cscl/cases/input/integration/program/pair.cscl`](cscl/cases/input/integration/program/pair.cscl) | 2 つの引数を `:` でつないで書く（呼び出しと、ファイルの中の文字） |
 
 ### 命令の一覧
 
@@ -222,7 +222,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
-| `cscl/cases/` | 検査のテストケース。`input` は与えるもの（`source` は原稿 1 つ、`domain` は領域で、`read` は読む、`ask` は質問する、`write` は書き出して動かす）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`ask/領域名/` に置いた質問は、そのまま聞かれる。この置き方も `domain/backend/layout/` の規範で確かめる |
+| `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`reading` は読む、`question` は質問する、`program` は書き出して動かす）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 

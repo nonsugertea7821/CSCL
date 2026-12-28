@@ -37,13 +37,24 @@ noun supplied "supplied" of relation
 noun case "case" with plural
 noun suite "suite" with plural
 verb belongs_to "belong" s before to
-verb runs "run" s
-verb probes "probe" s
 verb targets "target" s
-noun asking "asking" of case
 verb feeds "feed" s
 verb judges "judge" s
 verb limits "limit" s
 verb expects "answer" s before for
-noun input "input" of case
-noun exact "exact" of case
+noun genus "genus"
+verb assembles "assemble" s
+verb queries "quer" ies
+verb produces "produce" s
+verb displays "display" s
+noun input "input" of suite
+noun unit "unit" of suite
+noun integration "integration" of suite
+noun reading "reading" of suite
+noun question "question" of suite
+noun program "program" of suite
+noun expectation "expectation" of suite
+noun exact "exact" of suite
+noun bound "bound" of suite
+noun given "given" of case
+noun standing "standing" of case

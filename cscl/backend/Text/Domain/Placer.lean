@@ -158,10 +158,23 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
   return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
 
-/-- Where the cases of the checks stand is held against the same norms. `cases`: the files, each by its way from where they all are. `suites`: those
-that the checks run, by theirs: each step on it is a difference, and tells what the suite does. What is asked is put to the domain that the
-directory has the name of; `domains`: those that the standard library supplies. An exact expectation has the way of the input it is of. -/
-def casesPlaced (cases suites domains : Array String) : CommandElabM Unit := do
+/-- What stands under a genus in the layout, each with its way down from there: the names of what it is a species of, and its own. Only the last are
+given, of which nothing else is a species, with all the differences on the way. -/
+def Book.speciesOf (b : Book) (root : Name) : List (String × List Dif) :=
+  let named (n : Name) : String := n.getString!
+  let rec down (fuel : Nat) (g : Name) (way : String) (ds : List Dif) : List (String × List Dif) := match fuel with
+    | 0 => []
+    | fuel + 1 =>
+      let below := b.all.toList.filterMap fun e => e.form.bind fun (g', ds') => if g' == g then some (e.name, ds') else none
+      if below.isEmpty then [(way, ds)] else
+      below.flatMap fun (n, ds') => down fuel n (if way.isEmpty then named n else s!"{way}/{named n}") (ds ++ ds')
+  down b.all.size root "" []
+
+/-- Where the cases of the checks stand is held against the same norms. `cases`: the files, each by its way from where they all are. The directories
+are told by the layout: each species of suite has one, whose way is that of its definition, and what its cases do is what sets it apart there. What is
+asked is put to the domain that the directory has the name of; `domains`: those that the standard library supplies. An exact expectation has the
+way of the input it is of. -/
+def casesPlaced (cases domains : Array String) : CommandElabM Unit := do
   let space ← getCurrNamespace
   let (book, rules) ← layout
   let word (s : String) : CommandElabM Name := do
@@ -176,41 +189,54 @@ def casesPlaced (cases suites domains : Array String) : CommandElabM Unit := do
     let (d', i) := d.add (.thing (← word "domain"))
     d := d'.line (← word "supplies") library i
     supplied := supplied.push (n, i)
-  let steps (s : String) : List String := s.splitOn "/"
-  let mut there : Array (String × Nat) := #[]
+  let mut suites : Array (String × Nat) := #[]
+  let mut genera : Array (String × Nat) := #[]
+  for (way, ds) in book.speciesOf (← word "suite") do
+    let (d', k) := d.add (.thing (← word "genus"))
+    d := d'
+    genera := genera.push (way, k)
+    unless cases.any (·.startsWith s!"{way}/") do continue
+    let (d', j) := d.add (.thing (← word "suite"))
+    d := d'.line (← word "displays") j k
+    for .mk q r u t in ds do if 0 < q.bounds.1 then
+      let kind := (book.flat t).1
+      let (d', o) := if kind == (← word "language") then (d, tongue) else d.add (.thing kind)
+      d := if u then d'.line r o j else d'.line r j o
+    suites := suites.push (way, j)
   let mut placed : Array (String × Nat) := #[]
+  -- The ways of three species that more is told of, wherever their definitions put them.
+  let wayOf (s : String) : CommandElabM String := do
+    let n := (← word s).getString!
+    match suites.find? fun (w, _) => w.endsWith s!"/{n}" with | some (w, _) => pure s!"{w}/" | none => throwError "[FAIL] genus:{s} / code:no_directory"
+  let (asked, exact, given) := (← wayOf "question", ← wayOf "exact", s!"{(← word "input").getString!}/")
   for c in cases do
     let (d', i) := d.add (.thing (← word "case"))
     d := d'
     placed := placed.push (c, i)
-    let known := suites.find? fun s => c.startsWith s!"{s}/"
-    let own := known.getD ("/".intercalate (steps c).dropLast)
-    if own.isEmpty then continue
-    let j ← match there.find? (·.1 == own) with
+    let near := "/".intercalate (c.splitOn "/").dropLast
+    if near.isEmpty then continue
+    let own := suites.find? fun (s, _) => c.startsWith s!"{s}/" || near == s
+    let j ← match own with
       | some (_, j) => pure j
       | none =>
         let (d', j) := d.add (.thing (← word "suite"))
-        d := d'
-        if known.isSome then d := d.line (← word "runs") tongue j
-        for (step, does) in [("input", "feeds"), ("expectation", "judges"), ("bound", "limits")] do
-          if (steps own).contains step then d := d.line (← word does) j tongue
-        if (steps own).contains "ask" then d := d.line (← word "probes") j library
-        there := there.push (own, j)
+        d := d'; suites := suites.push (near, j)
         pure j
     d := d.line (← word "belongs_to") i j
-    if (steps own).contains "ask" then
-      if let some (_, k) := supplied.find? (·.1 == (steps c).getD (steps own).length "") then d := d.line (← word "targets") i k
-  for (e, i) in placed do if e.startsWith "expectation/exact/" then
-    let way := (((e.drop "expectation/exact/".length).toString.splitOn ".").headD "")
+    if c.startsWith asked then
+      let of := (((c.drop asked.length).toString).splitOn "/").headD ""
+      if let some (_, k) := supplied.find? (·.1 == of) then d := d.line (← word "targets") i k
+  for (e, i) in placed do if e.startsWith exact then
+    let way := (((e.drop exact.length).toString.splitOn ".").headD "")
     for (c, j) in placed do
-      if c.startsWith s!"input/{way}." || c.startsWith s!"input/{way}/" then d := d.line (← word "expects") i j
+      if c.startsWith s!"{given}{way}." || c.startsWith s!"{given}{way}/" then d := d.line (← word "expects") i j
   let placement : Placed := { book, rules, model := d, claims := #[], domains := #[], libraries := #[], relations := #[], unchosen := #[], idle := #[] }
   let mut broken := false
-  for (what, i) in (placed.map fun (c, i) => (s!"case:{c}", i)) ++ there.map fun (s, j) => (s!"suite:{s}", j) do for r in rules do
+  for (what, i) in (placed.map fun (c, i) => (s!"case:{c}", i)) ++ (suites.map fun (s, j) => (s!"suite:{s}", j)) ++ genera.map fun (s, k) => (s!"genus:{s}", k) do for r in rules do
     if r.what.all && placement.is r.what.subject i && placement.is r.what.says i == r.what.denied then
       broken := true
       logError m!"[FAIL] {what} / code:norm_not_met / norm:{r.name.said}"
-  unless broken do logInfo m!"[OK] cases:{cases.size} / suites:[{", ".intercalate (there.map (·.1)).toList}]"
+  unless broken do logInfo m!"[OK] cases:{cases.size} / suites:[{", ".intercalate (suites.map (·.1)).toList}]"
 
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=

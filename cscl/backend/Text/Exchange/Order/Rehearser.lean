@@ -4,7 +4,7 @@ import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Watcher
 
-/-! Lays the domains of this repository and those under cases/input/domain/read/login beside one another, reads them, and asks of them what they are for: what
+/-! Lays the domains of this repository and those under cases/input/integration/reading/login beside one another, reads them, and asks of them what they are for: what
 is said in sentences beside a source has to be that source, the program written out from its domain is run, and what was seen of it and of each
 of its commands is held against the domains. Then one thing at a time is put in that has to be refused. -/
 
@@ -33,7 +33,7 @@ def given' (dir : Path) : IO Unit := do
 def tree (place : Path) (name : String) : IO Path := do
   freshly (place / name)
   given' (place / name)
-  copyInto ("cases" / "input" / "domain" / "read" / "login") (place / name)
+  copyInto ("cases" / "input" / "integration" / "reading" / "login") (place / name)
   return place / name
 
 def edit (f : Path) (change : List String → List String) : IO Unit := do
@@ -77,7 +77,7 @@ def other (place : Path) (name dir source : String) (more : List (String × Stri
   let at' ← tree place name
   IO.FS.removeFile (at' / "program" / "program.cscl")
   if dir != "program" then IO.FS.rename (at' / "program") (at' / dir)
-  IO.FS.writeFile (at' / dir / source) (← IO.FS.readFile ("cases" / "input" / "domain" / "write" / source))
+  IO.FS.writeFile (at' / dir / source) (← IO.FS.readFile ("cases" / "input" / "integration" / "program" / source))
   bared (at' / dir / "en.lexicon") more
   return at'
 
@@ -187,8 +187,8 @@ def limit (place : Path) : IO (Array String) := do
   freshly dir
   copyInto (".." / "library" / "standard" / "number" / "number") (dir / "number")
   IO.FS.createDir (dir / "box")
-  for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "input" / "domain" / "read" / "box" / f))
-  let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "input" / "domain" / "read" / "box" / "below.why")}") ["FAIL", "why:", "hold_together"]
+  for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "input" / "integration" / "reading" / "box" / f))
+  let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "input" / "integration" / "reading" / "box" / "below.why")}") ["FAIL", "why:", "hold_together"]
   add (dir / "box" / "box.cscl") ["loose = box { sized(_, number.integer { number.below(_, number.integer) }) }"]
   return out ++ ((← askOf (dir / "box") "").filter failed).extract 0 1
 
@@ -253,7 +253,7 @@ def echo (place : Path) : IO (Array String) :=
 /-- It reads what it is told when it is started: it goes along it, a byte at a time, to the zero at its end. -/
 def tellIt (place : Path) : IO (Array String) :=
   told place "tell" [("finish", "finish"), ("to_judge", "rejoining"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("at_start", "starting"), ("at_byte", "parting")] fun file => do
-    let long := ((← IO.FS.readFile ("cases" / "input" / "domain" / "write" / "tell.cscl")).dropEndWhile (· == '\n')).toString
+    let long := ((← IO.FS.readFile ("cases" / "input" / "integration" / "program" / "tell.cscl")).dropEndWhile (· == '\n')).toString
     let all ← #["", "x", "two words", long].mapM fun w => do
       let state := if ends (← ran file [w, "further"]) w.toUTF8 then ("[OK]", " / given_back:same") else ("[FAIL]", "")
       return s!"{state.1} program:tell / told:{w.utf8ByteSize}{state.2}"
@@ -336,7 +336,7 @@ def wrong (place : Path) (name file what : String) : IO (Array String) := do
 /-- What a program is to do is told in a domain of its own, and the program is an interpretation of it: one that does otherwise is not written. -/
 def specified (place : Path) (name : String) (gives : Nat) (leaving : String := " ") : IO (Array String) := do
   let at' ← tree place name
-  copyInto ("cases" / "input" / "domain" / "write" / "hello") at'
+  copyInto ("cases" / "input" / "integration" / "program" / "hello") at'
   let dir := at' / "hello_assembly"
   IO.FS.writeFile (dir / "runnable.cscl") (← IO.FS.readFile (at' / "program" / "runnable.cscl"))
   bared (at' / "program" / "en.lexicon") []
@@ -442,14 +442,14 @@ def granted (place : Path) : IO (Array String) := do
 def shielded (place : Path) : IO (Array String) := do
   let dir := place / "shielded"
   freshly dir
-  for d in ["vault", "shop"] do copyInto ("cases" / "input" / "domain" / "read" / "shop" / d) (dir / d)
+  for d in ["vault", "shop"] do copyInto ("cases" / "input" / "integration" / "reading" / "shop" / d) (dir / d)
   return keep (← askOf (dir / "shop") "") ["FAIL", "record:went_round", "hold_together"]
 
-/-- What is asked of the domains of the library: each directory of cases/input/domain/ask has the name of a domain, and the questions that are put to it. -/
+/-- What is asked of the domains of the library: each directory of cases/input/integration/question has the name of a domain, and the questions that are put to it. -/
 def asked (of : String → Path) : IO (Array String) := do
   let sorted (d : Path) : IO (Array Path) := return ((← d.readDir).map (·.path)).qsort (·.toString < ·.toString)
   let mut out := #[]
-  for d in ← sorted ("cases" / "input" / "domain" / "ask") do
+  for d in ← sorted ("cases" / "input" / "integration" / "question") do
     let name := d.fileName.getD ""
     let questions ← (← sorted d).mapM quoted
     out := out ++ #[s!"[INFO] asked_of:{name}"] ++ keep (← askOf (of name) s!"why {", ".intercalate questions.toList}") ["FAIL", "why:", "hold_together"]
@@ -486,7 +486,7 @@ def misplaced (place : Path) (name code : String) (more : List String := []) : I
 /-- That there is one such piece in each file follows from there being one of the next: which of three are seen to follow, with one law left out. -/
 def singled (place : Path) (without : String) : IO (Array String) := do
   let dir := place / s!"single_{without}" / "chain"
-  copyInto ("cases" / "input" / "domain" / "read" / "chain") dir
+  copyInto ("cases" / "input" / "integration" / "reading" / "chain") dir
   edit (dir / "chain.cscl") (·.filter (!·.startsWith s!"{without} "))
   let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
   return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
@@ -562,9 +562,9 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      asked of,
-     -- Where the cases themselves stand; then a loose one, one of a suite that no check runs, one that is put to
+     -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
-     casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/domain/ask/nowhere/stray.why"], casesHeld ["input/source/unexpected.cscl"], casesHeld ["expectation/exact/source/unfounded.txt"],
+     casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
