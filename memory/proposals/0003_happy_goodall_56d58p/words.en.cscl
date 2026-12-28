@@ -34,3 +34,5 @@ noun proof_checker "proof-checker" with plural
 verb specialized_for "specialized" done before for
 noun matrix "matrix"
 verb encoded_as "encoded" done before as
+noun expansion "expansion" with plural
+verb abbreviates "abbreviate" s

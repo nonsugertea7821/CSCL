@@ -27,6 +27,10 @@ structure Sight where
   fellows : Std.HashMap (Name × Bool) (List (Target × Name)) := {}
   /-- What each rule looks at: morphisms, and kinds of things; numbers are under no name. -/
   views : Array (List Name) := #[]
+  /-- How many lines away what it looks at can be, at most three: what is further is seen when all is looked at. -/
+  reaches : Array Nat := #[]
+  /-- The lines that a thing has to have for the rule to speak of it. -/
+  needs : Array (List (Name × Bool)) := #[]
   /-- The strongly connected components of the rules: each rule by its place. -/
   components : Array (Array Nat) := #[]
 
@@ -51,6 +55,9 @@ def Sight.isGiven (b : Sight) (r : Name) : Bool := b.isNext r || b.isOrder r
 /-- The number that a successor line at `n` goes to, or comes from. -/
 def beside (n : Nat) (u : Bool) : Option Nat := if u then (if n == 0 then none else some (n - 1)) else some (n + 1)
 
+def Quant.wantsSome : Quant → Bool
+  | .least n | .just n => 0 < n | _ => false
+
 mutual
 /-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are built. -/
 partial def Sight.counts (b : Sight) (d : PartialModel) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
@@ -66,8 +73,10 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
     if sure && d.free.contains n then return false
     let hits := if (if u then k < n else n < k) then 1 else 0
     return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
+  -- Most of what is looked at has no such line at all: that is seen first.
+  if q.wantsSome && !b.isNext r && !lineFrom (d.at' i) r u 0 then return false
   -- Of the numbers a line goes to, where none is left to be built, it is seen which are not among them.
-  let seen := match t with | .lit _ => d.whole.contains (i, r, u) && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.elements[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
+  let seen := match t with | .lit _ => d.isWhole i r u && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.elements[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
   if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
@@ -166,9 +175,9 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
       let hit := (ys.filter fun y => b.counts d t y far true == some true).eraseDups
       if hit.isEmpty then continue
       if let some k := (if (← get).strict then b.kindOf t r !u else none) then
-        unless d.kinds.any fun (r', u', k') => r == r' && u' == !u && k.beq k' do set { d.anew with kinds := d.kinds.push (r, !u, k) }
+        unless d.kinds.any fun (r', u', k') => r == r' && u' == !u && k.beq k' do set { d with kinds := d.kinds.push (r, !u, k) }
         return hit
-      unless b.isNext r || d.steps.contains (r, !u) do set { d.anew with steps := d.steps.push (r, !u) }
+      unless b.isNext r || d.steps.contains (r, !u) do set { d with steps := d.steps.push (r, !u) }
       return hit
     return []
 

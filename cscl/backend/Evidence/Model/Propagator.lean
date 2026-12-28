@@ -9,6 +9,12 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
+/-- How many lines it speaks of, one after the other. -/
+partial def Target.depth : Target → Nat
+  | .con _ ds => ds.foldl (fun m (.mk _ _ _ t) => max m (1 + t.depth)) 0
+  | .said _ _ _ s t => max s.depth t.depth
+  | _ => 0
+
 /-- The rules laid out by the lines they give a limit to. -/
 def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
   let lines (ds : List Dif) := (ds.filterMap fun (.mk q r u _) => if q.bounds.2.isSome then some (r, u) else none).eraseDups
@@ -27,16 +33,29 @@ def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
   let readers : Std.HashMap Name (List Nat) := views.zipIdx.foldr (init := {}) fun (ns, k) m => ns.foldl (fun m r => m.insert r (k :: m.getD r [])) m
   let told := (rules.map fun (_, ds) => (ds.map fun (.mk _ r _ _) => r).eraseDups).toArray
   let components := (SCC.scc (List.range rules.length) fun k => (told.getD k []).flatMap (readers.getD · [])).map (·.toArray.qsort (· < ·))
-  { b with limits, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
+  let reaches := rules.map fun (s, ds) => max 1 (min 3 (max s.depth (ds.foldl (fun m (.mk _ _ _ t) => max m (1 + t.depth)) 0) - 1))
+  let needs := rules.map fun (s, _) => (b.flat s).2.filterMap fun (.mk q r u _) => if q.wantsSome && !b.isGiven r then some (r, u) else none
+  { b with limits, needs := needs.toArray, reaches := reaches.toArray, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
 
-/-- The things by what they are; numbers are under no name. -/
-def PartialModel.byKind (d : PartialModel) (from' : Nat := 0) (m : Std.HashMap Name (Array Nat) := {}) : Std.HashMap Name (Array Nat) :=
-  (List.range' from' (d.elements.size - from')).foldl (init := m) fun m i =>
-    let k := match d.elements[i]? with | some (.thing n) => n | _ => .anonymous
+/-- The things by what they are; numbers are under no name. One that was taken for another since stays where it was: nothing holds of it. -/
+def PartialModel.sorted (d : PartialModel) : PartialModel :=
+  if d.laid == d.elements.size then d else
+  let (from', m) := if d.laid ≤ d.elements.size then (d.laid, d.sorts) else (0, {})
+  let elements := d.elements
+  let d := { d with sorts := {}, laid := elements.size }
+  { d with sorts := (List.range' from' (elements.size - from')).foldl (init := m) fun m i =>
+    let k := match elements[i]? with | some (.thing n) => n | _ => .anonymous
     -- Taken out and put back: an array that the map still held would be copied each time.
-    m.alter k fun l => some ((l.getD #[]).push i)
-def Sight.places (b : Sight) (m : Std.HashMap Name (Array Nat)) (s : Target) : List Nat :=
-  (m.getD (if b.numeric s then .anonymous else (b.flat s).1) #[]).toList
+    m.alter k fun l => some ((l.getD #[]).push i) }
+/-- Where the rule may have something to tell: of the lines that it asks for, the things that have the rarest. Those that lack it fall under it only once
+they have it, and then they are among these. `close`: where only what was told of since is looked at, all are gone by, which costs less than to put them in order. -/
+def Sight.places (b : Sight) (d : PartialModel) (k : Nat) (s : Target) (close : Bool := false) : Array Nat :=
+  let all := d.sorts.getD (if b.numeric s then .anonymous else (b.flat s).1) #[]
+  if close then all else
+  let (few, rarer) := (b.needs.getD k []).foldl (init := (all, false)) fun (few, rarer) x =>
+    let l := d.bearing.getD x #[]
+    if l.size < few.size then (l, true) else (few, rarer)
+  if rarer then few.qsort (· < ·) else few
 
 /-- Are as many lines there as the rules allow? Then what is asked is asked of the one that is there, and no line is added. -/
 def Sight.fullAt (b : Sight) (_rules : List (Target × List Dif)) (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool :=
@@ -68,9 +87,12 @@ def Sight.theFellow (b : Sight) (d : PartialModel) (i : Nat) (out : List Nat) (r
 
 /-- Merging: where the rules allow one line only and there are two, the two things they go to are one. After
 that it is gone on from the first of what was changed; when the end is reached, all is looked at once more, until nothing is one with another. -/
-partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) : PartialModel := Id.run do
+partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) (close : Bool := false) : PartialModel := Id.run do
   if tries == 0 || d.apart then return d
+  let close := close && 0 < d.joined && d.base ≤ d.joined
   for i in List.range' first (d.elements.size - first) do
+    -- Two lines are where there was one only if one was told there since.
+    if close && d.near.getD i 0 ≤ d.joined then continue
     let here := d.at' i
     if here.size < 2 then continue
     -- However many lines there are at a thing, they are of few morphisms.
@@ -86,8 +108,8 @@ partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : Par
         if ends.size < 2 || b.counts d s i [] != some true then continue
         let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] == some true
         if let x :: ys := ends.toList then
-          if let some (d', j) := ys.findSome? fun y => (d.unify x.2.2 y.2.2).map (·, min x.2.2 y.2.2) then return b.merge rules d' (tries - 1) (min i j) true
-  return if again then b.merge rules d (tries - 1) else d
+          if let some (d', j) := ys.findSome? fun y => (d.unify x.2.2 y.2.2).map (·, min x.2.2 y.2.2) then return b.merge rules d' (tries - 1) (min i j) true close
+  return if again then b.merge rules d (tries - 1) (close := close) else { d with joined := d.clock }
 
 mutual
 /-- Is it told of by something outside of it? -/
@@ -199,12 +221,12 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
     return
   if b.countsDif d (.mk (.least q.bounds.1) r u t) i out true == some true then return
   if let some y := b.theOne rules d i r u t then
-    unless d.steps.contains (r, u) do set { d.anew with steps := d.steps.push (r, u) }
+    unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
     for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh true
     return
   if let some (y, r', k) := b.theFellow d i out r u t then
-    let d := if d.steps.contains (r', false) then d else { d.anew with steps := d.steps.push (r', false) }
-    let d := if d.kinds.any fun (x, y, k') => x == r' && y && k.beq k' then d else { d.anew with kinds := d.kinds.push (r', true, k) }
+    let d := if d.steps.contains (r', false) then d else { d with steps := d.steps.push (r', false) }
+    let d := if d.kinds.any fun (x, y, k') => x == r' && y && k.beq k' then d else { d with kinds := d.kinds.push (r', true, k) }
     set (if u then d.line r y i else d.line r i y)
     return
   let told := match t with | .word _ | .con .. => false | _ => !d.apart
@@ -215,17 +237,16 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
   -- The one that is there is the one asked for only where the rules allow no other.
   if (match t with | .word _ | .con .. => !b.isWord t | _ => false) && b.fullAt rules d i r u then
     if let [(_, _, y)] := ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).toList then
-      unless d.steps.contains (r, u) do set { d.anew with steps := d.steps.push (r, u) }
+      unless d.steps.contains (r, u) do set { d with steps := d.steps.push (r, u) }
       for e in (b.flat t).2 do b.ask e y (i :: out) rules fresh true
 
 /-- Propagation: build what follows by the rules, as far as each time only one thing is left that a line can go to. Nothing new is thought up:
 a thing that is not there yet is not made. `close`: only what lies beside something that was told since is looked at; when that comes to rest, all is
-looked at once more, so nothing is missed. -/
-partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 400 + 2 * d.elements.size) (fresh : Bool := false) (close : Bool := d.strict) : PartialModel := Id.run do
+looked at once more, so nothing is missed. `far`: if not, this last look is left to who asked. -/
+partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 400 + 2 * d.elements.size) (fresh : Bool := false) (close : Bool := d.strict) (far : Bool := true) : PartialModel := Id.run do
   let start := d
-  let mut d := d
+  let mut d := d.sorted
   let mut changed := false
-  let mut (kinds, seen) := (d.byKind, d.elements.size)
   let all := rules.toArray
   -- The rules of one component are looked at until they come to rest, before the next: what is told along a row does not wait for all the others.
   for component in b.components do
@@ -234,19 +255,20 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
       let before := d.clock
       for k in component do
         let some (s, ds) := all[k]? | continue
-        if seen != d.elements.size then
-          kinds := d.byKind seen kinds
-          seen := d.elements.size
+        d := d.sorted
         let close := close || again
         let last := if close then max (d.looked.getD k 0) (d.glanced.getD k 0) else d.looked.getD k 0
         if let some ns := b.views[k]? then if 0 < last && d.base ≤ last && ns.all (d.changed.getD · 0 ≤ last) then continue
         let beside := close && 0 < last && d.base ≤ last
         d := if close then { d with glanced := d.glanced.insert k d.clock } else { d with looked := d.looked.insert k d.clock }
         -- To and fro: what is told along a row is passed on in one go, whichever way it was built.
-        let places := b.places kinds s
-        for i in (if (tries + turn) % 2 == 0 then places else places.reverse) do
-          if beside && d.near.getD i 0 ≤ last && d.base ≤ last then continue
-          if d.done.contains (k, i) then continue
+        let places := b.places d k s beside
+        let reach := b.reaches.getD k 1
+        let onward := (tries + turn) % 2 == 0
+        for j in [0:places.size] do
+          let i := places.getD (if onward then j else places.size - 1 - j) 0
+          if beside && d.toldNear reach i ≤ last && d.base ≤ last then continue
+          if d.isDone k i close then continue
           unless b.counts d s i [] true == some true do continue
           unless d.met.contains k do d := { d with met := d.met.insert k }
           let still := d.clock
@@ -255,44 +277,54 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
           if d.clock != still && !d.acted.contains k then d := { d with acted := d.acted.insert k, first := match prior with | some p => d.first.push (k, p) | none => d.first }
           for .mk q r u t in ds do
             if let some most := q.bounds.2 then
-              if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size && !d.whole.contains (i, r, u) then d := { d.touch r with whole := d.whole.insert (i, r, u) }
+              if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size && !d.isWhole i r u then d := { d.touch r with whole := d.whole.insert (i, r, u) (d.clock + 1) }
           -- Where a number may still come, it is looked again whether as many are there as may be: only then is it seen which are not.
-          if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then (if q == .no then b.isWord t && d.none'.contains (i, r, u) else !(b.isWord t && b.numeric t && !u) || d.whole.contains (i, r, u))
-            else b.isGiven r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
+          if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then (if q == .no then b.isWord t && d.none'.contains (i, r, u) else !(b.isWord t && b.numeric t && !u) || d.isWhole i r u)
+            else b.isGiven r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) d.clock }
       if d.clock == before then break
       again := true
-  d := b.merge rules d
+  d := b.merge rules d (close := close)
   let size (d : PartialModel) := d.whole.size + d.none'.size + d.elements.size + d.lines.foldl (· + ·.size) 0
-  changed := size d != size start
+  changed := size d != size start || d.unified != start.unified
   if tries == 0 then return d
-  if changed then return b.propagate rules d (tries - 1) fresh d.strict
-  return if close then b.propagate rules d (tries - 1) fresh false else d
+  if changed then return b.propagate rules d (tries - 1) fresh d.strict far
+  return if close && far then b.propagate rules d (tries - 1) fresh false else d
 
 /-- A law asks for a thing at a line of which there is at most one, there is no such line yet, and the thing is told by what it is itself:
-then there is no choice, and it is built. No more is built once there are more than `most`. One that is told by where it stands is looked for among those that are there, not made. -/
-partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 60) (most : Option Nat := none) : PartialModel :=
-  let d := b.propagate rules d
-  if tries == 0 || most.any (· < d.elements.size) then d else
+then there is no choice, and it is built. No more is built once there are more than `most`. One that is told by where it stands is looked for among those that are there, not made.
+`since`: only what lies beside something that was told since is looked at, as in `propagate`; where that asks for nothing, all is looked at. -/
+partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 60) (most : Option Nat := none) (since : Nat := 0) : PartialModel :=
+  -- To look at all once more for each thing that is made would grow with the square of how many are: it is done when nothing is left to make.
+  let d := b.propagate rules d (far := false)
+  if tries == 0 || most.any (· < d.elements.size) then b.propagate rules d else
   -- What a rule can ever have made is seen from the rule alone.
   let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t
-  let asks := rules.zipIdx.filterMap fun ((s, ds), k) => match ds.filter canMake with | [] => none | es => some (k, s, es)
-  let kinds := d.byKind
+  let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, ds), k) =>
+    match ds.filter fun e@(.mk _ r u t) => canMake e && b.fellows.contains (r, u) == late && (match t with | .con .. => true | _ => false) with
+    | [] => none | es => some (k, s, es)
+  let d := d.sorted
+  let (before, now) := (d, d.clock)
   -- What may turn out to be one that comes by another way is made last.
-  let make (late : Bool) (k : Nat) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
-    guard (es.any fun (.mk _ r u _) => !d.taken i r u)
+  let make (k : Nat) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
+    guard (es.any fun (.mk _ r u _) => !d.taken i r u && !d.none'.contains (i, r, u))
     guard (b.counts d s i [] true == some true)
     es.findSome? fun (.mk _ r u t) => do
       guard (!d.taken i r u && !d.none'.contains (i, r, u))
-      guard (b.fellows.contains (r, u) == late)
-      guard ((match t with | .con .. => true | _ => false) == true)
       let (d', j) := { d with acted := d.acted.insert k, first := if d.traced && !d.acted.contains k then d.first.push (k, d.toSnapshot) else d.first, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.flat t).1)
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.
-  let made := [false, true].findSome? fun late => asks.findSome? fun (k, s, es) =>
-    let (d', left) := (b.places kinds s).foldl (init := (d, tries)) fun (d, left) i =>
-      if left == 0 then (d, left) else match make late k s es d i with | some d => (d, left - 1) | none => (d, left)
+  let close := 0 < since && d.base ≤ since
+  let still (k i : Nat) := close && d.toldNear (b.reaches.getD k 1) i ≤ since
+  let made := (if close then [false] else [false, true]).findSome? fun late => (asks late).findSome? fun (k, s, es) =>
+    let (d', left) := (b.places before k s close).foldl (init := (d, tries)) fun (d, left) i =>
+      if left == 0 || still k i then (d, left) else match make k s es d i with | some d => (d, left - 1) | none => (d, left)
     if left < tries then some (d', left) else none
-  match made with | some (d, left) => b.propagateMaking rules d left most | none => d
+  match made with
+  | some (d, left) => b.propagateMaking rules d left most now
+  | none =>
+    if close then b.propagateMaking rules d tries most else
+    let e := b.propagate rules d
+    if e.clock == d.clock then e else b.propagateMaking rules e (tries - 1) most
 
 def Sight.numericEnd (b : Sight) (r : Name) (u : Bool) : Bool :=
   !u && (b.ends[r]?).any fun (_, y) => b.numeric (.word y)
@@ -342,12 +374,16 @@ more than is built, then a new thing, then a number. What comes out is one case 
 partial def Sight.branch (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 200) (fresh : Bool := false) (most : Nat := 150) : PartialModel := Id.run do
   let d := b.propagate rules d (fresh := fresh)
   if tries == 0 || most < d.elements.size then return d
-  let kinds := d.byKind
+  let d := d.sorted
   -- What a rule still asks for, and of what. A rule for what has none of something waits until all else is built: till then there may be one.
   let asked (late : Bool) := rules.zipIdx.flatMap fun ((s, ds), k) => let lacks := b.lacking s
     if late && !lacks then [] else
-    ((b.places kinds s).filter fun i => !d.done.contains (k, i) && b.counts d s i [] == some true && (!lacks || (b.counts d s i [] true == some true) != late)).flatMap fun i =>
-    (ds.filter fun (.mk q r u t) => 0 < q.bounds.1 && !b.isGiven r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false).map (i, ·, [])
+    -- Only for what is still asked for something is laid down: most are done, and to list them each time would grow with the square of how many are.
+    (b.places d k s).foldr (init := []) fun i rest =>
+      if !d.isDone k i false && b.counts d s i [] == some true && (!lacks || (b.counts d s i [] true == some true) != late) then
+        ds.foldr (init := rest) fun e@(.mk q r u t) rest =>
+          if 0 < q.bounds.1 && !b.isGiven r && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false then (i, e, []) :: rest else rest
+      else rest
   let first := asked false
   if let some d := b.branchOn rules d first tries fresh false most then return d
   let late := asked true

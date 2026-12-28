@@ -583,7 +583,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 16 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 32 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
     ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",

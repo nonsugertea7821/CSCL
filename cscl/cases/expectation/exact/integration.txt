@@ -276,7 +276,7 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly_executabl
 [INFO] program:stray / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.one_width / thing:[assembly.given 191, assembly.fills 7, assembly.expects 4, assembly.expects 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120, assembly.over_at 121, assembly.slot_of 120, assembly.page_of 0]
 [INFO] program:narrow / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.strays 3, assembly.hides 4, assembly.begins_at 129, assembly.over_at 131, assembly.slot_of 129, assembly.page_of 0]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 129, assembly.over_at 131, assembly.slot_of 129, assembly.page_of 0]
 [INFO] program:alone / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, hello_assembly.interpretation_2]
 [INFO] program:met / exits_with:0
@@ -383,10 +383,10 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
-[OK] growth:chain / of:read / coefficient_within:215000 / when_doubled_within:125
-[OK] growth:chain / of:write / coefficient_within:6800000 / when_doubled_within:125
-[OK] growth:jumps / of:read / coefficient_within:9800000 / when_doubled_within:180
-[OK] growth:jumps / of:write / coefficient_within:51000000 / when_doubled_within:150
+[OK] growth:chain / of:read / coefficient_within:150000 / when_doubled_within:155
+[OK] growth:chain / of:write / coefficient_within:4200000 / when_doubled_within:125
+[OK] growth:jumps / of:read / coefficient_within:8600000 / when_doubled_within:180
+[OK] growth:jumps / of:write / coefficient_within:36000000 / when_doubled_within:150
 [INFO] single:without_none / follow:[once_exit, once_near, once_deep]
 [INFO] single:without_one_line / follow:[once_exit]
 [INFO] single:without_one_file / follow:[]
@@ -396,7 +396,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] single:without_once_exit / follow:[once_near, once_deep]
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.hides 4, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.strays 3, assembly.begins_at 137, assembly.over_at 139, assembly.slot_of 137, assembly.page_of 0, assembly.exceeds 2]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 137, assembly.over_at 139, assembly.exceeds 2, assembly.slot_of 137, assembly.page_of 0]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] program:told / exits_with:5

@@ -34,3 +34,5 @@ noun proof_checker "証明検査器"
 verb specialized_for "特化" suru after ni turned ga
 noun matrix "行列"
 verb encoded_as "変換" suru after ni turned ga
+noun expansion "展開形"
+verb abbreviates "略記" suru after o turned ga

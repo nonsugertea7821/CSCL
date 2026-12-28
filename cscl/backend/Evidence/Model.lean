@@ -18,12 +18,16 @@ structure Snapshot where
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Std.HashSet (Nat × Name × Bool) := {}
   /-- Where as many lines are built as the rules allow: there is no other. -/
-  whole : Std.HashSet (Nat × Name × Bool) := {}
+  whole : Std.HashMap (Nat × Name × Bool) Nat := {}
   steps : Array (Name × Bool) := #[]
   /-- The same, where it is the only neighbour of its kind. -/
   kinds : Array (Name × Bool × Target) := #[]
   /-- Of which rule and which thing nothing is left to be asked, whatever more is built. -/
-  done : Std.HashSet (Nat × Nat) := {}
+  done : Std.HashMap (Nat × Nat) Nat := {}
+  /-- When two of them were last found to be one: anywhere, and at each thing or near it. Where two lines were, there may be one since: what
+  was said to be done or whole before that is not so any more. -/
+  unified : Nat := 0
+  lost : Array Nat := #[]
   /-- The rules under which something came at some time. -/
   met : Std.HashSet Nat := {}
   /-- Those of them that told something which was not there yet. -/
@@ -39,7 +43,17 @@ structure Snapshot where
   looked : Std.HashMap Nat Nat := {}
   /-- When something was last told at each thing or at one beside it; and when each rule was last looked at for these only. -/
   near : Array Nat := #[]
+  /-- The same for what is two and three lines away, and how far away it is told: as far as a rule looks. -/
+  wider : Array (Array Nat) := #[#[], #[]]
+  reach : Nat := 1
   glanced : Std.HashMap Nat Nat := {}
+  /-- When it was last looked whether two of them are one. -/
+  joined : Nat := 0
+  /-- The things by what they are, and how many of them were laid out so. -/
+  sorts : Std.HashMap Name (Array Nat) := {}
+  laid : Nat := 0
+  /-- The things that have such a line, each since it got the first of them: a rule that asks for one has nothing to look for elsewhere. -/
+  bearing : Std.HashMap (Name × Bool) (Array Nat) := {}
   /-- Two that have to be one are left as two: so it is seen what each was built for, where they cannot be one. -/
   apart : Bool := false
   /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be built, as long as there is a way that is sure. -/
@@ -51,23 +65,72 @@ structure PartialModel extends Snapshot where
   first : Array (Nat × Snapshot) := #[]
 
 def PartialModel.touch (d : PartialModel) (r : Name) : PartialModel := { d with clock := d.clock + 1, changed := d.changed.insert r (d.clock + 1) }
-/-- Beside more than so many, one is not gone on from: a file is beside each of its bytes. -/
+/-- Beside more than so many, one is not gone on from: a file is beside each of its bytes. What is right beside it is marked with more of them:
+a command has two dozen lines, and what is told along a row of commands would otherwise be passed on by one only each time all is looked at. -/
 def besideLimit : Nat := 16
-/-- Something is told at `i`: it and those beside it are marked. -/
-def PartialModel.mark (d : PartialModel) (i : Nat) : PartialModel :=
-  let near := if d.near.size < d.elements.size then d.near ++ Array.replicate (d.elements.size - d.near.size) 0 else d.near
-  let near := near.setIfInBounds i d.clock
+def firstLimit : Nat := 64
+/-- Something is told at `i`: it is marked, and so are those from which it is seen, each with how far away it is. -/
+def PartialModel.mark (d : PartialModel) (i : Nat) : PartialModel := Id.run do
+  let fit (l : Array Nat) := if l.size < d.elements.size then l ++ Array.replicate (d.elements.size - l.size) 0 else l
+  let beside (k : Nat) : Array (Name × Bool × Nat) := let here := d.lines.getD k #[]; if here.size ≤ besideLimit then here else #[]
+  let clock := d.clock
+  let mut near := (fit d.near).setIfInBounds i clock
   let here := d.lines.getD i #[]
-  { d with near := if here.size ≤ besideLimit then here.foldl (fun a (_, _, j) => a.setIfInBounds j d.clock) near else near }
+  let first := if here.size ≤ firstLimit then here else #[]
+  for (_, _, j) in first do near := near.setIfInBounds j clock
+  if d.reach ≤ 1 then return { d with near }
+  let mut wider := d.wider.map fit
+  for (_, _, j) in first do
+    for (_, _, k) in beside j do
+      wider := wider.modify 0 (·.setIfInBounds k clock)
+      if 2 < d.reach then for (_, _, l) in beside k do wider := wider.modify 1 (·.setIfInBounds l clock)
+  return { d with near, wider }
+/-- When something was last told so far away from `i` or nearer. -/
+def PartialModel.toldNear (d : PartialModel) (reach i : Nat) : Nat :=
+  let one := d.near.getD i 0
+  if reach ≤ 1 then one else
+  let two := max one ((d.wider.getD 0 #[]).getD i 0)
+  if reach == 2 then two else max two ((d.wider.getD 1 #[]).getD i 0)
 /-- Everything may have changed. -/
 def PartialModel.anew (d : PartialModel) : PartialModel := { d with clock := d.clock + 1, base := d.clock + 1 }
+/-- What was said to be done near `i` may not be so any more. -/
+def PartialModel.lose (d : PartialModel) (i : Nat) : PartialModel := Id.run do
+  let clock := d.clock
+  let beside (k : Nat) : Array (Name × Bool × Nat) := let here := d.lines.getD k #[]; if here.size ≤ besideLimit then here else #[]
+  let mut lost := if d.lost.size < d.elements.size then d.lost ++ Array.replicate (d.elements.size - d.lost.size) 0 else d.lost
+  lost := lost.setIfInBounds i clock
+  -- Those right beside it have one line less, however many they are.
+  for (_, _, j) in d.lines.getD i #[] do lost := lost.setIfInBounds j clock
+  if d.reach ≤ 1 then return { d with lost }
+  for (_, _, j) in beside i do
+    for (_, _, k) in beside j do
+      lost := lost.setIfInBounds k clock
+      if 2 < d.reach then for (_, _, l) in beside k do lost := lost.setIfInBounds l clock
+  return { d with lost }
+/-- Is this rule done at this thing? `close`: what was found to be one far away is not looked at. -/
+def PartialModel.isDone (d : PartialModel) (k i : Nat) (close : Bool) : Bool :=
+  match d.done[(k, i)]? with | some t => (if close then d.lost.getD i 0 else d.unified) ≤ t | none => false
+def PartialModel.isWhole (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool := match d.whole[(i, r, u)]? with | some t => d.lost.getD i 0 ≤ t | none => false
 def PartialModel.add (d : PartialModel) (s : ModelElement) : PartialModel × Nat :=
   let d := d.touch (match s with | .thing n => n | _ => .anonymous)
   (({ d with elements := d.elements.push s, lines := d.lines.push #[] } : PartialModel).mark d.elements.size, d.elements.size)
 def PartialModel.at' (d : PartialModel) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
+/-- Is there such a line among them, from the one at `k` on? -/
+def lineFrom (l : Array (Name × Bool × Nat)) (r : Name) (u : Bool) (k : Nat) : Bool :=
+  if h : k < l.size then match l[k] with
+    | (r', u', _) => if u' == u && r' == r then true else lineFrom l r u (k + 1)
+  else false
+/-- `i` is about to get such a line. -/
+def PartialModel.bears (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : PartialModel :=
+  if lineFrom (d.at' i) r u 0 then d else
+  let m := d.bearing
+  let d := { d with bearing := {} }
+  { d with bearing := m.alter (r, u) fun l => some ((l.getD #[]).push i) }
 def PartialModel.line (d : PartialModel) (r : Name) (i j : Nat) : PartialModel :=
   if (d.at' i).contains (r, false, j) then d
-  else (({ d.touch r with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) } : PartialModel).mark i).mark j
+  else
+  let d := (d.bears i r false).bears j r true
+  (({ d.touch r with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) } : PartialModel).mark i).mark j
 def PartialModel.number (d : PartialModel) (n : Nat) : PartialModel × Nat := match d.elements.findIdx? (· == .number n) with
   | some j => (d, j)
   | none => d.add (.number n)
@@ -86,11 +149,18 @@ def PartialModel.join (d : PartialModel) (i j : Nat) : PartialModel :=
   let goes (k : Nat) := if k == j then i else k
   let once (l : Array (Name × Bool × Nat)) := l.foldl (fun l (r, u, k) => let x := (r, u, goes k); if l.contains x then l else l.push x) #[]
   let there := d.at' j
+  let d := there.foldl (fun d (r, u, _) => d.bears i r u) d
   let both := once (d.at' i ++ there)
   let lines := there.foldl (fun ls (_, _, k) => if k == i || k == j then ls else ls.modify k once) d.lines
-  { d.anew with elements := d.elements.setIfInBounds j (.thing .anonymous), done := {}, whole := {}
-                lines := (lines.setIfInBounds i both).setIfInBounds j #[]
-                none' := if d.none'.any (·.1 == j) then d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} else d.none' }
+  let lacks := d.none'.fold (fun l (k, r, _) => if k == j then r :: l else l) []
+  let clock := d.clock + 1
+  -- Only what is near them can see it: to look at all again each time would grow with how many there are and how often it is done.
+  let changed := (there.toList.map (fun (x : Name × Bool × Nat) => x.1) ++ lacks ++ [match d.elements[j]? with | some (.thing n) => n | _ => .anonymous]).foldl (fun m (r : Name) => m.insert r clock) d.changed
+  let d : PartialModel := { d with
+    clock, changed, unified := clock, elements := d.elements.setIfInBounds j (.thing .anonymous)
+    lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+    none' := if lacks.isEmpty then d.none' else d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} }
+  (d.mark i).lose i
 
 /-- Take two for one, if they can be: things of one kind; numbers, if one of them is still open. -/
 def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := do
@@ -107,7 +177,8 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
     let group := (List.range d.elements.size).filterMap fun k => match d.elements.getD k (.thing .anonymous) with
       | .number x => if x ≤ base + openSpan && base ≤ x + openSpan then some (k, x) else none | .thing _ => none
     guard (group.all fun (_, x) => gone ≤ x + stays)
-    let d := { d.anew with free := d.free.erase base, done := {} }
+    let d := d.anew
+    let d := { d with free := d.free.erase base, unified := d.clock, lost := Array.replicate d.elements.size d.clock }
     return group.foldl (fun d (k, x) =>
       let new := x + stays - gone
       match d.elements.findIdx? (· == .number new) with

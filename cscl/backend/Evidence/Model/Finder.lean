@@ -94,12 +94,14 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let b := { b with once := b.once ++ further.toArray }
   -- What one rule writes out is built in as many steps as it is long: they are given beside those for what is chosen.
   let long := rules.foldl (fun m (_, ds) => ds.foldl (fun m (.mk _ _ _ t) => max m t.things) m) 0
-  let (d, own) ← ss.foldlM (init := (({ apart, strict := !branching, traced } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do
+  -- For a thing that is told at length there is as much to make.
+  let asked := ss.foldl (fun n s => n + s.things) 0
+  let (d, own) ← ss.foldlM (init := (({ apart, strict := !branching, traced, reach := b.reaches.foldl max 1 } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.construct s i [] d branching fresh rules, (s, i) :: own)
   -- What was built before can be gone on from, if the rules it came by are all among these.
   let d := match since with | some s => { toSnapshot := s } | none => d
-  let d := if branching then b.branch rules d (steps + 2 * long) fresh (2000 + 2 * d.elements.size) else b.propagateMaking rules d (60 + long) bound
+  let d := if branching then b.branch rules d (steps + 2 * long) fresh (2000 + 2 * d.elements.size) else b.propagateMaking rules d (60 + long + 2 * asked) bound
   -- A number that is not told of stands for all others.
   let most := d.elements.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
   let (d, _) := d.add (.number (most + 1))
