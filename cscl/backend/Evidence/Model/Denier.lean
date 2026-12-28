@@ -50,12 +50,12 @@ partial def Sight.ways (b : Sight) (t : Target) : List Target := match t with
     let first := lines.foldl (init := [[]]) fun ls (r, ns) => ls.flatMap fun l => ns.map fun n => l ++ [Dif.mk .some r false (.lit n)]
     let choices : List (List (List Dif)) := first :: ds.map fun d => (dif d).map ([·]) ++ two d
     -- All ways of all of them together are as many as their product. Where that is much, one is chosen at a time and the others stay as they were
-    -- told, which is the last way of each: then they are as many as their sum.
+    -- told: then they are as many as their sum.
     -- The one told of already is then left as it is too: to look at all else again for each way it is not so grows as a power of how deep it goes.
     let few := (choices.map (·.length)).foldl (· * ·) 1 ≤ (400 : Nat)
     let all := if few then choices.foldl (init := [[]]) fun ls l => ls.flatMap fun k => l.map (k ++ ·) else
-      let told := choices.map (·.getLastD [])
-      told.flatten :: choices.zipIdx.flatMap fun (l, i) => l.dropLast.map fun k => (told.set i k).flatten
+      let told := first.headD [] :: ds.map ([·])
+      told.flatten :: choices.zipIdx.flatMap fun (l, i) => l.map fun k => (told.set i k).flatten
     (if few then same.flatMap b.ways else same) ++ all.map (.con g)
   | t => [t]
 where
@@ -68,7 +68,8 @@ where
       if b.isWord t || b.isGiven r || b.numeric t || (match t with | .con .. => false | _ => true) then [d] else
       if q == .no then
         let (g, es) := b.flat t
-        ((es.flatMap Dif.denials).flatMap fun e => (b.ways (.con g [e])).map fun t => .mk .some r u t) ++ [.mk .some r u (.word g), d]
+        -- That there is none at all is the least there is to build, so it comes first: only the first few of all ways are looked at.
+        d :: ((es.flatMap Dif.denials).flatMap fun e => (b.ways (.con g [e])).map fun t => .mk .some r u t) ++ [.mk .some r u (.word g)]
       else if q == .some then (b.ways t).map fun t => .mk .some r u t
       else [d]
 

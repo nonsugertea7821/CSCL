@@ -73,6 +73,10 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     return found.push ({ name := .anonymous, what := s }, [])
   -- Many sets of these are no reasons, and to fail in every way takes long, so only the quick way is gone with them.
   let quickly (rs : Array Record) : CommandElabM Bool := joins (rs.map (·.what)) s (asked := true) (quick := true)
+  -- With fewer to hold, a case against it is soon found, and what has one is not worth a proof that fails.
+  let follows (rs : Array Record) : CommandElabM Bool := do
+    if (← meteredTask fun _ => b.without rs none s 2).get.isSome then return false
+    quickly rs
   let fewest (own rs : Array Record) : CommandElabM (Array Record) := do
     let ours (r : Record) : Bool := own.any (·.name == r.name)
     let mut keep := rs
@@ -83,12 +87,12 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       for i in List.range ((left.size + step - 1) / step) do
         let gone := left.extract (i * step) ((i + 1) * step)
         let fewer := keep.filter fun r => !gone.any (·.name == r.name)
-        if ← quickly fewer then keep := fewer
+        if ← follows fewer then keep := fewer
       step := step / 2
     return keep
   -- Which of these it follows from, each needed: none of `own`, which have a case, is taken away.
   let among (own rs : Array Record) : CommandElabM (Option Found) := do
-    unless ← quickly rs do return none
+    unless ← follows rs do return none
     let reason ← fewest own rs
     for r in reason do unless own.any (·.name == r.name) do
       if ← quickly (less [r.name]) then
@@ -98,9 +102,6 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
-  let mut likely : Array Record := #[]
-  let mut standing : Array Record := #[]
-  let mut shown : Array (Record × PartialModel) := #[]
   if byTurn && !found.isEmpty then refuse 2 else
     -- All go on side by side, and rest while a proof is tried.
     -- A proof is tried as soon as there is a new case. Each reason that has one is needed, so only one set of them can do, whichever comes first:
@@ -120,7 +121,6 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         return none
       return (built, look)
     let asked ← b.askedOf near s
-    likely := asked
     let whole ← start none
     let mut looks ← asked.mapM fun r => do return (r, ← start (some r))
     let mut tried := 0
@@ -147,8 +147,6 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
       let cases := near.filterMap fun r => (ended.find? (·.1.name == r.name)).bind fun (_, _, l) => l.get.map (r, ·)
       open' := ended.size < looks.size || !wholeEnded
-      shown := cases
-      standing := cases.map (·.1)
       -- The long proof is tried once, when many were built.
       let long := !triedLong && 5 < cases.size && (many || !open')
       if tried < cases.size || long then
@@ -165,14 +163,14 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
           return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
       -- Those that were asked for are not enough: the others are looked at too.
       if ended.size == looks.size && looks.size < near.size then
+        -- They may be enough though for one of them no case was found: to look for one for each of all takes far longer than to prove from these.
+        if let some f ← among (cases.map (·.1)) asked then
+          drop
+          tell cases
+          return f
         let rest := near.filter fun r => !looks.any (·.1.name == r.name)
         looks := looks ++ (← rest.mapM fun r => do return (r, ← start (some r)))
         open' := true
-  -- Few were asked for by the cases, and they are likely to be enough, though for one of them no case was found in the few that were built. To build
-  -- many for each of all takes far longer than to prove from these.
-  if let some f ← among standing likely then
-    tell shown
-    return f
   refuse 40
   let cases ← each near
   let own := cases.map (·.1)
