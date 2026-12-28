@@ -67,8 +67,22 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   let nears ← rs.mapM fun r => return (← bearing (laws.filter (·.name != r.name)) r.what).push r
   -- What goes round in a ring has no case that is built from one thing on; it may have a small one.
   let (b, told) := whole.quoting rs
-  let small (near : Array Record) (r : Record) : Bool :=
-    (FiniteModel.find b (near.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []).isSome
+  let sight := b.sight
+  let small (near : Array Record) (r : Record) : Bool := Id.run do
+    -- Few laws bear on a small case. So it is built beside none but what `r` says, and of the others only those are taken in that fail in what was built.
+    let deep := near.map fun q => ({ q.what with subject := b.deep q.what.subject, says := b.deep q.what.says } : Statement)
+    let mut few := near.filter (·.name == r.name)
+    let mut in' := near.map (·.name == r.name)
+    for _ in near do
+      let some (w, a) := FiniteModel.solve b (few.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []
+        | return false
+      let d := w.case a r.what.subject
+      let failing := (Array.range near.size).filter fun i => sight.holdsIn d deep[i]! != some true
+      if failing.isEmpty then return true
+      -- What fails though it was taken in cannot be told apart this way.
+      if failing.any (in'[·]!) then return false
+      for i in failing do in' := in'.set! i true; few := few.push near[i]!
+    return false
   let as (r : Record) := (told.find? (·.name == r.name)).getD r
   let looks ← (rs.zip nears).mapM fun (r, near) => return (r, ← meteredTask fun _ =>
     let (r, near) := (as r, near.map as)

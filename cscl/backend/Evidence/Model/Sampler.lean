@@ -1,3 +1,4 @@
+import Evidence.Model
 import Evidence.Trait.Linker
 
 /-! Takes statements and tries few things of each object, all ways there are. What is found is looked at once more by plain counting;
@@ -120,8 +121,8 @@ def sizeLimit : Nat := 4
 def tryLimit : Nat := 400
 def weightLimit : Nat := 100000
 
-/-- The least number of things of each object with which the premises hold and `more` too, and the pairs there. -/
-def FiniteModel.find (b : Book) (premises : Array Statement) (more : FiniteModel → Option (List Constraint)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
+/-- The least number of things of each object with which the premises hold and `more` too, and which pairs there are. -/
+def FiniteModel.solve (b : Book) (premises : Array Statement) (more : FiniteModel → Option (List Constraint)) (about : List Name) (told : List Target := []) : Option (FiniteModel × Assignment) := do
   let grow (hs : List Name) := (hs ++ hs.flatMap fun h => match (b.entry? h).bind (·.ends) with
     | some (x, y) => b.morphismsOf (.word x) ++ b.morphismsOf (.word y)
     | none => []).eraseDups
@@ -145,8 +146,36 @@ def FiniteModel.find (b : Book) (premises : Array Statement) (more : FiniteModel
     guard (all.all (·.known a == some true))
     -- No line that the case can do without.
     let a := (List.range a.size).foldl (fun a v => if a[v]! == some true && all.all (·.known (a.set! v (some false)) == some true) then a.set! v (some false) else a) a
-    let thing (n : Name) (i : Nat) := if b.numeric (.word n) then toString w.numbers[i]! else s!"{(b.flat (.word n)).1.said}.{i + 1}"
-    return (size, homs.zipIdx.flatMap fun ((f, x, y), h) => (w.things (.word x)).flatMap fun i => (w.things (.word y)).filterMap fun j =>
-      if a[w.pair h i j]! == some true then some s!"{f.said}({thing x i}, {thing y j})" else none)
+    return (w, a)
+
+/-- The pairs there, each by the place of its morphism, and what is at its ends. -/
+def FiniteModel.pairs (w : FiniteModel) (a : Assignment) : List ((Name × Name × Name) × Nat × Nat) :=
+  w.homs.toList.zipIdx.flatMap fun ((f, x, y), h) => (w.things (.word x)).flatMap fun i => (w.things (.word y)).filterMap fun j =>
+    if a[w.pair h i j]! == some true then some ((f, x, y), i, j) else none
+
+/-- The same, told. -/
+def FiniteModel.find (b : Book) (premises : Array Statement) (more : FiniteModel → Option (List Constraint)) (about : List Name) (told : List Target := []) : Option (Nat × List String) := do
+  let (w, a) ← FiniteModel.solve b premises more about told
+  let thing (n : Name) (i : Nat) := if b.numeric (.word n) then toString w.numbers[i]! else s!"{(b.flat (.word n)).1.said}.{i + 1}"
+  return (w.size, (w.pairs a).map fun ((f, x, y), i, j) => s!"{f.said}({thing x i}, {thing y j})")
+
+/-- The case with only those things in it that a pair has at an end, or that are an `s`. -/
+def FiniteModel.case (w : FiniteModel) (a : Assignment) (s : Target) : PartialModel := Id.run do
+  let b := w.book
+  let mut d : PartialModel := {}
+  let mut there : List ((Name × Nat) × Nat) := []
+  let at' (d : PartialModel) (there : List ((Name × Nat) × Nat)) (n : Target) (i : Nat) : PartialModel × List ((Name × Nat) × Nat) × Nat :=
+    let of := (b.flat n).1
+    match there.find? (·.1 == (of, i)) with
+    | some (_, k) => (d, there, k)
+    | none => let (d, k) := d.add (if b.numeric n then .number w.numbers[i]! else .thing of); (d, ((of, i), k) :: there, k)
+  for i in w.things s do if (w.fits s i).any (·.known a == some true) then
+    let (d', t, _) := at' d there s i
+    d := d'; there := t
+  for ((f, x, y), i, j) in w.pairs a do
+    let (d', t, k) := at' d there (.word x) i
+    let (d', t, l) := at' d' t (.word y) j
+    d := d'.line f k l; there := t
+  return d
 
 end Cscl
