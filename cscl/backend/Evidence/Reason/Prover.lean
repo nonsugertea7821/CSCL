@@ -139,11 +139,28 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) (aske
     let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← goal.term)
     attempt (← `(set_option maxHeartbeats $(Syntax.mkNumLit (toString within)) in example : $all := by
       $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000)))
-  -- With all written out and taken apart most are proved at once, at a small part of what the ways below take where they fail.
+  -- From the outside in, one layer after the other, and taken apart: most are proved so at a small part of what the ways below take where they fail.
+  -- A word that is not reached stays a word: words that stand on one another say the same many times over when all are written out. Where that
+  -- makes little more of it, all is written out at once.
   if asked then
-    let all ← deep.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← (deep.getLastD goal).term)
-    if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by
-      $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000))) then return true
+    let size (l : List Statement) := (l.map fun s => s.subject.parts + s.says.parts).sum
+    let mut ss := if size deep ≤ 2 * size ss then deep else ss
+    for _ in List.range 8 do
+      let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← (ss.getLastD goal).term)
+      if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by
+        $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000))) then return true
+      let left := (ss.flatMap fun s => b.longer s.subject ++ b.longer s.says).eraseDups
+      -- A word waits for all that it is within, so it is written out in every place at the same time.
+      let inner := Id.run do
+        let mut (all, now) := (([] : List Name), left)
+        for _ in List.range 60 do
+          now := (now.flatMap fun w => match b.form? w with | some (g, ds) => b.longer (.con g ds) | none => []).eraseDups.filter (!all.contains ·)
+          if now.isEmpty then break
+          all := all ++ now
+        return all
+      let outer := left.filter fun w => !inner.contains w
+      if outer.isEmpty then break
+      ss := ss.map fun s => { s with subject := b.open' outer s.subject, says := b.open' outer s.says }
     if quick then return false
     if ← far 20000 then return true
   if ← try' now (← `(tactic| grind (branches := 30))) then return true

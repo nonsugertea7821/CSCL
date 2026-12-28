@@ -12,6 +12,7 @@
 error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / case:[bits.part_of(bits.bit.1, bits.string.1), bits.corresponds_to(bits.bit.1, bits.bit.2), bits.carries(bits.string.1, bits.bit.1), bits.increments(bits.string.2, bits.string.1), bits.part_of(bits.bit.2, bits.string.3), bits.sets(bits.string.3, bits.bit.2), bits.carries(bits.string.4, bits.bit.1)]
 [YES] why:"every lowest bit which corresponds to a set bit is a clear bit" / reason:[bits.starts, bits.turned_down]
 [YES] why:"every lowest bit which corresponds to a clear bit is a set bit" / reason:[bits.starts, bits.turned_up]
+[YES] why:"every byte which sets a first bit and which sets no third bit and which sets no eighth bit is a string which sets a first bit and which an eighth bit belongs to" / reason:[]
 [INFO] asked_of:cpu
 [INFO] facts:30 / hold_together:yes
 [YES] why:"every reading step which reads 3 is a step which gets a (number which a (cell which is placed at 3) contains)" / reason:[cpu.law_1, cpu.law_3, cpu.law_11, cpu.law_12]
@@ -44,7 +45,7 @@ error: [FAIL] why:"every address is an address which is spelled by a byte" / cod
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
-[OK] cases:90 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:91 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted

@@ -84,6 +84,11 @@ partial def Book.deep (b : Book) : Target → Target
 partial def Book.deepDif (b : Book) : Dif → Dif
   | .mk q r u t => .mk q r u (b.deep t)
 end
+/-- How many things and numbers it speaks of. -/
+partial def Target.parts : Target → Nat
+  | .con _ ds => ds.foldl (fun n (.mk _ _ _ t) => n + t.parts) 1
+  | _ => 1
+
 /-- What is told in several places of a line of which there is at most one is told of one thing. -/
 partial def Target.joined (one : Name → Bool → Bool) : Target → Target
   | .con g ds =>

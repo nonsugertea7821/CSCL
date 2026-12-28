@@ -117,3 +117,6 @@ content_spelled = report { because(content_wanted), saying(content[1..] : conten
 byte_unproved = report { because(growth_told), saying(quantity { varies_with(_, size) }[1..] : quantity { incurs(evaluation, _), estimates[0](technique, _) }) }
 case_once = interpretation { because(byte_unproved), saying(must(evaluation[all] : evaluation { rechecks[0](_, model { refutes[0](_, law) }) })) }
 case_settled = report { because(case_once), saying(evaluation[1..] : evaluation { rechecks[0](_, model { refutes[0](_, law) }) }) }
+form_once = interpretation { because(byte_unproved), saying(must(content[all] : content { represents[1](bit_string, _) })) }
+byte_measured = report { because(form_once), saying(law { exhausts(_, trial) }[1..] : law { refutes[0](model, _) }) }
+case_unneeded = report { because(byte_measured), saying(evaluation[1..] : evaluation { rechecks[0](_, model) }) }

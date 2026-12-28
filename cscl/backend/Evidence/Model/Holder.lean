@@ -38,11 +38,6 @@ def Book.holdsIn (b : Book) (d : PartialModel) (s : Statement) : Option Bool :=
 def Sight.allHold (sight : Sight) (d : PartialModel) (rs : List Record) : Option Bool := rs.allM fun r => sight.holdsIn d r.what
 def Book.allHold (b : Book) (d : PartialModel) (rs : List Record) : Option Bool := b.sight.allHold d rs
 
-/-- How many things and numbers it speaks of. -/
-partial def Target.parts : Target → Nat
-  | .con _ ds => ds.foldl (fun n (.mk _ _ _ t) => n + t.parts) 1
-  | _ => 1
-
 mutual
 /-- What is told, with "some" in place of "no". -/
 partial def Target.unbarred : Target → Target

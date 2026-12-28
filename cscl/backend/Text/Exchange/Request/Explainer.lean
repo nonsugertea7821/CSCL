@@ -67,6 +67,10 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     joins rs s long (asked := true)
   let tell (cases : Array (Record × PartialModel)) : CommandElabM Unit := for (r, d) in cases do
     logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
+  -- What the words alone say needs no reason, and no case is looked for: there is none, and to find that out takes far longer.
+  if s.all then if ← joins #[] s (asked := true) (quick := true) then
+    logInfo m!"[YES] why:\"{text}\" / reason:[]"
+    return found.push ({ name := .anonymous, what := s }, [])
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
