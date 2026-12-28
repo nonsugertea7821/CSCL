@@ -14,6 +14,7 @@ code = object
 encoded_by = morphism(concept, code)
 integer = object
 valued_in = morphism(quantity, integer)
+conceptualizes = morphism(domain, abstraction)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -46,3 +47,5 @@ integer_found = report { because(integer_plain), saying(quantity[1..] : quantity
 span_construes = interpretation { because(purpose), saying(must(record { spans[2..](_, domain) }[all] : interpretation)) }
 border_told = aim { because(span_construes), saying(must(interpretation { found_in(_, source) }[all] : interpretation { found_in(_, source { stands_in(_, domain { headed_by(_, domain) }) }) })) }
 border_tried = report { because(span_construes), saying(interpretation[1..] : interpretation { found_in(_, source { stands_in(_, domain { headed_by(_, domain) }) }) }) }
+target_abstract = interpretation { because(span_construes), saying(must(domain { headed_by(domain, _) }[all] : domain { conceptualizes(_, abstraction) })) }
+target_found = report { because(target_abstract), saying(domain { headed_by(domain, _) }[1..] : domain { conceptualizes(_, abstraction) }) }
