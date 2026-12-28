@@ -194,6 +194,7 @@ def Book.asLargeWithout (b : Book) (w : Name) (facts l : Array Record) (d : Part
 def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   if rs.any fun r => r.what.all && !r.what.denied && b.under s.subject r.what.subject && b.under (.con (b.flat s.subject).1 ((b.flat s.subject).2 ++ (b.flat r.what.says).2)) s.says then return true
+  if (b.singleBy rs s).isSome then return true
   return (← grounds (← bearing rs s) (← s.term) (b.hasCountermodel · s)).isSome
 
 /-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its

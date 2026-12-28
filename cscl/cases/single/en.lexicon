@@ -1,0 +1,10 @@
+noun file "file" with plural
+noun piece "piece" with plural
+verb before "precede" s
+verb piece_of "lie" s before in
+verb ends_with "finish" es
+noun led "led" of piece
+noun last "last" of piece
+noun exit "exiting" of piece
+noun near "near" of piece
+noun deep "deep" of piece

@@ -62,6 +62,17 @@ def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
     let one := Target.con g ds
     if heads.any fun (h, es) => !one.beq (.con h es) && one.beq (Target.con h es).unbarred then some (.word g, ds) else none
 
+/-- "Every file is a file in which at most one such piece lies": by which of these does it follow, by `Sight.single`? -/
+def Book.singleBy (b : Book) (rs : Array Record) (s : Statement) : Option (Array Record) := do
+  guard (s.all && !s.denied && (b.flat s.subject).2.isEmpty)
+  let ds := (b.flat s.says).2
+  guard (!ds.isEmpty && ds.all fun (.mk q _ u t) => u && q.bounds == (0, some 1) && !b.numeric t && !(b.flat t).2.isEmpty)
+  let ruling := rs.filter fun r => r.what.all && !r.what.denied
+  let rules := ruling.toList.map fun r => (b.deep r.what.subject, (b.flat r.what.says).2.map b.deepDif)
+  let sight := b.roots.sight
+  let by' ← ds.mapM fun (.mk _ r _ t) => sight.single rules r (b.deep t)
+  return by'.flatten.eraseDups.toArray.filterMap (ruling[·]?)
+
 /-- A model of a thing that is `s`, in which all of them hold, and what else is asked. That there is none says nothing. `suppose` only
 guides the model: that it holds is not asked. -/
 def Book.modelWith (b : Book) (rs : Array Record) (s : Target) (more : PartialModel → Option Bool := fun _ => some true) (fresh : Bool := false)

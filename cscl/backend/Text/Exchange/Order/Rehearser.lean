@@ -470,6 +470,14 @@ def misplaced (place : Path) (name code : String) (more : List String := []) : I
   let (out, written) ← laid place name (("exit", "last") :: if more.isEmpty then [] else [("leap", "hurried")]) ([exiting] ++ more ++ [s!"code = {code}"])
   return out.push s!"[INFO] program:{name} / written:{if written then "yes" else "no"}"
 
+/-- That there is one such piece in each file follows from there being one of the next: which of three are seen to follow, with one law left out. -/
+def singled (place : Path) (without : String) : IO (Array String) := do
+  let dir := place / s!"single_{without}" / "chain"
+  copyInto ("cases" / "single") dir
+  edit (dir / "chain.cscl") (·.filter (!·.startsWith s!"{without} "))
+  let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
+  return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
+
 /-- So many commands in a row, sixteen in a word. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
   let parts := List.range (n / 16)
@@ -488,8 +496,7 @@ def jumpChain (n : Nat) : List (String × String) × List String :=
      s!"skip{i} = assembly.preparing \{ assembly.before(_, assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }) }"]) ++
    [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
    each.flatMap fun i =>
-    [s!"once_{i + 1} = file.file[all] : file.file \{ assembly.piece_of[..1](telling{i}, _) }",
-     s!"goes_{i + 1} = assembly.hop \{ assembly.before(skip{i}, _) }[all] : assembly.hop \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_assembly.hop, _) }) }) }"])
+    [s!"goes_{i + 1} = assembly.hop \{ assembly.before(skip{i}, _) }[all] : assembly.hop \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_assembly.hop, _) }) }) }"])
 
 /-- What was last laid down of the cost of reading a domain. -/
 def latestAllocations (name : String) : IO (Option Nat) := do
@@ -513,7 +520,7 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
     let at' ← other place own own "ending.cscl" (("exit", "last") :: nouns)
     edit (at' / own / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
     let said ← writtenOut (at' / own) (place / s!"{own}.out") ["FAIL", "allocations:"]
-    out := out ++ said.filter (has "FAIL")
+    out := out ++ said.filter failed
     let gave := (← ran (place / s!"{own}.out") []).map (·.2.toNat)
     if gave != some gives then out := out.push s!"[FAIL] growth:{own} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:write"
@@ -552,7 +559,8 @@ def rehearse (place : Path) : IO (Array String) := do
        "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 16 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 16 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }"]

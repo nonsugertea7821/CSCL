@@ -27,6 +27,6 @@ why 1200000000
 write 1140000000
 reconcile 10000000 400000
 reconcile_twice 20000000 800000
-domain:jumps_2 33000000
-domain:jumps_4 65000000
-domain:jumps_8 200000000
+domain:jumps_2 23500000
+domain:jumps_4 36500000
+domain:jumps_8 79000000

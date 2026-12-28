@@ -90,7 +90,12 @@ def settled : CommandElabM Bool := do
   unless l.isEmpty do unless ← agree facts do return false
   if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
   let earlier ← modelsBefore.get
-  let looks ← l.mapM fun (i, r, same) => return (i, r, same, ← meteredTask fun _ =>
+  -- What is seen to follow by its neighbours has no case against it: none is looked for.
+  let (known, l) := (l.map fun (i, r, same) => (i, r, same, b.singleBy same r.what)).partition fun (_, _, _, g) => g.isSome
+  for (i, r, _, g) in known do
+    logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names (g.getD #[])}"
+    modifyEnv (following.addEntry · r.name)
+  let looks ← l.mapM fun (i, r, same, _) => return (i, r, same, ← meteredTask fun _ =>
     ((earlier[s!"¬ {r.name}"]?).filter (b.refutes same r.what)).orElse fun _ => (b.countermodel same r.what).orElse fun _ =>
       if same.size ≤ 40 then b.without same none r.what else none)
   for (i, r, same, new) in looks do match new.get with

@@ -334,8 +334,15 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
 [OK] growth:chain / of:read / coefficient_within:215000 / when_doubled_within:125
 [OK] growth:chain / of:write / coefficient_within:6800000 / when_doubled_within:125
-[OK] growth:jumps / of:read / coefficient_within:32000000 / when_doubled_within:210
-[OK] growth:jumps / of:write / coefficient_within:121000000 / when_doubled_within:205
+[OK] growth:jumps / of:read / coefficient_within:10500000 / when_doubled_within:170
+[OK] growth:jumps / of:write / coefficient_within:51000000 / when_doubled_within:150
+[INFO] single:without_none / follow:[once_exit, once_near, once_deep]
+[INFO] single:without_one_line / follow:[once_exit]
+[INFO] single:without_one_file / follow:[]
+[INFO] single:without_one_close / follow:[once_near, once_deep]
+[INFO] single:without_led_in / follow:[once_exit]
+[INFO] single:without_ending / follow:[once_near, once_deep]
+[INFO] single:without_once_exit / follow:[once_near, once_deep]
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, linux_assembly.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, linux_assembly.doubts 0, assembly.hides 4, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.strays 3, assembly.begins_at 137, assembly.over_at 139, assembly.slot_of 137, assembly.page_of 0, assembly.exceeds 2]
