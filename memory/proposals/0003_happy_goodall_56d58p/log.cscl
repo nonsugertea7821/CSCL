@@ -109,3 +109,5 @@ cases_reused = report { because(growth_narrowed), saying(evaluation[1..] : evalu
 axes_crossed = report { because(axis_apart), saying(species[1..] : species { contrasts[2..](_, species), characterized_by(_, law) }) }
 address_wanted = interpretation { because(axes_crossed), saying(must(species { contrasts(_, species) }[all] : species { characterized_by(_, law) })) }
 address_told = report { because(address_wanted), saying(species { contrasts(_, species) }[1..] : species { characterized_by[2..](_, law) }) }
+order_wanted = interpretation { because(address_told), saying(must(species { characterized_by(_, law) }[all] : species { characterized_by(_, law { refutes[0](model, _) }) })) }
+order_held = report { because(order_wanted), saying(law { characterized_by(species, _) }[1..] : law { implies(_, law), refutes[0](model, _) }) }

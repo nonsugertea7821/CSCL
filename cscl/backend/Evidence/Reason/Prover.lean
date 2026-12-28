@@ -75,8 +75,9 @@ theorem at_every {r : Element → Element → Prop} {A P : Element → Prop} (h 
   h n x (f ▸ e) a
 
 /-- Does it follow from these few, each used on the very thing that is spoken of? First with the words as they are, as far as they tie one
-to another, then with what they stand for in their place. Nothing is looked for beyond the reasons that are given. -/
-def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : CommandElabM Bool := do
+to another, then with what they stand for in their place. Nothing is looked for beyond the reasons that are given. `asked`: a
+question is to be answered by it, so what is told of other things than the one spoken of is gone through as well; `quick`: in no other way. -/
+def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) (asked quick : Bool := false) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)
   let hs := (List.range rs.size).toArray.map fun i => mkIdent (.mkSimple s!"h{i}")
   let x := mkIdent `x
@@ -117,7 +118,7 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : Com
   let byNumbers := try' deep (← `(tactic| (simp only [$[$(ids ++ nums):ident],*, next_is, below_is, goes_below, before_it, after_it, is_number, at_least, at_least_more, Element.number.injEq, true_and, and_true] at *; grind (branches := 30) [at_num, is_number, goes_below, → number_form])))
   let mut now := b.apart ss
   -- What is told of things that are there is told of each of them, one after the other: that takes longer, and goes further.
-  let far : CommandElabM Bool := do
+  let far (within : Nat) : CommandElabM Bool := do
     -- A word that two of them speak of ties them together as it is. One that only one of them speaks of says nothing until it is written out.
     let mut ss := ss
     for _ in List.range 8 do
@@ -136,8 +137,15 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : Com
       | _ => s
     let goal := ss.getLastD goal
     let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← goal.term)
-    attempt (← `(set_option maxHeartbeats 200000 in example : $all := by
+    attempt (← `(set_option maxHeartbeats $(Syntax.mkNumLit (toString within)) in example : $all := by
       $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000)))
+  -- With all written out and taken apart most are proved at once, at a small part of what the ways below take where they fail.
+  if asked then
+    let all ← deep.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← (deep.getLastD goal).term)
+    if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by
+      $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000))) then return true
+    if quick then return false
+    if ← far 20000 then return true
   if ← try' now (← `(tactic| grind (branches := 30))) then return true
   -- Where there is little to put together, all is written out at once.
   if rs.size ≤ 1 then if ← byNumbers then return true
@@ -153,7 +161,7 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) : Com
     let outer := left.filter fun w => !inner.contains w
     if outer.isEmpty then break
     now := write outer now
-    if long then if ← far then return true
+    if long then if ← far 200000 then return true
   if rs.size ≤ 1 then return false
   byNumbers
 

@@ -39,3 +39,7 @@ verb aims_at "aim" s before at
 verb reaches "reach" es
 verb yields "yield" s
 noun direct "direct" of read
+noun moment "moment" with plural
+verb exists_at "exist" s before at
+verb happens_at "happen" s before at
+verb follows "follow" s

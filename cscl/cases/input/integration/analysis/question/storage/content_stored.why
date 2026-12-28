@@ -1,0 +1,1 @@
+written[all] : written { holds(_, content { stores(write, _) }) }
