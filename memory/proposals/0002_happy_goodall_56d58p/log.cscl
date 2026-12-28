@@ -80,3 +80,6 @@ settled_examples = record { saying(must(example[all] : example { shelters[1](dir
 order_agreed = interpretation { because(release_last), saying(must(release[all] : release { waits_for(_, settled_examples) })) }
 governs = morphism(law, domain)
 twin_domains = report { because(pattern_wanted), saying(pattern[1..] : pattern { instantiates[2..](law { governs(_, domain) }, _) }) }
+growth_wanted = interpretation { because(purpose), saying(must(quantity { varies_with(_, size) }[all] : quantity { estimates(technique, _) })) }
+growth_told = aim { because(growth_wanted), saying(must(quantity { varies_with(_, size) }[all] : quantity { estimates(technique, _) })) }
+growth_measured = report { because(growth_wanted), saying(cost[1..] : quantity { varies_with(_, size), confines[0](ceiling, _) }) }
