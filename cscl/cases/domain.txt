@@ -175,6 +175,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_linux / dependency:standard/calling / domains:[calling, os_calling]
 [INFO] manifest_of:hello_linux / dependency:standard/linux / domains:[linux, assembly_linux, executable_linux, os_linux]
 [INFO] manifest_of:hello_linux / dependency:standard/os / domains:[os]
+[INFO] manifest_of:hello_linux / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
 [INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
 [INFO] program:hello_linux / exits_with:0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
@@ -187,6 +188,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_linux / dependency:standard/calling / domains:[calling, os_calling]
 [INFO] manifest_of:hello_linux / dependency:standard/linux / domains:[linux, assembly_linux, executable_linux, os_linux]
 [INFO] manifest_of:hello_linux / dependency:standard/os / domains:[os]
+[INFO] manifest_of:hello_linux / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
 [INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
 [INFO] untested:[] / untested_in:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
 [INFO] program:hello_linux / exits_with:7
@@ -200,6 +202,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_windows / dependency:standard/calling / domains:[calling, os_calling]
 [INFO] manifest_of:hello_windows / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_windows / dependency:standard/windows / domains:[windows, assembly_windows, os_windows]
+[INFO] manifest_of:hello_windows / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
 [INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[] / interpretations_of:[assembly_portable, calling_assembly, os_calling, os_assembly, assembly_windows, os_windows]
 [INFO] untested:[] / untested_in:[assembly_portable, calling_assembly, os_calling, os_assembly, assembly_windows, os_windows]
 [FAIL] expectation:hello_linux/ends / code:differs / of:exitCode / wanted:0 / found:7

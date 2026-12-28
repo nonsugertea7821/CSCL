@@ -113,6 +113,9 @@ def checkedManifest (name : String) (file : Path) : IO (Array String) := do
   if digests.isEmpty || digests.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "source_without_digest"
   let mut out := #[s!"[INFO] manifest_of:{name} / type:{text (at' told ["_type"])} / subject:{inRow (named (at' told ["subject"]))} / predicate:{inRow [at' told ["predicateType"]]}"]
   for l in each (at' said ["dependencies"]) do out := out.push s!"[INFO] manifest_of:{name} / dependency:{text (at' l ["name"])} / domains:{inRow (named (at' l ["domains"]))}"
+  let ties := each (at' said ["dictionaries"])
+  if ties.isEmpty || ties.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "dictionary_without_digest"
+  out := out.push s!"[INFO] manifest_of:{name} / dictionaries:{inRow (ties.map (at' · ["name"]))}"
   return out.push s!"[INFO] manifest_of:{name} / sources:{inRow (named (at' said ["sources"]))} / unclaimed:{inRow (each (at' said ["unclaimed"]))} / assumptions:{inRow (each (at' said ["assumptions"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
 
 /-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/

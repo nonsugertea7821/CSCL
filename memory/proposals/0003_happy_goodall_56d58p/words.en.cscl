@@ -21,3 +21,4 @@ noun bit_string "bit-string" with plural
 verb operates_on "operate" s before on
 verb signifies "signify" ies
 verb split_into "split" done before into
+verb reserved_by "reserved" done before by

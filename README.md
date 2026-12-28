@@ -128,6 +128,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `subject` | 実行ファイルの名前と SHA-256 |
 | `dependencies`・`sources` | 使ったライブラリの領域と、自分の領域。それぞれのソースの SHA-256 も付く |
 | `unclaimed` | ライブラリに定義があるが、このプログラムには付けていない保証 |
+| `dictionaries` | 読むのに使った辞書と、その SHA-256。予約語を Lean のものに結ぶ行も辞書にある。その結び付きは、確かめずに信じている |
 | `assumptions` | 確かめずに信じている法則 |
 | `interpretations` | 読み込んだ領域にある解釈の法則（2 つ以上の領域にまたがる法則）のすべて。プログラムに効いたものだけではない |
 | `definition` | 書き出した定義の名前 |
@@ -192,6 +193,15 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `( )` | 射の両端。`_` は、今言っているもの自身。`_account` は、外側にある `account` |
 | `[ ]` | いくつか。`[0]` `[1]` `[1..]` `[..3]`。種差で省くと 1 つ以上 |
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
+
+予約語は、辞書（`cscl/dict/lean.cscl`）が `tie` で Lean のものに結ぶ 9 語だけです。意味は辞書が決めるので、どの領域も自分の語として定義できず、定義すると `reserved_word` で断ります。領域の語ではないので、`number.integer` のような領域名は付けません。ほかの語は、`if` や `def` のような他の言語の予約語も含めて、自由に使えます。
+
+| 予約語 | 役目 |
+|---|---|
+| `object`、`morphism` | 対象と射を取り込む |
+| `sentence`、`number` | 文と数を、`object` として取り込む |
+| `successor`、`magnitude` | 数の間の「次」と「大小」を、`morphism` として取り込む |
+| `all`、`not`、`must` | すべて、否定、そうであるべき |
 
 - 語は、前に置いたものだけを使える。ほかの領域の語は `login.state` のように領域名を付け、自分の領域の語には付けない。
 - `object` と `morphism` の行（`sentence`・`number` なども）は、ファイルの冒頭に集める。中身をほかの語で言えない、外から取り込むものだから。自分の定義や法則より後にあると `import_after_own` で断る。`morphism` の両端に、同じファイルで定義した語は使えない（その類を使い、狭めたいことは法則で言う）。

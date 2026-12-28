@@ -15,7 +15,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
   let k := stx.getKind
   let ids := if k == ``shapeNames || k == ``shapeMorphism then (stx.getArg 0).getSepArgs else #[stx.getArg 0]
   for i in ids do unless i.getId.isAtomic do throwErrorAt i "[FAIL] word:{i.getId} / code:other_domain_named"
-  for i in ids do if (← tied i).isSome then throwErrorAt i "[FAIL] word:{i.getId} / code:word_of_lean"
+  for i in ids do if (← tied i).isSome then throwErrorAt i "[FAIL] word:{i.getId} / code:reserved_word"
   for i in ids do
     if (← getEnv).contains (← fresh ⟨i⟩) then throwErrorAt i "[FAIL] word:{i.getId} / code:already_named"
   let i : Ident := ⟨ids[0]!⟩

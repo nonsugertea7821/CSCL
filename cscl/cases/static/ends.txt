@@ -1,4 +1,4 @@
-error: line:2 / [FAIL] word:must / code:word_of_lean
+error: line:2 / [FAIL] word:must / code:reserved_word
 error: [FAIL] word:Memory.long_form / code:same_content / as:Memory.full
 error: line:11 / [FAIL] code:wrong_kind / at:seen_by / expected:human / found:push
 error: line:12 / [FAIL] code:itself_missing / at:seen_by
