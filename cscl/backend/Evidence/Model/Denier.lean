@@ -49,7 +49,13 @@ partial def Sight.ways (b : Sight) (t : Target) : List Target := match t with
       match b.edgesOf ((told.filter (·.1 == r)).map (·.2)) with | [] => none | ns => some (r, ns)
     let ds := ds.filter fun d => !(ofNumber d).any fun (r, _) => lines.any (·.1 == r)
     let first := lines.foldl (init := [[]]) fun ls (r, ns) => ls.flatMap fun l => ns.map fun n => l ++ [Dif.mk .some r false (.lit n)]
-    (ds.foldl (init := first) fun ls d => ls.flatMap fun l => ((dif d).map ([·]) ++ two d).map (l ++ ·)).map (.con g)
+    let choices : List (List (List Dif)) := first :: ds.map fun d => (dif d).map ([·]) ++ two d
+    -- All ways of all of them together are as many as their product. Where that is much, one is chosen at a time and the others stay as they were
+    -- told, which is the last way of each: then they are as many as their sum.
+    let all := if (choices.map (·.length)).foldl (· * ·) 1 ≤ (400 : Nat) then choices.foldl (init := [[]]) fun ls l => ls.flatMap fun k => l.map (k ++ ·) else
+      let told := choices.map (·.getLastD [])
+      told.flatten :: choices.zipIdx.flatMap fun (l, i) => l.dropLast.map fun k => (told.set i k).flatten
+    all.map (.con g)
   | t => [t]
 where
   -- Two numbers are any two, so the first two will do.

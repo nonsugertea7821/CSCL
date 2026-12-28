@@ -141,10 +141,11 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) (aske
       $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000)))
   -- From the outside in, one layer after the other, and taken apart: most are proved so at a small part of what the ways below take where they fail.
   -- A word that is not reached stays a word: words that stand on one another say the same many times over when all are written out. Where that
-  -- makes little more of it, all is written out at once.
+  -- makes little more of any of them, all is written out at once.
   if asked then
-    let size (l : List Statement) := (l.map fun s => s.subject.parts + s.says.parts).sum
-    let mut ss := if size deep ≤ 2 * size ss then deep else ss
+    let size (s : Statement) := s.subject.parts + s.says.parts
+    -- Each is looked at for itself: one that grows much is not made up for by others that do not.
+    let mut ss := if (ss.zip deep).all fun (s, d) => size d ≤ 3 * size s then deep else ss
     for _ in List.range 8 do
       let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← (ss.getLastD goal).term)
       if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by
