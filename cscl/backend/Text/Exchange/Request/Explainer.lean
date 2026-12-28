@@ -106,6 +106,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     -- A proof is tried as soon as there is a new case. Each reason that has one is needed, so only one set of them can do, whichever comes first:
     -- the answer is the same on a fast machine and on a slow one.
     let proving ← IO.mkRef false
+    let starts := b.startsOf s
     let start (gone : Option Record) : BaseIO (IO.Ref Nat × Task (Option PartialModel)) := do
       let built ← IO.mkRef 0
       let stop : BaseIO Bool := do
@@ -115,7 +116,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       let look ← BaseIO.asTask (prio := .dedicated) <| metered do
         let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
         for tries in [2, 12] do
-          if let some d ← b.withoutM stop rs gone s tries then return some d
+          if let some d ← b.withoutM stop rs gone s tries starts then return some d
         return none
       return (built, look)
     let asked ← b.askedOf near s

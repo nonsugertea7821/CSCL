@@ -9,25 +9,26 @@ open Lean Meta Elab Command
 namespace Cscl
 
 mutual
-/-- The words of it that stand for something longer. -/
-partial def Book.longer (b : Book) : Target → List Name
+/-- The words of it that stand for something longer. What a link that is `shut` goes to is not looked into. -/
+partial def Book.longer (b : Book) (t : Target) (shut : Name → Bool := fun _ => false) : List Name := match t with
   | .word n => if (b.form? n).isSome then [n] else []
-  | .con g ds => b.longer (.word g) ++ ds.flatMap b.longerDif
-  | .said _ _ _ s t => b.longer s ++ b.longer t
+  | .con g ds => b.longer (.word g) ++ ds.flatMap (b.longerDif shut)
+  | .said _ _ _ s t => b.longer s shut ++ b.longer t shut
   | _ => []
-partial def Book.longerDif (b : Book) : Dif → List Name | .mk _ _ _ t => b.longer t
+partial def Book.longerDif (b : Book) (shut : Name → Bool) : Dif → List Name | .mk _ r _ t => if shut r then [] else b.longer t shut
 end
 
 mutual
-/-- These words written out. -/
-partial def Book.open' (b : Book) (ws : List Name) : Target → Target
-  | .word n => if ws.contains n then match b.form? n with | some (g, ds) => b.open' ws (.con g ds) | none => .word n else .word n
+/-- These words written out, but for those that a link which is `shut` goes to. -/
+partial def Book.open' (b : Book) (ws : List Name) (t : Target) (shut : Name → Bool := fun _ => false) : Target := match t with
+  | .word n => if ws.contains n then match b.form? n with | some (g, ds) => b.open' ws (.con g ds) shut | none => .word n else .word n
   | .con g ds =>
-    let ds := ds.map (b.openDif ws)
-    match (if ws.contains g then b.open' ws (.word g) else .word g) with | .con g es => .con g (es ++ ds) | .word g => .con g ds | t => t
-  | .said n a d s t => .said n a d (b.open' ws s) (b.open' ws t)
+    let ds := ds.map (b.openDif ws shut)
+    match (if ws.contains g then b.open' ws (.word g) shut else .word g) with | .con g es => .con g (es ++ ds) | .word g => .con g ds | t => t
+  | .said n a d s t => .said n a d (b.open' ws s shut) (b.open' ws t shut)
   | t => t
-partial def Book.openDif (b : Book) (ws : List Name) : Dif → Dif | .mk q r u t => .mk q r u (b.open' ws t)
+partial def Book.openDif (b : Book) (ws : List Name) (shut : Name → Bool) : Dif → Dif
+  | .mk q r u t => .mk q r u (if shut r then t else b.open' ws t shut)
 end
 
 /-- A word that is said in one place only ties nothing to anything while it stands as it is, so it is written out; one that is said in
@@ -146,22 +147,38 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) (aske
     let size (s : Statement) := s.subject.parts + s.says.parts
     -- Each is looked at for itself: one that grows much is not made up for by others that do not.
     let mut ss := if (ss.zip deep).all fun (s, d) => size d ≤ 3 * size s then deep else ss
-    for _ in List.range 8 do
+    -- The cone of influence: what is to follow speaks of some links, and what a reason says of one of these bears on it, and so does what that
+    -- speaks of. Each thing a reason says is looked at for itself. What another link goes to has no part in it, so it stays as it is. It is written
+    -- out last, for what is told of a thing may also be told against itself; not in the quick way, where many that prove nothing are tried.
+    let links (t : Target) := (b.morphismsOf t).filter fun n => !b.written n
+    let parts := rs.toList.flatMap fun s =>
+      let (g, ds) := b.flat s.says
+      ds.map fun d => (links (.con g [d]), links s.subject)
+    let spoken := (List.range 8).foldl (init := links goal.says) fun l _ =>
+      (l ++ (parts.filter fun (says, _) => says.isEmpty || says.any l.contains).flatMap fun (says, of) => says ++ of).eraseDups
+    let mut aside := true
+    for _ in List.range 16 do
       let all ← ss.dropLast.foldrM (fun s g => do `($(← s.term) → $g)) (← (ss.getLastD goal).term)
       if ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by
         $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000))) then return true
-      let left := (ss.flatMap fun s => b.longer s.subject ++ b.longer s.says).eraseDups
+      let leftBy (shut : Name → Bool) := (ss.flatMap fun s => b.longer s.subject shut ++ b.longer s.says shut).eraseDups
+      let apart (r : Name) := !b.isGiven r && !spoken.contains r
+      if aside && (leftBy apart).isEmpty then
+        if quick then return false
+        aside := false
+      let shut := if aside then apart else fun _ => false
+      let left := leftBy shut
       -- A word waits for all that it is within, so it is written out in every place at the same time.
       let inner := Id.run do
         let mut (all, now) := (([] : List Name), left)
         for _ in List.range 60 do
-          now := (now.flatMap fun w => match b.form? w with | some (g, ds) => b.longer (.con g ds) | none => []).eraseDups.filter (!all.contains ·)
+          now := (now.flatMap fun w => match b.form? w with | some (g, ds) => b.longer (.con g ds) shut | none => []).eraseDups.filter (!all.contains ·)
           if now.isEmpty then break
           all := all ++ now
         return all
       let outer := left.filter fun w => !inner.contains w
       if outer.isEmpty then break
-      ss := ss.map fun s => { s with subject := b.open' outer s.subject, says := b.open' outer s.says }
+      ss := ss.map fun s => { s with subject := b.open' outer s.subject shut, says := b.open' outer s.says shut }
     if quick then return false
     if ← far 20000 then return true
   if ← try' now (← `(tactic| grind (branches := 30))) then return true

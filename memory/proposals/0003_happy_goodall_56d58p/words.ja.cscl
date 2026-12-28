@@ -32,3 +32,5 @@ verb specified_by "仕様化" suru after o turned ga
 verb agrees_with "一致" suru after to turned ga
 noun proof_checker "証明検査器"
 verb specialized_for "特化" suru after ni turned ga
+noun matrix "行列"
+verb encoded_as "変換" suru after ni turned ga

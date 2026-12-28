@@ -30,6 +30,8 @@ represents = morphism(bit_string, content)
 specified_by = morphism(tool, domain)
 agrees_with = morphism(tool, tool)
 specialized_for = morphism(tool, library)
+matrix = object
+encoded_as = morphism(model, matrix)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -131,3 +133,5 @@ lapsed_heeded = interpretation { because(checker_told), saying(must(technique { 
 lapsed_examined = report { because(lapsed_heeded), saying(technique { discloses(lapsed, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
 checker_specialized = interpretation { because(checker_told), saying(must(proof_checker { specialized_for(_, library) }[all] : proof_checker { agrees_with(_, proof_checker), vouches(proof, _) })) }
 byte_proved = report { because(byte_unproved), saying(content[1..] : content { represents(bit_string { split_into(_, byte) }, _) }) }
+matrix_wanted = interpretation { because(checker_specialized), saying(must(model[all] : model { encoded_as(_, matrix) })) }
+cone_kept = report { because(byte_proved), saying(evaluation[1..] : evaluation { rechecks(_, model), revisits[0](_, law { excludes(_, concept) }) }) }
