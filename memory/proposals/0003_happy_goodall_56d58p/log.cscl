@@ -77,3 +77,4 @@ conflict_missed = report { because(canon_held), saying(conflict[1..] : conflict 
 reserved_least = interpretation { because(reserved_apart), saying(must(word { reaches(_, word) }[all] : word { reserved_by[0](_, dictionary) })) }
 species_laws = interpretation { because(reserved_least), saying(must(species[all] : species { characterized_by(_, law) })) }
 species_tried = report { because(species_laws), saying(species[1..] : species { characterized_by(_, law) }) }
+species_untold = report { because(species_laws), saying(species[1..] : species { characterized_by[0](_, law) }) }
