@@ -43,3 +43,6 @@ code_apart = interpretation { because(purpose), saying(must(concept[all] : conce
 code_found = report { because(code_apart), saying(concept[1..] : concept { encoded_by(_, code) }) }
 integer_plain = interpretation { because(purpose), saying(must(quantity[all] : quantity { valued_in[1](_, integer) })) }
 integer_found = report { because(integer_plain), saying(quantity[1..] : quantity { valued_in(_, integer) }) }
+span_construes = interpretation { because(purpose), saying(must(record { spans[2..](_, domain) }[all] : interpretation)) }
+border_told = aim { because(span_construes), saying(must(interpretation { found_in(_, source) }[all] : interpretation { found_in(_, source { stands_in(_, domain { headed_by(_, domain) }) }) })) }
+border_tried = report { because(span_construes), saying(interpretation[1..] : interpretation { found_in(_, source { stands_in(_, domain { headed_by(_, domain) }) }) }) }
