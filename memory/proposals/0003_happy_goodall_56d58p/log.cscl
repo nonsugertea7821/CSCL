@@ -78,3 +78,6 @@ reserved_least = interpretation { because(reserved_apart), saying(must(word { re
 species_laws = interpretation { because(reserved_least), saying(must(species[all] : species { characterized_by(_, law) })) }
 species_tried = report { because(species_laws), saying(species[1..] : species { characterized_by(_, law) }) }
 species_untold = report { because(species_laws), saying(species[1..] : species { characterized_by[0](_, law) }) }
+tool_absent = interpretation { because(reserved_least), saying(must(program[all] : program { calls[0](_, tool) })) }
+integer_told = interpretation { because(tool_absent), saying(must(integer[all] : integer { signifies(bit_string, _) })) }
+tool_gone = report { because(tool_absent), saying(program[1..] : program { calls[0](_, tool) }) }
