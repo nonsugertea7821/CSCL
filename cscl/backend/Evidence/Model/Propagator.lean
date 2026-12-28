@@ -1,3 +1,4 @@
+import Lean.Util.SCC
 import Evidence.Model.Viewer
 
 /-! Takes a model and builds what the rules ask for, until nothing is asked for any more. -/
@@ -22,7 +23,11 @@ def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
     | _ => none
   let fellows : Std.HashMap (Name × Bool) (List (Target × Name)) := rules.foldl (init := {}) fun m (s, ds) => ds.foldl (init := m) fun m (.mk q r u t) =>
     match shares t with | some r' => if 0 < q.bounds.1 then m.insert (r, u) ((s, r') :: m.getD (r, u) []) else m | none => m
-  { b with limits, views := views.toArray, fellows }
+  -- What one rule tells, another may look at: those that wait for one another in a ring are one component.
+  let readers : Std.HashMap Name (List Nat) := views.zipIdx.foldr (init := {}) fun (ns, k) m => ns.foldl (fun m r => m.insert r (k :: m.getD r [])) m
+  let told := (rules.map fun (_, ds) => (ds.map fun (.mk _ r _ _) => r).eraseDups).toArray
+  let components := (SCC.scc (List.range rules.length) fun k => (told.getD k []).flatMap (readers.getD · [])).map (·.toArray.qsort (· < ·))
+  { b with limits, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
 
 /-- The things by what they are; numbers are under no name. -/
 def PartialModel.byKind (d : PartialModel) (from' : Nat := 0) (m : Std.HashMap Name (Array Nat) := {}) : Std.HashMap Name (Array Nat) :=
@@ -61,10 +66,11 @@ def Sight.theFellow (b : Sight) (d : PartialModel) (i : Nat) (out : List Nat) (r
     guard (b.counts (if u then d.line r j i else d.line r i j) s i [] true == some true)
     return (j, r', k)
 
-/-- Merging: where the rules allow one line only and there are two, the two things they go to are one. -/
-partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100) : PartialModel := Id.run do
+/-- Merging: where the rules allow one line only and there are two, the two things they go to are one. After
+that it is gone on from the first of what was changed; when the end is reached, all is looked at once more, until nothing is one with another. -/
+partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat := 100 + d.elements.size) (first : Nat := 0) (again : Bool := false) : PartialModel := Id.run do
   if tries == 0 || d.apart then return d
-  for i in List.range d.elements.size do
+  for i in List.range' first (d.elements.size - first) do
     let here := d.at' i
     if here.size < 2 then continue
     -- However many lines there are at a thing, they are of few morphisms.
@@ -80,8 +86,8 @@ partial def Sight.merge (b : Sight) (rules : List (Target × List Dif)) (d : Par
         if ends.size < 2 || b.counts d s i [] != some true then continue
         let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] == some true
         if let x :: ys := ends.toList then
-          if let some d' := ys.findSome? fun y => d.unify x.2.2 y.2.2 then return b.merge rules d' (tries - 1)
-  return d
+          if let some (d', j) := ys.findSome? fun y => (d.unify x.2.2 y.2.2).map (·, min x.2.2 y.2.2) then return b.merge rules d' (tries - 1) (min i j) true
+  return if again then b.merge rules d (tries - 1) else d
 
 mutual
 /-- Is it told of by something outside of it? -/
@@ -220,28 +226,41 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
   let mut d := d
   let mut changed := false
   let mut (kinds, seen) := (d.byKind, d.elements.size)
-  for ((s, ds), k) in rules.zipIdx do
-    if seen != d.elements.size then
-      kinds := d.byKind seen kinds
-      seen := d.elements.size
-    let last := if close then max (d.looked.getD k 0) (d.glanced.getD k 0) else d.looked.getD k 0
-    if let some ns := b.views[k]? then if 0 < last && d.base ≤ last && ns.all (d.changed.getD · 0 ≤ last) then continue
-    let beside := close && 0 < last && d.base ≤ last
-    d := if close then { d with glanced := d.glanced.insert k d.clock } else { d with looked := d.looked.insert k d.clock }
-    -- To and fro: what is told along a row is passed on in one go, whichever way it was built.
-    let places := b.places kinds s
-    for i in (if tries % 2 == 0 then places else places.reverse) do
-      if beside && d.near.getD i 0 ≤ last && d.base ≤ last then continue
-      if d.done.contains (k, i) then continue
-      unless b.counts d s i [] true == some true do continue
-      unless d.met.contains k do d := { d with met := d.met.insert k }
-      for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
-      for .mk q r u t in ds do
-        if let some most := q.bounds.2 then
-          if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size && !d.whole.contains (i, r, u) then d := { d.touch r with whole := d.whole.insert (i, r, u) }
-      -- Where a number may still come, it is looked again whether as many are there as may be: only then is it seen which are not.
-      if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then (if q == .no then b.isWord t && d.none'.contains (i, r, u) else !(b.isWord t && b.numeric t && !u) || d.whole.contains (i, r, u))
-        else b.isGiven r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
+  let all := rules.toArray
+  -- The rules of one component are looked at until they come to rest, before the next: what is told along a row does not wait for all the others.
+  for component in b.components do
+    let mut again := false
+    for turn in List.range (tries + 1) do
+      let before := d.clock
+      for k in component do
+        let some (s, ds) := all[k]? | continue
+        if seen != d.elements.size then
+          kinds := d.byKind seen kinds
+          seen := d.elements.size
+        let close := close || again
+        let last := if close then max (d.looked.getD k 0) (d.glanced.getD k 0) else d.looked.getD k 0
+        if let some ns := b.views[k]? then if 0 < last && d.base ≤ last && ns.all (d.changed.getD · 0 ≤ last) then continue
+        let beside := close && 0 < last && d.base ≤ last
+        d := if close then { d with glanced := d.glanced.insert k d.clock } else { d with looked := d.looked.insert k d.clock }
+        -- To and fro: what is told along a row is passed on in one go, whichever way it was built.
+        let places := b.places kinds s
+        for i in (if (tries + turn) % 2 == 0 then places else places.reverse) do
+          if beside && d.near.getD i 0 ≤ last && d.base ≤ last then continue
+          if d.done.contains (k, i) then continue
+          unless b.counts d s i [] true == some true do continue
+          unless d.met.contains k do d := { d with met := d.met.insert k }
+          let still := d.clock
+          let prior := if d.traced && !d.acted.contains k then some d.toSnapshot else none
+          for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
+          if d.clock != still && !d.acted.contains k then d := { d with acted := d.acted.insert k, first := match prior with | some p => d.first.push (k, p) | none => d.first }
+          for .mk q r u t in ds do
+            if let some most := q.bounds.2 then
+              if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size && !d.whole.contains (i, r, u) then d := { d.touch r with whole := d.whole.insert (i, r, u) }
+          -- Where a number may still come, it is looked again whether as many are there as may be: only then is it seen which are not.
+          if ds.all fun (.mk q r u t) => if q.bounds.1 == 0 then (if q == .no then b.isWord t && d.none'.contains (i, r, u) else !(b.isWord t && b.numeric t && !u) || d.whole.contains (i, r, u))
+            else b.isGiven r || b.countsDif d (.mk (.least q.bounds.1) r u t) i [] true == some true then d := { d with done := d.done.insert (k, i) }
+      if d.clock == before then break
+      again := true
   d := b.merge rules d
   let size (d : PartialModel) := d.whole.size + d.none'.size + d.elements.size + d.lines.foldl (· + ·.size) 0
   changed := size d != size start
@@ -256,22 +275,22 @@ partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)
   if tries == 0 || most.any (· < d.elements.size) then d else
   -- What a rule can ever have made is seen from the rule alone.
   let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t
-  let asks := rules.filterMap fun (s, ds) => match ds.filter canMake with | [] => none | es => some (s, es)
+  let asks := rules.zipIdx.filterMap fun ((s, ds), k) => match ds.filter canMake with | [] => none | es => some (k, s, es)
   let kinds := d.byKind
   -- What may turn out to be one that comes by another way is made last.
-  let make (late : Bool) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
+  let make (late : Bool) (k : Nat) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
     guard (es.any fun (.mk _ r u _) => !d.taken i r u)
     guard (b.counts d s i [] true == some true)
     es.findSome? fun (.mk _ r u t) => do
       guard (!d.taken i r u && !d.none'.contains (i, r, u))
       guard (b.fellows.contains (r, u) == late)
       guard ((match t with | .con .. => true | _ => false) == true)
-      let (d', j) := d.add (.thing (b.flat t).1)
+      let (d', j) := { d with acted := d.acted.insert k, first := if d.traced && !d.acted.contains k then d.first.push (k, d.toSnapshot) else d.first, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.flat t).1)
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.
-  let made := [false, true].findSome? fun late => asks.findSome? fun (s, es) =>
+  let made := [false, true].findSome? fun late => asks.findSome? fun (k, s, es) =>
     let (d', left) := (b.places kinds s).foldl (init := (d, tries)) fun (d, left) i =>
-      if left == 0 then (d, left) else match make late s es d i with | some d => (d, left - 1) | none => (d, left)
+      if left == 0 then (d, left) else match make late k s es d i with | some d => (d, left - 1) | none => (d, left)
     if left < tries then some (d', left) else none
   match made with | some (d, left) => b.propagateMaking rules d left most | none => d
 

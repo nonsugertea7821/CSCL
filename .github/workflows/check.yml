@@ -45,9 +45,9 @@ jobs:
           call cscl\run.cmd new domain\hello
           if errorlevel 1 exit /b 1
           powershell -NoProfile -Command "(Get-Content domain\hello\hello.cscl) -replace '\(_, 0\)', '(_, 7)' | Set-Content domain\hello\hello.cscl"
+          powershell -NoProfile -Command "(Get-Content expectation\hello_windows\ends.json) -replace '0', '7' | Set-Content expectation\hello_windows\ends.json"
           call cscl\run.cmd write configuration\hello_windows hello.exe
           if errorlevel 1 exit /b 1
-          hello.exe
-          if not %errorlevel%==7 exit /b 1
-          echo [OK] program:hello_windows / exits_with:7
-          exit /b 0
+          call cscl\run.cmd test configuration\hello_windows hello.exe
+          if errorlevel 1 exit /b 1
+          type hello.exe.test-result.json

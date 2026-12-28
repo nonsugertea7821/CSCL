@@ -18,10 +18,10 @@ namespace Cscl
 waits for that, each with what it was laid down after; `none` where each is held against what is before it at once. -/
 initialize waiting : IO.Ref (Option (Array (Ident × Record × Array Record))) ← IO.mkRef none
 
-/-- Does it follow from what was laid down before it? -/
+/-- Does it follow from what was laid down before it? That is but a warning: where there are many, only what follows from one alone is told. -/
 def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
-  if let some g ← grounds same (← r.what.term) (b.hasCountermodel · r.what) (of' := some r.what) then
+  if let some g ← grounds same (← r.what.term) (b.hasCountermodel · r.what) (of' := some r.what) (together := same.size ≤ 40) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
     modifyEnv (following.addEntry · r.name)
 
@@ -69,7 +69,7 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
   -- Nor are they looked for long where there are many: only what follows from one of them alone is told then.
   let many := 40 < same.size
   let new' := (!fine && many) || b.hasCountermodel same what || !many && (b.without same none what).isSome
-  if let some g ← (if new' then pure none else grounds same t (b.hasCountermodel · what) (of' := some what)) then
+  if let some g ← (if new' then pure none else grounds same t (b.hasCountermodel · what) (of' := some what) (together := !many)) then
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names g}"
     modifyEnv (following.addEntry · new.name)
   unless what.norm do
@@ -89,9 +89,13 @@ def settled : CommandElabM Bool := do
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   unless l.isEmpty do unless ← agree facts do return false
   if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
-  let looks := l.map fun (i, r, same) => (i, r, same, Task.spawn fun _ =>
-    b.hasCountermodel same r.what || same.size ≤ 40 && (b.without same none r.what).isSome)
-  for (i, r, same, new) in looks do unless new.get do spare i same r
+  let earlier ← modelsBefore.get
+  let looks ← l.mapM fun (i, r, same) => return (i, r, same, ← meteredTask fun _ =>
+    ((earlier[s!"¬ {r.name}"]?).filter (b.refutes same r.what)).orElse fun _ => (b.countermodel same r.what).orElse fun _ =>
+      if same.size ≤ 40 then b.without same none r.what else none)
+  for (i, r, same, new) in looks do match new.get with
+    | some d => countermodels.modify (·.insert s!"¬ {r.name}" d)
+    | none => spare i same r
   return true
 
 end Cscl

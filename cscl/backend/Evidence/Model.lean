@@ -13,7 +13,7 @@ inductive ModelElement where | thing (root : Name) | number (n : Nat)
 
 /-- Things, and for each the lines at it: the morphism, whether the thing is the end the line goes to, and the other thing. `none'`:
 the lines of which it is told that there are none. `steps`: the ways a line was found by, each from a thing to its only neighbour. -/
-structure PartialModel where
+structure Snapshot where
   elements : Array ModelElement := #[]
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Std.HashSet (Nat × Name × Bool) := {}
@@ -26,6 +26,10 @@ structure PartialModel where
   done : Std.HashSet (Nat × Nat) := {}
   /-- The rules under which something came at some time. -/
   met : Std.HashSet Nat := {}
+  /-- Those of them that told something which was not there yet. -/
+  acted : Std.HashSet Nat := {}
+  /-- The lines for which a thing was made, as there is at most one at each. -/
+  made : Array (Name × Bool) := #[]
   /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
   free : List Nat := []
   /-- When the lines of a morphism were last changed, things of a kind added, or everything; and when each rule was last looked at. -/
@@ -40,6 +44,11 @@ structure PartialModel where
   apart : Bool := false
   /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be built, as long as there is a way that is sure. -/
   strict : Bool := false
+
+/-- `traced`: what was there before a rule first told something is kept, in `first`: from there it can be built again without that rule. -/
+structure PartialModel extends Snapshot where
+  traced : Bool := false
+  first : Array (Nat × Snapshot) := #[]
 
 def PartialModel.touch (d : PartialModel) (r : Name) : PartialModel := { d with clock := d.clock + 1, changed := d.changed.insert r (d.clock + 1) }
 /-- Beside more than so many, one is not gone on from: a file is beside each of its bytes. -/
@@ -71,16 +80,17 @@ def PartialModel.any (d : PartialModel) (above : Nat := 0) : PartialModel × Nat
   let n := d.unused + 2 * openSpan
   { d with free := n :: d.free }.number (n + above)
 
-/-- What is built as two is one: all lines at `j` are at `i` now. -/
+/-- What is built as two is one: all lines at `j` are at `i` now. Only these two and what is beside `j` are changed. -/
 def PartialModel.join (d : PartialModel) (i j : Nat) : PartialModel :=
   if i == j then d else
   let goes (k : Nat) := if k == j then i else k
-  let lines := d.lines.map fun l => l.map fun (r, u, k) => (r, u, goes k)
-  let both := ((lines.getD i #[]) ++ (lines.getD j #[])).foldl (fun l x => if l.contains x then l else l.push x) #[]
-  let lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+  let once (l : Array (Name × Bool × Nat)) := l.foldl (fun l (r, u, k) => let x := (r, u, goes k); if l.contains x then l else l.push x) #[]
+  let there := d.at' j
+  let both := once (d.at' i ++ there)
+  let lines := there.foldl (fun ls (_, _, k) => if k == i || k == j then ls else ls.modify k once) d.lines
   { d.anew with elements := d.elements.setIfInBounds j (.thing .anonymous), done := {}, whole := {}
-                lines := lines.map fun l => l.foldl (fun l x => if l.contains x then l else l.push x) #[]
-                none' := d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} }
+                lines := (lines.setIfInBounds i both).setIfInBounds j #[]
+                none' := if d.none'.any (·.1 == j) then d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} else d.none' }
 
 /-- Take two for one, if they can be: things of one kind; numbers, if one of them is still open. -/
 def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := do

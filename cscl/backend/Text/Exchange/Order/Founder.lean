@@ -2,7 +2,8 @@ import Text.Domain
 import Text.Exchange.Order
 
 /-! Lays down a new program: a domain that tells what it is to do, in words that no system has of its own, and for each system a configuration
-that settles by which interpretations a file is made of it. The least there is: it ends, and gives 0. -/
+that settles by which interpretations a file is made of it, and what is
+expected of the file when it runs. The least there is: it ends, and gives 0. -/
 
 set_option autoImplicit false
 
@@ -29,6 +30,8 @@ def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   lay dir s!"{name}.cscl" "finish = system.ending { system.hands(_, 0) }" "noun finish \"goodbye\" of system.request"
   for s in systems do
     lay (root / "configuration" / s!"{name}_{s}") "runnable.cscl" s!"runnable = {s}_system.hosted \{ system_assembly.performs(_, {name}.finish) }" "noun runnable \"runnable\" of file.file"
-  return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}]"]
+    IO.FS.createDirAll (root / "expectation" / s!"{name}_{s}")
+    IO.FS.writeFile (root / "expectation" / s!"{name}_{s}" / "ends.json") "{ \"exitCode\": 0 }\n"
+  return #[s!"[OK] command:new / wanted:{told}/{name}.cscl / settled:[{", ".intercalate (systems.map fun s => s!"configuration/{name}_{s}")}] / expected:[{", ".intercalate (systems.map fun s => s!"expectation/{name}_{s}")}]"]
 
 end Cscl

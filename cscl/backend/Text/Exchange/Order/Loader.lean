@@ -40,7 +40,7 @@ def incrementalBuild (ground : List String) (needed : Array (String × String ×
     let file (end' : String) := cacheDir / s!"{one}.{end'}"
     let there := (file "olean").pathExists <||> (file "not").pathExists
     once (file "lock") there do
-      let lines ← run (asking s!"{before}{shape s!" first {i + 1}"}" after) (.mkSimple one) (some (file "new"))
+      let lines ← run (asking s!"{before}{shape s!" first {i + 1} models {(cacheDir / s!"{name}.models").toString.quote}"}" after) (.mkSimple one) (some (file "new"))
       IO.FS.writeFile (file "txt") (String.join ((short lines).toList.map (· ++ "\n")))
       if !(← (file "new").pathExists) then IO.FS.writeFile (file "not") ""
       else IO.FS.rename (file "new") (file "olean")
@@ -55,6 +55,14 @@ def directoryEntries (places : Array System.FilePath) : IO (Array String) := do
   let there ← places.mapM fun p => return (← p.readDir).map (·.path.toString)
   return there.flatten.qsort (· < ·)
 
+/-- What stands between a word and what it is the name of. Only the dictionaries tell it, so it is asked for once. -/
+def namingSign (tongue : String) : IO String := do
+  let text := asking s!"{dictionaries tongue}#sign \"names\""
+  let said ← memoized (joinedInputs (text :: (← groundInputs tongue))) none (run text)
+  match said.filterMap (fun l => (l.dropPrefix? "[SIGN] ").map (·.toString)) with
+    | #[s] => return s
+    | _ => throw <| .userError s!"[FAIL] language:{tongue} / code:no_sign / wanted:names"
+
 /-- `asked`: what comes after the domain on the line of the command. `out`: the file that this has written, if it has one written. -/
 def load (place : System.FilePath) (tongue asked : String) (out : Option System.FilePath := none) : IO (Array String) := do
   IO.FS.createDirAll (← cacheDir)
@@ -64,11 +72,13 @@ def load (place : System.FilePath) (tongue asked : String) (out : Option System.
   let shape (rest : String) := s!"#shape {place.quote} in {tongue.quote}{rest}"
   let short (l : Array String) := l.map (·.replace above "")
   let ground ← groundInputs tongue
-  let told ← run (asking s!"{dictionaries tongue}#domains {place.quote} in {tongue.quote}")
-  let found := told.filterMap fun l => match l.splitOn " " with | "[DOMAIN]" :: name :: dir => some (name, " ".intercalate dir) | _ => none
-  let needed ← found.mapM fun (name, dir) => return (name, dir, ← domainInputs dir name tongue)
+  -- What is refused here is told by the one that reads it.
+  let found ← try pure ((← domainsAt (← namingSign tongue) place).getD #[]) catch _ => pure #[]
+  let needed ← found.mapM fun d => do
+    let dir := ((d.files[0]?.bind fun f => (System.FilePath.mk f.1).parent).map (·.toString)).getD ""
+    return (d.name, dir, ← domainInputs dir d.name tongue)
   let work := incrementalBuild ground needed tongue asked shape short
-  -- Where not all that is needed is told, the answer is not kept: it is of something that is not told here.
-  if needed.isEmpty || needed.size != told.size then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList)) out work
+  -- Where it is not known what is needed, the answer is not kept: it is of something that is not told here.
+  if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList)) out work
 
 end Cscl

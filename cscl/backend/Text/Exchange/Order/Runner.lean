@@ -54,18 +54,46 @@ def again (words : List String) : IO (Array String) := do
   -- The backend itself ends with 0 or 1.
   return if o.exitCode ≤ 1 then said else said.push s!"[FAIL] command:{words.headD ""} / code:ended_by_the_system / exit:{o.exitCode}"
 
+/-- What it took to answer is for the one who watches over the backend, not for whoever asks: it is laid down beside what is kept. -/
+def costFile (text : String) : IO System.FilePath := return (← cacheDir) / s!"{hash text}.cost"
+
 /-- Each source is read by a process of its own. -/
 def run (text : String) (name : Name := `asked) (keep : Option System.FilePath := none) : IO (Array String) := IO.FS.withTempFile fun h f => do
   h.putStr text
   h.flush
-  again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList)
+  let (cost, lines) := (← again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList)).partition (·.startsWith "[COST] ")
+  IO.FS.createDirAll (← cacheDir)
+  atomicWrite (← costFile text) (String.join (cost.toList.map (· ++ "\n"))).toUTF8
+  return lines
+
+/-- What may be allocated, for each program that is written, each domain that is read and each kind of question: so much, and so much more for each word that is read. -/
+def ceilings : IO (Array (String × Nat × Nat)) := do
+  return (← IO.FS.lines ("cases" / "allocations.txt")).filterMap fun l => match l.splitOn " " with
+    | [p, n] => n.toNat?.map (p, ·, 0)
+    | [p, n, k] => return (p, ← n.toNat?, ← k.toNat?)
+    | _ => none
+
+/-- Of what was laid down of the cost of answers, what is above its ceiling. A domain that is not named may take as much as `domain:other`. -/
+def allocationBoundCheck (files : Array System.FilePath) : IO (Array String) := do
+  let ceilings ← ceilings
+  let mut out := #[]
+  for f in files do for l in ← IO.FS.lines f do
+    let field (key : String) : String := ((l.splitOn s!"{key}:")[1]?.map fun r => (r.splitOn " / ").headD "").getD ""
+    let (of, found, size) := (field "of", (field "allocations").toNat?, (field "words").toNat?.getD 0)
+    let ceiling := (ceilings.find? (·.1 == of)).orElse fun _ => if of.startsWith "domain:" then ceilings.find? (·.1 == "domain:other") else none
+    match ceiling, found with
+    | some (_, base, each), some found => if base + each * size < found then out := out.push s!"[FAIL] of:{of} / code:above_ceiling / allocations:{found} / ceiling:{base + each * size}"
+    | none, _ => out := out.push s!"[FAIL] of:{of} / code:no_ceiling / file:cases/allocations.txt"
+    | _, none => out := out.push s!"[FAIL] of:{of} / code:not_counted"
+  return out
 
 /-- Has sources read in the words of some dictionaries, and `then'` done with them. The answer is of nothing but these files and what is asked. -/
-def shaped (tongues sources words : List System.FilePath) (then' : String) : IO (Array String) := do
+def shaped (tongues sources words : List System.FilePath) (then' : String) (bounded : Bool := false) : IO (Array String) := do
   let text := asking s!"{String.join (tongues.map fun d => s!"#dictionary {paths [d]}\n")}#shape {paths sources} in {paths words}{then'}"
   let there ← (tongues ++ sources ++ words).mapM fun f => do
     if ← f.pathExists then return s!"there {← IO.FS.readFile f}" else return "none"
-  memoized (joinedInputs (text :: there)) none (run text)
+  let said ← memoized (joinedInputs (text :: there)) none (run text)
+  if bounded then return said ++ (← allocationBoundCheck #[← costFile text]) else return said
 
 def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]
 
@@ -85,9 +113,9 @@ def memoryFiles (name : String) : IO (List System.FilePath) := do
   return (memoryAt / name) :: (← own.filterM fun f => f.pathExists)
 
 /-- Holds the memory against its own norms, and lists the aims that are open. -/
-def memory (more : List System.FilePath) (then' : String := "list open_aim") : IO (Array String) := do
+def memory (more : List System.FilePath) (then' : String := "list open_aim") (bounded : Bool := false) : IO (Array String) := do
   let sources := [memoryAt / "canon.cscl"] ++ (← memoryFiles "log.cscl") ++ more
-  return ← shaped (tongueFiles "ja") sources (← memoryFiles "words.ja.cscl") s!" {then'}"
+  return ← shaped (tongueFiles "ja") sources (← memoryFiles "words.ja.cscl") s!" {then'}" bounded
 
 /-- What the notation makes of sentences written freely: a statement, several, or what it lacks. -/
 def heard (tongue : String) (sources : List System.FilePath) (words : List System.FilePath) (sentences : List String) : IO (Array String) := do
@@ -108,7 +136,7 @@ def heardInMemory (sentences : List String) : IO (Array String) := do
 def reconciled (more : List System.FilePath) : IO (Array String) := do
   -- The memory is held in one language and written into in the other: whether it can be read in that one would not be seen else.
   let other ← heardInMemory ["every word must be a word"]
-  return other.filter failed ++ (← memory more "reconcile standing")
+  return other.filter failed ++ (← memory more "reconcile standing" (bounded := true))
 
 /-- How each word of a source reads, the least case of it, and the answers to sentences asked. -/
 def try' (source words : System.FilePath) (asked : List String) : IO (Array String) := do

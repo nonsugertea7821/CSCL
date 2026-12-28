@@ -27,6 +27,8 @@ structure Sight where
   fellows : Std.HashMap (Name × Bool) (List (Target × Name)) := {}
   /-- What each rule looks at: morphisms, and kinds of things; numbers are under no name. -/
   views : Array (List Name) := #[]
+  /-- The strongly connected components of the rules: each rule by its place. -/
+  components : Array (Array Nat) := #[]
 
 def Book.sight (b : Book) : Sight := b.all.foldl (init := {}) fun s e =>
   let s := if e.form.isSome then { s with forms := s.forms.insert e.name (b.flat (.word e.name)) } else s
@@ -137,6 +139,14 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
   | .said .. => return []
   | t =>
     let has := (b.flat t).2
+    -- What is told to go to one exact number is among what goes to it already. If that is none of it, nothing is, and what lies deeper is not looked at.
+    let now ← get
+    let barred := has.any fun (.mk q r u t') => match t' with
+      | .lit n => 0 < q.bounds.1 && !b.isOrder r && !b.isNext r && !(match now.elements.findIdx? (· == .number n) with
+        | some z => (now.at' z).any fun (r', u', y) => r' == r && u' == !u && b.counts now t y (out.map (·.getD now.elements.size)) true == some true
+        | none => false)
+      | _ => false
+    if barred then return []
     -- Where a way is sure by the rules, only that is taken.
     let ways := if (← get).strict then (match has.filter (b.sureBy t) with | [] => has | l => l) else has
     for .mk q r u t' in ways do

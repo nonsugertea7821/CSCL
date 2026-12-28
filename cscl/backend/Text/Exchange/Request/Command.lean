@@ -21,19 +21,22 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
-syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
+syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+    let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
     let p : TSyntax `str := ps.getElems.back!
     let d : TSyntax `str := ls'.getElems[0]!
     -- One directory is a domain; the ones it needs are read with it. `d` is then the language of the dictionaries.
-    let domains : Option (Array Domain) ← withRef p (domainsAt p.getString)
+    let domains : Option (Array Domain) ← withRef p do domainsAt (← sign "names") p.getString
     let domains : Option (Array Domain) := match upto with | some n => domains.map fun ds => ds.extract 0 n.getNat | none => domains
     takeUpCases
+    let store : Option System.FilePath := (store.bind id).map fun s => .mk s.getString
+    if let some f := store then deserializeModels f
     let before := kept.getState (← getEnv)
     for x in domains.getD #[] do
       if let some (_, m, _) := before.find? (·.1 == x.name) then
@@ -48,6 +51,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
       | some ds => for x in ds do unless before.any (·.1 == x.name) do dictionary (lexiconOf x d.getString) (.mkSimple x.name)
       | none => for l in ls'.getElems do dictionary l.getString
     let mut files : Array Source := #[]
+    let mut twice := false
     for (at', name, texts) in sources do
       inside at'
       if let some (_, _, s) := before.find? (·.1 == name) then
@@ -71,6 +75,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
       if ← withRef p settled then modify fun s => { s with messages := start.messages ++ s.messages }
       else
         set start
+        twice := true
         layDown
       let env ← getEnv
       let s : Source := ⟨name, (declared.getState env).extract before.1, ((records.getState env).extract before.2).map (·.name)⟩
@@ -80,6 +85,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
         modifyEnv (kept.addEntry · (name, m, s))
     if upto.isSome then
       layDownCases
+      if let (some f, some s) := (store, files.back?) then serializeModels f s.claims
+      if let some s := files.back? then logInfoAt p m!"[COST] of:domain:{s.name} / allocations:{(← allocations) - started} / words:{(words.getState (← getEnv)).size}"
       return
     let laid ← match rules with
       | some (b, rs) => do
@@ -184,13 +191,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
       let some l := laid | throwErrorAt p "[FAIL] code:one_source_only / of:review"
       let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let across := facts.filter fun r => l.claims.any fun (c, _, _, i) => c == r.name && l.is (.word reading.name) i
-      let tasks := across.map fun r => (r, refused.map fun (i, s) => (i, Task.spawn fun _ => b.fits (facts.filter (·.name != r.name)) s))
+      let tasks ← across.mapM fun r => return (r, ← refused.mapM fun (i, s) => return (i, ← meteredTask fun _ => b.fits (facts.filter (·.name != r.name)) s))
       for (r, shut) in tasks do
         if shut.any (·.2.get) then tried := tried.push r.name
         let shut := shut.filter (·.2.get) |>.map fun (i, _) => s!"seen_{i}"
         logInfo m!"[INFO] interpretation:{r.name.said} / passes_without:[{", ".intercalate shut.toList}]"
     -- What no observation that was told here has put to the test: each by its name if it is one's own, and by its domain if a library has it.
-    if let (some l, some ds, none, none) := (laid, domains, w, hs) then
+    -- What is observed is a program in its surroundings, so it is told of a configuration only: a domain by itself does not run.
+    if let (some l, some ds, none, none) := (laid, domains, w, hs) then if ds.back?.any (·.settling) then
       let some reading := l.book.entry? (space ++ `interpretation) | throwErrorAt p "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
       let left := l.claims.filter fun (c, _, _, i) => !tried.contains c && l.is (.word reading.name) i
       let last := (ds.back?.map (·.name)).getD ""
@@ -232,11 +240,14 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num)? (&" show
             if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
           let rests := Json.mkObj [("definition", toString w.getId), ("dependencies", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
             ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("assumptions", said granted.toList),
-            ("interpretations", Json.arr laws), ("interpretationsValidated", false)]
+            ("interpretations", Json.arr laws)]
           logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData
     inside space
+    let size := (words.getState (← getEnv)).size
     setEnv env
+    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if twice then "read_twice" else "read"
+    logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 
 end Cscl

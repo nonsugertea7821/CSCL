@@ -1,0 +1,40 @@
+verb schedules "スケジュール" suru after o turned ga
+noun clock "時計"
+verb reads_clock "計時" suru after de turned ga
+noun binary "バイナリ"
+noun environment "環境"
+noun expectation "期待値"
+noun run "実機実行"
+verb observes "観測" suru after o turned ga
+verb occurs_in "実測" suru after de turned ga
+verb holds_against "比較" suru after to turned ga
+verb targets "対象に" suru after o turned ga
+verb drafts "起草" suru after o turned ga
+verb attests "証言" suru after o turned ga
+noun license "ライセンス"
+verb shaped_by "整形" suru after de turned ga
+verb permits "許諾" suru after o turned ga
+verb outranks "先行" suru after ni turned ga
+verb waits_for "待機" suru after o turned ga
+verb stabilizes "収束" suru after o turned ga
+verb gauged_by "計測" suru after de turned ga
+noun model "模型"
+verb refutes "反証" suru after o turned ga
+verb rechecks "再確認" suru after o turned ga
+noun latency "遅延"
+noun optimization "最適化"
+verb minimizes "最小化" suru after o turned ga
+verb influences "影響" suru after ni turned ga
+verb postdates "後続" suru after ni turned ga
+verb retains "維持" suru after o turned ga
+noun pattern "雛形"
+verb instantiates "具体化" suru after o turned ga
+verb discovers "発見" suru after o turned ga
+verb warrants "裏書き" suru after o turned ga
+verb shelters "所蔵" suru after o turned ga
+verb resumes "再開" suru after o turned ga
+verb governs "規律" suru after o turned ga
+noun coefficient "比例係数"
+verb rated_by "評定" suru after de turned ga
+verb relates_to "関係" suru after ni turned ga
+verb enumerates "列記" suru after o turned ga

@@ -80,15 +80,30 @@ sh cscl/run.sh write configuration/hello_linux .cache/hello
 .cache/hello; echo $?
 ```
 
-`new` は、0 を返して終わるだけのプログラムと、OS ごとの構成を置きます。
+`new` は、0 を返して終わるだけのプログラムと、OS ごとの構成と期待値を置きます。
 
 | ファイル | 書くこと |
 |---|---|
 | `domain/hello/hello.cscl` | **プログラム**。何をするものか。OS も CPU も出てこない |
 | `configuration/hello_linux/runnable.cscl` | **構成**。どの解釈を使って、どの類のファイルにするか |
 | `configuration/hello_windows/runnable.cscl` | 同じプログラムの、Windows 向けの構成 |
+| `expectation/hello_linux/ends.json` | **期待値**。書き出したファイルを動かしたとき、どうなるはずか。構成と同じ名前のディレクトリに、1 回の実行につき 1 つ |
 
 `hello.cscl` は「終わる。そのとき 0 を渡す」と読みます。`(_, 0)` を `(_, 7)` に変えて書き出し直すと、7 を返します。構成には触りません。
+
+期待どおりに動くかは、`test` で確かめます。
+
+```bash
+sh cscl/run.sh test configuration/hello_linux .cache/hello
+```
+
+期待値には `exitCode`（必須）、`arguments`（引数の列）、`input`（標準入力）、`output`（標準出力）を書きます。書かなかったものは空です。それ以外の項目は断ります。`test` はファイルを実際に動かすので、信頼できるファイルにだけ使ってください。
+
+結果は `hello.test-result.json` に残ります。形は in-toto の [test-result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) です。動かしたファイルと期待値の SHA-256、合否、環境を書きます。環境の欄はこの形にないので、`configuration` の `environment` に注釈 `cscl_platform` として足しました。項目の名前は OCI の [`platform`](https://github.com/opencontainers/image-spec/blob/main/image-index.md) から借りています。元は「イメージが要る環境」の欄ですが、ここでは「実際に動かした環境」です。ホスト名など、機械や人が分かるものは書きません。署名は付いていません。
+
+- 合格が言うのは、その環境で期待どおりに動いたことだけです。解釈が正しいことまでは言いません。
+- 期待と違ったときは、疑う候補として `assumptions` を出します。
+- 別の OS のファイルや、10 秒で終わらないものは、合格でも不合格でもなく `not_run` です。結果のファイルは残しません。
 
 Windows の実行ファイルは、どちらの OS からでも書き出せます。
 
@@ -98,7 +113,9 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違っても同じ値になります。
+`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違ってもほぼ同じ値になります（同じ計算機での差は 0.01% 未満）。リポジトリの検査は、書き出し、領域を 1 つ読むこと、質問への答え、記録の突き合わせの計算量を、`cscl/cases/allocations.txt` の上限と比べ、超えたら落とします。行に数が 2 つあるものは、固定の分と、読んだ語 1 つごとの分です。`why` だけは、答えが出た時点で残りの仕事を打ち切るので、同じ入力でも値が変わります。
+
+増え方も確かめます。命令の数（16・32・64）と分岐の数（2・4・8）を倍にしながら読み取りと書き出しの計算量を測り、1 つ増えるごとの計算量（比例係数）と、大きさを倍にしたときにその係数が何倍になるか（100 分の 1 単位。比例なら 100、2 乗なら 200）を、`cscl/cases/growth.txt` の上限と比べます。
 
 書き出したときの `unclaimed` は、付けていない保証です。`assumptions` は、確かめずに信じている法則です。その法則を外しても書き出すバイト列は同じなのに、外すと、その法則かほかの領域の法則が成り立つと言えなくなるものを指します。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
@@ -111,10 +128,9 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `unclaimed` | ライブラリに定義があるが、このプログラムには付けていない保証 |
 | `assumptions` | 確かめずに信じている法則 |
 | `interpretations` | 読み込んだ領域にある解釈の法則（2 つ以上の領域にまたがる法則）のすべて。プログラムに効いたものだけではない |
-| `interpretationsValidated` | 解釈の法則を、書き出すときに現実と比べたか。今はいつも `false` |
 | `definition` | 書き出した定義の名前 |
 
-解釈そのものが現実と合っているかは、道具には確かめられません。`domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
+解釈そのものが現実と合っているかは、道具には確かめられません。マニフェストは、ファイルをどう作ったかだけを語り、動かしてどうだったかは語りません。構成（`configuration/` の領域）を `domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。領域やライブラリは単独では動かないので、それだけを読んだときは出ません。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
 
 共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/specified/`](cscl/cases/specified/) と、次の 3 つです。
 
@@ -134,6 +150,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |
 | `sh cscl/run.sh write configuration/名前_linux ファイル` | 確かめてから、実行ファイルと、それが頼っているものの一覧を書き出す。付けていない保証は `unclaimed` に出す |
+| `sh cscl/run.sh test configuration/名前_linux ファイル` | 書き出したファイルを動かして `expectation/名前_linux/` の期待値と比べ、結果を書き出す |
 | `sh cscl/run.sh compare origin/main library` | ライブラリを前の版と比べ、使う人に関わる変更と、その種類を出す。前の版には、git の版かディレクトリを書く |
 | `sh cscl/run.sh reconcile` | 記憶のうち、置き換えられていない判断が、全部いっしょに守れるかを確かめる。守れない組は、できるだけ少ない数にして `clashes` で断る。どちらとも決まらなかったものは `unsettled` に出す |
 | `sh .claude/hooks/cscl.sh check` | このリポジトリの検査を全部行う（初回は数分。次からは、変えたものに関わる分だけをやり直す） |
@@ -186,6 +203,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 |---|---|
 | `domain/` | 自分の領域 |
 | `configuration/` | 構成。作る実行ファイル 1 つにつき 1 つ。何も、構成には依れない |
+| `expectation/` | 期待値。構成と同じ名前のディレクトリに置く。原稿ではないので、領域としては読まない |
 | `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場 |
 | `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。中身は下の表 |
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |

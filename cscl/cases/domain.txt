@@ -54,13 +54,13 @@ error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:earned / betwee
 [INFO] idle:[box.sized] / code:no_law_speaks_of
 [INFO] joined:box_crate / refused:no
 [INFO] joined:crate_box / refused:yes
-error: [FAIL] domain:crate_box / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
+error: [FAIL] domain:crate_box / code:norm_not_met / norm:opens_own / rests_on:[crate, box]
 [INFO] joined:box_start / refused:yes
-error: [FAIL] domain:box_start / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
-error: [FAIL] domain:box_start / code:norm_not_met / norm:closes_other / rests_on:[box, crate]
+error: [FAIL] domain:box_start / code:norm_not_met / norm:opens_own / rests_on:[crate, box]
+error: [FAIL] domain:box_start / code:norm_not_met / norm:closes_other / rests_on:[crate, box]
 [INFO] joined:box_number / refused:yes
-error: [FAIL] domain:box_number / code:norm_not_met / norm:opens_own / rests_on:[box, crate]
-error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_on:[box, crate]
+error: [FAIL] domain:box_number / code:norm_not_met / norm:opens_own / rests_on:[crate, box]
+error: [FAIL] domain:box_number / code:norm_not_met / norm:closes_other / rests_on:[crate, box]
 [OK] library:assembly / domain:assembly / hold_together:yes
 [OK] library:assembly / domain:assembly_processor / hold_together:yes
 [OK] library:calling / domain:calling / hold_together:yes
@@ -136,7 +136,6 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] interpretation:login_system.interpretation_6 / passes_without:[seen_11]
 [INFO] interpretation:login_system.interpretation_7 / passes_without:[seen_12]
 [INFO] interpretation:login_system.interpretation_8 / passes_without:[]
-[INFO] untested:[login_system.interpretation_8] / untested_in:[]
 [OK] command:popping / cases:5 / as_told:5
 [OK] command:lowering / cases:5 / as_told:5
 [OK] command:mov_ax / cases:10 / as_told:10
@@ -165,44 +164,58 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:least / exits_with:42
-[OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows]
+[OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows] / expected:[expectation/hello_linux, expectation/hello_windows]
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
-[OK] program:hello_linux / allocations_within:390000000
-[INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.1]
+[OK] program:hello_linux / allocations_within:175000000
+[INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/number / domains:[number]
 [INFO] manifest_of:hello_linux / dependency:standard/file / domains:[file]
 [INFO] manifest_of:hello_linux / dependency:standard/assembly / domains:[assembly]
-[INFO] manifest_of:hello_linux / dependency:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, executable_assembly]
 [INFO] manifest_of:hello_linux / dependency:standard/calling / domains:[calling, calling_assembly]
 [INFO] manifest_of:hello_linux / dependency:standard/linux / domains:[linux, linux_assembly, linux_executable, linux_system]
-[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, executable_assembly]
-[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[system_calling, calling_assembly, system_assembly, linux_assembly, executable_assembly, linux_executable, linux_system]
+[INFO] manifest_of:hello_linux / dependency:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[executable_assembly, calling_assembly, linux_assembly, linux_executable, system_calling, system_assembly, linux_system]
 [INFO] program:hello_linux / exits_with:0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
-[OK] program:hello_linux / allocations_within:390000000
-[INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.1]
+[OK] program:hello_linux / allocations_within:175000000
+[INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/number / domains:[number]
 [INFO] manifest_of:hello_linux / dependency:standard/file / domains:[file]
 [INFO] manifest_of:hello_linux / dependency:standard/assembly / domains:[assembly]
-[INFO] manifest_of:hello_linux / dependency:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, executable_assembly]
 [INFO] manifest_of:hello_linux / dependency:standard/calling / domains:[calling, calling_assembly]
 [INFO] manifest_of:hello_linux / dependency:standard/linux / domains:[linux, linux_assembly, linux_executable, linux_system]
-[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, executable_assembly]
-[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[system_calling, calling_assembly, system_assembly, linux_assembly, executable_assembly, linux_executable, linux_system]
+[INFO] manifest_of:hello_linux / dependency:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run] / interpretations_of:[executable_assembly, calling_assembly, linux_assembly, linux_executable, system_calling, system_assembly, linux_system]
+[INFO] untested:[] / untested_in:[executable_assembly, calling_assembly, linux_assembly, linux_executable, system_calling, system_assembly, linux_system]
 [INFO] program:hello_linux / exits_with:7
 [OK] word:runnable / bytes:368 / determined:yes
-[OK] program:hello_windows / allocations_within:1230000000
-[INFO] manifest_of:hello_windows / type:https://in-toto.io/Statement/v1 / subject:[hello_windows_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.1]
+[OK] program:hello_windows / allocations_within:480000000
+[INFO] manifest_of:hello_windows / type:https://in-toto.io/Statement/v1 / subject:[hello_windows_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_windows / dependency:standard/number / domains:[number]
 [INFO] manifest_of:hello_windows / dependency:standard/file / domains:[file]
 [INFO] manifest_of:hello_windows / dependency:standard/assembly / domains:[assembly]
-[INFO] manifest_of:hello_windows / dependency:standard/system / domains:[system, system_calling, system_assembly]
-[INFO] manifest_of:hello_windows / dependency:standard/calling / domains:[calling, calling_assembly]
-[INFO] manifest_of:hello_windows / dependency:standard/windows / domains:[windows, windows_assembly, windows_system]
 [INFO] manifest_of:hello_windows / dependency:standard/portable / domains:[portable, portable_assembly]
-[INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[] / interpretations_of:[system_calling, calling_assembly, system_assembly, windows_assembly, portable_assembly, windows_system]
+[INFO] manifest_of:hello_windows / dependency:standard/calling / domains:[calling, calling_assembly]
+[INFO] manifest_of:hello_windows / dependency:standard/system / domains:[system, system_calling, system_assembly]
+[INFO] manifest_of:hello_windows / dependency:standard/windows / domains:[windows, windows_assembly, windows_system]
+[INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[] / interpretations_of:[portable_assembly, calling_assembly, system_calling, system_assembly, windows_assembly, windows_system]
+[INFO] untested:[] / untested_in:[portable_assembly, calling_assembly, system_calling, system_assembly, windows_assembly, windows_system]
+[FAIL] expectation:hello_linux/ends / code:differs / of:exitCode / wanted:0 / found:7
+[INFO] assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
+[INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] program:hello_linux / attested:FAILED
+[OK] expectation:hello_linux/ends
+[INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] program:hello_linux / attested:PASSED
+[OPEN] command:test / code:not_run / made_for:windows/amd64 / here:linux/amd64
+[FAIL] command:test / code:not_all_run
+[INFO] program:hello_windows / attested:none
+[FAIL] expectation:hello_linux/slip.json / code:unknown_field / field:exitcode
+[INFO] program:hello_linux / attested:none
 [INFO] program:hello_bare / written:no / manifest:no
-error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[number, file, system, hello, system_assembly]
+error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[number, file, system, system_assembly, hello]
 [INFO] domain:system / chosen:none / one_of:[linux_system, windows_system]
 [OK] word:runnable / bytes:137 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [OK] program:more / exits_with:7
@@ -210,8 +223,7 @@ error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run, hello_assembly.interpretation_2]
 [INFO] program:met / exits_with:0
-error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:assembly.one_piece / against:[hello.need_1, hello_assembly.interpretation_3]
-[INFO] law:assembly.one_piece / file:assembly/rules.cscl / line:9
+error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:hello.need_1 / against:[hello_assembly.interpretation_3]
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
 [INFO] law:hello_assembly.interpretation_3 / file:hello_assembly/interpretation.cscl / line:5
 [INFO] program:unmet / written:no
@@ -314,9 +326,13 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, linux_assembly.doubts 0, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
+[OK] growth:chain / of:read / coefficient_within:215000 / when_doubled_within:125
+[OK] growth:chain / of:write / coefficient_within:6800000 / when_doubled_within:125
+[OK] growth:jumps / of:read / coefficient_within:23000000 / when_doubled_within:205
+[OK] growth:jumps / of:write / coefficient_within:121000000 / when_doubled_within:205
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, linux_assembly.doubts 0, assembly.strays 3, assembly.hides 4, assembly.begins_at 130, assembly.over_at 132, assembly.slot_of 130, assembly.page_of 0]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, linux_assembly.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 137, assembly.over_at 139, assembly.slot_of 137, assembly.page_of 0, assembly.exceeds 2]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[linux_assembly.at_first, linux_executable.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, linux_assembly.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.strays 3, assembly.hides 4, assembly.begins_at 137, assembly.over_at 139, assembly.slot_of 137, assembly.page_of 0, assembly.exceeds 2]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes / assumptions:[linux_assembly.at_first, linux_assembly.hides_1, linux_assembly.strays_1, linux_assembly.doubts_1, linux_assembly.doubts_3, linux_executable.run]
 [INFO] program:told / exits_with:5

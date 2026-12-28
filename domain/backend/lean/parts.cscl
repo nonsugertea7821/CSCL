@@ -68,6 +68,7 @@ noter     = part { takes(order), gives(statement) }
 designer  = part { takes(order), gives(source) }
 founder   = part { takes(order), gives(domain) }
 publisher = part { takes(order), takes(domain), takes(model), gives(text) }
+attester  = part { takes(order), takes(evidence), gives(text) }
 watcher   = part { takes(order), takes(text), gives(statement) }
 rehearser = part { takes(order), takes(domain), gives(refusal) }
 tester    = part { takes(order), gives(refusal) }

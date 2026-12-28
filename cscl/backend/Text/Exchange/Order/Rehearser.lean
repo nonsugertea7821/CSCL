@@ -1,3 +1,4 @@
+import Text.Exchange.Order.Attester
 import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Publisher
@@ -68,7 +69,7 @@ def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:"]) 
 
 /-- What of the head of a program is of the login alone is taken from its words. -/
 def bared (lexicon : Path) (more : List (String × String)) : IO Unit := do
-  edit lexicon fun l => l.filter fun x => !(x.endsWith " of assembly.piece" && ["closing", "bounding", "checking", "growing", "hearing", "listening"].any fun w => has x s!"\"{w}\"")
+  edit lexicon fun l => l.filter fun x => !(x.endsWith " of assembly.piece" && ["closing", "bounding", "checking", "doublingTest", "hearing", "listening"].any fun w => has x s!"\"{w}\"")
   add lexicon (more.map fun (n, t) => s!"noun {n} \"{t}\" of assembly.piece")
 
 /-- A tree in which the program is another: of the source `source`, in a domain of the name `name`. -/
@@ -131,8 +132,7 @@ def knownAnswers : IO (Array String) := do
 /-- Is what writing a program allocates within what is allowed for it? That is told of the input and the backend alone, and time is not. Where it
 is above, to make it less comes before what else there is to do; more is allowed only by who changes the number. -/
 def withinCeiling (program : String) (lines : Array String) : IO String := do
-  let ceilings := (← IO.FS.lines ("cases" / "allocations.txt")).filterMap fun l => match l.splitOn " " with | [p, n] => n.toNat?.map (p, ·) | _ => none
-  let some (_, ceiling) := ceilings.find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/allocations.txt"
+  let some (_, ceiling, _) := (← ceilings).find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/allocations.txt"
   let some found := lines.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return s!"[FAIL] program:{program} / code:not_counted"
   return if found ≤ ceiling then s!"[OK] program:{program} / allocations_within:{ceiling}" else s!"[FAIL] program:{program} / code:above_ceiling / allocations:{found} / ceiling:{ceiling}"
 
@@ -152,7 +152,22 @@ def made (place : Path) : IO (Array String) := do
     out := (out ++ keep told ["FAIL", "bytes:"]).push (← withinCeiling settled told)
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     out := out ++ (← checkedManifest settled file)
+    if gives == 7 then out := out ++ keep (← askOf (dir / "configuration" / settled) "") [" untested:"]
     if settled.endsWith "linux" then out := out.push s!"[INFO] program:{settled} / exits_with:{((← ran file []).map (·.2.toNat)).getD 256}"
+  -- What each gives is held against what is expected of it. The one for the other system is not run here: that is neither good nor bad.
+  let expected := dir / "expectation" / "hello_linux"
+  let tried (settled : String) : IO (Array String) := do
+    let file := place / s!"{settled}_7"
+    let said ← again ["test", (dir / "configuration" / settled).toString, file.toString]
+    let result := (← (try some <$> IO.FS.readFile (attestationOf file) catch _ => pure none)).bind fun t => (Json.parse t).toOption
+    let told := (result.bind fun j => ((j.getObjVal? "predicate").bind (·.getObjValAs? String "result")).toOption).getD "none"
+    return said.push s!"[INFO] program:{settled} / attested:{told}"
+  if !System.Platform.isWindows then
+    out := out ++ (← tried "hello_linux")
+    IO.FS.writeFile (expected / "ends.json") "{ \"exitCode\": 7 }\n"
+    out := out ++ (← tried "hello_linux") ++ (← tried "hello_windows")
+    IO.FS.writeFile (expected / "slip.json") "{ \"exitcode\": 7 }\n"
+    out := out ++ (← tried "hello_linux")
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare
@@ -449,6 +464,63 @@ def compared (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] compared:{name} / {((← versionDiff old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
   return out
 
+/-- So many commands in a row, sixteen in a word. -/
+def linearChain (n : Nat) : List (String × String) × List String :=
+  let parts := List.range (n / 16)
+  let goal (i : Nat) := if i == 0 then "exit" else s!"part{i - 1}"
+  let part (i : Nat) := (List.range 16).foldl (fun after _ => s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }") (goal i)
+  (parts.map fun i => (s!"part{i}", s!"stretching{Char.ofNat (97 + i)}"), parts.map (fun i => s!"part{i} = {part i}") ++
+    [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal parts.length}) }) }"])
+
+/-- So many jumps, one after the other, each to the command that comes next. -/
+def jumpChain (n : Nat) : List (String × String) × List String :=
+  let each := List.range n
+  let goal (i : Nat) := if i == 0 then "exit" else s!"skip{i - 1}"
+  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"skip{i}", s!"skipping{c}")],
+   (each.flatMap fun i =>
+    [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
+     s!"skip{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
+   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
+   each.flatMap fun i =>
+    [s!"once_{i + 1} = file.file[all] : file.file \{ assembly.piece_of[..1](telling{i}, _) }",
+     s!"goes_{i + 1} = skip{i}[all] : skip{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_skip{i}, _) }) }) }"])
+
+/-- What was last laid down of the cost of reading a domain. -/
+def latestAllocations (name : String) : IO (Option Nat) := do
+  let files := (← (← cacheDir).readDir).filter (·.path.extension == some "cost")
+  let mut last : Option (IO.FS.SystemTime × Nat) := none
+  for f in files do for l in ← IO.FS.lines f.path do
+    if l.startsWith s!"[COST] of:domain:{name} / " then if let some n := (between "allocations:" " /" l).bind (·.toNat?) then
+      let t := (← f.path.metadata).modified
+      if last.all fun (u, _) => !decide (t < u) then last := some (t, n)
+  return last.map (·.2)
+
+/-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
+much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
+the square is 200. Both have their ceilings, in cases/growth.txt. -/
+def doublingTest (place : Path) (name : String) (least : Nat) (of' : Nat → List (String × String) × List String) : IO (Array String) := do
+  let mut out := #[]
+  let mut found : Array (Nat × Nat) := #[]
+  for n in [least, 2 * least, 4 * least] do
+    let (nouns, rows) := of' n
+    let own := s!"{name}_{n}"
+    let at' ← other place own own "ending.cscl" (("exit", "last") :: nouns)
+    edit (at' / own / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
+    let said ← writtenOut (at' / own) (place / s!"{own}.out") ["FAIL", "allocations:"]
+    out := out ++ said.filter (has "FAIL")
+    let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:write"
+    let some forReading ← latestAllocations own | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:read"
+    found := found.push (forReading, forWriting)
+  let limits := (← IO.FS.lines ("cases" / "growth.txt")).map (·.splitOn " ")
+  for (kind, l) in [("read", found.map (·.1)), ("write", found.map (·.2))] do
+    let (a, b, c) := (l.getD 0 0, l.getD 1 0, l.getD 2 0)
+    let (coefficient, ratio) := ((c - b) / (2 * least), 100 * (c - b) / (2 * (max 1 (b - a))))
+    let some [_, most, steepest] := limits.find? (·.head? == some s!"{name}:{kind}") | out := out.push s!"[FAIL] growth:{name} / of:{kind} / code:no_ceiling / file:cases/growth.txt"
+    let within := most.toNat?.any (coefficient ≤ ·) && steepest.toNat?.any (ratio ≤ ·)
+    out := out.push (if within then s!"[OK] growth:{name} / of:{kind} / coefficient_within:{most} / when_doubled_within:{steepest}"
+      else s!"[FAIL] growth:{name} / of:{kind} / code:above_ceiling / coefficient:{coefficient} / ceiling:{most} / when_doubled:{ratio} / ceiling:{steepest}")
+  return out
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
@@ -466,7 +538,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 16 linearChain, doublingTest place "jumps" 2 jumpChain] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }"]

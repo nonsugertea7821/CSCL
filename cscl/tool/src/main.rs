@@ -65,11 +65,18 @@ fn rows<'a>(out: &'a str, mark: &str) -> Vec<&'a str> {
     out.lines().filter(|l| l.contains(mark)).collect()
 }
 
+/// What the content is run on. The check runs programs too, and what came of that holds for the system it was seen on.
+fn environment() -> String {
+    let version = if cfg!(windows) { run(Path::new("."), "cmd", &["/c", "ver"]) } else { run(Path::new("."), "uname", &["-r"]) }.1;
+    format!("{}/{}/{}", std::env::consts::OS, std::env::consts::ARCH, version.trim())
+}
+
 /// Everything a change has to pass before it leaves this machine.
 fn check(root: &Path, transcript: &str) -> Vec<String> {
     // The same content was found good once: nothing is looked at again for a record that was added.
     let (held, read_by_it) = (root.join(".cache/passed_language"), tree_without(root, UNREAD));
-    let known = !read_by_it.is_empty() && read(&held).lines().any(|l| l == read_by_it);
+    let key = format!("{read_by_it} {}", environment());
+    let known = !read_by_it.is_empty() && read(&held).lines().any(|l| l == key);
     let (code, mem) = std::thread::scope(|s| {
         let code = s.spawn(|| if known { (true, String::new()) } else { run(root, "sh", &["cscl/run.sh", "check"]) });
         let mem = memory(root, "reconcile");
@@ -77,7 +84,7 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
     });
     // Only if nothing it reads was changed under it.
     if code.0 && !known && read_by_it == tree_without(root, UNREAD) {
-        pass(&held, &read_by_it);
+        pass(&held, &key);
     }
     let mut bad: Vec<String> = vec![];
     if !code.0 {

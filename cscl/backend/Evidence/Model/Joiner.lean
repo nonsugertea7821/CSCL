@@ -10,9 +10,15 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
-/-- Is there a model in which the premises hold and `s`, said of every thing, does not? Then it does not follow from them. -/
-def Book.hasCountermodel (b : Book) (rs : Array Record) (s : Statement) : Bool :=
-  s.all && (b.denying s.subject s.says s.denied).any fun x => [false, true].any fun fresh => b.hasModelWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
+/-- A model in which the premises hold and `s`, said of every thing, does not: then it does not follow from them. -/
+def Book.countermodel (b : Book) (rs : Array Record) (s : Statement) : Option PartialModel :=
+  if !s.all then none else [false, true].findSome? fun fresh => (b.denying s.subject s.says s.denied).findSome? fun x => b.modelWith rs x (fresh := fresh) fun d => (b.holdsIn d s).map (!·)
+
+def Book.hasCountermodel (b : Book) (rs : Array Record) (s : Statement) : Bool := (b.countermodel rs s).isSome
+
+/-- Is it such a model? To see that takes far less than to find one. -/
+def Book.refutes (b : Book) (rs : Array Record) (s : Statement) (d : PartialModel) : Bool :=
+  s.all && b.allHold d rs.toList == some true && b.holdsIn d s == some false
 
 /-- "Every number": there are numbers in every model, so none has to be made for it. -/
 def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2.isEmpty
@@ -78,6 +84,12 @@ def Record.same (r q : Record) : Bool :=
 /-- Cases that were built before, by the word they were built for. Each is held against all that is laid down whenever it is used. -/
 initialize modelsFound : IO.Ref (Std.HashMap String (PartialModel × List Record)) ← IO.mkRef {}
 
+/-- Models that served an earlier version of what is read, by the law: a case of its subject under its name, and one in which it fails under the name after `¬`.
+Words and laws may have changed since, so each is looked at as a whole before it is used: it only spares the search. -/
+initialize modelsBefore : IO.Ref (Std.HashMap String PartialModel) ← IO.mkRef {}
+/-- The models found here in which a law fails that is laid down. -/
+initialize countermodels : IO.Ref (Std.HashMap String PartialModel) ← IO.mkRef {}
+
 /-- Those of them that are not among what was seen. -/
 def unseen (rs : Array Record) (seen : List Record) : List Record :=
   let by' : Std.HashMap Name (List Record) := seen.foldl (fun m r => m.insert r.name (r :: m.getD r.name [])) {}
@@ -87,7 +99,7 @@ def unseen (rs : Array Record) (seen : List Record) : List Record :=
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
   unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
-  let sight := b.sight
+  let (sight, earlier) := (b.sight, ← modelsBefore.get)
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]
   let mut kept : Array PartialModel := #[]
@@ -102,7 +114,12 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
           good := good.push d
         kept := kept.push d
       else left := left.push r
-    | none => left := left.push r
+    | none =>
+      -- One case serves many: what was seen here already is not looked at for each of them.
+      let there (d : PartialModel) := (List.range d.elements.size).any fun i => sight.counts d r.what.subject i [] == some true
+      let some d := (good.find? there).orElse fun _ => (earlier[toString r.name]?).filter fun d => b.stillModel rs r.what.subject d | left := left.push r
+      unless good.any there do good := good.push d
+      modelsFound.modify (·.insert (toString r.name) (d, rs.toList))
   -- What the word that stands on the most words stands for is built as it is, with nothing chosen: if all holds in it, it is a case of all that it is about.
   if 1 < left.size then
     let (env, ws) := (← getEnv, b.all.map (·.name))

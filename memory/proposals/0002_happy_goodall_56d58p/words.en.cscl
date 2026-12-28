@@ -1,0 +1,40 @@
+verb schedules "schedule" s
+noun clock "clock" with plural
+verb reads_clock "time" s
+noun binary "binary" with plural_ies
+noun environment "environment" with plural
+noun expectation "expectation" with plural
+noun run "run" of observation
+verb observes "observe" s
+verb occurs_in "occur" s before in
+verb holds_against "compare" s before with
+verb targets "target" s
+verb drafts "draft" s
+verb attests "attest" s
+noun license "license" with plural
+verb shaped_by "shaped" done before by
+verb permits "permit" s
+verb outranks "outrank" s
+verb waits_for "wait" s before for
+verb stabilizes "stabilize" s
+verb gauged_by "measured" done before by
+noun model "model" of evaluation
+verb refutes "refute" s
+verb rechecks "recheck" s
+noun latency "latency" with plural_ies
+noun optimization "optimization" with plural
+verb minimizes "minimize" s
+verb influences "influence" s
+verb postdates "postdate" s
+verb retains "retain" s
+noun pattern "pattern" with plural
+verb instantiates "instantiate" s
+verb discovers "discover" s
+verb warrants "warrant" s
+verb shelters "shelter" s
+verb resumes "resume" s
+verb governs "govern" s
+noun coefficient "coefficient" with plural
+verb rated_by "rated" done before by
+verb relates_to "relate" s before to
+verb enumerates "enumerate" s
