@@ -24,9 +24,11 @@ structure Edge where
 structure Model where
   book : Book
   texts : Array Name
+  /-- For each of the texts, what the others write of it. -/
+  back : Std.HashMap Name (List Edge)
 
 def Model.isText (m : Model) : Target → Bool
-  | .word n => m.texts.contains n
+  | .word n => m.back.contains n
   | _ => false
 
 def sameSaid (b : Book) (s t : Target) : Bool := (b.whole s).look hue == (b.whole t).look hue
@@ -63,10 +65,7 @@ partial def Model.edges (m : Model) (x : Target) : List Edge :=
   let own := (m.book.flat x).2.filterMap fun (.mk q f u t) => match q with
     | .least n | .just n => some { hom := f, turned := u, goal := t, count := n }
     | _ => none
-  let back := if m.isText x then m.texts.toList.flatMap fun w => (m.book.flat (.word w)).2.filterMap fun (.mk q f u t) => match q with
-      | .least _ | .just _ => if Target.beq t x then some { hom := f, turned := !u, goal := .word w, count := 1 } else none
-      | _ => none
-    else []
+  let back := match x with | .word n => m.back.getD n [] | _ => []
   let closer (e d : Edge) : Bool := e.hom == d.hom && e.turned == d.turned && d.count ≤ e.count && match d.goal, e.goal with
     | .word _, .word _ | .word _, .con .. | .con .., .word _ | .con .., .con .. | .word _, .said .. | .con .., .said .. =>
       if m.isText d.goal then Target.beq d.goal e.goal else m.meets e.goal d.goal
@@ -77,7 +76,14 @@ end
 
 def written : CommandElabM Model := do
   let b : Book := entries.getState (← getEnv)
-  return { book := b, texts := (b.all.filter (·.record.isSome)).map (·.name) }
+  let texts := (b.all.filter (·.record.isSome)).map (·.name)
+  -- Gone through once for all of them: to look for what points at each among all the others grows with the square of them.
+  let mut back : Std.HashMap Name (List Edge) := texts.foldl (·.insert · []) {}
+  for w in texts.reverse do for (.mk q f u t) in (b.flat (.word w)).2.reverse do
+    match q, t with
+    | .least _, .word n | .just _, .word n => if let some l := back[n]? then back := back.insert n ({ hom := f, turned := !u, goal := .word w, count := 1 } :: l)
+    | _, _ => pure ()
+  return { book := b, texts, back }
 
 /-- The records and norms that do not go together, each with a code. -/
 def breaches : CommandElabM (Array (Name × String × Name)) := do

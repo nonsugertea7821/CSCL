@@ -104,3 +104,4 @@ axis_told = aim { because(axis_held), saying(must(genus { embodies(type, _) }[al
 place_self = interpretation { because(title_reached), saying(must(directory { titled_from(_, domain) }[all] : directory { determines[1](genus, _) })) }
 place_checked = report { because(place_self), saying(directory { titled_from(_, domain) }[1..] : directory { determines[1](genus, _) }) }
 laws_revisited = report { because(growth_told), saying(evaluation[1..] : evaluation { revisits(_, law { refutes(model, _) }) }) }
+growth_narrowed = report { because(laws_revisited), saying(quantity { varies_with(_, size) }[1..] : quantity { incurs(evaluation, _), estimates(technique, _) }) }
