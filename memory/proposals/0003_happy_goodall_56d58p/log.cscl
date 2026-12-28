@@ -27,6 +27,8 @@ determines = morphism(genus, directory)
 axis = object
 classified_by = morphism(genus, axis)
 represents = morphism(bit_string, content)
+specified_by = morphism(tool, domain)
+agrees_with = morphism(tool, tool)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -120,3 +122,7 @@ case_settled = report { because(case_once), saying(evaluation[1..] : evaluation 
 form_once = interpretation { because(byte_unproved), saying(must(content[all] : content { represents[1](bit_string, _) })) }
 byte_measured = report { because(form_once), saying(law { exhausts(_, trial) }[1..] : law { refutes[0](model, _) }) }
 case_unneeded = report { because(byte_measured), saying(evaluation[1..] : evaluation { rechecks[0](_, model) }) }
+proof_checker = tool { inspects(_, proof) }
+checker_wanted = interpretation { because(core_told), saying(must(proof_checker[all] : proof_checker { specified_by(_, domain) })) }
+checker_told = aim { because(checker_wanted), saying(must(proof_checker[all] : proof_checker { specified_by(_, domain), agrees_with(_, proof_checker), vouches(proof, _) })) }
+checker_unspecified = report { because(checker_wanted), saying(proof_checker[1..] : proof_checker { specified_by[0](_, domain) }) }
