@@ -123,14 +123,16 @@ def heard (tongue : String) (sources : List System.FilePath) (words : List Syste
 
 /-- What sentences come to that are written freely in the words of the memory. Its records are left out: the words are enough to read them. -/
 def heardInMemory (sentences : List String) : IO (Array String) := do
-  let lines := (← (← memoryFiles "log.cscl").mapM fun f => return (← IO.FS.readFile f).splitOn "\n").flatten
-  let told := "\n".intercalate (lines.filter fun l => (l.splitOn "{ because(").length < 2) ++ "\n"
-  -- Named by what is in it: the same words are the same file the next time.
   let cacheDir ← cacheDir
   IO.FS.createDirAll cacheDir
-  let words := cacheDir / s!"words_{hash told}.cscl"
-  atomicWrite words told.toUTF8
-  heard "en" [memoryAt / "canon.cscl", words] (← memoryFiles "words.en.cscl") sentences
+  -- Each stays a source of its own, with what it takes in at its front.
+  let words ← (← memoryFiles "log.cscl").mapM fun f => do
+    let told := "\n".intercalate (((← IO.FS.readFile f).splitOn "\n").filter fun l => (l.splitOn "{ because(").length < 2) ++ "\n"
+    -- Named by what is in it: the same words are the same file the next time.
+    let file := cacheDir / s!"words_{hash told}.cscl"
+    atomicWrite file told.toUTF8
+    return file
+  heard "en" ([memoryAt / "canon.cscl"] ++ words) (← memoryFiles "words.en.cscl") sentences
 
 /-- Can all that is decided and not replaced be kept at once? Apart from `memory`, as it takes longer. -/
 def reconciled (more : List System.FilePath) : IO (Array String) := do

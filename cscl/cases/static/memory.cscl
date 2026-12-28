@@ -1,12 +1,13 @@
 writer, body, entry, source, lean_text = object
 statement = sentence
 having    = morphism(writer, body)
-human     = writer { having(body) }
 by        = morphism(entry, writer)
 saying    = morphism(entry, statement)
 contains  = morphism(source, lean_text)
 because   = morphism(entry, entry)
 replacing = morphism(entry, entry)
+
+human     = writer { having(body) }
 record    = entry { by(writer), saying(statement) }
 decision  = record { by(human) }
 replaced  = record { replacing(record, _) }

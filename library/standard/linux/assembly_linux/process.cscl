@@ -1,5 +1,7 @@
 starts_with = morphism(linux.process, assembly.piece)
 executes    = morphism(linux.process, file.file)
+doubts   = morphism(assembly.piece, number.integer)
+
 one_start   = linux.process[all] : linux.process { starts_with[..1](_, assembly.piece), executes[..1](_, file.file) }
 one_starter = assembly.piece[all] : assembly.piece { starts_with[..1](linux.process, _) }
 one_execution = file.file[all] : file.file { executes[..1](linux.process, _) }
@@ -12,7 +14,6 @@ strays_1 = runner[all] : assembly.piece { assembly.strays(_, 3) }
 scant_1     = watched { assembly.sinks(assembly.piece, _) }[all] : watched { assembly.scants(_, 3) }
 mistrusts_1 = watched { assembly.before(assembly.taking, _) }[all] : watched { assembly.mistrusts(_, 6) }
 ends_1      = watched { assembly.before(assembly.taking, _) }[all] : watched { assembly.ends_at(_, 6) }
-doubts   = morphism(assembly.piece, number.integer)
 asking   = assembly.syscall { assembly.before(_, assembly.piece), assembly.piece_of(_, file.file { executes(linux.process, _) }) }
 work_7   = asking[all] : asking { assembly.needs(_, 2), assembly.needs(_, 6) }
 level_2  = asking[all] : asking { assembly.levels(_, assembly.piece { assembly.before(_asking, _) }) }

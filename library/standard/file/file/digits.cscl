@@ -1,5 +1,7 @@
 slots, pages = morphism(byte, number.integer)
 tails, heads = morphism(file, number.integer)
+finals = morphism(file, byte)
+
 one_digit = byte[all] : byte { slots[1](_, number.integer), pages[1](_, number.integer) }
 one_tail  = file[all] : file { tails[..1](_, number.integer), heads[..1](_, number.integer) }
 full      = byte { slots(_, 255) }
@@ -8,7 +10,6 @@ digit_1 = byte { followed_by(roomy, _) }[all] : byte { slots(_, number.integer {
 digit_2 = byte { followed_by(roomy, _) }[all] : byte { pages(_, number.integer { pages(byte { followed_by(_, _byte) }, _) }) }
 digit_3 = byte { followed_by(full, _) }[all] : byte { slots(_, 0), pages(_, number.integer { number.next(number.integer { pages(byte { followed_by(_, _byte) }, _) }, _) }) }
 
-finals = morphism(file, byte)
 one_final = file[all] : file { finals[..1](_, byte) }
 ending_on = file { finals(_, roomy) }
 ending_up = file { finals(_, full) }

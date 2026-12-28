@@ -1,16 +1,17 @@
 writer, body, entry, item, processor, source, lean_text, push, force, program, proof, morpheme = object
 statement = sentence
 having    = morphism(writer, body)
-human     = writer { having(body) }
-me        = writer { having[0](body) }
 by        = morphism(entry, writer)
 saying    = morphism(entry, statement)
-wanted_by = morphism(statement, human)
+wanted_by = morphism(statement, writer)
 contains  = morphism(source, lean_text)
 using     = morphism(push, force)
-seen_by   = morphism(push, human)
+seen_by   = morphism(push, writer)
 runs_on   = morphism(program, processor)
 made_of   = morphism(item, morpheme)
+
+human     = writer { having(body) }
+me        = writer { having[0](body) }
 
 norm      = statement { wanted_by(human) }
 record    = entry { by(writer), saying(statement) }

@@ -1,54 +1,53 @@
 record, file, domain = object
+library, language = object
+configuration = object
+sort, relation = object
+candidate = object
 spans  = morphism(record, domain)
 set_in = morphism(record, file)
-
-interpretation = record { spans[2..](_, domain) }
-apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
-
-library, language = object
 supplies = morphism(library, domain)
 bundles  = morphism(language, library)
 rests_on = morphism(domain, domain)
+describes     = morphism(domain, language)
+bears       = morphism(domain, record)
+named_by    = morphism(domain, library)
+opens_with, closes_with = morphism(domain, domain)
+settles       = morphism(configuration, domain)
+declares = morphism(domain, sort)
+relates  = morphism(domain, relation)
+joins    = morphism(relation, sort)
+construes = morphism(candidate, domain)
+admits    = morphism(domain, candidate)
+employs = morphism(record, relation)
+
+interpretation = record { spans[2..](_, domain) }
+apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
 
 standard       = library { bundles(language, _) }
 own            = domain { supplies[0](library, _) }
 supplied_apart = must(domain { supplies(library, _) }[all] : domain { rests_on[0](_, own) })
 standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(library { bundles[0](language, _) }, _) }) })
 
-describes     = morphism(domain, language)
 backend       = domain { describes(_, language) }
 backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_on[0](_, backend) })
 
-bears       = morphism(domain, record)
 defining    = domain { bears[0](_, interpretation) }
 one_defined = must(library[all] : library { supplies[..1](_, defining) })
 
-named_by    = morphism(domain, library)
-opens_with, closes_with = morphism(domain, domain)
 own_name    = must(defining { supplies(library, _) }[all] : defining { named_by(_, library { supplies(_, _defining) }) })
 crossing    = domain { supplies(library, _), bears(_, interpretation) }
 closes_own  = must(crossing[all] : crossing { closes_with(_, domain { rests_on(_crossing, _), supplies(library { supplies(_, _crossing) }, _) }) })
 opens_other = must(crossing[all] : crossing { opens_with(_, domain { rests_on(_crossing, _) }) })
 
-configuration = object
-settles       = morphism(configuration, domain)
 settled_apart = must(domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) })
 
-sort, relation = object
-declares = morphism(domain, sort)
-relates  = morphism(domain, relation)
-joins    = morphism(relation, sort)
 founding = defining { supplies(library, _) }
 founded  = must(founding[all] : founding { declares(_, sort) })
 rooted   = must(relation { relates(founding, _) }[all] : relation { joins(_, sort { declares(domain { relates(_, _relation) }, _) }) })
 
-candidate = object
-construes = morphism(candidate, domain)
-admits    = morphism(domain, candidate)
 settling  = domain { settles(configuration, _) }
 contested = domain { construes[2..](candidate, _) }
 chosen    = must(settling[all] : settling { rests_on[0](_, contested { construes[0](candidate { admits(_settling, _) }, _) }) })
 
-employs = morphism(record, relation)
 supplied = relation { relates(domain { supplies(library, _) }, _) }
 earned   = must(supplied[all] : supplied { employs(record { bears(domain { relates(_, _supplied) }, _) }, _) })

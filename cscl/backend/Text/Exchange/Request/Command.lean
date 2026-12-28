@@ -64,6 +64,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
           let stmts ← readSigned text path `shape_stmt
           for (s, l) in stmts do
             try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+          for (names, l) in ← lateImports (stmts.map fun (s, l) => (s, l)) do
+            logErrorAt p m!"{file}line:{l} / [FAIL] code:import_after_own / names:[{names}] / wanted:front_of_file"
           for n in commentLines (← sign "remark") text do
             let near := stmts.find? fun (_, l) => n ≤ l
             logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"

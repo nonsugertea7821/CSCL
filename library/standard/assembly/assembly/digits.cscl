@@ -1,4 +1,6 @@
 turns = morphism(piece, number.integer)
+slot_of, page_of = morphism(piece, number.integer)
+
 one_turn  = piece[all] : piece { turns[..1](_, number.integer) }
 from_none = opening[all] : file.byte { file.slots(_, 0), file.pages(_, 0) }
 
@@ -9,7 +11,6 @@ filled_2 = topped[all] : file.byte { file.worth(_, number.integer { turns(piece 
 
 final_in  = ended[all] : file.file { file.finals(_, file.byte { stops(piece { ends_with(_file.file, _) }, _) }) }
 
-slot_of, page_of = morphism(piece, number.integer)
 one_slot = piece[all] : piece { slot_of[..1](_, number.integer), page_of[..1](_, number.integer) }
 begun_1  = piece[all] : piece { slot_of(_, number.integer { file.slots(file.byte { starts(_piece, _) }, _) }) }
 begun_2  = piece[all] : piece { page_of(_, number.integer { file.pages(file.byte { starts(_piece, _) }, _) }) }

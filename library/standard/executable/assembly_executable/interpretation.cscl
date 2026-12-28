@@ -1,6 +1,9 @@
 written   = morphism(executable.image, file.file)
 shown_by  = morphism(executable.field, assembly.piece)
 entered   = morphism(file.file, assembly.piece)
+borne_by  = morphism(assembly.piece, executable.image)
+enters_at = morphism(file.file, number.integer)
+
 one_file  = executable.image[all] : executable.image { written[..1](_, file.file) }
 one_image = file.file[all] : file.file { written[..1](executable.image, _), entered[..1](_, assembly.piece) }
 one_shown = executable.field[all] : executable.field { shown_by[..1](_, assembly.piece) }
@@ -15,7 +18,6 @@ showing   = assembly.piece { shown_by(executable.field, _) }
 later     = showing { shown_by(executable.field { executable.follows(_, executable.field) }, _) }
 in_row    = later[all] : later { assembly.before(assembly.piece { shown_by(executable.field { executable.follows(executable.field { shown_by(_, _later) }, _) }, _) }, _) }
 earliest  = showing { shown_by(executable.field { executable.follows[0](_, executable.field), executable.field_of(_, executable.image) }, _) }
-borne_by  = morphism(assembly.piece, executable.image)
 one_bearer = assembly.piece[all] : assembly.piece { borne_by[..1](_, executable.image) }
 borne     = earliest[all] : earliest { borne_by(_, executable.image { executable.field_of(executable.field { shown_by(_, _earliest) }, _) }) }
 opening   = earliest[all] : earliest { assembly.opens_with(file.file { written(executable.image { borne_by(_earliest, _) }, _) }, _) }
@@ -28,7 +30,6 @@ entrance  = assembly.piece { entered(file.file { written(executable.image, _) },
 runs_from = entrance[all] : entrance { assembly.fills(_, number.integer) }
 held      = entrance[all] : entrance { assembly.piece_of(_, file.file { entered(_, _entrance) }) }
 ending    = showing { shown_by(executable.field { executable.last_of(_, executable.image) }, _) }
-enters_at = morphism(file.file, number.integer)
 one_entry = file.file[all] : file.file { enters_at[..1](_, number.integer) }
 open      = file.file { entered(_, assembly.piece) }
 located   = open[all] : open { enters_at(_, number.integer { assembly.begins_at(assembly.piece { entered(_open, _) }, _) }) }

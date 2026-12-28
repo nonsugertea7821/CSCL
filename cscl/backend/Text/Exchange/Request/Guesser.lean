@@ -133,7 +133,8 @@ def wouldRead (ws unknown : List String) : CommandElabM (List String) := do
     let ts := ts.foldl (fun (l : List Target) t => if l.any (source book · == source book t) then l else l ++ [t]) []
     for t in ts do
       let eq := ((looks.find? (·.1 == "names")).map (·.2)).getD "="
-      let made := s.map fun x => if let some g := x.kind then s!"{x.name} {eq} {g.said} \{ ? }" else if !x.verb then s!"{x.name} {eq} object" else
+      -- In the order a source has them: what is taken in stands at its front, and what goes between things after them.
+      let made := ((s.filter fun x => x.kind.isNone && !x.verb) ++ (s.filter fun x => x.kind.isNone && x.verb) ++ s.filter (·.kind.isSome)).map fun x => if let some g := x.kind then s!"{x.name} {eq} {g.said} \{ ? }" else if !x.verb then s!"{x.name} {eq} object" else
         let e := ((endsIn book x.name t []).head?).getD ("?", "?")
         s!"{x.name} {eq} morphism({e.1}, {e.2})"
       -- What is there already between the same two: the new one has to differ from each.

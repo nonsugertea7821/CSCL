@@ -1,6 +1,9 @@
 written   = morphism(portable.image, file.file)
 shown_by  = morphism(portable.field, assembly.piece)
 entered   = morphism(file.file, assembly.piece)
+borne_by  = morphism(assembly.piece, portable.image)
+enters_at, enters_on = morphism(file.file, number.integer)
+
 one_file  = portable.image[all] : portable.image { written[..1](_, file.file) }
 one_image = file.file[all] : file.file { written[..1](portable.image, _), entered[..1](_, assembly.piece) }
 one_shown = portable.field[all] : portable.field { shown_by[..1](_, assembly.piece) }
@@ -15,7 +18,6 @@ showing   = assembly.piece { shown_by(portable.field, _) }
 later     = showing { shown_by(portable.field { portable.follows(_, portable.field) }, _) }
 in_row    = later[all] : later { assembly.before(assembly.piece { shown_by(portable.field { portable.follows(portable.field { shown_by(_, _later) }, _) }, _) }, _) }
 earliest  = showing { shown_by(portable.field { portable.follows[0](_, portable.field), portable.field_of(_, portable.image) }, _) }
-borne_by  = morphism(assembly.piece, portable.image)
 one_bearer = assembly.piece[all] : assembly.piece { borne_by[..1](_, portable.image) }
 borne     = earliest[all] : earliest { borne_by(_, portable.image { portable.field_of(portable.field { shown_by(_, _earliest) }, _) }) }
 opening   = earliest[all] : earliest { assembly.opens_with(file.file { written(portable.image { borne_by(_earliest, _) }, _) }, _) }
@@ -28,7 +30,6 @@ entrance  = assembly.piece { entered(file.file { written(portable.image, _) }, _
 runs_from = entrance[all] : entrance { assembly.fills(_, number.integer) }
 held      = entrance[all] : entrance { assembly.piece_of(_, file.file { entered(_, _entrance) }) }
 ending    = showing { shown_by(portable.field { portable.last_of(_, portable.image) }, _) }
-enters_at, enters_on = morphism(file.file, number.integer)
 one_entry = file.file[all] : file.file { enters_at[..1](_, number.integer), enters_on[..1](_, number.integer) }
 open      = file.file { entered(_, assembly.piece) }
 located_1 = open[all] : open { enters_at(_, number.integer { assembly.slot_of(assembly.piece { entered(_open, _) }, _) }) }

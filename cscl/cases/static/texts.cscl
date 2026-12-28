@@ -1,4 +1,5 @@
 string, letter, page, ring = object
+crocodile = object
 contains = morphism(string, letter)
 reverses, exceeds = morphism(string, string)
 stands_on = morphism(string, page)
@@ -17,4 +18,3 @@ above      = string[all] : string { exceeds[0](_, _) }
 
 token = string { contains[0](letter), stands_on(page) }
 inner = palindrome { reverses(palindrome) }
-crocodile = object

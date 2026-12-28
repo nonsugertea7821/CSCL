@@ -1,7 +1,8 @@
 performs      = morphism(file.file, os.request)
+fulfils       = morphism(file.file, calling.call)
+
 one_performed = file.file[all] : file.file { performs[..1](_, os.request) }
 one_performer = os.request[all] : os.request { performs[..1](file.file, _) }
-fulfils       = morphism(file.file, calling.call)
 one_fulfilled = file.file[all] : file.file { fulfils[..1](_, calling.call) }
 one_fulfiller = calling.call[all] : calling.call { fulfils[..1](file.file, _) }
 fulfilled = calling.call { calling_os.serves(_, os.request { performs(file.file, _) }) }[all] : calling.call { fulfils(file.file { performs(_, os.request { calling_os.serves(_calling.call, _) }) }, _) }

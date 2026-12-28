@@ -80,4 +80,20 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
         fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $(← next) x y))
   else throwUnsupportedSyntax
 
+/-- Is it taken in from outside, as what no other word tells: an object, a morphism, what is tied to Lean? -/
+def imports (stx : Syntax) : CommandElabM Bool := do
+  let k := stx.getKind
+  return k == ``shapeMorphism || k == ``shapeNames && (← tied (stx.getArg 2)).isSome
+
+/-- Of the lines of one source, those that take in something after a word was defined or something was claimed: what a source rests on is to be
+seen at its front. -/
+def lateImports (stmts : Array (Syntax × Nat)) : CommandElabM (Array (String × Nat)) := do
+  let mut late := #[]
+  let mut own := false
+  for (s, l) in stmts do
+    if ← imports s then
+      if own then late := late.push (((if s.isOfKind ``shapeNames || s.isOfKind ``shapeMorphism then (s.getArg 0).getSepArgs else #[]).map fun i => i.getId.toString).toList |> ", ".intercalate, l)
+    else own := true
+  return late
+
 end Cscl

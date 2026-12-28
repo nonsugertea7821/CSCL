@@ -1,7 +1,9 @@
 human, push, source, lean_text = object
+must      = object
 seen_by   = morphism(push, human)
 contains  = morphism(source, lean_text)
 replacing = morphism(source, source)
+
 seen      = push { seen_by(human) }
 seer      = human { seen_by(push, _) }
 full      = source { contains(lean_text) }
@@ -13,5 +15,4 @@ always    = push[all] : push { seen_by(human) }
 all_seen  = push[all] : seen
 part      = source[1..] : full
 looped    = source { replacing(_, _) }
-must      = object
 seen      = push { seen_by[2..](human) }

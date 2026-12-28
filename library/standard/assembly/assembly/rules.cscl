@@ -4,6 +4,10 @@ before      = morphism(piece, piece)
 opens_with  = morphism(file.file, piece)
 takes = morphism(piece, file.byte)
 given = morphism(piece, number.integer)
+piece_of   = morphism(piece, file.file)
+ends_with  = morphism(file.file, piece)
+begins_at, over_at = morphism(piece, number.integer)
+goes_to, leaps = morphism(piece, piece)
 
 one_end   = file.byte[all] : file.byte { starts[..1](piece, _), stops[..1](piece, _), takes[..1](piece, _) }
 one_piece = piece[all] : piece { starts[1](_, file.byte), stops[1](_, file.byte), takes[..1](_, file.byte), given[..1](_, number.integer) }
@@ -22,8 +26,6 @@ closed = final[all] : file.byte { file.followed_by[0](_, file.byte) }
 place_for = file.byte { takes(piece { given(_, number.integer) }, _) }
 filled = place_for[all] : file.byte { file.worth(_, number.integer { given(piece { takes(_, _file.byte) }, _) }) }
 
-piece_of   = morphism(piece, file.file)
-ends_with  = morphism(file.file, piece)
 one_file   = piece[all] : piece { piece_of[..1](_, file.file), ends_with[..1](file.file, _) }
 opener     = piece { opens_with(file.file, _) }
 foremost   = opener[all] : opener { before[0](piece, _) }
@@ -32,7 +34,6 @@ led_in     = led[all] : piece { piece_of(_, file.file { piece_of(piece { before(
 last_piece = piece { before[0](_, piece), piece_of(_, file.file) }
 ending     = last_piece[all] : piece { ends_with(file.file { piece_of(_piece, _) }, _) }
 
-begins_at, over_at = morphism(piece, number.integer)
 one_begin = piece[all] : piece { begins_at[..1](_, number.integer), over_at[..1](_, number.integer) }
 one_close = file.file[all] : file.file { ends_with[..1](_, piece) }
 begun = piece[all] : piece { begins_at(_, number.integer { file.stands_at(file.byte { starts(_piece, _) }, _) }) }
@@ -40,6 +41,5 @@ over  = piece[all] : piece { over_at(_, number.integer { number.next(number.inte
 ended = file.file { ends_with(_, piece) }
 sized = ended[all] : file.file { file.spans(_, number.integer { over_at(piece { ends_with(_file.file, _) }, _) }) }
 
-goes_to, leaps = morphism(piece, piece)
 one_goal = piece[all] : piece { goes_to[..1](_, piece) }
 goer     = piece { goes_to(_, piece) }
