@@ -81,3 +81,5 @@ species_untold = report { because(species_laws), saying(species[1..] : species {
 tool_absent = interpretation { because(reserved_least), saying(must(program[all] : program { calls[0](_, tool) })) }
 integer_told = interpretation { because(tool_absent), saying(must(integer[all] : integer { signifies(bit_string, _) })) }
 tool_gone = report { because(tool_absent), saying(program[1..] : program { calls[0](_, tool) }) }
+kinds_divide = interpretation { because(purpose), saying(must(species[all] : species { contrasts(_, species), characterized_by(_, law) })) }
+kinds_missed = report { because(kinds_divide), saying(species[1..] : species { contrasts(_, species), characterized_by[0](_, law) }) }
