@@ -316,17 +316,19 @@ def Sight.barred (b : Sight) (rules : List (Target × List Dif)) (d : PartialMod
   rules.any fun (s, ds) => (ds.any fun (.mk q ..) => q == .no) && b.counts d s i [] == some true &&
     ds.any fun x => (match x with | .mk .no .. => true | _ => false) && b.countsDif d x i [] false == some false
 
-/-- A rule for what has none of something asks for a place that another has already: then this one does have some. It is given the first
-that is free and is not in a row with it. -/
+/-- A rule for what has none of something asks for a place that another has already, or asks for as well: then one of them does have some.
+It is given the first that is free and is not in a row with it. -/
 def Sight.joined (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) : Option PartialModel :=
   let elements := List.range d.elements.size
   rules.findSome? fun (s, ds) => do
     guard (b.lacking s)
-    elements.findSome? fun i => do
-      guard (b.counts d s i [] == some true)
-      guard (ds.any fun (.mk q r u t) => 0 < q.bounds.1 && !b.isGiven r && !b.numericEnd r u &&
-        b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false &&
-        (match (b.solve t [some i]).run d with | ([y], _) => b.fullAt rules d y r !u | _ => false))
+    -- Those that ask for a place, and the place.
+    let asking := (elements.filter fun i => b.counts d s i [] == some true).flatMap fun i => ds.filterMap fun (.mk q r u t) =>
+      if 0 < q.bounds.1 && !b.isGiven r && !b.numericEnd r u && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false then
+        match (b.solve t [some i]).run d with | ([y], _) => some (i, y, r, u) | _ => none
+      else none
+    asking.findSome? fun (i, y, r, u) => do
+      guard (b.fullAt rules d y r !u || (asking.any fun (i', y', r', u') => i != i' && y == y' && r == r' && u == u' && b.fullAt rules (if u then d.line r y i' else d.line r i' y) y r !u))
       (b.flat s).2.findSome? fun (.mk q r u t) => do
         guard (q == .no && b.isWord t && !b.numeric t && !d.none'.contains (i, r, u))
         let row := d.along r (!u) i

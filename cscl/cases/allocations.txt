@@ -1,8 +1,8 @@
-hello_linux 175000000
+hello_linux 185000000
 hello_windows 480000000
 domain:portable_assembly 280000000
 domain:program 215000000
-domain:assembly 110000000
+domain:assembly 145000000
 domain:executable_assembly 105000000
 domain:pair 105000000
 domain:assembly_processor 85000000
@@ -27,6 +27,6 @@ why 1200000000
 write 1140000000
 reconcile 10000000 400000
 reconcile_twice 20000000 800000
-domain:jumps_2 30000000
-domain:jumps_4 55000000
-domain:jumps_8 145000000
+domain:jumps_2 33000000
+domain:jumps_4 65000000
+domain:jumps_8 200000000

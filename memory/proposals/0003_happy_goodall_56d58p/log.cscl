@@ -1,0 +1,7 @@
+hinges_on   = morphism(quantity, law)
+machine_law = law { governs(_, domain { presumes(_, processor) }) }
+runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
+check_ungrounded = report { because(purpose), saying(quantity { incurs(evaluation, _) }[1..] : quantity { hinges_on[0](_, law) }) }
+operand   = object
+completes = morphism(operand, command)
+operand_bound = report { because(file_runs), saying(operand[all] : operand { completes[1](_, command) }) }

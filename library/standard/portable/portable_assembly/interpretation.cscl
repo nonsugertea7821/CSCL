@@ -25,6 +25,7 @@ paired    = showing { shown_by(portable.field { portable.lifts(_, number.integer
 lower     = paired[all] : paired { assembly.given(_, number.integer { portable.bears(portable.field { shown_by(_, _paired) }, _) }) }
 upper     = paired[all] : paired { assembly.turns(_, number.integer { portable.lifts(portable.field { shown_by(_, _paired) }, _) }) }
 entrance  = assembly.piece { entered(file.file { written(portable.image, _) }, _) }
+runs_from = entrance[all] : entrance { assembly.fills(_, number.integer) }
 held      = entrance[all] : entrance { assembly.piece_of(_, file.file { entered(_, _entrance) }) }
 ending    = showing { shown_by(portable.field { portable.last_of(_, portable.image) }, _) }
 enters_at, enters_on = morphism(file.file, number.integer)

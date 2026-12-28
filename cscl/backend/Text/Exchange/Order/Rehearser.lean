@@ -464,6 +464,12 @@ def compared (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] compared:{name} / {((← versionDiff old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
   return out
 
+/-- A number that no command takes, one that is not as wide as its command takes, half of a place that no command takes: with these the processor would
+read other commands than are told of. -/
+def misplaced (place : Path) (name code : String) (more : List String := []) : IO (Array String) := do
+  let (out, written) ← laid place name (("exit", "last") :: if more.isEmpty then [] else [("leap", "hurried")]) ([exiting] ++ more ++ [s!"code = {code}"])
+  return out.push s!"[INFO] program:{name} / written:{if written then "yes" else "no"}"
+
 /-- So many commands in a row, sixteen in a word. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
   let parts := List.range (n / 16)
@@ -479,11 +485,11 @@ def jumpChain (n : Nat) : List (String × String) × List String :=
   (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"skip{i}", s!"skipping{c}")],
    (each.flatMap fun i =>
     [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
-     s!"skip{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
+     s!"skip{i} = assembly.preparing \{ assembly.before(_, assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }) }"]) ++
    [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
    each.flatMap fun i =>
     [s!"once_{i + 1} = file.file[all] : file.file \{ assembly.piece_of[..1](telling{i}, _) }",
-     s!"goes_{i + 1} = skip{i}[all] : skip{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_skip{i}, _) }) }) }"])
+     s!"goes_{i + 1} = assembly.hop \{ assembly.before(skip{i}, _) }[all] : assembly.hop \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_assembly.hop, _) }) }) }"])
 
 /-- What was last laid down of the cost of reading a domain. -/
 def latestAllocations (name : String) : IO (Option Nat) := do
@@ -498,7 +504,7 @@ def latestAllocations (name : String) : IO (Option Nat) := do
 /-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
 much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
 the square is 200. Both have their ceilings, in cases/growth.txt. -/
-def doublingTest (place : Path) (name : String) (least : Nat) (of' : Nat → List (String × String) × List String) : IO (Array String) := do
+def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat → List (String × String) × List String) : IO (Array String) := do
   let mut out := #[]
   let mut found : Array (Nat × Nat) := #[]
   for n in [least, 2 * least, 4 * least] do
@@ -508,6 +514,8 @@ def doublingTest (place : Path) (name : String) (least : Nat) (of' : Nat → Lis
     edit (at' / own / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
     let said ← writtenOut (at' / own) (place / s!"{own}.out") ["FAIL", "allocations:"]
     out := out ++ said.filter (has "FAIL")
+    let gave := (← ran (place / s!"{own}.out") []).map (·.2.toNat)
+    if gave != some gives then out := out.push s!"[FAIL] growth:{own} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:write"
     let some forReading ← latestAllocations own | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:read"
     found := found.push (forReading, forWriting)
@@ -537,8 +545,14 @@ def rehearse (place : Path) : IO (Array String) := do
      limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
+     misplaced place "stray" "assembly.four { assembly.given(_, 7), assembly.before(_, exit) }",
+     misplaced place "narrow" "assembly.mov_di { assembly.before(_, assembly.one { assembly.given(_, 7), assembly.before(_, exit) }) }",
+     misplaced place "alone" "assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, leap) }) }"
+      ["leap = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, exit) }) }) }",
+       "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
+       "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 16 linearChain, doublingTest place "jumps" 2 jumpChain] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 16 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }"]

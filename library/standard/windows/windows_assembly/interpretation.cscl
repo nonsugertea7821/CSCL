@@ -1,5 +1,4 @@
-going  = assembly.piece { assembly.starts(_, file.byte { file.worth(_, 255), file.followed_by(_, file.byte { file.worth(_, 36), file.followed_by(_, file.byte { file.worth(_, 37), file.followed_by(_, file.byte { file.worth(_, 40), file.followed_by(_, file.byte { file.worth(_, 1), file.followed_by(_, file.byte { file.worth(_, 64), file.followed_by(_, file.byte { file.worth(_, 0), assembly.stops(_assembly.piece, _) }) }) }) }) }) }) }) }
-routine  = going { assembly.before[0](_, assembly.piece) }
+routine  = assembly.vaulting { assembly.before[0](_, assembly.piece) }
 lasting  = assembly.four { assembly.before(_, routine) }
 opening  = assembly.offering { assembly.before(_, lasting) }
 lowered  = windows.quitting[all] : windows.quitting { calling_assembly.carried_by(_, opening) }

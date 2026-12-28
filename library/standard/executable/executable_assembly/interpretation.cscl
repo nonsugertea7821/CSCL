@@ -25,6 +25,7 @@ sizing    = showing { shown_by(executable.field { executable.measures(_, _) }, _
 lower     = sizing[all] : sizing { assembly.given(_, number.integer { file.tails(file.file { assembly.piece_of(_sizing, _) }, _) }) }
 upper     = sizing[all] : sizing { assembly.turns(_, number.integer { file.heads(file.file { assembly.piece_of(_sizing, _) }, _) }) }
 entrance  = assembly.piece { entered(file.file { written(executable.image, _) }, _) }
+runs_from = entrance[all] : entrance { assembly.fills(_, number.integer) }
 held      = entrance[all] : entrance { assembly.piece_of(_, file.file { entered(_, _entrance) }) }
 ending    = showing { shown_by(executable.field { executable.last_of(_, executable.image) }, _) }
 enters_at = morphism(file.file, number.integer)

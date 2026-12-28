@@ -26,6 +26,7 @@ piece_of   = morphism(piece, file.file)
 ends_with  = morphism(file.file, piece)
 one_file   = piece[all] : piece { piece_of[..1](_, file.file), ends_with[..1](file.file, _) }
 opener     = piece { opens_with(file.file, _) }
+foremost   = opener[all] : opener { before[0](piece, _) }
 opener_in  = opener[all] : piece { piece_of(_, file.file { opens_with(_, _piece) }) }
 led_in     = led[all] : piece { piece_of(_, file.file { piece_of(piece { before(_, _piece) }, _) }) }
 last_piece = piece { before[0](_, piece), piece_of(_, file.file) }
