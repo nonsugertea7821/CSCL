@@ -38,7 +38,6 @@ noun case "case" with plural
 noun suite "suite" with plural
 verb belongs_to "belong" s before to
 verb targets "target" s
-verb feeds "feed" s
 verb judges "judge" s
 verb limits "limit" s
 verb expects "answer" s before for
@@ -58,3 +57,10 @@ noun exact "exact" of suite
 noun bound "bound" of suite
 noun given "given" of case
 noun standing "standing" of case
+noun division "division"
+noun axis "axis"
+noun kind "kind"
+noun count "count"
+verb follows "follow" s
+verb allows "allow" s
+noun analysis "analysis" of suite

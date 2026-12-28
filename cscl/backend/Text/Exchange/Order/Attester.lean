@@ -99,7 +99,7 @@ def assumptionsOf (file : System.FilePath) : IO (Array String) := do
 def attest (configuration file : System.FilePath) : IO (Array String) := do
   let fail (code : String) := s!"[FAIL] command:test / code:{code}"
   let name := configuration.fileName.getD ""
-  let there := (((configuration.parent.bind (·.parent)).getD ".") / "expectation") / name
+  let there := (((configuration.parent.bind (·.parent)).getD ".") / (← wayTo "expectation")) / name
   unless ← file.pathExists do return #[fail s!"no_such_file / file:{file}"]
   let attestation := attestationOf file
   if ← attestation.pathExists then IO.FS.removeFile attestation

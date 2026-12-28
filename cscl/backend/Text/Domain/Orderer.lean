@@ -38,7 +38,7 @@ what it is the name of. -/
 def readDomain (names : String) (places : Array System.FilePath) (name : String) : IO Domain := do
   let dir ← match (← standing places name).toList with
     | [p] => pure s!"{p}/{name}"
-    | l => throw <| .userError s!"[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (l.map placeName)}]"
+    | l => throw <| .userError s!"[FAIL] domain:{name} / code:more_than_one_place / places:[{", ".intercalate (← l.mapM placeName)}]"
   let entries ← System.FilePath.readDir dir
   let paths : Array String := ((entries.map fun e => e.path.toString).filter fun p => p.endsWith ".cscl").qsort fun a b => a < b
   if paths.isEmpty then throw <| .userError s!"[FAIL] domain:{name} / code:no_source"
@@ -48,7 +48,7 @@ def readDomain (names : String) (places : Array System.FilePath) (name : String)
   let all := texts.map fun (p, t) => (p, told t, wordsIn t)
   let on := all.map fun (p, _, used) => (p, (all.filter fun (q, says, _) => q != p && says.any used.contains).toList.map (·.1))
   match inOrder "files" on.toList with
-  | .ok l => return { name, files := (l.filterMap fun p => texts.find? (·.1 == p)).toArray }
+  | .ok l => Domain.at' dir (l.filterMap fun p => texts.find? (·.1 == p)).toArray
   | .error m => throw <| .userError m
 
 /-- The domains a domain needs, and itself, those that are needed first. Which these are is seen from the names it uses: nothing else says it. -/

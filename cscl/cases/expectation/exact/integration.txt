@@ -21,10 +21,14 @@ error: [FAIL] why:"every incremented bit is a set bit" / code:does_not_follow / 
 [YES] why:"every surviving cell which renews a (cell which holds a content) is a surviving cell which holds a content" / reason:[storage.survives]
 [YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
 error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1)]
-[OK] cases:73 / suites:[input/unit, input/integration/reading, input/integration/question, input/integration/program, expectation/exact, expectation/bound]
+[OK] directories:[domain, domain/backend, library, library/standard, configuration]
+[FAIL] directory:domain/backend / code:not_there / told_by:backend
+[FAIL] directory:domain/inner / code:not_defined
+[OK] cases:73 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
+error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
-error: [FAIL] case:input/integration/question/nowhere/stray.why / code:norm_not_met / norm:aimed
+error: [FAIL] case:input/integration/analysis/question/nowhere/stray.why / code:norm_not_met / norm:aimed
 error: [FAIL] case:input/unit/unexpected.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] case:expectation/exact/unit/unfounded.txt / code:norm_not_met / norm:justified
 [INFO] facts:4 / hold_together:yes

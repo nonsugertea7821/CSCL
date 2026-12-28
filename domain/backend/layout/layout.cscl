@@ -4,6 +4,7 @@ configuration = object
 sort, relation = object
 candidate = object
 case, suite, genus = object
+division, axis, kind, count = object
 spans  = morphism(record, domain)
 set_in = morphism(record, file)
 supplies = morphism(library, domain)
@@ -22,10 +23,12 @@ admits    = morphism(domain, candidate)
 employs = morphism(record, relation)
 belongs_to = morphism(case, suite)
 targets = morphism(case, domain)
-feeds, judges, limits = morphism(suite, language)
+judges, limits = morphism(suite, language)
 assembles, queries = morphism(suite, domain)
 produces = morphism(suite, file)
 displays = morphism(suite, genus)
+follows = morphism(division, axis)
+allows  = morphism(kind, count)
 expects = morphism(case, case)
 
 interpretation = record { spans[2..](_, domain) }
@@ -60,17 +63,21 @@ chosen    = must(settling[all] : settling { rests_on[0](_, contested { construes
 supplied = relation { relates(domain { supplies(library, _) }, _) }
 earned   = must(supplied[all] : supplied { employs(record { bears(domain { relates(_, _supplied) }, _) }, _) })
 
-input       = suite { feeds(_, language) }
+input       = suite { judges[0](_, language) }
 unit        = input { assembles[0](_, domain) }
 integration = input { assembles(_, domain) }
-reading     = integration { queries[0](_, domain), produces[0](_, file) }
-question    = integration { queries(_, domain) }
 program     = integration { produces(_, file) }
+analysis    = integration { produces[0](_, file) }
+reading     = analysis { queries[0](_, domain) }
+question    = analysis { queries(_, domain) }
 expectation = suite { judges(_, language) }
 exact       = expectation { limits[0](_, language) }
 bound       = expectation { limits(_, language) }
 
 assembled = must(suite { queries(_, domain) }[all] : suite { assembles(_, domain) })
+one_axis    = must(division[all] : division { follows[1](_, axis) })
+partitioned = must(count[all] : count { allows[1](kind, _) })
+
 displayed = must(genus[all] : genus { displays[1](suite, _) })
 sorted    = must(suite[all] : suite { displays[1](_, genus) })
 grouped   = must(case[all] : case { belongs_to[1](_, suite) })

@@ -112,6 +112,23 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let text := asking s!"{dictionaries "en"}#cases {quoted cases} of {quoted domains}"
   return (← memoized (joinedInputs (text :: (← read.mapM IO.FS.readFile))) none (run text)).filter fun l => !l.startsWith "[OK] record:"
 
+/-- Holds the directories of the domains against the definitions their names are taken from: each that is defined is there, and among the domains stands
+none that is neither a domain nor defined. -/
+def directoriesHeld (root : System.FilePath := "..") : IO (Array String) := do
+  let ways ← layoutWays
+  let mut out := #[]
+  for w in ["domain", "backend", "library", "standard"] do
+    let way ← wayTo w
+    unless ← (root / way).isDir do out := out.push s!"[FAIL] directory:{way} / code:not_there / told_by:{w}"
+  for w in ["domain", "backend"] do
+    let way ← wayTo w
+    if ← (root / way).isDir then for d in (← (root / way).readDir).qsort (·.fileName < ·.fileName) do
+      if ← d.path.isDir then
+        let sources := (← d.path.readDir).any (·.path.extension == some "cscl")
+        unless sources || ways.any (·.2 == s!"{way}/{d.fileName}") do out := out.push s!"[FAIL] directory:{way}/{d.fileName} / code:not_defined"
+  let told ← ["domain", "backend", "library", "standard", "configuration"].mapM wayTo
+  return if out.isEmpty then #[s!"[OK] directories:[{", ".intercalate told}]"] else out
+
 def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]
 
 def memoryAt : System.FilePath := ".." / "memory"

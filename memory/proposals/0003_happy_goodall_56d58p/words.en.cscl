@@ -25,3 +25,5 @@ verb reserved_by "reserved" done before by
 verb characterized_by "characterized" done before by
 verb constrains "constrain" s
 verb determines "determine" s
+noun axis "axis"
+verb classified_by "classified" done before by

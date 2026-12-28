@@ -95,7 +95,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       for (n, k) in domains do if k == i && l.endsWith s!"/{n}" then d := d.line calledAfter i j
     libraries := libraries.push (l, domains.filterMap (fun (n, _) => if library n == some l then some n else none), j)
     -- The libraries the language comes with are called by the word for it.
-    if l.startsWith "standard/" then d := d.line bundles tongue j
+    if s!"{← wayTo "library"}/{l}".startsWith s!"{← wayTo "standard"}/" then d := d.line bundles tongue j
   -- What the name of a domain is made of: the names of two others.
   for (n, i) in supplied.filterMap (fun (_, i) => domains.find? (·.2 == i)) do
     for (a, j) in domains do for (b, k) in domains do if n == s!"{a}_{b}" then d := (d.line opens i j).line closes i k
@@ -170,10 +170,30 @@ def Book.speciesOf (b : Book) (root : Name) : List (String × List Dif) :=
       below.flatMap fun (n, ds') => down fuel n (if way.isEmpty then named n else s!"{way}/{named n}") (ds ++ ds')
   down b.all.size root "" []
 
+/-- What the species of one genus are told apart by, each given by its differences: the axes, each a morphism with its side and what is at the other end,
+whatever number of it is wanted; and, if there is but one, for each count of it which of the species allow it. Past the last bound all counts are alike. -/
+def division (species : List (List Dif)) : List Dif × List (Nat × List Nat) :=
+  let axisOf : Dif → Dif | .mk _ r u t => .mk .some r u t
+  let bounds : Dif → Nat × Option Nat | .mk q _ _ _ => q.bounds
+  let axes := species.flatten.foldl (fun l e => let a := axisOf e; if l.any (Dif.beq a) then l else l ++ [a]) []
+  if axes.length != 1 then (axes, []) else
+  let last := species.flatten.foldl (fun n e => max n (max (bounds e).1 ((bounds e).2.getD 0))) 0
+  (axes, (List.range (last + 2)).map fun n => (n, (List.range species.length).filter fun i =>
+    (species.getD i []).all fun e => (bounds e).1 ≤ n && (bounds e).2.all (n ≤ ·)))
+
+/-- The genera at and below `root`, each with the species that are defined by it alone. -/
+def Book.divisionsOf (b : Book) (root : Name) : List (Name × List (List Dif)) :=
+  let rec down (fuel : Nat) (g : Name) : List (Name × List (List Dif)) := match fuel with
+    | 0 => []
+    | fuel + 1 =>
+      let below := b.all.toList.filterMap fun e => e.form.bind fun (g', ds) => if g' == g then some (e.name, ds) else none
+      if below.isEmpty then [] else (g, below.map (·.2)) :: below.flatMap fun (n, _) => down fuel n
+  down b.all.size root
+
 /-- Where the cases of the checks stand is held against the same norms. `cases`: the files, each by its way from where they all are. The directories
 are told by the layout: each species of suite has one, whose way is that of its definition, and what its cases do is what sets it apart there. What is
 asked is put to the domain that the directory has the name of; `domains`: those that the standard library supplies. An exact expectation has the
-way of the input it is of. -/
+way of the input it is of. How each genus on the way is divided is held against the norms too. -/
 def casesPlaced (cases domains : Array String) : CommandElabM Unit := do
   let space ← getCurrNamespace
   let (book, rules) ← layout
@@ -203,6 +223,22 @@ def casesPlaced (cases domains : Array String) : CommandElabM Unit := do
       let (d', o) := if kind == (← word "language") then (d, tongue) else d.add (.thing kind)
       d := if u then d'.line r o j else d'.line r j o
     suites := suites.push (way, j)
+  let mut divided : Array (String × Nat) := #[]
+  for (g, species) in book.divisionsOf (← word "suite") do
+    let (axes, counts) := division species
+    let (d', v) := d.add (.thing (← word "division"))
+    d := d'; divided := divided.push (s!"division:{g.getString!}", v)
+    for _ in axes do
+      let (d', a) := d.add (.thing (← word "axis"))
+      d := d'.line (← word "follows") v a
+    let mut kinds : Array Nat := #[]
+    for _ in species do
+      let (d', k) := d.add (.thing (← word "kind"))
+      d := d'; kinds := kinds.push k
+    for (n, allowing) in counts do
+      let (d', c) := d.add (.thing (← word "count"))
+      d := d'; divided := divided.push (s!"division:{g.getString!} / count:{n}", c)
+      for i in allowing do d := d.line (← word "allows") kinds[i]! c
   let mut placed : Array (String × Nat) := #[]
   -- The ways of three species that more is told of, wherever their definitions put them.
   let wayOf (s : String) : CommandElabM String := do
@@ -232,7 +268,7 @@ def casesPlaced (cases domains : Array String) : CommandElabM Unit := do
       if c.startsWith s!"{given}{way}." || c.startsWith s!"{given}{way}/" then d := d.line (← word "expects") i j
   let placement : Placed := { book, rules, model := d, claims := #[], domains := #[], libraries := #[], relations := #[], unchosen := #[], idle := #[] }
   let mut broken := false
-  for (what, i) in (placed.map fun (c, i) => (s!"case:{c}", i)) ++ (suites.map fun (s, j) => (s!"suite:{s}", j)) ++ genera.map fun (s, k) => (s!"genus:{s}", k) do for r in rules do
+  for (what, i) in (placed.map fun (c, i) => (s!"case:{c}", i)) ++ (suites.map fun (s, j) => (s!"suite:{s}", j)) ++ (genera.map fun (s, k) => (s!"genus:{s}", k)) ++ divided do for r in rules do
     if r.what.all && placement.is r.what.subject i && placement.is r.what.says i == r.what.denied then
       broken := true
       logError m!"[FAIL] {what} / code:norm_not_met / norm:{r.name.said}"
