@@ -143,3 +143,5 @@ name_expanded = interpretation { because(purpose), saying(must(title[all] : titl
 name_given = report { because(name_expanded), saying(title[1..] : title { abbreviates(_, expansion) }) }
 neighbors_kept = report { because(cone_kept), saying(evaluation[1..] : evaluation { rechecks[0](_, model), incurs(_, quantity { reduces(method, _) }) }) }
 watch_examined = report { because(patent_heeded), saying(technique { matches(evaluation { rechecks[0](_, model { refutes[0](_, law) }) }, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
+lapsed_sought = interpretation { because(lapsed_useful), saying(must(technique { matches(evaluation, _) }[1..] : technique { discloses(lapsed, _) })) }
+lapsed_applied = report { because(lapsed_sought), saying(technique { matches(evaluation, _) }[1..] : technique { discloses(lapsed, _) }) }
