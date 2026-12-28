@@ -249,8 +249,9 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
           unless b.counts d s i [] true == some true do continue
           unless d.met.contains k do d := { d with met := d.met.insert k }
           let still := d.clock
+          let prior := if d.traced && !d.acted.contains k then some d.toSnapshot else none
           for dif in ds do d := ((b.ask dif i [] rules fresh).run d).2
-          if d.clock != still && !d.acted.contains k then d := { d with acted := d.acted.insert k }
+          if d.clock != still && !d.acted.contains k then d := { d with acted := d.acted.insert k, first := match prior with | some p => d.first.push (k, p) | none => d.first }
           for .mk q r u t in ds do
             if let some most := q.bounds.2 then
               if 0 < most && b.isWord t && most ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size && !d.whole.contains (i, r, u) then d := { d.touch r with whole := d.whole.insert (i, r, u) }
@@ -283,7 +284,7 @@ partial def Sight.propagateMaking (b : Sight) (rules : List (Target × List Dif)
       guard (!d.taken i r u && !d.none'.contains (i, r, u))
       guard (b.fellows.contains (r, u) == late)
       guard ((match t with | .con .. => true | _ => false) == true)
-      let (d', j) := { d with acted := d.acted.insert k, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.flat t).1)
+      let (d', j) := { d with acted := d.acted.insert k, first := if d.traced && !d.acted.contains k then d.first.push (k, d.toSnapshot) else d.first, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.flat t).1)
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.
   let made := [false, true].findSome? fun late => asks.findSome? fun (k, s, es) =>

@@ -13,7 +13,7 @@ inductive ModelElement where | thing (root : Name) | number (n : Nat)
 
 /-- Things, and for each the lines at it: the morphism, whether the thing is the end the line goes to, and the other thing. `none'`:
 the lines of which it is told that there are none. `steps`: the ways a line was found by, each from a thing to its only neighbour. -/
-structure PartialModel where
+structure Snapshot where
   elements : Array ModelElement := #[]
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Std.HashSet (Nat × Name × Bool) := {}
@@ -44,6 +44,11 @@ structure PartialModel where
   apart : Bool := false
   /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be built, as long as there is a way that is sure. -/
   strict : Bool := false
+
+/-- `traced`: what was there before a rule first told something is kept, in `first`: from there it can be built again without that rule. -/
+structure PartialModel extends Snapshot where
+  traced : Bool := false
+  first : Array (Nat × Snapshot) := #[]
 
 def PartialModel.touch (d : PartialModel) (r : Name) : PartialModel := { d with clock := d.clock + 1, changed := d.changed.insert r (d.clock + 1) }
 /-- Beside more than so many, one is not gone on from: a file is beside each of its bytes. -/

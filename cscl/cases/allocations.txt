@@ -1,5 +1,5 @@
-hello_linux 260000000
-hello_windows 710000000
+hello_linux 175000000
+hello_windows 480000000
 domain:portable_assembly 280000000
 domain:program 215000000
 domain:assembly 110000000
@@ -24,6 +24,6 @@ read_twice 150000000 40000
 ask 35000000
 fit 195000000
 why 1200000000
-write 1330000000
+write 1140000000
 reconcile 10000000 400000
 reconcile_twice 20000000 800000

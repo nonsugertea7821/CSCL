@@ -127,22 +127,61 @@ partial def leftOut (same : Array Record → Bool) (l : Array Record) : Array Na
   if l.size < 2 then #[] else if same l then l.map (·.name) else
   leftOut same (l.extract 0 (l.size / 2)) ++ leftOut same (l.extract (l.size / 2) l.size)
 
+/-- What came by rules that are all still there comes anyway: to go on from it leads to the same as to begin anew. -/
+theorem same_since {A : Type} {rs : List (List A × A)} (there : List A) (h : ∀ a ∈ there, Comes rs a) (a : A) :
+    Comes (there.map (([], ·)) ++ rs) a ↔ Comes rs a := by
+  constructor
+  · intro c
+    induction c with
+    | by' r m _ ih =>
+      rcases List.mem_append.1 m with m | m
+      · obtain ⟨x, hx, rfl⟩ := List.mem_map.1 m; exact h x hx
+      · exact .by' r m ih
+  · exact comes_of_more fun _ m => List.mem_append_right _ m
+
 /-- Of which of these is it known without building again that the model is the same without them? Those under which nothing ever came, by `idle_left_out`:
 building is to go through the rules time and again, and such a one does nothing at its turn. One that gives a limit, or tells of what is shared, is asked
 of by the others too, so it is not counted here. -/
+def Book.speaksOfShared (b : Book) (t : Target) : Bool := match b.deep t with
+  | .con _ es => es.any fun (.mk _ _ _ x) => (match x with | .con _ fs => fs.any fun (.mk _ _ _ y) => (match y with | .outer .. => true | _ => false) | _ => false)
+  | _ => false
 def Book.idleIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Name :=
   let ruling := facts.filter fun r => r.what.all && !r.what.denied
-  let speaks (t : Target) := match b.deep t with
-    | .con _ es => es.any fun (.mk _ _ _ x) => (match x with | .con _ fs => fs.any fun (.mk _ _ _ y) => (match y with | .outer .. => true | _ => false) | _ => false)
-    | _ => false
   let others := (Book.rules facts b true).zipIdx.filterMap fun ((s, ds), k) =>
-    if d.met.contains k || speaks s || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then none else ruling[k]?.map (·.name)
+    if d.met.contains k || b.speaksOfShared s || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then none else ruling[k]?.map (·.name)
   others.toArray
 
 /-- Those that told nothing which was not there yet, and that give no limit by which a thing was made: most likely the model is the same without them. -/
 def Book.quietIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Record :=
   (facts.filter fun r => r.what.all && !r.what.denied).zipIdx.filterMap fun (r, k) => if d.acted.contains k ||
     (b.flat r.what.says).2.any (fun (.mk q x y _) => q.bounds.2.isSome && d.made.contains (x, y)) then none else some r
+
+/-- The model of `w` by all of them, with what was there before each first told something. -/
+def Book.modelOfAll (b : Book) (w : Name) (facts : Array Record) : Option PartialModel :=
+  b.findModelBy b.roots.sight [.word w] ((Book.rules facts b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) (traced := true)
+
+/-- The model of `w` built without this one. `d`, the one with all, is `traced`: what was there before this one first told something came by the others, so
+it is gone on from there, by `same_since`; if it never told anything, it is the same model. Others of the same subject look for a thing by what this one tells
+of it too: then it is gone on from before these first told something. One that gives a limit, or tells of what is shared, is asked of by the others at any
+time: there it is built anew. -/
+def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialModel) (r : Record) : Option PartialModel :=
+  let laid (l : Array Record) := ((Book.rules l b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)).toArray
+  let (all, left) := (laid facts, laid (facts.filter (·.name != r.name)))
+  let build (rules : Array (Target × List Dif)) (since : Option Snapshot) :=
+    b.findModelBy b.roots.sight [.word w] rules.toList (bound := some (2 * d.elements.size)) (since := since)
+  let k := (facts.filter fun r => r.what.all && !r.what.denied).findIdx (·.name == r.name)
+  match all[k]? with
+  | none => build left none
+  | some (s, ds) =>
+    if b.speaksOfShared r.what.subject || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then build left none else
+    -- It keeps its place, and tells nothing.
+    let left := left.extract 0 k ++ #[(s, [])] ++ left.extract k left.size
+    let told (ds : List Dif) := Target.con .anonymous ds
+    let others := (List.range all.size).filter fun j => j != k && match all[j]?, left[j]? with | some (_, x), some (_, y) => !(told x).beq (told y) | _, _ => true
+    -- They are in the order in which they came.
+    match d.first.find? fun (j, _) => j == k || others.contains j with
+    | some (_, p) => build left (some (if others.isEmpty then p else ({ toSnapshot := p } : PartialModel).anew.toSnapshot))
+    | none => if others.isEmpty then some d else build left none
 
 /-- The model of `w` built without some of them, if it is as large as `d`, the one with all. -/
 def Book.asLargeWithout (b : Book) (w : Name) (facts l : Array Record) (d : PartialModel) : Option PartialModel := do
@@ -171,7 +210,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
   unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
     fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let some (d, _) := b.findModel (.word w) (Book.rules facts b true) | fail "code:not_drawn"
+  let some d := b.modelOfAll w facts | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
   let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
   -- Each way a line was found by leads to one thing only.
@@ -213,7 +252,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       let looks ← (facts.filter fun c => c.name.getPrefix != r.name.getPrefix).mapM fun c => return (c, ← meteredTask fun _ => Id.run do
         if idle.contains c.name || spared.contains c.name then return false
         let left := facts.filter (·.name != c.name)
-        let some (e, _) := b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size)) | return false
+        let some e := b.retraction w facts d c | return false
         return left.all fun x => b.holdsIn e x.what != some false)
       let against := looks.filterMap fun (c, l) => if l.get then some c else none
       let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
@@ -254,7 +293,7 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
       if r == r' && !u then match (d.elements[j]? : Option ModelElement) with | some (ModelElement.number n) => some n | _ => none else none
     let of := (d.at' 0).toList.filterMap fun (r, u, i) => if r == has && u then some ((number i at').getD 0, (number i worth).getD 256) else none
     of.mergeSort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 ≤ y.2)
-  let some (whole, _) := b.findModel (.word w) (Book.rules facts b true) | return (#[], #[])
+  let some whole := b.modelOfAll w facts | return (#[], #[])
   let (idle, all, whole) := (b.idleIn facts whole, whole, bytes whole)
   let base := (has :: more.toList).map (·.getPrefix) |>.eraseDups
   let below := (facts.filter (base.contains ·.name.getPrefix)).foldl (init := base) fun l r =>
@@ -268,7 +307,7 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   let spared := (← meteredTask fun _ => leftOut without quiet).get
   let looks ← far.mapM fun r => return (r.name, ← if spared.contains r.name then pure (.pure false) else meteredTask fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
-    let some (d, _) := if idle.contains r.name then some (all, 0) else b.findModel (.word w) (Book.rules left b true) (bound := some (2 * all.elements.size)) | return false
+    let some d := if idle.contains r.name then some all else b.retraction w facts all r | return false
     return bytes d == whole && (b.holdsIn d r.what != some true ||
       left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false))
   let found := looks.filterMap fun (n, l) => if l.get then some n else none

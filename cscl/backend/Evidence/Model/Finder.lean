@@ -15,7 +15,7 @@ partial def Target.things : Target → Nat
 
 /-- One model with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every model. -/
-def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option PartialModel := do
+def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (traced : Bool := false) (since : Option Snapshot := none) : Option PartialModel := do
   guard (!ss.any b.numeric)
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
@@ -33,9 +33,11 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let b := b.sorted rules
   -- What one rule writes out is built in as many steps as it is long: they are given beside those for what is chosen.
   let long := rules.foldl (fun m (_, ds) => ds.foldl (fun m (.mk _ _ _ t) => max m t.things) m) 0
-  let (d, own) ← ss.foldlM (init := (({ apart, strict := !branching } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do
+  let (d, own) ← ss.foldlM (init := (({ apart, strict := !branching, traced } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.construct s i [] d branching fresh rules, (s, i) :: own)
+  -- What was built before can be gone on from, if the rules it came by are all among these.
+  let d := match since with | some s => { toSnapshot := s } | none => d
   let d := if branching then b.branch rules d (steps + 2 * long) fresh (2000 + 2 * d.elements.size) else b.propagateMaking rules d (60 + long) bound
   -- A number that is not told of stands for all others.
   let most := d.elements.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
