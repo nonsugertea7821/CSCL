@@ -562,6 +562,8 @@ def rehearse (place : Path) : IO (Array String) := do
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
      asked of,
+     -- Where the cases themselves stand; then a loose one, one of a suite that no check runs, and one that is put to no domain there is.
+     casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["question/nowhere/stray.why"], casesHeld ["question/stray.why"],
      limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),

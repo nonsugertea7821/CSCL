@@ -158,6 +158,50 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let idle := (relations.filter fun (r, n, _) => (library n).isNone && !employed.contains r && defined.any fun w => (reach env ws w).contains r).map (·.1)
   return { book, rules, model := d, claims, domains := under, libraries, relations, unchosen, idle }
 
+/-- Where the cases of the checks stand is held against the same norms. `cases`: the files, each by its way from where they all are, the first step of
+which is its suite. `suites`: those that the checks run. What stands in the suite `asked` is put to the domain its directory has the name of; `domains`:
+those that the standard library supplies. -/
+def casesPlaced (cases suites : Array String) (asked : String) (domains : Array String) : CommandElabM Unit := do
+  let space ← getCurrNamespace
+  let (book, rules) ← layout
+  let word (s : String) : CommandElabM Name := do
+    match book.entry? (space ++ .mkSimple s) with
+    | some e => pure e.name | none => throwError "[FAIL] file:layout.cscl / code:no_word / wanted:{s}"
+  let mut d : PartialModel := {}
+  let (d', tongue) := d.add (.thing (← word "language"))
+  let (d', library) := d'.add (.thing (← word "library"))
+  d := d'.line (← word "bundles") tongue library
+  let mut supplied : Array (String × Nat) := #[]
+  for n in domains do
+    let (d', i) := d.add (.thing (← word "domain"))
+    d := d'.line (← word "supplies") library i
+    supplied := supplied.push (n, i)
+  let mut there : Array (String × Nat) := #[]
+  let mut placed : Array (String × Nat) := #[]
+  for c in cases do
+    let (d', i) := d.add (.thing (← word "case"))
+    d := d'
+    placed := placed.push (s!"case:{c}", i)
+    let s :: next :: below := c.splitOn "/" | continue
+    let j ← match there.find? (·.1 == s) with
+      | some (_, j) => pure j
+      | none =>
+        let (d', j) := d.add (.thing (← word "suite"))
+        d := d'
+        if suites.contains s then d := d.line (← word "runs") tongue j
+        if s == asked then d := d.line (← word "probes") j library
+        there := there.push (s, j)
+        pure j
+    d := d.line (← word "belongs_to") i j
+    if s == asked && !below.isEmpty then if let some (_, k) := supplied.find? (·.1 == next) then d := d.line (← word "targets") i k
+  let placement : Placed := { book, rules, model := d, claims := #[], domains := #[], libraries := #[], relations := #[], unchosen := #[], idle := #[] }
+  let mut broken := false
+  for (what, i) in placed ++ there.map fun (s, j) => (s!"suite:{s}", j) do for r in rules do
+    if r.what.all && placement.is r.what.subject i && placement.is r.what.says i == r.what.denied then
+      broken := true
+      logError m!"[FAIL] {what} / code:norm_not_met / norm:{r.name.said}"
+  unless broken do logInfo m!"[OK] cases:{cases.size} / suites:[{", ".intercalate (there.map (·.1)).toList}]"
+
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=
   ((text.map fun c => if nameChar c || c == '.' then c else ' ').splitOn " ").filter fun w => !w.isEmpty && !w.front.isDigit

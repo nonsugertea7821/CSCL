@@ -24,6 +24,10 @@ namespace Cscl
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
+/-- Holds where the cases of the checks stand against the layout. -/
+elab "#cases " cs:str,+ &" run " ss:str,+ &" ask " a:str &" of " ds:str,+ : command =>
+  casesPlaced (cs.getElems.map (·.getString)) (ss.getElems.map (·.getString)) a.getString (ds.getElems.map (·.getString))
+
 @[command_elab shapeCmd] def elabShape : CommandElab
   | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let started ← allocations

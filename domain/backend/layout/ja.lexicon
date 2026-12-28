@@ -34,3 +34,10 @@ noun settling "設定" of domain
 noun contested "競合" of domain
 verb employs "使用" suru after o turned ga
 noun supplied "提供済" of relation
+noun case "テストケース"
+noun suite "テストスイート"
+verb belongs_to "属" suru after ni turned ga
+verb runs "実行" suru after o turned ga
+verb probes "調べ" iru after o turned ga
+verb targets "対象と" suru after o turned ga
+noun asking "質問する" of case

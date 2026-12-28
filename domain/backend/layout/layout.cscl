@@ -3,6 +3,7 @@ library, language = object
 configuration = object
 sort, relation = object
 candidate = object
+case, suite = object
 spans  = morphism(record, domain)
 set_in = morphism(record, file)
 supplies = morphism(library, domain)
@@ -19,6 +20,10 @@ joins    = morphism(relation, sort)
 construes = morphism(candidate, domain)
 admits    = morphism(domain, candidate)
 employs = morphism(record, relation)
+belongs_to = morphism(case, suite)
+runs    = morphism(language, suite)
+probes  = morphism(suite, library)
+targets = morphism(case, domain)
 
 interpretation = record { spans[2..](_, domain) }
 apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
@@ -51,3 +56,8 @@ chosen    = must(settling[all] : settling { rests_on[0](_, contested { construes
 
 supplied = relation { relates(domain { supplies(library, _) }, _) }
 earned   = must(supplied[all] : supplied { employs(record { bears(domain { relates(_, _supplied) }, _) }, _) })
+
+asking  = case { belongs_to(_, suite { probes(_, library) }) }
+grouped = must(case[all] : case { belongs_to[1](_, suite) })
+planned = must(suite[all] : suite { runs(language, _) })
+aimed   = must(asking[all] : asking { targets[1](_, domain { supplies(standard, _) }) })

@@ -22,6 +22,7 @@ signifies = morphism(bit_string, integer)
 split_into = morphism(bit_string, byte)
 reserved_by = morphism(word, dictionary)
 characterized_by = morphism(species, law)
+constrains = morphism(law, directory)
 
 machine_law = law { governs(_, domain { presumes(_, processor) }) }
 runtime_grounded = interpretation { because(purpose), saying(must(quantity { confines(ceiling, _) }[all] : quantity { hinges_on(_, machine_law) })) }
@@ -87,3 +88,5 @@ width_told = report { because(kinds_divide), saying(species[1..] : species { con
 storage_told = report { because(kinds_divide), saying(species[1..] : species { characterized_by(_, law) }) }
 cases_apart = interpretation { because(purpose), saying(must(directory { shelters(_, example) }[all] : directory { displays[1](_, genus) })) }
 cases_sorted = report { because(cases_apart), saying(directory { shelters(_, example) }[1..] : directory { displays[1](_, genus) }) }
+cases_governed = interpretation { because(cases_apart), saying(must(directory { shelters(_, example) }[all] : directory { constrains(law, _) })) }
+cases_held = report { because(cases_governed), saying(directory { shelters(_, example) }[all] : directory { constrains(law, _) }) }

@@ -34,3 +34,10 @@ noun settling "settling" of domain
 noun contested "contested" of domain
 verb employs "employ" s
 noun supplied "supplied" of relation
+noun case "case" with plural
+noun suite "suite" with plural
+verb belongs_to "belong" s before to
+verb runs "run" s
+verb probes "probe" s
+verb targets "target" s
+noun asking "asking" of case

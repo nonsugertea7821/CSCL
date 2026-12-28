@@ -222,7 +222,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
-| `cscl/cases/` | 検査の入力と、期待する結果。`source`（原稿 1 つを読む検査）、`question`（標準ライブラリの領域への質問。領域の名前のディレクトリに置けば聞かれる）、`domain`（検査用の領域）、`program`（書き出して動かすもの）、`result`（領域の検査全体の期待値）、`ceiling`（計算量の上限） |
+| `cscl/cases/` | 検査の入力と、期待する結果。`source`（原稿 1 つを読む検査）、`question`（標準ライブラリの領域への質問。領域の名前のディレクトリに置けば聞かれる）、`domain`（検査用の領域）、`program`（書き出して動かすもの）、`result`（領域の検査全体の期待値）、`ceiling`（計算量の上限）。この置き方も `domain/backend/layout/` の規範で確かめる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
