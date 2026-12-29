@@ -18,6 +18,8 @@ opens_with, closes_with = morphism(domain, domain)
 settles       = morphism(configuration, domain)
 species_of    = morphism(domain, domain)
 nests_in      = morphism(library, library)
+stands_for    = morphism(domain, sort)
+classified_by = morphism(domain, file)
 declares = morphism(domain, sort)
 relates  = morphism(domain, relation)
 joins    = morphism(relation, sort)
@@ -56,7 +58,7 @@ closes_own  = must(crossing[all] : crossing { closes_with(_, domain { rests_on(_
 opens_other = must(crossing[all] : crossing { opens_with(_, domain { rests_on(_crossing, _) }) })
 
 specific  = domain { species_of(_, domain) }
-one_genus = must(domain[all] : domain { species_of[..1](_, domain) })
+one_genus = must(domain[all] : domain { classified_by[..1](_, file) })
 placing   = library { supplies(_, specific) }
 sheltered = library { nests_in(_, library) }
 shelved   = must(placing[all] : placing { nests_in(_, library { supplies(_, domain { species_of(domain { supplies(_placing, _) }, _) }) }) })
@@ -65,6 +67,10 @@ justly    = must(sheltered[all] : sheltered { supplies(_, specific) })
 settled_apart = must(domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) })
 
 founding = defining { supplies(library, _) }
+topmost   = founding { classified_by[0](_, file) }
+genus_told = must(topmost[all] : topmost { stands_for(_, sort) })
+classed    = domain { classified_by(_, file) }
+told_once  = must(classed[all] : classed { stands_for[0](_, sort) })
 founded  = must(founding[all] : founding { declares(_, sort) })
 rooted   = must(relation { relates(founding, _) }[all] : relation { joins(_, sort { declares(domain { relates(_, _relation) }, _) }) })
 

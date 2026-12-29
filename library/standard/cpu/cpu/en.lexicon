@@ -52,3 +52,5 @@ noun small "small" of step
 noun large "large" of step
 noun sifted "sifted" of cell
 noun spared "spared" of cell
+noun cpu "CPU" with plural
+verb executes "execute" s

@@ -55,7 +55,7 @@ def Placed.is (l : Placed) (t : Target) (i : Nat) : Bool :=
   let b := l.book
   b.sight.counts l.model (b.deep t) i [] == some true
 
-def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (inner settling : String → Bool)
+def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space : Name) (library : String → Option String) (classified : String → Array String) (inner settling : String → Bool)
     (ways : Array (String × Array String)) : CommandElabM Placed := do
   let env ← getEnv
   let ws := words.getState env
@@ -138,6 +138,15 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let reserved := domains.filterMap fun (n, _) =>
     let own := known.all.filter fun e => e.name.getPrefix == space ++ .mkSimple n
     if !own.isEmpty && own.all fun e => e.number || e.successor || e.order then some n else none
+  -- That it is defined as a species, and where: also where that is not read here.
+  let classifiedBy ← word "classified_by"
+  for (n, i) in domains do for _ in classified n do
+    let (d', j) := d.add (.thing file)
+    d := d'.line classifiedBy i j
+  -- What a domain is about is the object of its own name. The one that only gives names to what the dictionary has reserved is about that.
+  let standsFor ← word "stands_for"
+  for (n, i) in domains do for (o, j) in objects do
+    if o == space ++ .mkSimple n ++ .mkSimple n || (reserved.contains n && o.getPrefix == space ++ .mkSimple n) then d := d.line standsFor i j
   let mut claims := #[]
   let mut employed : Array Name := #[]
   for f in files do

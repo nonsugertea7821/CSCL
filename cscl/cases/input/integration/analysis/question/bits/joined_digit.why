@@ -1,1 +1,1 @@
-concatenation { lower(_, odd { rests_on[0](_, string) }), upper(_, even) }[all] : concatenation { results_in(_, odd { rests_on(_, even) }) }
+concatenation { lower(_, odd { rests_on[0](_, bits) }), upper(_, even) }[all] : concatenation { results_in(_, odd { rests_on(_, even) }) }

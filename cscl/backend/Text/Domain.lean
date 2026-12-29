@@ -45,6 +45,8 @@ structure Domain where
   library : Option String
   inner : Bool
   settling : Bool
+  /-- The interpretations beside it that define it as a species of what they interpret. -/
+  classified : Array String := #[]
 
 /-- What a directory below one of this way stands in, and its own way from there: a library may stand in that of its genus, however deep. -/
 def belowWay (dir : System.FilePath) (way : String) : Option (System.FilePath × List String) :=
@@ -63,11 +65,25 @@ def placeName (p : System.FilePath) : IO String := do
     | some (_, a :: b :: more) => "/".intercalate (a :: b :: more)
     | _ => p.fileName.getD ""
 
+/-- The interpretations that stand beside a domain and define a word of its name by a genus of the domain they interpret: `os_linux` has
+`linux = os.os { … }`. Seen from the files, as not all of them are read for each domain. -/
+def classifiedIn (library : System.FilePath) (name : String) : IO (Array String) := do
+  let there := (← library.readDir).qsort fun a b => a.fileName < b.fileName
+  there.filterMapM fun d => do
+    let some genus := d.fileName.dropSuffix? s!"_{name}" | return none
+    if !(← d.path.isDir) then return none
+    let sources := (← d.path.readDir).filter (·.path.extension == some "cscl")
+    let tells (l : String) : Bool := match l.splitOn " = " with
+      | [names, what] => (names.splitOn ",").any (·.trimAscii.toString == name) && what.startsWith s!"{genus}." && !what.contains ':'
+      | _ => false
+    return if ← sources.anyM fun f => return ((← IO.FS.readFile f.path).splitOn "\n").any tells then some d.fileName else none
+
 /-- The domain in a directory, of which these are the files. -/
 def Domain.at' (dir : System.FilePath) (files : Array (String × String)) : IO Domain := do
   let near := dir.parent.getD "."
   let supplied := match belowWay near (← wayTo "library") with | some (_, a :: b :: more) => some ("/".intercalate (a :: b :: more)) | _ => none
-  return { name := dir.fileName.getD "", files, library := supplied,
+  let name := dir.fileName.getD ""
+  return { name, files, library := supplied, classified := ← if supplied.isSome then classifiedIn near name else pure #[],
            inner := (beneath near (← wayTo "backend")).isSome, settling := (beneath near (← wayTo "configuration")).isSome }
 
 /-- A library and those that stand in it. A directory with sources is a domain; one that has only directories is a library. -/

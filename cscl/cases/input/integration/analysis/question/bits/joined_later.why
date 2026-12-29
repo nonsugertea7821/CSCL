@@ -1,1 +1,1 @@
-opening { leads_on(_, concatenation { results_in(_, even) }) }[all] : concatenation { results_in(_, string { rests_on(_, even) }) }
+opening { leads_on(_, concatenation { results_in(_, even) }) }[all] : concatenation { results_in(_, bits { rests_on(_, even) }) }

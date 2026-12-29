@@ -1,3 +1,5 @@
-call   = object
-conveys = morphism(call, bits.string)
-one_passed = call[all] : call { conveys[..1](_, bits.string) }
+call, calling = object
+conveys = morphism(call, bits.bits)
+binds = morphism(calling, call)
+one_passed = call[all] : call { conveys[..1](_, bits.bits) }
+one_calling = call[all] : call { binds[..1](calling, _) }

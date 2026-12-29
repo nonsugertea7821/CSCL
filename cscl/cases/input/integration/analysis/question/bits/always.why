@@ -1,1 +1,1 @@
-string { increments(string, _) }[all] : odd
+bits { increments(bits, _) }[all] : odd

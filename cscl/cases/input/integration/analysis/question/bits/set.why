@@ -1,1 +1,1 @@
-string { increments(even { rests_on(_, string) }, _) }[all] : odd { rests_on(_, string) }
+bits { increments(even { rests_on(_, bits) }, _) }[all] : odd { rests_on(_, bits) }

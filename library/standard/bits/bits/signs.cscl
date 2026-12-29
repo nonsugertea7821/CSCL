@@ -1,2 +1,2 @@
-negative     = octet { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, odd) }) }) }) }) }) }) }
-nonnegative  = octet { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, string { rests_on(_, even) }) }) }) }) }) }) }
+negative     = octet { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, odd) }) }) }) }) }) }) }
+nonnegative  = octet { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, even) }) }) }) }) }) }) }

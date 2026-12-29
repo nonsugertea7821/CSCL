@@ -1,13 +1,13 @@
 subtraction = object
-starts_from = morphism(subtraction, string)
-takes_away  = morphism(subtraction, string)
+starts_from = morphism(subtraction, bits)
+takes_away  = morphism(subtraction, bits)
 borrows     = morphism(subtraction, bit)
 goes_on_to  = morphism(subtraction, subtraction)
 
-one_digit = subtraction[all] : subtraction { starts_from[1](_, string), takes_away[1](_, string), borrows[..1](_, bit), goes_on_to[..1](_, subtraction), goes_on_to[..1](subtraction, _) }
+one_digit = subtraction[all] : subtraction { starts_from[1](_, bits), takes_away[1](_, bits), borrows[..1](_, bit), goes_on_to[..1](_, subtraction), goes_on_to[..1](subtraction, _) }
 follower  = subtraction { goes_on_to(subtraction, _) }
-next_from = follower[all] : follower { starts_from(_, string { rests_on(string { starts_from(subtraction { goes_on_to(_, _follower) }, _) }, _) }) }
-next_away = follower[all] : follower { takes_away(_, string { rests_on(string { takes_away(subtraction { goes_on_to(_, _follower) }, _) }, _) }) }
+next_from = follower[all] : follower { starts_from(_, bits { rests_on(bits { starts_from(subtraction { goes_on_to(_, _follower) }, _) }, _) }) }
+next_away = follower[all] : follower { takes_away(_, bits { rests_on(bits { takes_away(subtraction { goes_on_to(_, _follower) }, _) }, _) }) }
 short   = subtraction { starts_from(_, even), takes_away(_, odd) }
 ample   = subtraction { starts_from(_, odd), takes_away(_, even) }
 level   = subtraction { starts_from(_, odd), takes_away(_, odd) }

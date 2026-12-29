@@ -1,4 +1,5 @@
-step, cell = object
+step, cell, cpu = object
+executes = morphism(cpu, step)
 kind    = morphism(step, number.integer)
 after   = morphism(step, step)
 writes, reads, fed, gets, leads = morphism(step, number.integer)
@@ -6,6 +7,7 @@ left_by = morphism(cell, step)
 placed, holds = morphism(cell, number.integer)
 renews  = morphism(cell, cell)
 meets   = morphism(step, cell)
+one_cpu  = step[all] : step { executes[..1](cpu, _) }
 loading = step { kind(_, 1) }
 copying = step { kind(_, 2) }
 choosing = step { kind(_, 3) }

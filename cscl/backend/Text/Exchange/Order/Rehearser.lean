@@ -354,7 +354,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(executable.image, _), assembly_linux.executes(linux.process, _),"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(executable.executable, _), assembly_linux.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -409,7 +409,9 @@ def joined (place : Path) : IO (Array String) := do
 stands in what it is no species of. -/
 def sheltered (place : Path) : IO (Array String) := do
   let mut out := #[]
-  for (name, way, isOne) in [("within", "box/crate", true), ("beside", "crate", true), ("unfounded", "box/crate", false)] do
+  -- `own`: the domain has an object of its own name, as one that is no species has to. `isOne`: it is told to be a species. `other`: of another one too.
+  for (name, way, own, isOne, other) in [("within", "box/crate", false, true, false), ("beside", "crate", false, true, false), ("unfounded", "box/crate", true, false, false),
+      ("topmost", "crate", true, false, false), ("untold", "crate", false, false, false), ("told_twice", "box/crate", true, true, false), ("of_two", "box/crate", false, true, true)] do
     let dir := place / s!"nested_{name}"
     freshly dir
     let lay (at' : String) (lines words : List String) : IO Unit := do
@@ -418,7 +420,11 @@ def sheltered (place : Path) : IO (Array String) := do
       IO.FS.writeFile (to' / "it.cscl") ("\n".intercalate lines ++ "\n")
       IO.FS.writeFile (to' / "en.lexicon") ("\n".intercalate words ++ "\n")
     lay "box/box" ["box = object"] ["noun box \"box\" with plural"]
-    lay s!"{way}/crate" ["slat = object"] ["noun slat \"slat\" with plural"]
+    lay s!"{way}/crate" [if own then "slat, crate = object" else "slat = object"] (["noun slat \"slat\" with plural"] ++ if own then ["noun crate \"crate\" with plural"] else [])
+    if other then
+      lay "bin/bin" ["bin = object"] ["noun bin \"bin\" with plural"]
+      lay s!"{way}/bin_crate" ["lined_by = morphism(bin.bin, crate.slat)", "any = bin.bin[all] : bin.bin { lined_by[..3](_, crate.slat) }", "crate = bin.bin { lined_by(_, crate.slat) }"]
+        ["verb lined_by \"border\" s before on", "noun crate \"bordered\" of bin.bin"]
     lay s!"{way}/box_crate" (["made_of = morphism(box.box, crate.slat)", "each = box.box[all] : box.box { made_of[..3](_, crate.slat) }"] ++ if isOne then ["crate = box.box { made_of(_, crate.slat) }"] else [])
       (["verb made_of \"consist\" s before of"] ++ if isOne then ["noun crate \"slatted\" of box.box"] else [])
     let said ← askOf (System.FilePath.mk s!"{dir}/library/other/{way}/box_crate") ""

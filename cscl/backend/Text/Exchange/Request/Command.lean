@@ -98,7 +98,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
       | some (b, rs) => do
         let settled := (domains.getD #[]).any (·.settling)
         let ways ← if settled then waysOf (← placesOf (System.FilePath.mk ((p.getString.dropEndWhile (· == '/')).toString))).2 ((domains.getD #[]).map (·.name)) else pure #[]
-        some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library))
+        some <$> withRef p (laidOut files b rs space (fun n => (domains.getD #[]).find? (·.name == n) >>= (·.library)) (fun n => ((domains.getD #[]).find? (·.name == n)).elim #[] (·.classified))
         (fun n => (domains.getD #[]).any fun d => d.name == n && d.inner) (fun n => (domains.getD #[]).any fun d => d.name == n && d.settling) ways)
       | none => pure none
     if let some l := laid then

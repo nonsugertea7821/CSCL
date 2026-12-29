@@ -1,27 +1,27 @@
 file, byte  = object
 part_of     = morphism(byte, file)
-stands_at, worth = morphism(byte, bits.string)
+stands_at, worth = morphism(byte, bits.bits)
 followed_by = morphism(byte, byte)
 finals      = morphism(file, byte)
-spans       = morphism(file, bits.string)
-borders_on = morphism(byte, bits.string)
+spans       = morphism(file, bits.bits)
+borders_on = morphism(byte, bits.bits)
 
-one_place = byte[all] : byte { part_of[..1](_, file), stands_at[1](_, bits.string), worth[1](_, bits.string) }
-whole     = bits.string { worth(byte, _) }[all] : bits.string { bits.rests_on(_, bits.string { bits.rests_on(_, bits.string { bits.rests_on(_, bits.string { bits.rests_on(_, bits.string { bits.rests_on(_, bits.string { bits.rests_on(_, bits.string { bits.rests_on(_, bits.string) }) }) }) }) }) }) }
-as_wide   = bits.string { stands_at(byte, _) }[all] : bits.double
-own_place = bits.string[all] : bits.string { stands_at[..1](byte, _) }
+one_place = byte[all] : byte { part_of[..1](_, file), stands_at[1](_, bits.bits), worth[1](_, bits.bits) }
+whole     = bits.bits { worth(byte, _) }[all] : bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits) }) }) }) }) }) }) }
+as_wide   = bits.bits { stands_at(byte, _) }[all] : bits.double
+own_place = bits.bits[all] : bits.bits { stands_at[..1](byte, _) }
 one_row   = byte[all] : byte { followed_by[..1](_, byte), followed_by[..1](byte, _) }
-one_span  = file[all] : file { spans[..1](_, bits.string), finals[..1](_, byte) }
+one_span  = file[all] : file { spans[..1](_, bits.bits), finals[..1](_, byte) }
 
-placed   = bits.string { stands_at(byte { followed_by(_, byte) }, _) }[all] : bits.string { bits.increments(_, bits.string { bits.increments(bits.string, _) }) }
-passed   = bits.string { stands_at(byte { finals(file, _) }, _) }[all] : bits.string { bits.increments(_, bits.string { bits.increments(bits.string, _) }) }
+placed   = bits.bits { stands_at(byte { followed_by(_, byte) }, _) }[all] : bits.bits { bits.increments(_, bits.bits { bits.increments(bits.bits, _) }) }
+passed   = bits.bits { stands_at(byte { finals(file, _) }, _) }[all] : bits.bits { bits.increments(_, bits.bits { bits.increments(bits.bits, _) }) }
 follower = byte { followed_by(byte, _) }
-counted  = follower[all] : byte { stands_at(_, bits.string { bits.increments(bits.string { stands_at(byte { followed_by(_, _byte) }, _) }, _) }) }
+counted  = follower[all] : byte { stands_at(_, bits.bits { bits.increments(bits.bits { stands_at(byte { followed_by(_, _byte) }, _) }, _) }) }
 together = follower[all] : byte { part_of(_, file { part_of(byte { followed_by(_, _byte) }, _) }) }
 ended    = file { finals(_, byte) }
-one_end  = byte[all] : byte { borders_on[..1](_, bits.string) }
-finished = byte { finals(file, _) }[all] : byte { borders_on(_, bits.string { bits.increments(bits.string { stands_at(_byte, _) }, _) }) }
-measured = ended[all] : file { spans(_, bits.string { borders_on(byte { finals(_file, _) }, _) }) }
+one_end  = byte[all] : byte { borders_on[..1](_, bits.bits) }
+finished = byte { finals(file, _) }[all] : byte { borders_on(_, bits.bits { bits.increments(bits.bits { stands_at(_byte, _) }, _) }) }
+measured = ended[all] : file { spans(_, bits.bits { borders_on(byte { finals(_file, _) }, _) }) }
 
 headless   = byte { followed_by[0](byte, _) }
 none_loose = headless[all] : byte { stands_at(_, bits.cleared) }

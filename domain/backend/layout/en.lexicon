@@ -71,3 +71,7 @@ verb nests_in "nest" s before in
 noun specific "specific" of domain
 noun placing "placing" of library
 noun sheltered "nested" of library
+verb stands_for "represent" s
+noun topmost "topmost" of founding
+verb classified_by "classified" done before by
+noun classed "classified" of domain
