@@ -1,0 +1,20 @@
+noun proposal "proposal" with plural
+noun contributor "contributor" with plural
+noun person "person" with plural
+noun branch "branch"
+noun version "version" with plural
+noun change "change" with plural
+verb submits "submit" s
+verb sent_from "sent" done before from
+verb pushes_to "push" es before to
+verb builds_on "build" s before on
+verb gathers "gather" s
+verb merges "merge" s
+verb publishes "publish" es
+noun main "main" of branch
+noun record "record" with plural
+noun utterance "utterance" with plural
+noun inspection "inspection" with plural
+verb deposits "deposit" s
+verb quotes "quote" s
+verb passes "pass" es

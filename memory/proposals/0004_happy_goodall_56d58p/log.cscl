@@ -71,3 +71,6 @@ trials_told = aim { because(trials_wanted), saying(must(trial[all] : trial { log
 trials_logged = report { because(trials_wanted), saying(trial[1..] : trial { logs[1](repository, _) }) }
 stage_proposed = interpretation { because(proposal_wanted), saying(must(proposal[1..] : proposal { submitted_by(_, human), gathers[2..](_, change) })) }
 stage_sent = report { because(stage_proposed), saying(proposal[1..] : proposal { submitted_by(_, human), gathers[2..](_, change) }) }
+process_formal = interpretation { because(milestone_widened), saying(must(contribution_process[all] : practice { prescribes[1](domain, _) })) }
+process_told = report { because(process_formal), saying(contribution_process[1..] : practice { prescribes[1](domain, _) }) }
+mutation_apart = interpretation { because(mutation_offered), saying(must(tool { mutates(_, program) }[all] : tool { specified_by(_, domain { prescribes[0](_, practice) }) })) }

@@ -1,0 +1,59 @@
+noun mutant "mutant" with plural
+noun baseline "baseline" with plural
+noun adoption "adoption" with plural
+noun component "component" with plural
+noun verdict "verdict" with plural
+noun answer "answer" with plural
+noun trial "trial" with plural
+noun mutation "mutation" with plural
+noun computation "computation" with plural
+noun result "result" with plural
+noun structure "structure" with plural
+noun stage "stage" with plural
+noun measurement "measurement" with plural
+noun workload "workload" with plural
+verb alters "alter" s
+verb retains "retain" s
+verb decides "decide" s
+noun judge "judging" of component
+noun optimizing "optimizing" of mutant
+verb tries "attempt" s
+verb taken_on "taken" done before on
+verb compared_with "compared" done before with
+noun allocated "allocation" of measurement
+verb adopts "adopt" s
+verb employs "employ" s
+verb rearranges "rearrange" s
+verb skips "skip" s
+verb reuses "reuse" s
+verb replaces "replace" s
+verb fails_at "fail" s before at
+verb precedes "precede" s
+verb runs "run" s
+verb sized "scale" s before to
+noun reordering "reordering" of mutation
+noun skipping "skipping" of mutation
+noun reusing "reusing" of mutation
+noun restructuring "restructuring" of mutation
+noun compiling "compiling" of stage
+noun comparing "comparing" of stage
+noun measuring "measuring" of stage
+noun scaling "scaling" of stage
+noun checking "checking" of stage
+noun adopted "adopted" of trial
+verb produces "produce" s
+noun event "event" with plural
+noun memory "memory"
+noun file "file" with plural
+verb gauges "gauge" s
+verb tallies "tally" s
+verb counts "count" s
+verb writes "write" s
+verb obtains "obtain" s
+noun allocation "allocating" of event
+noun instruction "non-allocating" of event
+noun reading "reading" of workload
+noun writing "writing" of workload
+noun original "original" of measurement
+noun changed "changed" of measurement
+verb identified_by "identified" done before by

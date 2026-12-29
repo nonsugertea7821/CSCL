@@ -60,6 +60,16 @@ error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_f
 error: [FAIL] why:"every address is an address which is spelled by an octet" / code:does_not_follow / case:[storage_bits.spelled_by(storage.address.1, bits.bits.1)]
 [YES] why:"every onward place is a place which is located by an (address which is spelled by a (string which a string increments to))" / reason:[storage_bits.in_order, storage_bits.one_more]
 [YES] why:"every direct read which reaches a (cell which holds a content) is a read which yields a (content which is encoded by an octet)" / reason:[storage.gives, storage_bits.one_code]
+[INFO] logged:own / refused:no
+[INFO] logged:sound / refused:no
+[INFO] logged:judging / refused:yes
+error: [FAIL] fits:"some optimizing mutant which alters a (component which is realized by a garbler part) and which employs a skipping mutation is an optimizing mutant" / code:no_case / against:[trial.judge_apart]
+error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant which alters a (component which is realized by a garbler part) and which employs a skipping mutation) is an adopted trial" / code:no_case / against:[trial.judge_apart, trial.thrice]
+[INFO] logged:failed / refused:yes
+error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant which alters a (component which is realized by a propagator part) and which employs a skipping mutation) and which fails at a checking stage is an adopted trial" / code:no_case / against:[trial.kept_answer, trial.thrice]
+[INFO] logged:repeated / refused:yes
+error: [FAIL] word:Memory.lean_trial.again / code:same_content / as:Memory.lean_trial.skipped
+error: [FAIL] code:refused / Unknown constant `again`
 [OK] directories:[domain, domain/backend, domain/backend/layout, library, library/standard, configuration]
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend

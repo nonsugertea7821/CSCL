@@ -1,0 +1,8 @@
+carried_by = morphism(trial.mutant, contribution.change)
+made_in    = morphism(trial.adoption, contribution.proposal)
+found_in   = morphism(trial.baseline, contribution.version)
+logged_by  = morphism(trial.trial, contribution.contributor)
+interpretation_1 = trial.mutant[all] : trial.mutant { carried_by[..1](_, contribution.change) }
+interpretation_2 = trial.adoption[all] : trial.adoption { made_in[1](_, contribution.proposal) }
+interpretation_3 = trial.baseline[all] : trial.baseline { found_in[1](_, contribution.version) }
+interpretation_4 = trial.trial[all] : trial.trial { logged_by[1](_, contribution.contributor) }

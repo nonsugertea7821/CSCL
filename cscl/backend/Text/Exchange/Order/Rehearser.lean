@@ -488,6 +488,38 @@ def asked (of : String → Path) : IO (Array String) := do
     out := out ++ #[s!"[INFO] asked_of:{name}"] ++ keep (← askOf (of name) s!"why {", ".intercalate questions.toList}") ["FAIL", "why:", "hold_together"]
   return out
 
+/-- Whether what was tried is logged as the laws ask for: a definition that goes against them is seen only where it is asked for a case, so each is.
+Then the same is asked where a trial is logged that must not be: one that changes what judges it, one that is adopted though it failed, and one that
+was logged before. -/
+def logged (place : Path) (of : String → Path) : IO (Array String) := do
+  let genus (l : String) : Option String := do
+    let [name, rest] := l.splitOn " = " | none
+    let kind ← (rest.splitOn " {").head?
+    return (s!"{name}[1..] : {kind}").quote
+  let held (at' : Path) : IO (Array String) := do
+    let mut asked := #[]
+    for f in ((← at'.readDir).map (·.path)).qsort (·.toString < ·.toString) do
+      if f.extension == some "cscl" && f.fileName != some "interpretation.cscl" then asked := asked ++ (← IO.FS.lines f).filterMap genus
+    return (← askOf at' s!"fit {", ".intercalate asked.toList}").filter failed
+  let mut out := #[]
+  let bad ← held (of "lean_trial")
+  out := out.push s!"[INFO] logged:own / refused:{if bad.isEmpty then "no" else "yes"}" ++ bad
+  let entry (part : String) := s!"skipped = trial.optimizing \{ trial.alters(_, trial.component \{ realized_by(_, lean.{part}) }), trial.employs(_, trial.skipping) }"
+  for (name, lines) in [("sound", [entry "propagator", "attempt = trial.adopted { trial.tries(_, skipped) }"]),
+      ("judging", [entry "garbler", "attempt = trial.adopted { trial.tries(_, skipped) }"]),
+      ("failed", [entry "propagator", "attempt = trial.adopted { trial.tries(_, skipped), trial.fails_at(_, trial.checking) }"]),
+      ("repeated", [entry "propagator", (entry "propagator").replace "skipped" "again"])] do
+    let dir := place / "logged" / name
+    freshly dir
+    for d in ["bits", "lean", "trial"] do copyInto (of d) (dir / d)
+    let own := dir / "lean_trial"
+    IO.FS.createDirAll own
+    for f in ["interpretation.cscl", "en.lexicon"] do IO.FS.writeFile (own / f) (← IO.FS.readFile (of "lean_trial" / f))
+    IO.FS.writeFile (own / "log.cscl") ("\n".intercalate lines ++ "\n")
+    let bad ← held own
+    out := out.push s!"[INFO] logged:{name} / refused:{if bad.isEmpty then "no" else "yes"}" ++ bad
+  return out
+
 /-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
 def compared (place : Path) : IO (Array String) := do
   let words := ["noun box \"box\" with plural", "verb holds \"hold\" s", "noun wide \"wide\" of box", "numeral box by holds"]
@@ -594,7 +626,7 @@ def rehearse (place : Path) : IO (Array String) := do
     [said at' "cpu" "cpu" "law", said at' "cpu_assembly" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
-     asked of,
+     asked of, logged place of,
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,

@@ -218,7 +218,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `domain/` | 自分の領域 |
 | `configuration/` | 構成。作る実行ファイル 1 つにつき 1 つ。何も、構成には依れない |
 | `expectation/` | 期待値。構成と同じ名前のディレクトリに置く。原稿ではないので、領域としては読まない |
-| `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場 |
+| `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場、`contribution` は変更の出し方、`trial` は検査器を速くするための試行と記録の形式。`trial_contribution` は 2 つを結ぶ解釈、`lean_trial` は試行を本体の部品と結ぶ解釈と、試行の記録 |
 | `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。中身は下の表 |
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
@@ -226,7 +226,6 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
-| `trials/` | 検査器を速くするために試した変更の記録。採らなかったものも残す。書き方と、変更の出し方は `CONTRIBUTING.md` |
 
 領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければ断ります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
 
