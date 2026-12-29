@@ -1,0 +1,16 @@
+concatenation = object
+lower      = morphism(concatenation, string)
+upper      = morphism(concatenation, string)
+results_in = morphism(concatenation, string)
+leads_on   = morphism(concatenation, concatenation)
+
+one_whole  = concatenation[all] : concatenation { lower[1](_, string), upper[1](_, string), results_in[1](_, string), leads_on[..1](_, concatenation) }
+even_first = concatenation { lower(_, even) }[all] : concatenation { results_in(_, even) }
+odd_first  = concatenation { lower(_, odd) }[all] : concatenation { results_in(_, odd) }
+closing    = concatenation { lower(_, string { rests_on[0](_, string) }) }
+opening    = concatenation { lower(_, string { rests_on(_, string) }) }
+joined     = closing[all] : closing { results_in(_, string { rests_on(_, string { upper(_closing, _) }) }) }
+later      = opening[all] : opening { leads_on(_, concatenation) }
+later_low  = opening[all] : opening { lower(_, string { rests_on(_, string { lower(concatenation { leads_on(_opening, _) }, _) }) }) }
+later_all  = opening[all] : opening { results_in(_, string { rests_on(_, string { results_in(concatenation { leads_on(_opening, _) }, _) }) }) }
+later_high = opening[all] : opening { upper(_, string { upper(concatenation { leads_on(_opening, _) }, _) }) }

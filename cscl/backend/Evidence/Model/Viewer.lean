@@ -53,7 +53,10 @@ def Sight.flat (b : Sight) : Target → Name × List Dif
   | _ => .anonymous
 def Sight.numeric (b : Sight) (t : Target) : Bool := b.numbers.contains (b.head t)
 
-def Sight.isWord (b : Sight) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
+/-- Is nothing told of it but its kind? Seen without laying out what it is told by. -/
+def Sight.isWord (b : Sight) (t : Target) : Bool :=
+  let bare (g : Name) := match b.forms[g]? with | some (_, ds) => ds.isEmpty | none => true
+  match t with | .word g => bare g | .con g ds => ds.isEmpty && bare g | _ => false
 def Sight.isNext (b : Sight) (r : Name) : Bool := b.nexts.contains r
 def Sight.isOrder (b : Sight) (r : Name) : Bool := b.orders.contains r
 /-- Such a line is not built: it is seen from the numbers themselves. -/

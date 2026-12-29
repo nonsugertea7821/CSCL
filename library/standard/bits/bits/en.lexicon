@@ -22,3 +22,12 @@ noun short "borrowing" of subtraction
 noun ample "ample" of subtraction
 noun level "level" of subtraction
 noun blank "blank" of subtraction
+noun negative "negative" of octet
+noun nonnegative "nonnegative" of octet
+noun concatenation "concatenation" with plural
+verb lower "append" s before to
+verb upper "append" s
+verb results_in "result" s before in
+verb leads_on "chain" s before to
+noun closing "single-digit" of concatenation
+noun opening "multi-digit" of concatenation

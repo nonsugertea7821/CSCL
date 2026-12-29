@@ -17,3 +17,4 @@ bit_claims_examined = report { because(bit_claims_heeded), saying(live_claim[1..
 nesting_agreed = interpretation { because(nested_told), saying(must(directory { houses(_, library), stands_within(_, directory) }[all] : directory { displays(_, genus) })) }
 nested_shown = report { because(nesting_agreed), saying(directory { stands_within(_, directory) }[1..] : directory { stands_within[1](_, directory { displays(_, genus) }) }), meeting(nested_told) }
 laws_unmet = report { because(growth_told), saying(evaluation { rechecks(_, model) }[all] : evaluation { revisits[0](_, dormant) }) }
+strings_joined = report { because(differences_rowed), saying(bit_string[1..] : bit_string { signifies(_, integer), split_into(_, byte) }) }

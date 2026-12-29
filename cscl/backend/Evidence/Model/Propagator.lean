@@ -504,7 +504,9 @@ def Sight.branchOn (b : Sight) (rules : List (Target × List Dif)) (d : PartialM
   let plain := open'.filter fun (_, .mk _ _ _ t, _) => b.isWord t
   let full := b.fullAt rules d
   -- What another rule settles is left to that rule: a new thing is built for it only where nothing else is left to build.
-  let settled (i : Nat) : Dif → Bool := fun (.mk _ r u t) => b.isWord t && open'.any fun (j, .mk _ r' u' t', _) => i == j && r == r' && u == u' && !b.isWord t'
+  -- Which these are is gathered once: to go through all for each of them would grow with the square of how many are asked for.
+  let toldBy : Std.HashSet (Nat × Name × Bool) := open'.foldl (fun m (i, .mk _ r u t, _) => if b.isWord t then m else m.insert (i, r, u)) {}
+  let settled (i : Nat) : Dif → Bool := fun (.mk _ r u t) => b.isWord t && toldBy.contains (i, r, u)
   for some' in (if d.apart then [] else [open'.filter fun (_, .mk _ _ _ t, _) => !b.isWord t]) ++ [plain.filter fun (i, d, _) => !settled i d, open'] do
     for (i, dif, out) in some' do
       let .mk _ r u t := dif
@@ -552,7 +554,7 @@ def Sight.branchOn (b : Sight) (rules : List (Target × List Dif)) (d : PartialM
   let mut told := d
   for (i, .mk _ r u t, _) in (if free.isEmpty then plain else free) do
     -- A number that another rule settles is left to that rule.
-    if b.numeric t && !open'.any (fun (j, .mk _ r' _ t', _) => i == j && r == r' && !b.isWord t') && !told.taken i r u then
+    if b.numeric t && !toldBy.contains (i, r, false) && !toldBy.contains (i, r, true) && !told.taken i r u then
       let (d', j) := if fresh then told.any else told.number 0
       told := d'.line r i j
   if told.lines != d.lines then return some (told, (tries - 1))

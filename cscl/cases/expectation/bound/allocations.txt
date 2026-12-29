@@ -43,3 +43,4 @@ domain:chain_128 21000000
 domain:chain_64 12000000
 domain:calling_assembly 8000000
 domain:chain_32 8000000
+domain:bits 49000000

@@ -1,6 +1,6 @@
 [INFO] domain:cpu / facts:30 / hold_together:yes
 [OK] domain:cpu / sentences:30 / same_as:cpu.cscl
-[INFO] domain:cpu_assembly / facts:260 / hold_together:yes
+[INFO] domain:cpu_assembly / facts:268 / hold_together:yes
 [OK] domain:cpu_assembly / sentences:28 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
@@ -8,11 +8,15 @@
 [OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
 [INFO] domain:lean / facts:9 / hold_together:yes
 [INFO] asked_of:bits
-[INFO] facts:16 / hold_together:yes
+[INFO] facts:24 / hold_together:yes
 error: [FAIL] why:"every string which a string increments to is an odd string" / code:does_not_follow / case:[bits.rests_on(bits.string.1, bits.string.3), bits.increments(bits.string.2, bits.string.1), bits.sets(bits.string.2, bits.bit.1), bits.rests_on(bits.string.2, bits.string.4), bits.sets(bits.string.3, bits.bit.2), bits.increments(bits.string.4, bits.string.3)]
 error: [FAIL] why:"every follow-up subtraction is a subtraction which borrows a bit" / code:does_not_follow / case:[bits.starts_from(bits.subtraction.1, bits.string.1), bits.takes_away(bits.subtraction.1, bits.string.3), bits.goes_on_to(bits.subtraction.2, bits.subtraction.1), bits.starts_from(bits.subtraction.2, bits.string.2), bits.takes_away(bits.subtraction.2, bits.string.4), bits.rests_on(bits.string.2, bits.string.1), bits.rests_on(bits.string.4, bits.string.3)]
+error: [FAIL] why:"every octet is a negative octet" / code:does_not_follow / case:[bits.rests_on(bits.string.1, bits.string.2), bits.rests_on(bits.string.2, bits.string.3), bits.rests_on(bits.string.3, bits.string.4), bits.rests_on(bits.string.4, bits.string.5), bits.rests_on(bits.string.5, bits.string.6), bits.rests_on(bits.string.6, bits.string.7), bits.rests_on(bits.string.7, bits.string.8)]
 [YES] why:"every string which an (odd string which rests on an even string) increments to is a string which rests on an odd string" / reason:[bits.turned_up, bits.carried, bits.one_rest]
 [YES] why:"every string which an (odd string which rests on an odd string) increments to is a string which rests on an even string" / reason:[bits.one_rest, bits.turned_down, bits.carried]
+[YES] why:"every concatenation which appends to an (odd string which rests on no string) and which appends an even string is a concatenation which results in an (odd string which rests on an even string)" / reason:[bits.one_whole, bits.odd_first, bits.joined]
+[YES] why:"every multi-digit concatenation which chains to a (concatenation which results in an even string) is a concatenation which results in a (string which rests on an even string)" / reason:[bits.one_whole, bits.later_all]
+error: [FAIL] why:"every concatenation which appends an even string is a concatenation which results in an even string" / code:does_not_follow / case:[bits.upper(bits.concatenation.1, bits.string.1), bits.lower(bits.concatenation.1, bits.string.2), bits.results_in(bits.concatenation.1, bits.string.3), bits.sets(bits.string.2, bits.bit.1), bits.sets(bits.string.3, bits.bit.2), bits.rests_on(bits.string.3, bits.string.1)]
 [YES] why:"every subtraction which starts from an even string and which deducts an odd string and which proceeds to a subtraction is a subtraction which proceeds to a (subtraction which borrows a bit)" / reason:[bits.lent]
 [YES] why:"every subtraction which a (blank subtraction which a borrowing subtraction proceeds to) proceeds to is a subtraction which borrows a bit" / reason:[bits.lent, bits.lent_blank]
 [YES] why:"every string which an (even string which rests on a string) increments to is an odd string which rests on a string" / reason:[bits.turned_up, bits.kept]
@@ -43,7 +47,7 @@ error: [FAIL] why:"every later cell which crosses an outage and which renews a (
 error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / case:[storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [INFO] asked_of:storage_bits
-[INFO] facts:49 / hold_together:yes
+[INFO] facts:57 / hold_together:yes
 error: [FAIL] why:"every address is an address which is spelled by an octet" / code:does_not_follow / case:[storage_bits.spelled_by(storage.address.1, bits.string.1)]
 [YES] why:"every onward place is a place which is located by an (address which is spelled by a (string which a string increments to))" / reason:[storage_bits.in_order, storage_bits.one_more]
 [YES] why:"every direct read which reaches a (cell which holds a content) is a read which yields a (content which is encoded by an octet)" / reason:[storage.gives, storage_bits.one_code]
@@ -51,7 +55,7 @@ error: [FAIL] why:"every address is an address which is spelled by an octet" / c
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
-[OK] cases:97 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:101 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
@@ -302,7 +306,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / unclaimed:[assembly.settled] / assumptions:[assembly_linux.doubts_1, assembly_linux.doubts_3]
 [OK] program:unpromised / exits_with:42
-[INFO] facts:262 / hold_together:yes
+[INFO] facts:270 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -327,7 +331,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
-[INFO] facts:263 / hold_together:yes
+[INFO] facts:271 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
@@ -358,7 +362,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-[INFO] facts:269 / hold_together:yes
+[INFO] facts:277 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
