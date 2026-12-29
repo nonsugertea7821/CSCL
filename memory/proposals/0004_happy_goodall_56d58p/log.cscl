@@ -70,3 +70,4 @@ runner_apart = interpretation { because(trials_wanted), saying(must(tool { mutat
 trials_told = aim { because(trials_wanted), saying(must(trial[all] : trial { logs[1](repository, _) })) }
 trials_logged = report { because(trials_wanted), saying(trial[1..] : trial { logs[1](repository, _) }) }
 stage_proposed = interpretation { because(proposal_wanted), saying(must(proposal[1..] : proposal { submitted_by(_, human), gathers[2..](_, change) })) }
+stage_sent = report { because(stage_proposed), saying(proposal[1..] : proposal { submitted_by(_, human), gathers[2..](_, change) }) }
