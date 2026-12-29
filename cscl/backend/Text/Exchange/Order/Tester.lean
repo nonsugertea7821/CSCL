@@ -118,8 +118,12 @@ partial def leanFiles (dir : Path) : IO (Array Path) := do
 
 def japanese (c : Char) : Bool := (0x3041 ≤ c.val && c.val ≤ 0x30F6) || (0x4E00 ≤ c.val && c.val ≤ 0x9FA0)
 
-/-- `place`: where what is made on the way is laid down. -/
+/-- `place`: where what is made on the way is laid down. Two checks at a time would take it away from one another, so the second waits. -/
 def test (place : Path) : IO (Array String) := do
+  let h ← IO.FS.Handle.mk (place.addExtension "lock") .write
+  h.lock
+  try unlocked finally h.unlock
+where unlocked : IO (Array String) := do
   evictStale
   freshly place
   IO.FS.createDirAll place

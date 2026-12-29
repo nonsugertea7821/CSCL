@@ -1,0 +1,1 @@
+subtraction { starts_from(_, even), takes_away(_, odd), goes_on_to(_, subtraction) }[all] : subtraction { goes_on_to(_, subtraction { borrows(_, bit) }) }

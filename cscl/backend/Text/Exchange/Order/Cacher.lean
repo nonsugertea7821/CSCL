@@ -31,9 +31,9 @@ def atomicWrite (file : System.FilePath) (bytes : ByteArray) : IO Unit := do
   IO.FS.writeBinFile new bytes
   IO.FS.rename new file
 
-/-- Did it end by what it was asked, and not by what the machine had left? Only such an answer is the same the next time. -/
+/-- Did it end by what it was asked, and not by what the machine had left or by a file that was not there? Only such an answer is the same the next time. -/
 def cacheable (lines : Array String) : Bool :=
-  !lines.any fun l => ["ended_by_the_system", "INTERNAL PANIC", "uncaught exception", "Stack overflow"].any fun w => (l.splitOn w).length > 1
+  !lines.any fun l => ["ended_by_the_system", "INTERNAL PANIC", "uncaught exception", "Stack overflow", "(error code: "].any fun w => (l.splitOn w).length > 1
 
 /-- `of`: all the answer is made of but the backend, as one text. `out`: the file that is written with it, if there is one; it is kept as well. -/
 def memoized (of : String) (out : Option System.FilePath) (make : IO (Array String)) : IO (Array String) := do

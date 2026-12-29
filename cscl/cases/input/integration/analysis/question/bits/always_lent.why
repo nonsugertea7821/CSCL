@@ -1,0 +1,1 @@
+follower[all] : subtraction { borrows(_, bit) }

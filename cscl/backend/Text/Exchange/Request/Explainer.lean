@@ -212,6 +212,14 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   if let some f ← byFound false then return f
   -- All are taken, and what is idle is taken away one after the other: that is a step for each of them, where to look at each two is a step for each pair.
   if let some f ← among own near then return f
+  -- Among all of them a proof may be lost, and for one that is needed no case may be found: each of the others is put to those that have one.
+  let rest := near.filter fun r => !own.any (·.name == r.name)
+  match ← rest.toList.filterM fun r => quickly (own.push r) with
+  | [] => pure ()
+  | [r] =>
+    logInfo m!"[YES] why:\"{text}\" / reason:{names (own.push r)}"
+    return found.push ({ name := .anonymous, what := s }, (own.push r).toList.map (·.name))
+  | rs => throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{", ".intercalate (rs.map fun r => names (own.push r))}]"
   -- What was proved before can take the place of several of them.
   let withFound := own ++ settled.map (·.1)
   if ← quickly withFound then
@@ -220,9 +228,8 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let rests := reason.toList.flatMap fun r => (settled.find? (·.1.name == r.name)).elim [r.name] (·.2)
     return found.push ({ name := .anonymous, what := s }, rests.eraseDups)
   -- Two of which one is enough: without both there is a case, without one of them there is none.
-  let rest := (near.filter fun r => !own.any (·.name == r.name)).toList
-  let pairs := (rest.zipIdx.flatMap fun (r, i) => (rest.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
-  let sets := (oneOfEach (pairs.map fun (r, r') => (r.name, r'.name))).map fun ns => own ++ (rest.filter fun r => ns.contains r.name).toArray
+  let pairs := (rest.toList.zipIdx.flatMap fun (r, i) => (rest.toList.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
+  let sets := (oneOfEach (pairs.map fun (r, r') => (r.name, r'.name))).map fun ns => own ++ (rest.filter fun r => ns.contains r.name)
   if pairs.isEmpty then logInfo m!"[OPEN] why:\"{text}\" / in_every_reason:{names own}"; return found
   let sure ← sets.filterM fun rs => enough rs
   let said := ", ".intercalate (sets.map names)

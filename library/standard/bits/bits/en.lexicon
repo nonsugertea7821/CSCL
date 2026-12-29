@@ -12,3 +12,13 @@ noun octet "octet" with plural
 noun double "doublet" with plural
 noun cleared "cleared" of string
 numeral string by rests_on sets increments
+noun subtraction "subtraction" with plural
+verb starts_from "start" s before from
+verb takes_away "deduct" s
+verb borrows "borrow" s
+verb goes_on_to "proceed" s before to
+noun follower "follow-up" of subtraction
+noun short "borrowing" of subtraction
+noun ample "ample" of subtraction
+noun level "level" of subtraction
+noun blank "blank" of subtraction

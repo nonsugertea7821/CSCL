@@ -464,7 +464,7 @@ def asked (of : String → Path) : IO (Array String) := do
 
 /-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
 def compared (place : Path) : IO (Array String) := do
-  let words := ["noun box \"box\" with plural", "verb holds \"hold\" s", "noun wide \"wide\" of box"]
+  let words := ["noun box \"box\" with plural", "verb holds \"hold\" s", "noun wide \"wide\" of box", "numeral box by holds"]
   let base := ["box = object", "holds = morphism(box, number.integer)", "one_held = box[all] : box { holds[..1](_, number.integer) }", "wide = box { holds(_, 9) }"]
   let lay (name : String) (lines words : List String) : IO Path := do
     let dir := place / "compared" / name / "box"

@@ -1,0 +1,20 @@
+subtraction = object
+starts_from = morphism(subtraction, string)
+takes_away  = morphism(subtraction, string)
+borrows     = morphism(subtraction, bit)
+goes_on_to  = morphism(subtraction, subtraction)
+
+one_digit = subtraction[all] : subtraction { starts_from[1](_, string), takes_away[1](_, string), borrows[..1](_, bit), goes_on_to[..1](_, subtraction), goes_on_to[..1](subtraction, _) }
+follower  = subtraction { goes_on_to(subtraction, _) }
+next_from = follower[all] : follower { starts_from(_, string { rests_on(string { starts_from(subtraction { goes_on_to(_, _follower) }, _) }, _) }) }
+next_away = follower[all] : follower { takes_away(_, string { rests_on(string { takes_away(subtraction { goes_on_to(_, _follower) }, _) }, _) }) }
+short   = subtraction { starts_from(_, even), takes_away(_, odd) }
+ample   = subtraction { starts_from(_, odd), takes_away(_, even) }
+level   = subtraction { starts_from(_, odd), takes_away(_, odd) }
+blank   = subtraction { starts_from(_, even), takes_away(_, even) }
+lent    = subtraction { goes_on_to(short, _) }[all] : subtraction { borrows(_, bit) }
+unlent  = subtraction { goes_on_to(ample, _) }[all] : subtraction { borrows[0](_, bit) }
+lent_level = subtraction { goes_on_to(level { borrows(_, bit) }, _) }[all] : subtraction { borrows(_, bit) }
+lent_blank = subtraction { goes_on_to(blank { borrows(_, bit) }, _) }[all] : subtraction { borrows(_, bit) }
+unlent_level = subtraction { goes_on_to(level { borrows[0](_, bit) }, _) }[all] : subtraction { borrows[0](_, bit) }
+unlent_blank = subtraction { goes_on_to(blank { borrows[0](_, bit) }, _) }[all] : subtraction { borrows[0](_, bit) }
