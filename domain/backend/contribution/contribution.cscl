@@ -1,0 +1,21 @@
+proposal, contributor, person, branch, version = object
+change = object
+record, utterance, inspection = object
+submits    = morphism(contributor, proposal)
+sent_from  = morphism(proposal, branch)
+pushes_to  = morphism(contributor, branch)
+builds_on  = morphism(proposal, version)
+gathers    = morphism(proposal, change)
+merges     = morphism(person, proposal)
+deposits   = morphism(proposal, record)
+quotes     = morphism(record, utterance)
+passes     = morphism(proposal, inspection)
+publishes  = morphism(branch, version)
+
+one_contributor  = must(proposal[all] : proposal { submits[1](contributor, _), sent_from[1](_, branch), builds_on[1](_, version) })
+own_branch  = must(branch[all] : branch { pushes_to[..1](contributor, _) })
+main        = branch { publishes(_, version) }
+main_apart  = must(main[all] : main { pushes_to[0](contributor, _) })
+current     = must(proposal { merges(person, _) }[all] : proposal { builds_on(_, version { publishes(main, _) }) })
+inspected   = must(proposal[all] : proposal { passes(_, inspection), deposits(_, record) })
+own_record  = must(record[all] : record { deposits[1](proposal, _), quotes[0](_, utterance) })

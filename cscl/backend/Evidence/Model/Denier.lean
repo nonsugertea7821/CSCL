@@ -199,6 +199,7 @@ def Book.startsOf (b : Book) (s : Statement) : List Target := (b.against s).flat
     let ts := ((ts.take many).map (Target.joined one)).filter fun t => !b.cannotBe (one · false) t
     (ts.foldl (fun out t => if out.any t.beq then out else out ++ [t]) []).take tries
   -- As it is built; or, where several numbers would do, with another one in one place. Each is built once.
+  -- There is as much to choose as there are things that are told of: with a fixed number of steps a case of many things would never be built whole.
   let rec look (ts : List (Target × Bool)) (built : List PartialModel) : m (Option PartialModel) := match ts with
     | [] => pure (built.reverse.findSome? fun d => (broken d.later).orElse fun _ => 
       -- With one number moved, what did not hold before is what has to hold now.
@@ -207,7 +208,7 @@ def Book.startsOf (b : Book) (s : Statement) : List Target := (b.against s).flat
       (d.moved b).findSome? (broken · bad))
     | (t, fresh) :: ts => do
       if ← stop then return none
-      match b.findModelBy roots [t] whole (branching := true) (fresh := fresh) (steps := 100) with
+      match b.findModelBy roots [t] whole (branching := true) (fresh := fresh) (steps := 100 + 40 * t.things) with
       | none => look ts built
       | some d => match broken d with
         | some d => return some d

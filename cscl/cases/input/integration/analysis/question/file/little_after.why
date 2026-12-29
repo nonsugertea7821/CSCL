@@ -1,0 +1,1 @@
+little[all] : datum { remains_as(_, datum { stored_in(_, byte { followed_by(byte, _) }) }) }

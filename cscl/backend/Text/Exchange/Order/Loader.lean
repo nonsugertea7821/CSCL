@@ -79,6 +79,6 @@ def load (place : System.FilePath) (tongue asked : String) (out : Option System.
     return (d.name, dir, ← domainInputs dir d.name tongue)
   let work := incrementalBuild ground needed tongue asked shape short
   -- Where it is not known what is needed, the answer is not kept: it is of something that is not told here.
-  if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList)) out work
+  if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
 
 end Cscl

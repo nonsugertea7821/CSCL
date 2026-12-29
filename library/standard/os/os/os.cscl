@@ -1,6 +1,8 @@
-request, program = object
+os, request, program = object
+accepts = morphism(os, request)
 closes = morphism(request, program)
-hands  = morphism(request, bits.string)
-one_request = request[all] : request { closes[..1](_, program), hands[..1](_, bits.string) }
+hands  = morphism(request, bits.bits)
+one_request = request[all] : request { closes[..1](_, program), hands[..1](_, bits.bits) }
+one_os = request[all] : request { accepts[..1](os, _) }
 ending = request { closes(_, program) }
-handed = ending[all] : ending { hands(_, bits.string) }
+handed = ending[all] : ending { hands(_, bits.bits) }

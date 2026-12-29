@@ -1,15 +1,15 @@
-spelled_by = morphism(storage.address, bits.string)
-encoded_by = morphism(storage.content, bits.string)
+spelled_by = morphism(storage.address, bits.bits)
+encoded_by = morphism(storage.content, bits.bits)
 adjoins    = morphism(storage.place, storage.place)
 advances_to = morphism(storage.address, storage.address)
 
-one_spelling = storage.address[all] : storage.address { spelled_by[1](_, bits.string) }
-one_code     = storage.content[all] : storage.content { encoded_by[1](_, bits.string), encoded_by(_, bits.octet) }
-one_sense    = bits.string[all] : bits.string { spelled_by[..1](storage.address, _), encoded_by[..1](storage.content, _) }
+one_spelling = storage.address[all] : storage.address { spelled_by[1](_, bits.bits) }
+one_code     = storage.content[all] : storage.content { encoded_by[1](_, bits.bits), encoded_by(_, bits.octet) }
+one_sense    = bits.bits[all] : bits.bits { spelled_by[..1](storage.address, _), encoded_by[..1](storage.content, _) }
 one_neighbor = storage.place[all] : storage.place { adjoins[..1](_, storage.place), adjoins[..1](storage.place, _) }
 onward       = storage.place { adjoins(storage.place, _) }
 alongside    = onward[all] : onward { storage.lies_in(_, storage.storage { storage.lies_in(storage.place { adjoins(_, _onward) }, _) }) }
 one_advance  = storage.address[all] : storage.address { advances_to[..1](_, storage.address), advances_to[..1](storage.address, _) }
 advanced     = storage.address { advances_to(storage.address, _) }
 in_order     = onward[all] : onward { storage.located_by(_, storage.address { advances_to(storage.address { storage.located_by(storage.place { adjoins(_, _onward) }, _) }, _) }) }
-one_more     = advanced[all] : advanced { spelled_by(_, bits.string { bits.increments(bits.string { spelled_by(storage.address { advances_to(_, _advanced) }, _) }, _) }) }
+one_more     = advanced[all] : advanced { spelled_by(_, bits.bits { bits.increments(bits.bits { spelled_by(storage.address { advances_to(_, _advanced) }, _) }, _) }) }

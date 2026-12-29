@@ -18,7 +18,7 @@ instance : Inhabited Quant := ⟨.no⟩
 abbrev Quant.some : Quant := .least 1
 
 /-- The least and the most that a differentia allows. -/
-def Quant.bounds : Quant → Nat × Option Nat
+@[inline] def Quant.bounds : Quant → Nat × Option Nat
   | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
 
 mutual
@@ -181,8 +181,8 @@ def Book.numeral? (b : Book) (n : Name) : Option Nat := (b.entry? n).bind (·.nu
 def Book.withoutNumerals (b : Book) (ws : Array Name) : Array Name := ws.filter fun w => (b.numeral? w).isNone
 /-- The words at these places, in their order. -/
 def Book.standing (b : Book) (l : List Nat) : Array Entry :=
-  let l := l.toArray.qsort (· < ·)
-  (l.zipIdx.filter fun (n, i) => i == 0 || l[i - 1]? != some n).filterMap fun (n, _) => b.all[n]?
+  -- Each once before they are sorted: to sort many that are the same takes the square of how many there are.
+  ((Std.HashSet.ofList l).toArray.qsort (· < ·)).filterMap (b.all[·]?)
 /-- The words with which a text can begin, in one of their forms. -/
 def Book.starting (b : Book) (cs : List Char) : Array Entry := b.standing ((b.begins.starts cs).flatMap fun t => (b.having.find? t).getD [])
 /-- The words in which one of these texts can be seen: no other has it. `none` where that cannot be told. -/
@@ -220,8 +220,8 @@ def Book.numeralsOf (b : Book) (row : Name) : Option Numerals :=
     | [rests, sets, next] => some { row, rests, sets, next }
     | _ => none
   | _ => none
-/-- How many digits a number is written with: those of a byte, or of two. What is above them is not told. -/
-def digitsOf (n : Nat) : Nat := if n < 256 then 8 else 16
+/-- How many digits a number is written with: those of one byte, of two, of four or of eight, as many as a register has. What is above them is not told. -/
+def digitsOf (n : Nat) : Nat := if n < 2 ^ 8 then 8 else if n < 2 ^ 16 then 16 else if n < 2 ^ 32 then 32 else 64
 /-- What is told of the row for `n`, as far as so many digits. `top`: what is told of the last one as well. -/
 def Book.rowOf (b : Book) (w : Numerals) (n digits : Nat) (top : List Dif := []) : List Dif :=
   let mark := (((b.entry? w.sets).bind (·.ends)).map (·.2)).getD .anonymous

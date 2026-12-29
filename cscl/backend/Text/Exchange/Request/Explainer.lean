@@ -45,6 +45,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let b : Book := entries.getState (← getEnv)
   let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
   let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
   let less (ns : List Name) := near.filter fun r => !ns.contains r.name
   let refuse (tries : Nat) : CommandElabM Unit := do
     if let some d := b.without near none s tries then
@@ -91,9 +92,9 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       step := step / 2
     return keep
   -- Which of these it follows from, each needed: none of `own`, which have a case, is taken away.
-  let among (own rs : Array Record) : CommandElabM (Option Found) := do
-    unless ← follows rs do return none
-    let reason ← fewest own rs
+  let among (own rs : Array Record) (known := false) : CommandElabM (Option Found) := do
+    unless ← (if known then pure true else follows rs) do return none
+    let reason ← if known then pure rs else fewest own rs
     for r in reason do unless own.any (·.name == r.name) do
       if ← quickly (less [r.name]) then
         throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{names reason}, {names (← fewest own (less [r.name]))}]"
@@ -102,7 +103,11 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
-  if byTurn && !found.isEmpty then refuse 2 else
+  -- What was found before is of use only where it speaks of the case at hand: otherwise the sentence is looked at as if it were the first.
+  let ofUse := byTurn && !found.isEmpty && ((b.without #[] none s 2).any fun d =>
+    let e := d.numbered
+    found.any fun f => b.holdsIn (if b.numeric f.1.what.subject then d else e) f.1.what == some false)
+  if ofUse then refuse 2 else
     -- All go on side by side, and rest while a proof is tried.
     -- A proof is tried as soon as there is a new case. Each reason that has one is needed, so only one set of them can do, whichever comes first:
     -- the answer is the same on a fast machine and on a slow one.
@@ -164,7 +169,20 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       -- Those that were asked for are not enough: the others are looked at too.
       if ended.size == looks.size && looks.size < near.size then
         -- They may be enough though for one of them no case was found: to look for one for each of all takes far longer than to prove from these.
-        if let some f ← among (cases.map (·.1)) asked then
+        -- Where a proof is lost among those that are idle, one of them is put to those that have a case at a time: a step for each.
+        let own := cases.map (·.1)
+        -- What is built keeps every limit, so for a law that is one no case is seen: those for what the sentence speaks of are put to them as well.
+        let spoken := own.foldl (fun l r => l ++ links r.what) (links s)
+        let caps (r : Record) := (b.flat r.what.says).2.any fun (.mk q m _ _) => q.bounds.2.isSome && spoken.contains m
+        let idle := (asked ++ near.filter fun r => caps r && !asked.any (·.name == r.name)).filter fun r => !own.any (·.name == r.name)
+        -- Where none has a case it may follow from none of them: that is asked before any is taken for a reason.
+        let mut told ← if own.isEmpty then (do if ← enough own then among own own (known := true) else return none) else pure none
+        if told.isNone then told ← among own asked
+        if told.isNone then told ← among own (near.filter fun r => asked.any (·.name == r.name) || caps r)
+        for r in idle do if told.isNone then
+          let rs := near.filter fun x => x.name == r.name || own.any (·.name == x.name)
+          if ← enough rs then told ← among own rs (known := true)
+        if let some f := told then
           drop
           tell cases
           return f
@@ -204,7 +222,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       return some (found.push ({ name := .anonymous, what := s }, rests.eraseDups))
     return none
   -- Where a reason of theirs has no case of its own, those that have one are too few: the sentences come first.
-  if byTurn then if let some f ← byFound true then return f
+  if ofUse then if let some f ← byFound true then return f
   tell cases
   if ← enough own then
     logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
@@ -212,6 +230,14 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   if let some f ← byFound false then return f
   -- All are taken, and what is idle is taken away one after the other: that is a step for each of them, where to look at each two is a step for each pair.
   if let some f ← among own near then return f
+  -- Among all of them a proof may be lost, and for one that is needed no case may be found: each of the others is put to those that have one.
+  let rest := near.filter fun r => !own.any (·.name == r.name)
+  match ← rest.toList.filterM fun r => quickly (own.push r) with
+  | [] => pure ()
+  | [r] =>
+    logInfo m!"[YES] why:\"{text}\" / reason:{names (own.push r)}"
+    return found.push ({ name := .anonymous, what := s }, (own.push r).toList.map (·.name))
+  | rs => throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{", ".intercalate (rs.map fun r => names (own.push r))}]"
   -- What was proved before can take the place of several of them.
   let withFound := own ++ settled.map (·.1)
   if ← quickly withFound then
@@ -220,9 +246,8 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let rests := reason.toList.flatMap fun r => (settled.find? (·.1.name == r.name)).elim [r.name] (·.2)
     return found.push ({ name := .anonymous, what := s }, rests.eraseDups)
   -- Two of which one is enough: without both there is a case, without one of them there is none.
-  let rest := (near.filter fun r => !own.any (·.name == r.name)).toList
-  let pairs := (rest.zipIdx.flatMap fun (r, i) => (rest.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
-  let sets := (oneOfEach (pairs.map fun (r, r') => (r.name, r'.name))).map fun ns => own ++ (rest.filter fun r => ns.contains r.name).toArray
+  let pairs := (rest.toList.zipIdx.flatMap fun (r, i) => (rest.toList.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
+  let sets := (oneOfEach (pairs.map fun (r, r') => (r.name, r'.name))).map fun ns => own ++ (rest.filter fun r => ns.contains r.name)
   if pairs.isEmpty then logInfo m!"[OPEN] why:\"{text}\" / in_every_reason:{names own}"; return found
   let sure ← sets.filterM fun rs => enough rs
   let said := ", ".intercalate (sets.map names)

@@ -1,0 +1,14 @@
+baseline_c4c1c313 = trial.baseline { trial.identified_by(_, 3301032723) }
+jumps_2 = trial.reading { trial.sized(_, 2) }
+jumps_4 = trial.reading { trial.sized(_, 4) }
+jumps_8 = trial.reading { trial.sized(_, 8) }
+jumps_2_c4c1c313 = trial.allocated { trial.taken_on(_, baseline_c4c1c313), trial.runs(_, jumps_2), trial.counts(_, 28917436) }
+jumps_4_c4c1c313 = trial.allocated { trial.taken_on(_, baseline_c4c1c313), trial.runs(_, jumps_4), trial.counts(_, 59221773) }
+jumps_8_c4c1c313 = trial.allocated { trial.taken_on(_, baseline_c4c1c313), trial.runs(_, jumps_8), trial.counts(_, 179314939) }
+
+joined_component = trial.component { realized_by(_, lean.propagator) }
+joined_skipping = trial.optimizing { trial.alters(_, joined_component), trial.employs(_, trial.skipping) }
+jumps_2_joined = trial.measurement { trial.gauges(_, joined_skipping), trial.compared_with(_, jumps_2_c4c1c313), trial.counts(_, 25519330) }
+jumps_4_joined = trial.measurement { trial.gauges(_, joined_skipping), trial.compared_with(_, jumps_4_c4c1c313), trial.counts(_, 48767108) }
+jumps_8_joined = trial.measurement { trial.gauges(_, joined_skipping), trial.compared_with(_, jumps_8_c4c1c313), trial.counts(_, 140995152) }
+joined_trial = trial.adopted { trial.tries(_, joined_skipping) }

@@ -116,8 +116,36 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   guard (← own.allM fun (s, i) => b.counts e s i [])
   return d
 
+/-- The rules that can have something to tell in a model of these: a thing is only made of a concept that one of them, a rule that speaks
+of such a thing, or an end of a morphism in them names. What else is laid down does not add to the search. Rules for numbers always stay. -/
+def Book.rulesFor (b : Book) (ss : List Target) (rules : List (Target × List Dif)) : List (Target × List Dif) := Id.run do
+  let laid := rules.toArray
+  let mut of : Std.HashMap Name (List Nat) := {}
+  let mut taken := Array.replicate laid.size false
+  let mut left := ss.foldr Target.wordsIn []
+  for h : k in [0:laid.size] do
+    let (s, ds) := laid[k]
+    if b.numeric s then
+      taken := taken.set! k true
+      left := s.wordsIn (ds.foldr Dif.wordsIn left)
+    else of := of.alter (b.flat s).1 fun l => some (k :: l.getD [])
+  let mut seen : Std.HashSet Name := {}
+  repeat
+    let n :: rest := left | break
+    left := rest
+    if seen.contains n then continue
+    seen := seen.insert n
+    if let some e := b.entry? n then
+      if let some (g, ds) := e.form then left := g :: ds.foldr Dif.wordsIn left
+      if let some (x, y) := e.ends then left := x :: y :: left
+    for k in of.getD n [] do
+      unless taken[k]! do
+        taken := taken.set! k true
+        left := laid[k]!.1.wordsIn (laid[k]!.2.foldr Dif.wordsIn left)
+  return (rules.zip taken.toList).filterMap fun (r, t) => if t then some r else none
+
 def Book.findModelOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option PartialModel :=
-  b.findModelBy b.roots.sight ss (rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)) branching fresh steps apart bound
+  b.findModelBy b.roots.sight ss ((b.rulesFor ss rules).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) branching fresh steps apart bound
 
 def Book.findModel (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option (PartialModel × Nat) :=
   (b.findModelOf [s] rules branching fresh steps apart bound).map (·, 0)

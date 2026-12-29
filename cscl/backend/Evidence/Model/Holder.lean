@@ -25,10 +25,23 @@ def Book.rules (rs : Array Record) (b : Book) (each : Bool := false) : List (Tar
 
 /-- Does the statement, its words written out, hold in the model? -/
 def Sight.holdsIn (b : Sight) (d : PartialModel) (s : Statement) : Option Bool := do
-  let each ← (List.range d.elements.size).mapM fun i => do
-    if !(← b.counts d s.subject i []) then return s.all
-    return (← b.counts d s.says i []) != s.denied
-  return if s.all then each.all id else each.any id
+  let (g, number) := (b.head s.subject, b.numeric s.subject)
+  -- That all are so holds where no case is, that some is not.
+  let mut held := s.all
+  for h : i in [0:d.elements.size] do
+    -- What is of another kind does not fall under it: of most that is laid down there is no case at all.
+    if !(match d.elements[i] with | .thing k => k == g | .number _ => number) then continue
+    if !(← b.counts d s.subject i []) then continue
+    let one := (← b.counts d s.says i []) != s.denied
+    held := if s.all then held && one else held || one
+  return held
+
+/-- Is there a thing in the model that falls under it, and of which `also` is so? -/
+def Sight.hasCase (b : Sight) (d : PartialModel) (t : Target) (also : Nat → Bool := fun _ => true) : Bool := Id.run do
+  let (g, number) := (b.head t, b.numeric t)
+  for h : i in [0:d.elements.size] do
+    if (match d.elements[i] with | .thing k => k == g | .number _ => number) && b.counts d t i [] == some true && also i then return true
+  return false
 
 /-- Does the statement hold in the model? -/
 def Book.holdsIn (b : Book) (d : PartialModel) (s : Statement) : Option Bool :=

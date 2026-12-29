@@ -1,0 +1,69 @@
+trial, mutant, baseline, adoption, component, verdict, answer = object
+mutation, computation, result, structure = object
+stage, measurement, workload, event, memory, file = object
+tries       = morphism(trial, mutant)
+alters      = morphism(mutant, component)
+decides     = morphism(component, verdict)
+retains     = morphism(mutant, answer)
+adopts      = morphism(adoption, trial)
+identified_by = morphism(baseline, bits.bits)
+employs     = morphism(mutant, mutation)
+rearranges, skips = morphism(mutation, computation)
+reuses      = morphism(mutation, result)
+replaces    = morphism(mutation, structure)
+produces       = morphism(computation, result)
+fails_at    = morphism(trial, stage)
+precedes    = morphism(stage, stage)
+gauges      = morphism(measurement, mutant)
+taken_on    = morphism(measurement, baseline)
+compared_with = morphism(measurement, measurement)
+runs        = morphism(measurement, workload)
+tallies     = morphism(measurement, event)
+counts      = morphism(measurement, bits.bits)
+sized       = morphism(workload, bits.bits)
+writes      = morphism(workload, file)
+obtains     = morphism(event, memory)
+
+reordering    = mutation { rearranges(_, computation) }
+skipping      = mutation { skips(_, computation) }
+reusing       = mutation { reuses(_, result) }
+restructuring = mutation { replaces(_, structure) }
+same_work_1 = reordering[all] : mutation { skips[0](_, computation), reuses[0](_, result) }
+same_work_2 = restructuring[all] : mutation { skips[0](_, computation), reuses[0](_, result) }
+idly        = computation { skips(mutation, _) }[all] : computation { produces[0](_, result) }
+known       = result { reuses(mutation, _) }[all] : result { produces(computation, _) }
+
+compiling = stage { precedes[0](stage, _) }
+comparing = stage { precedes(compiling, _) }
+measuring = stage { precedes(comparing, _) }
+scaling   = stage { precedes(measuring, _) }
+checking  = stage { precedes(scaling, _) }
+in_row    = stage[all] : stage { precedes[..1](_, stage), precedes[..1](stage, _) }
+
+one_mutant  = trial[all] : trial { tries[1](_, mutant) }
+judge       = component { decides(_, verdict) }
+one_digest  = baseline[all] : baseline { identified_by[1](_, bits.bits) }
+one_mutation = mutant[all] : mutant { alters[1](_, component), employs[1](_, mutation) }
+judge_apart = mutant[all] : mutant { alters[0](_, judge) }
+one_gauged  = measurement[all] : measurement { gauges[..1](_, mutant) }
+one_stage   = trial[all] : trial { fails_at[..1](_, stage) }
+
+allocation  = event { obtains(_, memory) }
+instruction = event { obtains[0](_, memory) }
+reading     = workload { writes[0](_, file) }
+writing     = workload { writes(_, file) }
+one_size    = workload[all] : workload { sized[1](_, bits.bits) }
+measured    = measurement[all] : measurement { runs[1](_, workload), tallies[1](_, event), counts[1](_, bits.bits) }
+original    = measurement { gauges[0](_, mutant) }
+changed     = measurement { gauges(_, mutant) }
+
+on_version  = original[all] : original { taken_on[1](_, baseline) }
+compared    = changed[all] : changed { compared_with[1](_, original) }
+same_load   = changed[all] : changed { runs(_, workload { runs(original { compared_with(_changed, _) }, _) }) }
+same_event  = changed[all] : changed { tallies(_, event { tallies(original { compared_with(_changed, _) }, _) }) }
+allocated   = measurement { tallies(_, allocation) }
+
+optimizing  = mutant { retains(_, answer) }
+adopted     = trial { adopts(adoption, _) }
+kept_answer = adopted[all] : adopted { tries(_, optimizing), fails_at[0](_, stage) }
+thrice      = adopted[all] : adopted { tries(_, mutant { gauges[3..](measurement, _) }) }

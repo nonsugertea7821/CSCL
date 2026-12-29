@@ -1,0 +1,24 @@
+noun conclusion "結論"
+noun subtraction "引き算"
+verb proved_from "証拠立て" ru after kara done turned ga
+verb passes_on "続" ku after ni
+verb occupies "占有" suru after o turned ga
+verb stands_within "収ま" ru after ni
+verb processes "処理" suru after o turned ga
+noun bit_technique "ビットごとの技術" of technique
+noun machine_domain "アーキテクチャ固有" of domain
+noun machine_library "アーキテクチャ依存" of library
+noun equivalent "同値な" of law
+verb recommends "推薦" suru after o turned ga
+verb retrieves "探索" suru after o turned ga
+noun register "レジスタ"
+verb addresses "指定" suru after o turned ga
+noun document "文書"
+noun spreadsheet "表形式の" of document
+verb edits "編集" suru after o turned ga
+verb renders "描画" suru after o turned ga
+verb discusses "論述" suru after o turned ga
+verb tabulates "集計" suru after o turned ga
+verb recalculates "再計算" suru after o turned ga
+verb mutates "変異" suru after o turned ga
+verb logs "記帳" suru after o turned ga

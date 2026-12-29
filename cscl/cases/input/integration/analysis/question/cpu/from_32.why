@@ -1,0 +1,1 @@
+written { left_by(_, sifting { gets(_, 32) }) }[all] : cell { holds(_, bits.even) }

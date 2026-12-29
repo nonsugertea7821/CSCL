@@ -71,7 +71,7 @@ def numeralWord (at' : Syntax) (w : Numerals) (n : Nat) : CommandElabM Name := d
   let name := w.row.getPrefix ++ .mkSimple (toString n)
   let b : Book := entries.getState (← getEnv)
   if (b.entry? name).isSome then return name
-  if 65535 < n then throwErrorAt at' "[FAIL] code:number_out_of_bounds / number:{n} / limit:65535"
+  if 2 ^ 64 ≤ n then throwErrorAt at' "[FAIL] code:number_out_of_bounds / number:{n} / limit:18446744073709551615"
   let ds := b.rowOf w n (digitsOf n)
   let m : Digests := digests.getState (← getEnv)
   modifyEnv (digests.addEntry · (name, m.word w.row ds))

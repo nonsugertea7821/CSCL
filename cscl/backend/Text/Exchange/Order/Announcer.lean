@@ -130,7 +130,7 @@ def versionDiff (told : String) (old new : System.FilePath) : IO (Array String) 
   let tightened := (come.filter fun l => l.what == .claimed && !l.isConservative fresh).map (·.name)
   let added := (come.filter fun l => !tightened.contains l.name).map (·.name)
   let kept (key : String) := after.contains (((key.splitOn ":").getD 1 ""))
-  let reworded := wasWords.filterMap fun (k, t) => if kept k && nowWords.lookup k != some t then some k else none
+  let reworded := wasWords.filterMap fun (k, t) => if kept k && !nowWords.contains (k, t) then some k else none
   let breaks := [("lost", lost), ("altered", altered), ("tightened", tightened), ("reworded", reworded)].filter (!·.2.isEmpty)
   let more := [("added", added), ("renamed", renamed.map fun (a, b) => s!"{a}->{b}")].filter (!·.2.isEmpty)
   let kind := if !breaks.isEmpty then "BREAKING" else if !added.isEmpty then "EXTENDING" else "KEEPING"

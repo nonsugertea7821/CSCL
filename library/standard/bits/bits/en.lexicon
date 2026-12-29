@@ -1,14 +1,42 @@
-noun string "string" with plural
+noun bits "string" with plural
 noun bit "bit" with plural
 verb rests_on "rest" s before on
 verb increments "increment" s before to
 verb sets "set" s
-noun odd "odd" of string
-noun even "even" of string
-noun from_even "even-incremented" of string
-noun from_odd "odd-incremented" of string
-noun passing "passing" of string
+noun odd "odd" of bits
+noun even "even" of bits
+noun from_even "even-incremented" of bits
+noun from_odd "odd-incremented" of bits
+noun passing "propagating" of bits
 noun octet "octet" with plural
 noun double "doublet" with plural
-noun cleared "cleared" of string
-numeral string by rests_on sets increments
+noun cleared "cleared" of bits
+numeral bits by rests_on sets increments
+noun subtraction "subtraction" with plural
+verb starts_from "start" s before from
+verb takes_away "deduct" s
+verb borrows "borrow" s
+verb goes_on_to "proceed" s before to
+noun follower "follow-up" of subtraction
+noun short "borrowing" of subtraction
+noun ample "ample" of subtraction
+noun level "level" of subtraction
+noun blank "blank" of subtraction
+noun negative "negative" of octet
+noun nonnegative "nonnegative" of octet
+noun concatenation "concatenation" with plural
+verb lower "append" s before to
+verb upper "append" s
+verb results_in "result" s before in
+verb leads_on "chain" s before to
+noun closing "single-digit" of concatenation
+noun opening "multi-digit" of concatenation
+noun comparison "comparison" with plural
+verb examines "examine" s
+verb refers_to "refer" s before to
+verb confirms "confirm" s
+verb extends_to "extend" s before to
+noun longer "longer" of comparison
+noun matching "successful" of comparison
+noun both_odd "both-odd" of comparison
+noun both_even "both-even" of comparison

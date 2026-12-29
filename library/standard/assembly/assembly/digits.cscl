@@ -1,8 +1,5 @@
-begins_at = morphism(piece, bits.string)
+begins_at = morphism(piece, bits.bits)
 
-one_top  = file.byte[all] : file.byte { tops[..1](piece, _) }
-one_tops = piece[all] : piece { tops[..1](_, file.byte) }
-filled_2 = file.byte { tops(piece { given(_, bits.string) }, _) }[all] : file.byte { file.worth(_, bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { given(piece { tops(_, _file.byte) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }) }
-one_begin = piece[all] : piece { begins_at[..1](_, bits.string) }
-begun    = piece[all] : piece { begins_at(_, bits.string { file.stands_at(file.byte { starts(_piece, _) }, _) }) }
-gone     = goer[all] : piece { given(_, bits.string { begins_at(piece { goes_to(_piece, _) }, _) }) }
+one_begin = piece[all] : piece { begins_at[..1](_, bits.bits) }
+begun    = piece[all] : piece { begins_at(_, bits.bits { file.stands_at(file.byte { starts(_piece, _) }, _) }) }
+gone     = goer[all] : piece { given(_, bits.bits { begins_at(piece { goes_to(_piece, _) }, _) }) }

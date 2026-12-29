@@ -1,0 +1,24 @@
+noun conclusion "conclusion" with plural
+noun subtraction "subtraction" with plural
+verb proved_from "proved" done before from
+verb passes_on "pass" s before to
+verb occupies "occupy" s
+verb stands_within "nest" s before in
+verb processes "process" es
+noun bit_technique "bitwise" of technique
+noun machine_domain "architecture-specific" of domain
+noun machine_library "architecture-bound" of library
+noun equivalent "equivalent" of law
+verb recommends "recommend" s
+verb retrieves "retrieve" s
+noun register "register" with plural
+verb addresses "address" es
+noun document "document" with plural
+noun spreadsheet "tabular" of document
+verb edits "edit" s
+verb renders "render" s
+verb discusses "discuss" es
+verb tabulates "tabulate" s
+verb recalculates "recalculate" s
+verb mutates "mutate" s
+verb logs "log" s

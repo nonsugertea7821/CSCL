@@ -105,8 +105,8 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let files := ((← root.walkDir).filter fun f => f.components.length > 1)
   let files ← files.filterM fun f => return !(← f.isDir)
   let cases := sorted (files.map fun f => "/".intercalate (f.components.drop 1)) ++ more
-  let libraries ← (System.FilePath.mk ".." / "library" / "standard").readDir
-  let domains := sorted (← libraries.flatMapM fun l => return (← l.path.readDir).map (·.fileName))
+  let libraries ← librariesFrom (".." / "library" / "standard")
+  let domains := sorted (← libraries.flatMapM fun l => return (← suppliedBy l).map (·.fileName.getD ""))
   let quoted (l : List String) : String := ", ".intercalate (l.map String.quote)
   let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", ".." / "domain" / "backend" / "layout" / "layout.cscl", ".." / "domain" / "backend" / "layout" / "en.lexicon"]
   let text := asking s!"{dictionaries "en"}#cases {quoted cases} of {quoted domains}"
@@ -129,6 +129,13 @@ def directoriesHeld (root : System.FilePath := "..") (start : System.FilePath :=
       if ← d.path.isDir then
         let sources := (← d.path.readDir).any (·.path.extension == some "cscl")
         unless sources || ways.any (·.2 == s!"{way}/{d.fileName}") do out := out.push s!"[FAIL] directory:{way}/{d.fileName} / code:not_defined"
+  -- One that stands in another has to be told as a species of it, and that is told where the one interprets the other.
+  let standard ← wayTo "standard"
+  if ← (root / standard).isDir then for l in ← librariesFrom (root / standard) do
+    let (name, outer) := (l.fileName.getD "", l.parent.getD ".")
+    if outer != root / standard then
+      let wanted := s!"{outer.fileName.getD ""}_{name}"
+      unless ← (l / wanted).isDir do out := out.push s!"[FAIL] directory:{← placeName l} / code:not_told_as_a_species / wanted:{wanted}"
   let told ← ["domain", "backend", "layout", "library", "standard", "configuration"].mapM wayTo
   return if out.isEmpty then #[s!"[OK] directories:[{", ".intercalate told}]"] else out
 

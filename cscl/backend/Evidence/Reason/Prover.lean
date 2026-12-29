@@ -141,12 +141,10 @@ def joins (rs : Array Statement) (goal : Statement) (long : Bool := false) (aske
     attempt (← `(set_option maxHeartbeats $(Syntax.mkNumLit (toString within)) in example : $all := by
       $start; simp only [exists_imp, and_imp, not_exists, not_and, ne_eq, Classical.not_not] at *; grind (branches := 30) (instances := 10000)))
   -- From the outside in, one layer after the other, and taken apart: most are proved so at a small part of what the ways below take where they fail.
-  -- A word that is not reached stays a word: words that stand on one another say the same many times over when all are written out. Where that
-  -- makes little more of any of them, all is written out at once.
+  -- A word that is not reached stays a word: words that stand on one another say the same many times over when all are written out, and what is
+  -- written out further than is needed can hide a proof that is seen at once before.
   if asked then
-    let size (s : Statement) := s.subject.parts + s.says.parts
-    -- Each is looked at for itself: one that grows much is not made up for by others that do not.
-    let mut ss := if (ss.zip deep).all fun (s, d) => size d ≤ 3 * size s then deep else ss
+    let mut ss := ss
     -- The cone of influence: what is to follow speaks of some links, and what a reason says of one of these bears on it, and so does what that
     -- speaks of. Each thing a reason says is looked at for itself. What another link goes to has no part in it, so it stays as it is. It is written
     -- out last, for what is told of a thing may also be told against itself; not in the quick way, where many that prove nothing are tried.

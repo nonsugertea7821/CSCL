@@ -1,0 +1,3 @@
+realized_by = morphism(trial.component, lean.part)
+interpretation_1 = trial.component[all] : trial.component { realized_by[..1](_, lean.part) }
+interpretation_2 = trial.component { realized_by(_, lean.part { lean.gives(_, lean.text) }) }[all] : trial.judge

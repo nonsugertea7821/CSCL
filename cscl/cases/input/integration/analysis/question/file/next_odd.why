@@ -1,0 +1,1 @@
+datum { remains_as(datum { represents(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.bits { bits.rests_on(_, bits.odd) }) }) }) }) }) }) }) }) }, _) }[all] : datum { represents(_, bits.odd) }

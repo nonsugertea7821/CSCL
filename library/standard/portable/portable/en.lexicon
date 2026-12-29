@@ -1,4 +1,4 @@
-noun image "image" with plural
+noun portable "image" with plural
 noun field "field" with plural
 verb field_of "pertain" s before to
 verb last_of "culminate" s before in

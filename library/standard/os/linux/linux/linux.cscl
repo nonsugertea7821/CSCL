@@ -5,4 +5,4 @@ exits   = morphism(service, service)
 
 one_service = calling.call[all] : calling.call { invokes[..1](_, service) }
 exiting = calling.call { invokes(_, service { exits(_, _) }) }
-exit_passes = exiting[all] : exiting { calling.conveys(_, bits.string) }
+exit_passes = exiting[all] : exiting { calling.conveys(_, bits.bits) }

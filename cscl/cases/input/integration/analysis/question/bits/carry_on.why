@@ -1,0 +1,1 @@
+bits { increments(odd { rests_on(_, even) }, _) }[all] : bits { rests_on(_, odd) }
