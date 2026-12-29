@@ -34,3 +34,5 @@ rephrase_told = aim { because(rephrase_wanted), saying(must(law { alters(_, eval
 search_apart = interpretation { because(checker_specialized), saying(must(proof { retrieves(technique, _) }[all] : proof { inspects(proof_checker, _) })) }
 search_told = aim { because(search_apart), saying(must(proof[all] : proof { retrieves(technique, _), inspects(proof_checker, _) })) }
 bytes_ordered = report { because(registers_told), saying(bit_string { split_into(_, byte) }[1..] : bit_string { split_into[2..](_, byte), signifies(_, integer) }) }
+remaining_asked = interpretation { because(milestone_sound), saying(milestone[all] : milestone { presupposes[2..](_, aim) }) }
+stages_unassigned = report { because(milestone_sound), saying(aim[1..] : record { presupposes[0](milestone, _) }) }
