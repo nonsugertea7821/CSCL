@@ -26,9 +26,13 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
   let heads : Std.HashMap Name Name := b.all.foldl (fun m e => match e.form with | some (g, _) => m.insertIfNew e.name g | none => m) {}
   -- Cases of all that is laid down that were built already, the largest first: in one of them there may be a thing that is the one and not the other.
   let before ← modelsFound.get
-  let known := facts.foldl (init := (#[] : Array PartialModel)) fun l r => match before[toString r.name]? with
-    | some (d, seen) => if l.any (fun e => e.elements.size == d.elements.size) || !(unseen facts seen).isEmpty then l else l.push d
-    | none => l
+  let whole := facts.toList
+  let (known, looked) := facts.foldl (init := ((#[], #[]) : Array PartialModel × Array Checked)) fun (l, looked) r => match before[toString r.name]? with
+    | some (d, seen) => if l.any (fun e => e.elements.size == d.elements.size) then (l, looked) else
+      let (looked, s) := Checked.of looked facts seen
+      (if s.new.isEmpty then l.push d else l, looked)
+    | none => (l, looked)
+  let mut looked := looked
   let known := (known.qsort (·.elements.size > ·.elements.size)).extract 0 4
   for n in ns do
     let mut up := heads[n]?
@@ -40,13 +44,14 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
       -- A case that was built before settles it, if what is laid down since holds in it too.
       let key := s!"{m} / {n}"
       if let some (d, seen) := (← modelsFound.get)[key]? then
-        let new := unseen facts seen
+        let (more, { new, all, .. }) := Checked.of looked facts seen
+        looked := more
         if sight.allHold d new == some true then
-          unless new.isEmpty do modelsFound.modify (·.insert key (d, seen ++ new))
+          unless new.isEmpty do modelsFound.modify (·.insert key (d, all))
           continue
       let apart (d : PartialModel) := sight.hasCase d (.word m) fun i => sight.counts d (.word n) i [] == some false
-      if let some d := (found.find? apart).orElse fun _ => b.modelApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
-        modelsFound.modify (·.insert key (d, facts.toList))
+      if let some d := (found.find? apart).orElse fun _ => b.modelApart (.word m) (.word n) (sight.allHold · whole) rules.get then
+        modelsFound.modify (·.insert key (d, whole))
         found := #[d] ++ found
         continue
       let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }

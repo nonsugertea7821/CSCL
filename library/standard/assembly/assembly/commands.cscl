@@ -1,16 +1,17 @@
-tops  = morphism(piece, file.byte)
+zeros_1 = file.single { file.stored_in(_, file.zero) }
+zeros_3 = file.little { file.stored_in(_, file.zero), file.remains_as(_, file.little { file.stored_in(_, file.zero), file.remains_as(_, zeros_1) }) }
+zeros_7 = file.little { file.stored_in(_, file.zero), file.remains_as(_, file.little { file.stored_in(_, file.zero), file.remains_as(_, file.little { file.stored_in(_, file.zero), file.remains_as(_, file.little { file.stored_in(_, file.zero), file.remains_as(_, zeros_3) }) }) }) }
 
-one   = piece { starts(_, file.byte { takes(_piece, _), stops(_piece, _) }) }
-two   = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.zero { stops(_piece, _) }) }) }
-four  = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.zero { file.followed_by(_, file.zero { file.followed_by(_, file.zero { stops(_piece, _) }) }) }) }) }
-eight = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.zero { file.followed_by(_, file.zero { file.followed_by(_, file.zero { file.followed_by(_, file.zero {
-  file.followed_by(_, file.zero { file.followed_by(_, file.zero { file.followed_by(_, file.zero { stops(_piece, _) }) }) }) }) }) }) }) }) }
+one    = piece { takes(_, file.single { file.stored_in(_, file.byte { stops(_piece, _) }) }) }
+two    = piece { takes(_, file.little { file.remains_as(_, zeros_1) }) }
+four   = piece { takes(_, file.little { file.remains_as(_, zeros_3) }) }
+eight  = piece { takes(_, file.little { file.remains_as(_, zeros_7) }) }
+double = piece { takes(_, file.little { file.remains_as(_, file.single) }) }
 
 mov_di  = one { given(_, 191) }
 mov_ax  = one { given(_, 184) }
 syscall = piece { starts(_, file.byte { file.worth(_, 15), file.followed_by(_, file.byte { file.worth(_, 5), stops(_piece, _) }) }) }
 
-double = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.byte { tops(_piece, _), stops(_piece, _) }) }) }
 popping = piece { starts(_, file.byte { stops(_piece, _), file.worth(_, 91) }) }
 lowering = piece { starts(_, file.byte { file.worth(_, 255), file.followed_by(_, file.byte { stops(_piece, _), file.worth(_, 203) }) }) }
 preparing = one { given(_, 186) }

@@ -3,14 +3,16 @@ comprises = morphism(assembly, piece)
 starts, stops = morphism(piece, file.byte)
 before      = morphism(piece, piece)
 opens_with  = morphism(file.file, piece)
-takes = morphism(piece, file.byte)
+takes = morphism(piece, file.datum)
 given = morphism(piece, bits.bits)
 piece_of   = morphism(piece, file.file)
 ends_with  = morphism(file.file, piece)
 goes_to, leaps = morphism(piece, piece)
 
-one_end   = file.byte[all] : file.byte { starts[..1](piece, _), stops[..1](piece, _), takes[..1](piece, _) }
-one_piece = piece[all] : piece { starts[1](_, file.byte), stops[1](_, file.byte), takes[..1](_, file.byte), given[..1](_, bits.bits) }
+one_end   = file.byte[all] : file.byte { starts[..1](piece, _), stops[..1](piece, _) }
+one_take  = file.datum[all] : file.datum { takes[..1](piece, _) }
+one_piece = piece[all] : piece { starts[1](_, file.byte), stops[1](_, file.byte) }
+one_value = piece[all] : piece { takes[..1](_, file.datum), given[..1](_, bits.bits) }
 one_line  = piece[all] : piece { before[..1](_, piece), before[..1](piece, _), opens_with[..1](file.file, _) }
 one_open  = file.file[all] : file.file { opens_with[..1](_, piece) }
 
@@ -23,8 +25,11 @@ joined = led[all] : piece { starts(_, file.byte { file.followed_by(file.byte { s
 final = file.byte { stops(piece { before[0](_, piece) }, _) }
 closed = final[all] : file.byte { file.followed_by[0](_, file.byte) }
 
-place_for = file.byte { takes(piece { given(_, bits.bits) }, _) }
-filled = place_for[all] : file.byte { file.worth(_, bits.bits { given(piece { takes(_, _file.byte) }, _) }) }
+taking_in = piece { takes(_, file.datum) }
+from_low  = taking_in[all] : piece { starts(_, file.byte { file.stored_in(file.datum { takes(_piece, _) }, _) }) }
+to_last   = taking_in[all] : piece { stops(_, file.byte { file.ends_in(file.datum { takes(_piece, _) }, _) }) }
+place_for = file.datum { takes(piece { given(_, bits.bits) }, _) }
+filled = place_for[all] : file.datum { file.represents(_, bits.bits { given(piece { takes(_, _file.datum) }, _) }) }
 
 one_file   = piece[all] : piece { piece_of[..1](_, file.file), ends_with[..1](file.file, _) }
 opener     = piece { opens_with(file.file, _) }

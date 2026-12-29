@@ -70,7 +70,9 @@ def readDomains (names : String) (places : Array System.FilePath) (name : String
   | .error m => throw <| .userError m
 
 def takeUpCases : CommandElabM Unit := do
-  for (k, x) in modelsKept.getState (← getEnv) do
+  -- The same case is laid down again by each domain that saw it hold: the last has seen the most.
+  let last : Std.HashMap String (PartialModel × List Record) := (modelsKept.getState (← getEnv)).foldl (fun m (k, x) => m.insert k x) {}
+  for (k, x) in last do
     unless (← modelsFound.get).contains k do modelsFound.modify (·.insert k x)
 def layDownCases : CommandElabM Unit := do
   for (k, d, seen) in (← modelsFound.get).toArray do

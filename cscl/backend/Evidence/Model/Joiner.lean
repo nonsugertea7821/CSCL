@@ -95,6 +95,25 @@ def unseen (rs : Array Record) (seen : List Record) : List Record :=
   let by' : Std.HashMap Name (List Record) := seen.foldl (fun m r => m.insert r.name (r :: m.getD r.name [])) {}
   rs.toList.filter fun r => !(by'.getD r.name []).any r.same
 
+unsafe def oneList' (a b : List Record) : Bool := ptrAddrUnsafe a == ptrAddrUnsafe b
+/-- Is it one list, in one place? `false` says nothing. -/
+@[implemented_by oneList'] opaque oneList (a b : List Record) : Bool
+
+/-- What was seen in a case, what is laid down since, and both together. -/
+structure Checked where
+  seen : List Record
+  new : List Record
+  all : List Record
+/-- Most cases were seen with the same laws: what is new since is gathered once for all of these, not once for each. It would grow with the words
+times the laws else. -/
+def Checked.of (known : Array Checked) (rs : Array Record) (seen : List Record) : Array Checked × Checked :=
+  match known.find? fun k => oneList k.seen seen with
+  | some k => (known, k)
+  | none =>
+    let new := unseen rs seen
+    let k : Checked := { seen, new, all := if new.isEmpty then seen else seen ++ new }
+    (known.push k, k)
+
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
@@ -104,13 +123,16 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
   let mut good : Array PartialModel := #[]
   let mut kept : Array PartialModel := #[]
   let mut left : Array Record := #[]
+  let mut looked : Array Checked := #[]
+  let whole := rs.toList
   for r in rs do
     match (← modelsFound.get)[toString r.name]? with
     | some (d, seen) =>
-      let new := unseen rs seen
+      let (more, { new, all, .. }) := Checked.of looked rs seen
+      looked := more
       if sight.allHold d new == some true then
         unless new.isEmpty do
-          modelsFound.modify (·.insert (toString r.name) (d, seen ++ new))
+          modelsFound.modify (·.insert (toString r.name) (d, all))
           good := good.push d
         kept := kept.push d
       else left := left.push r
@@ -119,7 +141,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
       let there (d : PartialModel) := sight.hasCase d r.what.subject
       let some d := (good.find? there).orElse fun _ => (earlier[toString r.name]?).filter fun d => b.stillModel rs r.what.subject d | left := left.push r
       unless good.any there do good := good.push d
-      modelsFound.modify (·.insert (toString r.name) (d, rs.toList))
+      modelsFound.modify (·.insert (toString r.name) (d, whole))
   -- What the word that stands on the most words stands for is built as it is, with nothing chosen: if all holds in it, it is a case of all that it is about.
   if 1 < left.size then
     let (env, ws) := (← getEnv, b.all.map (·.name))
@@ -135,7 +157,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
       -- One that has no case for itself may have one in a case of another that was kept.
       kept.find? there | return false
     unless good.any there do good := good.push d
-    modelsFound.modify (·.insert (toString r.name) (d, rs.toList))
+    modelsFound.modify (·.insert (toString r.name) (d, whole))
   return true
 
 /-- Is there a case in which all of them hold, and each is about something? Then they do not go against each other. -/

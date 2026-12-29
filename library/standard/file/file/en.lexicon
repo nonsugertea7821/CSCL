@@ -17,3 +17,5 @@ noun remainder "remaining" of datum
 noun little "little-endian" of datum
 noun big "big-endian" of datum
 noun continued "multibyte" of datum
+noun single "single-byte" of datum
+verb ends_in "finish" es before in

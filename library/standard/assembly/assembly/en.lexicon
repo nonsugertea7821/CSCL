@@ -81,9 +81,7 @@ noun cited "cited" of hop
 noun letter "literal" of one
 noun going_on "continuing" of letter
 noun call "telling" of minding
-verb tops "top" s
 verb begins_at "begin" s before at
-noun double "double" of piece
 noun saving "saving" of piece
 noun restoring "restoring" of piece
 noun ranging "ranging" of piece
@@ -95,3 +93,8 @@ noun operand "operating" of piece
 noun vaulting "vaulting" of piece
 noun assembly "assembly"
 verb comprises "comprise" s
+noun taking_in "valued" of piece
+noun zeros_1 "zero-byte" of file.datum
+noun zeros_3 "three-zero" of file.datum
+noun zeros_7 "seven-zero" of file.datum
+noun double "double" of piece
