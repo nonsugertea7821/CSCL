@@ -74,3 +74,4 @@ stage_sent = report { because(stage_proposed), saying(proposal[1..] : proposal {
 process_formal = interpretation { because(milestone_widened), saying(must(contribution_process[all] : practice { prescribes[1](domain, _) })) }
 process_told = report { because(process_formal), saying(contribution_process[1..] : practice { prescribes[1](domain, _) }) }
 mutation_apart = interpretation { because(mutation_offered), saying(must(tool { mutates(_, program) }[all] : tool { specified_by(_, domain { prescribes[0](_, practice) }) })) }
+refuting_repeated = report { because(growth_told), saying(evaluation[1..] : evaluation { rechecks(_, model { refutes(_, law) }) }) }
