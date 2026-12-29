@@ -142,19 +142,23 @@ fn kinds(root: &Path) -> (usize, usize) {
     (turn::count(&log, "interpretation"), turn::count(&log, "report"))
 }
 
+/// Where the last push ended, or what there is of others before the first.
+fn pushed(root: &Path) -> &'static str {
+    if run(root, "git", &["rev-parse", "--verify", "-q", "@{upstream}"]).0 { "@{upstream}" } else { "origin/main" }
+}
+
 /// What there is to ask of the names that are new since `base`, or since the last push.
 fn newly_named(root: &Path, base: &str) -> Option<naming::Asking> {
     let git = |a: &[&str]| git(root, a);
-    let there = |r: &str| run(root, "git", &["rev-parse", "--verify", "-q", r]).0;
-    let base = if !base.is_empty() { base } else if there("@{upstream}") { "@{upstream}" } else { "origin/main" };
-    there(base).then(|| naming::asking(root, &git, base))
+    let base = if base.is_empty() { pushed(root) } else { base };
+    run(root, "git", &["rev-parse", "--verify", "-q", base]).0.then(|| naming::asking(root, &git, base))
 }
 
 /// What is promised to those who rest on it, of which more is changed than the headers of the commits to be pushed tell.
 fn understated(root: &Path) -> Option<(&'static str, &'static str)> {
     let headers = git(root, &["log", "--no-merges", "--format=%s", "HEAD", "--not", "--remotes=origin"]);
     let there = |r: &str| run(root, "git", &["rev-parse", "--verify", "-q", r]).0;
-    let base = if there("@{upstream}") { "@{upstream}" } else { "origin/main" };
+    let base = pushed(root);
     if headers.is_empty() || !there(base) {
         return None;
     }
@@ -174,6 +178,7 @@ fn hook() -> i32 {
     let cache = root.join(".cache");
     let state = cache.join(format!("turn_{}.json", get("session_id")));
     let passed = cache.join("passed");
+    let unasked = cache.join("unasked");
     let load = || serde_json::from_str::<Value>(&read(&state)).unwrap_or(json!({}));
     let save = |v: &Value| {
         let _ = std::fs::create_dir_all(&cache);
@@ -202,7 +207,11 @@ fn hook() -> i32 {
             let deny = |reason: String| println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}));
             if d.pointer("/tool_input/subagent_type").and_then(|x| x.as_str()) == Some(naming::REVIEWER) {
                 // Whatever was written for the reviewer, it gets what the tool lays out: the one who gave the names has no word in it.
-                match newly_named(&root, "").filter(|a| !a.empty()) {
+                // Once it is pushed nothing is new since the last push: what was left unasked there is asked from where that push began.
+                let since = read(&unasked).trim().to_string();
+                let a = newly_named(&root, &since).filter(|a| !a.empty());
+                let _ = std::fs::remove_file(&unasked);
+                match a {
                     None => deny(line("INFO", &[("hook", "naming"), ("to_ask", "0")])),
                     Some(a) => {
                         let mut input = d["tool_input"].clone();
@@ -225,7 +234,12 @@ fn hook() -> i32 {
                 deny(line("FAIL", &[("hook", "guard"), ("denied", "push_understated"), ("changed", what), ("wanted", kind), ("run", &format!("sh cscl/run.sh compare origin/main {what}"))]));
             } else if guard::pushes(c) {
                 // What is new since the last push is named as it is generally called: this holds nothing back, it is only told.
-                let told = newly_named(&root, "").map_or(vec![], |a| a.told(&transcript()));
+                let named = newly_named(&root, "");
+                let seen = transcript();
+                if named.as_ref().map_or(false, |a| a.waits(&seen)) && !unasked.exists() {
+                    let _ = std::fs::write(&unasked, git(&root, &["rev-parse", pushed(&root)]));
+                }
+                let told = named.map_or(vec![], |a| a.told(&seen));
                 if !told.is_empty() {
                     out("PreToolUse", told.join("\n"));
                 }

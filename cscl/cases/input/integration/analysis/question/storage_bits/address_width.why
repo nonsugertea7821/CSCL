@@ -1,0 +1,1 @@
+storage.address[all] : storage.address { spelled_by(_, bits.octet) }

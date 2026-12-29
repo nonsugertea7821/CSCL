@@ -1,0 +1,1 @@
+onward[all] : storage.place { storage.located_by(_, storage.address { spelled_by(_, bits.string { bits.increments(bits.string, _) }) }) }

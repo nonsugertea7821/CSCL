@@ -4,7 +4,7 @@ import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Watcher
 
-/-! Lays the domains of this repository and those under cases/domain beside one another, reads them, and asks of them what they are for: what
+/-! Lays the domains of this repository and those under cases/input/integration/analysis/reading/login beside one another, reads them, and asks of them what they are for: what
 is said in sentences beside a source has to be that source, the program written out from its domain is run, and what was seen of it and of each
 of its commands is held against the domains. Then one thing at a time is put in that has to be refused. -/
 
@@ -33,7 +33,7 @@ def given' (dir : Path) : IO Unit := do
 def tree (place : Path) (name : String) : IO Path := do
   freshly (place / name)
   given' (place / name)
-  copyInto ("cases" / "domain") (place / name)
+  copyInto ("cases" / "input" / "integration" / "analysis" / "reading" / "login") (place / name)
   return place / name
 
 def edit (f : Path) (change : List String → List String) : IO Unit := do
@@ -77,7 +77,7 @@ def other (place : Path) (name dir source : String) (more : List (String × Stri
   let at' ← tree place name
   IO.FS.removeFile (at' / "program" / "program.cscl")
   if dir != "program" then IO.FS.rename (at' / "program") (at' / dir)
-  IO.FS.writeFile (at' / dir / source) (← IO.FS.readFile ("cases" / source))
+  IO.FS.writeFile (at' / dir / source) (← IO.FS.readFile ("cases" / "input" / "integration" / "program" / source))
   bared (at' / dir / "en.lexicon") more
   return at'
 
@@ -113,6 +113,9 @@ def checkedManifest (name : String) (file : Path) : IO (Array String) := do
   if digests.isEmpty || digests.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "source_without_digest"
   let mut out := #[s!"[INFO] manifest_of:{name} / type:{text (at' told ["_type"])} / subject:{inRow (named (at' told ["subject"]))} / predicate:{inRow [at' told ["predicateType"]]}"]
   for l in each (at' said ["dependencies"]) do out := out.push s!"[INFO] manifest_of:{name} / dependency:{text (at' l ["name"])} / domains:{inRow (named (at' l ["domains"]))}"
+  let ties := each (at' said ["dictionaries"])
+  if ties.isEmpty || ties.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "dictionary_without_digest"
+  out := out.push s!"[INFO] manifest_of:{name} / dictionaries:{inRow (ties.map (at' · ["name"]))}"
   return out.push s!"[INFO] manifest_of:{name} / sources:{inRow (named (at' said ["sources"]))} / unclaimed:{inRow (each (at' said ["unclaimed"]))} / assumptions:{inRow (each (at' said ["assumptions"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
 
 /-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/
@@ -132,7 +135,7 @@ def knownAnswers : IO (Array String) := do
 /-- Is what writing a program allocates within what is allowed for it? That is told of the input and the backend alone, and time is not. Where it
 is above, to make it less comes before what else there is to do; more is allowed only by who changes the number. -/
 def withinCeiling (program : String) (lines : Array String) : IO String := do
-  let some (_, ceiling, _) := (← ceilings).find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/allocations.txt"
+  let some (_, ceiling, _) := (← ceilings).find? (·.1 == program) | return s!"[FAIL] program:{program} / code:no_ceiling / file:cases/expectation/bound/allocations.txt"
   let some found := lines.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return s!"[FAIL] program:{program} / code:not_counted"
   return if found ≤ ceiling then s!"[OK] program:{program} / allocations_within:{ceiling}" else s!"[FAIL] program:{program} / code:above_ceiling / allocations:{found} / ceiling:{ceiling}"
 
@@ -171,7 +174,7 @@ def made (place : Path) : IO (Array String) := do
   -- One that takes the program, and none of the interpretations by which a file is made of it, is refused: it is told which there are.
   let bare := dir / "configuration" / "hello_bare"
   copyInto (dir / "configuration" / "hello_linux") bare
-  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { system_assembly.performs(_, hello.finish) }\n"
+  IO.FS.writeFile (bare / "runnable.cscl") "runnable = file.file { os_assembly.performs(_, hello.finish) }\n"
   -- What is refused leaves neither the file nor the manifest that stood there.
   let file := place / "hello_linux_7"
   let _ ← again ["write", bare.toString, file.toString]
@@ -184,8 +187,8 @@ def limit (place : Path) : IO (Array String) := do
   freshly dir
   copyInto (".." / "library" / "standard" / "number" / "number") (dir / "number")
   IO.FS.createDir (dir / "box")
-  for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "limit" / f))
-  let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "limit" / "below.why")}") ["FAIL", "why:", "hold_together"]
+  for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "input" / "integration" / "analysis" / "reading" / "box" / f))
+  let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "input" / "integration" / "analysis" / "reading" / "box" / "below.why")}") ["FAIL", "why:", "hold_together"]
   add (dir / "box" / "box.cscl") ["loose = box { sized(_, number.integer { number.below(_, number.integer) }) }"]
   return out ++ ((← askOf (dir / "box") "").filter failed).extract 0 1
 
@@ -243,14 +246,14 @@ def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UI
 /-- It goes back to where it was: it repeats what it is fed, one byte at a time, until there is no more. -/
 def echo (place : Path) : IO (Array String) :=
   told place "echo" [("finish", "finish"), ("to_turn", "rejoining"), ("to_finish", "outgoing"), ("leaving", "departing"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("ask", "ask"), ("turn", "turn")] fun file => do
-    let long := (← IO.FS.readBinFile ("cases" / "processor" / "watch.rs")) ++ (← IO.FS.readBinFile file)
+    let long := (← IO.FS.readBinFile ("tool" / "watch.rs")) ++ (← IO.FS.readBinFile file)
     #[("0", ByteArray.empty), ("256", ⟨(Array.range 256).map (·.toUInt8)⟩), ("long", long)].mapM fun (n, fed) => do
       return if ends (← ran file [] fed) fed (some 0) then s!"[OK] program:echo / fed:{n} / given_back:same" else s!"[FAIL] program:echo / fed:{n}"
 
 /-- It reads what it is told when it is started: it goes along it, a byte at a time, to the zero at its end. -/
 def tellIt (place : Path) : IO (Array String) :=
   told place "tell" [("finish", "finish"), ("to_judge", "rejoining"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("at_start", "starting"), ("at_byte", "parting")] fun file => do
-    let long := ((← IO.FS.readFile ("cases" / "tell.cscl")).dropEndWhile (· == '\n')).toString
+    let long := ((← IO.FS.readFile ("cases" / "input" / "integration" / "program" / "tell.cscl")).dropEndWhile (· == '\n')).toString
     let all ← #["", "x", "two words", long].mapM fun w => do
       let state := if ends (← ran file [w, "further"]) w.toUTF8 then ("[OK]", " / given_back:same") else ("[FAIL]", "")
       return s!"{state.1} program:tell / told:{w.utf8ByteSize}{state.2}"
@@ -333,7 +336,7 @@ def wrong (place : Path) (name file what : String) : IO (Array String) := do
 /-- What a program is to do is told in a domain of its own, and the program is an interpretation of it: one that does otherwise is not written. -/
 def specified (place : Path) (name : String) (gives : Nat) (leaving : String := " ") : IO (Array String) := do
   let at' ← tree place name
-  copyInto ("cases" / "specified") at'
+  copyInto ("cases" / "input" / "integration" / "program" / "hello") at'
   let dir := at' / "hello_assembly"
   IO.FS.writeFile (dir / "runnable.cscl") (← IO.FS.readFile (at' / "program" / "runnable.cscl"))
   bared (at' / "program" / "en.lexicon") []
@@ -351,7 +354,7 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "linux_executable.loaded {" s!"{genus} \{ executable_assembly.written(executable.image, _), linux_assembly.executes(linux.process, _),"))
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(executable.image, _), assembly_linux.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -383,10 +386,10 @@ def supplied (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] standing:{name} / refused:{if said.any failed then "yes" else "no"}" ++ (said.filter fun l => failed l || (l.splitOn "idle:").length > 1).map (·.replace s!"{dir}/" "")
   return out
 
-/-- An interpretation in a library is called by the two domains it joins, that of its library before the other; and it rests on both. -/
+/-- An interpretation in a library is called by the two domains it joins, that of its library after the other; and it rests on both. -/
 def joined (place : Path) : IO (Array String) := do
   let mut out := #[]
-  for name in ["box_crate", "crate_box", "box_start", "box_number"] do
+  for name in ["crate_box", "box_crate", "start_box", "number_box"] do
     let dir := place / s!"joined_{name}"
     freshly dir
     copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
@@ -439,8 +442,25 @@ def granted (place : Path) : IO (Array String) := do
 def shielded (place : Path) : IO (Array String) := do
   let dir := place / "shielded"
   freshly dir
-  for d in ["vault", "shop"] do copyInto ("cases" / "shielded" / d) (dir / d)
+  for d in ["vault", "shop"] do copyInto ("cases" / "input" / "integration" / "analysis" / "reading" / "shop" / d) (dir / d)
   return keep (← askOf (dir / "shop") "") ["FAIL", "record:went_round", "hold_together"]
+
+/-- A root in which the domains that describe the language stand under another name than that of their definition. -/
+def misdirected (place : Path) : IO (Array String) := do
+  let dir := place / "misdirected"
+  freshly dir
+  for d in ["domain/inner/layout", "library/standard/box/box"] do IO.FS.createDirAll (dir / d)
+  directoriesHeld dir
+
+/-- What is asked of the domains of the library: each directory of cases/input/integration/analysis/question has the name of a domain, and the questions that are put to it. -/
+def asked (of : String → Path) : IO (Array String) := do
+  let sorted (d : Path) : IO (Array Path) := return ((← d.readDir).map (·.path)).qsort (·.toString < ·.toString)
+  let mut out := #[]
+  for d in ← sorted ("cases" / "input" / "integration" / "analysis" / "question") do
+    let name := d.fileName.getD ""
+    let questions ← (← sorted d).mapM quoted
+    out := out ++ #[s!"[INFO] asked_of:{name}"] ++ keep (← askOf (of name) s!"why {", ".intercalate questions.toList}") ["FAIL", "why:", "hold_together"]
+  return out
 
 /-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
 def compared (place : Path) : IO (Array String) := do
@@ -464,6 +484,20 @@ def compared (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] compared:{name} / {((← versionDiff old.toString old new).back?.getD "").replace "[" "" |>.replace "]" ""}"
   return out
 
+/-- A number that no command takes, one that is not as wide as its command takes, half of a place that no command takes: with these the processor would
+read other commands than are told of. -/
+def misplaced (place : Path) (name code : String) (more : List String := []) : IO (Array String) := do
+  let (out, written) ← laid place name (("exit", "last") :: if more.isEmpty then [] else [("leap", "hurried")]) ([exiting] ++ more ++ [s!"code = {code}"])
+  return out.push s!"[INFO] program:{name} / written:{if written then "yes" else "no"}"
+
+/-- That there is one such piece in each file follows from there being one of the next: which of three are seen to follow, with one law left out. -/
+def singled (place : Path) (without : String) : IO (Array String) := do
+  let dir := place / s!"single_{without}" / "chain"
+  copyInto ("cases" / "input" / "integration" / "analysis" / "reading" / "chain") dir
+  edit (dir / "chain.cscl") (·.filter (!·.startsWith s!"{without} "))
+  let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
+  return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
+
 /-- So many commands in a row, sixteen in a word. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
   let parts := List.range (n / 16)
@@ -479,11 +513,10 @@ def jumpChain (n : Nat) : List (String × String) × List String :=
   (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"skip{i}", s!"skipping{c}")],
    (each.flatMap fun i =>
     [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
-     s!"skip{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
+     s!"skip{i} = assembly.preparing \{ assembly.before(_, assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }) }"]) ++
    [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
    each.flatMap fun i =>
-    [s!"once_{i + 1} = file.file[all] : file.file \{ assembly.piece_of[..1](telling{i}, _) }",
-     s!"goes_{i + 1} = skip{i}[all] : skip{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_skip{i}, _) }) }) }"])
+    [s!"goes_{i + 1} = assembly.hop \{ assembly.before(skip{i}, _) }[all] : assembly.hop \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_assembly.hop, _) }) }) }"])
 
 /-- What was last laid down of the cost of reading a domain. -/
 def latestAllocations (name : String) : IO (Option Nat) := do
@@ -497,8 +530,8 @@ def latestAllocations (name : String) : IO (Option Nat) := do
 
 /-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
 much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
-the square is 200. Both have their ceilings, in cases/growth.txt. -/
-def doublingTest (place : Path) (name : String) (least : Nat) (of' : Nat → List (String × String) × List String) : IO (Array String) := do
+the square is 200. Both have their ceilings, in cases/expectation/bound/growth.txt. -/
+def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat → List (String × String) × List String) : IO (Array String) := do
   let mut out := #[]
   let mut found : Array (Nat × Nat) := #[]
   for n in [least, 2 * least, 4 * least] do
@@ -507,15 +540,17 @@ def doublingTest (place : Path) (name : String) (least : Nat) (of' : Nat → Lis
     let at' ← other place own own "ending.cscl" (("exit", "last") :: nouns)
     edit (at' / own / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
     let said ← writtenOut (at' / own) (place / s!"{own}.out") ["FAIL", "allocations:"]
-    out := out ++ said.filter (has "FAIL")
+    out := out ++ said.filter failed
+    let gave := (← ran (place / s!"{own}.out") []).map (·.2.toNat)
+    if gave != some gives then out := out.push s!"[FAIL] growth:{own} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:write"
     let some forReading ← latestAllocations own | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:read"
     found := found.push (forReading, forWriting)
-  let limits := (← IO.FS.lines ("cases" / "growth.txt")).map (·.splitOn " ")
+  let limits := (← IO.FS.lines ("cases" / "expectation" / "bound" / "growth.txt")).map (·.splitOn " ")
   for (kind, l) in [("read", found.map (·.1)), ("write", found.map (·.2))] do
     let (a, b, c) := (l.getD 0 0, l.getD 1 0, l.getD 2 0)
     let (coefficient, ratio) := ((c - b) / (2 * least), 100 * (c - b) / (2 * (max 1 (b - a))))
-    let some [_, most, steepest] := limits.find? (·.head? == some s!"{name}:{kind}") | out := out.push s!"[FAIL] growth:{name} / of:{kind} / code:no_ceiling / file:cases/growth.txt"
+    let some [_, most, steepest] := limits.find? (·.head? == some s!"{name}:{kind}") | out := out.push s!"[FAIL] growth:{name} / of:{kind} / code:no_ceiling / file:cases/expectation/bound/growth.txt"
     let within := most.toNat?.any (coefficient ≤ ·) && steepest.toNat?.any (ratio ≤ ·)
     out := out.push (if within then s!"[OK] growth:{name} / of:{kind} / coefficient_within:{most} / when_doubled_within:{steepest}"
       else s!"[FAIL] growth:{name} / of:{kind} / code:above_ceiling / coefficient:{coefficient} / ceiling:{most} / when_doubled:{ratio} / ceiling:{steepest}")
@@ -530,15 +565,26 @@ def rehearse (place : Path) : IO (Array String) := do
   let fars := ["none", "end", "count", "under", "long", "short", "number", "home", "open", "into", "closed"]
   let system := "login_system/interpretation.cscl"
   let all : List (IO (Array String)) :=
-    [said at' "processor" "processor" "law", said at' "assembly_processor" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
+    [said at' "cpu" "cpu" "law", said at' "cpu_assembly" "interpretation" "does", said at' "login" "need" "need", said at' "login_system" "interpretation" "interpretation",
      -- The parts of the backend, by what each takes and gives; where their files stand is held against it by the tool.
      do return (keep (← askOf (of "lean") "") ["FAIL", "hold_together"]).map fun l => s!"[INFO] domain:lean / {l.replace "[INFO] " ""}",
-     do return keep (← askOf (of "processor") s!"why {← quoted ("cases" / "processor" / "gets.why")}, {← quoted ("cases" / "processor" / "keeps.why")}") ["FAIL", "why:"],
+     asked of,
+     -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
+     -- no domain there is, one of which nothing is expected, and an expectation of nothing.
+     directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
+     casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
-     specified place "met" 0, specified place "unmet" 7, specified place "unborne" 7 "interpretation_3", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 16 linearChain, doublingTest place "jumps" 2 jumpChain] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+     misplaced place "stray" "assembly.four { assembly.given(_, 7), assembly.before(_, exit) }",
+     misplaced place "narrow" "assembly.mov_di { assembly.before(_, assembly.one { assembly.given(_, 7), assembly.before(_, exit) }) }",
+     misplaced place "alone" "assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, leap) }) }"
+      ["leap = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, exit) }) }) }",
+       "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
+       "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
+     specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
+     echo place, tellIt place, pair place, doublingTest place "chain" 32 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }"]

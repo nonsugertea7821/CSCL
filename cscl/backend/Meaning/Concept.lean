@@ -86,7 +86,56 @@ structure Entry where
   successor : Bool := false
   /-- Is it the word for a number that comes before another? -/
   order : Bool := false
+  /-- The texts it has and the one it is told by, as they are looked for in others, where it was made by itself. -/
+  told : Option (List String) := none
+  /-- The number it is the numeral of: it is said by that alone, and stays folded. -/
+  numeral : Option Nat := none
   deriving Inhabited
+
+/-- How numbers are written as things of a domain: a row of digits, the lowest first. `rests` goes to the row without the lowest digit, `sets`
+to a mark if that digit is 1, and `next` to the row for the next number. -/
+structure Numerals where
+  row : Name
+  rests : Name
+  sets : Name
+  next : Name
+  deriving Inhabited
+
+def Text.all : Text → List String
+  | .noun t => [t]
+  | .mark t => [t]
+  | .rule _ => []
+  | .relation y n o => y :: n :: (o.map fun (a, b) => [a, b]).getD []
+
+/-- Texts by the characters they begin with: what a text can begin with is found by going along it, however many there are. -/
+structure Trie where
+  size : Nat := 1
+  next : PersistentHashMap (Nat × Char) Nat := {}
+  ends : PersistentHashMap Nat (List String) := {}
+  deriving Inhabited
+
+/-- `of` is what stands there for the text `t`. -/
+def Trie.insert (m : Trie) (t of : String) : Trie :=
+  if t.isEmpty then m else
+  let (m, i) := t.toList.foldl (init := (m, 0)) fun (m, i) c => match m.next.find? (i, c) with
+    | some j => (m, j)
+    | none => ({ m with size := m.size + 1, next := m.next.insert (i, c) m.size }, m.size)
+  let l := (m.ends.find? i).getD []
+  if l.contains of then m else { m with ends := m.ends.insert i (of :: l) }
+
+partial def Trie.starts (m : Trie) (cs : List Char) (i : Nat := 0) (found : List String := []) : List String :=
+  let found := ((m.ends.find? i).getD []) ++ found
+  match cs with
+  | [] => found
+  | c :: cs => match m.next.find? (i, c) with
+    | some j => m.starts cs j found
+    | none => found
+
+/-- All pieces of a text of up to three characters. -/
+def grams (t : String) : List String :=
+  let cs := t.toList.toArray
+  let l := (List.range cs.size).flatMap fun i => [1, 2, 3].filterMap fun n => if i + n ≤ cs.size then some (String.ofList (cs.extract i (i + n)).toList) else none
+  (l.foldl (init := (({} : Std.HashSet String), ([] : List String))) fun (seen, l) g => if seen.contains g then (seen, l) else (seen.insert g, g :: l)).2
 
 /-- All words that were made, in their order, and where in it each name stands first. -/
 structure Book where
@@ -96,6 +145,14 @@ structure Book where
   sayings : Std.HashMap UInt64 (List Name) := {}
   /-- How a word is written before some others, and the word itself. -/
   sounds : Array (String × String) := #[]
+  /-- Where the words stand that have a certain text, and by what is seen of it in a text: the text itself, or another form of it. -/
+  having : PersistentHashMap String (List Nat) := {}
+  begins : Trie := {}
+  /-- Where the words stand in whose texts a piece is seen, and how many; and those of which that is not known. -/
+  within : PersistentHashMap String (Nat × List Nat) := {}
+  unshown : List Nat := []
+  /-- Was it found out how a word is written after texts were looked at? Then what is seen in them does not hold any more. -/
+  stale : Bool := false
   deriving Inhabited
 
 def Book.push (b : Book) (e : Entry) : Book where
@@ -107,11 +164,37 @@ def Book.push (b : Book) (e : Entry) : Book where
   sounds := match e.name, e.text with
     | .str (.str .anonymous "sound") w, some (.rule r) => ((r.splitOn " ")[1]?.map fun s => b.sounds.push (s, w)).getD b.sounds
     | _, _ => b.sounds
+  having := ((e.text.map Text.all).getD []).foldl (init := b.having) fun m t => m.insert t (b.all.size :: (m.find? t).getD [])
+  begins := match e.name, e.text with
+    | .str (.str .anonymous kind) key, some (.rule r) => if ["many", "single", "bare"].contains kind then b.begins.insert r key else b.begins
+    | _, t => ((t.map Text.all).getD []).foldl (init := b.begins) fun m t => m.insert t t
+  within := ((e.told.getD []).flatMap grams).eraseDups.foldl (init := b.within) fun m g =>
+    let (n, l) := (m.find? g).getD (0, [])
+    m.insert g (n + 1, b.all.size :: l)
+  unshown := if e.told.isSome || (e.form.isNone && (e.text.map Text.all).getD [] == []) then b.unshown else b.all.size :: b.unshown
+  stale := b.stale || (match e.name with | .str (.str .anonymous "sound") _ => !b.within.isEmpty | _ => false)
 def Book.append (b : Book) (l : Array Entry) : Book := l.foldl Book.push b
 instance : Coe (Array Entry) Book := ⟨Book.append {}⟩
 instance : HAppend Book (Array Entry) Book := ⟨Book.append⟩
 def Book.entry? (b : Book) (n : Name) : Option Entry := (b.places[n]?).bind (b.all[·]?)
-def Book.filter (b : Book) (p : Entry → Bool) : Book := b.all.filter p
+def Book.numeral? (b : Book) (n : Name) : Option Nat := (b.entry? n).bind (·.numeral)
+def Book.withoutNumerals (b : Book) (ws : Array Name) : Array Name := ws.filter fun w => (b.numeral? w).isNone
+/-- The words at these places, in their order. -/
+def Book.standing (b : Book) (l : List Nat) : Array Entry :=
+  let l := l.toArray.qsort (· < ·)
+  (l.zipIdx.filter fun (n, i) => i == 0 || l[i - 1]? != some n).filterMap fun (n, _) => b.all[n]?
+/-- The words with which a text can begin, in one of their forms. -/
+def Book.starting (b : Book) (cs : List Char) : Array Entry := b.standing ((b.begins.starts cs).flatMap fun t => (b.having.find? t).getD [])
+/-- The words in which one of these texts can be seen: no other has it. `none` where that cannot be told. -/
+def Book.showing (b : Book) (ts : List String) : Option (Array Entry) :=
+  if b.stale || ts.any (·.isEmpty) then none else
+  let least (t : String) : List Nat :=
+    let size := min 3 t.length
+    let found := ((grams t).filter (·.length == size)).map fun g => (b.within.find? g).getD (0, [])
+    (found.tail.foldl (fun x y => if y.1 < x.1 then y else x) (found.headD (0, []))).2
+  some (b.standing (b.unshown ++ ts.flatMap least))
+/-- Some of the words, for what they mean: they have no texts there, so nothing can be read or told with them. -/
+def Book.filter (b : Book) (p : Entry → Bool) : Book := (b.all.filter p).map fun e => { e with text := none, told := none }
 
 initialize entries : SimplePersistentEnvExtension Entry Book ←
   registerSimplePersistentEnvExtension { addEntryFn := Book.push, addImportedFn := fun a => a.foldl (· ++ ·) {} }
@@ -128,6 +211,25 @@ def inLexicon (env : Environment) (n : Name) : Option Text :=
 
 def Book.text? (b : Book) (n : Name) : Option Text := (b.entry? n).bind (·.text)
 def Book.form? (b : Book) (n : Name) : Option (Name × List Dif) := (b.entry? n).bind (·.form)
+/-- How numbers are written as things of this kind, if the dictionary of their domain tells it. -/
+def Book.numeralsOf (b : Book) (row : Name) : Option Numerals :=
+  -- A dictionary knows a word by its domain and its own name.
+  let known := match row with | .str home own => .str (.mkSimple (match home with | .str _ d => d | _ => "")) own | n => n
+  match b.text? (`numeral ++ known) with
+  | some (.rule r) => match (r.splitOn " ").map (row.getPrefix ++ .mkSimple ·) with
+    | [rests, sets, next] => some { row, rests, sets, next }
+    | _ => none
+  | _ => none
+/-- How many digits a number is written with: those of a byte, or of two. What is above them is not told. -/
+def digitsOf (n : Nat) : Nat := if n < 256 then 8 else 16
+/-- What is told of the row for `n`, as far as so many digits. `top`: what is told of the last one as well. -/
+def Book.rowOf (b : Book) (w : Numerals) (n digits : Nat) (top : List Dif := []) : List Dif :=
+  let mark := (((b.entry? w.sets).bind (·.ends)).map (·.2)).getD .anonymous
+  let digit (i : Nat) : Dif := .mk (if n.testBit i then .some else .no) w.sets false (.word mark)
+  let rec above (i : Nat) : Nat → List Dif
+    | 0 => digit i :: top
+    | k + 1 => [digit i, .mk .some w.rests false (.con w.row (above (i + 1) k))]
+  above 0 (digits - 1)
 /-- The text of a word of the grammar. Lean has none of its own: all come from the dictionary. -/
 def Book.mark (b : Book) (m : String) : String := match b.text? (`Mark ++ m.toName) with
   | some (.mark t) => t

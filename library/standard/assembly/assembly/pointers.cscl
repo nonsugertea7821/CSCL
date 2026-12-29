@@ -1,4 +1,6 @@
 awaits, judges, denies, lands = morphism(piece, number.integer)
+mistrusts, ends_at, exceeds, hides, covers = morphism(piece, number.integer)
+
 one_choice = goer[all] : piece { awaits[1](_, number.integer) }
 one_judge  = piece[all] : piece { judges[..1](_, number.integer), denies[..1](_, number.integer), lands[..1](_, number.integer) }
 first    = hop { before(offering, _) }
@@ -23,7 +25,6 @@ awaits_1 = hop { before(_, high { before(_, jumping) }) }[all] : piece { awaits(
 awaits_2 = first[all] : piece { awaits(_, number.integer { denies(piece { before(_, _piece) }, _) }) }
 awaits_3 = second[all] : piece { awaits(_, number.integer { judges(_piece, _) }) }
 
-mistrusts, ends_at, exceeds, hides, covers = morphism(piece, number.integer)
 mistrusts_2 = piece { before(piece { mistrusts(_, 6), fills[0](_, 6), fills[0](_, 17) }, _) }[all] : piece { mistrusts(_, 6) }
 mistrusts_3 = piece { goes_to(piece { mistrusts(_, 6), awaits[0](_, 3) }, _) }[all] : piece { mistrusts(_, 6) }
 aimed_1 = looking[all] : piece { mistrusts[0](_, 6) }

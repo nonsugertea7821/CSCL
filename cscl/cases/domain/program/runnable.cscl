@@ -1,1 +1,0 @@
-runnable = linux_executable.loaded { executable_assembly.entered(_, code) }

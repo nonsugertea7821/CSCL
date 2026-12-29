@@ -1,0 +1,3 @@
+loaded = assembly_executable.loadable { assembly_linux.executes(linux.process, _) }
+met    = assembly_executable.entrance { assembly.piece_of(_, loaded) }
+run    = met[all] : met { assembly_linux.starts_with(linux.process { assembly_linux.executes(_, file.file { assembly_executable.entered(_, _met) }) }, _) }

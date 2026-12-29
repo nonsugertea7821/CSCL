@@ -1,0 +1,1 @@
+storage.direct { storage.reaches(_, storage.cell { storage.holds(_, storage.content) }) }[all] : storage.read { storage.yields(_, storage.content { encoded_by(_, bits.octet) }) }

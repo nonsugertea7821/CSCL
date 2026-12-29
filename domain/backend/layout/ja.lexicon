@@ -34,3 +34,35 @@ noun settling "設定" of domain
 noun contested "競合" of domain
 verb employs "使用" suru after o turned ga
 noun supplied "提供済" of relation
+noun case "テストケース"
+noun suite "テストスイート"
+verb belongs_to "属" suru after ni turned ga
+verb targets "対象と" suru after o turned ga
+verb judges "判定" suru after o turned ga
+verb limits "制限" suru after o turned ga
+verb expects "期待" suru after o turned ga
+noun genus "類"
+verb assembles "構成" suru after o turned ga
+verb queries "質問" suru after ni turned ga
+verb produces "書き出" su after o turned ga
+verb displays "表示" suru after o turned ga
+noun input "入力の" of suite
+noun unit "単体の" of suite
+noun integration "結合の" of suite
+noun reading "読み取りの" of suite
+noun question "質問の" of suite
+noun program "プログラムの" of suite
+noun expectation "期待値の" of suite
+noun exact "一致の" of suite
+noun bound "上限の" of suite
+noun given "入力となる" of case
+noun standing "一致を求める" of case
+noun division "分割"
+noun axis "軸"
+noun kind "種"
+noun count "個数"
+verb follows "従" u after ni turned ga
+verb allows "許" su after o turned ga
+noun analysis "解析の" of suite
+verb locates "配置" suru after o turned ga
+noun layout "配置を定める" of domain

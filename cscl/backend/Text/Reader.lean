@@ -30,6 +30,10 @@ partial def Book.place (b : Book) (out : List Name) : Target → Target
   | .outer _ n => .outer (((out.drop 1).findIdx? fun g => (b.above g).contains n).map (· + 1) |>.getD 0) n
   | t => t
 partial def Book.placeDif (b : Book) (out : List Name) : Dif → Dif
+  | .mk q r u (.lit n) =>
+    -- A number that is said of what is no number is the numeral for it.
+    let home := (((b.entry? r).bind (·.ends)).map fun (x, y) => (if u then x else y).getPrefix).getD .anonymous
+    .mk q r u (if (b.numeral? (home ++ .mkSimple (toString n))).isSome then .word (home ++ .mkSimple (toString n)) else .lit n)
   | .mk q r u t => .mk q r u (b.place out t)
 end
 
@@ -145,17 +149,17 @@ partial def Book.readOnly (b : Book) (cs : List Char) (w : Reading) : List (List
       | _, _ => none
 /-- Words that say of what kind a thing is, said by themselves: "is locked". -/
 partial def Book.kinds (b : Book) (cs : List Char) : List (Name × List Char) :=
-  b.all.toList.filterMap fun e => match e.text with
+  (b.starting cs).toList.filterMap fun e => match e.text with
     | some (.noun t) => ((b.rule "single" t).bind (b.eat · cs)).map (e.name, ·)
     | _ => none
 partial def Book.nouns (b : Book) (cs : List Char) : List (Name × List Char) :=
-  b.all.toList.filterMap fun e => match e.text with
+  (b.starting cs).toList.filterMap fun e => match e.text with
     | some (.noun t) => ((b.eat t cs).or (b.eat (b.many t) cs)).map (e.name, ·)
     | _ => none
 /-- Verbs: the morphism, whether it is seen from its other end, and whether it is denied. -/
 partial def Book.verbs (b : Book) (cs : List Char) (w : Reading) : List ((Name × Bool × Bool) × List Char) :=
   let one (y : String) := if w.bare then b.eat ((b.rule "bare" y).getD (b.many y)) cs else (b.eat y cs).or (b.eat (b.many y) cs)
-  b.all.toList.flatMap fun e => match e.text with
+  (b.starting cs).toList.flatMap fun e => match e.text with
     | some (.relation y n o) =>
       let two (u : Bool) (y n : String) := ((one y).map ((e.name, u, false), ·)).toList ++ (if w.bare then [] else ((b.eat n cs).or (b.eat (b.many n) cs)).map ((e.name, u, true), ·) |>.toList)
       two false y n ++ (match o with
@@ -284,7 +288,7 @@ def Book.tell (b : Book) (g : Name) (ds : List Dif) : Except String String := do
 /-- Can `s` be cut into texts of the book, those left out for which `without` holds? -/
 partial def Book.cuts (b : Book) (s : List Char) (without : Entry → Bool := fun _ => false) : Bool :=
   let from' (t : String) := ((after? t s).map (b.cuts · without)).getD false
-  s.isEmpty || b.all.any fun e => (match e.text with
+  s.isEmpty || (b.starting s).any fun e => (match e.text with
     | some (.noun t) | some (.mark t) => from' t
     | some (.relation y n o) => from' y || from' n || o.any fun (a, c) => from' a || from' c
     | some (.rule _) | none => false) && !without e

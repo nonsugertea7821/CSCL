@@ -51,7 +51,7 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
         continue
       let s : Statement := { norm := false, all := true, denied := false, subject := .word m, says := .word n }
       -- What has a case against it is not proved, so a long look for one would change nothing.
-      if (b.without facts none s 1).isSome then continue
+      if (b.without facts none s 2).isSome then continue
       let near ← bearing facts s
       unless near.isEmpty do
         if let some g ← grounds near (← s.term) then return some (n, m, g)

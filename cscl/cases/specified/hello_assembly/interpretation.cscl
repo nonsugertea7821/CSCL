@@ -1,5 +1,0 @@
-closes_as = morphism(assembly.piece, hello.ending)
-telling   = assembly.four { assembly.before(assembly.mov_di, _) }
-interpretation_1 = assembly.piece[all] : assembly.piece { closes_as[..1](_, hello.ending) }
-interpretation_2 = telling[all] : telling { closes_as(_, hello.ending { hello.gives(_, number.integer) }) }
-interpretation_3 = telling[all] : telling { closes_as(_, hello.ending { hello.gives(_, number.integer { assembly.given(_telling, _) }) }) }

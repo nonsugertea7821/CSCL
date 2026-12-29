@@ -1,0 +1,1 @@
+direct { reaches(_, cell { holds(_, content) }) }[all] : direct { yields(_, content) }

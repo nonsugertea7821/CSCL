@@ -2,8 +2,8 @@ import Lean
 
 /-! The notation: what stands in a source, told by its marks and not by its words, so that it cannot be taken for a natural language.
 `=` gives a name; `{ }` holds differentiae, all of which hold; `( )` holds what a word is applied to, `_` there is the thing itself; `[ ]` holds
-how many; `:` says that what is on its left is what is on its right. There are no reserved words: `must`, `not`, `all` and the others are tied to
-words of Lean by the dictionary. -/
+how many; `:` says that what is on its left is what is on its right. No word is known here. Which are reserved is settled by the
+dictionary alone: those it ties to words of Lean (`object`, `must`, `all` and the others). No domain can give one of them another meaning. -/
 
 set_option autoImplicit false
 

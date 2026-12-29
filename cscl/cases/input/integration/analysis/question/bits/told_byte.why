@@ -1,0 +1,1 @@
+octet { sets(_, bit) }[all] : odd { rests_on(_, string { rests_on(_, string) }) }

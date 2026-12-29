@@ -28,6 +28,9 @@ syntax (name := adjectiveEntry) &"adjective " ident ppSpace str ident &" after "
 syntax (name := degreeEntry) &"degree " ident ppSpace str : cscl_entry
 syntax (name := sayEntry) &"say " ident ":" ident,+ : cscl_entry
 
+/-- How a number is written as a thing of this kind: what leads to the row without the lowest digit, what tells that this digit is 1, and what
+leads to the row for the next number. -/
+syntax (name := numeralEntry) &"numeral " ident &" by " ident ident ident : cscl_entry
 /-- What comes after what. -/
 syntax (name := orderEntry) &"order " ident ":" ident,+ : cscl_entry
 /-- What stands between two words. -/
@@ -209,6 +212,11 @@ def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
   | ``orderEntry =>
     let ms := (stx.getArg 3).getSepArgs.map (·.getId.toString)
     newRule "order" key (" ".intercalate ms.toList)
+  | ``numeralEntry =>
+    let b : Book := entries.getState env
+    if (b.text? (`numeral ++ name)).isSome then throwError "[FAIL] entry:{key} / code:entry_twice / kind:numeral"
+    let said := " ".intercalate ([3, 4, 5].map fun i => (stx.getArg i).getId.toString)
+    modifyEnv (entries.addEntry · { name := `numeral ++ name, text := some (.rule said) })
   | ``gapEntry => newRule "gap" "words" (text 1)
   | ``soundEntry => newRule "sound" (text 1) s!"{text 3} {text 4}"
   | ``sameEntry => newRule "same" (text 1) (text 3)

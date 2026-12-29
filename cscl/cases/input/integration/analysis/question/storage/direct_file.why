@@ -1,0 +1,1 @@
+direct[all] : direct { aims_at[0](_, place { lies_in(_, file) }) }

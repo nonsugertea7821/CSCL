@@ -1,0 +1,4 @@
+begins   = os_assembly.begun[all] : os_assembly.begun { assembly_executable.entered(file.file { assembly.piece_of(_os_assembly.begun, _) }, _) }
+answered = os.ending[all] : os.ending { os_calling.serves(linux.exiting, _) }
+hosted   = executable_linux.loaded { os_assembly.performs(_, os.ending) }
+starting = assembly_linux.opening { assembly.piece_of(_, hosted) }

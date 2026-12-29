@@ -26,16 +26,20 @@ def make (e : Entry) (cmd : Syntax) (object := false) : CommandElabM Unit := do
   modifyEnv (digests.addEntry · (e.name, seen))
   elabCommand cmd
   if (words.getState (← getEnv)).contains e.name then
+    let mut told := (e.text.map Text.all).getD []
+    if let some (g, ds) := e.form then
+      match (sofar.push e).tell g ds with
+      | .ok s => told := s :: told
+      | .error m => setEnv before; throwError "[FAIL] word:{e.name} / code:{m}"
+    let e := { e with told := some (told.map sofar.normal) }
     modifyEnv (entries.addEntry · e)
     let b : Book := entries.getState (← getEnv)
-    if let some (g, ds) := e.form then
-      if let .error m := b.tell g ds then setEnv before; throwError "[FAIL] word:{e.name} / code:{m}"
     if e.text.isSome then
       if let some (n, m) := b.broken e then
         setEnv before; throwError "[FAIL] word:{e.name} / code:breaks_earlier_word / of:{n} / code_there:{m}"
     try
-      warnEmpty e
-      if let some n ← sameByProof e then throwError "[FAIL] word:{e.name} / code:same_by_proof / as:{n}"
+      let found ← warnEmpty e
+      if let some n ← sameByProof e found then throwError "[FAIL] word:{e.name} / code:same_by_proof / as:{n}"
     catch x => setEnv before; throw x
   else unless errors do setEnv before
 

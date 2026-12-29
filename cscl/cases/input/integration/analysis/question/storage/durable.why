@@ -1,0 +1,1 @@
+survivor { renews(_, cell { holds(_, content) }) }[all] : survivor { holds(_, content) }

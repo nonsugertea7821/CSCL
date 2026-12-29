@@ -47,8 +47,8 @@ def Book.narrowed (b : Book) (near : Array Record) (r : Record) : Array Record :
 
 /-- The words and the statements with each sentence that is spoken of as one thing. -/
 def Book.quoting (b : Book) (rs : Array Record) : Book × Array Record :=
-  let forms := b.all.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.flatMap Dif.plainly).getD []
-  let plain := forms ++ rs.toList.flatMap fun r => r.what.subject.plainly ++ r.what.says.plainly
+  let forms := b.all.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.foldr (Dif.plainly · ·) []).getD []
+  let plain := NameSet.ofList (rs.foldr (fun r more => r.what.subject.plainly (r.what.says.plainly more)) forms)
   let ((words, told), quotes) := (do
     let words ← b.all.mapM fun e => do match e.form with
       | some (g, ds) => return { e with form := some (g, ← ds.mapM (Dif.quoted b plain)) }
@@ -67,13 +67,39 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   let nears ← rs.mapM fun r => return (← bearing (laws.filter (·.name != r.name)) r.what).push r
   -- What goes round in a ring has no case that is built from one thing on; it may have a small one.
   let (b, told) := whole.quoting rs
-  let small (near : Array Record) (r : Record) : Bool :=
-    (FiniteModel.find b (near.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []).isSome
+  let sight := b.sight
+  let deepened (rs : Array Record) : Array Statement := rs.map fun q => { q.what with subject := b.deep q.what.subject, says := b.deep q.what.says }
+  let small (near : Array Record) (deep : Array Statement) (r : Record) : Option PartialModel := Id.run do
+    -- Few laws bear on a small case. So it is built beside none but what `r` says, and of the others only those are taken in that fail in what was built.
+    let mut few := near.filter (·.name == r.name)
+    let mut in' := near.map (·.name == r.name)
+    for _ in near do
+      let some (w, a) := FiniteModel.solve b (few.map (·.what)) (fun w => do return [Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))]) []
+        | return none
+      let d := w.case a r.what.subject
+      let failing := (Array.range near.size).filter fun i => sight.holdsIn d deep[i]! != some true
+      if failing.isEmpty then return some d
+      -- What fails though it was taken in cannot be told apart this way.
+      if failing.any (in'[·]!) then return none
+      for i in failing do in' := in'.set! i true; few := few.push near[i]!
+    return none
   let as (r : Record) := (told.find? (·.name == r.name)).getD r
-  let looks ← (rs.zip nears).mapM fun (r, near) => return (r, ← meteredTask fun _ =>
-    let (r, near) := (as r, near.map as)
+  -- Records that speak of the same things have the same laws beside them, so a case that was built for one often serves another. To look at one costs
+  -- little beside building it. They are kept by what kind of thing they were built for.
+  let mut built : Std.HashMap Name (Array PartialModel) := {}
+  let mut looks : Array (Record × Task (Array Record)) := #[]
+  for (r, near) in rs.zip nears do
+    let (r', near') := (as r, near.map as)
+    let deep := deepened near'
+    let subject := b.deep r'.what.subject
+    let kind := (b.flat r'.what.subject).1
+    let serves (d : PartialModel) : Bool :=
+      ((List.range d.elements.size).any fun i => sight.counts d subject i [] == some true) && deep.all fun s => sight.holdsIn d s == some true
+    if (built.getD kind #[]).any serves then continue
     -- A small case is looked for first: whether there is one is soon known, and where many laws bear on it none may be built from one thing on.
-    if small near r || (b.modelFor near (b.seen r.what)).isSome then #[] else b.narrowed near r)
+    match small near' deep r' with
+    | some d => built := built.insert kind ((built.getD kind #[]).push d)
+    | none => looks := looks.push (r, ← meteredTask fun _ => if (b.modelFor near' (b.seen r'.what)).isSome then #[] else b.narrowed near' r')
   let mut clashes : Array (Array Record) := #[]
   let mut open' : Array Record := #[]
   for (r, look) in looks do

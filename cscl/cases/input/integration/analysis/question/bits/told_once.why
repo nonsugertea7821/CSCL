@@ -1,0 +1,1 @@
+octet { sets(_, bit), rests_on(_, even) }[all] : string { increments[..1](_, string) }

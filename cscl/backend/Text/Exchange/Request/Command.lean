@@ -24,6 +24,10 @@ namespace Cscl
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
   (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
 
+/-- Holds where the cases of the checks stand against the layout. -/
+elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
+  casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
+
 @[command_elab shapeCmd] def elabShape : CommandElab
   | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
     let started ← allocations
@@ -64,6 +68,8 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
           let stmts ← readSigned text path `shape_stmt
           for (s, l) in stmts do
             try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+          for (names, l) in ← lateImports (stmts.map fun (s, l) => (s, l)) do
+            logErrorAt p m!"{file}line:{l} / [FAIL] code:import_after_own / names:[{names}] / wanted:front_of_file"
           for n in commentLines (← sign "remark") text do
             let near := stmts.find? fun (_, l) => n ≤ l
             logErrorAt p m!"[FAIL] {file}line:{n} / code:comment{← readBack (near.map (·.1))}"
@@ -135,7 +141,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
         for l in clashes do logErrorAt k m!"[FAIL] of:{k.getId} / code:clashes / between:{names l}"
         unsettled := unsettled ++ left
       logInfo m!"[INFO] of:{k.getId} / reconciled:{of.size} / unsettled:{names unsettled}"
-    let (e, ws) := (← getEnv, words.getState (← getEnv))
+    let (e, ws) := (← getEnv, (entries.getState (← getEnv) : Book).withoutNumerals (words.getState (← getEnv)))
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
     logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"
@@ -149,13 +155,13 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
     unless facts.isEmpty do
       let there (w : FiniteModel) := facts.toList.mapM fun r => do return Constraint.or (← (w.things r.what.subject).mapM (w.fits r.what.subject))
       let b : Book := entries.getState (← getEnv)
-      let beside ← b.satisfiableByParts facts
-      let found := match FiniteModel.find b (facts.map (·.what)) there [] with
-        | some (n, _) => s!"yes / size:{n}"
-        | none => if beside || b.satisfiable facts then "yes" else
+      -- One small case for each of them settles it. One case of all of them at once grows with all, so it is looked for only where that does not.
+      let found ← if ← b.satisfiableByParts facts then pure "yes" else match FiniteModel.find b (facts.map (·.what)) there [] with
+        | some (n, _) => pure s!"yes / size:{n}"
+        | none => if b.satisfiable facts then pure "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
           let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject).isNone
-          s!"unknown / no_case_of:{names none'}"
+          pure s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}{if w.isSome then "" else supposing}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
     for q in asked do
@@ -246,7 +252,7 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
     inside space
     let size := (words.getState (← getEnv)).size
     setEnv env
-    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if twice then "read_twice" else "read"
+    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if ls.isSome then "list" else if twice then "read_twice" else "read"
     logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 

@@ -10,46 +10,73 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
-/-- Where it is told what may stand where. -/
+/-- Where it is told what may stand where. Reading starts here, so this is known beforehand; what is read tells the names
+of all directories, its own too, and that has to be this one. -/
 def layoutAt : System.FilePath := ".." / "domain" / "backend" / "layout"
 
-/-- One domain: its name, and its files in the order in which they are read. -/
+/-- The directories, by what they show: an object of the layout has one of its name, and a species stands in that of its genus. So a directory is called
+as what stands in it is defined, and has another name when that has. The suites stand where the cases are, or those of one's own at the top. -/
+def layoutWays : IO (List (String × String)) := do
+  let mut found : List (String × String) := []
+  for l in (← IO.FS.readFile (layoutAt / "layout.cscl")).splitOn "\n" do
+    let [names, what] := l.splitOn " = " | continue
+    let names := (names.splitOn ",").map fun (n : String) => n.trimAscii.toString
+    if what.trimAscii.toString == "object" then found := names.map (fun n => (n, if n == "suite" then "" else n)) ++ found
+    else if what.endsWith "}" && (what.splitOn " : ").length == 1 then
+      if let some (_, above) := found.find? (·.1 == (what.splitOn " {").headD "") then
+        found := names.map (fun n => (n, if above.isEmpty then n else s!"{above}/{n}")) ++ found
+  return found
+
+/-- The directory of what a word of the layout stands for. -/
+def wayTo (word : String) : IO String := do
+  match (← layoutWays).find? (·.1 == word) with
+  | some (_, way) => return way
+  | none => throw <| .userError s!"[FAIL] file:layout.cscl / code:no_word / wanted:{word}"
+
+/-- What a directory stands in, if its way from there is this one. -/
+def beneath (dir : System.FilePath) (way : String) : Option System.FilePath := (way.splitOn "/").reverse.foldlM (init := dir) fun p step =>
+  if p.fileName == some step then some (p.parent.getD ".") else none
+
+/-- One domain: its name, and its files in the order in which they are read. By where these stand: the library that supplies it, by where that comes from and
+its name; whether it describes the language itself; and whether it settles what one file is made of, which program and which interpretation of each domain. -/
 structure Domain where
   name : String
   files : Array (String × String)
-
-/-- Where the domains stand that one may rest on, and what is above them all. `domain` has those of one's own, and `library` those of
-each library, by where it comes from and its name: `library/standard/number/number`; `domain/backend` has those that describe the language itself; `configuration` has one for each file
-that is made, on which nothing rests; the words are those of `layout.cscl`. What stands in neither has beside it all there is. -/
-def placesOf (domain : System.FilePath) : IO (System.FilePath × Array System.FilePath) := do
-  let near := domain.parent.getD "."
-  let up := near.parent.getD "."
-  let over := up.parent.getD "."
-  if up.fileName == some "library" then throw <| .userError s!"[FAIL] place:{domain} / code:not_in_a_library / wanted:library/source/library/domain"
-  let root := if near.fileName == some "domain" || near.fileName == some "configuration" then some up else if over.fileName == some "library" then some (over.parent.getD ".")
-    else if near.fileName == some "backend" && up.fileName == some "domain" then some (up.parent.getD ".") else none
-  let some root := root | return (near, #[near])
-  let libraries := root / "library"
-  let within (p : System.FilePath) : IO (Array System.FilePath) := do
-    if ← p.isDir then (← p.readDir).map (·.path) |>.filterM (·.isDir) else return #[]
-  let there := (← (← within libraries).mapM within).flatten.qsort fun a b => a.toString < b.toString
-  return (root, ← (#[root / "domain", root / "domain" / "backend", root / "configuration"] ++ there).filterM fun p => p.isDir)
+  library : Option String
+  inner : Bool
+  settling : Bool
 
 /-- What a place is called: `domain`, or where a library comes from and its name. -/
-def placeName (p : System.FilePath) : String :=
+def placeName (p : System.FilePath) : IO String := do
   let (name, source) := (p.fileName.getD "", p.parent.getD ".")
-  if (source.parent.bind (·.fileName)) == some "library" then s!"{source.fileName.getD ""}/{name}" else name
+  return if (beneath (source.parent.getD ".") (← wayTo "library")).isSome then s!"{source.fileName.getD ""}/{name}" else name
+
+/-- The domain in a directory, of which these are the files. -/
+def Domain.at' (dir : System.FilePath) (files : Array (String × String)) : IO Domain := do
+  let near := dir.parent.getD "."
+  let source := near.parent.getD "."
+  let supplied := (beneath (source.parent.getD ".") (← wayTo "library")).isSome
+  return { name := dir.fileName.getD "", files, library := if supplied then some s!"{source.fileName.getD ""}/{near.fileName.getD ""}" else none,
+           inner := (beneath near (← wayTo "backend")).isSome, settling := (beneath near (← wayTo "configuration")).isSome }
+
+/-- Where the domains stand that one may rest on, and what is above them all. `domain` has those of one's own, and `library` those of
+each library, by where it comes from and its name; one species of domain describes the language itself; `configuration` has one for each file that is made, on
+which nothing rests; the words are those of `layout.cscl`. What stands in none has beside it all there is. -/
+def placesOf (domain : System.FilePath) : IO (System.FilePath × Array System.FilePath) := do
+  let near := domain.parent.getD "."
+  let library ← wayTo "library"
+  let own ← ["domain", "backend", "configuration"].mapM wayTo
+  let source := near.parent.getD "."
+  if (beneath source library).isSome then throw <| .userError s!"[FAIL] place:{domain} / code:not_in_a_library / wanted:{library}/source/library/domain"
+  let some root := (own.findSome? (beneath near)).orElse fun _ => beneath (source.parent.getD ".") library | return (near, #[near])
+  let within (p : System.FilePath) : IO (Array System.FilePath) := do
+    if ← p.isDir then (← p.readDir).map (·.path) |>.filterM (·.isDir) else return #[]
+  let there := (← (← within (root / library)).mapM within).flatten.qsort fun a b => a.toString < b.toString
+  return (root, ← ((own.map fun (w : String) => root / w).toArray ++ there).filterM fun p => p.isDir)
 
 /-- The places among these in which a domain of this name stands. -/
 def standing (places : Array System.FilePath) (name : String) : IO (Array System.FilePath) :=
   places.filterM fun p => (p / name).isDir
-
-/-- The library that supplies a domain, by where its files stand: where it comes from, and its name. -/
-def Domain.library (d : Domain) : Option String := do
-  let near ← (← (← d.files[0]?).1 |> System.FilePath.mk |>.parent).parent
-  let source ← near.parent
-  guard ((← source.parent).fileName == some "library")
-  return s!"{← source.fileName}/{← near.fileName}"
 
 /-- The domains that were read into this environment, or into one it goes on from: the name, what was in the files, and what came of them. -/
 initialize kept : SimplePersistentEnvExtension (String × UInt64 × Source) (Array (String × UInt64 × Source)) ←
@@ -61,15 +88,5 @@ initialize modelsKept : SimplePersistentEnvExtension (String × PartialModel × 
 /-- What is said of how sources are laid out, read before any domain: it has words of its own. -/
 initialize laidDownFor : SimplePersistentEnvExtension (Book × Array Record) (Array (Book × Array Record)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
-
-/-- What the directory of a domain stands in. -/
-def Domain.near (d : Domain) : Option System.FilePath := (d.files[0]?).bind fun f => (System.FilePath.mk f.1).parent.bind (·.parent)
-
-/-- Does it describe the language itself, by where its files stand? -/
-def Domain.inner (d : Domain) : Bool :=
-  d.near.any fun n => n.fileName == some "backend" && (n.parent.bind (·.fileName)) == some "domain"
-
-/-- Does it settle what one file is made of, by where its files stand: which program, and which interpretation of each domain? -/
-def Domain.settling (d : Domain) : Bool := d.near.any (·.fileName == some "configuration")
 
 end Cscl

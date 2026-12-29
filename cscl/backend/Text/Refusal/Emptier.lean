@@ -45,17 +45,25 @@ def saysNothing (e : Entry) : CommandElabM Bool := do
     always e fun xs => `(@$(mkCIdent e.name) $xs*)
 
 /-- Does the word hold of nothing at all, as when its differentia go against each other? -/
-def neverHolds (e : Entry) : CommandElabM Bool := do
-  if e.form.isSome then if let (b, [t]) := Book.folded (entries.getState (← getEnv)) [.word e.name] then if (b.findModel t).isSome then return false
-  always e fun xs => `(¬ @$(mkCIdent e.name) $xs*)
+def neverHolds (e : Entry) : CommandElabM (Bool × Option (PartialModel × Nat)) := do
+  if e.form.isSome then if let (b, [t]) := Book.folded (entries.getState (← getEnv)) [.word e.name] then if let some m := b.findModel t then
+    -- Only where no sentence was put in the place of one it speaks of is it a model of the word as it stands.
+    return (false, if t matches .word _ then some m else none)
+  return (← always e fun xs => `(¬ @$(mkCIdent e.name) $xs*), none)
 
-/-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. -/
-def warnEmpty (e : Entry) : CommandElabM Unit := do
+/-- A word is no surer than the words it reaches, so the warning goes on to every word built on an empty one. Gives the model that was found of
+it, so that it is not built again. -/
+def warnEmpty (e : Entry) : CommandElabM (Option (PartialModel × Nat)) := do
+  let mut found := none
   let t := (← getConstInfo e.name).type
   -- A morphism is declared between things that there can be, and nothing more is said of it: some are joined by it in one case, and none in another.
   unless e.ends.isSome && e.form.isNone do if t.isForall && t.getForallBody.isProp then
-    let code ← if ← saysNothing e then pure (some "says_nothing")
-      else if ← neverHolds e then pure (some "never_holds") else pure none
+    let mut code := none
+    if ← saysNothing e then code := some "says_nothing"
+    else
+      let (never, model) ← neverHolds e
+      found := model
+      if never then code := some "never_holds"
     -- Nothing can be such a thing, or the differentia adds nothing to the genus: the word is refused.
     if code == some "never_holds" || (code.isSome && e.form.isSome) then
       throwError "[FAIL] word:{e.name} / code:{code.get!}"
@@ -66,5 +74,6 @@ def warnEmpty (e : Entry) : CommandElabM Unit := do
   let far := reach env (words.getState env) e.name
   let hit := (emptyWords.getState env).filter far.contains
   unless hit.isEmpty do logWarning m!"[WARN] word:{e.name} / code:built_on_empty / reaches:{hit}"
+  return found
 
 end Cscl

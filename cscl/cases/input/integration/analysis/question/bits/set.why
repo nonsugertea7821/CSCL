@@ -1,0 +1,1 @@
+string { increments(even { rests_on(_, string) }, _) }[all] : odd { rests_on(_, string) }

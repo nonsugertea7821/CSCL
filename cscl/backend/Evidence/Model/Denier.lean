@@ -40,7 +40,6 @@ partial def Sight.ways (b : Sight) (t : Target) : List Target := match t with
         | _ => none
       | _ => none
     let same := (same.getD []).filter fun t => match t with | .con _ ds => !ds.any (fun | .mk .some _ _ t => t.against b | _ => false) | _ => true
-    (same.flatMap b.ways) ++
     -- All that is told of the numbers one line goes to is met by one number.
     let ofNumber : Dif → Option (Name × Target × Bool) := fun (.mk q r u t) =>
       if u || b.isGiven r || b.isWord t || !(q == .no || q == .some) || !(match t with | .lit _ => true | t => b.numeric t) then none else some (r, t, q == .some)
@@ -49,7 +48,15 @@ partial def Sight.ways (b : Sight) (t : Target) : List Target := match t with
       match b.edgesOf ((told.filter (·.1 == r)).map (·.2)) with | [] => none | ns => some (r, ns)
     let ds := ds.filter fun d => !(ofNumber d).any fun (r, _) => lines.any (·.1 == r)
     let first := lines.foldl (init := [[]]) fun ls (r, ns) => ls.flatMap fun l => ns.map fun n => l ++ [Dif.mk .some r false (.lit n)]
-    (ds.foldl (init := first) fun ls d => ls.flatMap fun l => ((dif d).map ([·]) ++ two d).map (l ++ ·)).map (.con g)
+    let choices : List (List (List Dif)) := first :: ds.map fun d => (dif d).map ([·]) ++ two d
+    -- All ways of all of them together are as many as their product. Where that is much, one is chosen at a time and the others stay as they were
+    -- told: then they are as many as their sum.
+    -- The one told of already is then left as it is too: to look at all else again for each way it is not so grows as a power of how deep it goes.
+    let few := (choices.map (·.length)).foldl (· * ·) 1 ≤ (400 : Nat)
+    let all := if few then choices.foldl (init := [[]]) fun ls l => ls.flatMap fun k => l.map (k ++ ·) else
+      let told := first.headD [] :: ds.map ([·])
+      told.flatten :: choices.zipIdx.flatMap fun (l, i) => l.map fun k => (told.set i k).flatten
+    (if few then same.flatMap b.ways else same) ++ all.map (.con g)
   | t => [t]
 where
   -- Two numbers are any two, so the first two will do.
@@ -61,7 +68,8 @@ where
       if b.isWord t || b.isGiven r || b.numeric t || (match t with | .con .. => false | _ => true) then [d] else
       if q == .no then
         let (g, es) := b.flat t
-        ((es.flatMap Dif.denials).flatMap fun e => (b.ways (.con g [e])).map fun t => .mk .some r u t) ++ [.mk .some r u (.word g), d]
+        -- That there is none at all is the least there is to build, so it comes first: only the first few of all ways are looked at.
+        d :: ((es.flatMap Dif.denials).flatMap fun e => (b.ways (.con g [e])).map fun t => .mk .some r u t) ++ [.mk .some r u (.word g)]
       else if q == .some then (b.ways t).map fun t => .mk .some r u t
       else [d]
 
@@ -125,11 +133,23 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
     | _ => []
   | t => [t]
 
+/-- The first `n` of what `f` gives for all of these, where no more of it is made than is taken. -/
+def upTo {α β : Type} (n : Nat) (f : α → List β) : List α → List β
+  | [] => []
+  | x :: xs => if n == 0 then [] else
+    let ys := (f x).take n
+    ys ++ upTo (n - ys.length) f xs
+
+/-- Every way in which `s` does not hold. It is the same whichever statements are to hold, so it is told once for all of them. -/
+def Book.startsOf (b : Book) (s : Statement) : List Target := (b.against s).flatMap b.sight.ways
+
 /-- A case in which `rs` hold and `s` does not, built from what breaks `gone`. -/
-@[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : m (Option PartialModel) :=
+@[specialize] def Book.withoutM {m : Type → Type} [Monad m] (stop : m Bool) (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40)
+    (starts : List Target := b.startsOf s) : m (Option PartialModel) :=
   let rules := Book.rules rs b
   let seen := b.sight
-  let starts := (b.against s).flatMap seen.ways
+  -- Of each kind of case only so many are looked at.
+  let many := tries * 10
   -- What breaks the statement, also with what a rule then asks for: there the rest can be told.
   let wider (t : Target) : List Target := match t with
     | .con g ds => rules.filterMap fun (s, es) =>
@@ -143,16 +163,16 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
     -- Any case will do, so those are tried too that another statement speaks of; and a number is looked for in the case of something else.
     | none => if b.numeric s.subject then rs.toList.filterMap fun r => if b.numeric r.what.subject then none else some [r.what.subject] else
       starts :: rs.toList.map fun r => match b.deep r.what.subject with
-        | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
+        | .con g ds => upTo many (fun (t : Target) => t.telling g ds) starts
         | _ => []
-    | some r => ((against r).map fun (v : Target) => (seen.ways v).flatMap fun (v : Target) => match v with
-      | .con g ds => starts.flatMap fun (t : Target) => t.telling g ds
-      | _ => [])
+    | some r => ((against r).map fun (v : Target) => upTo many (fun (v : Target) => match v with
+      | .con g ds => upTo many (fun (t : Target) => t.telling g ds) starts
+      | _ => []) (seen.ways v))
   -- Told together first, and the numbers chosen then. These are larger, so they are looked at last.
-  let more : List (List Target) := match gone with
+  let more (_ : Unit) : List (List Target) := match gone with
     | none => []
     | some r => (against r).map fun (v : Target) => match v with
-        | .con g ds => ((near ++ far).flatMap fun (t : Target) => t.telling g ds).flatMap seen.ways
+        | .con g ds => upTo many seen.ways ((near ++ far).flatMap fun (t : Target) => t.telling g ds)
         | _ => []
   let sight := b.sight
   let whole := rules.map fun (s, ds) => (b.deep s, ds.map b.deepDif)
@@ -176,7 +196,7 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
   -- Of what there is at most one, all that is told of it is told together; what is told against itself is not built.
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
   let sorted (told : List (List Target)) := told.flatMap fun ts =>
-    let ts := ((ts.take (tries * 10)).map (Target.joined one)).filter fun t => !b.cannotBe (one · false) t
+    let ts := ((ts.take many).map (Target.joined one)).filter fun t => !b.cannotBe (one · false) t
     (ts.foldl (fun out t => if out.any t.beq then out else out ++ [t]) []).take tries
   -- As it is built; or, where several numbers would do, with another one in one place. Each is built once.
   let rec look (ts : List (Target × Bool)) (built : List PartialModel) : m (Option PartialModel) := match ts with
@@ -195,7 +215,7 @@ def Book.ofNumber (b : Book) (ns : List Nat) (t : Target) : List Target := match
   let search (told : List (List Target)) := look ((sorted told).flatMap fun t => [(t, false), (t, true)]) []
   do
     if let some d ← search told then return some d
-    search more
+    search (more ())
 
 def Book.without (b : Book) (rs : Array Record) (gone : Option Record) (s : Statement) (tries : Nat := 40) : Option PartialModel :=
   Id.run (b.withoutM (pure false) rs gone s tries)

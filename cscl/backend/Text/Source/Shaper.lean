@@ -2,6 +2,9 @@ import Meaning.Element
 import Text.Source
 import Text.Source.Namer
 import Meaning.Statement
+import Evidence.Trait.Digester
+import Evidence.Proposition.Translator
+import Text.Refusal.Keeper
 
 /-! Takes what is written with the marks and gives the concept or the statement it is. -/
 
@@ -63,6 +66,20 @@ def fitsEnd (stx : Syntax) (link want n : Name) : CommandElabM Unit := do
   unless (Book.above (entries.getState (← getEnv)) n).contains want do
     throwErrorAt stx "[FAIL] code:wrong_kind / at:{link.said} / expected:{want.said} / found:{n.said}"
 
+/-- The word for the number `n` as a thing of the kind `row`: made where it is first written, and there for all that come after. -/
+def numeralWord (at' : Syntax) (w : Numerals) (n : Nat) : CommandElabM Name := do
+  let name := w.row.getPrefix ++ .mkSimple (toString n)
+  let b : Book := entries.getState (← getEnv)
+  if (b.entry? name).isSome then return name
+  if 65535 < n then throwErrorAt at' "[FAIL] code:number_out_of_bounds / number:{n} / limit:65535"
+  let ds := b.rowOf w n (digitsOf n)
+  let m : Digests := digests.getState (← getEnv)
+  modifyEnv (digests.addEntry · (name, m.word w.row ds))
+  elabCommand (← `(@[word] def $(mkIdent (`_root_ ++ name)) := fun x => $(← conTerm w.row ds (← `(x)) 1)))
+  unless (words.getState (← getEnv)).contains name do throwErrorAt at' "[FAIL] code:not_a_word / name:{name.said}"
+  modifyEnv (entries.addEntry · { name, form := some (w.row, ds), numeral := some n, told := some [] })
+  return name
+
 mutual
 /-- `out`: what the braces around this one speak of, the nearest first. -/
 partial def shapeCon (stx : Syntax) (out : List Name := []) : CommandElabM Target := do
@@ -113,6 +130,10 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
     if let some h := genus? t then fitsEnd stx r b h
     if let .lit _ := t then
       let book : Book := entries.getState (← getEnv)
+      if let some w := (book.above b).findSome? book.numeralsOf then if let .lit n := t then
+        unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
+        let name ← numeralWord stx w n
+        return qs.map fun q => .mk q r turned (.word name)
       unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.said} / expected:{b.said} / found:{← wordFor ``Number}"
       unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
   return qs.map fun q => .mk q r turned t

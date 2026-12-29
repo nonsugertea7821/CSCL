@@ -1,3 +1,5 @@
+tops  = morphism(piece, file.byte)
+
 one   = piece { starts(_, file.byte { takes(_piece, _), stops(_piece, _) }) }
 two   = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.zero { stops(_piece, _) }) }) }
 four  = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.zero { file.followed_by(_, file.zero { file.followed_by(_, file.zero { stops(_piece, _) }) }) }) }) }
@@ -8,7 +10,6 @@ mov_di  = one { given(_, 191) }
 mov_ax  = one { given(_, 184) }
 syscall = piece { starts(_, file.byte { file.worth(_, 15), file.followed_by(_, file.byte { file.worth(_, 5), stops(_piece, _) }) }) }
 
-tops  = morphism(piece, file.byte)
 double = piece { starts(_, file.byte { takes(_piece, _), file.followed_by(_, file.byte { tops(_piece, _), stops(_piece, _) }) }) }
 popping = piece { starts(_, file.byte { stops(_piece, _), file.worth(_, 91) }) }
 lowering = piece { starts(_, file.byte { file.worth(_, 255), file.followed_by(_, file.byte { stops(_piece, _), file.worth(_, 203) }) }) }
@@ -34,3 +35,4 @@ saving = piece { starts(_, file.byte { file.worth(_, 73), file.followed_by(_, fi
 restoring = piece { starts(_, file.byte { file.worth(_, 76), file.followed_by(_, file.byte { file.worth(_, 137), file.followed_by(_, file.byte { stops(_piece, _), file.worth(_, 198) }) }) }) }
 ranging = piece { starts(_, file.byte { file.worth(_, 246), file.followed_by(_, file.byte { file.worth(_, 6), file.followed_by(_, file.byte { stops(_piece, _), file.worth(_, 224) }) }) }) }
 stepping = piece { starts(_, file.byte { file.worth(_, 72), file.followed_by(_, file.byte { file.worth(_, 255), file.followed_by(_, file.byte { stops(_piece, _), file.worth(_, 198) }) }) }) }
+vaulting = piece { starts(_, file.byte { file.worth(_, 255), file.followed_by(_, file.byte { file.worth(_, 36), file.followed_by(_, file.byte { file.worth(_, 37), file.followed_by(_, file.byte { file.worth(_, 40), file.followed_by(_, file.byte { file.worth(_, 1), file.followed_by(_, file.byte { file.worth(_, 64), file.followed_by(_, file.byte { file.worth(_, 0), stops(_piece, _) }) }) }) }) }) }) }) }

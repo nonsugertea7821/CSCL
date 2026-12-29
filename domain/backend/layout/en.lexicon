@@ -34,3 +34,35 @@ noun settling "settling" of domain
 noun contested "contested" of domain
 verb employs "employ" s
 noun supplied "supplied" of relation
+noun case "case" with plural
+noun suite "suite" with plural
+verb belongs_to "belong" s before to
+verb targets "target" s
+verb judges "judge" s
+verb limits "limit" s
+verb expects "answer" s before for
+noun genus "genus"
+verb assembles "assemble" s
+verb queries "quer" ies
+verb produces "produce" s
+verb displays "display" s
+noun input "input" of suite
+noun unit "unit" of suite
+noun integration "integration" of suite
+noun reading "reading" of suite
+noun question "question" of suite
+noun program "program" of suite
+noun expectation "expectation" of suite
+noun exact "exact" of suite
+noun bound "bound" of suite
+noun given "given" of case
+noun standing "standing" of case
+noun division "division"
+noun axis "axis"
+noun kind "kind"
+noun count "count"
+verb follows "follow" s
+verb allows "allow" s
+noun analysis "analysis" of suite
+verb locates "locate" s
+noun layout "layout" of domain

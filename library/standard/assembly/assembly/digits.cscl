@@ -1,17 +1,8 @@
-turns = morphism(piece, number.integer)
-one_turn  = piece[all] : piece { turns[..1](_, number.integer) }
-from_none = opening[all] : file.byte { file.slots(_, 0), file.pages(_, 0) }
+begins_at = morphism(piece, bits.string)
 
-topped   = file.byte { tops(piece { turns(_, number.integer) }, _) }
 one_top  = file.byte[all] : file.byte { tops[..1](piece, _) }
 one_tops = piece[all] : piece { tops[..1](_, file.byte) }
-filled_2 = topped[all] : file.byte { file.worth(_, number.integer { turns(piece { tops(_, _file.byte) }, _) }) }
-
-final_in  = ended[all] : file.file { file.finals(_, file.byte { stops(piece { ends_with(_file.file, _) }, _) }) }
-
-slot_of, page_of = morphism(piece, number.integer)
-one_slot = piece[all] : piece { slot_of[..1](_, number.integer), page_of[..1](_, number.integer) }
-begun_1  = piece[all] : piece { slot_of(_, number.integer { file.slots(file.byte { starts(_piece, _) }, _) }) }
-begun_2  = piece[all] : piece { page_of(_, number.integer { file.pages(file.byte { starts(_piece, _) }, _) }) }
-gone_1   = goer[all] : piece { given(_, number.integer { slot_of(piece { goes_to(_piece, _) }, _) }) }
-gone_2   = goer[all] : piece { turns(_, number.integer { page_of(piece { goes_to(_piece, _) }, _) }) }
+filled_2 = file.byte { tops(piece { given(_, bits.string) }, _) }[all] : file.byte { file.worth(_, bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { bits.rests_on(bits.string { given(piece { tops(_, _file.byte) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }) }
+one_begin = piece[all] : piece { begins_at[..1](_, bits.string) }
+begun    = piece[all] : piece { begins_at(_, bits.string { file.stands_at(file.byte { starts(_piece, _) }, _) }) }
+gone     = goer[all] : piece { given(_, bits.string { begins_at(piece { goes_to(_piece, _) }, _) }) }

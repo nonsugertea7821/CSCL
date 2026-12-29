@@ -25,7 +25,7 @@ Windows では `sh cscl/run.sh` の代わりに `cscl\run.cmd` を使います�
 ```bash
 git clone https://github.com/nonsugertea7821/CSCL.git
 cd CSCL
-sh cscl/run.sh domain library/standard/processor/processor
+sh cscl/run.sh domain library/standard/cpu/cpu
 ```
 
 最後の命令は、CPU の働きを書いた領域を読んで確かめます。初回は、Lean の取得と本体の組み立てで数分かかります。`hold_together:yes` が出れば、使えます。
@@ -61,7 +61,7 @@ sh cscl/run.sh domain domain/account
 
 ```
 [OK] record:no_entry / every session is a session which belongs to no locked account
-[INFO] facts:1 / hold_together:yes / size:1
+[INFO] facts:1 / hold_together:yes
 ```
 
 書いたことから、別のことが出るかを問えます。5 回失敗した口座でも同じか。2 回ではどうか。
@@ -113,11 +113,13 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 「終わる」が OS のどの依頼に当たり、その依頼が CPU のどの命令になるかは、`library/standard/` の解釈に書いてあります。
 
-`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違ってもほぼ同じ値になります（同じ計算機での差は 0.01% 未満）。リポジトリの検査は、書き出し、領域を 1 つ読むこと、質問への答え、記録の突き合わせの計算量を、`cscl/cases/allocations.txt` の上限と比べ、超えたら落とします。行に数が 2 つあるものは、固定の分と、読んだ語 1 つごとの分です。`why` だけは、答えが出た時点で残りの仕事を打ち切るので、同じ入力でも値が変わります。
+`allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違ってもほぼ同じ値になります（同じ計算機での差は 0.01% 未満）。リポジトリの検査は、書き出し、領域を 1 つ読むこと、質問への答え、記録の突き合わせの計算量を、`cscl/cases/expectation/bound/allocations.txt` の上限と比べ、超えたら落とします。行に数が 2 つあるものは、固定の分と、読んだ語 1 つごとの分です。`why` だけは、答えが出た時点で残りの仕事を打ち切るので、同じ入力でも値が変わります。
 
-増え方も確かめます。命令の数（16・32・64）と分岐の数（2・4・8）を倍にしながら読み取りと書き出しの計算量を測り、1 つ増えるごとの計算量（比例係数）と、大きさを倍にしたときにその係数が何倍になるか（100 分の 1 単位。比例なら 100、2 乗なら 200）を、`cscl/cases/growth.txt` の上限と比べます。
+増え方も確かめます。命令の数（16・32・64）と分岐の数（2・4・8）を倍にしながら読み取りと書き出しの計算量を測り、1 つ増えるごとの計算量（比例係数）と、大きさを倍にしたときにその係数が何倍になるか（100 分の 1 単位。比例なら 100、2 乗なら 200）を、`cscl/cases/expectation/bound/growth.txt` の上限と比べます。
 
-書き出したときの `unclaimed` は、付けていない保証です。`assumptions` は、確かめずに信じている法則です。その法則を外しても書き出すバイト列は同じなのに、外すと、その法則かほかの領域の法則が成り立つと言えなくなるものを指します。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`linux_assembly.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
+部品がファイルに高々 1 つであることは、法則に書かなくても、次に来る部品が 1 つであることから導きます（`Sight.single`）。使う前提は、各部品の前に来るものは高々 1 つ、続く部品は同じファイルに入る、部品の入るファイルは高々 1 つ、の 3 つです。次の部品の中身は見ません。導ける法則を書くと、`already_follows` と告げます。
+
+書き出したときの `unclaimed` は、付けていない保証です。`assumptions` は、確かめずに信じている法則です。その法則を外しても書き出すバイト列は同じなのに、外すと、その法則かほかの領域の法則が成り立つと言えなくなるものを指します。自分で書いた解釈もここに出ます。Linux が CPU の上でプログラムをどう始めるか（`assembly_linux.at_first` など）も、そのプログラムが頼っているものだけがここに出ます。ライブラリを取ってきたら、まずここを見てください。`domain` で読むだけのときは、自分の語を間に挟んで遠回しに言われた仮定は出ません。
 
 実行ファイルの隣には、`hello.manifest.json` のようなマニフェストも置きます。形は [in-toto の Statement v1](https://in-toto.io/Statement/v1) です。署名は付いていません。書き出しが断られたときは、どちらも残りません。
 
@@ -126,19 +128,20 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `subject` | 実行ファイルの名前と SHA-256 |
 | `dependencies`・`sources` | 使ったライブラリの領域と、自分の領域。それぞれのソースの SHA-256 も付く |
 | `unclaimed` | ライブラリに定義があるが、このプログラムには付けていない保証 |
+| `dictionaries` | 読むのに使った辞書と、その SHA-256。予約語を Lean のものに結ぶ行も辞書にある。その結び付きは、確かめずに信じている |
 | `assumptions` | 確かめずに信じている法則 |
 | `interpretations` | 読み込んだ領域にある解釈の法則（2 つ以上の領域にまたがる法則）のすべて。プログラムに効いたものだけではない |
 | `definition` | 書き出した定義の名前 |
 
 解釈そのものが現実と合っているかは、道具には確かめられません。マニフェストは、ファイルをどう作ったかだけを語り、動かしてどうだったかは語りません。構成（`configuration/` の領域）を `domain` で読むと、まだ試していない解釈の法則が `untested` に出ます。領域やライブラリは単独では動かないので、それだけを読んだときは出ません。ライブラリの解釈は、`untested_in` に領域の名前だけを出します。`fit` で渡した「起きないはずのこと」を断った法則は、`untested` から外れます。思ったとおりに動かないときは、解釈を見直してください。
 
-共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/specified/`](cscl/cases/specified/) と、次の 3 つです。
+共通の語で書けるのは、今は「数を渡して終わる」ことだけです。読み書きや繰り返しは、命令の 1 つ上の高さ（`library/standard/assembly/assembly`）で書きます。そのときは、何をするものかを 1 つの領域に、命令の並びとその解釈を別の領域に書きます。仕様に反するプログラムも、空の場所を使うなどの安全でないプログラムも、書き出す前に断ります。例は [`cscl/cases/input/integration/program/hello/`](cscl/cases/input/integration/program/hello/) と、次の 3 つです。
 
 | 原稿 | すること |
 |---|---|
-| [`cscl/cases/echo.cscl`](cscl/cases/echo.cscl) | 標準入力を、尽きるまで標準出力に写す（繰り返しと分かれ道） |
-| [`cscl/cases/tell.cscl`](cscl/cases/tell.cscl) | 渡された引数を書く（文字の列を終わりまで辿る） |
-| [`cscl/cases/pair.cscl`](cscl/cases/pair.cscl) | 2 つの引数を `:` でつないで書く（呼び出しと、ファイルの中の文字） |
+| [`cscl/cases/input/integration/program/echo.cscl`](cscl/cases/input/integration/program/echo.cscl) | 標準入力を、尽きるまで標準出力に写す（繰り返しと分かれ道） |
+| [`cscl/cases/input/integration/program/tell.cscl`](cscl/cases/input/integration/program/tell.cscl) | 渡された引数を書く（文字の列を終わりまで辿る） |
+| [`cscl/cases/input/integration/program/pair.cscl`](cscl/cases/input/integration/program/pair.cscl) | 2 つの引数を `:` でつないで書く（呼び出しと、ファイルの中の文字） |
 
 ### 命令の一覧
 
@@ -191,7 +194,18 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `[ ]` | いくつか。`[0]` `[1]` `[1..]` `[..3]`。種差で省くと 1 つ以上 |
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
 
+予約語は、辞書（`cscl/dict/lean.cscl`）が `tie` で Lean のものに結ぶ 9 語だけです。意味は辞書が決めるので、どの領域も自分の語として定義できず、定義すると `reserved_word` で断ります。領域の語ではないので、`number.integer` のような領域名は付けません。ほかの語は、`if` や `def` のような他の言語の予約語も含めて、自由に使えます。
+
+| 予約語 | 役目 |
+|---|---|
+| `object`、`morphism` | 対象と射を取り込む |
+| `sentence`、`number` | 文と数を、`object` として取り込む |
+| `successor`、`magnitude` | 数の間の「次」と「大小」を、`morphism` として取り込む |
+| `all`、`not`、`must` | すべて、否定、そうであるべき |
+
 - 語は、前に置いたものだけを使える。ほかの領域の語は `login.state` のように領域名を付け、自分の領域の語には付けない。
+- `object` と `morphism` の行（`sentence`・`number` なども）は、ファイルの冒頭に集める。中身をほかの語で言えない、外から取り込むものだから。自分の定義や法則より後にあると `import_after_own` で断る。`morphism` の両端に、同じファイルで定義した語は使えない（その類を使い、狭めたいことは法則で言う）。
+- 数字は、`number` の領域では数そのもの、ビット列を取る所ではビット列の略記として読む（256 未満は 8 桁、それ以上は 16 桁）。どのビット列の略記にするかは、辞書が `numeral string by rests_on sets increments` で言う。
 - コメントは書けない。名前とコメントを消して区別が消えるなら、種差が足りていない。
 - 辞書の 1 項目は、1 つの形態素。
 - 1 つの語が一度に使う語は 7 つまで、辿って届く語は 59 まで。
@@ -209,29 +223,31 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
-| `cscl/cases/` | 検査の入力と、期待する結果 |
+| `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
-領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`system` には `linux_system` と `windows_system` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。
+領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければ断ります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
 
 標準ライブラリは、OS を替えたら変わるか、CPU を替えたら変わるかで分けてあります。両方で変わるもの（終わる依頼の番号など）は、どちらの領域にも入れず、解釈に置きます。
 
 | ライブラリ | 言うこと |
 |---|---|
-| `system` | プログラムが頼むこと。OS の名は出ない |
+| `os` | プログラムが OS に頼むこと。どの OS かは出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
 | `linux`、`windows` | その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
 | `file` | ファイルと、その中のバイト。CPU も OS も出ない |
-| `processor`、`assembly` | CPU の働きと、命令 |
+| `storage` | 記憶域。書くと何が変わり、書かないときと電源断のあとに何が残るか。種は、名前で見つかるか（`file` と `memory`。`memory` は番地で直接読め、読んだときの中身が得られる）、書ける場所があるか（`writable` と `read_only`）、電源断を越えて残るか（`durable` と `volatile`）で分かれる。`ram` と `rom` はその組み合わせ |
+| `cpu`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
+| `bits` | ビット列。いちばん下のビット（`sets`）と、それを除いた残りの列（`rests_on`）で表し、1 を足すとそれぞれがどうなるかを言う。幅は残りの列をたどれる回数（`octet` は 8、`double` は 16）。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
 | `number` | 数 |
 
 ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。
 
 - ライブラリと同じ名前の領域（`library/standard/linux/linux`）
-- その領域から依存先の領域への解釈。名前は `自分_相手`（`library/standard/linux/linux_system`）
+- その領域から依存先の領域への解釈。名前は `相手_自分`（`library/standard/linux/os_linux`）
 
 ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の始域か終域の少なくとも片方は、自分の `object` でなければなりません。始域も終域もほかの領域の `object` である `morphism` は、解釈に置きます。ライブラリが宣言する `morphism` は、どれも、その領域の法則の少なくとも 1 つに使われていなければなりません。法則が何も言わない `morphism` で概念を分けても、何も違いが出ないからです。自分の領域では断らず、`idle` に出します。
 

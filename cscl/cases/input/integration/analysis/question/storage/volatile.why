@@ -1,0 +1,1 @@
+later { crosses(_, outage), renews(_, cell { holds(_, content) }) }[all] : later { holds(_, content) }

@@ -200,6 +200,11 @@ impl Asking {
         self.of.is_empty()
     }
 
+    /// Is there something to ask that was not answered yet?
+    pub fn waits(&self, transcript: &str) -> bool {
+        !self.empty() && answer(transcript, &self.question).is_none()
+    }
+
     /// What is told of the names. It only warns: a term that does not fit is no fault of the name.
     pub fn told(&self, transcript: &str) -> Vec<String> {
         let new = self.of.len() + self.short + self.left;

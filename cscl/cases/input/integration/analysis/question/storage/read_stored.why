@@ -1,0 +1,1 @@
+read { reaches(_, cell { holds(_, content { stores(write, _) }) }) }[all] : read { yields(_, content { stores(write, _) }) }

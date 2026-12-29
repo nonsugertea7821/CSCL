@@ -38,11 +38,6 @@ def Book.holdsIn (b : Book) (d : PartialModel) (s : Statement) : Option Bool :=
 def Sight.allHold (sight : Sight) (d : PartialModel) (rs : List Record) : Option Bool := rs.allM fun r => sight.holdsIn d r.what
 def Book.allHold (b : Book) (d : PartialModel) (rs : List Record) : Option Bool := b.sight.allHold d rs
 
-/-- How many things and numbers it speaks of. -/
-partial def Target.parts : Target → Nat
-  | .con _ ds => ds.foldl (fun n (.mk _ _ _ t) => n + t.parts) 1
-  | _ => 1
-
 mutual
 /-- What is told, with "some" in place of "no". -/
 partial def Target.unbarred : Target → Target
@@ -61,6 +56,17 @@ def Book.cases (b : Book) (rs : Array Record) : List (Target × List Dif) :=
   heads.filterMap fun (g, ds) =>
     let one := Target.con g ds
     if heads.any fun (h, es) => !one.beq (.con h es) && one.beq (Target.con h es).unbarred then some (.word g, ds) else none
+
+/-- "Every file is a file in which at most one such piece lies": by which of these does it follow, by `Sight.single`? -/
+def Book.singleBy (b : Book) (rs : Array Record) (s : Statement) : Option (Array Record) := do
+  guard (s.all && !s.denied && (b.flat s.subject).2.isEmpty)
+  let ds := (b.flat s.says).2
+  guard (!ds.isEmpty && ds.all fun (.mk q _ u t) => u && q.bounds == (0, some 1) && !b.numeric t && !(b.flat t).2.isEmpty)
+  let ruling := rs.filter fun r => r.what.all && !r.what.denied
+  let rules := ruling.toList.map fun r => (b.deep r.what.subject, (b.flat r.what.says).2.map b.deepDif)
+  let sight := b.roots.sight
+  let by' ← ds.mapM fun (.mk _ r _ t) => sight.single rules r (b.deep t)
+  return by'.flatten.eraseDups.toArray.filterMap (ruling[·]?)
 
 /-- A model of a thing that is `s`, in which all of them hold, and what else is asked. That there is none says nothing. `suppose` only
 guides the model: that it holds is not asked. -/

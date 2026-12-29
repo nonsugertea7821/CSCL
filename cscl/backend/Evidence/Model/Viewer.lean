@@ -27,8 +27,14 @@ structure Sight where
   fellows : Std.HashMap (Name × Bool) (List (Target × Name)) := {}
   /-- What each rule looks at: morphisms, and kinds of things; numbers are under no name. -/
   views : Array (List Name) := #[]
+  /-- How many lines away what it looks at can be, at most three: what is further is seen when all is looked at. -/
+  reaches : Array Nat := #[]
+  /-- The lines that a thing has to have for the rule to speak of it. -/
+  needs : Array (List (Name × Bool)) := #[]
   /-- The strongly connected components of the rules: each rule by its place. -/
   components : Array (Array Nat) := #[]
+  /-- The lines of which a rule asks that none goes to what is told of: it has to be seen when there is no other to come. -/
+  spared : Std.HashSet (Name × Bool) := {}
 
 def Book.sight (b : Book) : Sight := b.all.foldl (init := {}) fun s e =>
   let s := if e.form.isSome then { s with forms := s.forms.insert e.name (b.flat (.word e.name)) } else s
@@ -51,6 +57,9 @@ def Sight.isGiven (b : Sight) (r : Name) : Bool := b.isNext r || b.isOrder r
 /-- The number that a successor line at `n` goes to, or comes from. -/
 def beside (n : Nat) (u : Bool) : Option Nat := if u then (if n == 0 then none else some (n - 1)) else some (n + 1)
 
+def Quant.wantsSome : Quant → Bool
+  | .least n | .just n => 0 < n | _ => false
+
 mutual
 /-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are built. -/
 partial def Sight.counts (b : Sight) (d : PartialModel) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
@@ -66,16 +75,21 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
     if sure && d.free.contains n then return false
     let hits := if (if u then k < n else n < k) then 1 else 0
     return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
-  -- Of the numbers a line goes to, where none is left to be built, it is seen which are not among them.
-  let seen := match t with | .lit _ => d.whole.contains (i, r, u) && (d.at' i).all (fun (r', u', j) => !(r' == r && u' == u) || match d.elements[j]? with | some (.number n) => !d.free.contains n | _ => false) | _ => false
-  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen then
+  -- Most of what is looked at has no such line at all: that is seen first.
+  if q.wantsSome && !b.isNext r && !lineFrom (d.at' i) r u 0 then return false
+  -- What it was told to lack it lacks, whatever is still to come.
+  if sure && q == .no && !d.barring.isEmpty && d.barring.any (fun (k, e, _) => k == i && (Target.con .anonymous [e]).beq (.con .anonymous [dif])) then return true
+  -- Of what a line goes to, where none is left to be built, it is seen which are not among them.
+  let seen (_ : Unit) := (match t with | .lit _ => true | .word _ | .con .. => q == .no && !b.isWord t | _ => false) && d.isWhole i r u &&
+    (d.at' i).all fun (r', u', j) => !(r' == r && u' == u) || b.fails d t j (i :: out)
+  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen () then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
   let around ← if b.isNext r then do
       let some (.number n) := d.elements[i]? | failure
       match beside n u with
       | none => return q.bounds.1 == 0
-      | some m => match d.elements.findIdx? (· == .number m) with
+      | some m => match d.whereIs m with
         | some j => pure #[(r, u, j)]
         -- The number beside it is not built: nothing but that it is a number is known of it.
         -- No line goes to it, so what has to have one is not it.
@@ -103,6 +117,21 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
         | t => b.counts d t j (i :: out) sure
       if hit then hits := hits + 1
   return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
+/-- Is it settled that `i` does not fall under it, whatever is still to come? -/
+partial def Sight.fails (b : Sight) (d : PartialModel) (t : Target) (i : Nat) (out : List Nat) : Bool := match t with
+  | .lit n => match d.elements[i]? with | some (.number m) => m != n && !d.free.contains m | _ => false
+  | .word _ | .con .. =>
+    let (g, ds) := b.flat t
+    match d.elements[i]? with
+    | some (.thing r) => r != g || ds.any (b.failsDif d · i out)
+    | _ => false
+  | _ => false
+partial def Sight.failsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat) (out : List Nat) : Bool :=
+  let .mk q r u t := dif
+  if b.isGiven r then false else
+  let ends := (d.at' i).filter fun (r', u', _) => r' == r && u' == u
+  if q.bounds.1 == 1 then d.none'.contains (i, r, u) || (d.isWhole i r u && ends.all fun (_, _, j) => b.fails d t j (i :: out))
+  else q == .no && ends.any fun (_, _, j) => b.counts d t j (i :: out) true == some true
 end
 
 /-- What it is for a differentia not to hold. -/
@@ -142,7 +171,7 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
     -- What is told to go to one exact number is among what goes to it already. If that is none of it, nothing is, and what lies deeper is not looked at.
     let now ← get
     let barred := has.any fun (.mk q r u t') => match t' with
-      | .lit n => 0 < q.bounds.1 && !b.isOrder r && !b.isNext r && !(match now.elements.findIdx? (· == .number n) with
+      | .lit n => 0 < q.bounds.1 && !b.isOrder r && !b.isNext r && !(match now.whereIs n with
         | some z => (now.at' z).any fun (r', u', y) => r' == r && u' == !u && b.counts now t y (out.map (·.getD now.elements.size)) true == some true
         | none => false)
       | _ => false
@@ -159,16 +188,16 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
             if let some m := beside n (!u) then
               let (d, j) := (← get).number m
               set d; ys := j :: ys
-        else ys := ((← get).at' z).toList.filterMap (fun (r', u', y) => if r' == r && u' == !u then some y else none) ++ ys
+        else ys := ((← get).at' z).foldr (fun (r', u', y) ys => if r' == r && u' == !u then y :: ys else ys) ys
       if ys.isEmpty then continue
       let d ← get
       let far := out.map (·.getD d.elements.size)
       let hit := (ys.filter fun y => b.counts d t y far true == some true).eraseDups
       if hit.isEmpty then continue
       if let some k := (if (← get).strict then b.kindOf t r !u else none) then
-        unless d.kinds.any fun (r', u', k') => r == r' && u' == !u && k.beq k' do set { d.anew with kinds := d.kinds.push (r, !u, k) }
+        unless d.kinds.any fun (r', u', k') => r == r' && u' == !u && k.beq k' do set { d with kinds := d.kinds.push (r, !u, k) }
         return hit
-      unless b.isNext r || d.steps.contains (r, !u) do set { d.anew with steps := d.steps.push (r, !u) }
+      unless b.isNext r || d.steps.contains (r, !u) do set { d with steps := d.steps.push (r, !u) }
       return hit
     return []
 
@@ -177,13 +206,25 @@ def PartialModel.taken (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool
 
 mutual
 /-- All that is looked at to see whether something is so. -/
-partial def Sight.view (b : Sight) (t : Target) : List Name := match t with
-  | .word _ | .con .. => let (g, ds) := b.flat t; (if b.numeric (.word g) then .anonymous else g) :: ds.flatMap b.viewDif
-  | .lit _ => [.anonymous]
-  | .said _ _ _ x y => b.view x ++ b.view y
-  | _ => []
-partial def Sight.viewDif (b : Sight) : Dif → List Name
-  | .mk _ r _ t => r :: (if b.isNext r then [.anonymous] else []) ++ b.view t
+partial def Sight.view (b : Sight) (t : Target) (more : List Name := []) : List Name := match t with
+  | .word _ | .con .. => let (g, ds) := b.flat t; (if b.numeric (.word g) then .anonymous else g) :: ds.foldr (b.viewDif · ·) more
+  | .lit _ => .anonymous :: more
+  | .said _ _ _ x y => b.view x (b.view y more)
+  | _ => more
+partial def Sight.viewDif (b : Sight) (d : Dif) (more : List Name := []) : List Name := match d with
+  | .mk _ r _ t => r :: (if b.isNext r then .anonymous :: b.view t more else b.view t more)
+end
+
+mutual
+/-- The lines of which it is asked that none goes to what is told of, and those by which that is told: `within`, it is told what is not to be there. -/
+partial def Sight.sparedIn (b : Sight) (t : Target) (within : Bool := false) (more : List (Name × Bool) := []) : List (Name × Bool) := match t with
+  | .word _ | .con .. => (b.flat t).2.foldr (b.sparedInDif · within ·) more
+  | _ => more
+partial def Sight.sparedInDif (b : Sight) (dif : Dif) (within : Bool) (more : List (Name × Bool) := []) : List (Name × Bool) :=
+  let .mk q r u t := dif
+  let here := q == .no && !b.isWord t
+  let deeper := b.sparedIn t (within || here) more
+  if !b.isGiven r && (here || (within && 0 < q.bounds.1)) then (r, u) :: deeper else deeper
 end
 
 end Cscl

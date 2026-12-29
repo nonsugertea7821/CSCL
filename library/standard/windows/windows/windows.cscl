@@ -5,4 +5,4 @@ quits    = morphism(routine, routine)
 one_routine = routine[all] : routine { exported[1](_, library) }
 one_invoked = calling.call[all] : calling.call { invokes[..1](_, routine) }
 quitting    = calling.call { invokes(_, routine { quits(_, _), exported(_, library) }) }
-quit_conveys = quitting[all] : quitting { calling.conveys(_, number.integer) }
+quit_conveys = quitting[all] : quitting { calling.conveys(_, bits.string) }

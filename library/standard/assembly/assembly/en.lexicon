@@ -5,8 +5,6 @@ verb takes "leave" s
 verb before "precede" s
 verb given "hold" s
 verb opens_with "open" s before with
-verb begins_at "begin" s before at
-verb over_at "finish" s before at
 verb ends_with "end" s before with
 verb piece_of "lie" s before in
 noun one "narrow" of piece
@@ -83,14 +81,15 @@ noun cited "cited" of hop
 noun letter "literal" of one
 noun going_on "continuing" of letter
 noun call "telling" of minding
-verb turns "turn" s
 verb tops "top" s
-noun topped "topped" of file.byte
+verb begins_at "begin" s before at
 noun double "double" of piece
-verb slot_of "lodge" s before at
-verb page_of "range" s before at
 noun saving "saving" of piece
 noun restoring "restoring" of piece
 noun ranging "ranging" of piece
 noun on_range "sorting" of piece
 verb sequels "continue" s before with
+verb expects "expect" s
+verb supplies "suppl" ies
+noun operand "operating" of piece
+noun vaulting "vaulting" of piece

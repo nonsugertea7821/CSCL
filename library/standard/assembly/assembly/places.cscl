@@ -43,3 +43,4 @@ work_24 = stepping[all] : piece { fills[2](_, number.integer), fills(_, 6), fill
 work_28 = saving[all] : piece { fills[1](_, number.integer), fills(_, 8), needs(_, 6) }
 work_29 = restoring[all] : piece { fills[1](_, number.integer), fills(_, 6), needs(_, 8) }
 work_30 = ranging[all] : piece { fills[1](_, number.integer), fills(_, 16), needs(_, 6), needs(_, 18) }
+work_31 = vaulting[all] : piece { fills[1](_, number.integer), fills(_, 17) }

@@ -1,0 +1,1 @@
+cell { stands_at(_, locked) }[all] : cell { fills[0](write, _) }

@@ -1,0 +1,14 @@
+noun string "string" with plural
+noun bit "bit" with plural
+verb rests_on "rest" s before on
+verb increments "increment" s before to
+verb sets "set" s
+noun odd "odd" of string
+noun even "even" of string
+noun from_even "even-incremented" of string
+noun from_odd "odd-incremented" of string
+noun passing "passing" of string
+noun octet "octet" with plural
+noun double "doublet" with plural
+noun cleared "cleared" of string
+numeral string by rests_on sets increments

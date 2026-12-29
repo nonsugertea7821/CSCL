@@ -54,17 +54,51 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let looks ← rs.mapM fun r => return (r, ← meteredTask fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)
     return looks.filterMap fun (r, d) => d.get.map (r, ·)
   let enough (rs : Array Record) (long : Bool := false) : CommandElabM Bool := do
+    -- Where a case is found in which they hold and this does not, no proof is looked for: to find none takes far longer.
+    if (b.without rs none s).isSome then return false
     let ns := rs.toList.map (·.name)
     let before := (found.filter (·.2.all ns.contains)).map (·.1.what)
     let rs := rs.map (·.what)
     -- What was found of the same concept is put together first, without going back to its reasons.
     let same := before.filter fun f => (b.flat f.subject).1 == (b.flat s.subject).1
-    if rs.size == 1 then if ← joins rs s then return true
+    if rs.size == 1 then if ← joins rs s (asked := true) then return true
     if 1 < same.size then if ← joins same s then return true
     if !before.isEmpty then if ← joins (rs ++ before) s long then return true
-    joins rs s long
+    joins rs s long (asked := true)
   let tell (cases : Array (Record × PartialModel)) : CommandElabM Unit := for (r, d) in cases do
     logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
+  -- What the words alone say needs no reason, and no case is looked for: there is none, and to find that out takes far longer.
+  if s.all then if ← joins #[] s (asked := true) (quick := true) then
+    logInfo m!"[YES] why:\"{text}\" / reason:[]"
+    return found.push ({ name := .anonymous, what := s }, [])
+  -- Many sets of these are no reasons, and to fail in every way takes long, so only the quick way is gone with them.
+  let quickly (rs : Array Record) : CommandElabM Bool := joins (rs.map (·.what)) s (asked := true) (quick := true)
+  -- With fewer to hold, a case against it is soon found, and what has one is not worth a proof that fails.
+  let follows (rs : Array Record) : CommandElabM Bool := do
+    if (← meteredTask fun _ => b.without rs none s 2).get.isSome then return false
+    quickly rs
+  let fewest (own rs : Array Record) : CommandElabM (Array Record) := do
+    let ours (r : Record) : Bool := own.any (·.name == r.name)
+    let mut keep := rs
+    -- Most are idle, so many are taken away at a time, half as many with each round: what is left is soon small, and quick to prove from.
+    let mut step := (rs.size + 1) / 2
+    while 0 < step do
+      let left := keep.filter (!ours ·)
+      for i in List.range ((left.size + step - 1) / step) do
+        let gone := left.extract (i * step) ((i + 1) * step)
+        let fewer := keep.filter fun r => !gone.any (·.name == r.name)
+        if ← follows fewer then keep := fewer
+      step := step / 2
+    return keep
+  -- Which of these it follows from, each needed: none of `own`, which have a case, is taken away.
+  let among (own rs : Array Record) : CommandElabM (Option Found) := do
+    unless ← follows rs do return none
+    let reason ← fewest own rs
+    for r in reason do unless own.any (·.name == r.name) do
+      if ← quickly (less [r.name]) then
+        throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{names reason}, {names (← fewest own (less [r.name]))}]"
+    logInfo m!"[YES] why:\"{text}\" / reason:{names reason}"
+    return some (found.push ({ name := .anonymous, what := s }, reason.toList.map (·.name)))
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
@@ -73,6 +107,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     -- A proof is tried as soon as there is a new case. Each reason that has one is needed, so only one set of them can do, whichever comes first:
     -- the answer is the same on a fast machine and on a slow one.
     let proving ← IO.mkRef false
+    let starts := b.startsOf s
     let start (gone : Option Record) : BaseIO (IO.Ref Nat × Task (Option PartialModel)) := do
       let built ← IO.mkRef 0
       let stop : BaseIO Bool := do
@@ -82,7 +117,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       let look ← BaseIO.asTask (prio := .dedicated) <| metered do
         let rs := match gone with | some r => near.filter (·.name != r.name) | none => near
         for tries in [2, 12] do
-          if let some d ← b.withoutM stop rs gone s tries then return some d
+          if let some d ← b.withoutM stop rs gone s tries starts then return some d
         return none
       return (built, look)
     let asked ← b.askedOf near s
@@ -128,6 +163,11 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
           return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
       -- Those that were asked for are not enough: the others are looked at too.
       if ended.size == looks.size && looks.size < near.size then
+        -- They may be enough though for one of them no case was found: to look for one for each of all takes far longer than to prove from these.
+        if let some f ← among (cases.map (·.1)) asked then
+          drop
+          tell cases
+          return f
         let rest := near.filter fun r => !looks.any (·.1.name == r.name)
         looks := looks ++ (← rest.mapM fun r => do return (r, ← start (some r)))
         open' := true
@@ -157,7 +197,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     let all := (near.filter fun r => !stood.contains r.name || again.contains r.name) ++ asked.map (·.1)
     let cases ← each all
     let own := cases.map (·.1)
-    if ← joins (own.map (·.what)) s then
+    if ← joins (own.map (·.what)) s (asked := true) then
       for (r, d) in cases do logInfo m!"[INFO] without:{r.name.said} / case:[{", ".intercalate d.told}]"
       logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
       let rests := own.toList.flatMap fun r => (asked.find? (·.1.name == r.name)).elim [r.name] (·.2)
@@ -170,6 +210,15 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
     logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
     return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
   if let some f ← byFound false then return f
+  -- All are taken, and what is idle is taken away one after the other: that is a step for each of them, where to look at each two is a step for each pair.
+  if let some f ← among own near then return f
+  -- What was proved before can take the place of several of them.
+  let withFound := own ++ settled.map (·.1)
+  if ← quickly withFound then
+    let reason ← fewest own withFound
+    logInfo m!"[YES] why:\"{text}\" / reason:{names reason}"
+    let rests := reason.toList.flatMap fun r => (settled.find? (·.1.name == r.name)).elim [r.name] (·.2)
+    return found.push ({ name := .anonymous, what := s }, rests.eraseDups)
   -- Two of which one is enough: without both there is a case, without one of them there is none.
   let rest := (near.filter fun r => !own.any (·.name == r.name)).toList
   let pairs := (rest.zipIdx.flatMap fun (r, i) => (rest.drop (i + 1)).map (r, ·)).filter fun (r, r') => (b.without (less [r.name, r'.name]) (some r) s).isSome
@@ -178,6 +227,10 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let sure ← sets.filterM fun rs => enough rs
   let said := ", ".intercalate (sets.map names)
   if 2 ≤ sure.length then throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{", ".intercalate (sure.map names)}]"
+  -- One is proved. That without it a case has not been found is no proof of the others.
+  if let [rs] := sure then
+    logInfo m!"[YES] why:\"{text}\" / reason:{names rs}"
+    return found.push ({ name := .anonymous, what := s }, rs.toList.map (·.name))
   logInfo m!"[OPEN] why:\"{text}\" / one_of:[{said}]"
   return found
 

@@ -1,0 +1,16 @@
+file, piece = object
+before    = morphism(piece, piece)
+piece_of, ends_with = morphism(piece, file)
+one_line  = piece[all] : piece { before[..1](_, piece), before[..1](piece, _) }
+one_file  = piece[all] : piece { piece_of[..1](_, file) }
+one_close = file[all] : file { ends_with[..1](piece, _) }
+led       = piece { before(piece, _) }
+led_in    = led[all] : piece { piece_of(_, file { piece_of(piece { before(_, _piece) }, _) }) }
+last      = piece { before[0](_, piece), piece_of(_, file) }
+ending    = last[all] : piece { ends_with(_, file { piece_of(_piece, _) }) }
+exit      = piece { before[0](_, piece) }
+near      = piece { before(_, exit) }
+deep      = piece { before(_, piece { before(_, piece { before(_, near) }) }) }
+once_exit = file[all] : file { piece_of[..1](exit, _) }
+once_near = file[all] : file { piece_of[..1](near, _) }
+once_deep = file[all] : file { piece_of[..1](deep, _) }

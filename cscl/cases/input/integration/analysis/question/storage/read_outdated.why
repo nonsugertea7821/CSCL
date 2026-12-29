@@ -1,0 +1,1 @@
+read[all] : read { reaches[0](_, cell { renews(cell { exists_at(_, moment { happens_at(_read, _) }) }, _) }) }
