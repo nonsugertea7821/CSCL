@@ -417,10 +417,11 @@ def Sight.barred (b : Sight) (rules : List (Target × List Dif)) (d : PartialMod
 It is given the first that is free and is not in a row with it. -/
 def Sight.joined (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) : Option PartialModel :=
   let elements := List.range d.elements.size
-  rules.findSome? fun (s, ds) => do
+  rules.zipIdx.findSome? fun ((s, ds), k) => do
     guard (b.lacking s)
-    -- Those that ask for a place, and the place.
-    let asking := (elements.filter fun i => b.counts d s i [] == some true).flatMap fun i => ds.filterMap fun (.mk q r u t) =>
+    -- Those that ask for a place, and the place. What has all that it asks for is left out first: to look at all for each choice would grow with the
+    -- square of how many there are.
+    let asking := ((b.places d k s).toList.filter fun i => !d.isDone k i false && b.counts d s i [] == some true).flatMap fun i => ds.filterMap fun (.mk q r u t) =>
       if 0 < q.bounds.1 && !b.isGiven r && !b.numericEnd r u && b.countsDif d (.mk (.least q.bounds.1) r u t) i [] false == some false then
         match (b.solve t [some i]).run d with | ([y], _) => some (i, y, r, u) | _ => none
       else none

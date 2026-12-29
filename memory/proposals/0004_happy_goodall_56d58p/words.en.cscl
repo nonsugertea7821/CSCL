@@ -20,3 +20,5 @@ verb renders "render" s
 verb discusses "discuss" es
 verb tabulates "tabulate" s
 verb recalculates "recalculate" s
+verb mutates "mutate" s
+verb logs "log" s

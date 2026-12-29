@@ -226,6 +226,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
+| `trials/` | 検査器を速くするために試した変更の記録。採らなかったものも残す。書き方と、変更の出し方は `CONTRIBUTING.md` |
 
 領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければ断ります。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければ断り、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
 
