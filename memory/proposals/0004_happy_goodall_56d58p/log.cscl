@@ -38,3 +38,6 @@ remaining_asked = interpretation { because(milestone_sound), saying(milestone[al
 stages_unassigned = report { because(milestone_sound), saying(aim[1..] : record { presupposes[0](milestone, _) }) }
 values_split = report { because(bytes_ordered), saying(command[1..] : command { written_as(_, byte { split_into(bit_string { split_into[2..](_, byte) }, _) }) }) }
 runs_strung = report { because(bytes_ordered), saying(integer[1..] : integer { signifies(bit_string { split_into(_, byte) }, _) }) }
+widths_strung = report { because(runs_strung), saying(quantity[1..] : quantity { valued_in(_, integer { signifies(bit_string { split_into[1](_, byte) }, _) }) }) }
+counting_misses = report { because(growth_told), saying(quantity { incurs(evaluation, _) }[1..] : quantity { estimates[0](technique, _) }) }
+words_opened = report { because(growth_told), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _), hinges_on(_, law) }) }) }

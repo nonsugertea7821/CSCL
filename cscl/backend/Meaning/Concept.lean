@@ -181,8 +181,8 @@ def Book.numeral? (b : Book) (n : Name) : Option Nat := (b.entry? n).bind (·.nu
 def Book.withoutNumerals (b : Book) (ws : Array Name) : Array Name := ws.filter fun w => (b.numeral? w).isNone
 /-- The words at these places, in their order. -/
 def Book.standing (b : Book) (l : List Nat) : Array Entry :=
-  let l := l.toArray.qsort (· < ·)
-  (l.zipIdx.filter fun (n, i) => i == 0 || l[i - 1]? != some n).filterMap fun (n, _) => b.all[n]?
+  -- Each once before they are sorted: to sort many that are the same takes the square of how many there are.
+  ((Std.HashSet.ofList l).toArray.qsort (· < ·)).filterMap (b.all[·]?)
 /-- The words with which a text can begin, in one of their forms. -/
 def Book.starting (b : Book) (cs : List Char) : Array Entry := b.standing ((b.begins.starts cs).flatMap fun t => (b.having.find? t).getD [])
 /-- The words in which one of these texts can be seen: no other has it. `none` where that cannot be told. -/

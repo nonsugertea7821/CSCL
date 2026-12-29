@@ -25,7 +25,8 @@ def sameByProof (e : Entry) (found : Option (PartialModel × Nat) := none) : Com
   let said := (saidOnce.getState env).map (·.2)
   let far := (reach env ((words.getState env).filter (!others.contains ·) ++ said) e.name).toArray.filter said.contains
   let near := b.morphismsOf (.word g) (ds.foldr (b.morphismsIn · ·) [])
-  let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
+  -- Each once before they are sorted: to sort many that are the same takes the square of how many there are.
+  let mine := (b.root e.name, (Std.HashSet.ofArray (near.toArray ++ far)).toArray.qsort Name.lt)
   modifyEnv (marksOf.addEntry · (e.name, mine))
   -- One case of it is built and held against each of the others: in most it is no case of them, and none has to be built for the pair.
   let sight := b.sight

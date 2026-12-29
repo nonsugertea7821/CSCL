@@ -51,6 +51,11 @@ def Sight.flat (b : Sight) : Target → Name × List Dif
 @[inline] def Sight.head (b : Sight) : Target → Name
   | .word g | .con g _ => match b.forms[g]? with | some (r, _) => r | none => g
   | _ => .anonymous
+/-- What it is told by: the second of `flat`. No pair is made for it, as this is asked of most things that are looked at. -/
+@[inline] def Sight.told (b : Sight) : Target → List Dif
+  | .word n => match b.forms[n]? with | some (_, ds) => ds | none => []
+  | .con g ds => match b.forms[g]? with | some (_, es) => es ++ ds | none => ds
+  | _ => []
 def Sight.numeric (b : Sight) (t : Target) : Bool := b.numbers.contains (b.head t)
 
 /-- Is nothing told of it but its kind? Seen without laying out what it is told by. -/
@@ -73,7 +78,7 @@ partial def Sight.counts (b : Sight) (d : PartialModel) (t : Target) (i : Nat) (
   -- Most things are of another kind: that is seen before all that it is told by is laid out.
   let kind := match d.elements[i]? with | some (.thing r) => r == b.head t | some (.number _) => b.numeric (.word (b.head t)) | none => false
   if !kind then return false
-  (b.flat t).2.allM (b.countsDif d · i out sure)
+  (b.told t).allM (b.countsDif d · i out sure)
 partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
   let .mk q r u t := dif
   guard (b.ends.contains r)
@@ -101,12 +106,12 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
         -- The number beside it is not built: nothing but that it is a number is known of it.
         -- No line goes to it, so what has to have one is not it.
         | none => if b.isWord t then return q.bounds.1 ≤ 1 && q.bounds.2.all (1 ≤ ·) else if sure then return false else
-          if (b.flat t).2.any (fun (.mk q r _ _) => 0 < q.bounds.1 && !b.isGiven r) then return q.bounds.1 == 0 else failure
+          if (b.told t).any (fun (.mk q r _ _) => 0 < q.bounds.1 && !b.isGiven r) then return q.bounds.1 == 0 else failure
     else
       let all := d.at' i
       -- Where many lines meet, as at a number, what is told by the thing it is spoken of from is looked for from there.
       if all.size ≤ 12 then pure all else
-      let told : List Dif := match t with | .word _ | .con .. => (b.flat t).2 | _ => []
+      let told : List Dif := match t with | .word _ | .con .. => b.told t | _ => []
       let near := told.findSome? fun (.mk q r2 u2 t2) => match t2 with
         | .outer (k + 1) _ => if 0 < q.bounds.1 && !b.isGiven r2 then ((i :: out)[k]?).map (r2, u2, ·) else none
         | _ => none
@@ -114,14 +119,15 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
       | some (r2, u2, o) => pure ((d.at' o).filterMap fun (r', u', x) => if r' == r2 && u' == !u2 && (d.at' x).contains (r, !u, i) then some (r, u, x) else none)
       | none => pure all
   let mut hits := 0
+  let further := i :: out
   for (r', u', j) in around do
     if r' == r && u' == u then
       let hit ← match t with
         | .itself => some (j == i)
-        | .outer k _ => some ((i :: out)[k]? == some j)
+        | .outer k _ => some (further[k]? == some j)
         | .lit n => some (d.elements[j]? == some (.number n))
         | .said .. => none
-        | t => b.counts d t j (i :: out) sure
+        | t => b.counts d t j further sure
       if hit then hits := hits + 1
   return q.bounds.1 ≤ hits && q.bounds.2.all (hits ≤ ·)
 /-- Is it settled that `i` does not fall under it, whatever is still to come? -/
@@ -152,14 +158,14 @@ def Dif.denials : Dif → List Dif
 /-- The kind of which the rules allow one at the end of such a line, when what is looked for is of that kind. -/
 def Sight.kindOf (b : Sight) (t : Target) (r : Name) (u : Bool) : Option Target :=
   if b.one.contains (r, u) then none else
-  let has := (b.flat t).2
-  let same (x y : Dif) := (Target.con (b.flat t).1 [x]).beq (.con (b.flat t).1 [y])
-  (b.once.find? fun (r', u', k) => r == r' && u == u' && (b.flat k).2.all fun x => has.any (same x)).map (·.2.2)
+  let has := b.told t
+  let same (x y : Dif) := (Target.con (b.head t) [x]).beq (.con (b.head t) [y])
+  (b.once.find? fun (r', u', k) => r == r' && u == u' && (b.told k).all fun x => has.any (same x)).map (·.2.2)
 
 mutual
 /-- Is there a way to `t` on which the rules allow one thing at each line? -/
 partial def Sight.sure (b : Sight) (t : Target) : Bool := match t with
-  | .word _ | .con .. => (b.flat t).2.any (b.sureBy t)
+  | .word _ | .con .. => (b.told t).any (b.sureBy t)
   | .said .. => false
   | _ => true
 partial def Sight.sureBy (b : Sight) (t : Target) : Dif → Bool
@@ -174,7 +180,7 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
   | .lit n => let (d, j) := (← get).number n; set d; return [j]
   | .said .. => return []
   | t =>
-    let has := (b.flat t).2
+    let has := b.told t
     -- What is told to go to one exact number is among what goes to it already. If that is none of it, nothing is, and what lies deeper is not looked at.
     let now ← get
     let barred := has.any fun (.mk q r u t') => match t' with
@@ -225,7 +231,7 @@ end
 mutual
 /-- The lines of which it is asked that none goes to what is told of, and those by which that is told: `within`, it is told what is not to be there. -/
 partial def Sight.sparedIn (b : Sight) (t : Target) (within : Bool := false) (more : List (Name × Bool) := []) : List (Name × Bool) := match t with
-  | .word _ | .con .. => (b.flat t).2.foldr (b.sparedInDif · within ·) more
+  | .word _ | .con .. => (b.told t).foldr (b.sparedInDif · within ·) more
   | _ => more
 partial def Sight.sparedInDif (b : Sight) (dif : Dif) (within : Bool) (more : List (Name × Bool) := []) : List (Name × Bool) :=
   let .mk q r u t := dif
