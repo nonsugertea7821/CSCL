@@ -44,7 +44,7 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
         if sight.allHold d new == some true then
           unless new.isEmpty do modelsFound.modify (·.insert key (d, seen ++ new))
           continue
-      let apart (d : PartialModel) := (List.range d.elements.size).any fun i => sight.counts d (.word m) i [] == some true && sight.counts d (.word n) i [] == some false
+      let apart (d : PartialModel) := sight.hasCase d (.word m) fun i => sight.counts d (.word n) i [] == some false
       if let some d := (found.find? apart).orElse fun _ => b.modelApart (.word m) (.word n) (sight.allHold · facts.toList) rules.get then
         modelsFound.modify (·.insert key (d, facts.toList))
         found := #[d] ++ found

@@ -39,16 +39,47 @@ partial def Book.root (b : Book) (n : Name) : Name := match b.form? n with
 common, two statements can neither disagree nor follow from one another, unless they say nothing. -/
 def bearing (rs : Array Record) (s : Statement) : CommandElabM (Array Record) := do
   let b : Book := entries.getState (← getEnv)
-  let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
-  let all := rs.map fun r => (r, links r.what)
-  let mut seen := links s
-  let mut hit : Array Name := #[]
-  for _ in rs do
-    let new := all.filter fun (r, l) => !hit.contains r.name && l.any seen.contains
-    if new.isEmpty then break
-    hit := hit ++ new.map (·.1.name)
-    seen := seen ++ new.toList.flatMap (·.2)
-  return rs.filter fun r => hit.contains r.name
+  let written (s : Statement) := s.subject.wordsIn (s.says.wordsIn [])
+  let isLink (n : Name) := b.written n || (b.entry? n).any (·.ends.isSome)
+  let under (n : Name) : List Name := if isLink n then [] else match b.form? n with | some (g, ds) => g :: ds.foldr Dif.wordsIn [] | none => []
+  -- By what each word is used: the words whose forms name it, and the statements.
+  let mut users : Std.HashMap Name (List Name) := {}
+  let mut tellers : Std.HashMap Name (List Nat) := {}
+  let mut met : Std.HashSet Name := {}
+  let mut left : List Name := []
+  for h : k in [0:rs.size] do
+    for n in written rs[k].what do
+      tellers := tellers.alter n fun l => some (k :: l.getD [])
+      left := n :: left
+  repeat
+    let n :: rest := left | break
+    left := rest
+    if met.contains n then continue
+    met := met.insert n
+    for m in under n do
+      users := users.alter m fun l => some (n :: l.getD [])
+      left := m :: left
+  -- Down from a statement to its morphisms, up from each of these to the statements: each word is gone through once each way.
+  let mut hit := Array.replicate rs.size false
+  let mut (down, up) := (({} : Std.HashSet Name), ({} : Std.HashSet Name))
+  let mut ways : List (Name × Bool) := (written s).map (·, false)
+  repeat
+    let (n, rising) :: rest := ways | break
+    ways := rest
+    if rising then
+      if up.contains n then continue
+      up := up.insert n
+      for m in users.getD n [] do ways := (m, true) :: ways
+      for k in tellers.getD n [] do
+        unless hit[k]! do
+          hit := hit.set! k true
+          for m in written rs[k]!.what do ways := (m, false) :: ways
+    else
+      if down.contains n then continue
+      down := down.insert n
+      if isLink n then ways := (n, true) :: ways
+      for m in under n do ways := (m, false) :: ways
+  return (rs.zip hit).filterMap fun (r, there) => if there then some r else none
 
 /-- The morphisms that a statement itself speaks of, not those its words are made of. -/
 def Statement.direct (s : Statement) : List Name :=

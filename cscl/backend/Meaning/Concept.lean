@@ -18,7 +18,7 @@ instance : Inhabited Quant := ⟨.no⟩
 abbrev Quant.some : Quant := .least 1
 
 /-- The least and the most that a differentia allows. -/
-def Quant.bounds : Quant → Nat × Option Nat
+@[inline] def Quant.bounds : Quant → Nat × Option Nat
   | .no => (0, Option.some 0) | .least n => (n, Option.none) | .most n => (0, Option.some n) | .just n => (n, Option.some n)
 
 mutual

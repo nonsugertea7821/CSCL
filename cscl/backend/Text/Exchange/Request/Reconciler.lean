@@ -94,7 +94,7 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
     let subject := b.deep r'.what.subject
     let kind := (b.flat r'.what.subject).1
     let serves (d : PartialModel) : Bool :=
-      ((List.range d.elements.size).any fun i => sight.counts d subject i [] == some true) && deep.all fun s => sight.holdsIn d s == some true
+      sight.hasCase d subject && deep.all fun s => sight.holdsIn d s == some true
     if (built.getD kind #[]).any serves then continue
     -- A small case is looked for first: whether there is one is soon known, and where many laws bear on it none may be built from one thing on.
     match small near' deep r' with

@@ -60,7 +60,7 @@ end
 def Book.stillModel (b : Book) (rs : Array Record) (s : Target) (d : PartialModel) : Bool :=
   let s := b.deep s
   let sight := b.sight
-  ((List.range d.elements.size).any fun i => sight.counts d s i [] == some true) && b.allHold d rs.toList == some true
+  sight.hasCase d s && b.allHold d rs.toList == some true
 
 /-- Is there a case of `s` in which all hold? Built for itself first; else as a part of what is defined by it, the last defined first: what
 stands in a row with others may have no case but there. -/
@@ -116,7 +116,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
       else left := left.push r
     | none =>
       -- One case serves many: what was seen here already is not looked at for each of them.
-      let there (d : PartialModel) := (List.range d.elements.size).any fun i => sight.counts d r.what.subject i [] == some true
+      let there (d : PartialModel) := sight.hasCase d r.what.subject
       let some d := (good.find? there).orElse fun _ => (earlier[toString r.name]?).filter fun d => b.stillModel rs r.what.subject d | left := left.push r
       unless good.any there do good := good.push d
       modelsFound.modify (·.insert (toString r.name) (d, rs.toList))
@@ -130,7 +130,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
         if sight.allHold d rs.toList == some true then good := good.push d
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do
-    let there (d : PartialModel) := (List.range d.elements.size).any fun i => sight.counts d r.what.subject i [] == some true
+    let there (d : PartialModel) := sight.hasCase d r.what.subject
     let some d := (good.find? there).orElse fun _ => (b.modelFor rs r.what.subject).orElse fun _ =>
       -- One that has no case for itself may have one in a case of another that was kept.
       kept.find? there | return false

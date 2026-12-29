@@ -47,7 +47,11 @@ def Sight.flat (b : Sight) : Target → Name × List Dif
   | .word n => (b.forms[n]?).getD (n, [])
   | .con g ds => match b.forms[g]? with | some (r, es) => (r, es ++ ds) | none => (g, ds)
   | _ => (.anonymous, [])
-def Sight.numeric (b : Sight) (t : Target) : Bool := b.numbers.contains (b.flat t).1
+/-- Of what kind a thing is that falls under it: the first of `flat`, without the rest. -/
+@[inline] def Sight.head (b : Sight) : Target → Name
+  | .word g | .con g _ => match b.forms[g]? with | some (r, _) => r | none => g
+  | _ => .anonymous
+def Sight.numeric (b : Sight) (t : Target) : Bool := b.numbers.contains (b.head t)
 
 def Sight.isWord (b : Sight) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
 def Sight.isNext (b : Sight) (r : Name) : Bool := b.nexts.contains r
@@ -63,10 +67,10 @@ def Quant.wantsSome : Quant → Bool
 mutual
 /-- Does the thing `i` fall under it? `none`: it speaks of more than lines. `sure`: also if there are more lines than are built. -/
 partial def Sight.counts (b : Sight) (d : PartialModel) (t : Target) (i : Nat) (out : List Nat) (sure : Bool := false) : Option Bool := do
-  let (g, ds) := b.flat t
-  let kind := match d.elements[i]? with | some (.thing r) => r == g | some (.number _) => b.numeric (.word g) | none => false
+  -- Most things are of another kind: that is seen before all that it is told by is laid out.
+  let kind := match d.elements[i]? with | some (.thing r) => r == b.head t | some (.number _) => b.numeric (.word (b.head t)) | none => false
   if !kind then return false
-  ds.allM (b.countsDif d · i out sure)
+  (b.flat t).2.allM (b.countsDif d · i out sure)
 partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat) (out : List Nat) (sure : Bool) : Option Bool := do
   let .mk q r u t := dif
   guard (b.ends.contains r)

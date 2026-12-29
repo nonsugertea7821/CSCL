@@ -84,6 +84,16 @@ partial def Book.deep (b : Book) : Target → Target
 partial def Book.deepDif (b : Book) : Dif → Dif
   | .mk q r u t => .mk q r u (b.deep t)
 end
+mutual
+/-- The words written in it, before `more`. -/
+partial def Target.wordsIn (t : Target) (more : List Name) : List Name := match t with
+  | .word n => n :: more
+  | .con g ds => g :: ds.foldr Dif.wordsIn more
+  | .said _ _ _ x y => x.wordsIn (y.wordsIn more)
+  | _ => more
+partial def Dif.wordsIn (d : Dif) (more : List Name) : List Name := match d with | .mk _ r _ t => r :: t.wordsIn more
+end
+
 /-- How many things and numbers it speaks of. -/
 partial def Target.parts : Target → Nat
   | .con _ ds => ds.foldl (fun n (.mk _ _ _ t) => n + t.parts) 1
