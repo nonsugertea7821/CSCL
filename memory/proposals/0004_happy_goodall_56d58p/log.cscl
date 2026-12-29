@@ -37,3 +37,4 @@ bytes_ordered = report { because(registers_told), saying(bit_string { split_into
 remaining_asked = interpretation { because(milestone_sound), saying(milestone[all] : milestone { presupposes[2..](_, aim) }) }
 stages_unassigned = report { because(milestone_sound), saying(aim[1..] : record { presupposes[0](milestone, _) }) }
 values_split = report { because(bytes_ordered), saying(command[1..] : command { written_as(_, byte { split_into(bit_string { split_into[2..](_, byte) }, _) }) }) }
+runs_strung = report { because(bytes_ordered), saying(integer[1..] : integer { signifies(bit_string { split_into(_, byte) }, _) }) }

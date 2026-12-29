@@ -2,9 +2,9 @@
 [OK] domain:cpu / sentences:36 / same_as:cpu.cscl
 [INFO] domain:cpu_assembly / facts:295 / hold_together:yes
 [OK] domain:cpu_assembly / sentences:28 / same_as:interpretation.cscl
-[INFO] domain:login / facts:8 / hold_together:yes
+[INFO] domain:login / facts:44 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
-[INFO] domain:login_system / facts:18 / hold_together:yes
+[INFO] domain:login_system / facts:54 / hold_together:yes
 [OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
 [INFO] domain:lean / facts:9 / hold_together:yes
 [INFO] asked_of:bits
@@ -460,9 +460,9 @@ error: file:login/login.cscl / line:13 / [FAIL] code:own_domain_named / name:log
 error: [FAIL] code:refused / file:login_system/interpretation.cscl / line:11 / Unknown constant `state`
 [INFO] put_in:"odd = shop.state { shop.sells(_, 3) }" / file:login_system/interpretation.cscl
 error: [FAIL] domain:login_system / code:no_such_domain / name:shop
-[INFO] put_in:"odd = login.state" / file:number/number.cscl
-error: [FAIL] code:goes_in_a_circle / domains:[login, number]
-[INFO] put_in:"number.zero = object" / file:login/login.cscl
-error: file:login/login.cscl / line:13 / [FAIL] word:number.zero / code:other_domain_named
-[INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }" / file:login_system/interpretation.cscl
+[INFO] put_in:"odd = login.state" / file:bits/bits.cscl
+error: [FAIL] code:goes_in_a_circle / domains:[login, bits]
+[INFO] put_in:"bits.zero = object" / file:login/login.cscl
+error: file:login/login.cscl / line:13 / [FAIL] word:bits.zero / code:other_domain_named
+[INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }" / file:login_system/interpretation.cscl
 error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]

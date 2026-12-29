@@ -612,8 +612,8 @@ def rehearse (place : Path) : IO (Array String) := do
      echo place, tellIt place, pair place, doublingTest place "chain" 32 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
     ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
-     wrong place "circle" "number/number.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "number.zero = object",
-     wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, number.integer) }"]
+     wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "bits.zero = object",
+     wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }"]
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one
   let outs ← tasks.mapM fun t => do match ← IO.wait t with
     | .ok l => pure l

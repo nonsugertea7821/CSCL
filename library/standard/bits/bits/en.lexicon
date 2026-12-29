@@ -7,7 +7,7 @@ noun odd "odd" of bits
 noun even "even" of bits
 noun from_even "even-incremented" of bits
 noun from_odd "odd-incremented" of bits
-noun passing "passing" of bits
+noun passing "propagating" of bits
 noun octet "octet" with plural
 noun double "doublet" with plural
 noun cleared "cleared" of bits

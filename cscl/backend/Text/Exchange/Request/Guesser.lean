@@ -23,7 +23,7 @@ def readBack (s : Option Syntax) : CommandElabM String := do
 
 /-- The words of the notation for what a text says. -/
 partial def sourceOf (sign : String → String) (b : Book) (t : Target) (here : Name := .anonymous) : String := match t with
-  | .word n => (called n)
+  | .word n => match b.numeral? n with | some k => toString k | none => called n
   | .itself => sign "itself"
   | .outer _ n => sign "itself" ++ (called n)
   | .lit n => toString n

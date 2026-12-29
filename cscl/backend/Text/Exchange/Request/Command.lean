@@ -183,12 +183,20 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
           if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
           else
             let broken := b.breaks facts whole s
-            let against := match broken with
-              | some (ns, false, _) => s!" / against:[{", ".intercalate (ns.map fun (n : Name) => n.said)}]"
-              | some (ns, true, _) => s!" / against:[{", ".intercalate (ns.map (fun (n : Name) => n.said) ++ ["itself"])}]"
-              | none => ""
+            -- The domain in which numbers are written is no other one to speak of. Where only its laws do not hold in the case that comes nearest, it is
+            -- held against the first of the others without which there is one. How many there can be is seldom what was meant: that is asked last.
+            -- Of many that are only counted, no one asks what each is held against: to try all laws for each would grow with both.
+            let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
+            let (limits, own) := (facts.filter fun r => !writing.contains r.name.getPrefix).partition fun r => (b.flat r.what.says).2.any fun (.mk q ..) => q.bounds.2.isSome
+            let others := own ++ limits
+            let (ns, itself) := match broken with | some (ns, itself, _) => (ns, itself) | none => ([], false)
+            let named := ns.filter fun n => !writing.contains n.getPrefix
+            let named := if !named.isEmpty || (ns.isEmpty && itself) then named else if review.isNone && 1 < seen.size then ns else
+              match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
+            let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
+            let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
             logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
-            return (refused.push (count, s), tried ++ (broken.map (·.1.toArray)).getD #[])
+            return (refused.push (count, s), tried ++ named.toArray)
         catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
     if review.isSome then
