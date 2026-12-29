@@ -4,3 +4,5 @@ verb proved_from "proved" done before from
 verb passes_on "pass" s before to
 verb occupies "occupy" s
 verb stands_within "nest" s before in
+verb processes "process" es
+noun bit_technique "bitwise" of technique

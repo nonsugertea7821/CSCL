@@ -4,3 +4,5 @@ verb proved_from "証拠立て" ru after kara done turned ga
 verb passes_on "続" ku after ni
 verb occupies "占有" suru after o turned ga
 verb stands_within "収ま" ru after ni
+verb processes "処理" suru after o turned ga
+noun bit_technique "ビットごとの技術" of technique
