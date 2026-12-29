@@ -9,22 +9,22 @@ open Lean Meta Elab Command
 namespace Cscl
 
 mutual
-/-- The morphisms that lead to something else than a sentence. -/
-partial def Target.plainly : Target → List Name
-  | .con _ ds => ds.flatMap Dif.plainly
-  | _ => []
-partial def Dif.plainly : Dif → List Name
-  | .mk _ _ _ (.said ..) => []
-  | .mk _ r _ t => r :: t.plainly
+/-- The morphisms that lead to something else than a sentence, before those of `more`: put in front one by one, none is copied again at each depth. -/
+partial def Target.plainly (t : Target) (more : List Name := []) : List Name := match t with
+  | .con _ ds => ds.foldr (Dif.plainly · ·) more
+  | _ => more
+partial def Dif.plainly (d : Dif) (more : List Name := []) : List Name := match d with
+  | .mk _ _ _ (.said ..) => more
+  | .mk _ r _ t => r :: t.plainly more
 end
 
 mutual
 /-- In the place of each sentence that is spoken of, a morphism of its own to one thing: nothing is asked of a sentence here but which one it is.
 `plain`: those morphisms of which more is asked, which are left as they are. -/
-partial def Target.quoted (b : Book) (plain : List Name) : Target → StateM (Array (Name × Target)) Target
+partial def Target.quoted (b : Book) (plain : NameSet) : Target → StateM (Array (Name × Target)) Target
   | .con g ds => return .con g (← ds.mapM (Dif.quoted b plain))
   | t => return t
-partial def Dif.quoted (b : Book) (plain : List Name) : Dif → StateM (Array (Name × Target)) Dif
+partial def Dif.quoted (b : Book) (plain : NameSet) : Dif → StateM (Array (Name × Target)) Dif
   | .mk q r u t => do
     let .said .. := t | return .mk q r u (← t.quoted b plain)
     -- There are no two sentences that say the same, so what asks for two of them is not to be told in this way.
@@ -49,7 +49,7 @@ def Book.folded (b : Book) (ts : List Target) : Book × List Target :=
     | .con _ ds => 1 < (ds.filter fun (.mk _ _ _ t) => t matches .said ..).length
     | _ => false
   if several then (b, ts) else
-  let (folded, found) := (deep.mapM (Target.quoted b (deep.flatMap Target.plainly))).run #[]
+  let (folded, found) := (deep.mapM (Target.quoted b (.ofList (deep.foldr (Target.plainly · ·) [])))).run #[]
   if found.isEmpty then (b, ts) else (b ++ b.quotes found, folded)
 
 end Cscl

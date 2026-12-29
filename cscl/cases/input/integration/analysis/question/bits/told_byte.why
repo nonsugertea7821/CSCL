@@ -1,1 +1,1 @@
-byte { sets(_, first), sets[0](_, third), sets[0](_, eighth) }[all] : string { sets(_, first), part_of(eighth, _) }
+octet { sets(_, bit) }[all] : odd { rests_on(_, string { rests_on(_, string) }) }

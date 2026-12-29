@@ -41,6 +41,8 @@ initialize registerBuiltinAttribute {
       -- How to decide a statement has no part in what it says: `Decidable p` has at most one element.
       if (← getConstInfo c).type.getForallBody.isAppOfArity ``Decidable 1 then continue
       throwError "[FAIL] word:{n} / code:not_given / used:{c}"
+    -- A numeral is a number, and no word that has to be known.
+    let ws := (entries.getState env : Book).withoutNumerals ws
     for c in #[n] ++ folded do
       let u := (atOnce env ws c).size
       if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
@@ -49,7 +51,7 @@ initialize registerBuiltinAttribute {
     let form := (digests.getState env)[n]?.map (·.number)
     let mine ← openWordsOf env n
     MetaM.run' do
-      for w in ws do
+      for w in words.getState env do
         -- Where the numbers are known they settle it: that the same content has the same number is proved (`same_found`).
         if let (some a, some b) := (form, (digests.getState env)[w]?) then
           if a == b.number then throwError "[FAIL] word:{n} / code:same_content / as:{w}"

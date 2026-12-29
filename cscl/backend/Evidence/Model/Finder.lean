@@ -101,11 +101,13 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
     return (← b.construct s i [] d branching fresh rules, (s, i) :: own)
   -- What was built before can be gone on from, if the rules it came by are all among these.
   let d := match since with | some s => { toSnapshot := s } | none => d
-  let d := if branching then b.branch rules d (steps + 2 * long) fresh (2000 + 2 * d.elements.size) else b.propagateMaking rules d (60 + long + 2 * asked) bound
+  -- What a program does over and over could be written out without end: more than so many things are not told by what is asked.
+  let most := 2000 + 2 * d.elements.size + 10 * long
+  let d := if branching then b.branch rules d (steps + 2 * long) fresh most else b.propagateMaking rules d (60 + long + 2 * asked) (some (bound.getD (2 * most)))
   -- A number that is not told of stands for all others.
   let most := d.elements.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
   let (d, _) := d.add (.number (most + 1))
-  let ends ← (List.range d.elements.size).allM fun i => (d.at' i).toList.allM fun (r, u, j) => do
+  let ends ← (List.range d.elements.size).allM fun i => (d.at' i).allM fun (r, u, j) => do
     if u then return true
     let (x, y) ← b.ends[r]?
     return (← b.counts d (.word x) i []) && (← b.counts d (.word y) j [])

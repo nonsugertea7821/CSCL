@@ -147,3 +147,5 @@ lapsed_sought = interpretation { because(lapsed_useful), saying(must(technique {
 lapsed_applied = report { because(lapsed_sought), saying(technique { matches(evaluation, _) }[1..] : technique { discloses(lapsed, _) }) }
 bits_proportional = report { because(neighbors_kept), saying(evaluation[1..] : evaluation { incurs(_, quantity { rated_by[1](_, coefficient { relates_to(_, size) }) }) }) }
 model_lawful = report { because(bits_proportional), saying(evaluation { incurs(_, quantity) }[1..] : evaluation { rechecks[0](_, model { refutes(_, law) }) }) }
+bytes_rowed = report { because(form_once), saying(byte[all] : byte { split_into(bit_string, _) }) }
+checked_first = interpretation { because(growth_offered), saying(must(proposal[1..] : proposal { gathers(_, change), checked_by(_, tool) })) }

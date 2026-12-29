@@ -4,7 +4,7 @@ adjoins    = morphism(storage.place, storage.place)
 advances_to = morphism(storage.address, storage.address)
 
 one_spelling = storage.address[all] : storage.address { spelled_by[1](_, bits.string) }
-one_code     = storage.content[all] : storage.content { encoded_by[1](_, bits.string), encoded_by(_, bits.byte) }
+one_code     = storage.content[all] : storage.content { encoded_by[1](_, bits.string), encoded_by(_, bits.octet) }
 one_sense    = bits.string[all] : bits.string { spelled_by[..1](storage.address, _), encoded_by[..1](storage.content, _) }
 one_neighbor = storage.place[all] : storage.place { adjoins[..1](_, storage.place), adjoins[..1](storage.place, _) }
 onward       = storage.place { adjoins(storage.place, _) }

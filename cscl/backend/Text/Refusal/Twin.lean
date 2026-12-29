@@ -17,20 +17,20 @@ initialize marksOf : SimplePersistentEnvExtension (Name × Name × Array Name) (
 
 /-- An earlier word that is proved to hold of the same things. Only words with one genus above them and the same links and
 sentences can be the same. -/
-def sameByProof (e : Entry) : CommandElabM (Option Name) := do
+def sameByProof (e : Entry) (found : Option (PartialModel × Nat) := none) : CommandElabM (Option Name) := do
   let some (g, ds) := e.form | return none
   let env ← getEnv
   let b : Book := entries.getState env
   let others := b.others e.name
   let said := (saidOnce.getState env).map (·.2)
   let far := (reach env ((words.getState env).filter (!others.contains ·) ++ said) e.name).toArray.filter said.contains
-  let near := b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
+  let near := b.morphismsOf (.word g) (ds.foldr (b.morphismsIn · ·) [])
   let mine := (b.root e.name, (near.toArray ++ far).qsort Name.lt |>.toList.eraseDups.toArray)
   modifyEnv (marksOf.addEntry · (e.name, mine))
   -- One case of it is built and held against each of the others: in most it is no case of them, and none has to be built for the pair.
   let sight := b.sight
   -- First one in which nothing is taken for what is there already: to look for that at each step takes the cube of its size.
-  let cases := [false, true].map fun branching => Thunk.mk fun _ => b.findModel (.word e.name) (branching := branching)
+  let cases := [Thunk.mk fun _ => found.orElse fun _ => b.findModel (.word e.name), Thunk.mk fun _ => b.findModel (.word e.name) (branching := true)]
   for o in b.all do
     if o.name != e.name && (marksOf.getState env)[o.name]? == some mine then
       if cases.any fun case => (case.get.bind fun (d, i) => sight.counts d (.word o.name) i []) == some false then continue

@@ -1,4 +1,4 @@
 chain:read 150000 155
-chain:write 4200000 125
-jumps:read 8600000 180
-jumps:write 36000000 150
+chain:write 10000000 125
+jumps:read 50000000 180
+jumps:write 82000000 150

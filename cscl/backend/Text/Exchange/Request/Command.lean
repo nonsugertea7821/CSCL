@@ -141,7 +141,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         for l in clashes do logErrorAt k m!"[FAIL] of:{k.getId} / code:clashes / between:{names l}"
         unsettled := unsettled ++ left
       logInfo m!"[INFO] of:{k.getId} / reconciled:{of.size} / unsettled:{names unsettled}"
-    let (e, ws) := (← getEnv, words.getState (← getEnv))
+    let (e, ws) := (← getEnv, (entries.getState (← getEnv) : Book).withoutNumerals (words.getState (← getEnv)))
     let most (f : Name → Nat) : Nat × String := ws.foldl (fun m w => if f w > m.1 then (f w, w.said) else m) (0, "")
     let (u, r) := (most fun w => (atOnce e ws w).size, most fun w => (reach e ws w).size)
     logInfo m!"[INFO] uses:{u.1} / limit:{usesLimit} / of:{u.2} / reaches:{r.1} / limit:{reachLimit} / of:{r.2}"

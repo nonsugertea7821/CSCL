@@ -13,4 +13,3 @@ noun ending "terminal" of assembly.piece
 verb enters_at "enter" s before at
 noun open "open" of file.file
 noun paired "paired" of assembly.piece
-verb enters_on "enter" s before on

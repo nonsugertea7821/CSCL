@@ -205,6 +205,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 - 語は、前に置いたものだけを使える。ほかの領域の語は `login.state` のように領域名を付け、自分の領域の語には付けない。
 - `object` と `morphism` の行（`sentence`・`number` なども）は、ファイルの冒頭に集める。中身をほかの語で言えない、外から取り込むものだから。自分の定義や法則より後にあると `import_after_own` で断る。`morphism` の両端に、同じファイルで定義した語は使えない（その類を使い、狭めたいことは法則で言う）。
+- 数字は、`number` の領域では数そのもの、ビット列を取る所ではビット列の略記として読む（256 未満は 8 桁、それ以上は 16 桁）。どのビット列の略記にするかは、辞書が `numeral string by rests_on sets increments` で言う。
 - コメントは書けない。名前とコメントを消して区別が消えるなら、種差が足りていない。
 - 辞書の 1 項目は、1 つの形態素。
 - 1 つの語が一度に使う語は 7 つまで、辿って届く語は 59 まで。
@@ -240,7 +241,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cpu`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
-| `bits` | ビット列。1 を足すと各ビットがどうなるかと、幅。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
+| `bits` | ビット列。いちばん下のビット（`sets`）と、それを除いた残りの列（`rests_on`）で表し、1 を足すとそれぞれがどうなるかを言う。幅は残りの列をたどれる回数（`octet` は 8、`double` は 16）。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
 | `number` | 数 |
 
 ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。

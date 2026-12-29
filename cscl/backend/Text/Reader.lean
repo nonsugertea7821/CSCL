@@ -30,6 +30,10 @@ partial def Book.place (b : Book) (out : List Name) : Target → Target
   | .outer _ n => .outer (((out.drop 1).findIdx? fun g => (b.above g).contains n).map (· + 1) |>.getD 0) n
   | t => t
 partial def Book.placeDif (b : Book) (out : List Name) : Dif → Dif
+  | .mk q r u (.lit n) =>
+    -- A number that is said of what is no number is the numeral for it.
+    let home := (((b.entry? r).bind (·.ends)).map fun (x, y) => (if u then x else y).getPrefix).getD .anonymous
+    .mk q r u (if (b.numeral? (home ++ .mkSimple (toString n))).isSome then .word (home ++ .mkSimple (toString n)) else .lit n)
   | .mk q r u t => .mk q r u (b.place out t)
 end
 

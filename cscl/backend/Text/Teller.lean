@@ -24,7 +24,7 @@ partial def Book.tellDif (b : Book) (d : Dif) (out : List Name) (many : Bool := 
       | false, _ => pure (y, n)
       | true, some o => pure o
       | true, none => if b.verbFirst true != b.verbFirst false then pure (y, n) else throw s!"no_turned_text / of:{r}"
-    let fixed := match t with | .word _ | .con .. => false | _ => true
+    let fixed := match t with | .word w => (b.numeral? w).isSome | .con .. => false | _ => true
     let e := if q == .no && (fixed || (b.mark? "none").isEmpty) then n else if (if u then !fixed && q.many else many) then b.many y else y
     let e := if q == .no && fixed && !u && many then b.many e else e
     let thing ← match t with
@@ -34,7 +34,7 @@ partial def Book.tellDif (b : Book) (d : Dif) (out : List Name) (many : Bool := 
         pure (b.join [b.mark "that", t])
       | .lit n => pure (toString n)
       | .said n a d s t => return b.join (let s := [b.mark "open", (← b.tellSaid n a d s t), b.mark "close"]; if b.verbFirst u then e :: s else s ++ [e])
-      | .word w => do
+      | .word w => if let some n := b.numeral? w then pure (toString n) else do
         let some (.noun t) := b.text? w | throw s!"no_text / of:{w}"
         pure (b.join [b.quant q, if q.many then b.many t else t])
       | .con g ds => pure (b.join [b.quant q, b.mark "open", (← b.tellCon g ds out q.many), b.mark "close"])

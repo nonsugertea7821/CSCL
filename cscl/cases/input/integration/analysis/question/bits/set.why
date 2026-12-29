@@ -1,1 +1,1 @@
-lowest { corresponds_to(_, clear_bit) }[all] : set_bit
+string { increments(even { rests_on(_, string) }, _) }[all] : odd { rests_on(_, string) }

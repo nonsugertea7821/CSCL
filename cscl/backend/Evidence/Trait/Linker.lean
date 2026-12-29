@@ -19,15 +19,15 @@ def Book.others (b : Book) (n : Name) : Array Name :=
 
 mutual
 /-- The links a target speaks with, the words in it written out. -/
-partial def Book.morphismsOf (b : Book) : Target → List Name
-  | .word n => if b.written n then [n] else match b.form? n with
-    | some (g, ds) => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
-    | none => []
-  | .con g ds => b.morphismsOf (.word g) ++ ds.flatMap b.morphismsIn
-  | .said _ _ _ s t => b.morphismsOf s ++ b.morphismsOf t
-  | _ => []
-partial def Book.morphismsIn (b : Book) : Dif → List Name
-  | .mk _ r _ t => r :: b.morphismsOf t
+partial def Book.morphismsOf (b : Book) (t : Target) (more : List Name := []) : List Name := match t with
+  | .word n => if b.written n then n :: more else match b.form? n with
+    | some (g, ds) => b.morphismsOf (.word g) (ds.foldr (b.morphismsIn · ·) more)
+    | none => more
+  | .con g ds => b.morphismsOf (.word g) (ds.foldr (b.morphismsIn · ·) more)
+  | .said _ _ _ s t => b.morphismsOf s (b.morphismsOf t more)
+  | _ => more
+partial def Book.morphismsIn (b : Book) (d : Dif) (more : List Name := []) : List Name := match d with
+  | .mk _ r _ t => r :: b.morphismsOf t more
 end
 
 /-- The first genus above a word, and what the word is told apart by: its links and the sentences it speaks of. -/

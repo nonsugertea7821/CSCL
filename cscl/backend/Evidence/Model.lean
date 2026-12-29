@@ -17,6 +17,15 @@ structure Snapshot where
   elements : Array ModelElement := #[]
   lines : Array (Array (Name × Bool × Nat)) := #[]
   none' : Std.HashSet (Nat × Name × Bool) := {}
+  /-- The same by the thing: what is told of one is found without going by all. -/
+  without : Std.HashMap Nat (List (Name × Bool)) := {}
+  /-- The lines of which there are two or more at a thing: to look for them among all would grow with how many meet there. -/
+  doubled : Std.HashMap Nat (List (Name × Bool)) := {}
+  /-- Where each number is, and of how many of the elements that is kept: what comes after them is looked through. -/
+  numbers : Std.HashMap Nat Nat := {}
+  kept : Nat := 0
+  /-- A line was built of which it is told that there is none: nothing that is built further can mend that. -/
+  torn : Bool := false
   /-- Where as many lines are built as the rules allow: there is no other. -/
   whole : Std.HashMap (Nat × Name × Bool) Nat := {}
   steps : Array (Name × Bool) := #[]
@@ -44,8 +53,16 @@ structure Snapshot where
   /-- When something was last told at each thing or at one beside it; and when each rule was last looked at for these only. -/
   near : Array Nat := #[]
   /-- The same for what is two and three lines away, and how far away it is told: as far as a rule looks. -/
-  wider : Array (Array Nat) := #[#[], #[]]
+  wider : Array Nat := #[]
+  widest : Array Nat := #[]
   reach : Nat := 1
+  /-- Where something was told, in the order in which it was, and when. -/
+  trail : Array Nat := #[]
+  times : Array Nat := #[]
+  /-- When it was last looked what each rule still asks for as one case of many, and where it did. -/
+  posed : Std.HashMap Nat (Nat × Array Nat) := {}
+  /-- All was looked at, and nothing but numbers was left to choose. -/
+  resting : Bool := false
   glanced : Std.HashMap Nat Nat := {}
   /-- When it was last looked whether two of them are one. -/
   joined : Nat := 0
@@ -75,33 +92,82 @@ def besideLimit : Nat := 16
 def firstLimit : Nat := 64
 /-- Something is told at `i`: it is marked, and so are those from which it is seen, each with how far away it is. -/
 def PartialModel.mark (d : PartialModel) (i : Nat) : PartialModel := Id.run do
-  let fit (l : Array Nat) := if l.size < d.elements.size then l ++ Array.replicate (d.elements.size - l.size) 0 else l
-  let beside (k : Nat) : Array (Name × Bool × Nat) := let here := d.lines.getD k #[]; if here.size ≤ besideLimit then here else #[]
+  let size := d.elements.size
+  let fit (l : Array Nat) := if l.size < size then l ++ Array.replicate (size - l.size) 0 else l
+  let lines := d.lines
+  let beside (k : Nat) : Array (Name × Bool × Nat) := let here := lines.getD k #[]; if here.size ≤ besideLimit then here else #[]
   let clock := d.clock
-  let mut near := (fit d.near).setIfInBounds i clock
-  let here := d.lines.getD i #[]
+  let (trail, times) := (d.trail, d.times)
+  let d := { d with trail := #[], times := #[] }
+  let d := { d with trail := trail.push i, times := times.push clock }
+  -- Taken out before they are written to: an array that the model still held would be copied each time.
+  let held := d.near
+  let d := { d with near := #[] }
+  let mut near := (fit held).setIfInBounds i clock
+  let here := lines.getD i #[]
   let first := if here.size ≤ firstLimit then here else #[]
   for (_, _, j) in first do near := near.setIfInBounds j clock
-  if d.reach ≤ 1 then return { d with near }
-  let mut wider := d.wider.map fit
+  let d := { d with near }
+  if d.reach ≤ 1 then return d
+  let (held, held2) := (d.wider, d.widest)
+  let d := { d with wider := #[], widest := #[] }
+  let mut wider := fit held
+  let mut widest := fit held2
   for (_, _, j) in first do
     for (_, _, k) in beside j do
-      wider := wider.modify 0 (·.setIfInBounds k clock)
-      if 2 < d.reach then for (_, _, l) in beside k do wider := wider.modify 1 (·.setIfInBounds l clock)
-  return { d with near, wider }
+      -- What was gone on from at this time already is not gone on from again: many lead to the same.
+      if wider.getD k 0 == clock then continue
+      wider := wider.setIfInBounds k clock
+      if 2 < d.reach then for (_, _, l) in beside k do widest := widest.setIfInBounds l clock
+  return { d with wider, widest }
+/-- How much had been told by then. -/
+def PartialModel.toldUntil (d : PartialModel) (last : Nat) : Nat := Id.run do
+  let mut k := d.trail.size
+  for _ in [0:d.trail.size] do
+    if d.times.getD (k - 1) 0 ≤ last then break
+    k := k - 1
+  return k
+/-- Where something was told since, and so many lines around it: each once. `none` where that is no small part of `all`: then to go by all costs less. -/
+def PartialModel.toldSince (d : PartialModel) (last reach all : Nat) : Option (Array Nat) := Id.run do
+  let mut found : Std.HashSet Nat := {}
+  let mut edge := #[]
+  let mut k := d.trail.size
+  while 0 < k do
+    k := k - 1
+    if d.times.getD k 0 ≤ last then break
+    if all < 8 * (d.trail.size - k) then return none
+    let i := d.trail.getD k 0
+    unless found.contains i do
+      found := found.insert i
+      edge := edge.push i
+  let mut out := edge
+  for step in [0:reach] do
+    let mut next := #[]
+    for i in edge do
+      let here := d.lines.getD i #[]
+      if (if step == 0 then firstLimit else besideLimit) < here.size then continue
+      for (_, _, j) in here do unless found.contains j do
+        found := found.insert j
+        next := next.push j
+    out := out ++ next
+    if all < 4 * out.size then return none
+    edge := next
+  return some (out.qsort (· < ·))
 /-- When something was last told so far away from `i` or nearer. -/
 def PartialModel.toldNear (d : PartialModel) (reach i : Nat) : Nat :=
   let one := d.near.getD i 0
   if reach ≤ 1 then one else
-  let two := max one ((d.wider.getD 0 #[]).getD i 0)
-  if reach == 2 then two else max two ((d.wider.getD 1 #[]).getD i 0)
+  let two := max one (d.wider.getD i 0)
+  if reach == 2 then two else max two (d.widest.getD i 0)
 /-- Everything may have changed. -/
 def PartialModel.anew (d : PartialModel) : PartialModel := { d with clock := d.clock + 1, base := d.clock + 1 }
 /-- What was said to be done near `i` may not be so any more. -/
 def PartialModel.lose (d : PartialModel) (i : Nat) : PartialModel := Id.run do
   let clock := d.clock
   let beside (k : Nat) : Array (Name × Bool × Nat) := let here := d.lines.getD k #[]; if here.size ≤ besideLimit then here else #[]
-  let mut lost := if d.lost.size < d.elements.size then d.lost ++ Array.replicate (d.elements.size - d.lost.size) 0 else d.lost
+  let held := d.lost
+  let d := { d with lost := #[] }
+  let mut lost := if held.size < d.elements.size then held ++ Array.replicate (d.elements.size - held.size) 0 else held
   lost := lost.setIfInBounds i clock
   -- Those right beside it have one line less, however many they are.
   for (_, _, j) in d.lines.getD i #[] do lost := lost.setIfInBounds j clock
@@ -130,12 +196,40 @@ def PartialModel.bears (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Part
   let m := d.bearing
   let d := { d with bearing := {} }
   { d with bearing := m.alter (r, u) fun l => some ((l.getD #[]).push i) }
+def PartialModel.doubles (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : PartialModel :=
+  if !lineFrom (d.at' i) r u 0 then d else
+  let there := d.doubled.getD i []
+  if there.contains (r, u) then d else
+  let m := d.doubled
+  let d := { d with doubled := {} }
+  { d with doubled := m.insert i ((r, u) :: there) }
 def PartialModel.line (d : PartialModel) (r : Name) (i j : Nat) : PartialModel :=
   if (d.at' i).contains (r, false, j) then d
   else
-  let d := (d.bears i r false).bears j r true
-  (({ d.touch r with lines := (d.lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) } : PartialModel).mark i).mark j
-def PartialModel.number (d : PartialModel) (n : Nat) : PartialModel × Nat := match d.elements.findIdx? (· == .number n) with
+  let d := ((d.bears i r false).bears j r true)
+  let d := (d.doubles i r false).doubles j r true
+  let torn := d.torn || d.none'.contains (i, r, false) || d.none'.contains (j, r, true)
+  let d := d.touch r
+  let lines := d.lines
+  let d := { d with lines := #[], torn }
+  (({ d with lines := (lines.modify i (·.push (r, false, j))).modify j (·.push (r, true, i)) } : PartialModel).mark i).mark j
+/-- Where this number is, if it is built: to go through all things each time would grow with how many there are. -/
+def PartialModel.whereIs (d : PartialModel) (n : Nat) : Option Nat :=
+  let is (j : Nat) := d.elements.getD j default == .number n
+  match d.numbers[n]? with
+  | some j => if is j then some j else (List.range d.elements.size).find? is
+  | none => (List.range' d.kept (d.elements.size - d.kept)).find? is
+/-- With all that is there kept by its number. -/
+def PartialModel.keepNumbers (d : PartialModel) : PartialModel := Id.run do
+  let (elements, first, size) := (d.elements, d.kept, d.elements.size)
+  if first == size then return d
+  let mut numbers := d.numbers
+  let d := { d with numbers := {}, kept := size }
+  for j in [first:size] do if let some (.number n) := elements[j]? then numbers := numbers.insertIfNew n j
+  return { d with numbers }
+def PartialModel.number (d : PartialModel) (n : Nat) : PartialModel × Nat :=
+  let d := d.keepNumbers
+  match d.whereIs n with
   | some j => (d, j)
   | none => d.add (.number n)
 /-- A number that is not built: more than all that are. -/
@@ -155,17 +249,29 @@ def PartialModel.join (d : PartialModel) (i j : Nat) : PartialModel :=
   let there := d.at' j
   let d := there.foldl (fun d (r, u, _) => d.bears i r u) d
   let both := once (d.at' i ++ there)
-  let lines := there.foldl (fun ls (_, _, k) => if k == i || k == j then ls else ls.modify k once) d.lines
-  let lacks := d.none'.fold (fun l (k, r, _) => if k == j then r :: l else l) []
+  let held := d.lines
+  let d := { d with lines := #[] }
+  let lines := there.foldl (fun ls (_, _, k) => if k == i || k == j then ls else ls.modify k once) held
+  let gone := d.without.getD j []
+  let lacks := gone.map (·.1)
+  let keys := there.foldl (fun l (r, u, _) => if l.contains (r, u) then l else (r, u) :: l) ([] : List (Name × Bool))
+  let twice := keys.foldl (init := d.doubled.getD i []) fun l (r, u) =>
+    if !l.contains (r, u) && 1 < (both.filter fun (r', u', _) => r' == r && u' == u).size then (r, u) :: l else l
   let clock := d.clock + 1
   -- Only what is near them can see it: to look at all again each time would grow with how many there are and how often it is done.
   let changed := (there.toList.map (fun (x : Name × Bool × Nat) => x.1) ++ lacks ++ [match d.elements[j]? with | some (.thing n) => n | _ => .anonymous]).foldl (fun m (r : Name) => m.insert r clock) d.changed
   let d : PartialModel := { d with
-    clock, changed, unified := clock, elements := d.elements.setIfInBounds j (.thing .anonymous)
+    clock, changed, doubled := if twice.isEmpty then d.doubled else d.doubled.insert i twice, torn := d.torn || (gone ++ d.without.getD i []).any (fun (r, u) => lineFrom both r u 0), unified := clock, elements := d.elements.setIfInBounds j (.thing .anonymous)
     lines := (lines.setIfInBounds i both).setIfInBounds j #[]
     barring := if d.barring.isEmpty then d.barring else d.barring.map fun (k, e, out) => (goes k, e, out.map goes)
-    none' := if lacks.isEmpty then d.none' else d.none'.fold (fun l (k, x) => l.insert (goes k, x)) {} }
+    none' := gone.foldl (fun l x => (l.erase (j, x)).insert (i, x)) d.none'
+    without := if gone.isEmpty then d.without else (d.without.erase j).insert i (gone.foldl (fun l x => if l.contains x then l else x :: l) (d.without.getD i [])) }
   (d.mark i).lose i
+
+/-- Can they be taken for one? For things this is seen at once. -/
+def PartialModel.sameKind (d : PartialModel) (i j : Nat) : Bool := match d.elements[i]?, d.elements[j]? with
+  | some (.thing r), some (.thing s) => r == s
+  | _, _ => false
 
 /-- Take two for one, if they can be: things of one kind; numbers, if one of them is still open. -/
 def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := do
@@ -192,7 +298,12 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
   | _, _ => none
 
 def PartialModel.never (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : PartialModel :=
-  if d.none'.contains (i, r, u) then d else ({ d.touch r with none' := d.none'.insert (i, r, u) } : PartialModel).mark i
+  if d.none'.contains (i, r, u) then d else
+  let torn := d.torn || lineFrom (d.at' i) r u 0
+  let d := d.touch r
+  let (none', without) := (d.none', d.without)
+  let d := { d with none' := {}, without := {}, torn }
+  ({ d with none' := none'.insert (i, r, u), without := without.insert i ((r, u) :: without.getD i []) } : PartialModel).mark i
 
 /-- The numbers that are built, and so many below and above each. -/
 def PartialModel.nearby (d : PartialModel) (below above : Nat) : List Nat :=

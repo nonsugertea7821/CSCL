@@ -88,6 +88,17 @@ structure Entry where
   order : Bool := false
   /-- The texts it has and the one it is told by, as they are looked for in others, where it was made by itself. -/
   told : Option (List String) := none
+  /-- The number it is the numeral of: it is said by that alone, and stays folded. -/
+  numeral : Option Nat := none
+  deriving Inhabited
+
+/-- How numbers are written as things of a domain: a row of digits, the lowest first. `rests` goes to the row without the lowest digit, `sets`
+to a mark if that digit is 1, and `next` to the row for the next number. -/
+structure Numerals where
+  row : Name
+  rests : Name
+  sets : Name
+  next : Name
   deriving Inhabited
 
 def Text.all : Text → List String
@@ -166,6 +177,8 @@ def Book.append (b : Book) (l : Array Entry) : Book := l.foldl Book.push b
 instance : Coe (Array Entry) Book := ⟨Book.append {}⟩
 instance : HAppend Book (Array Entry) Book := ⟨Book.append⟩
 def Book.entry? (b : Book) (n : Name) : Option Entry := (b.places[n]?).bind (b.all[·]?)
+def Book.numeral? (b : Book) (n : Name) : Option Nat := (b.entry? n).bind (·.numeral)
+def Book.withoutNumerals (b : Book) (ws : Array Name) : Array Name := ws.filter fun w => (b.numeral? w).isNone
 /-- The words at these places, in their order. -/
 def Book.standing (b : Book) (l : List Nat) : Array Entry :=
   let l := l.toArray.qsort (· < ·)
@@ -198,6 +211,25 @@ def inLexicon (env : Environment) (n : Name) : Option Text :=
 
 def Book.text? (b : Book) (n : Name) : Option Text := (b.entry? n).bind (·.text)
 def Book.form? (b : Book) (n : Name) : Option (Name × List Dif) := (b.entry? n).bind (·.form)
+/-- How numbers are written as things of this kind, if the dictionary of their domain tells it. -/
+def Book.numeralsOf (b : Book) (row : Name) : Option Numerals :=
+  -- A dictionary knows a word by its domain and its own name.
+  let known := match row with | .str home own => .str (.mkSimple (match home with | .str _ d => d | _ => "")) own | n => n
+  match b.text? (`numeral ++ known) with
+  | some (.rule r) => match (r.splitOn " ").map (row.getPrefix ++ .mkSimple ·) with
+    | [rests, sets, next] => some { row, rests, sets, next }
+    | _ => none
+  | _ => none
+/-- How many digits a number is written with: those of a byte, or of two. What is above them is not told. -/
+def digitsOf (n : Nat) : Nat := if n < 256 then 8 else 16
+/-- What is told of the row for `n`, as far as so many digits. `top`: what is told of the last one as well. -/
+def Book.rowOf (b : Book) (w : Numerals) (n digits : Nat) (top : List Dif := []) : List Dif :=
+  let mark := (((b.entry? w.sets).bind (·.ends)).map (·.2)).getD .anonymous
+  let digit (i : Nat) : Dif := .mk (if n.testBit i then .some else .no) w.sets false (.word mark)
+  let rec above (i : Nat) : Nat → List Dif
+    | 0 => digit i :: top
+    | k + 1 => [digit i, .mk .some w.rests false (.con w.row (above (i + 1) k))]
+  above 0 (digits - 1)
 /-- The text of a word of the grammar. Lean has none of its own: all come from the dictionary. -/
 def Book.mark (b : Book) (m : String) : String := match b.text? (`Mark ++ m.toName) with
   | some (.mark t) => t

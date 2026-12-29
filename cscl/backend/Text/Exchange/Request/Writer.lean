@@ -46,34 +46,102 @@ theorem told_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Pro
   · exact absurd ⟨x :: l, by simp [hn], List.nodup_cons.mpr ⟨h, hd⟩, fun y hy =>
       (List.mem_cons.mp hy).elim (fun e => e ▸ hx) fun h => (hl y h).1⟩ most
 
-/-- The same for bytes that follow one another. `follows y x`: `x` comes right after `y`. The places need not be counted by hand, and
-neither need the bytes: the first stands at 0, each other one right after the one it follows, and the last told has none after it. -/
-theorem chain_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Prop) (follows : A → A → Prop)
-    (onePlace : ∀ x, p x → ∀ i j, place x i → place x j → i = j) (oneWorth : ∀ x, p x → ∀ i j, worth x i → worth x j → i = j)
-    (step : ∀ x, p x → (∃ y, follows y x) → ∃ y i, p y ∧ follows y x ∧ place y i ∧ place x (i + 1))
-    (zero : ∀ x, p x → (¬ ∃ y, follows y x) → place x 0)
-    (shared : ∀ x y, p x → p y → ∀ i, place x i → place y i → x = y)
-    (d : List Nat) (told : ∀ i v, d[i]? = some v → ∃ x, p x ∧ place x i ∧ worth x v) (some' : 0 < d.length)
-    (last : ∀ x, p x → place x (d.length - 1) → ¬ ∃ y, follows x y) :
-    ∀ x, p x → ∀ i v, place x i → worth x v → d[i]? = some v := by
-  have inside : ∀ i x, p x → place x i → i < d.length := by
-    intro i
-    induction i with
-    | zero => intro _ _ _; exact some'
-    | succ i ih =>
-      intro x hx hi
-      have pred : ∃ y, follows y x := Classical.byContradiction fun h => Nat.noConfusion (onePlace x hx _ _ hi (zero x hx h))
-      obtain ⟨y, j, hy, hf, hj, hk⟩ := step x hx pred
-      have e : i = j := Nat.succ.inj (onePlace x hx _ _ hi hk)
-      have h := ih y hy (e ▸ hj)
-      refine Classical.byContradiction fun hn => last y hy ?_ ⟨x, hf⟩
-      have : d.length - 1 = j := by omega
-      exact this ▸ hj
-  intro x hx i v hi hv
-  have h := inside i x hx hi
-  obtain ⟨y, hy, hp, hw⟩ := told i d[i] (List.getElem?_eq_getElem h)
-  have e := shared x y hx hy i hi hp
-  rw [List.getElem?_eq_getElem h, oneWorth x hx _ _ hv (e ▸ hw)]
+/-- A row of `n + 1` digits: what it rests on is one of `n`, and the last rests on none. -/
+def Wide {S : Type} (rests : S → S → Prop) : Nat → S → Prop
+  | 0, s => ¬ ∃ t, rests s t
+  | n + 1, s => ∃ t, rests s t ∧ Wide rests n t
+/-- The number that such a row stands for, the lowest digit first. -/
+def Worth {S : Type} (rests : S → S → Prop) (odd : S → Prop) : Nat → S → Nat → Prop
+  | 0, s, v => (odd s ∧ v = 1) ∨ (¬ odd s ∧ v = 0)
+  | n + 1, s, v => ∃ t w, rests s t ∧ Worth rests odd n t w ∧ ((odd s ∧ v = 2 * w + 1) ∨ (¬ odd s ∧ v = 2 * w))
+theorem worth_there {S : Type} (rests : S → S → Prop) (odd : S → Prop) : (n : Nat) → (s : S) → Wide rests n s → ∃ v, Worth rests odd n s v
+  | 0, s, _ => (Classical.em (odd s)).elim (fun h => ⟨1, .inl ⟨h, rfl⟩⟩) fun h => ⟨0, .inr ⟨h, rfl⟩⟩
+  | n + 1, s, ⟨t, ht, hw⟩ =>
+    let ⟨w, h⟩ := worth_there rests odd n t hw
+    (Classical.em (odd s)).elim (fun o => ⟨_, t, w, ht, h, .inl ⟨o, rfl⟩⟩) fun o => ⟨_, t, w, ht, h, .inr ⟨o, rfl⟩⟩
+
+/-- What the four rules of the next row say, taken together: it stands for the next number. -/
+theorem next_worth {S : Type} (rests next : S → S → Prop) (odd : S → Prop) (one : ∀ s t u, rests s t → rests s u → t = u)
+    (up : ∀ s t, next s t → ¬ odd s → odd t) (kept : ∀ s t r, next s t → ¬ odd s → rests s r → rests t r)
+    (down : ∀ s t, next s t → odd s → ¬ odd t) (carried : ∀ s t, next s t → odd s → ∃ r r', rests s r ∧ next r r' ∧ rests t r') :
+    ∀ n s t v, Wide rests n s → Wide rests n t → next s t → Worth rests odd n t v → ∃ w, Worth rests odd n s w ∧ v = w + 1 := by
+  intro n
+  induction n with
+  | zero =>
+    intro s t v hs _ hn hv
+    by_cases o : odd s
+    · obtain ⟨r, _, hr, _⟩ := carried s t hn o; exact absurd ⟨r, hr⟩ hs
+    · refine ⟨0, .inr ⟨o, rfl⟩, ?_⟩
+      rcases hv with h | h
+      · exact h.2
+      · exact absurd (up s t hn o) h.1
+  | succ n ih =>
+    intro s t v ⟨r, hr, hw⟩ ⟨q, hq, hx⟩ hn ⟨p, a, hp, ha, hv⟩
+    cases one t q p hq hp
+    by_cases o : odd s
+    · obtain ⟨r', q', h1, h2, h3⟩ := carried s t hn o
+      cases one s r' r h1 hr
+      cases one t q' q h3 hq
+      obtain ⟨w, hw', e⟩ := ih r q a hw hx h2 ha
+      refine ⟨2 * w + 1, ⟨r, w, hr, hw', .inl ⟨o, rfl⟩⟩, ?_⟩
+      rcases hv with h | h
+      · exact absurd h.1 (down s t hn o)
+      · omega
+    · cases one t q r hq (kept s t r hn o hr)
+      refine ⟨2 * a, ⟨_, a, hr, ha, .inr ⟨o, rfl⟩⟩, ?_⟩
+      rcases hv with h | h
+      · exact h.2
+      · exact absurd (up s t hn o) h.1
+
+/-- The same for bytes that follow one another. `follows y x`: `x` comes right after `y`. The places are rows of digits, all as wide, so
+that one cannot go back for ever: from each byte one comes to the first. There is one byte at the first place, each has one after it at
+most, and the last told has none: so every byte is one that is told. -/
+theorem chain_is_all {A S : Type} (p : A → Prop) (place : A → S → Prop) (follows : A → A → Prop) (first : S → Prop)
+    (rests next : S → S → Prop) (odd : S → Prop) (width : Nat) (one : ∀ s t u, rests s t → rests s u → t = u)
+    (up : ∀ s t, next s t → ¬ odd s → odd t) (kept : ∀ s t r, next s t → ¬ odd s → rests s r → rests t r)
+    (down : ∀ s t, next s t → odd s → ¬ odd t) (carried : ∀ s t, next s t → odd s → ∃ r r', rests s r ∧ next r r' ∧ rests t r')
+    (wide : ∀ x s, place x s → Wide rests width s)
+    (placed : ∀ x, p x → ∃ s, place x s) (onePlace : ∀ x s t, place x s → place x t → s = t)
+    (oneAfter : ∀ x y z, follows x y → follows x z → y = z)
+    (step : ∀ x, p x → (∃ y, follows y x) → ∃ y s t, p y ∧ follows y x ∧ place y s ∧ next s t ∧ place x t)
+    (loose : ∀ x, p x → (¬ ∃ y, follows y x) → ∃ s, place x s ∧ first s)
+    (oneFirst : ∀ x y s t, p x → p y → place x s → first s → place y t → first t → x = y)
+    (d : List A) (h : A) (head : d.head? = some h) (inside : p h) (at' : ∃ s, place h s ∧ first s)
+    (on : ∀ i x, d[i]? = some x → (¬ ∃ y, follows x y) ∨ ∃ y, d[i + 1]? = some y ∧ follows x y) : ∀ x, p x → x ∈ d := by
+  have all : ∀ v x s, p x → place x s → Worth rests odd width s v → x ∈ d := by
+    intro v
+    induction v with
+    | zero =>
+      intro x s hx hs hv
+      by_cases f : ∃ y, follows y x
+      · obtain ⟨y, a, b, _, _, ha, hn, hb⟩ := step x hx f
+        cases onePlace x s b hs hb
+        obtain ⟨w, _, e⟩ := next_worth rests next odd one up kept down carried width a _ 0 (wide y a ha) (wide x s hs) hn hv
+        omega
+      · obtain ⟨a, ha, h1⟩ := loose x hx f
+        obtain ⟨b, hb, h2⟩ := at'
+        cases oneFirst x h a b hx inside ha h1 hb h2
+        exact List.mem_of_mem_head? head
+    | succ v ih =>
+      intro x s hx hs hv
+      by_cases f : ∃ y, follows y x
+      · obtain ⟨y, a, b, hy, hf, ha, hn, hb⟩ := step x hx f
+        cases onePlace x s b hs hb
+        obtain ⟨w, hw, e⟩ := next_worth rests next odd one up kept down carried width a _ _ (wide y a ha) (wide x s hs) hn hv
+        cases Nat.succ.inj e
+        obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 (ih y a hy ha hw)
+        rcases on i y hi with n | ⟨z, hz, hg⟩
+        · exact absurd ⟨x, hf⟩ n
+        · cases oneAfter y x z hf hg
+          exact List.mem_of_getElem? hz
+      · obtain ⟨a, ha, h1⟩ := loose x hx f
+        obtain ⟨b, hb, h2⟩ := at'
+        cases oneFirst x h a b hx inside ha h1 hb h2
+        exact List.mem_of_mem_head? head
+  intro x hx
+  obtain ⟨s, hs⟩ := placed x hx
+  obtain ⟨v, hv⟩ := worth_there rests odd width s (wide x s hs)
+  exact all v x s hx hs hv
 
 /-- One time through the rules, each acting on what those before it left. -/
 def through {R D : Type} (act : R → D → D) (rs : List R) (d : D) : D := rs.foldl (fun d r => act r d) d
@@ -197,6 +265,23 @@ def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
   if (b.singleBy rs s).isSome then return true
   return (← grounds (← bearing rs s) (← s.term) (b.hasCountermodel · s)).isSome
 
+/-- The number that a thing of the model is or is the numeral of, by its lowest digits: `none` where one of these is not told. -/
+def Book.valueIn (b : Book) (d : PartialModel) (i : Nat) (digits : Nat) : Option Nat := match (d.elements[i]? : Option ModelElement) with
+  | some (.number n) => some n
+  | some (.thing g) => (b.numeralsOf g).bind fun w =>
+    let rec go (i : Nat) : Nat → Option Nat
+      | 0 => some 0
+      | k + 1 => do
+        let low ← if (d.at' i).any fun (r, u, _) => r == w.sets && !u then some 1 else if d.none'.contains (i, w.sets, false) then some 0 else none
+        if k == 0 then return low
+        let (_, _, j) ← (d.at' i).find? fun (r, u, _) => r == w.rests && !u
+        return low + 2 * (← go j k)
+    go i digits
+  | none => none
+/-- A place is told by two bytes, a value by one. -/
+def placeDigits : Nat := 16
+def valueDigits : Nat := 8
+
 /-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
@@ -208,8 +293,10 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     return e
   let ((byte, file), (byte', place), (byte'', value)) := (← ends has, ← ends at', ← ends worth)
   let root (n : Name) := (b.flat (.word n)).1
-  unless root w == root file && root byte' == root byte && root byte'' == root byte && b.numeric (.word place) && b.numeric (.word value) do
-    fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to number\", \"byte to number\"]"
+  unless root w == root file && root byte' == root byte && root byte'' == root byte do
+    fail s!"code:wrong_kind / expected:[\"byte to file\", \"byte to numeral\", \"byte to numeral\"]"
+  let some places := b.numeralsOf (root place) | fail s!"code:no_numerals / of:{place.said}"
+  let some values := b.numeralsOf (root value) | fail s!"code:no_numerals / of:{value.said}"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   let some d := b.modelOfAll w facts | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
@@ -223,7 +310,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     let (x, y) ← ends r
     needed (each (if u then y else x) (if u then y else x) (.mk (.most 1) r u k)) s!"code:may_have_two / of:{r.said} / at:{(root (if u then y else x)).said}"
   let along (i : Nat) (r : Name) (u : Bool) := (d.at' i).toList.filterMap fun (r', u', j) => if r == r' && u == u' then some j else none
-  let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => match (d.elements[j]? : Option ModelElement) with | some (ModelElement.number n) => some n | _ => none
+  let number (i : Nat) (r : Name) : Option Nat := (along i r false).findSome? fun j => b.valueIn d j (if r == at' then placeDigits else valueDigits)
   -- What is told of each byte: one place and one value, as numbers.
   let mut told : Array (Nat × Nat × Nat) := #[]
   for i in along 0 has true do
@@ -233,18 +320,17 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     | none, _ => fail s!"code:place_not_told / value:{((number i worth).map toString).getD "none"}"
   told := told.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)
   if told.isEmpty then fail "code:no_bytes"
-  for ((i, v, _), n) in told.zipIdx do
+  for ((i, _, _), n) in told.zipIdx do
     if n < i then fail s!"code:not_told / place:{n}"
     if i < n then fail s!"code:told_twice / place:{i}"
-    if v > 255 then fail s!"code:not_a_byte / place:{i} / value:{v}"
   for r in facts do
     if b.holdsIn d r.what == some false then
       -- The first thing of which it does not hold, by the numbers that are told of it.
       let sight := b.sight
       let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
       let at' := (List.range d.elements.size).find? fun i => sight.counts d s i [] == some true && sight.counts d t i [] == some r.what.denied
-      let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => match d.elements[j]? with
-        | some (ModelElement.number n) => if u then none else some s!"{r.said} {n}" | _ => none).getD []
+      let its := (at'.map fun i => (d.at' i).toList.filterMap fun (r, u, j) => if u then none else
+        ((b.valueIn d j placeDigits).orElse fun _ => b.valueIn d j valueDigits).map fun n => s!"{r.said} {n}").getD []
       -- Of the other domains, those without which it would hold: what is wanted, and how it is interpreted, are looked at first.
       let idle := b.idleIn facts d
       -- Those without which the model is the same are left out together, by `same_between`: there it does not hold either.
@@ -260,13 +346,14 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       fail s!"code:does_not_hold / of:{r.name.said}{against} / thing:[{", ".intercalate its}]"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
+  for w in if places.row == values.row then [places] else [places, values] do
+    needed (each w.row w.row (.mk (.most 1) w.rests false (.word w.row))) s!"code:may_have_two / of:{w.rests.said}"
   -- No more bytes than are told; what is not written is not known to be absent.
   let counted := (b.flat (.word w)).2.any fun (.mk q r u t) => r == has && u && (match q with | .just n | .most n => n == told.size | _ => false) &&
       (match t with | .word n => n == root byte | _ => false)
   unless counted do
     let more := s!"code:may_have_more / expected:\"exactly {told.size} bytes\""
     let some f := follows | fail more
-    let some next := b.all.find? (·.successor) | fail more
     let some last := told.back? | fail more
     unless d.none'.contains (last.2.2, f, false) do fail s!"code:may_go_on / after:{last.1}"
     let (byte, file, place) := (root byte, root file, root place)
@@ -274,13 +361,27 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     let before (k : Nat) : Target := .con byte [.mk .some f false (.outer k byte)]
     let chained (s : Target) (t : Name) (dif : Dif) (m : String) : CommandElabM Unit :=
       needed { norm := false, all := true, denied := false, subject := s, says := .con t [dif] } s!"code:{m}"
-    needed (each byte byte (.mk (.most 1) f true (.word byte))) s!"code:may_have_two / of:{f.said}"
+    needed (each byte byte (.mk (.most 1) f false (.word byte))) s!"code:may_have_two / of:{f.said}"
     needed (each byte byte (.mk (.most 1) has false (.word file))) s!"code:may_have_two / of:{has.said}"
-    chained after byte (.mk .some at' false (.con place [.mk .some next.name true (.con place [.mk .some at' true (before 3)])])) "places_not_in_order"
+    chained after byte (.mk .some at' false (.con place [.mk .some places.next true (.con place [.mk .some at' true (before 3)])])) "places_not_in_order"
     chained after byte (.mk .some has false (.con file [.mk .some has true (before 2)])) "file_not_the_same"
-    chained (.con byte [.mk .no f true (.word byte)]) byte (.mk .some at' false (.lit 0)) "may_be_loose"
-    chained (.word file) file (.mk .no has true (.con byte [.mk .some at' false (.con place [.mk (.least 2) at' true
-      (.con byte [.mk .some has false (.outer 3 file)])])])) "may_share_a_place"
+    let first : Dif := .mk .some at' false (.con place (b.rowOf places 0 placeDigits))
+    chained (.con byte [.mk .no f true (.word byte)]) byte first "may_be_loose"
+    chained (.word file) file (.mk (.most 1) has true (.con byte [first])) "may_share_a_place"
+    -- All places have as many digits.
+    let wide := (List.range (placeDigits - 1)).foldl (init := Dif.mk .no places.rests false (.word place)) fun e _ => .mk .some places.rests false (.con place [e])
+    chained (.con place [.mk .some at' true (.word byte)]) place wide "place_has_no_end"
+    -- What the next row is, by the lowest digit of the one before it.
+    let some (_, mark) := (b.entry? places.sets).bind (·.ends) | fail more
+    let set (q : Quant) : Dif := .mk q places.sets false (.word mark)
+    let on (t : Target) : Dif := .mk .some places.rests false t
+    let next (t : Target) : Target := .con place [.mk .some places.next true t]
+    let above (k : Nat) : Target := .con place [.mk .some places.rests true (.con place [.mk .some places.next false (.outer k place)])]
+    let digits := "digits_not_in_order"
+    chained (next (.con place [set .no])) place (set .some) digits
+    chained (next (.con place [set .no, on (.word place)])) place (on (above 2)) digits
+    chained (next (.con place [set .some])) place (set .no) digits
+    chained (next (.con place [set .some])) place (on (next (above 3))) digits
   return ⟨told.map fun (_, v, _) => v.toUInt8⟩
 
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
@@ -291,7 +392,7 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
   let bytes (d : PartialModel) : List (Nat × Nat) :=
     let number (i : Nat) (r : Name) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) =>
-      if r == r' && !u then match (d.elements[j]? : Option ModelElement) with | some (ModelElement.number n) => some n | _ => none else none
+      if r == r' && !u then b.valueIn d j (if r == at' then placeDigits else valueDigits) else none
     let of := (d.at' 0).toList.filterMap fun (r, u, i) => if r == has && u then some ((number i at').getD 0, (number i worth).getD 256) else none
     of.mergeSort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 ≤ y.2)
   let some whole := b.modelOfAll w facts | return (#[], #[])
@@ -312,9 +413,11 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
     return bytes d == whole && (b.holdsIn d r.what != some true ||
       left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false))
   let found := looks.filterMap fun (n, l) => if l.get then some n else none
+  -- The domain in which numbers are written is no other one to speak of: a number that is wanted is told with its words.
+  let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
   -- One that speaks of its own domain alone tells what is wanted, and it is not seen to be so. Else it says what one domain is in another.
   let own (r : Record) := ((b.flat r.what.subject).1 :: (b.flat r.what.says).1 :: (b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says)).all fun n =>
-    n.isAnonymous || n.getPrefix == r.name.getPrefix || b.numeric (.word n) || b.isGiven n
+    n.isAnonymous || n.getPrefix == r.name.getPrefix || writing.contains n.getPrefix || b.numeric (.word n) || b.isGiven n
   return found.partition fun n => !(facts.find? (·.name == n)).any own
 
 

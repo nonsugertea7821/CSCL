@@ -125,6 +125,9 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       for (o, k) in objects do if ends.contains o then d := d.line joins j k
       relations := relations.push (r, n, ends, j)
   let employs ← word "employs"
+  let reserved := domains.filterMap fun (n, _) =>
+    let own := known.all.filter fun e => e.name.getPrefix == space ++ .mkSimple n
+    if !own.isEmpty && own.all fun e => e.number || e.successor || e.order then some n else none
   let mut claims := #[]
   let mut employed : Array Name := #[]
   for f in files do
@@ -135,7 +138,8 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       -- morphisms start or end there: what is said with them spans what it speaks of, not all that the domain rests on.
       let own := filesOf env ws files c
       let between := own.contains f.name && !f.declares.any fun r => (known.entry? r).any (·.ends.isNone)
-      let used := (own ++ if between then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (· != f.name) |>.toList.eraseDups.toArray
+      -- What only gives names to what the dictionary has reserved is no other domain: how a word stands to the language is told there.
+      let used := (own ++ if between then (uses.filter (·.1 == f.name)).flatMap (·.2) else #[]).filter (fun n => n != f.name && !reserved.contains n) |>.toList.eraseDups.toArray
       let far := used.filter fun g => !used.any (rests · g)
       let (d', j) := d.add (.thing record)
       d := d'.line setIn j i

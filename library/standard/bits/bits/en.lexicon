@@ -1,26 +1,14 @@
 noun string "string" with plural
 noun bit "bit" with plural
-verb part_of "belong" s before to
-verb precedes "precede" s
+verb rests_on "rest" s before on
 verb increments "increment" s before to
-verb corresponds_to "correspond" s before to
 verb sets "set" s
-verb carries "carr" ies
-noun incremented "incremented" of bit
-noun set_bit "set" of bit
-noun clear_bit "clear" of bit
-noun lowest "lowest" of bit
-noun carried "carried" of bit
-noun keeping "keeping" of bit
-noun passing "passing" of bit
-noun stopping "stopping" of bit
-noun zero "zero" of string
-noun byte "byte" with plural
-noun first "first" of bit
-noun second "second" of bit
-noun third "third" of bit
-noun fourth "fourth" of bit
-noun fifth "fifth" of bit
-noun sixth "sixth" of bit
-noun seventh "seventh" of bit
-noun eighth "eighth" of bit
+noun odd "odd" of string
+noun even "even" of string
+noun from_even "even-incremented" of string
+noun from_odd "odd-incremented" of string
+noun passing "passing" of string
+noun octet "octet" with plural
+noun double "doublet" with plural
+noun cleared "cleared" of string
+numeral string by rests_on sets increments

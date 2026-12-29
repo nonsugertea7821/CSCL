@@ -47,8 +47,8 @@ def Book.narrowed (b : Book) (near : Array Record) (r : Record) : Array Record :
 
 /-- The words and the statements with each sentence that is spoken of as one thing. -/
 def Book.quoting (b : Book) (rs : Array Record) : Book × Array Record :=
-  let forms := b.all.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.flatMap Dif.plainly).getD []
-  let plain := forms ++ rs.toList.flatMap fun r => r.what.subject.plainly ++ r.what.says.plainly
+  let forms := b.all.toList.flatMap fun e => (e.form.map fun (_, ds) => ds.foldr (Dif.plainly · ·) []).getD []
+  let plain := NameSet.ofList (rs.foldr (fun r more => r.what.subject.plainly (r.what.says.plainly more)) forms)
   let ((words, told), quotes) := (do
     let words ← b.all.mapM fun e => do match e.form with
       | some (g, ds) => return { e with form := some (g, ← ds.mapM (Dif.quoted b plain)) }

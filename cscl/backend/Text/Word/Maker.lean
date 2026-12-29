@@ -38,8 +38,8 @@ def make (e : Entry) (cmd : Syntax) (object := false) : CommandElabM Unit := do
       if let some (n, m) := b.broken e then
         setEnv before; throwError "[FAIL] word:{e.name} / code:breaks_earlier_word / of:{n} / code_there:{m}"
     try
-      warnEmpty e
-      if let some n ← sameByProof e then throwError "[FAIL] word:{e.name} / code:same_by_proof / as:{n}"
+      let found ← warnEmpty e
+      if let some n ← sameByProof e found then throwError "[FAIL] word:{e.name} / code:same_by_proof / as:{n}"
     catch x => setEnv before; throw x
   else unless errors do setEnv before
 

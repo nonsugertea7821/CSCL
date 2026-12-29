@@ -20,11 +20,11 @@ mutual
 reasons: written out, it would bring in all that ever led to it. -/
 partial def Book.openCon (b : Book) (g : Name) (ds : List Dif) (brief : Bool := false) : Name × List Dif :=
   let ds := ds.map fun | .mk q r u t => .mk q r u (b.openTarget t brief)
-  match b.text? g, b.form? g with
+  if (b.numeral? g).isSome then (g, ds) else match b.text? g, b.form? g with
   | none, some (h, es) => let (h, es) := b.openCon h es brief; (h, es ++ ds)
   | _, _ => (g, ds)
 partial def Book.openTarget (b : Book) (t : Target) (brief : Bool := false) : Target := match t with
-  | .word n => match (if brief then b.brief? n else none), b.text? n, b.form? n with
+  | .word n => if (b.numeral? n).isSome then .word n else match (if brief then b.brief? n else none), b.text? n, b.form? n with
     | some (h, es), none, _ => .con h es
     | _, none, some (h, es) => let (h, es) := b.openCon h es brief; .con h es
     | _, _, _ => .word n
@@ -65,10 +65,10 @@ end
 def Book.numeric (b : Book) (t : Target) : Bool := (b.entry? ((b.flat t).1)).any (·.number)
 
 /-- The numbers written in it. -/
-partial def Book.numbersIn (b : Book) (t : Target) : List Nat := match t with
-  | .lit n => [n]
-  | .said _ _ _ x y => b.numbersIn x ++ b.numbersIn y
-  | t => (b.flat t).2.flatMap fun (.mk _ _ _ t) => b.numbersIn t
+partial def Book.numbersIn (b : Book) (t : Target) (more : List Nat := []) : List Nat := match t with
+  | .lit n => n :: more
+  | .said _ _ _ x y => b.numbersIn x (b.numbersIn y more)
+  | t => (b.flat t).2.foldr (fun (.mk _ _ _ t) more => b.numbersIn t more) more
 
 def Book.isWord (b : Book) (t : Target) : Bool := match t with | .word _ | .con .. => (b.flat t).2.isEmpty | _ => false
 def Book.isNext (b : Book) (r : Name) : Bool := (b.entry? r).any (·.successor)
