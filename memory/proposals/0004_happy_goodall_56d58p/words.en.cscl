@@ -13,3 +13,10 @@ verb recommends "recommend" s
 verb retrieves "retrieve" s
 noun register "register" with plural
 verb addresses "address" es
+noun document "document" with plural
+noun spreadsheet "tabular" of document
+verb edits "edit" s
+verb renders "render" s
+verb discusses "discuss" es
+verb tabulates "tabulate" s
+verb recalculates "recalculate" s
