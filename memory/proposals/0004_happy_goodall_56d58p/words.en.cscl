@@ -11,3 +11,5 @@ noun machine_library "architecture-bound" of library
 noun equivalent "equivalent" of law
 verb recommends "recommend" s
 verb retrieves "retrieve" s
+noun register "register" with plural
+verb addresses "address" es

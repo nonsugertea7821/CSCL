@@ -11,3 +11,5 @@ noun machine_library "アーキテクチャ依存" of library
 noun equivalent "同値な" of law
 verb recommends "推薦" suru after o turned ga
 verb retrieves "探索" suru after o turned ga
+noun register "レジスタ"
+verb addresses "指定" suru after o turned ga
