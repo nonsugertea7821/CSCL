@@ -220,8 +220,8 @@ def Book.numeralsOf (b : Book) (row : Name) : Option Numerals :=
     | [rests, sets, next] => some { row, rests, sets, next }
     | _ => none
   | _ => none
-/-- How many digits a number is written with: those of a byte, or of two. What is above them is not told. -/
-def digitsOf (n : Nat) : Nat := if n < 256 then 8 else 16
+/-- How many digits a number is written with: those of one byte, of two, of four or of eight, as many as a register has. What is above them is not told. -/
+def digitsOf (n : Nat) : Nat := if n < 2 ^ 8 then 8 else if n < 2 ^ 16 then 16 else if n < 2 ^ 32 then 32 else 64
 /-- What is told of the row for `n`, as far as so many digits. `top`: what is told of the last one as well. -/
 def Book.rowOf (b : Book) (w : Numerals) (n digits : Nat) (top : List Dif := []) : List Dif :=
   let mark := (((b.entry? w.sets).bind (·.ends)).map (·.2)).getD .anonymous

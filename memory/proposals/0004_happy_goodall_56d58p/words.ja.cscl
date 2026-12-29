@@ -6,3 +6,8 @@ verb occupies "占有" suru after o turned ga
 verb stands_within "収ま" ru after ni
 verb processes "処理" suru after o turned ga
 noun bit_technique "ビットごとの技術" of technique
+noun machine_domain "アーキテクチャ固有" of domain
+noun machine_library "アーキテクチャ依存" of library
+noun equivalent "同値な" of law
+verb recommends "推薦" suru after o turned ga
+verb retrieves "探索" suru after o turned ga

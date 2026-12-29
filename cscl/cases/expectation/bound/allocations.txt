@@ -2,14 +2,14 @@ hello_linux 285000000
 hello_windows 550000000
 domain:assembly_portable 1577000000
 domain:program 295000000
-domain:assembly 251000000
+domain:assembly 207000000
 domain:assembly_executable 244000000
 domain:pair 581000000
 domain:cpu_assembly 110000000
 domain:login_system 75000000
 domain:shop 75000000
 domain:lean 75000000
-domain:cpu 37000000
+domain:cpu 46000000
 domain:echo 212000000
 domain:tell 129000000
 domain:portable 21000000
@@ -23,7 +23,7 @@ read 95000000 20000
 read_twice 190000000 40000
 list 10000000 75000
 ask 35000000
-fit 195000000
+fit 410000000
 why 1200000000
 write 2065000000
 reconcile 10000000 74000
@@ -34,13 +34,13 @@ domain:jumps_8 244000000
 domain:hello_linux 75000000
 domain:executable_linux 37000000
 domain:os_linux 30000000
-domain:windows 8000000
-domain:os_assembly 8000000
-domain:os_calling 8000000
-domain:os 8000000
-domain:hello 10000000
+domain:windows 11000000
+domain:os_assembly 11000000
+domain:os_calling 11000000
+domain:os 11000000
+domain:hello 13500000
 domain:chain_128 21000000
 domain:chain_64 12000000
-domain:calling_assembly 8000000
-domain:chain_32 8000000
+domain:calling_assembly 11000000
+domain:chain_32 11000000
 domain:bits 49000000

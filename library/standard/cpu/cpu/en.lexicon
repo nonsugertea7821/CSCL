@@ -26,13 +26,12 @@ noun written "written" of cell
 noun turning "turning" of step
 noun resting "resting" of step
 noun equal "equal" of step
-noun unequal "unequal" of step
 noun loaded "loaded" of cell
 noun copied "copied" of cell
 noun turned "turned" of cell
 noun kept "kept" of cell
 noun matched "matched" of cell
-noun missed "missed" of cell
+noun raised_flag "matched-flag" of cell
 noun lowered "lowered" of cell
 noun raised "raised" of cell
 noun taken "taken" of cell
@@ -49,8 +48,17 @@ noun noted "noted" of cell
 noun proving "proving" of step
 noun sifting "sifting" of step
 noun small "small" of step
-noun large "large" of step
 noun sifted "sifted" of cell
-noun spared "spared" of cell
+noun sixth "sixth-bit" of bits.bits
+noun seventh "seventh-bit" of bits.bits
+noun eighth "eighth-bit" of bits.bits
 noun cpu "CPU" with plural
 verb executes "execute" s
+noun clear "mask-clear" of bits.bits
+noun flagged "flagged" of cell
+noun unflagged "unflagged" of cell
+noun sixth_set "sixth-bit-sifting" of step
+noun seventh_set "seventh-bit-sifting" of step
+noun eighth_set "eighth-bit-sifting" of step
+verb performs "perform" s
+noun posed "posed" of step

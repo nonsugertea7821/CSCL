@@ -1,0 +1,22 @@
+comparison = object
+examines   = morphism(comparison, bits)
+refers_to  = morphism(comparison, bits)
+confirms     = morphism(comparison, bit)
+extends_to = morphism(comparison, comparison)
+
+one_pair   = comparison[all] : comparison { examines[1](_, bits), refers_to[1](_, bits), confirms[..1](_, bit), extends_to[..1](_, comparison) }
+longer     = comparison { examines(_, bits { rests_on(_, bits) }), refers_to(_, bits { rests_on(_, bits) }) }
+extended   = longer[all] : longer { extends_to(_, comparison) }
+next_one   = longer[all] : longer { examines(_, bits { rests_on(_, bits { examines(comparison { extends_to(_longer, _) }, _) }) }) }
+next_other = longer[all] : longer { refers_to(_, bits { rests_on(_, bits { refers_to(comparison { extends_to(_longer, _) }, _) }) }) }
+matching   = comparison { confirms(_, bit) }
+odd_even   = comparison { examines(_, odd), refers_to(_, even) }[all] : comparison { confirms[0](_, bit) }
+even_odd   = comparison { examines(_, even), refers_to(_, odd) }[all] : comparison { confirms[0](_, bit) }
+rest_match = matching { extends_to(_, comparison) }[all] : matching { extends_to(_, matching) }
+same_match = comparison { examines(_, bits { refers_to(_comparison, _) }) }[all] : matching
+both_odd   = comparison { examines(_, odd), refers_to(_, odd) }
+both_even  = comparison { examines(_, even), refers_to(_, even) }
+odd_last   = both_odd { examines(_, bits { rests_on[0](_, bits) }), refers_to(_, bits { rests_on[0](_, bits) }) }[all] : matching
+even_last  = both_even { examines(_, bits { rests_on[0](_, bits) }), refers_to(_, bits { rests_on[0](_, bits) }) }[all] : matching
+odd_later  = both_odd { extends_to(_, matching) }[all] : matching
+even_later = both_even { extends_to(_, matching) }[all] : matching
