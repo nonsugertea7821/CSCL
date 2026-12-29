@@ -2,8 +2,11 @@ conclusion, subtraction = object
 proved_from = morphism(conclusion, law)
 passes_on   = morphism(subtraction, subtraction)
 occupies    = morphism(evaluation, directory)
+stands_within = morphism(directory, directory)
 
 merged_with_changes = interpretation { because(checked_first), saying(proposal[1..] : proposal { gathers(_, change), merged_into(_, language) }) }
 differences_rowed = report { because(bytes_rowed), saying(subtraction[all] : subtraction { passes_on[..1](_, subtraction) }) }
 layers_first = report { because(differences_rowed), saying(conclusion[1..] : conclusion { proved_from[2..](_, law) }) }
 checks_apart = report { because(layers_first), saying(directory { occupies(evaluation, _) }[all] : directory { occupies[1](evaluation, _) }) }
+abstraction_shelved = interpretation { because(genus_parted), saying(must(directory { displays(_, genus) }[1..] : directory { stands_within(_, directory { displays(_, genus) }) })) }
+nested_told = aim { because(abstraction_shelved), saying(must(directory { stands_within(_, directory) }[all] : directory { stands_within[1](_, directory { displays(_, genus) }) })) }
