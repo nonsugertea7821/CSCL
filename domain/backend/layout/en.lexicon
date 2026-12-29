@@ -66,3 +66,8 @@ verb allows "allow" s
 noun analysis "analysis" of suite
 verb locates "locate" s
 noun layout "layout" of domain
+verb species_of "specialize" s
+verb nests_in "nest" s before in
+noun specific "specific" of domain
+noun placing "placing" of library
+noun sheltered "nested" of library

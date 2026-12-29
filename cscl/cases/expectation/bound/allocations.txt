@@ -17,7 +17,7 @@ domain:hello_windows 75000000
 domain:assembly_linux 55000000
 domain:assembly_windows 65000000
 domain:hello_assembly 75000000
-domain:os_windows 75000000
+domain:os_windows 88000000
 domain:other 20000000
 read 95000000 20000
 read_twice 190000000 40000
@@ -33,7 +33,7 @@ domain:jumps_4 135000000
 domain:jumps_8 325000000
 domain:hello_linux 110000000
 domain:executable_linux 80000000
-domain:os_linux 70000000
+domain:os_linux 83000000
 domain:windows 50000000
 domain:os_assembly 50000000
 domain:os_calling 45000000

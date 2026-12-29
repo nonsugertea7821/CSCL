@@ -102,6 +102,16 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   -- What the name of a domain is made of: the names of two others.
   for (n, i) in supplied.filterMap (fun (_, i) => domains.find? (·.2 == i)) do
     for (a, j) in domains do for (b, k) in domains do if n == s!"{a}_{b}" then d := (d.line opens i j).line closes i k
+  -- What a domain is a species of is told where it interprets the other: there a word of its own name is defined by a genus of that one.
+  let (speciesOf, nestsIn) := (← word "species_of", ← word "nests_in")
+  let all : Book := entries.getState env
+  for (n, i) in domains do for (a, j) in domains do
+    if domains.any (·.1 == s!"{a}_{n}") then
+      let own := all.entry? (space ++ .mkSimple s!"{a}_{n}" ++ .mkSimple n)
+      if own.any fun e => (all.above e.name).any fun g => g != e.name && g.getPrefix == space ++ .mkSimple a then d := d.line speciesOf i j
+      -- In which a library stands is seen where that is read by which it would be a species.
+      for (l, _, k) in libraries do for (m, _, h) in libraries do
+        if library n == some l && l == s!"{m}/{n}" && library a == some m && k != h then d := d.line nestsIn k h
   let mut under := #[]
   for (n, i) in domains do
     let on := domains.filter fun (m, _) => m != n && rests n m

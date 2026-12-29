@@ -14,3 +14,5 @@ abstraction_shelved = interpretation { because(genus_parted), saying(must(direct
 nested_told = aim { because(abstraction_shelved), saying(must(directory { stands_within(_, directory) }[all] : directory { stands_within[1](_, directory { displays(_, genus) }) })) }
 bit_claims_heeded = interpretation { because(patent_heeded), saying(must(bit_technique[all] : technique { examines(record { cites(_, evidence) }, _) })) }
 bit_claims_examined = report { because(bit_claims_heeded), saying(live_claim[1..] : claim { recites(_, limitation { satisfies[0](bit_technique, _) }) }) }
+nesting_agreed = interpretation { because(nested_told), saying(must(directory { houses(_, library), stands_within(_, directory) }[all] : directory { displays(_, genus) })) }
+nested_shown = report { because(nesting_agreed), saying(directory { stands_within(_, directory) }[1..] : directory { stands_within[1](_, directory { displays(_, genus) }) }), meeting(nested_told) }

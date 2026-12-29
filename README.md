@@ -233,9 +233,9 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 | ライブラリ | 言うこと |
 |---|---|
-| `os` | プログラムが OS に頼むこと。どの OS かは出ない |
+| `os` | OS と、プログラムが OS に頼むこと。どの OS かは出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
-| `linux`、`windows` | その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
+| `os/linux`、`os/windows` | `os` の種。その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
 | `file` | ファイルと、その中のバイト。CPU も OS も出ない |
 | `storage` | 記憶域。書くと何が変わり、書かないときと電源断のあとに何が残るか。種は、名前で見つかるか（`file` と `memory`。`memory` は番地で直接読め、読んだときの中身が得られる）、書ける場所があるか（`writable` と `read_only`）、電源断を越えて残るか（`durable` と `volatile`）で分かれる。`ram` と `rom` はその組み合わせ |
 | `cpu`、`assembly` | CPU の働きと、命令 |
@@ -244,10 +244,13 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `bits` | ビット列。いちばん下のビット（`sets`）と、それを除いた残りの列（`rests_on`）で表し、1 を足すとそれぞれがどうなるかを言う。幅は残りの列をたどれる回数（`octet` は 8、`double` は 16）。大小は、2 つの列を下のビットから順に引いたときの借り（`borrows`）で表す。最後の桁でも上から借りる必要があれば、引かれる側が小さい。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
 | `number` | 数 |
 
-ライブラリの中に置けるのは、次の 2 種類のディレクトリだけです。
+ライブラリの中に置けるのは、次の 3 種類のディレクトリだけです。
 
-- ライブラリと同じ名前の領域（`library/standard/linux/linux`）
-- その領域から依存先の領域への解釈。名前は `相手_自分`（`library/standard/linux/os_linux`）
+- ライブラリと同じ名前の領域（`library/standard/os/linux/linux`）
+- その領域から依存先の領域への解釈。名前は `相手_自分`（`library/standard/os/linux/os_linux`）
+- その領域の種を言うライブラリ（`library/standard/os/linux`）
+
+種は、類のライブラリの中に置きます。何の種かは、類への解釈に、自分と同じ名前の語を類と種差で定義して言います（`os_linux` の `linux = os.os { offers(_, linux.service) }`）。解釈の相手はいくつあってもかまいませんが、類は 1 つだけです。類の外に置いた種も、種でないのに中に置いたライブラリも断られます。
 
 ライブラリと同じ名前の領域は、自分の `object` を 1 つ以上宣言し、`morphism` の始域か終域の少なくとも片方は、自分の `object` でなければなりません。始域も終域もほかの領域の `object` である `morphism` は、解釈に置きます。ライブラリが宣言する `morphism` は、どれも、その領域の法則の少なくとも 1 つに使われていなければなりません。法則が何も言わない `morphism` で概念を分けても、何も違いが出ないからです。自分の領域では断らず、`idle` に出します。
 
