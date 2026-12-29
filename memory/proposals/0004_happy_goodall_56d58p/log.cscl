@@ -55,3 +55,4 @@ editor_suited = interpretation { because(graduation_wanted), saying(must(documen
 paper_matched = interpretation { because(editor_suited), saying(must(record { discusses(document, _) }[all] : record { because(_, record) })) }
 editor_told = aim { because(editor_suited), saying(must(program[1..] : program { edits(_, document { renders[2..](interpretation, _), discusses(_, record) }) })) }
 spreadsheet_told = aim { because(editor_suited), saying(must(program[1..] : program { edits(_, spreadsheet), recalculates(_, quantity { tabulates(spreadsheet, _) }) })) }
+editor_missing = report { because(editor_suited), saying(document[all] : document { edits[0](program, _) }) }
