@@ -1,0 +1,12 @@
+datum      = object
+stored_in  = morphism(datum, byte)
+represents = morphism(datum, bits.bits)
+remains_as = morphism(datum, datum)
+
+one_datum  = datum[all] : datum { stored_in[1](_, byte), represents[1](_, bits.bits), remains_as[..1](_, datum), remains_as[..1](datum, _) }
+lowest     = datum[all] : datum { stored_in(_, byte { worth(_, bits.bits { represents(_datum, _) }) }) }
+remainder  = datum { remains_as(datum, _) }
+next_byte  = remainder[all] : remainder { represents(_, bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { bits.rests_on(bits.bits { represents(datum { remains_as(_, _remainder) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }, _) }) }
+continued  = datum { remains_as(_, datum) }
+little     = continued { remains_as(_, datum { stored_in(_, byte { followed_by(byte { stored_in(_continued, _) }, _) }) }) }
+big        = continued { remains_as(_, datum { stored_in(_, byte { followed_by(_, byte { stored_in(_continued, _) }) }) }) }

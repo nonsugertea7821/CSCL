@@ -9,3 +9,11 @@ noun zero "zero" of byte
 verb finals "finalize" s
 noun ended "ended" of file
 verb borders_on "border" s before on
+noun datum "datum" with plural
+verb stored_in "stored" done before in
+verb represents "represent" s
+verb remains_as "continue" s before as
+noun remainder "remaining" of datum
+noun little "little-endian" of datum
+noun big "big-endian" of datum
+noun continued "multibyte" of datum

@@ -1,6 +1,6 @@
 [INFO] domain:cpu / facts:73 / hold_together:yes
 [OK] domain:cpu / sentences:36 / same_as:cpu.cscl
-[INFO] domain:cpu_assembly / facts:288 / hold_together:yes
+[INFO] domain:cpu_assembly / facts:291 / hold_together:yes
 [OK] domain:cpu_assembly / sentences:28 / same_as:interpretation.cscl
 [INFO] domain:login / facts:8 / hold_together:yes
 [OK] domain:login / sentences:8 / same_as:need.cscl
@@ -29,6 +29,12 @@ error: [FAIL] why:"every concatenation which appends an even string is a concate
 [YES] why:"every written cell which is left by a (sifting step which gets 32) is a cell which contains an even string" / reason:[cpu.law_30]
 [YES] why:"every reading step which reads 3 is a step which gets a (string which a (cell which is placed at 3) contains)" / reason:[cpu.law_1, cpu.law_3, cpu.law_11, cpu.law_12]
 [YES] why:"every untouched cell is an untouched cell which contains a (string which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_9]
+[INFO] asked_of:file
+[INFO] facts:54 / hold_together:yes
+[YES] why:"every little-endian datum is a datum which continues as a (datum which is stored in a (byte which a byte is followed by))" / reason:[]
+error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_not_follow / case:[file.remains_as(file.datum.1, file.datum.2), file.stored_in(file.datum.1, file.byte.2), file.represents(file.datum.1, bits.bits.3), file.stored_in(file.datum.2, file.byte.1), file.represents(file.datum.2, bits.bits.4), file.stands_at(file.byte.1, bits.bits.1), file.part_of(file.byte.1, file.file.1), file.worth(file.byte.1, bits.bits.4), file.followed_by(file.byte.2, file.byte.1), file.stands_at(file.byte.2, bits.bits.2), file.part_of(file.byte.2, file.file.1), file.worth(file.byte.2, bits.bits.3), bits.rests_on(bits.bits.1, bits.bits.19), bits.sets(bits.bits.1, bits.bit.1), bits.increments(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.2, bits.bits.19), bits.rests_on(bits.bits.3, bits.bits.5), bits.rests_on(bits.bits.4, bits.bits.12), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8), bits.rests_on(bits.bits.8, bits.bits.9), bits.rests_on(bits.bits.9, bits.bits.10), bits.rests_on(bits.bits.10, bits.bits.11), bits.rests_on(bits.bits.11, bits.bits.4), bits.rests_on(bits.bits.12, bits.bits.13), bits.rests_on(bits.bits.13, bits.bits.14), bits.rests_on(bits.bits.14, bits.bits.15), bits.rests_on(bits.bits.15, bits.bits.16), bits.rests_on(bits.bits.16, bits.bits.17), bits.rests_on(bits.bits.17, bits.bits.18), bits.rests_on(bits.bits.19, bits.bits.20), bits.rests_on(bits.bits.20, bits.bits.21), bits.rests_on(bits.bits.21, bits.bits.22), bits.rests_on(bits.bits.22, bits.bits.23), bits.rests_on(bits.bits.23, bits.bits.24), bits.rests_on(bits.bits.24, bits.bits.25), bits.rests_on(bits.bits.25, bits.bits.26), bits.rests_on(bits.bits.26, bits.bits.27), bits.rests_on(bits.bits.27, bits.bits.28), bits.rests_on(bits.bits.28, bits.bits.29), bits.rests_on(bits.bits.29, bits.bits.30), bits.rests_on(bits.bits.30, bits.bits.31), bits.rests_on(bits.bits.31, bits.bits.32), bits.rests_on(bits.bits.32, bits.bits.33)]
+[YES] why:"every datum which represents an odd string is a datum which is stored in a (byte which amounts to an odd string)" / reason:[file.one_datum, file.lowest]
+[YES] why:"every datum which a (datum which represents a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on an odd string))))))))) continues as is a datum which represents an odd string" / reason:[bits.one_rest, file.one_datum, file.next_byte]
 [INFO] asked_of:storage
 [INFO] facts:25 / hold_together:yes
 [YES] why:"every written cell is a written cell which holds a (content which a write stores)" / reason:[storage.takes]
@@ -58,7 +64,7 @@ error: [FAIL] why:"every address is an address which is spelled by an octet" / c
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
-[OK] cases:104 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:108 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
@@ -317,7 +323,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / unclaimed:[assembly.settled] / assumptions:[assembly_linux.doubts_1, assembly_linux.doubts_3]
 [OK] program:unpromised / exits_with:42
-[INFO] facts:284 / hold_together:yes
+[INFO] facts:287 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
@@ -342,7 +348,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
-[INFO] facts:285 / hold_together:yes
+[INFO] facts:288 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
@@ -373,7 +379,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-[INFO] facts:291 / hold_together:yes
+[INFO] facts:294 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"

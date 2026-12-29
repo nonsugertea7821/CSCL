@@ -1,0 +1,1 @@
+datum { represents(_, bits.odd) }[all] : datum { stored_in(_, byte { worth(_, bits.odd) }) }

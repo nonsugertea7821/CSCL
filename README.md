@@ -236,7 +236,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `os` | OS と、プログラムが OS に頼むこと。どの OS かは出ない |
 | `calling` | OS を呼ぶこと。どの OS にも共通 |
 | `os/linux`、`os/windows` | `os` の種。その OS の依頼。CPU の上での呼び方や、プログラムの始め方は、同じライブラリの中の解釈に置く |
-| `file` | ファイルと、その中のバイト。CPU も OS も出ない |
+| `file` | ファイルと、その中のバイト。何バイトかに分けて置く値と、その並べ方（リトルエンディアンとビッグエンディアン）。どちらの並べ方かは、ここでは決めない。CPU も OS も出ない |
 | `storage` | 記憶域。書くと何が変わり、書かないときと電源断のあとに何が残るか。種は、名前で見つかるか（`file` と `memory`。`memory` は番地で直接読め、読んだときの中身が得られる）、書ける場所があるか（`writable` と `read_only`）、電源断を越えて残るか（`durable` と `volatile`）で分かれる。`ram` と `rom` はその組み合わせ |
 | `cpu`、`assembly` | CPU の働きと、命令 |
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
