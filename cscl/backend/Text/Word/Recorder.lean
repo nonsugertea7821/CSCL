@@ -96,7 +96,17 @@ def settled : CommandElabM Bool := do
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names (g.getD #[])}"
     modifyEnv (following.addEntry · r.name)
   let found ← modelsFound.get
-  let altered (r : Record) (same : Array Record) := (found[toString r.name]?).bind fun (d, _) => (b.altered r.what d).find? (b.refutes same r.what)
+  -- A case that was found is one of all that is laid down: where a line of it is changed, only what reads that line is looked at again.
+  let sight := b.sight
+  let readers := sight.lineReaders facts
+  let mut looked : Array Checked := #[]
+  let mut standing : Std.HashMap Name PartialModel := {}
+  for (_, r, _, _) in l do if let some (d, seen) := found[toString r.name]? then
+    let (more, { new, .. }) := Checked.of looked facts seen
+    looked := more
+    if new.isEmpty then standing := standing.insert r.name d
+  let cases := standing
+  let altered (r : Record) (same : Array Record) := cases[r.name]?.bind fun d => ((sight.altered r.what d).find? (sight.refutedNear facts readers same r.what)).map (·.1)
   let looks ← l.mapM fun (i, r, same, _) => return (i, r, same, ← meteredTask fun _ =>
     ((earlier[s!"¬ {r.name}"]?).filter (b.refutes same r.what)).orElse fun _ => (altered r same).orElse fun _ => (b.countermodel same r.what).orElse fun _ =>
       if same.size ≤ 40 then b.without same none r.what else none)

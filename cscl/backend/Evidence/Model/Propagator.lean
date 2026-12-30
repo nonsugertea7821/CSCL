@@ -356,7 +356,7 @@ partial def Sight.propagate (b : Sight) (rules : List (Target × List Dif)) (d :
 def Sight.propagateMakingOnce (b : Sight) (rules : List (Target × List Dif)) (d : PartialModel) (tries : Nat) (most : Option Nat) : (PartialModel × Nat) ⊕ PartialModel := Id.run do
   -- To look at all once more for each thing that is made would grow with the square of how many are: it is done when nothing is left to make.
   let d := b.propagate rules d (far := false)
-  if tries == 0 || most.any (· < d.elements.size) then return .inr (b.propagate rules d)
+  if tries == 0 || most.any (· < d.elements.size) then return .inr { b.propagate rules d with exhausted := tries == 0 }
   -- What a rule can ever have made is seen from the rule alone.
   let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && (b.one.contains (r, u) || b.only t) && !b.numeric t
   -- Where many can go along the line, it is one of its own that is looked for: there is none yet, neither here nor elsewhere.

@@ -30,7 +30,7 @@ reconcile 10000000 74000
 reconcile_twice 20000000 148000
 domain:jumps_2 28400000
 domain:jumps_4 43100000
-domain:jumps_8 83400000
+domain:jumps_8 55000000
 domain:hello_linux 75000000
 domain:executable_linux 37000000
 domain:os_linux 30000000
@@ -44,3 +44,6 @@ domain:chain_24 15600000
 domain:calling_assembly 6000000
 domain:chain_12 9800000
 domain:bits 49000000
+domain:parts_2 42000000
+domain:parts_4 65000000
+domain:parts_8 115000000

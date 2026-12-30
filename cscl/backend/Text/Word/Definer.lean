@@ -25,7 +25,7 @@ initialize speciesTold : SimplePersistentEnvExtension Species (Array Species) �
 
 /-- What is claimed of the genus in its domain is claimed of the species too: each law that speaks of nothing but relations that have species here,
 with these in their places. A law about more than one relation is taken over with the last of them. -/
-def takeOver (i : Ident) (x : Species) : CommandElabM Unit := do
+def instantiateLaws (i : Ident) (x : Species) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   let all := speciesTold.getState (← getEnv)
   for r in records.getState (← getEnv) do
@@ -129,7 +129,7 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
       if let some (g, e) := above then if (words.getState (← getEnv)).contains name then
         let x : Species := { name, genus := g, ends, above := e }
         modifyEnv (speciesTold.addEntry · x)
-        takeOver i x
+        instantiateLaws i x
   else throwUnsupportedSyntax
 
 /-- Is it taken in from outside, as what no other word tells: an object, a morphism, what is tied to Lean? -/

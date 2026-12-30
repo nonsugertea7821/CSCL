@@ -463,6 +463,8 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] growth:chain / of:write / coefficient_within:5400000 / when_doubled_within:155
 [OK] growth:jumps / of:read / coefficient_within:10000000 / when_doubled_within:150
 [OK] growth:jumps / of:write / coefficient_within:82000000 / when_doubled_within:160
+[OK] growth:parts / of:read / coefficient_within:12000000 / when_doubled_within:150
+[OK] growth:parts / of:write / coefficient_within:95000000 / when_doubled_within:150
 [INFO] single:without_none / follow:[once_exit, once_near, once_deep]
 [INFO] single:without_one_line / follow:[once_exit]
 [INFO] single:without_one_file / follow:[]
