@@ -207,97 +207,116 @@ theorem alike_iff : ∀ (n : Nat) (a b : Cond), alike n a b = true → ∀ (o : 
     rw [parts_iff W a, parts_iff W b]
     exact paired_iff _ (fun c => c.holds W o x) (fun c d e => same_iff_by W (alike_iff n) c d e o x) _ _ h
 
-/-- What a law says of a world, as the kernel is given it. -/
-def Law.holds (W : World) (kind : Option Nat) (l : Law) : Prop := ∀ x, W.kind x = kind → l.subject.holds W [] x → l.says.holds W [] x
-/-- A law as it stands says the same as the one that is run. -/
-theorem law_same (n : Nat) {lines : List (Element → Element → Prop)} {kind : Option Nat} (l : Law) (s t : Cond)
-    (h : andb (alike n s (.both (.kind kind) l.subject)) (alike n t (.both (.kind kind) l.says)) = true) :
-    (∀ x, s.said (outside lines) [] x → t.said (outside lines) [] x) ↔ l.holds (outside lines) kind := by
-  rw [andb_iff] at h
-  have num (k : Nat) : (outside lines).kind ((outside lines).num k) = none := rfl
-  simp only [said_iff _ num, alike_iff _ _ _ _ h.1, alike_iff _ _ _ _ h.2, Cond.holds, Law.holds]
-  exact ⟨fun h x a b => (h x ⟨a, b⟩).2, fun h x ⟨a, b⟩ => ⟨a, h x a b⟩⟩
-/-- The same for the ends of a morphism: what it leads from and to is what the kernel looks for there. -/
+/-- What the ends of a morphism are is what the kernel looks for there. -/
 theorem ends_same (n : Nat) {lines : List (Element → Element → Prop)} (line : Element → Element → Prop) (a b s t : Cond) (h : andb (alike n s a) (alike n t b) = true)
     (e : ∀ x y, line x y → s.said (outside lines) [] x ∧ t.said (outside lines) [] y) (x y : Element) (l : line x y) :
     a.holds (outside lines) [] x ∧ b.holds (outside lines) [] y := by
   rw [andb_iff] at h
   have num (k : Nat) : (outside lines).kind ((outside lines).num k) = none := rfl
   exact ⟨(alike_iff (outside lines) _ _ _ h.1 [] x).1 ((said_iff _ num s [] x).1 (e x y l).1), (alike_iff (outside lines) _ _ _ h.2 [] y).1 ((said_iff _ num t [] y).1 (e x y l).2)⟩
-/-- The same for what a file is to fall under. -/
-theorem word_same (n : Nat) {lines : List (Element → Element → Prop)} (c s : Cond) (h : alike n s c = true) (x : Element) :
-    s.said (outside lines) [] x ↔ c.holds (outside lines) [] x :=
-  (said_iff (outside lines) (fun _ => rfl) s [] x).trans (alike_iff (outside lines) _ _ _ h [] x)
 
 /-- What the words and the marks of the grammar mean. It is told by the dictionary, by nothing here. -/
-structure Meaning where
-  object : Nat → Element → Prop
-  number : Element → Prop
-  successor : Element → Element → Prop
-  magnitude : Element → Element → Prop
-  all : (Element → Prop) → (Element → Prop) → Prop
+structure Meaning (A : Type) where
+  object : Nat → A → Prop
+  number : A → Prop
+  successor : A → A → Prop
+  magnitude : A → A → Prop
+  all : (A → Prop) → (A → Prop) → Prop
+  some : (A → Prop) → (A → Prop) → Prop
   not : Prop → Prop
   differentia : Prop → Prop → Prop
-  least : Nat → (Element → Prop) → Prop
-  most : Nat → (Element → Prop) → Prop
-  along : (Element → Element → Prop) → Element → Element → Prop
-  against : (Element → Element → Prop) → Element → Element → Prop
+  least : Nat → (A → Prop) → Prop
+  most : Nat → (A → Prop) → Prop
+  along : (A → A → Prop) → A → A → Prop
+  against : (A → A → Prop) → A → A → Prop
+def World.object (n : Nat) (x : W.U) : Prop := W.kind x = Option.some n
+def World.number (x : W.U) : Prop := W.kind x = none
+def World.successor (x y : W.U) : Prop := ∃ n, x = W.num n ∧ y = W.num (n + 1)
+def World.magnitude (x y : W.U) : Prop := ∃ m n, x = W.num m ∧ y = W.num n ∧ m < n
 /-- That of which it is proved below that it agrees with what is run. A dictionary that ties a word to something else is refused by the kernel. -/
-def Meaning.proved : Meaning := ⟨Cscl.object, Number, Successor, Below, Every, Not, And, NoFewer, NoMore, Along, Against⟩
+def Meaning.proved : Meaning W.U := ⟨W.object, W.number, W.successor, W.magnitude, Every, Exist, Not, And, NoFewer, NoMore, Along, Against⟩
 
-def Meaning.line (d : Meaning) (lines : List (Element → Element → Prop)) (r : Rel) (u : Bool) : Element → Element → Prop :=
-  let numbers (l : Element → Element → Prop) (x y : Element) : Prop := d.differentia (d.differentia (d.number x) (d.number y)) (l x y)
-  let l := match r with | .line r => lines.getD r fun _ _ => False | .next => numbers d.successor | .below => numbers d.magnitude
+variable {W : World}
+def Meaning.line (d : Meaning W.U) (r : Rel) (u : Bool) : W.U → W.U → Prop :=
+  let numbers (l : W.U → W.U → Prop) (x y : W.U) : Prop := d.differentia (d.differentia (d.number x) (d.number y)) (l x y)
+  let l := match r with | .line r => W.line r | .next => numbers d.successor | .below => numbers d.magnitude
   match u with | false => d.along l | true => d.against l
 /-- What a concept means, word by word as the dictionary has it. -/
-def Cond.meant (d : Meaning) (lines : List (Element → Element → Prop)) : Cond → List Element → Element → Prop
+def Cond.denotation (d : Meaning W.U) : Cond → List W.U → W.U → Prop
   | .top, _, _ => True
   | .kind none, _, x => d.number x
   | .kind (some n), _, x => d.object n x
-  | .both a b, o, x => d.differentia (a.meant d lines o x) (b.meant d lines o x)
-  | .least n r u c, o, x => d.least n fun y => d.differentia (d.line lines r u x y) (c.meant d lines (x :: o) y)
-  | .most n r u c, o, x => d.most n fun y => d.differentia (d.line lines r u x y) (c.meant d lines (x :: o) y)
-  | .beside few n r u s v k c, o, x => (Cond.beside few n r u s v k c).holds (outside lines) o x
+  | .both a b, o, x => d.differentia (a.denotation d o x) (b.denotation d o x)
+  | .least n r u c, o, x => d.least n fun y => d.differentia (d.line r u x y) (c.denotation d (x :: o) y)
+  | .most n r u c, o, x => d.most n fun y => d.differentia (d.line r u x y) (c.denotation d (x :: o) y)
+  | .beside few n r u s v k c, o, x => (Cond.beside few n r u s v k c).holds W o x
   | .tie yes r u k, o, x => match (x :: o)[k]? with
-    | some y => (match yes with | true => d.line lines r u x y | false => d.not (d.line lines r u x y))
+    | some y => (match yes with | true => d.line r u x y | false => d.not (d.line r u x y))
     | none => False
-  | .lit yes r u n, _, x => match yes with | true => d.line lines r u x (.number n) | false => d.not (d.line lines r u x (.number n))
-theorem line_iff (lines : List (Element → Element → Prop)) (r : Rel) (u : Bool) (x y : Element) :
-    Meaning.proved.line lines r u x y ↔ (outside lines).told r u x y := by cases r <;> cases u <;> exact Iff.rfl
-theorem meant_iff (lines : List (Element → Element → Prop)) : ∀ (c : Cond) (o : List Element) (x : Element),
-    c.meant Meaning.proved lines o x ↔ c.holds (outside lines) o x
+  | .lit yes r u n, _, x => match yes with | true => d.line r u x (W.num n) | false => d.not (d.line r u x (W.num n))
+
+section
+variable (num : ∀ n, W.kind (W.num n) = none)
+include num
+theorem line_iff (r : Rel) (u : Bool) (x y : W.U) : (Meaning.proved W).line r u x y ↔ W.holds r u x y :=
+  Iff.trans (by cases r <;> cases u <;> exact Iff.rfl) (told_iff W num r u x y)
+theorem denotation_iff : ∀ (c : Cond) (o : List W.U) (x : W.U), c.denotation (Meaning.proved W) o x ↔ c.holds W o x
   | .top, _, _ | .kind none, _, _ | .kind (some _), _, _ | .beside .., _, _ => Iff.rfl
-  | .both a b, o, x => and_congr (meant_iff lines a o x) (meant_iff lines b o x)
-  | .least n r u c, o, x => by
-    have e (y : Element) := and_congr ((line_iff lines r u x y).trans (told_iff (outside lines) (fun _ => rfl) r u x y)) (meant_iff lines c (x :: o) y)
-    change (∃ l : List Element, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, _ ∧ _) ↔ _
-    exact exists_congr fun l => and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => e y
-  | .most n r u c, o, x => by
-    have e (y : Element) := and_congr ((line_iff lines r u x y).trans (told_iff (outside lines) (fun _ => rfl) r u x y)) (meant_iff lines c (x :: o) y)
-    change ¬ (∃ l : List Element, l.length = n + 1 ∧ l.Nodup ∧ ∀ y ∈ l, _ ∧ _) ↔ _
-    exact not_congr (exists_congr fun l => and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => e y)
+  | .both a b, o, x => and_congr (denotation_iff a o x) (denotation_iff b o x)
+  | .least n r u c, o, x =>
+    exists_congr fun _ => and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => and_congr (line_iff num r u x y) (denotation_iff c (x :: o) y)
+  | .most n r u c, o, x =>
+    not_congr (exists_congr fun _ => and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => and_congr (line_iff num r u x y) (denotation_iff c (x :: o) y))
   | .tie yes r u k, o, x => by
-    have each (z : Option Element) : (match z with
-          | some y => (match yes with | true => Meaning.proved.line lines r u x y | false => Meaning.proved.not (Meaning.proved.line lines r u x y))
-          | none => False) ↔ ∃ y, z = some y ∧ ((outside lines).holds r u x y ↔ yes = true) := by
+    have each (z : Option W.U) : (match z with
+          | some y => (match yes with | true => (Meaning.proved W).line r u x y | false => (Meaning.proved W).not ((Meaning.proved W).line r u x y))
+          | none => False) ↔ ∃ y, z = some y ∧ (W.holds r u x y ↔ yes = true) := by
       cases z with
       | none => exact ⟨False.elim, fun ⟨_, h, _⟩ => nomatch h⟩
       | some y =>
-        have e := (line_iff lines r u x y).trans (told_iff (outside lines) (fun _ => rfl) r u x y)
-        refine Iff.trans ?_ (show ((outside lines).holds r u x y ↔ yes = true) ↔ _ from ⟨fun h => ⟨y, rfl, h⟩, fun ⟨z, a, h⟩ => by cases a; exact h⟩)
+        have e := line_iff num r u x y
+        refine Iff.trans ?_ (show (W.holds r u x y ↔ yes = true) ↔ _ from ⟨fun h => ⟨y, rfl, h⟩, fun ⟨z, a, h⟩ => by cases a; exact h⟩)
         cases yes with
         | true => exact e.trans ⟨fun h => ⟨fun _ => rfl, fun _ => h⟩, fun h => h.2 rfl⟩
         | false => exact (not_congr e).trans ⟨fun h => ⟨fun k => absurd k h, fun k => nomatch k⟩, fun h k => nomatch h.1 k⟩
-    exact each ((x :: o)[k]?)
+    exact each _
   | .lit yes r u n, o, x => by
-    refine Iff.trans ?_ (said_iff (outside lines) (fun _ => rfl) (.lit yes r u n) o x)
+    have e := line_iff num r u x (W.num n)
     cases yes with
-    | true => exact line_iff lines r u x (.number n)
-    | false => exact not_congr (line_iff lines r u x (.number n))
+    | true => exact e.trans ⟨fun h => ⟨fun _ => rfl, fun _ => h⟩, fun h => h.2 rfl⟩
+    | false => exact (not_congr e).trans ⟨fun h => ⟨fun k => absurd k h, fun k => nomatch k⟩, fun h k => nomatch h.1 k⟩
+theorem said_denotation (c : Cond) (x : W.U) : c.said W [] x ↔ c.denotation (Meaning.proved W) [] x := (said_iff W num c [] x).trans (denotation_iff num c [] x).symm
 /-- A law as it was translated says what the dictionary means by its words. -/
-theorem law_meant (lines : List (Element → Element → Prop)) (s t : Cond) : (∀ x, s.said (outside lines) [] x → t.said (outside lines) [] x) ↔
-    Meaning.proved.all (fun x => s.meant Meaning.proved lines [] x) fun x => t.meant Meaning.proved lines [] x :=
-  forall_congr' fun x => imp_congr ((said_iff (outside lines) (fun _ => rfl) s [] x).trans (meant_iff lines s [] x).symm)
-    ((said_iff (outside lines) (fun _ => rfl) t [] x).trans (meant_iff lines t [] x).symm)
+theorem all_denotation (s t : Cond) : (∀ x, s.said W [] x → t.said W [] x) ↔
+    (Meaning.proved W).all (s.denotation (Meaning.proved W) []) (t.denotation (Meaning.proved W) []) :=
+  forall_congr' fun x => imp_congr (said_denotation num s x) (said_denotation num t x)
+theorem some_denotation (s t : Cond) : (∃ x, s.said W [] x ∧ t.said W [] x) ↔
+    (Meaning.proved W).some (s.denotation (Meaning.proved W) []) (t.denotation (Meaning.proved W) []) :=
+  exists_congr fun x => and_congr (said_denotation num s x) (said_denotation num t x)
+theorem alike_denotation {n : Nat} {a c : Cond} (h : alike n a c = true) (x : W.U) : a.denotation (Meaning.proved W) [] x ↔ c.holds W [] x :=
+  (denotation_iff num a [] x).trans (alike_iff W n a c h [] x)
+/-- What was run of a law is what the dictionary means by it; where there is a case, so is that there is one. -/
+theorem all_told (n : Nat) (kind : Option Nat) (l : Law) (s t : Cond) (h : andb (alike n s (.both (.kind kind) l.subject)) (alike n t (.both (.kind kind) l.says)) = true)
+    (told : l.told W kind) : (Meaning.proved W).all (s.denotation (Meaning.proved W) []) (t.denotation (Meaning.proved W) []) ∧
+      (l.case.isSome = true → (Meaning.proved W).some (s.denotation (Meaning.proved W) []) (t.denotation (Meaning.proved W) [])) := by
+  rw [andb_iff] at h
+  have each (x : W.U) (k : W.kind x = kind) (a : l.subject.holds W [] x) := (alike_denotation num h.2 x).2 ⟨k, told.1 x k a⟩
+  exact ⟨fun x a => have a := (alike_denotation num h.1 x).1 a; each x a.1 a.2, fun c => let ⟨x, k, a⟩ := told.2 c; ⟨x, (alike_denotation num h.1 x).2 ⟨k, a⟩, each x k a⟩⟩
+/-- A law that says that there is one: it is run as one whose case that is. -/
+theorem some_told (n : Nat) (kind : Option Nat) (a b s t : Cond) (x : Nat) (h : andb (alike n s (.both (.kind kind) a)) (alike n t (.both (.kind kind) b)) = true)
+    (told : (Law.mk (.both a b) .top (some x)).told W kind) : (Meaning.proved W).some (s.denotation (Meaning.proved W) []) (t.denotation (Meaning.proved W) []) := by
+  rw [andb_iff] at h
+  let ⟨x, k, a, b⟩ := told.2 rfl
+  exact ⟨x, (alike_denotation num h.1 x).2 ⟨k, a⟩, (alike_denotation num h.2 x).2 ⟨k, b⟩⟩
+theorem word_told (n : Nat) (c s : Cond) (h : alike n s c = true) (x : W.U) (k : c.holds W [] x) : s.denotation (Meaning.proved W) [] x := (alike_denotation num h x).2 k
+end
+theorem outside_num (lines : List (Element → Element → Prop)) (n : Nat) : (outside lines).kind ((outside lines).num n) = none := rfl
+theorem model_num (m : Model) (n : Nat) : m.world.kind (m.world.num n) = none := by
+  classical exact ite_eq_left ((number_iff _).2 (by change (2 * n + 1) % 2 = 1; omega))
+/-- One of the many that are run in one theorem. -/
+theorem told_kind {kinds : Trie (List Law)} {numbers : List Law} (h : (∀ k l, kinds.get k = some l → ∀ p ∈ l, p.told W (some k)) ∧ ∀ p ∈ numbers, p.told W none)
+    (k i : Nat) (l : List Law) (p : Law) (e : kinds.get k = some l) (m : l[i]? = some p) : p.told W (some k) := h.1 k l e p (List.mem_of_getElem? m)
+theorem told_number {kinds : Trie (List Law)} {numbers : List Law} (h : (∀ k l, kinds.get k = some l → ∀ p ∈ l, p.told W (some k)) ∧ ∀ p ∈ numbers, p.told W none)
+    (i : Nat) (p : Law) (m : numbers[i]? = some p) : p.told W none := h.2 p (List.mem_of_getElem? m)
 
 end Cscl.Decide

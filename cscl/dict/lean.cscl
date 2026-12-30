@@ -7,6 +7,7 @@ tie magnitude to Cscl.Below
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold
+mean some to Cscl.Exist
 mean differentia to And
 mean least to Cscl.NoFewer
 mean most to Cscl.NoMore

@@ -1,6 +1,7 @@
 substantiates = morphism(proof, program)
 ratifies = morphism(kernel, proof)
 distinguishes = morphism(proof, law)
+exhibits = morphism(example, law)
 interprets = morphism(dictionary, law)
 falsifies   = morphism(law, proof)
 succeeds    = morphism(optimization, proof)
@@ -75,3 +76,5 @@ meaning_fixed = interpretation { because(attested_told), saying(must(law[all] : 
 dictionary_told = aim { because(meaning_fixed), saying(must(law[all] : law { interprets[1](dictionary, _) })) }
 meaning_coded = report { because(meaning_fixed), saying(law[1..] : law { interprets[0](dictionary, _) }) }
 meaning_tied = report { because(meaning_fixed), meeting(dictionary_told), saying(law[all] : law { interprets[1](dictionary, _) }) }
+cases_meant = interpretation { because(meaning_fixed), saying(must(law { exhibits(example, _) }[all] : law { interprets(dictionary, _) })) }
+cases_interpreted = report { because(cases_meant), saying(law { exhibits(example, _) }[all] : law { interprets(dictionary, _) }) }

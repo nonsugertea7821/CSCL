@@ -35,20 +35,22 @@ def Sentence (x : Element) : Prop := object 0 x
 opaque content : Element → Prop → Prop
 /-- Every one of these is one of those. -/
 def Every {α : Type} (a b : α → Prop) : Prop := ∀ x, a x → b x
+/-- One of these is one of those. -/
+def Exist {α : Type} (a b : α → Prop) : Prop := ∃ x, a x ∧ b x
 /-- There are `n` of them. For few of them the notation names each one; many are taken as a list. -/
-def Many (n : Nat) (p : Element → Prop) : Prop := ∃ l : List Element, l.length = n ∧ l.Nodup ∧ ∀ x ∈ l, p x
+def Many {α : Type} (n : Nat) (p : α → Prop) : Prop := ∃ l : List α, l.length = n ∧ l.Nodup ∧ ∀ x ∈ l, p x
 /-- At least so many, at most so many of them. -/
-def NoFewer (n : Nat) (p : Element → Prop) : Prop := Many n p
-def NoMore (n : Nat) (p : Element → Prop) : Prop := ¬ Many (n + 1) p
+def NoFewer {α : Type} (n : Nat) (p : α → Prop) : Prop := Many n p
+def NoMore {α : Type} (n : Nat) (p : α → Prop) : Prop := ¬ Many (n + 1) p
 /-- A line read from where it starts, and from where it ends. -/
-def Along (r : Element → Element → Prop) (x y : Element) : Prop := r x y
-def Against (r : Element → Element → Prop) (x y : Element) : Prop := r y x
+def Along {α : Type} (r : α → α → Prop) (x y : α) : Prop := r x y
+def Against {α : Type} (r : α → α → Prop) (x y : α) : Prop := r y x
 /-- What someone wants to hold. Nothing follows from it about what holds. -/
 opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``Below, ``morphism, ``ToHold, ``Sentence, ``content, ``Many, ``NoFewer, ``NoMore, ``Along, ``Against].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``Below, ``morphism, ``ToHold, ``Sentence, ``content, ``Many, ``Every, ``Exist, ``NoFewer, ``NoMore, ``Along, ``Against].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 

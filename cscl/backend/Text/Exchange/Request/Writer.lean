@@ -318,6 +318,8 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
     if i < n then fail s!"code:told_twice / place:{i}"
   for r in facts do
     if b.holdsIn d r.what == some false then
+      -- That there is one is not so where there is none: no other law is against it.
+      unless r.what.all do fail s!"code:no_case / of:{r.name.said}"
       -- The first thing of which it does not hold, by the numbers that are told of it.
       let sight := b.sight
       let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
