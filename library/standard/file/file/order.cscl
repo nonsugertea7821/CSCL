@@ -1,11 +1,11 @@
 datum      = object
 stored_in  = morphism(datum, byte)
 represents = morphism(datum, bits.bits)
-remains_as = morphism(datum, datum)
+remains_as = sequence.precedes(datum, datum)
 ends_in    = morphism(datum, byte)
 strips_2, strips_4, strips_6, strips_8 = morphism(datum, bits.bits)
 
-one_datum  = datum[all] : datum { stored_in[1](_, byte), ends_in[1](_, byte), represents[1](_, bits.bits), remains_as[..1](_, datum), remains_as[..1](datum, _) }
+one_datum  = datum[all] : datum { stored_in[1](_, byte), ends_in[1](_, byte), represents[1](_, bits.bits) }
 one_stored = byte[all] : byte { stored_in[..1](datum, _) }
 lowest     = byte { stored_in(datum, _) }[all] : byte { worth(_, bits.bits { represents(datum { stored_in(_, _byte) }, _) }) }
 remainder  = datum { remains_as(datum, _) }

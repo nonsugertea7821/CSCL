@@ -1,9 +1,9 @@
 bits, bit = object
-rests_on   = morphism(bits, bits)
-increments = morphism(bits, bits)
+rests_on   = sequence.next(bits, bits)
+increments = sequence.precedes(bits, bits)
 sets       = morphism(bits, bit)
 
-one_rest = bits[all] : bits { rests_on[..1](_, bits), increments[..1](_, bits), increments[..1](bits, _), sets[..1](_, bit) }
+one_rest = bits[all] : bits { sets[..1](_, bit) }
 own_bit  = bit[all] : bit { sets[..1](bits, _) }
 odd  = bits { sets(_, bit) }
 even = bits { sets[0](_, bit) }

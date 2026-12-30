@@ -1,3 +1,4 @@
+import Evidence.Reason.Swapper
 import Text.Refusal.Clasher
 import Text.Source.Shaper
 import Text.Word.Maker
@@ -10,6 +11,42 @@ set_option autoImplicit false
 open Lean Meta Elab Command
 
 namespace Cscl
+
+/-- A relation that was told by its genus, a relation of an abstract domain: both, and what the one and the other go from and to. -/
+structure Species where
+  name : Name
+  genus : Name
+  ends : Name × Name
+  above : Name × Name
+  deriving Inhabited
+
+initialize speciesTold : SimplePersistentEnvExtension Species (Array Species) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+
+/-- What is claimed of the genus in its domain is claimed of the species too: each law that speaks of nothing but relations that have species here,
+with these in their places. A law about more than one relation is taken over with the last of them. -/
+def takeOver (i : Ident) (x : Species) : CommandElabM Unit := do
+  let b : Book := entries.getState (← getEnv)
+  let all := speciesTold.getState (← getEnv)
+  for r in records.getState (← getEnv) do
+    unless r.name.getPrefix == x.genus.getPrefix do continue
+    let (subject, says) := (b.whole r.what.subject, b.whole r.what.says)
+    let names := (subject.names ++ says.names).eraseDups
+    unless names.contains x.genus do continue
+    let relations := (names.filter fun n => (b.entry? n).any (·.ends.isSome)).erase x.genus
+    let objects := names.filter fun n => (b.entry? n).any (·.ends.isNone)
+    -- What each word is replaced by, as far as the species fit together.
+    let add (m : List (Name × Name)) (y : Species) : Option (List (Name × Name)) :=
+      [(y.genus, y.name), (y.above.1, y.ends.1), (y.above.2, y.ends.2)].foldlM (init := m) fun m (a, c) => match m.lookup a with
+        | some d => if c == d then some m else none
+        | none => some ((a, c) :: m)
+    let ways := relations.foldl (init := (add [] x).toList) fun ms g => ms.flatMap fun m => (all.toList.filter (·.genus == g)).filterMap (add m)
+    let ways := ways.filter fun m => objects.all fun o => (m.lookup o).isSome
+    for (m, k) in ways.zipIdx do
+      let f (n : Name) := (m.lookup n).getD n
+      let own := s!"{i.getId}_{r.name.getString!}" ++ (if k == 0 then "" else s!"_{k + 1}")
+      let text ← enter (mkIdentFrom i (.mkSimple own)) { r.what with subject := subject.rename f, says := says.rename f }
+      if let some t := text then logInfo m!"[OK] record:{own} / {t}"
 
 def shape' (stx : Syntax) : CommandElabM Unit := do
   let k := stx.getKind
@@ -75,12 +112,24 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
       make { name := ← fresh i, ends := some ends, successor := next, order := !next } (← `(@[word] def $i : Element → Element → Prop :=
         fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ $(mkCIdent (if next then ``Successor else ``Below)) x y))
       return
-    need (stx.getArg 2) ``morphism
+    let genus ← if tie.isSome then pure none else some <$> known ⟨stx.getArg 2⟩
+    let above ← match genus with
+      | none => need (stx.getArg 2) ``morphism; pure none
+      | some g => do
+        let b : Book := entries.getState (← getEnv)
+        let some e := (b.entry? g).bind (·.ends) | throwErrorAt stx "[FAIL] word:{i.getId} / code:not_a_relation / of:{g.said}"
+        if b.isGiven g || g.getPrefix == (← getCurrNamespace) then throwErrorAt stx "[FAIL] word:{i.getId} / code:genus_not_abstract / of:{g.said}"
+        if e.1 == e.2 && ends.1 != ends.2 then throwErrorAt stx "[FAIL] word:{i.getId} / code:ends_differ / of:{g.said}"
+        pure (some (g, e))
     for i in ids do
       let i : Ident := ⟨i⟩
       let name ← fresh i
       declare i { name, ends := some ends } (← `(@[word] def $i : Element → Element → Prop :=
         fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $(← next) x y))
+      if let some (g, e) := above then if (words.getState (← getEnv)).contains name then
+        let x : Species := { name, genus := g, ends, above := e }
+        modifyEnv (speciesTold.addEntry · x)
+        takeOver i x
   else throwUnsupportedSyntax
 
 /-- Is it taken in from outside, as what no other word tells: an object, a morphism, what is tied to Lean? -/

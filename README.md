@@ -201,6 +201,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 |---|---|
 | 対象 | `session, account = object` |
 | 射（2 つのものの間の関係） | `belongs_to = morphism(session, account)` |
+| ほかの関係の種である射 | `followed_by = sequence.precedes(byte, byte)`（`sequence` の法則が、両端を読み替えて、そのまま働く。`followed_by_one_line` のような名前が付く。類は、`number` 以外のほかの領域の射でなければならない） |
 | 類と種差に名を付ける | `locked = account { failed[3..](attempt, _) }` |
 | そうである | `no_entry = session[all] : session { belongs_to[0](_, locked) }` |
 | そうであるべき | `rule = must(session[all] : session { belongs_to[0](_, locked) })` |
@@ -264,6 +265,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
 | `execution` | 動かして見たこと |
 | `bits` | ビット列。いちばん下のビット（`sets`）と、それを除いた残りの列（`rests_on`）で表し、1 を足すとそれぞれがどうなるかを言う。幅は残りの列をたどれる回数（`octet` は 8、`double` は 16）。大小は、2 つの列を下のビットから順に引いたときの借り（`borrows`）で表す。最後の桁でも上から借りる必要があれば、引かれる側が小さい。符号は `octet` のいちばん上のビットで決まる（`negative` と `nonnegative`）。2 つの列は、下に来る列と上に来る列を言って 1 つにつなぐ（`concatenation`）。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
+| `sequence` | 列と、その項目。ほかの領域の「次」「属する」「最後」の関係が、これを類にする。次は高々 1 つ（`next`）、そのうえ前も高々 1 つ（`precedes`）、属する列（`part_of`）、列の最後（`last_of`） |
 | `number` | 数 |
 
 ライブラリの中に置けるのは、次の 3 種類のディレクトリだけです。

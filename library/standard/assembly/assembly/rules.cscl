@@ -1,19 +1,20 @@
 piece, assembly = object
 comprises = morphism(assembly, piece)
 starts, stops = morphism(piece, file.byte)
-before      = morphism(piece, piece)
+before      = sequence.precedes(piece, piece)
 opens_with  = morphism(file.file, piece)
 takes = morphism(piece, file.datum)
 given = morphism(piece, bits.bits)
-piece_of   = morphism(piece, file.file)
+piece_of   = sequence.part_of(piece, file.file)
 ends_with  = morphism(file.file, piece)
-goes_to, leaps = morphism(piece, piece)
+leaps = morphism(piece, piece)
+goes_to = sequence.next(piece, piece)
 
 one_end   = file.byte[all] : file.byte { starts[..1](piece, _), stops[..1](piece, _) }
 one_take  = file.datum[all] : file.datum { takes[..1](piece, _) }
 one_piece = piece[all] : piece { starts[1](_, file.byte), stops[1](_, file.byte) }
 one_value = piece[all] : piece { takes[..1](_, file.datum), given[..1](_, bits.bits) }
-one_line  = piece[all] : piece { before[..1](_, piece), before[..1](piece, _), opens_with[..1](file.file, _) }
+one_line  = piece[all] : piece { opens_with[..1](file.file, _) }
 one_open  = file.file[all] : file.file { opens_with[..1](_, piece) }
 
 opening   = file.byte { starts(piece { opens_with(file.file, _) }, _) }
@@ -31,11 +32,10 @@ to_last   = taking_in[all] : piece { stops(_, file.byte { file.ends_in(file.datu
 place_for = file.datum { takes(piece { given(_, bits.bits) }, _) }
 filled = place_for[all] : file.datum { file.represents(_, bits.bits { given(piece { takes(_, _file.datum) }, _) }) }
 
-one_file   = piece[all] : piece { piece_of[..1](_, file.file), ends_with[..1](file.file, _) }
+one_file   = piece[all] : piece { ends_with[..1](file.file, _) }
 opener     = piece { opens_with(file.file, _) }
 foremost   = opener[all] : opener { before[0](piece, _) }
 opener_in  = opener[all] : piece { piece_of(_, file.file { opens_with(_, _piece) }) }
-led_in     = led[all] : piece { piece_of(_, file.file { piece_of(piece { before(_, _piece) }, _) }) }
 last_piece = piece { before[0](_, piece), piece_of(_, file.file) }
 ending     = last_piece[all] : piece { ends_with(file.file { piece_of(_piece, _) }, _) }
 
@@ -43,6 +43,5 @@ one_close = file.file[all] : file.file { ends_with[..1](_, piece) }
 ended = file.file { ends_with(_, piece) }
 final_in = ended[all] : file.file { file.finals(_, file.byte { stops(piece { ends_with(_file.file, _) }, _) }) }
 
-one_goal = piece[all] : piece { goes_to[..1](_, piece) }
 goer     = piece { goes_to(_, piece) }
 one_assembly = piece[all] : piece { comprises[..1](assembly, _) }
