@@ -358,7 +358,10 @@ def Sight.propagateMakingOnce (b : Sight) (rules : List (Target × List Dif)) (d
   let d := b.propagate rules d (far := false)
   if tries == 0 || most.any (· < d.elements.size) then return .inr (b.propagate rules d)
   -- What a rule can ever have made is seen from the rule alone.
-  let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && b.one.contains (r, u) && !b.numeric t
+  let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && (b.one.contains (r, u) || b.only t) && !b.numeric t
+  -- Where many can go along the line, it is one of its own that is looked for: there is none yet, neither here nor elsewhere.
+  let wanting (d : PartialModel) (i : Nat) : Dif → Bool := fun (.mk _ r u t) => !d.none'.contains (i, r, u) &&
+    if b.one.contains (r, u) then !d.taken i r u else ((b.solve t [some i]).run d).1.isEmpty
   let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, ds), k) =>
     match ds.filter fun e@(.mk _ r u t) => canMake e && b.fellows.contains (r, u) == late && (match t with | .con .. => true | _ => false) with
     | [] => none | es => some (k, s, es)
@@ -367,10 +370,10 @@ def Sight.propagateMakingOnce (b : Sight) (rules : List (Target × List Dif)) (d
   let mut near := false
   -- What may turn out to be one that comes by another way is made last.
   let make (k : Nat) (s : Target) (es : List Dif) (d : PartialModel) (i : Nat) : Option PartialModel := do
-    guard (es.any fun (.mk _ r u _) => !d.taken i r u && !d.none'.contains (i, r, u))
+    guard (es.any (wanting d i))
     guard (b.counts d s i [] true == some true)
-    es.findSome? fun (.mk _ r u t) => do
-      guard (!d.taken i r u && !d.none'.contains (i, r, u))
+    es.findSome? fun e@(.mk _ r u t) => do
+      guard (wanting d i e)
       let (d', j) := { d with acted := d.acted.insert k, first := if d.traced && !d.acted.contains k then d.first.push (k, d.toSnapshot) else d.first, made := if d.made.contains (r, u) then d.made else d.made.push (r, u) }.add (.thing (b.head t))
       b.construct t j [i] (if u then d'.line r j i else d'.line r i j) (rules := rules)
   -- What one rule asks of many is made for all of them before it is looked again.

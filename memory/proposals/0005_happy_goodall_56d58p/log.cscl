@@ -52,3 +52,4 @@ registers_parted = report { because(registers_alone), saying(law { guards(_, reg
 program_attested = interpretation { because(purpose), saying(must(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) })) }
 attested_told = aim { because(program_attested), saying(must(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) })) }
 unattested = report { because(program_attested), saying(program[1..] : program { substantiates[0](proof, _) }) }
+registers_valued = report { because(registers_alone), saying(register[1..] : register { addresses[1](bit_string, _) }) }

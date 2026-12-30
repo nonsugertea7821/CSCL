@@ -78,6 +78,11 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
   let ss := ss.map (Target.joined one)
+  -- "Every register is coded as a number as which at most one register is coded": as nothing but registers is, that is told of the number.
+  let rules := rules ++ rules.flatMap fun (s, ds) => if !sight.isWord s then [] else ds.flatMap fun (.mk q r u t) => match t with
+    | .con _ es => if q.bounds.1 == 0 || !(b.flat t).2.all (fun x => es.any fun y => (Target.con .anonymous [x]).beq (.con .anonymous [y])) then [] else es.filterMap fun e@(.mk q' r' u' t') =>
+        if r == r' && u' == !u && q'.bounds.2 == some 1 && sight.isWord t' && (b.flat t').1 == (b.flat s).1 then some (.word (b.flat t).1, [e]) else none
+    | _ => []
   let most : List (Name × Bool × Target) := rules.flatMap fun ((_, ds) : Target × List Dif) => ds.filterMap fun ((.mk q r u t) : Dif) => if q.bounds.2 == some 1 then some (r, u, t) else none
   let plain : List (Name × Bool) := most.filterMap fun (r, u, t) => if sight.isWord t then some (r, u) else none
   let b : Sight := { sight with
