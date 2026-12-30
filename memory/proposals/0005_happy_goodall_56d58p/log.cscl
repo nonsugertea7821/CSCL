@@ -1,3 +1,4 @@
+guards = morphism(law, register)
 disturbs = morphism(work, evaluation)
 confined_to = morphism(program, directory)
 blocks = morphism(evaluation, work)
@@ -30,3 +31,6 @@ mutants_apart = interpretation { because(mutation_told), saying(must(program { m
 mutants_confined = report { because(mutants_apart), saying(program { mutates(tool, _) }[1..] : program { confined_to(_, directory { confined_to[..1](program, _) }) }) }
 measuring_undisturbed = interpretation { because(measured_alone), saying(must(evaluation[all] : evaluation { disturbs[0](work, _) })) }
 joined_rediscovered = report { because(mutants_confined), saying(mutating_technique[1..] : technique { rewrites(_, program { confined_to(_, directory) }) }) }
+register_shared = interpretation { because(register_told), saying(must(law { guards(_, register) }[all] : law { governs(_, domain { conceptualizes(_, abstraction) }) })) }
+sharing_told = aim { because(register_shared), saying(must(law { guards(_, register) }[all] : law { governs(_, domain { conceptualizes(_, abstraction) }) })) }
+sharing_tried = report { because(register_shared), saying(law { guards(_, register) }[1..] : law { alters(_, evaluation) }) }
