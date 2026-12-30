@@ -50,6 +50,7 @@ noun propagator "propagator" of part
 noun finder "finder" of part
 noun quoter "quoter" of part
 noun holder "holder" of part
+noun decider "decider" of part
 noun sampler "sampler" of part
 noun joiner "joiner" of part
 noun denier "denier" of part
@@ -75,6 +76,7 @@ noun shower "shower" of part
 noun guesser "guesser" of part
 noun reconciler "reconciler" of part
 noun writer "writer" of part
+noun certifier "certifier" of part
 noun command "command" of part
 noun runner "runner" of part
 noun cacher "cacher" of part

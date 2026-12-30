@@ -62,7 +62,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
   return (head.push s!"[FAIL] domain:{domain} / code:said_otherwise") ++ differ.map fun i => s!"wanted:{there[i]?.getD ""} / found:{read[i]?.getD ""}"
 
 /-- A program written out as the file it is; what is said of it. -/
-def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:"]) : IO (Array String) := do
+def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:", "certified_laws:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
   let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
   if ← file.pathExists then runnable file
@@ -153,7 +153,7 @@ def made (place : Path) : IO (Array String) := do
     let file := place / s!"{settled}_{gives}"
     if ← file.pathExists then IO.FS.removeFile file
     let told ← again ["write", (dir / "configuration" / settled).toString, file.toString]
-    out := (out ++ keep told ["FAIL", "bytes:"]).push (← withinCeiling settled told)
+    out := (out ++ keep told ["FAIL", "bytes:", "certified_laws:"]).push (← withinCeiling settled told)
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     out := out ++ (← checkedManifest settled file)
     if gives == 7 then out := out ++ keep (← askOf (dir / "configuration" / settled) "") [" untested:"]
@@ -238,7 +238,7 @@ def login (place at' : Path) : IO (Array String) := do
 def told (place : Path) (name : String) (nouns : List (String × String)) (tries : Path → IO (Array String)) : IO (Array String) := do
   let at' ← other place name name s!"{name}.cscl" nouns
   let file := place / s!"{name}.out"
-  let out ← writtenOut (at' / name) file ["FAIL", "bytes:", "hold_together"]
+  let out ← writtenOut (at' / name) file ["FAIL", "bytes:", "certified_laws:", "hold_together"]
   return out ++ (← tries file) ++ (← again ["commands", at'.toString, file.toString, "120", name])
 
 def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UInt32 := none) : Bool :=

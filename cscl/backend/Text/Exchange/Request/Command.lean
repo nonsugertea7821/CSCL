@@ -8,6 +8,7 @@ import Text.Exchange.Request.Guesser
 import Text.Exchange.Request.Reconciler
 import Text.Exchange.Request.Shower
 import Text.Exchange.Request.Writer
+import Text.Exchange.Request.Certifier
 
 /-! `#shape`: takes what is asked for on the line of a command and has the other parts do it.
 
@@ -234,16 +235,21 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         let before ← allocations
         let ms ← ms.mapM known
         unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
-        let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
+        let (bytes, model, facts) ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
         let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
+        let allocated := (← allocations) - before
+        -- The kernel looks at all of it once more: only what it bears out is written.
+        let (left, bare) ← certify (← known w) model facts
         IO.FS.writeBinFile o.getString bytes
         let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
         let b : Book := entries.getState (← getEnv)
         let none' := b.unpromised (← known w)
         let without := if none'.isEmpty then "" else s!" / unclaimed:[{", ".intercalate (none'.map (·.said))}]"
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
-        logInfo m!"[INFO] word:{w.getId} / allocations:{(← allocations) - before}"
+        logInfo m!"[INFO] word:{w.getId} / allocations:{allocated}"
+        let without := if left.isEmpty then "" else s!" / uncertified:[{", ".intercalate (left.toList.map (·.said))}]"
+        logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / without_a_case:{bare.size}{without}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
           let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
@@ -253,7 +259,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
             let of := across.filter (·.2.1 == d.name)
             if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
           let rests := Json.mkObj [("definition", toString w.getId), ("dependencies", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
-            ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("assumptions", said granted.toList),
+            ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("without_a_case", said bare.toList), ("uncertified", said left.toList), ("assumptions", said granted.toList),
             ("interpretations", Json.arr laws)]
           logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData

@@ -285,7 +285,7 @@ def valueDigits : Nat := 8
 /-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
-def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM ByteArray := do
+def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (ByteArray × PartialModel × Array Record) := do
   let b := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
@@ -385,7 +385,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     chained (next (.con place [set .no, on (.word place)])) place (on (above 2)) digits
     chained (next (.con place [set .some])) place (set .no) digits
     chained (next (.con place [set .some])) place (on (next (above 3))) digits
-  return ⟨told.map fun (_, v, _) => v.toUInt8⟩
+  return (⟨told.map fun (_, v, _) => v.toUInt8⟩, d, facts)
 
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
