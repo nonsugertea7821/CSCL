@@ -2,6 +2,7 @@ import Evidence.Model.Decider
 import Evidence.Model.Joiner
 import Evidence.Model.Holder
 import Evidence.Reason.Solver
+import Text.Exchange.Request.Certifier
 
 /-! Takes a description of a file and writes the one file that falls under it.
 
@@ -338,7 +339,11 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
         return left.all fun x => b.holdsIn e x.what != some false)
       let against := looks.filterMap fun (c, l) => if l.get then some c else none
       let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
-      fail s!"code:does_not_hold / of:{r.name.said}{against} / thing:[{", ".intercalate its}]"
+      -- That it does not hold there is told only once the kernel has seen it, together with those that do hold; another may be broken as well.
+      let refuted := match ← countermodel (facts.filter fun x => b.holdsIn d x.what == some true) r.what d with
+        | some (n, left) => s!"does_not_hold / of:{r.name.said}{certifiedIn n left}"
+        | none => s!"not_seen_to_hold / of:{r.name.said}"
+      fail s!"code:{refuted}{against} / thing:[{", ".intercalate its}]"
   -- What is left open is no less refused: else it would be written as if all that is laid down held of it.
   let undecided := facts.filter fun r => b.holdsIn d r.what == none
   unless undecided.isEmpty do fail s!"code:not_seen_to_hold / of:{names undecided}"

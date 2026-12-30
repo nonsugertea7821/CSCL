@@ -89,9 +89,13 @@ def Statement.direct (s : Statement) : List Name :=
 def Statement.homs (b : Book) (s : Statement) : List Name := b.morphismsOf s.subject ++ b.morphismsOf s.says
 
 /-- Does a statement speak of nothing but what other domains brought in? Then it tells no meaning to a word of its own domain, but takes something
-of the others for granted. -/
-def Book.ofOthers (b : Book) (domain : Name) (s : Statement) : Bool :=
-  let brought := (b.flat s.subject).1 :: (b.flat s.says).1 :: (b.morphismsOf s.subject ++ b.morphismsOf s.says)
-  brought.all fun n => n.isAnonymous || n.getPrefix != domain
+of the others for granted. So does one that says what one domain is in another, `between`, where what it says and its subject is not defined by is of the others alone:
+a word of its own by which the subject is told does not hide it. -/
+def Book.ofOthers (b : Book) (domain : Name) (between : Bool) (s : Statement) : Bool :=
+  let others (ns : List Name) := ns.all fun n => n.isAnonymous || n.getPrefix != domain
+  let same (x y : Dif) := (Target.con `x [x]).beq (.con `x [y])
+  let ((g, ds), (h, es)) := (b.flat s.subject, b.flat s.says)
+  others (g :: h :: (b.morphismsOf s.subject ++ b.morphismsOf s.says)) ||
+    between && es.any fun e => !ds.any (same e) && others ((b.deepDif e).wordsIn [])
 
 end Cscl

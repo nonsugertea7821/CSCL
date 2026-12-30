@@ -9,15 +9,15 @@
 [INFO] domain:lean / facts:9 / hold_together:yes
 [INFO] asked_of:bits
 [INFO] facts:36 / hold_together:yes
-error: [FAIL] why:"every string which a string increments to is an odd string" / code:does_not_follow / case:[bits.rests_on(bits.bits.1, bits.bits.3), bits.increments(bits.bits.2, bits.bits.1), bits.sets(bits.bits.2, bits.bit.1), bits.rests_on(bits.bits.2, bits.bits.4), bits.sets(bits.bits.3, bits.bit.2), bits.increments(bits.bits.4, bits.bits.3)]
-error: [FAIL] why:"every follow-up subtraction is a subtraction which borrows a bit" / code:does_not_follow / case:[bits.starts_from(bits.subtraction.1, bits.bits.1), bits.takes_away(bits.subtraction.1, bits.bits.3), bits.goes_on_to(bits.subtraction.2, bits.subtraction.1), bits.starts_from(bits.subtraction.2, bits.bits.2), bits.takes_away(bits.subtraction.2, bits.bits.4), bits.rests_on(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.4, bits.bits.3)]
-error: [FAIL] why:"every octet is a negative octet" / code:does_not_follow / case:[bits.rests_on(bits.bits.1, bits.bits.2), bits.rests_on(bits.bits.2, bits.bits.3), bits.rests_on(bits.bits.3, bits.bits.4), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8)]
+error: [FAIL] why:"every string which a string increments to is an odd string" / code:does_not_follow / certified_laws:36 / case:[bits.rests_on(bits.bits.1, bits.bits.3), bits.increments(bits.bits.2, bits.bits.1), bits.sets(bits.bits.2, bits.bit.1), bits.rests_on(bits.bits.2, bits.bits.4), bits.sets(bits.bits.3, bits.bit.2), bits.increments(bits.bits.4, bits.bits.3)]
+error: [FAIL] why:"every follow-up subtraction is a subtraction which borrows a bit" / code:does_not_follow / certified_laws:36 / case:[bits.starts_from(bits.subtraction.1, bits.bits.1), bits.takes_away(bits.subtraction.1, bits.bits.3), bits.goes_on_to(bits.subtraction.2, bits.subtraction.1), bits.starts_from(bits.subtraction.2, bits.bits.2), bits.takes_away(bits.subtraction.2, bits.bits.4), bits.rests_on(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.4, bits.bits.3)]
+error: [FAIL] why:"every octet is a negative octet" / code:does_not_follow / certified_laws:36 / case:[bits.rests_on(bits.bits.1, bits.bits.2), bits.rests_on(bits.bits.2, bits.bits.3), bits.rests_on(bits.bits.3, bits.bits.4), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8)]
 [YES] why:"every string which an (odd string which rests on an even string) increments to is a string which rests on an odd string" / reason:[bits.one_rest, bits.turned_up, bits.carried]
 [YES] why:"every string which an (odd string which rests on an odd string) increments to is a string which rests on an even string" / reason:[bits.one_rest, bits.turned_down, bits.carried]
 [YES] why:"every comparison which examines an (odd string which rests on no string) and which refers to an (odd string which rests on no string) is a successful comparison" / reason:[bits.odd_last]
 [YES] why:"every concatenation which appends to an (odd string which rests on no string) and which appends an even string is a concatenation which results in an (odd string which rests on an even string)" / reason:[bits.one_whole, bits.odd_first, bits.joined]
 [YES] why:"every multi-digit concatenation which chains to a (concatenation which results in an even string) is a concatenation which results in a (string which rests on an even string)" / reason:[bits.one_whole, bits.later_all]
-error: [FAIL] why:"every concatenation which appends an even string is a concatenation which results in an even string" / code:does_not_follow / case:[bits.upper(bits.concatenation.1, bits.bits.1), bits.lower(bits.concatenation.1, bits.bits.2), bits.results_in(bits.concatenation.1, bits.bits.3), bits.sets(bits.bits.2, bits.bit.1), bits.sets(bits.bits.3, bits.bit.2), bits.rests_on(bits.bits.3, bits.bits.1)]
+error: [FAIL] why:"every concatenation which appends an even string is a concatenation which results in an even string" / code:does_not_follow / certified_laws:36 / case:[bits.upper(bits.concatenation.1, bits.bits.1), bits.lower(bits.concatenation.1, bits.bits.2), bits.results_in(bits.concatenation.1, bits.bits.3), bits.sets(bits.bits.2, bits.bit.1), bits.sets(bits.bits.3, bits.bit.2), bits.rests_on(bits.bits.3, bits.bits.1)]
 [YES] why:"every subtraction which starts from an even string and which deducts an odd string and which proceeds to a subtraction is a subtraction which proceeds to a (subtraction which borrows a bit)" / reason:[bits.lent]
 [YES] why:"every subtraction which a (blank subtraction which a borrowing subtraction proceeds to) proceeds to is a subtraction which borrows a bit" / reason:[bits.lent, bits.lent_blank]
 [YES] why:"every string which an (even string which rests on a string) increments to is an odd string which rests on a string" / reason:[bits.turned_up, bits.kept]
@@ -32,7 +32,7 @@ error: [FAIL] why:"every concatenation which appends an even string is a concate
 [INFO] asked_of:file
 [INFO] facts:57 / hold_together:yes
 [YES] why:"every little-endian datum is a datum which continues as a (datum which is stored in a (byte which a byte is followed by))" / reason:[]
-error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_not_follow / case:[file.remains_as(file.datum.1, file.datum.2), file.stored_in(file.datum.1, file.byte.2), file.represents(file.datum.1, bits.bits.3), file.ends_in(file.datum.1, file.byte.1), file.stored_in(file.datum.2, file.byte.1), file.represents(file.datum.2, bits.bits.1), file.ends_in(file.datum.2, file.byte.1), file.stands_at(file.byte.1, bits.bits.1), file.part_of(file.byte.1, file.file.1), file.worth(file.byte.1, bits.bits.1), file.followed_by(file.byte.2, file.byte.1), file.stands_at(file.byte.2, bits.bits.2), file.part_of(file.byte.2, file.file.1), file.worth(file.byte.2, bits.bits.3), bits.rests_on(bits.bits.1, bits.bits.4), bits.sets(bits.bits.1, bits.bit.1), bits.increments(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.2, bits.bits.4), bits.rests_on(bits.bits.3, bits.bits.11), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8), bits.rests_on(bits.bits.8, bits.bits.9), bits.rests_on(bits.bits.9, bits.bits.10), bits.rests_on(bits.bits.10, bits.bits.18), bits.rests_on(bits.bits.11, bits.bits.12), bits.rests_on(bits.bits.12, bits.bits.13), bits.rests_on(bits.bits.13, bits.bits.14), bits.rests_on(bits.bits.14, bits.bits.15), bits.rests_on(bits.bits.15, bits.bits.16), bits.rests_on(bits.bits.16, bits.bits.17), bits.rests_on(bits.bits.17, bits.bits.1), bits.rests_on(bits.bits.18, bits.bits.19), bits.rests_on(bits.bits.19, bits.bits.20), bits.rests_on(bits.bits.20, bits.bits.21), bits.rests_on(bits.bits.21, bits.bits.22), bits.rests_on(bits.bits.22, bits.bits.23), bits.rests_on(bits.bits.23, bits.bits.24), bits.rests_on(bits.bits.24, bits.bits.25)]
+error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_not_follow / certified_laws:57 / case:[file.remains_as(file.datum.1, file.datum.2), file.stored_in(file.datum.1, file.byte.2), file.represents(file.datum.1, bits.bits.3), file.ends_in(file.datum.1, file.byte.1), file.stored_in(file.datum.2, file.byte.1), file.represents(file.datum.2, bits.bits.1), file.ends_in(file.datum.2, file.byte.1), file.stands_at(file.byte.1, bits.bits.1), file.part_of(file.byte.1, file.file.1), file.worth(file.byte.1, bits.bits.1), file.followed_by(file.byte.2, file.byte.1), file.stands_at(file.byte.2, bits.bits.2), file.part_of(file.byte.2, file.file.1), file.worth(file.byte.2, bits.bits.3), bits.rests_on(bits.bits.1, bits.bits.4), bits.sets(bits.bits.1, bits.bit.1), bits.increments(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.2, bits.bits.4), bits.rests_on(bits.bits.3, bits.bits.11), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8), bits.rests_on(bits.bits.8, bits.bits.9), bits.rests_on(bits.bits.9, bits.bits.10), bits.rests_on(bits.bits.10, bits.bits.18), bits.rests_on(bits.bits.11, bits.bits.12), bits.rests_on(bits.bits.12, bits.bits.13), bits.rests_on(bits.bits.13, bits.bits.14), bits.rests_on(bits.bits.14, bits.bits.15), bits.rests_on(bits.bits.15, bits.bits.16), bits.rests_on(bits.bits.16, bits.bits.17), bits.rests_on(bits.bits.17, bits.bits.1), bits.rests_on(bits.bits.18, bits.bits.19), bits.rests_on(bits.bits.19, bits.bits.20), bits.rests_on(bits.bits.20, bits.bits.21), bits.rests_on(bits.bits.21, bits.bits.22), bits.rests_on(bits.bits.22, bits.bits.23), bits.rests_on(bits.bits.23, bits.bits.24), bits.rests_on(bits.bits.24, bits.bits.25)]
 [YES] why:"every datum which represents an odd string is a datum which is stored in a (byte which amounts to an odd string)" / reason:[file.one_datum, file.one_stored, file.lowest]
 [YES] why:"every datum which a (datum which represents a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on an odd string))))))))) continues as is a datum which represents an odd string" / reason:[bits.one_rest, file.one_datum, file.next_byte]
 [INFO] asked_of:storage
@@ -44,29 +44,29 @@ error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_
 [YES] why:"every later cell is a later cell which exists at no (moment which a (cell which that later cell renews) exists at)" / reason:[storage.one_row, storage.one_sequence, storage.one_moment, storage.next_moment]
 [YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
 [YES] why:"every RAM is a writable memory" / reason:[]
-error: [FAIL] why:"every read is a direct read" / code:does_not_follow / case:[storage.reaches(storage.read.1, storage.cell.1), storage.aims_at(storage.read.1, storage.place.1), storage.happens_at(storage.read.1, storage.moment.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every read is a direct read" / code:does_not_follow / certified_laws:25 / case:[storage.reaches(storage.read.1, storage.cell.1), storage.aims_at(storage.read.1, storage.place.1), storage.happens_at(storage.read.1, storage.moment.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [YES] why:"every read which reaches a written cell is a read which reaches a (cell which holds a (content which a write stores))" / reason:[storage.takes]
 [YES] why:"every cell which stands at a (place which lies in a read-only memory) is a cell which no write fills" / reason:[storage.unwritten]
-error: [FAIL] why:"every read-only memory is a volatile memory" / code:does_not_follow / case:[storage.endures(storage.storage.1, storage.outage.1)]
-error: [FAIL] why:"every read-only memory is a ROM" / code:does_not_follow / case:[storage.locks(storage.storage.1, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every read-only memory is a volatile memory" / code:does_not_follow / certified_laws:25 / case:[storage.endures(storage.storage.1, storage.outage.1)]
+error: [FAIL] why:"every read-only memory is a ROM" / code:does_not_follow / certified_laws:25 / case:[storage.locks(storage.storage.1, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [YES] why:"every read is a read which reaches no (cell which a (cell which exists at a (moment which that read happens at)) renews)" / reason:[storage.one_row, storage.one_answer, storage.one_sequence, storage.one_moment, storage.one_time, storage.next_moment, storage.current]
 [YES] why:"every read which reaches a (cell which holds a (content which a write stores)) is a read which yields a (content which a write stores)" / reason:[storage.one_state, storage.one_answer, storage.gives]
 [YES] why:"every read which reaches a written cell is a read which yields a (content which a write stores)" / reason:[storage.one_state, storage.takes, storage.one_answer, storage.gives]
-error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.exists_at(storage.cell.2, storage.moment.2), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1), storage.follows(storage.moment.1, storage.moment.2)]
-error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
-error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / case:[storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / certified_laws:25 / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.exists_at(storage.cell.2, storage.moment.2), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1), storage.follows(storage.moment.1, storage.moment.2)]
+error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / certified_laws:25 / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / certified_laws:25 / case:[storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [INFO] asked_of:storage_bits
 [INFO] facts:69 / hold_together:yes
-error: [FAIL] why:"every address is an address which is spelled by an octet" / code:does_not_follow / case:[storage_bits.spelled_by(storage.address.1, bits.bits.1)]
+error: [FAIL] why:"every address is an address which is spelled by an octet" / code:does_not_follow / certified_laws:69 / case:[storage_bits.spelled_by(storage.address.1, bits.bits.1)]
 [YES] why:"every onward place is a place which is located by an (address which is spelled by a (string which a string increments to))" / reason:[storage_bits.in_order, storage_bits.one_more]
 [YES] why:"every direct read which reaches a (cell which holds a content) is a read which yields a (content which is encoded by an octet)" / reason:[storage.gives, storage_bits.one_code]
 [INFO] logged:own / refused:no
 [INFO] logged:sound / refused:no
 [INFO] logged:judging / refused:yes
-error: [FAIL] fits:"some optimizing mutant which alters a (component which is realized by a garbler part) and which employs a skipping mutation is an optimizing mutant" / code:no_case / against:[trial.judge_apart]
-error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant which alters a (component which is realized by a garbler part) and which employs a skipping mutation) is an adopted trial" / code:no_case / against:[trial.judge_apart, trial.thrice]
+error: [FAIL] fits:"some optimizing mutant which alters a (component which is realized by a garbler part) and which employs a skipping mutation is an optimizing mutant" / code:no_case / against:[trial.judge_apart] / proved_by:[trial.one_mutation, trial.judge_apart, lean_trial.interpretation_2]
+error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant which alters a (component which is realized by a garbler part) and which employs a skipping mutation) is an adopted trial" / code:no_case / against:[trial.judge_apart, trial.thrice] / proved_by:[trial.one_mutant, trial.one_mutation, trial.judge_apart, trial.measured, trial.compared, trial.same_load, trial.same_event, trial.thrice, lean_trial.interpretation_2]
 [INFO] logged:failed / refused:yes
-error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant which alters a (component which is realized by a propagator part) and which employs a skipping mutation) and which fails at a checking stage is an adopted trial" / code:no_case / against:[trial.kept_answer, trial.thrice]
+error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant which alters a (component which is realized by a propagator part) and which employs a skipping mutation) and which fails at a checking stage is an adopted trial" / code:no_case / against:[trial.kept_answer, trial.thrice] / proved_by:[trial.one_mutant, trial.kept_answer]
 [INFO] logged:repeated / refused:yes
 error: [FAIL] word:Memory.lean_trial.again / code:same_content / as:Memory.lean_trial.skipped
 error: [FAIL] code:refused / Unknown constant `again`
@@ -84,9 +84,9 @@ error: [FAIL] case:expectation/exact/unit/unfounded.txt / code:norm_not_met / no
 [INFO] facts:4 / hold_together:yes
 [YES] why:"every box which measures 31 is a box which marks a box" / reason:[box.law_1]
 [YES] why:"every box which measures 32 is a box which marks no box" / reason:[box.law_2]
-error: [FAIL] why:"every box which measures 32 is a box which marks a box" / code:does_not_follow / case:[box.sized(box.box.1, 32)]
+error: [FAIL] why:"every box which measures 32 is a box which marks a box" / code:does_not_follow / certified_laws:4 / case:[box.sized(box.box.1, 32)]
 [YES] why:"every tiny box is a small box" / reason:[]
-error: [FAIL] why:"every small box is a tiny box" / code:does_not_follow / case:[box.sized(box.box.1, 5), box.marked(box.box.1, box.box.2), box.sized(box.box.2, 24), box.marked(box.box.2, box.box.3), box.sized(box.box.3, 43)]
+error: [FAIL] why:"every small box is a tiny box" / code:does_not_follow / certified_laws:4 / case:[box.sized(box.box.1, 5), box.marked(box.box.1, box.box.2), box.sized(box.box.2, 24), box.marked(box.box.2, box.box.3), box.sized(box.box.3, 43)]
 [YES] why:"every large box is a box which marks no small box" / reason:[box.law_2]
 error: file:box/box.cscl / line:12 / [FAIL] code:compared_with_open_number / at:number.below
 [INFO] reused:first / follows:true
@@ -205,10 +205,10 @@ error: file:shop/shop.cscl / line:8 / [FAIL] record:shown / code:contradicts / o
 [OK] fits:"some execution which is fed 120 and which is given 2 is an execution which exits with 3"
 [OK] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 3"
 [OK] fits:"some execution which is fed 120 and which is given 3 is an execution which exits with 3"
-error: [FAIL] fits:"some execution which is fed 120 and which is given 1 is an execution which exits with 3" / code:no_case / against:[login.need_7]
-error: [FAIL] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 0" / code:no_case / against:[login_system.interpretation_5]
-error: [FAIL] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 2" / code:no_case / against:[login.need_8]
-error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 0" / code:no_case / against:[login.need_7]
+error: [FAIL] fits:"some execution which is fed 120 and which is given 1 is an execution which exits with 3" / code:no_case / against:[login.need_7] / proved_by:[bits.one_rest, bits.turned_down, login.need_1, login.need_2, login.need_5, login.need_7, execution.execution_1, login_system.interpretation_1, login_system.interpretation_2, login_system.interpretation_3, login_system.interpretation_4, login_system.interpretation_5, login_system.interpretation_7]
+error: [FAIL] fits:"some execution which is fed 42 and which is given 3 is an execution which exits with 0" / code:no_case / against:[login_system.interpretation_5] / proved_by:[login.need_1, login.need_2, login.need_5, login.need_6, execution.execution_1, login_system.interpretation_1, login_system.interpretation_2, login_system.interpretation_3, login_system.interpretation_4, login_system.interpretation_5, login_system.interpretation_6]
+error: [FAIL] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 2" / code:no_case / against:[login.need_8] / proved_by:[bits.one_rest, login.need_1, login.need_2, login.need_5, login.need_8, execution.execution_1, login_system.interpretation_1, login_system.interpretation_2, login_system.interpretation_3, login_system.interpretation_4, login_system.interpretation_5, login_system.interpretation_6]
+error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 0" / code:no_case / against:[login.need_7] / proved_by:[bits.turned_up, login.need_1, login.need_2, login.need_5, login.need_7, execution.execution_1, login_system.interpretation_1, login_system.interpretation_2, login_system.interpretation_3, login_system.interpretation_4, login_system.interpretation_5, login_system.interpretation_7]
 [OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 0 and which exits with 1) is an execution which exits with 0"
 [OK] fits:"some execution which is fed 120 and which continues an (execution which is fed 120 and which is given 0 and which exits with 1) is an execution which exits with 2"
 [OK] fits:"some execution which is fed 42 and which continues an (execution which is fed 120 and which is given 1 and which exits with 2) is an execution which exits with 0"
@@ -339,16 +339,16 @@ error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[bi
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly_executable.runs_from / thing:[assembly.given 7, assembly.supplies 4, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly_executable.runs_from / certified_laws:286 / thing:[assembly.given 7, assembly.supplies 4, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
 [INFO] program:stray / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.one_width / thing:[assembly.given 191, assembly.fills 7, assembly.expects 4, assembly.expects 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.one_width / certified_laws:286 / thing:[assembly.given 191, assembly.fills 7, assembly.expects 4, assembly.expects 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
 [INFO] program:narrow / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 129]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:287 / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 129]
 [INFO] program:alone / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, hello_assembly.interpretation_2, hello_assembly.interpretation_3]
 [INFO] word:runnable / certified_laws:292 / vacuous:165
 [INFO] program:met / exits_with:0
-error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:hello.need_1
+error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:hello.need_1 / certified_laws:291
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
 [INFO] program:unmet / written:no
 error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
@@ -466,34 +466,34 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] single:without_led_in / follow:[once_exit]
 [INFO] single:without_ending / follow:[once_near, once_deep]
 [INFO] single:without_once_exit / follow:[once_near, once_deep]
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:286 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:288 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] word:runnable / certified_laws:289 / vacuous:146
 [INFO] program:told / exits_with:5
 [INFO] program:far_none / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1 / against:[assembly_linux.mistrusts_1]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1 / certified_laws:286 / against:[assembly_linux.mistrusts_1]
 [INFO] program:far_end / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_3
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_3 / certified_laws:286
 [INFO] program:far_count / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside / against:[assembly_linux.hides_1, executable_linux.run]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside / certified_laws:286 / against:[assembly_linux.hides_1, executable_linux.run]
 [INFO] program:far_under / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1 / against:[assembly_linux.scant_1]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1 / certified_laws:286 / against:[assembly_linux.scant_1]
 [INFO] program:far_long / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly_linux.aimed_2 / against:[assembly.next_one, assembly.next_two, assembly.exceeds_1, assembly.exceeds_4]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly_linux.aimed_2 / certified_laws:286 / against:[assembly.next_one, assembly.next_two, assembly.exceeds_1, assembly.exceeds_4]
 [INFO] program:far_short / written:yes
 [OK] word:runnable / bytes:152 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
 [INFO] word:runnable / certified_laws:287 / vacuous:156
 [INFO] program:far_number / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing / certified_laws:286
 [INFO] program:far_home / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.homeward
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.homeward / certified_laws:286
 [INFO] program:far_open / written:no
 [FAIL] word:program.runnable / code:not_drawn
 [INFO] program:far_into / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing / certified_laws:289
 [INFO] program:far_closed / written:yes
 [OK] word:runnable / bytes:146 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] word:runnable / certified_laws:290 / vacuous:135

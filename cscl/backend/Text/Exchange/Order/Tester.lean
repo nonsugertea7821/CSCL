@@ -132,7 +132,11 @@ where unlocked : IO (Array String) := do
   let inTest (f : Path) := f.components.contains "Test"
   let shapes := ["texts", "shape", "comment", "shape_refused", "ends", "memory", "invariant", "outside", "moved_pair", "moved_group", "moved_turn", "breaks", "reconcile"]
   let all : List (IO (Array String)) :=
-    (do return differing "case_differs" "domains" (← IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) (← rehearse (place / "domains"))) ::
+    -- All that came out is laid down beside, as only the first lines that differ are told.
+    (do
+      let found ← rehearse (place / "domains")
+      IO.FS.writeFile (place / "integration.txt") ("\n".intercalate found.toList ++ "\n")
+      return differing "case_differs" "domains" (← IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) found) ::
     shapes.map (fun n => do return differing "shape_differs" n (← expected n) (← (← caseOf n).outcome)) ++
     ["shape", "shape_refused", "ends", "memory", "outside"].map (nameless place) ++ (files.toList.filter inTest).map tested
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one

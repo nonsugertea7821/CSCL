@@ -1,6 +1,8 @@
 import Evidence.Model.Decider
-import Evidence.Model.Holder
+import Evidence.Model.Denier
 import Evidence.Model.Equator
+import Evidence.Model.Refuter
+import Evidence.Reason.Solver
 import Text.Source.Namer
 
 /-! Gives a proof, checked by the kernel, that all that is laid down holds in the model a file was written from. -/
@@ -142,6 +144,11 @@ partial def Book.translationOfDif (b : Book) (d : Dif) : OptionT (StateM Codes) 
       | .just n => .both (.least n rel u c) (.most n rel u c)
 end
 
+/-- The number that each object is declared by. -/
+def Book.objectsIn (b : Book) (env : Environment) : Std.HashMap Name Nat :=
+  let declaredAs (n : Name) : Option Nat := (env.find? n).bind (·.value?) |>.bind fun e => if e.isAppOf ``object then (e.getArg! 0).nat? else none
+  b.all.foldl (init := {}) fun m e => match declaredAs e.name with | some k => m.insert e.name k | none => m
+
 /-- By what each thing of the model is told: its number, and in the lower digits its kind. -/
 def PartialModel.codes (d : PartialModel) : StateM Codes (Array Nat) := d.elements.zipIdx.mapM fun (e, i) => match e with
   | .number n => return 2 * n + 1
@@ -162,6 +169,86 @@ def PartialModel.mapped (d : PartialModel) (codes : Array Nat) : StateM Codes Mo
 
 /-- So many laws are run in one theorem: with more the kernel keeps more, with fewer the model is gone through more often. -/
 def lawsAtOnce : Nat := 32
+
+def reifyTableau : Tableau → Expr
+  | .closed i j => mkApp2 (mkConst ``Tableau.closed) (toExpr i) (toExpr j)
+  | .law k x p q => mkApp4 (mkConst ``Tableau.law) (toExpr k) (toExpr x) (reifyTableau p) (reifyTableau q)
+  | .cut o x c p q => mkAppN (mkConst ``Tableau.cut) #[toExpr o, toExpr x, toExpr c, reifyTableau p, reifyTableau q]
+  | .fork i p q => mkApp3 (mkConst ``Tableau.fork) (toExpr i) (reifyTableau p) (reifyTableau q)
+  | .part i n p => mkApp3 (mkConst ``Tableau.part) (toExpr i) (toExpr n) (reifyTableau p)
+  | .lacks i j p => mkApp3 (mkConst ``Tableau.lacks) (toExpr i) (toExpr j) (reifyTableau p)
+  | .one i j k l m p => mkAppN (mkConst ``Tableau.one) #[toExpr i, toExpr j, toExpr k, toExpr l, toExpr m, reifyTableau p]
+  | .ends i k p => mkApp3 (mkConst ``Tableau.ends) (toExpr i) (toExpr k) (reifyTableau p)
+  | .equal i j p => mkApp3 (mkConst ``Tableau.equal) (toExpr i) (toExpr j) (reifyTableau p)
+
+/-- How much may be looked at, in facts, for one proof, and for all that are asked for at once: else it would grow with how many are refused. What the examples need for one is
+under a third of the first. -/
+def refutingAtMost : Nat × Nat := (20000000, 40000000)
+
+/-- Few of the facts by which it is proved that there is nothing of the concept; the kernel has looked at the proof. Nothing, where none is found: that is
+no sign that there is something. `left`: what may still be looked at. -/
+def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) : CommandElabM (Option (Array Record)) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let given := facts.filter fun r => r.what.all && !r.what.denied && !r.what.norm
+  let build : StateM Codes (Option Cond × Array (Record × Cond × Cond) × Array (Name × Nat × Cond × Cond)) := do
+    let c ← (b.translationOf t : OptionT (StateM Codes) _)
+    let laws ← given.filterMapM fun r => do return (← (do return (← b.translationOf r.what.subject, ← b.translationOf r.what.says) : OptionT (StateM Codes) _)).map (r, ·)
+    let mut ends := #[]
+    let mut seen : Std.HashSet Name := {}
+    repeat
+      let new := (← get).lines.toArray.filter fun (r, _) => !seen.contains r
+      if new.isEmpty then break
+      for (r, k) in new do
+        seen := seen.insert r
+        let some (x, y) := (b.entry? r).bind (·.ends) | continue
+        if let some (s, t) ← (do return (← b.translationOf (.word x), ← b.translationOf (.word y)) : OptionT (StateM Codes) _) then ends := ends.push (r, k, s, t)
+    return (c, laws, ends)
+  let ((some c, laws, ends), codes) := build.run { kinds := b.objectsIn env } | return none
+  let most := min refutingAtMost.1 (← left.get)
+  let (found, rest) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c 3).run most
+  left.modify (· - (most - rest))
+  let some (keep, found) := found | return none
+  let core := keep.filterMap (laws[·]?)
+  let element := mkConst ``Element
+  let relation := mkForall `x .default element (mkForall `y .default element (mkSort .zero))
+  let row := (codes.lines.toArray.qsort (·.2 < ·.2)).toList.map (mkConst ·.1)
+  let list (type : Expr) (l : List Expr) := l.foldr (fun a l => mkApp3 (mkConst ``List.cons [.zero]) type a l) (mkApp (mkConst ``List.nil [.zero]) type)
+  let name := `Cscl.Refuted
+  let x := mkIdent `x
+  let its ← fits t x
+  let checked ← try
+    let (type, value) ← liftTermElabM do
+      let lines := list relation row
+      let pair := mkApp2 (mkConst ``Prod [.zero, .zero]) (mkConst ``Cond) (mkConst ``Cond)
+      let real := mkApp (mkConst ``outside) lines
+      let such ← Lean.Elab.Term.elabType (← `(∀ $x:ident, ¬ $its))
+      Lean.Elab.Term.synthesizeSyntheticMVarsNoPostponing
+      let such ← instantiateMVars such
+      -- Of all in a list, one after the other.
+      let all (type p : Expr) (l : List (Expr × Expr)) : MetaM Expr := do
+        let mut rest := mkApp2 (mkConst ``every_nil [.zero]) type p
+        let mut tail := mkApp (mkConst ``List.nil [.zero]) type
+        for (a, h) in l.reverse do
+          rest := mkAppN (mkConst ``every_cons [.zero]) #[type, p, a, tail, h, rest]
+          tail := mkApp3 (mkConst ``List.cons [.zero]) type a tail
+        return rest
+      let told := mkApp (mkConst ``World.lawful) real
+      let typed := mkApp (mkConst ``World.typed) real
+      let ended ← ends.toList.mapM fun (r, e) => Meta.withLocalDeclD `x element fun a => Meta.withLocalDeclD `y element fun c => Meta.withLocalDeclD `h (mkApp2 (mkConst r) a c) fun h => do
+        let some (p, q) := (← Meta.whnf (mkApp2 (mkConst r) a c)).and? | throwError "[FAIL] code:not_certified / of:{r.said}"
+        return (toExpr e, ← Meta.mkLambdaFVars #[a, c, h] (mkApp3 (mkConst ``And.left) p q h))
+      Meta.withLocalDeclsD (core.map fun (r, _) => (`h, fun _ => pure (mkConst r.name))) fun hs => do
+        let laws := core.toList.map fun (_, l) => toExpr l
+        let sure := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``true)
+        let proof := mkAppN (mkConst ``nothing_such) #[lines, list pair laws, toExpr (ends.toList.map (·.2)), reifyTableau found, toExpr c, sure, ← all pair told (laws.zip hs.toList),
+          ← all (mkApp2 (mkConst ``Prod [.zero, .zero]) (mkConst ``Nat) pair) typed ended]
+        return (← Meta.mkForallFVars hs such, ← Meta.mkLambdaFVars hs proof)
+    match env.addDeclCore 0 100000 (.thmDecl { name, levelParams := [], type, value }) none with
+    | .ok _ => pure true
+    | .error _ => pure false
+  finally setEnv env
+  return if checked then some (core.map (·.1)) else none
 
 /-- One law, as it is run and as it stands. `case`: for one that says that there is one, what is run of its two sides. -/
 structure Certified where
@@ -195,18 +282,18 @@ def faults : List (String × Fault × String) :=
 /-- Proves that all of them hold in the model, that the file has the bytes it is written with (`lines`: from a byte to its file, its place and its value), and of which
 there is a case in it. What a law says there and what it says as it stands is put together from the meanings in the dictionary. Given back are those that cannot be
 told so, and those without a case. With a `fault` the same is proved again of what is made wrong: what is as it was is not looked at once more, and where the
-kernel refuses is put into `refused`. -/
-def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) (fault : Option Fault := none) (refused : Option (IO.Ref (Option String)) := none) :
+kernel refuses is put into `refused`. Without `lines` there is no file, and it is only of the model. -/
+def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option (Name × Name × Name)) (bytes : Array (Nat × Nat)) (fault : Option Fault := none) (refused : Option (IO.Ref (Option String)) := none) :
     CommandElabM (Array Name × Array Name) := do
   let env ← getEnv
   let b : Book := entries.getState env
   let sight := b.sight
+  let written := lines.isSome
   let failed {A : Type} (n : Name) : CommandElabM A := throwError "[FAIL] code:not_certified / of:{n.said}"
   let widths : Std.HashMap (Name × Bool) Nat := (List.range d.elements.size).foldl (init := {}) fun m i =>
     let here : Std.HashMap (Name × Bool) Nat := (d.at' i).foldl (init := {}) fun h (r, u, _) => h.alter (r, u) fun n => some (n.getD 0 + 1)
     here.fold (init := m) fun m k n => m.alter k fun l => some (max n (l.getD 0))
-  let declaredAs (n : Name) : Option Nat := (env.find? n).bind (·.value?) |>.bind fun e => if e.isAppOf ``object then (e.getArg! 0).nat? else none
-  let objects := b.all.foldl (init := ({} : Std.HashMap Name Nat)) fun m e => match declaredAs e.name with | some k => m.insert e.name k | none => m
+  let objects := b.objectsIn env
   let kindOf (g : Name) : Option Nat := if b.numeric (.word g) then none else some (objects.getD g 0)
   let whole (t : Name) : OptionT (StateM Codes) (Cond × Cond) := do let (g, c) ← b.condOf (.word t); return (.both (.kind (kindOf g)) c, ← b.translationOf (.word t))
   let build : StateM Codes (Model × Array Name × Array Name × Array Certified × Option (Nat × (Cond × Cond) × List (Nat × Nat) × Expr) × Array (Name × Nat × Option ((Cond × Cond) × Cond × Cond))) := do
@@ -234,13 +321,15 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
     let digits (r : Name) : StateM Codes (Option (Nat × Nat)) := do
       let some w := ((b.entry? r).bind (·.ends)).bind fun (_, t) => b.numeralsOf (b.flat (.word t)).1 | return none
       return some (← line w.rests, ← line w.sets)
-    let (has, at', worth) := lines
-    let file ← whole w
-    let (within, place, value) := (← line has, ← line at', ← line worth)
-    let script := match file, ← digits at', ← digits worth with
-      | some file, some (pr, ps), some (vr, vs) =>
-        some (codes.getD 0 0, file, bytes.toList.map fun (v, i) => (codes.getD i 0, v), mkAppN (mkConst ``ByteLayout.mk) (#[within, place, value, pr, ps, vr, vs].map toExpr))
-      | _, _, _ => none
+    let script ← match lines with
+      | none => pure none
+      | some (has, at', worth) => do
+        let file ← whole w
+        let (within, place, value) := (← line has, ← line at', ← line worth)
+        pure <| match file, ← digits at', ← digits worth with
+          | some file, some (pr, ps), some (vr, vs) =>
+            some (codes.getD 0 0, file, bytes.toList.map fun (v, i) => (codes.getD i 0, v), mkAppN (mkConst ``ByteLayout.mk) (#[within, place, value, pr, ps, vr, vs].map toExpr))
+          | _, _, _ => none
     -- What stands at an end may speak of lines that nothing else speaks of.
     let mut ends := #[]
     let mut seen : Std.HashSet Name := {}
@@ -323,17 +412,18 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
     theorem' n (mkForall `x .default number (mkForall `y .default number (mkApp2 (mkConst ``Iff) (mkAppN (mkConst ``Meaning.line) (#[outer, outerMeaning] ++ args)) (mkAppN (mkConst ``World.holds) (#[outer] ++ args)))))
       (mkLambda `x .default number (mkLambda `y .default number (mkAppN (mkConst ``line_iff) (#[outer, outerNum] ++ args))))
   -- The file: what it falls under, and its bytes.
-  let some (file, (says, said), its, script) := script | failed w
-  define (name "byte_layout") (mkConst ``ByteLayout) script
-  let args := #[model, mkConst (name "byte_layout"), toExpr file, toExpr says, toExpr its]
-  theorem' "has_bytes" (holds (mkAppN (mkConst ``hasBytes) args)) sure
-  byOne "bytes" (mkAppN (mkConst ``has_bytes_told) (#[model, formed] ++ args.extract 1 5 ++ #[mkConst (name "has_bytes")]))
-  let bytesType ← liftTermElabM (Meta.inferType (mkConst (name "bytes")))
-  let some (p, q) := bytesType.and? | failed w
-  theorem' "file_in_model" (mkApp (denotation inner innerMeaning said) (toExpr file))
-    (mkAppN (mkConst ``word_told) #[inner, innerNum, toExpr (said.depth + 1), toExpr says, toExpr said, sure, toExpr file, mkApp3 (mkConst ``And.left) p q (mkConst (name "bytes"))])
-  theorem' "file" (mkForall `x .default element (mkApp2 (mkConst ``Iff) (mkApp (mkConst w) (.bvar 0)) (mkApp (denotation outer outerMeaning said) (.bvar 0))))
-    (mkApp3 (mkConst ``said_denotation) outer outerNum (toExpr said))
+  if written then
+    let some (file, (says, said), its, script) := script | failed w
+    define (name "byte_layout") (mkConst ``ByteLayout) script
+    let args := #[model, mkConst (name "byte_layout"), toExpr file, toExpr says, toExpr its]
+    theorem' "has_bytes" (holds (mkAppN (mkConst ``hasBytes) args)) sure
+    byOne "bytes" (mkAppN (mkConst ``has_bytes_told) (#[model, formed] ++ args.extract 1 5 ++ #[mkConst (name "has_bytes")]))
+    let bytesType ← liftTermElabM (Meta.inferType (mkConst (name "bytes")))
+    let some (p, q) := bytesType.and? | failed w
+    theorem' "file_in_model" (mkApp (denotation inner innerMeaning said) (toExpr file))
+      (mkAppN (mkConst ``word_told) #[inner, innerNum, toExpr (said.depth + 1), toExpr says, toExpr said, sure, toExpr file, mkApp3 (mkConst ``And.left) p q (mkConst (name "bytes"))])
+    theorem' "file" (mkForall `x .default element (mkApp2 (mkConst ``Iff) (mkApp (mkConst w) (.bvar 0)) (mkApp (denotation outer outerMeaning said) (.bvar 0))))
+      (mkApp3 (mkConst ``said_denotation) outer outerNum (toExpr said))
   -- Each line of the model has the ends its morphism is declared with.
   let mut table : Decide.Trie (Cond × Cond) := .leaf
   for (r, k, both) in ends do
@@ -386,8 +476,9 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
         theorem' s!"holds_{id}" (shown false) (mkAppN (mkConst ``some_told) #[inner, innerNum, depth, toExpr l.kind, toExpr a, toExpr c, toExpr s, toExpr t, toExpr (l.law.case.getD 0), sure, picked])
       -- The law itself says the same of the world outside.
       let all := l.some'.isNone
-      theorem' s!"law_{id}" (mkApp2 (mkConst ``Iff) (mkConst l.name) (statement all outer outerMeaning l.said))
-        (mkAppN (mkConst (if all then ``all_denotation else ``some_denotation)) #[outer, outerNum, toExpr s, toExpr t])
+      if env.contains l.name then
+        theorem' s!"law_{id}" (mkApp2 (mkConst ``Iff) (mkConst l.name) (statement all outer outerMeaning l.said))
+          (mkAppN (mkConst (if all then ``all_denotation else ``some_denotation)) #[outer, outerNum, toExpr s, toExpr t])
   return (left, vacuous)
 
 /-- Of each fault, where the kernel refuses it. One that is not refused, or not where it is to be, is told as such. -/
@@ -395,10 +486,27 @@ def refusals (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name 
   let env ← getEnv
   for (n, m, wanted) in faults do
     let refused ← IO.mkRef none
-    let said ← try discard <| certify w d facts lines bytes (some m) (some refused); pure "" catch e => e.toMessageData.toString
+    let said ← try discard <| certify w d facts (some lines) bytes (some m) (some refused); pure "" catch e => e.toMessageData.toString
     let found := (← refused.get).getD "none"
     setEnv env
     if found.startsWith "none" || !found.startsWith wanted then logError m!"[FAIL] fault:{n} / refused_at:{found}{if said.isEmpty then "" else s!" / said:{said}"}"
     else logInfo m!"[OK] fault:{n} / refused_at:{found}"
+
+/-- Of how many of these it is proved that they hold in the model though the statement does not, and of which it is not; the kernel has looked at it. -/
+def countermodel (facts : Array Record) (s : Statement) (d : PartialModel) : CommandElabM (Option (Nat × Array Name)) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let sight := b.sight
+  let name := `Cscl.Refuted.case
+  let some case := (b.against s).find? fun t => (List.range d.elements.size).any fun i => sight.counts d t i [] == some true | return none
+  let there : Record := { name, what := { norm := false, all := false, denied := false, subject := case, says := .word (sight.head case) } }
+  let told ← try some <$> certify `Cscl.Refuted d (facts.push there) none #[] catch _ => pure none
+  setEnv env
+  let some (left, _) := told | return none
+  return if left.contains name then none else some (facts.size - left.size, left)
+
+/-- What of a countermodel the kernel has seen, as it is told. -/
+def certifiedIn (n : Nat) (left : Array Name) : String :=
+  s!" / certified_laws:{n}{if left.isEmpty then "" else s!" / uncertified:[{", ".intercalate (left.toList.map (·.said))}]"}"
 
 end Cscl

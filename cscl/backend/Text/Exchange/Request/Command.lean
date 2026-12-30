@@ -149,7 +149,12 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
     -- What is taken for granted: nothing it is said of is of the domain that says it, and it does not follow.
     let supposing ← do
       let (b, given) : Book × Array Name := (entries.getState (← getEnv), following.getState (← getEnv))
-      let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix r.what && !given.contains r.name
+      let between : Std.HashSet Name := match laid with
+        | some l => match l.book.entry? (space ++ `interpretation) with
+          | some reading => .ofArray (l.claims.filterMap fun (c, _, _, i) => if l.is (.word reading.name) i then some c else none)
+          | none => {}
+        | none => {}
+      let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix (between.contains r.name) r.what && !given.contains r.name
       pure (if taken.isEmpty then "" else s!" / assumptions:{names taken}")
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
@@ -170,6 +175,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
     -- What was seen: is there a case of it in which all that is claimed holds?
     let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
+    let left ← IO.mkRef refutingAtMost.2
     let mut refused : Array (Nat × Statement) := #[]
     let mut tried : Array Name := #[]
     let mut count := 0
@@ -196,7 +202,10 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
               match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
             let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
             let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
-            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
+            -- That none was found is told apart from that there is none: the second is proved.
+            let proof ← refutation left facts whole
+            let told := match proof with | some rs => s!"no_case{against} / proved_by:{names rs}" | none => s!"no_case_found{against}"
+            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:{told}"
             return (refused.push (count, s), tried ++ named.toArray)
         catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
@@ -240,7 +249,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
         let allocated := (← allocations) - before
         -- The kernel looks at all of it once more: only what it bears out is written.
-        let (left, vacuous) ← certify (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
+        let (left, vacuous) ← certify (← known w) model facts (some (ms[0]!, ms[1]!, ms[2]!)) bytes
         if faulty.isSome then refusals (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
         IO.FS.writeBinFile o.getString ⟨bytes.map (·.1.toUInt8)⟩
         let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"

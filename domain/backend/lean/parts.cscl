@@ -31,6 +31,7 @@ quoter   = part { takes[2..](concept), gives(concept) }
 holder   = part { takes(model), takes(statement), gives[0](data) }
 decider  = part { takes(model), takes(statement), gives(reason) }
 equator  = part { takes(model), takes(proposition), gives(reason) }
+refuter  = part { takes(model), takes[2..](proposition), gives(reason) }
 sampler  = part { takes(statement), gives[2..](model) }
 joiner   = part { takes[2..](statement), gives(model) }
 denier   = part { takes(statement), gives(model { meets[0](statement) }) }
