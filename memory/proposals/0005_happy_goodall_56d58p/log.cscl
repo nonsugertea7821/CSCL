@@ -43,3 +43,5 @@ mutants_spent = report { because(trials_varied), saying(evaluation[1..] : evalua
 layers_relied = interpretation { because(nesting_told), saying(must(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) })) }
 layers_told = aim { because(layers_relied), saying(must(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) })) }
 layers_firm = interpretation { because(layers_relied), saying(must(conclusion { relied_by(_, evaluation) }[all] : conclusion { proved_from(_, law) })) }
+layers_opened = report { because(layers_relied), saying(evaluation[1..] : evaluation { relied_by(conclusion, _), expands(_, form) }) }
+registers_joined = report { because(sharing_reached), saying(law { guards(_, register) }[1..] : law { governs[2..](_, domain) }) }
