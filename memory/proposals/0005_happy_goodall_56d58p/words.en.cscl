@@ -10,3 +10,5 @@ verb blocks "block" s
 verb confined_to "confined" done before to
 verb disturbs "disturb" s
 verb guards "guard" s
+verb expands "expand" s
+verb relied_by "trusted" done before by

@@ -1,3 +1,5 @@
+expands = morphism(evaluation, form)
+relied_by = morphism(conclusion, evaluation)
 guards = morphism(law, register)
 disturbs = morphism(work, evaluation)
 confined_to = morphism(program, directory)
@@ -38,3 +40,6 @@ trials_misled = report { because(mutants_confined), saying(evaluation[1..] : eva
 trials_varied = interpretation { because(trials_misled), saying(must(evaluation[all] : evaluation { incurs[2..](_, quantity) })) }
 sharing_reached = report { because(sharing_tried), saying(law { guards(_, register) }[1..] : law { governs(_, domain { conceptualizes(_, abstraction) }) }) }
 mutants_spent = report { because(trials_varied), saying(evaluation[1..] : evaluation { incurs[2..](_, quantity), incurs[0](_, quantity { reduces(method, _) }) }) }
+layers_relied = interpretation { because(nesting_told), saying(must(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) })) }
+layers_told = aim { because(layers_relied), saying(must(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) })) }
+layers_firm = interpretation { because(layers_relied), saying(must(conclusion { relied_by(_, evaluation) }[all] : conclusion { proved_from(_, law) })) }
