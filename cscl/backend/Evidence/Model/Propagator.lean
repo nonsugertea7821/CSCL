@@ -278,7 +278,9 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
     return
   let told := match t with | .word _ | .con .. => false | _ => !d.apart
   let (ys, d') := if !told && b.fullAt rules d i r u then ([], d) else (b.solve t (some i :: out.map some)).run d
-  if let [y] := ys then if must || (!b.fullAt rules d y r !u && !(fresh && u && d.taken y r !u)) then
+  -- What it goes to is told outright: then it is not a matter of having its own.
+  let own := fresh && u && match t with | .word _ | .con .. => true | _ => false
+  if let [y] := ys then if must || (!b.fullAt rules d y r !u && !(own && d.taken y r !u)) then
     set (if u then d'.line r y i else d'.line r i y)
     return
   -- The one that is there is the one asked for only where the rules allow no other.

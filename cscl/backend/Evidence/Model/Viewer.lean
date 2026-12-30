@@ -94,7 +94,13 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
   -- Of what a line goes to, where none is left to be built, it is seen which are not among them.
   let seen (_ : Unit) := (match t with | .lit _ => true | .word _ | .con .. => q == .no && !b.isWord t | _ => false) && d.isWhole i r u &&
     (d.at' i).all fun (r', u', j) => !(r' == r && u' == u) || b.fails d t j (i :: out)
-  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen () then
+  -- Or it is seen from the other end: those of which it is told are the ones a line from something spoken of already goes to, none more of them can
+  -- come, and of each it is told all that it goes to, which this is not among.
+  let seenFrom (_ : Unit) := q == .no && !b.isWord t && (match t with | .con .. => b.told t | _ => []).any fun (.mk q r2 u2 t2) => match t2 with
+    | .outer (k + 1) _ => 0 < q.bounds.1 && !b.isGiven r2 && ((i :: out)[k]?).any fun o => d.isWhole o r2 !u2 &&
+        (d.at' o).all fun (r', u', x) => !(r' == r2 && u' == !u2) || (d.isWhole x r !u && !(d.at' x).contains (r, !u, i))
+    | _ => false
+  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen () && !seenFrom () then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
   let around ← if b.isNext r then do
