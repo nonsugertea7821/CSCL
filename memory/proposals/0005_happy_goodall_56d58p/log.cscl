@@ -1,0 +1,1 @@
+instructions_counted = report { because(counting_misses), saying(technique[1..] : technique { estimates(_, quantity { incurs(evaluation, _) }) }) }

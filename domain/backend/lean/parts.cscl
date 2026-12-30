@@ -67,6 +67,7 @@ loader    = part { takes(order), takes(domain), gives(text) }
 noter     = part { takes(order), gives(statement) }
 designer  = part { takes(order), gives(source) }
 founder   = part { takes(order), gives(domain) }
+profiler  = part { takes(order), takes[2..](domain), gives(text) }
 publisher = part { takes(order), takes(domain), takes(model), gives(text) }
 attester  = part { takes(order), takes(evidence), gives(text) }
 watcher   = part { takes(order), takes(text), gives(statement) }

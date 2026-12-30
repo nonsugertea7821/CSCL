@@ -27,20 +27,28 @@ def once (lock : System.FilePath) (there : IO Bool) (make : IO Unit) : IO Unit :
   h.lock
   try unless ← there do make finally h.unlock
 
+/-- One of the domains that are needed: under which name it is kept, and what Lean is asked to have it read after those before it. `models`: where the models
+of an earlier version are, and are laid down again. -/
+def stepOf (needed : Array (String × String × List String)) (ground : List String) (tongue : String) (shape : String → String) (i : Nat) (models : System.FilePath) : String × String :=
+  let name (i : Nat) := s!"{(needed[i]?.map (·.1)).getD ""}_{hash (joinedInputs (ground ++ (needed.extract 0 (i + 1)).toList.flatMap (·.2.2)))}"
+  let (after, before) := if i == 0 then (`Text.Exchange.Request.Command, dictionaries tongue) else (.mkSimple (name (i - 1)), "")
+  (name i, asking s!"{before}{shape s!" first {i + 1} models {models.toString.quote}"}" after)
+
 /-- Reads the domains that are needed one after the other, each after what is kept of those before it, and then does what is asked. -/
 def incrementalBuild (ground : List String) (needed : Array (String × String × List String)) (tongue asked : String) (shape : String → String) (short : Array String → Array String) : IO (Array String) := do
   let cacheDir ← cacheDir
-  let mut inputs := ground
   let mut said := #[]
   let mut after := `Text.Exchange.Request.Command
   let mut before := dictionaries tongue
-  for ((name, _, own), i) in needed.zipIdx do
-    inputs := inputs ++ own
-    let one := s!"{name}_{hash (joinedInputs inputs)}"
+  for ((name, _, _), i) in needed.zipIdx do
+    -- Models of an earlier version are taken from where the same was read before: the same place, after the same places. By the name alone, those of another
+    -- domain or of the same after others would be taken or not, by which was read first, and what is allocated would change from one check to the next.
+    let way := hash ((needed.extract 0 (i + 1)).toList.map (·.2.1))
+    let (one, text) := stepOf needed ground tongue shape i (cacheDir / s!"{name}_{way}.models")
     let file (end' : String) := cacheDir / s!"{one}.{end'}"
     let there := (file "olean").pathExists <||> (file "not").pathExists
     once (file "lock") there do
-      let lines ← run (asking s!"{before}{shape s!" first {i + 1} models {(cacheDir / s!"{name}.models").toString.quote}"}" after) (.mkSimple one) (some (file "new"))
+      let lines ← run text (.mkSimple one) (some (file "new"))
       IO.FS.writeFile (file "txt") (String.join ((short lines).toList.map (· ++ "\n")))
       if !(← (file "new").pathExists) then IO.FS.writeFile (file "not") ""
       else IO.FS.rename (file "new") (file "olean")
@@ -63,21 +71,26 @@ def namingSign (tongue : String) : IO String := do
     | #[s] => return s
     | _ => throw <| .userError s!"[FAIL] language:{tongue} / code:no_sign / wanted:names"
 
+/-- How the domain is spoken of to Lean. -/
+def shapeOf (place tongue rest : String) : String := s!"#shape {place.quote} in {tongue.quote}{rest}"
+
+/-- The domains that are needed for one, itself the last of them. What is refused here is told by the one that reads it. -/
+def neededFor (place tongue : String) : IO (Array Domain × Array (String × String × List String)) := do
+  let found ← try pure ((← domainsAt (← namingSign tongue) place).getD #[]) catch _ => pure #[]
+  return (found, ← found.mapM fun d => do
+    let dir := ((d.files[0]?.bind fun f => (System.FilePath.mk f.1).parent).map (·.toString)).getD ""
+    return (d.name, dir, ← domainInputs dir d.name tongue))
+
 /-- `asked`: what comes after the domain on the line of the command. `out`: the file that this has written, if it has one written. -/
 def load (place : System.FilePath) (tongue asked : String) (out : Option System.FilePath := none) : IO (Array String) := do
   IO.FS.createDirAll (← cacheDir)
   let place := (place.toString.dropEndWhile (· == '/')).toString
   let (root, places) ← placesOf place
   let above := s!"{root}/"
-  let shape (rest : String) := s!"#shape {place.quote} in {tongue.quote}{rest}"
   let short (l : Array String) := l.map (·.replace above "")
   let ground ← groundInputs tongue
-  -- What is refused here is told by the one that reads it.
-  let found ← try pure ((← domainsAt (← namingSign tongue) place).getD #[]) catch _ => pure #[]
-  let needed ← found.mapM fun d => do
-    let dir := ((d.files[0]?.bind fun f => (System.FilePath.mk f.1).parent).map (·.toString)).getD ""
-    return (d.name, dir, ← domainInputs dir d.name tongue)
-  let work := incrementalBuild ground needed tongue asked shape short
+  let (found, needed) ← neededFor place tongue
+  let work := incrementalBuild ground needed tongue asked (shapeOf place tongue) short
   -- Where it is not known what is needed, the answer is not kept: it is of something that is not told here.
   if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
 

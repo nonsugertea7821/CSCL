@@ -4,6 +4,7 @@ import Text.Exchange.Order.Designer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Loader
 import Text.Exchange.Order.Noter
+import Text.Exchange.Order.Profiler
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Tester
 import Text.Exchange.Order.Watcher
@@ -36,6 +37,8 @@ def choose (o : Order) : IO UInt32 := do
   | "note", _ => tell #[o.usage "kind name reason[,reason] sentence [relation record]"]
   | "new", [p] => tell (← found (o.path p) p)
   | "new", _ => tell #[o.usage "domain/name"]
+  | "profile", p :: more => tell (← profile ((p :: more).map o.path))
+  | "profile", _ => tell #[o.usage "directory [directory ...]"]
   | "write", [p, f] => tell (← publish (o.path p) (o.path f))
   | "write", _ => tell #[o.usage "domain/name file"]
   | "test", [p, f] => tell (← attest (o.path p) (o.path f))
@@ -52,7 +55,7 @@ def choose (o : Order) : IO UInt32 := do
   | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
   | "domains", [out] => tell (← rehearse (o.path out))
   | "check", [] => tell (← test (".." / ".cache" / "check"))
-  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, design, domain, domains, hear, memory, new, note, observe, reconcile, test, try, write]"]
+  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, design, domain, domains, hear, memory, new, note, observe, profile, reconcile, test, try, write]"]
 
 end Cscl
 
