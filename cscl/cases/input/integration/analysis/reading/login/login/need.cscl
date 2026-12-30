@@ -6,3 +6,6 @@ need_5 = state[all] : state { counts[1](_, bits.bits) }
 need_6 = change { starts_at(_, locked) }[all] : change { ends_at(_, locked) }
 need_7 = failing { starts_at[0](_, locked) }[all] : rising
 need_8 = passing { starts_at[0](_, locked) }[all] : change { ends_at(_, clear) }
+need_9 = change[all] : change { moves_from[1](_, bits.bits), moves_to[1](_, bits.bits) }
+need_10 = change[all] : change { moves_from(_, bits.bits { counts(state { starts_at(_change, _) }, _) }) }
+need_11 = change[all] : change { moves_to(_, bits.bits { counts(state { ends_at(_change, _) }, _) }) }

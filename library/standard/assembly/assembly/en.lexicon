@@ -98,3 +98,6 @@ noun zeros_1 "zero-byte" of file.datum
 noun zeros_3 "three-zero" of file.datum
 noun zeros_7 "seven-zero" of file.datum
 noun double "double" of piece
+noun tail_hop "tail-leaping" of piece
+noun slot "slotted" of file.datum
+noun slotted "referring" of piece

@@ -19,3 +19,8 @@ noun big "big-endian" of datum
 noun continued "multibyte" of datum
 noun single "single-byte" of datum
 verb ends_in "finish" es before in
+noun four_digit "four-digit" of bits.bits
+verb strips_2 "double-strip" s before to
+verb strips_4 "quadruple-strip" s before to
+verb strips_6 "sextuple-strip" s before to
+verb strips_8 "octuple-strip" s before to

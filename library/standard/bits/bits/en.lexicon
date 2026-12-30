@@ -40,3 +40,8 @@ noun longer "longer" of comparison
 noun matching "successful" of comparison
 noun both_odd "both-odd" of comparison
 noun both_even "both-even" of comparison
+noun nibble "nibble" with plural
+noun dozen "twelve-bit" of bits
+noun cleared_12 "twelve-clear" of bits
+noun fourth "fourth-bit" of bits
+noun fourth_clear "fourth-clear" of bits

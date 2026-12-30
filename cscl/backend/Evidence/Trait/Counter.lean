@@ -30,8 +30,9 @@ def atOnce (env : Environment) (ws : Array Name) (n : Name) : Array Name :=
       (fun a c => if (ws.contains c || c.getPrefix == `Cscl.Said) && c != n && !a.contains c then a.push c else a) #[]
   | none => #[]
 
-/-- The bounds of the norm in canon: fewer than 8 words used, fewer than 60 reached. -/
+/-- The bounds of the norm in canon: fewer than 8 words used, fewer than 60 reached. The memory bounds how deep one is nested. -/
 def usesLimit : Nat := 7
 def reachLimit : Nat := 59
+def nestsLimit : Nat := 4
 
 end Cscl

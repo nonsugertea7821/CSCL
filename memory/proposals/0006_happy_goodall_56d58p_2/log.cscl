@@ -1,1 +1,3 @@
 milestone_reached = report { because(milestone_proposed), saying(milestone[1..] : milestone { fulfills[1](proposal, _) }) }
+nesting_held = report { because(nesting_told), meeting(nesting_told), saying(word[all] : word { nests[..4](_, level) }) }
+chain_bounded = report { because(nesting_held), saying(command[1..] : command { precedes[..48](_, command) }) }

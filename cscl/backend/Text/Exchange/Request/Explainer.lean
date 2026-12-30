@@ -41,6 +41,32 @@ def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Arra
     seen := seen ++ links r.what
   return asked
 
+/-- The few facts from which it follows, each needed for this proof: that there is nothing of the subject for which it does not hold is proved by a
+tableau, and the kernel sees that the statement is what these proofs say together. It finds long ways from one fact to the next, which `follows` gives up. -/
+def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Option (Array Record)) := do
+  let b : Book := entries.getState (← getEnv)
+  if s.norm || !s.all || s.denied || (b.flat s.subject).1 != (b.flat s.says).1 then return none
+  let against := (b.denying s.subject s.says).drop 1
+  if against.isEmpty then return none
+  let refuted (rs : Array Record) : CommandElabM (Option (Array Record)) := do
+    let left ← IO.mkRef refutingAtMost.2
+    let mut needed := #[]
+    for t in against do
+      let some core ← refutation left rs t | return none
+      needed := needed ++ core
+    return some (rs.filter fun r => needed.any (·.name == r.name))
+  let some first ← refuted near | return none
+  let mut keep := first
+  for r in first do
+    if keep.any (·.name == r.name) then if let some fewer ← refuted (keep.filter (·.name != r.name)) then keep := fewer
+  let x := mkIdent `x
+  let none' ← against.toArray.mapM fun t => do `(∀ $x:ident, ¬ $(← fits t x))
+  -- Both speak of the same, so it is put together without going into what the words mean; only where that will not do are they written out.
+  let whole ← s.term
+  let all ← none'.foldrM (fun h g => `($h → $g)) whole
+  let plainly ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by intros; grind))
+  return if ← (if plainly then pure true else follows #[] whole none') then some keep else none
+
 /-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
 def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let b : Book := entries.getState (← getEnv)
@@ -77,6 +103,14 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   if s.all then if ← joins #[] s (asked := true) (quick := true) then
     logInfo m!"[YES] why:\"{text}\" / reason:[]"
     return found.push ({ name := .anonymous, what := s }, [])
+  -- One that is refuted without each of them has them as its only reasons. Where a case is not found for one, all is looked at as below.
+  if (b.without near none s 2).isNone then if let some own ← minimalUnsatCore near s then
+    let looks ← own.mapM fun r => return (r, ← meteredTask fun _ => [2, 12].findSome? fun tries => b.without (less [r.name]) (some r) s tries)
+    let cases := looks.filterMap fun (r, d) => d.get.map (r, ·)
+    if cases.size == own.size then
+      tell cases
+      logInfo m!"[YES] why:\"{text}\" / reason:{names own}"
+      return found.push ({ name := .anonymous, what := s }, own.toList.map (·.name))
   -- Many sets of these are no reasons, and to fail in every way takes long, so only the quick way is gone with them.
   let quickly (rs : Array Record) : CommandElabM Bool := joins (rs.map (·.what)) s (asked := true) (quick := true)
   -- With fewer to hold, a case against it is soon found, and what has one is not worth a proof that fails.

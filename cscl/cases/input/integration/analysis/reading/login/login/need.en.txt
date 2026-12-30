@@ -6,3 +6,6 @@ Every state counts exactly one string.
 Every change that starts at a locked state ends at a locked state.
 Every failing change that starts at no locked state is rising.
 Every passing change that starts at no locked state ends at a clear state.
+Every change moves from exactly 1 string and moves to exactly 1 string.
+Every change is a change which moves from a (string which a (state which that change starts at) counts).
+Every change is a change which moves to a (string which a (state which that change ends at) counts).

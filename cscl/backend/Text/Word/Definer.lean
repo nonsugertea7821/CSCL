@@ -38,6 +38,9 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
     make e cmd (object := e.ends.isNone)
     if (words.getState (← getEnv)).contains e.name then modifyEnv (declared.addEntry · e.name)
   let next : CommandElabM Term := return ⟨Syntax.mkNumLit (toString ((words.getState (← getEnv)).size + 1))⟩
+  if k == ``shapeClaim || k == ``shapeDef then
+    let deep := nestingDepth stx
+    if deep > nestsLimit then throwErrorAt i "[FAIL] word:{i.getId} / code:nests_too_deep / count:{deep} / limit:{nestsLimit}"
   if k == ``shapeClaim then
     let what ← shapeSaid (stx.getArg 2)
     let before ← getEnv

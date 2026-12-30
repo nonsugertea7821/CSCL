@@ -252,14 +252,14 @@ def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UI
 
 /-- It goes back to where it was: it repeats what it is fed, one byte at a time, until there is no more. -/
 def echo (place : Path) : IO (Array String) :=
-  told place "echo" [("finish", "finish"), ("to_turn", "rejoining"), ("to_finish", "outgoing"), ("leaving", "departing"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("ask", "ask"), ("turn", "turn")] fun file => do
+  told place "echo" [("finish", "finish"), ("quit", "quit"), ("one_byte", "one-byte"), ("to_turn", "rejoining"), ("to_finish", "outgoing"), ("leaving", "departing"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("ask", "ask"), ("turn", "turn")] fun file => do
     let long := (← IO.FS.readBinFile ("tool" / "watch.rs")) ++ (← IO.FS.readBinFile file)
     #[("0", ByteArray.empty), ("256", ⟨(Array.range 256).map (·.toUInt8)⟩), ("long", long)].mapM fun (n, fed) => do
       return if ends (← ran file [] fed) fed (some 0) then s!"[OK] program:echo / fed:{n} / given_back:same" else s!"[FAIL] program:echo / fed:{n}"
 
 /-- It reads what it is told when it is started: it goes along it, a byte at a time, to the zero at its end. -/
 def tellIt (place : Path) : IO (Array String) :=
-  told place "tell" [("finish", "finish"), ("to_judge", "rejoining"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("at_start", "starting"), ("at_byte", "parting")] fun file => do
+  told place "tell" [("finish", "finish"), ("quit", "quit"), ("one_byte", "one-byte"), ("to_judge", "rejoining"), ("send", "send"), ("answer", "answer"), ("judge", "judge"), ("at_start", "starting"), ("at_byte", "parting")] fun file => do
     let long := ((← IO.FS.readFile ("cases" / "input" / "integration" / "program" / "tell.cscl")).dropEndWhile (· == '\n')).toString
     let all ← #["", "x", "two words", long].mapM fun w => do
       let state := if ends (← ran file [w, "further"]) w.toUTF8 then ("[OK]", " / given_back:same") else ("[FAIL]", "")
@@ -269,7 +269,7 @@ def tellIt (place : Path) : IO (Array String) :=
 /-- It writes its two words with a colon between them: one paragraph writes all three, and goes back each time to where it was called from. The
 colon stands in the file itself. -/
 def pair (place : Path) : IO (Array String) :=
-  told place "pair" [("finish", "parting"), ("colon", "colon"), ("back", "backing"), ("to_tell", "heading"), ("send", "send"), ("answer", "answer"), ("tell", "tell"), ("between", "middling"), ("more", "further"), ("later", "later"),
+  told place "pair" [("finish", "parting"), ("quit", "quit"), ("one_byte", "one-byte"), ("colon", "colon"), ("back", "backing"), ("to_tell", "heading"), ("send", "send"), ("answer", "answer"), ("tell", "tell"), ("between", "middling"), ("more", "further"), ("later", "later"),
       ("at_start", "starting"), ("at_later", "following"), ("at_byte", "biting"), ("opening", "first"), ("middle", "central"), ("closing", "final"), ("to_finish", "outgoing"), ("leaving", "departing")] fun file =>
     #[("key:value", ["key", "value"]), ("key:", ["key"]), ("", []), (":b c", ["", "b c", "further"])].mapM fun (want, args) => do
       return if ends (← ran file args) want.toUTF8 (some 0) then s!"[OK] program:pair / told:{args.length} / given_back:\"{want}\"" else s!"[FAIL] program:pair / told:{args.length}"
@@ -563,25 +563,24 @@ def singled (place : Path) (without : String) : IO (Array String) := do
   let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
   return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
 
-/-- So many commands in a row, sixteen in a word. -/
+/-- So many commands in a row, two in a word: more would be nested too deep. As a word reaches 59 others at most, 48 are the most that can be told so. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
-  let parts := List.range (n / 16)
+  let parts := List.range (n / 2)
   let goal (i : Nat) := if i == 0 then "exit" else s!"part{i - 1}"
-  let part (i : Nat) := (List.range 16).foldl (fun after _ => s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }") (goal i)
-  (parts.map fun i => (s!"part{i}", s!"stretching{Char.ofNat (97 + i)}"), parts.map (fun i => s!"part{i} = {part i}") ++
+  let part (i : Nat) := (List.range 2).foldl (fun after _ => s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }") (goal i)
+  (parts.map fun i => (s!"part{i}", s!"stretching{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"), parts.map (fun i => s!"part{i} = {part i}") ++
     [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal parts.length}) }) }"])
 
 /-- So many jumps, one after the other, each to the command that comes next. -/
 def jumpChain (n : Nat) : List (String × String) × List String :=
   let each := List.range n
-  let goal (i : Nat) := if i == 0 then "exit" else s!"skip{i - 1}"
-  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"skip{i}", s!"skipping{c}")],
+  let goal (i : Nat) := if i == 0 then "exit" else s!"assembly.preparing \{ assembly.before(_, pass{i - 1}) }"
+  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"pass{i}", s!"passing{c}")],
    (each.flatMap fun i =>
     [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
-     s!"skip{i} = assembly.preparing \{ assembly.before(_, assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }) }"]) ++
+     s!"pass{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
    [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
-   each.flatMap fun i =>
-    [s!"goes_{i + 1} = assembly.hop \{ assembly.before(skip{i}, _) }[all] : assembly.hop \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_assembly.hop, _) }) }) }"])
+   each.map fun i => s!"goes_{i + 1} = pass{i}[all] : pass{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_pass{i}, _) }) }) }")
 
 /-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
 much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
@@ -638,10 +637,10 @@ def rehearse (place : Path) : IO (Array String) := do
        "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 32 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain] ++
     ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
-     wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "other" "login/login.cscl" "bits.zero = object",
+     wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "other" "login/login.cscl" "bits.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }"]
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one
   let outs ← tasks.mapM fun t => do match ← IO.wait t with
