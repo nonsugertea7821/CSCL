@@ -66,7 +66,13 @@ def eachAtOnce {α : Type} (most : Nat) (jobs : List (IO α)) : IO (Array α) :=
     rest := rest.drop most
   return out
 
-/-- `count`: `cost` or `profile`. One is better when the largest domain takes less by more than one in a hundred: less than that is told by chance. -/
+/-- Is one better than another: some domain takes less by more than one in a hundred, less than that being told by chance, and none takes more by as
+much. What is gained in one domain can be lost many times over in another. -/
+def Trial.better (t than : Trial) : Bool := t.givenUp.isNone &&
+  let both := t.counts.zip than.counts
+  both.any (fun (a, b) => 100 * a < 99 * b) && both.all fun (a, b) => 100 * a ≤ 101 * b
+
+/-- `count`: `cost` or `profile`. The domains should differ in what is asked of the definition: one that is never at work there finds nothing amiss. -/
 def trial (count : String) (file : System.FilePath) (name : String) (domains : List System.FilePath) (most : Nat := 3) (seconds : Nat := 120) : IO (Array String) := do
   let root ← IO.FS.realPath ".."
   let file ← IO.FS.realPath file
@@ -93,7 +99,7 @@ def trial (count : String) (file : System.FilePath) (name : String) (domains : L
       return (← tried place count seconds domains (some base)))
     let mut next := none
     for (((m, text), t), i) in (mutants.zip results).zipIdx do
-      let better := t.givenUp.isNone && 100 * (t.counts.back?.getD 0) < 99 * (((next.map (·.1)).getD best : Trial).counts.back?.getD 0)
+      let better := t.better ((next.map (·.1)).getD best)
       out := out.push (t.said s!"trial:{round}.{i + 1} / of:{name} / employs:{m.employs} / skips:{m.told}" base)
       if better then next := some (t, text)
     if let some (t, text) := next then

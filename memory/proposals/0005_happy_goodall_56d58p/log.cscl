@@ -34,3 +34,5 @@ joined_rediscovered = report { because(mutants_confined), saying(mutating_techni
 register_shared = interpretation { because(register_told), saying(must(law { guards(_, register) }[all] : law { governs(_, domain { conceptualizes(_, abstraction) }) })) }
 sharing_told = aim { because(register_shared), saying(must(law { guards(_, register) }[all] : law { governs(_, domain { conceptualizes(_, abstraction) }) })) }
 sharing_tried = report { because(register_shared), saying(law { guards(_, register) }[1..] : law { alters(_, evaluation) }) }
+trials_misled = report { because(mutants_confined), saying(evaluation[1..] : evaluation { incurs(_, quantity { reduces(method, _) }), incurs(_, quantity { exceeds(_, ceiling) }) }) }
+trials_varied = interpretation { because(trials_misled), saying(must(evaluation[all] : evaluation { incurs[2..](_, quantity) })) }

@@ -251,6 +251,9 @@ partial def Sight.ask (b : Sight) (dif : Dif) (i : Nat) (out : List Nat) (rules 
       if r' == r && u' == u then
         let open' := (b.told t).filter fun e => b.countsDif d e y (i :: out) true != some true
         if let [.mk .no r2 u2 t2] := open' then b.ask (.mk .some r2 u2 t2) y (i :: out) rules fresh
+        -- All else holds of it already: then there is none at the other end of this line either of which what is asked there holds.
+        else if let [.mk q2 r2 u2 t2] := open' then
+          if q2.bounds == (1, none) && !b.isWord t2 && !b.isGiven r2 then b.ask (.mk .no r2 u2 t2) y (i :: out) rules fresh
         else if open'.isEmpty then
           if let [.mk .no r2 u2 t2] := (b.told t).filter fun (.mk q ..) => q == .no then b.ask (.mk .some r2 u2 t2) y (i :: out) rules fresh
   if q.bounds.1 == 0 || b.isOrder r then return

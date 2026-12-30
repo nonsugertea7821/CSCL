@@ -78,7 +78,7 @@ def Book.singleBy (b : Book) (rs : Array Record) (s : Statement) : Option (Array
   let ruling := rs.filter fun r => r.what.all && !r.what.denied
   let rules := ruling.toList.map fun r => (b.deep r.what.subject, (b.flat r.what.says).2.map b.deepDif)
   let sight := b.roots.sight
-  let by' ← ds.mapM fun (.mk _ r _ t) => sight.single rules r (b.deep t)
+  let by' ← ds.mapM fun (.mk _ r _ t) => sight.single (sight.singling rules) r (b.deep t)
   return by'.flatten.eraseDups.toArray.filterMap (ruling[·]?)
 
 /-- A model of a thing that is `s`, in which all of them hold, and what else is asked. That there is none says nothing. `suppose` only
