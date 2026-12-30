@@ -1,6 +1,7 @@
 import Evidence.Model.Decider
 import Evidence.Model.Holder
 import Evidence.Model.Equator
+import Text.Source.Namer
 
 /-! Gives a proof, checked by the kernel, that all that is laid down holds in the model a file was written from. -/
 
@@ -257,6 +258,17 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
   define (name "lines") (mkApp (mkConst ``List [.zero]) relation) (row.foldr (fun a l => mkApp3 (mkConst ``List.cons [.zero]) relation a l) (mkApp (mkConst ``List.nil [.zero]) relation))
   let lines := mkConst (name "lines")
   let real := mkApp (mkConst ``outside) lines
+  -- What the words mean is taken from the dictionary, so that what is proved is of what stands there.
+  let dictionary ← liftTermElabM do
+    let field (n : Name) : Lean.Elab.TermElabM Term := do match ((markMeanings.getState env).toList ++ (ties.getState env).toList).lookup n with
+      | some l => return mkCIdent l
+      | none => throwError "[FAIL] code:not_certified / of:{w.said} / no_meaning:{n}"
+    let e ← Lean.Elab.Term.elabTermEnsuringType (← `(Meaning.mk $(← field `object) $(← field `number) $(← field `successor) $(← field `magnitude) $(← field `all)
+      $(← field `not) $(← field `differentia) $(← field `least) $(← field `most) $(← field `along) $(← field `against))) (mkConst ``Meaning)
+    Lean.Elab.Term.synthesizeSyntheticMVarsNoPostponing
+    instantiateMVars e
+  define (name "meaning") (mkConst ``Meaning) dictionary
+  let meaning := mkConst (name "meaning")
   let mut table : Decide.Trie (Cond × Cond) := .leaf
   for (r, k, both) in ends do
     let some ((x, y), (s, t)) := both | failed r
@@ -280,6 +292,9 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
     let some (s, t) := both | failed n
     let proof := mkAppN (mkConst ``law_same) #[toExpr (max s.depth t.depth + 1), lines, toExpr k, toExpr l, toExpr s, toExpr t, sure]
     add (.thmDecl { name := name s!"same_{i}", levelParams := [], type := mkApp2 (mkConst ``Iff) (mkConst n) (mkApp3 (mkConst ``Law.holds) real (toExpr k) (toExpr l)), value := proof })
+    let own (c : Cond) := mkLambda `x .default (mkConst ``Element) (mkApp5 (mkConst ``Cond.meant) meaning lines (toExpr c) (mkApp (mkConst ``List.nil [.zero]) (mkConst ``Element)) (.bvar 0))
+    add (.thmDecl { name := name s!"meant_{i}", levelParams := [], value := mkApp3 (mkConst ``law_meant) lines (toExpr s) (toExpr t),
+                    type := mkApp2 (mkConst ``Iff) (mkConst n) (mkApp3 (mkConst ``Meaning.all) meaning (own s) (own t)) })
   return (left, vacuous)
 
 end Cscl

@@ -7,6 +7,11 @@ tie magnitude to Cscl.Below
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold
+mean differentia to And
+mean least to Cscl.NoFewer
+mean most to Cscl.NoMore
+mean along to Cscl.Along
+mean against to Cscl.Against
 sign names "="
 sign open_differentia "{"
 sign close_differentia "}"

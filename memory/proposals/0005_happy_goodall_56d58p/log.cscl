@@ -74,3 +74,4 @@ laws_equated = report { because(equal_told), meeting(equal_told), saying(law { d
 meaning_fixed = interpretation { because(attested_told), saying(must(law[all] : law { interprets[1](dictionary, _) })) }
 dictionary_told = aim { because(meaning_fixed), saying(must(law[all] : law { interprets[1](dictionary, _) })) }
 meaning_coded = report { because(meaning_fixed), saying(law[1..] : law { interprets[0](dictionary, _) }) }
+meaning_tied = report { because(meaning_fixed), meeting(dictionary_told), saying(law[all] : law { interprets[1](dictionary, _) }) }

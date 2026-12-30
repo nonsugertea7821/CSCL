@@ -211,6 +211,8 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `successor`、`magnitude` | 数の間の「次」と「大小」を、`morphism` として取り込む |
 | `all`、`not`、`must` | すべて、否定、そうであるべき |
 
+記号の意味も、同じ辞書が `mean` で Lean のものに結びます。種差を並べることは `And`、個数の下限と上限は `Cscl.NoFewer` と `Cscl.NoMore`、線を始点から読むことと終点から読むことは `Cscl.Along` と `Cscl.Against` です。書き出すときは、法則を Lean に訳した命題が、辞書の語と記号の意味で組み立てたものと同値であることを、法則ごとに証明します。辞書の行を別の意味に変えると、`not_certified` で断ります。辞書の行そのものが正しいかは、人が読んで確かめます。
+
 - 語は、前に置いたものだけを使える。ほかの領域の語は `login.state` のように領域名を付け、自分の領域の語には付けない。
 - `object` と `morphism` の行（`sentence`・`number` なども）は、ファイルの冒頭に集める。中身をほかの語で言えない、外から取り込むものだから。自分の定義や法則より後にあると `import_after_own` で断る。`morphism` の両端に、同じファイルで定義した語は使えない（その類を使い、狭めたいことは法則で言う）。
 - 数字は、`number` の領域では数そのもの、ビット列を取る所ではビット列の略記として読む（値が収まる 8・16・32・64 桁のうちの最も短いもの。それより上の桁については何も言わない）。どのビット列の略記にするかは、辞書が `numeral string by rests_on sets increments` で言う。
