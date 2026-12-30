@@ -23,14 +23,14 @@ namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
   casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -241,6 +241,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         let allocated := (← allocations) - before
         -- The kernel looks at all of it once more: only what it bears out is written.
         let (left, vacuous) ← certify (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
+        if faulty.isSome then refusals (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
         IO.FS.writeBinFile o.getString ⟨bytes.map (·.1.toUInt8)⟩
         let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
         let b : Book := entries.getState (← getEnv)

@@ -78,3 +78,4 @@ meaning_coded = report { because(meaning_fixed), saying(law[1..] : law { interpr
 meaning_tied = report { because(meaning_fixed), meeting(dictionary_told), saying(law[all] : law { interprets[1](dictionary, _) }) }
 cases_meant = interpretation { because(meaning_fixed), saying(must(law { exhibits(example, _) }[all] : law { interprets(dictionary, _) })) }
 cases_interpreted = report { because(cases_meant), saying(law { exhibits(example, _) }[all] : law { interprets(dictionary, _) }) }
+fault_refused = report { because(never_falsified), meeting(false_told), saying(proof { falsifies(law, _) }[all] : proof { ratifies[0](kernel, _) }) }

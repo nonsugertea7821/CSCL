@@ -171,10 +171,33 @@ structure Certified where
   said : Cond × Cond
   some' : Option (Cond × Cond) := none
 
+def Fault.otherObject (n : Nat) : Element → Prop := Cscl.object (n + 1)
+def Fault.noNumber (x : Element) : Prop := ¬ Number x
+def Fault.asserted (p : Prop) : Prop := p
+/-- What is made wrong on purpose, to see that the kernel refuses it. -/
+inductive Fault where
+  /-- The first byte is told to be another, or the last is not told of. -/
+  | byte | shorter
+  /-- The first thing of the model has no lines. -/
+  | model
+  /-- A law that does not hold in the model, and one that is said to have a case and has none. -/
+  | law | case
+  /-- What is read as the law as it stands is without its subject. -/
+  | copy
+  /-- A word of the dictionary means something else. -/
+  | meaning (word meant : Name)
+/-- Each with the theorem at which it is to be refused. -/
+def faults : List (String × Fault × String) :=
+  [("byte", .byte, "has_bytes"), ("shorter", .shorter, "has_bytes"), ("model", .model, "well_formed"), ("law", .law, "passes"), ("case", .case, "passes"), ("copy", .copy, "holds")] ++
+  [(`object, ``Fault.otherObject), (`number, ``Fault.noNumber), (`successor, ``Below), (`magnitude, ``Successor), (`all, ``Exist), (`some, ``Every), (`not, ``Fault.asserted), (`differentia, ``Or),
+    (`least, ``NoMore), (`most, ``NoFewer), (`along, ``Against), (`against, ``Along)].map fun (w, m) => (s!"dictionary.{w}", .meaning w m, match w with | `successor => "next" | `magnitude => "below" | _ => "")
+
 /-- Proves that all of them hold in the model, that the file has the bytes it is written with (`lines`: from a byte to its file, its place and its value), and of which
 there is a case in it. What a law says there and what it says as it stands is put together from the meanings in the dictionary. Given back are those that cannot be
-told so, and those without a case. -/
-def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) : CommandElabM (Array Name × Array Name) := do
+told so, and those without a case. With a `fault` the same is proved again of what is made wrong: what is as it was is not looked at once more, and where the
+kernel refuses is put into `refused`. -/
+def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) (fault : Option Fault := none) (refused : Option (IO.Ref (Option String)) := none) :
+    CommandElabM (Array Name × Array Name) := do
   let env ← getEnv
   let b : Book := entries.getState env
   let sight := b.sight
@@ -231,11 +254,29 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
         ends := ends.push (r, k, both.map fun ((a, s), (c, t)) => ((a, c), s, t))
     return (m, left, vacuous, laws, script, ends)
   let ((m, left, vacuous, laws, script, ends), codes) := build.run { widths, kinds := objects }
-  let name (s : String) := `Cscl.Certified ++ w ++ .mkSimple s
+  let bytes' (l : List (Nat × Nat)) := match fault, l with | some .byte, (i, v) :: l => (i, v ^^^ 1) :: l | some .shorter, l => l.dropLast | _, l => l
+  let script := script.map fun (f, c, l, e) => (f, c, bytes' l, e)
+  let m := match fault, m with | some .model, .node (some n) l r => .node (some { n with out := [] }) l r | _, _ => m
+  let change (l : Array Certified) (p : Certified → Bool) (f : Certified → Certified) := match l.findIdx? p with | some i => l.modify i f | none => l
+  let laws := match fault with
+    | some .law => change laws (fun l => l.law.case.isSome && l.some'.isNone && l.kind.isSome) fun l => { l with law := { l.law with says := .both (.kind none) l.law.says } }
+    | some .case => change laws (fun l => l.law.case.isNone && l.kind.isSome) fun l => { l with law := { l.law with case := some (codes.kinds.fold (fun m _ k => max m k) 0) } }
+    | some .copy => change laws (fun l => l.said.1.depth != 0 && l.kind.isSome) fun l => { l with said := (.top, l.said.2) }
+    | _ => laws
+  -- Of another model all is another; else what is changed is told by what stands there already.
+  let name (s : String) := `Cscl.Certified ++ (match fault with | some .model => `fault | _ => .anonymous) ++ w ++ .mkSimple s
   let add (d : Declaration) : CommandElabM Unit := do
+    let (n, type, value) := match d with | .thmDecl t => (t.name, t.type, t.value) | .defnDecl t => (t.name, t.type, t.value) | _ => (.anonymous, default, default)
+    let there := (← getEnv).find? n
+    if fault.isSome && there.any fun c => c.type == type && c.value? (allowOpaque := true) == some value then return
+    let d := if there.isNone then d else match d with | .thmDecl t => .thmDecl { t with name := n ++ `fault } | d => d
     match (← getEnv).addDeclCore 0 100000 d none with
-    | .ok e => setEnv e
-    | .error _ => throwError "[FAIL] code:not_certified / of:{w.said} / at:{match d with | .thmDecl t => t.name.getString! | .defnDecl t => t.name.getString! | _ => ""}"
+    | .ok e => if there.isNone then setEnv e
+    | .error e =>
+      -- That it ran out of something, or that a name was there, is no refusal.
+      let code := match e with | .declTypeMismatch .. | .appTypeMismatch .. | .exprTypeMismatch .. => n.getString! | _ => s!"none / undecided:{n.getString!}"
+      if let some r := refused then r.set (some code)
+      throwError "[FAIL] code:not_certified / of:{w.said} / at:{n.getString!}"
   let define (n : Name) (type value : Expr) := add (.defnDecl { name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe })
   let theorem' (n : String) (type value : Expr) := add (.thmDecl { name := name n, levelParams := [], type, value })
   -- What it says is what the theorem it comes by says.
@@ -255,7 +296,9 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
   let meaningIn (n : String) (world : Expr) (inside : Bool) : CommandElabM Expr := do
     let type := mkApp (mkConst ``Meaning) (mkApp (mkConst ``World.U) world)
     let e ← liftTermElabM do
-      let field (n : Name) : Lean.Elab.TermElabM Term := do match ((markMeanings.getState env).toList ++ (ties.getState env).toList).lookup n with
+      let field (n : Name) : Lean.Elab.TermElabM Term := do
+        if let some (.meaning word meant) := fault then if word == n then return mkCIdent meant
+        match ((markMeanings.getState env).toList ++ (ties.getState env).toList).lookup n with
         | some l => return mkCIdent l
         | none => throwError "[FAIL] code:not_certified / of:{w.said} / no_meaning:{n}"
       let own (n : Name) (c : Name) : Lean.Elab.TermElabM Term := do if inside then `($(mkCIdent c) $(← Lean.Elab.Term.exprToSyntax world)) else field n
@@ -264,14 +307,21 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
         $(← field `against))) type
       Lean.Elab.Term.synthesizeSyntheticMVarsNoPostponing
       instantiateMVars e
-    define (name n) type e
-    return mkConst (name n)
+    let n := name (if fault matches some (.meaning ..) then s!"{n}_fault" else n)
+    define n type e
+    return mkConst n
   let (inner, outer) := (mkApp (mkConst ``Model.world) model, mkApp (mkConst ``outside) lines)
   let (innerNum, outerNum) := (mkApp (mkConst ``model_num) model, mkApp (mkConst ``outside_num) lines)
   let (innerMeaning, outerMeaning) := (← meaningIn "meaning_in_model" inner true, ← meaningIn "meaning" outer false)
   let denotation (world meaning : Expr) (c : Cond) := mkApp4 (mkConst ``Cond.denotation) world meaning (toExpr c) (mkApp (mkConst ``List.nil [.zero]) (mkApp (mkConst ``World.U) world))
   let statement (all : Bool) (world meaning : Expr) (s : Cond × Cond) :=
     mkApp4 (mkConst (if all then ``Meaning.all else ``Meaning.some)) (mkApp (mkConst ``World.U) world) meaning (denotation world meaning s.1) (denotation world meaning s.2)
+  -- Which number comes next and which is less, also where no law speaks of it.
+  let number := mkApp (mkConst ``World.U) outer
+  for (n, r) in [("next", ``Rel.next), ("below", ``Rel.below)] do
+    let args := #[mkConst r, mkConst ``false, .bvar 1, .bvar 0]
+    theorem' n (mkForall `x .default number (mkForall `y .default number (mkApp2 (mkConst ``Iff) (mkAppN (mkConst ``Meaning.line) (#[outer, outerMeaning] ++ args)) (mkAppN (mkConst ``World.holds) (#[outer] ++ args)))))
+      (mkLambda `x .default number (mkLambda `y .default number (mkAppN (mkConst ``line_iff) (#[outer, outerNum] ++ args))))
   -- The file: what it falls under, and its bytes.
   let some (file, (says, said), its, script) := script | failed w
   define (name "byte_layout") (mkConst ``ByteLayout) script
@@ -339,5 +389,16 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name �
       theorem' s!"law_{id}" (mkApp2 (mkConst ``Iff) (mkConst l.name) (statement all outer outerMeaning l.said))
         (mkAppN (mkConst (if all then ``all_denotation else ``some_denotation)) #[outer, outerNum, toExpr s, toExpr t])
   return (left, vacuous)
+
+/-- Of each fault, where the kernel refuses it. One that is not refused, or not where it is to be, is told as such. -/
+def refusals (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) : CommandElabM Unit := do
+  let env ← getEnv
+  for (n, m, wanted) in faults do
+    let refused ← IO.mkRef none
+    let said ← try discard <| certify w d facts lines bytes (some m) (some refused); pure "" catch e => e.toMessageData.toString
+    let found := (← refused.get).getD "none"
+    setEnv env
+    if found.startsWith "none" || !found.startsWith wanted then logError m!"[FAIL] fault:{n} / refused_at:{found}{if said.isEmpty then "" else s!" / said:{said}"}"
+    else logInfo m!"[OK] fault:{n} / refused_at:{found}"
 
 end Cscl

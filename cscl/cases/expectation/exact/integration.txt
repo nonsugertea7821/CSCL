@@ -251,6 +251,24 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] off_by_one:yes / command:limiting / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:keeping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:answering / cases:1 / as_told:0
+[OK] fault:byte / refused_at:has_bytes
+[OK] fault:shorter / refused_at:has_bytes
+[OK] fault:model / refused_at:well_formed
+[OK] fault:law / refused_at:passes_0
+[OK] fault:case / refused_at:passes_0
+[OK] fault:copy / refused_at:holds_0
+[OK] fault:dictionary.object / refused_at:file
+[OK] fault:dictionary.number / refused_at:next
+[OK] fault:dictionary.successor / refused_at:next
+[OK] fault:dictionary.magnitude / refused_at:below
+[OK] fault:dictionary.all / refused_at:holds_0
+[OK] fault:dictionary.some / refused_at:case_0
+[OK] fault:dictionary.not / refused_at:holds_88
+[OK] fault:dictionary.differentia / refused_at:next
+[OK] fault:dictionary.least / refused_at:file_in_model
+[OK] fault:dictionary.most / refused_at:file_in_model
+[OK] fault:dictionary.along / refused_at:next
+[OK] fault:dictionary.against / refused_at:file_in_model
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] word:runnable / certified_laws:287 / vacuous:165
 [OK] program:least / exits_with:42

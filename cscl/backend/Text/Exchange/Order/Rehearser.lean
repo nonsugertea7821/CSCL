@@ -91,6 +91,12 @@ def least (place : Path) (name : String) (wanted : Nat) (change : Path → IO Un
   let some (_, code) ← ran file [] | return out.push s!"[FAIL] program:{name} / code:does_not_end"
   return out.push s!"{if code.toNat == wanted then "[OK]" else "[FAIL]"} program:{name} / exits_with:{code}"
 
+/-- What a program is written with is made wrong in one place after the other: the kernel refuses each, and where is told. -/
+def faulty (place : Path) : IO (Array String) := do
+  let at' ← other place "faulty" "program" "ending.cscl" [("exit", "last")]
+  let file := place / "faulty.out"
+  return keep (← askOf (at' / "program") s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote} faulty" file) ["FAIL", "fault:"]
+
 /-- One instruction and its number more: no other line changes. -/
 def more (at' : Path) : IO Unit := do
   edit (at' / "program" / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "code = " then
@@ -622,7 +628,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
-     limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      misplaced place "stray" "assembly.four { assembly.given(_, 7), assembly.before(_, exit) }",
