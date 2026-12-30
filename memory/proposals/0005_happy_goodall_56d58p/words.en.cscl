@@ -1,3 +1,8 @@
 verb rewrites "rewrite" s
 noun mutating_technique "mutator" of technique
 verb translates "translate" s
+noun level "level" with plural
+noun relation "relation" with plural
+verb nests "nest" s
+verb repeats "repeat" s
+verb narrows "narrow" s

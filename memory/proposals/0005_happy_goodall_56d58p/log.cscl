@@ -1,3 +1,7 @@
+level, relation = object
+nests = morphism(word, level)
+repeats = morphism(word, relation)
+narrows = morphism(relation, relation)
 rewrites = morphism(technique, program)
 translates = morphism(program, domain)
 mutating_technique = technique { rewrites(_, program) }
@@ -13,3 +17,8 @@ measured_alone = interpretation { because(growth_told), saying(must(costing[all]
 measured_cold = report { because(measured_alone), saying(costing[1..] : technique { populates[0](_, cache) }) }
 cache_wanted = interpretation { because(measured_alone), saying(must(cache[all] : cache { keyed_by(_, input) })) }
 cache_told = aim { because(cache_wanted), saying(must(cache[all] : cache { keyed_by(_, input) })) }
+nesting_bounded = interpretation { because(purpose), saying(must(word[all] : word { nests[..4](_, level) })) }
+nesting_deep = report { because(nesting_bounded), saying(word[1..] : word { nests[5..](_, level) }) }
+nesting_told = aim { because(nesting_bounded), saying(must(word[all] : word { nests[..4](_, level) })) }
+sequence_wanted = interpretation { because(nesting_bounded), saying(must(relation { repeats(word, _) }[all] : relation { narrows(_, relation) })) }
+sequence_told = aim { because(sequence_wanted), saying(must(relation { repeats(word, _) }[all] : relation { narrows(_, relation) })) }
