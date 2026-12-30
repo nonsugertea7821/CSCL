@@ -427,7 +427,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
 [OK] growth:chain / of:read / coefficient_within:150000 / when_doubled_within:155
 [OK] growth:chain / of:write / coefficient_within:10000000 / when_doubled_within:125
-[OK] growth:jumps / of:read / coefficient_within:29000000 / when_doubled_within:200
+[OK] growth:jumps / of:read / coefficient_within:7600000 / when_doubled_within:150
 [OK] growth:jumps / of:write / coefficient_within:82000000 / when_doubled_within:150
 [INFO] single:without_none / follow:[once_exit, once_near, once_deep]
 [INFO] single:without_one_line / follow:[once_exit]

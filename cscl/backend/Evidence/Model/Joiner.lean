@@ -20,6 +20,22 @@ def Book.hasCountermodel (b : Book) (rs : Array Record) (s : Statement) : Bool :
 def Book.refutes (b : Book) (rs : Array Record) (s : Statement) (d : PartialModel) : Bool :=
   s.all && b.allHold d rs.toList == some true && b.holdsIn d s == some false
 
+/-- A case in which the statement holds, changed in one place so that it may not: a line it speaks of is taken away, or goes to another thing of the
+same kind. To build such a case from nothing for each law would grow with the laws times the size of the case. Whether it is one is told by `refutes`. -/
+def Book.altered (b : Book) (s : Statement) (d : PartialModel) (tries : Nat := 4) : List PartialModel := Id.run do
+  if !s.all || s.denied then return []
+  let sight := b.sight
+  let (subject, says) := (b.deep s.subject, (b.flat s.says).2.map b.deepDif)
+  let some x := (List.range d.elements.size).find? fun i => sight.counts d subject i [] == some true | return []
+  let mut out := []
+  for .mk _ r u t in says do
+    if b.isGiven r then continue
+    for (_, _, y) in ((d.at' x).filter fun (r', u', y) => r' == r && u' == u && sight.counts d t y [x] == some true).toList.take 1 do
+      let less := { d with lines := (d.lines.modify x (·.erase (r, u, y))).modify y (·.erase (r, !u, x)) }
+      let others := (List.range d.elements.size).filter fun z => z != y && z != x && d.sameKind y z
+      out := out ++ less :: (others.take tries).map fun z => if u then less.line r z x else less.line r x z
+  return out
+
 /-- "Every number": there are numbers in every model, so none has to be made for it. -/
 def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2.isEmpty
 

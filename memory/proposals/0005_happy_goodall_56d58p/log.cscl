@@ -1,1 +1,2 @@
 instructions_counted = report { because(counting_misses), saying(technique[1..] : technique { estimates(_, quantity { incurs(evaluation, _) }) }) }
+refuting_altered = report { because(refuting_repeated), saying(evaluation { rechecks(_, model { refutes(_, law) }) }[1..] : evaluation { revisits(_, law) }) }
