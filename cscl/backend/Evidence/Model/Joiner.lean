@@ -44,9 +44,9 @@ def Book.satisfiable (b : Book) (rs : Array Record) : Bool :=
   [false, true].any fun fresh =>
     ((b.findModelOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (branching := true) (fresh := fresh)).bind fun d => b.allHold d rs.toList).getD false
 
-/-- What is one with a number: each has one, no two have the same, and nothing else goes out from it. Of these there is one for each number however many models
-are laid side by side, so they are shared as numbers are. With each, the morphism that leads to its number. -/
-def Book.coded (b : Book) (rs : Array Record) : List (Name × Name) := (rs.toList.filter fun r => r.what.all && !r.what.denied).flatMap fun r =>
+/-- A key constraint: what is one with a number. Each has one, no two have the same, and nothing else goes out from it. Of these there is one for each number however many models
+are laid side by side, so they are shared as numbers are. With each, the morphism that leads to its key. -/
+def Book.keyed (b : Book) (rs : Array Record) : List (Name × Name) := (rs.toList.filter fun r => r.what.all && !r.what.denied).flatMap fun r =>
   let (g, own) := b.flat r.what.subject
   let ds := (b.flat r.what.says).2
   if !own.isEmpty then [] else ds.filterMap fun (.mk q m u t) => match t with
@@ -59,16 +59,16 @@ def Book.coded (b : Book) (rs : Array Record) : List (Name × Name) := (rs.toLis
 mutual
 /-- Does what is told of the things themselves stay as it is, when another model that shares nothing but the numbers is laid beside it?
 A number then has more lines than before, so what is counted along them has to be tied, thing by thing, to one that is spoken of already:
-what is tied to it so is in its own model. `coded`: what is shared with the numbers. -/
-partial def Book.alone (b : Book) (coded : List (Name × Name)) (t : Target) : Bool := match t with
-  | .con .. => (b.flat t).2.all fun d => b.aloneDif coded d
-  | .word _ => (b.flat t).2.all fun d => b.aloneDif coded d
+what is tied to it so is in its own model. `keyed`: what is shared with the numbers. -/
+partial def Book.alone (b : Book) (keyed : List (Name × Name)) (t : Target) : Bool := match t with
+  | .con .. => (b.flat t).2.all fun d => b.aloneDif keyed d
+  | .word _ => (b.flat t).2.all fun d => b.aloneDif keyed d
   | .said .. => false
   | _ => true
-partial def Book.aloneDif (b : Book) (coded : List (Name × Name)) : Dif → Bool
+partial def Book.aloneDif (b : Book) (keyed : List (Name × Name)) : Dif → Bool
   | .mk q r u t =>
-    let shared := u && ((b.entry? r).bind (·.ends)).any fun (_, y) => b.numeric (.word y) || coded.any (·.1 == (b.flat (.word y)).1)
-    b.alone coded t && (!shared || b.isGiven r || coded.any (·.2 == r) || b.tied t)
+    let shared := u && ((b.entry? r).bind (·.ends)).any fun (_, y) => b.numeric (.word y) || keyed.any (·.1 == (b.flat (.word y)).1)
+    b.alone keyed t && (!shared || b.isGiven r || keyed.any (·.2 == r) || b.tied t)
 partial def Book.tied (b : Book) (t : Target) : Bool := match t with
   | .outer _ n => n != .anonymous && !b.numeric (.word n)
   | .con .. => !b.numeric t && (b.flat t).2.any fun (.mk q _ _ t) => 0 < q.bounds.1 && b.tied t
@@ -145,8 +145,8 @@ def Checked.of (known : Array Checked) (rs : Array Record) (seen : List Record) 
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
-  let coded := b.coded rs
-  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone coded r.what.subject && b.alone coded r.what.says) do return false
+  let keyed := b.keyed rs
+  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone keyed r.what.subject && b.alone keyed r.what.says) do return false
   let (sight, earlier) := (b.sight, ← modelsBefore.get)
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]

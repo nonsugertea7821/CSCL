@@ -1,5 +1,6 @@
 substantiates = morphism(proof, program)
 ratifies = morphism(kernel, proof)
+succeeds    = morphism(optimization, proof)
 expands = morphism(evaluation, form)
 relied_by = morphism(conclusion, evaluation)
 guards = morphism(law, register)
@@ -53,3 +54,5 @@ program_attested = interpretation { because(purpose), saying(must(program[all] :
 attested_told = aim { because(program_attested), saying(must(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) })) }
 unattested = report { because(program_attested), saying(program[1..] : program { substantiates[0](proof, _) }) }
 registers_valued = report { because(registers_alone), saying(register[1..] : register { addresses[1](bit_string, _) }) }
+proof_first = interpretation { because(program_attested), saying(must(optimization { minimizes(_, latency) }[all] : optimization { succeeds(_, proof { ratifies(kernel, _) }) })) }
+tuned_early = report { because(proof_first), saying(optimization { minimizes(_, latency) }[1..] : optimization { succeeds[0](_, proof) }) }
