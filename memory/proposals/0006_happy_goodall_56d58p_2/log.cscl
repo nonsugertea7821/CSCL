@@ -1,0 +1,1 @@
+milestone_reached = report { because(milestone_proposed), saying(milestone[1..] : milestone { fulfills[1](proposal, _) }) }
