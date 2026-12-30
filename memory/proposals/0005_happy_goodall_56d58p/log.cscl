@@ -45,3 +45,5 @@ layers_told = aim { because(layers_relied), saying(must(evaluation { relied_by(c
 layers_firm = interpretation { because(layers_relied), saying(must(conclusion { relied_by(_, evaluation) }[all] : conclusion { proved_from(_, law) })) }
 layers_opened = report { because(layers_relied), saying(evaluation[1..] : evaluation { relied_by(conclusion, _), expands(_, form) }) }
 registers_joined = report { because(sharing_reached), saying(law { guards(_, register) }[1..] : law { governs[2..](_, domain) }) }
+registers_alone = interpretation { because(border_told), saying(must(law { guards(_, register) }[all] : law { governs[1](_, domain) })) }
+registers_parted = report { because(registers_alone), saying(law { guards(_, register) }[1..] : law { governs[1](_, domain) }) }
