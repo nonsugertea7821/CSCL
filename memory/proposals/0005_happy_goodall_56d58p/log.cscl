@@ -1,6 +1,7 @@
 substantiates = morphism(proof, program)
 ratifies = morphism(kernel, proof)
 distinguishes = morphism(proof, law)
+interprets = morphism(dictionary, law)
 falsifies   = morphism(law, proof)
 succeeds    = morphism(optimization, proof)
 expands = morphism(evaluation, form)
@@ -69,3 +70,7 @@ settled_guards = record { saying(must(law { guards(_, register) }[all] : law { g
 release_based  = interpretation { because(proof_first), saying(must(release[all] : release { waits_for(_, settled_proofs), waits_for(_, settled_layers), waits_for(_, settled_guards) })) }
 never_falsified = report { because(cases_split), saying(law[1..] : law { falsifies[0](_, proof) }) }
 bytes_attested = report { because(attested_told), meeting(attested_told), saying(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) }) }
+laws_equated = report { because(equal_told), meeting(equal_told), saying(law { distinguishes(proof { ratifies(kernel, _) }, _) }[all] : law { implies(_, law), implies(law, _) }) }
+meaning_fixed = interpretation { because(attested_told), saying(must(law[all] : law { interprets[1](dictionary, _) })) }
+dictionary_told = aim { because(meaning_fixed), saying(must(law[all] : law { interprets[1](dictionary, _) })) }
+meaning_coded = report { because(meaning_fixed), saying(law[1..] : law { interprets[0](dictionary, _) }) }

@@ -124,7 +124,7 @@ def Row.has (t : Row) (y : Nat) : Bool :=
 def Row.count (p : Nat → Bool) (t : Row) : Nat := Row.rec 0 (fun _ v _ l r => Nat.add l (Nat.add (choose (p v) 1 0) r)) t
 def Row.all (p : Nat → Bool) (t : Row) : Bool := Row.rec true (fun _ v _ l r => andb (p v) (andb l r)) t
 /-- In order, from `low` on and before `high`. -/
-def Row.ordered (t : Row) : Nat → Nat → Bool :=
+def Row.searchTree (t : Row) : Nat → Nat → Bool :=
   Row.rec (motive := fun _ => Nat → Nat → Bool) (fun _ _ => true) (fun _ v _ l r low high =>
     andb (Nat.ble low v) (andb (Nat.ble (Nat.succ v) high) (andb (l low v) (r (Nat.succ v) high)))) t
 theorem Row.all_iff (p : Nat → Bool) (t : Row) : t.all p = true ↔ ∀ y ∈ t.list, p y = true := by
@@ -139,13 +139,13 @@ theorem Row.all_iff (p : Nat → Bool) (t : Row) : t.all p = true ↔ ∀ y ∈ 
       · exact a
       · exact c y h
     · intro h; exact ⟨h v (.inr (.inl rfl)), fun y hy => h y (.inl hy), fun y hy => h y (.inr (.inr hy))⟩
-theorem Row.ordered_iff (t : Row) : ∀ (low high : Nat), t.ordered low high = true →
+theorem Row.ordered_iff (t : Row) : ∀ (low high : Nat), t.searchTree low high = true →
     (∀ y ∈ t.list, low ≤ y ∧ y < high) ∧ t.list.Nodup ∧ ∀ y, t.has y = true ↔ y ∈ t.list := by
   induction t with
   | leaf => intro _ _ _; exact ⟨fun _ h => absurd h List.not_mem_nil, .nil, fun y => ⟨fun h => (nomatch h), fun h => absurd h List.not_mem_nil⟩⟩
   | node l v r il ir =>
     intro low high h
-    change andb (Nat.ble low v) (andb (Nat.ble (v + 1) high) (andb (l.ordered low v) (r.ordered (v + 1) high))) = true at h
+    change andb (Nat.ble low v) (andb (Nat.ble (v + 1) high) (andb (l.searchTree low v) (r.searchTree (v + 1) high))) = true at h
     simp only [andb_iff, Nat.ble_eq] at h
     obtain ⟨a, b, c, d⟩ := h
     obtain ⟨l1, l2, l3⟩ := il _ _ c
@@ -197,7 +197,7 @@ theorem Row.count_filter (p : Nat → Bool) (t : Row) : t.count p = (t.list.filt
     cases e : p v <;> simp [choose, e]; omega
 
 /-- A number `n` is told by `2 * n + 1`, a thing by an even number: the lower digits of its half tell its kind, the others tell it from all else. -/
-def manyKinds : Nat := 1024
+def manyKinds : Nat := 65536
 /-- What is at each: what it is told by, and for each way out of it where that leads. -/
 structure Node where
   code : Nat
@@ -205,9 +205,9 @@ structure Node where
 abbrev Model := Trie Node
 
 def number (x : Nat) : Bool := Nat.beq (Nat.mod x 2) 1
-def kindIn (x : Nat) : Nat := Nat.mod (Nat.div x 2) 1024
+def kindIn (x : Nat) : Nat := Nat.mod (Nat.div x 2) 65536
 /-- Where it stands in the model. -/
-def place (x : Nat) : Nat := choose (number x) x (Nat.mul 2 (Nat.div x 2048))
+def place (x : Nat) : Nat := choose (number x) x (Nat.mul 2 (Nat.div x 131072))
 def look (l : List (Prod Nat Row)) (k : Nat) : Row :=
   List.rec .leaf (fun p _ rest => Prod.rec (fun a t => choose (Nat.beq a k) t rest) p) l
 def way (r : Nat) (u : Bool) : Nat := choose u (Nat.succ (Nat.mul 2 r)) (Nat.mul 2 r)
@@ -256,7 +256,7 @@ def Cond.fit : Cond → Bool
 noncomputable section
 /-- Each list is in order, and each way out leads back. -/
 def Model.wellFormed (m : Model) : Bool := m.all (fun p v => Node.rec (fun c out => andb (Nat.beq (place c) p)
-  (List.rec true (fun w _ rest => andb (Prod.rec (fun k t => andb (t.ordered 0 1208925819614629174706176) (t.all fun y => (m.near y (turn k)).has c)) w) rest) out)) v) 1 0
+  (List.rec true (fun w _ rest => andb (Prod.rec (fun k t => andb (t.searchTree 0 1208925819614629174706176) (t.all fun y => (m.near y (turn k)).has c)) w) rest) out)) v) 1 0
 end
 
 theorem mem_known {m : Model} {x k y : Nat} (h : y ∈ (m.near x k).list) : ∃ v, m.get (place x) = some v ∧ v.code = x ∧ m.near x k = look v.out k := by
@@ -281,7 +281,7 @@ theorem look_mem : ∀ (l : List (Nat × Row)) (k : Nat), look l k = .leaf ∨ (
 variable {m : Model} (s : m.wellFormed = true)
 include s
 theorem well_formed_at {p : Nat} {v : Node} (g : m.get p = some v) : place v.code = p ∧
-    ∀ w ∈ v.out, w.2.ordered 0 1208925819614629174706176 = true ∧ ∀ y ∈ w.2.list, (m.near y (turn w.1)).has v.code = true := by
+    ∀ w ∈ v.out, w.2.searchTree 0 1208925819614629174706176 = true ∧ ∀ y ∈ w.2.list, (m.near y (turn w.1)).has v.code = true := by
   have := Trie.all_at s g
   obtain ⟨c, out⟩ := v
   change andb _ _ = true at this
@@ -662,8 +662,55 @@ theorem passes_told {kinds : Trie (List Law)} {numbers : List Law} (s : m.wellFo
         simp only [Law.fit, Bool.and_eq_true] at fit
         rw [(check_iff s p.subject fit.1 [] x (.inl n)).2 a] at this; cases this
     · split at e <;> cases e
+noncomputable section
+/-- Does each line lead from what its morphism leads from, and to what it leads to? `ends`: these, for each morphism. -/
+def typed (m : Model) (ends : Trie (Prod Cond Cond)) : Bool :=
+  andb (ends.all (fun _ e => andb e.1.fit e.2.fit) 1 0) (m.all (fun _ v => Node.rec (fun x out => List.rec true (fun w _ rest => andb
+    (Prod.rec (fun k t => choose (Nat.beq (Nat.mod k 2) 0) (Option.rec false (fun e => andb (e.1.check m [] x) (t.all (e.2.check m []))) (ends.get (Nat.div k 2))) true) w) rest) out) v) 1 0)
+end
+theorem typed_told (s : m.wellFormed = true) {ends : Trie (Cond × Cond)} (h : typed m ends = true) (r x y : Nat) (l : m.world.line r x y) :
+    ∃ a b, ends.get r = some (a, b) ∧ a.holds m.world [] x ∧ b.holds m.world [] y := by
+  simp only [typed, andb_iff] at h
+  obtain ⟨v, g, c, e⟩ := mem_known l
+  have l' := l
+  change y ∈ (m.near x (way r false)).list at l'
+  rw [e] at l'
+  rcases look_mem v.out (way r false) with n | n
+  · rw [n] at l'; exact absurd l' List.not_mem_nil
+  have k := Trie.all_at h.2 g
+  obtain ⟨z, out⟩ := v
+  simp only at c n l'
+  subst c
+  have each : ∀ (l : List (Nat × Row)), List.rec (motive := fun _ => Bool) true (fun w _ rest => andb
+      (Prod.rec (fun k t => choose (Nat.beq (Nat.mod k 2) 0) (Option.rec false (fun e => andb (e.1.check m [] z) (t.all (e.2.check m []))) (ends.get (Nat.div k 2))) true) w) rest) l = true →
+      ∀ w ∈ l, choose (Nat.beq (Nat.mod w.1 2) 0) (Option.rec false (fun e => andb (e.1.check m [] z) (w.2.all (e.2.check m []))) (ends.get (Nat.div w.1 2)) : Bool) true = true := by
+    intro l
+    induction l with
+    | nil => intro _ _ h; exact absurd h List.not_mem_nil
+    | cons a l ih =>
+      intro h w hw
+      have h := (andb_iff _ _).1 h
+      rcases List.mem_cons.1 hw with rfl | hw
+      · exact h.1
+      · exact ih h.2 w hw
+  have k := each out k _ n
+  have even : Nat.beq (Nat.mod (way r false) 2) 0 = true := by
+    change Nat.beq ((2 * r) % 2) 0 = true; rw [show (2 * r) % 2 = 0 by omega]; rfl
+  have half : Nat.div (way r false) 2 = r := by change 2 * r / 2 = r; omega
+  simp only [even, half, choose] at k
+  cases f : ends.get r with
+  | none => rw [f] at k; cases k
+  | some p =>
+    obtain ⟨a, b⟩ := p
+    rw [f] at k
+    simp only [andb_iff, Row.all_iff] at k
+    have fit := Trie.all_at h.1 f
+    simp only [andb_iff] at fit
+    exact ⟨a, b, rfl, (check_iff s a fit.1 [] z (.inr ⟨_, g, rfl⟩)).1 k.1,
+      (check_iff s b fit.2 [] y (ends_known s (.line r) false z y l)).1 (k.2 y l')⟩
+
 /-- What a file is to be told by: which lines lead from a byte to its file, to its place and to its value, and how the digits of these are told. -/
-structure Script where
+structure ByteLayout where
   within : Nat
   at' : Nat
   worth : Nat
@@ -674,7 +721,7 @@ structure Script where
 /-- The number of so many digits (and one more) that a numeral stands for: a digit is 1 if a line leads from it, else 0. -/
 def World.stands (W : World) (rests sets width : Nat) (x : W.U) (v : Nat) : Prop := Worth (W.line rests) (fun s => ∃ y, W.line sets s y) width x v
 /-- Those in the file are as many as the bytes, and in their order: each has one place and one value, and these are the ones told. -/
-def Script.told (c : Script) (W : World) (file : W.U) (bytes : List Nat) : Prop := ∃ l : List W.U,
+def ByteLayout.told (c : ByteLayout) (W : World) (file : W.U) (bytes : List Nat) : Prop := ∃ l : List W.U,
   l.length = bytes.length ∧ l.Nodup ∧ (∀ x, W.line c.within x file ↔ x ∈ l) ∧
   ∀ (i : Nat) (x : W.U) (v : Nat), l[i]? = some x → bytes[i]? = some v →
     (∃ p, (∀ q, W.line c.at' x q ↔ q = p) ∧ W.stands c.placeRests c.placeSets 15 p i) ∧
@@ -688,11 +735,11 @@ def digit (t : Row) : Nat := Row.rec 0 (fun _ _ _ _ _ => 1) t
 def Model.stands (m : Model) (rests sets width : Nat) : Nat → Nat → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun x v => Nat.beq v (digit (m.near x (way sets false))))
     (fun _ more x v => andb (Nat.beq (Nat.mod v 2) (digit (m.near x (way sets false)))) ((m.near x (way rests false)).only fun y => more y (Nat.div v 2))) width
-def Script.each (c : Script) (m : Model) (its : Row) (l : List (Prod Nat Nat)) : Nat → Bool :=
+def ByteLayout.each (c : ByteLayout) (m : Model) (its : Row) (l : List (Prod Nat Nat)) : Nat → Bool :=
   List.rec (motive := fun _ => Nat → Bool) (fun _ => true) (fun a _ rest i => Prod.rec (fun x v => andb (its.has x)
     (andb ((m.near x (way c.at' false)).only fun p => m.stands c.placeRests c.placeSets 15 p i)
       (andb ((m.near x (way c.worth false)).only fun p => m.stands c.worthRests c.worthSets 7 p v) (rest (Nat.succ i))))) a) l
-def spelt (m : Model) (c : Script) (file : Nat) (says : Cond) (l : List (Prod Nat Nat)) : Bool :=
+def hasBytes (m : Model) (c : ByteLayout) (file : Nat) (says : Cond) (l : List (Prod Nat Nat)) : Bool :=
   andb (m.there file) (andb (andb says.fit (says.check m [] file))
     (andb (Nat.beq ((m.near file (way c.within true)).count fun _ => true) l.length) (c.each m (m.near file (way c.within true)) l 0)))
 end
@@ -742,7 +789,7 @@ theorem stands_one (rests sets : Nat) : ∀ (width x v w : Nat), m.stands rests 
     cases l'
     have := stands_one rests sets n y _ _ p q
     omega
-theorem each_told (c : Script) (its : Row) : ∀ (l : List (Nat × Nat)) (n : Nat), c.each m its l n = true → ∀ (i x v : Nat), l[i]? = some (x, v) →
+theorem each_told (c : ByteLayout) (its : Row) : ∀ (l : List (Nat × Nat)) (n : Nat), c.each m its l n = true → ∀ (i x v : Nat), l[i]? = some (x, v) →
     its.has x = true ∧ (∃ p, (m.near x (way c.at' false)).list = [p] ∧ m.stands c.placeRests c.placeSets 15 p (n + i) = true) ∧
       ∃ p, (m.near x (way c.worth false)).list = [p] ∧ m.stands c.worthRests c.worthSets 7 p v = true
   | [], _, _, _, _, _, h => by simp at h
@@ -755,9 +802,9 @@ theorem each_told (c : Script) (its : Row) : ∀ (l : List (Nat × Nat)) (n : Na
       have := each_told c its l (n + 1) h.2.2.2 i x v (by simpa using g)
       rwa [Nat.add_right_comm, Nat.add_assoc] at this
 /-- What the kernel is to run for the bytes that are written, and what is so then: the file falls under what is said of it, and has these bytes and no other. -/
-theorem spelt_told (s : m.wellFormed = true) {c : Script} {file : Nat} {says : Cond} {l : List (Nat × Nat)} (h : spelt m c file says l = true) :
+theorem has_bytes_told (s : m.wellFormed = true) {c : ByteLayout} {file : Nat} {says : Cond} {l : List (Nat × Nat)} (h : hasBytes m c file says l = true) :
     says.holds m.world [] file ∧ c.told m.world file (l.map (·.2)) := by
-  simp only [spelt, andb_iff] at h
+  simp only [hasBytes, andb_iff] at h
   obtain ⟨t, ⟨f, g⟩, n, e⟩ := h
   refine ⟨(check_iff s says f [] file (there_known t)).1 g, ?_⟩
   have e := each_told c _ l 0 e
