@@ -23,6 +23,7 @@ attaches = morphism(proposal, evidence)
 revises = morphism(proposal, law)
 paraphrases = morphism(compiler, law)
 shapes = morphism(human, practice)
+flags = morphism(word, conflict)
 mutating_technique = technique { rewrites(_, program) }
 
 instructions_counted = report { because(counting_misses), saying(technique[1..] : technique { estimates(_, quantity { incurs(evaluation, _) }) }) }
@@ -94,3 +95,5 @@ refuting_searched = report { because(proposal_searched), saying(proposal[1..] : 
 revision_wanted = interpretation { because(proposal_wanted), saying(must(law { revises(proposal, _) }[all] : law { paraphrases[1](compiler, _), exhibits(example, _) })) }
 revision_told = aim { because(revision_wanted), saying(must(law { revises(proposal, _) }[all] : law { paraphrases[1](compiler, _), exhibits(example, _) })) }
 practice_shaped = interpretation { because(practice_wanted), saying(must(practice { awaits(milestone, _) }[all] : practice { shapes(human, _) })) }
+error_usual = interpretation { because(usual_wanted), saying(must(word { flags(_, conflict) }[all] : usual)) }
+error_reworded = report { because(usual_wanted), saying(word { flags(_, conflict) }[1..] : usual) }
