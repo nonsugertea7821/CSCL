@@ -129,17 +129,17 @@ def PartialModel.mapped (d : PartialModel) (codes : Array Nat) : StateM Codes Mo
 /-- So many laws are run in one theorem: with more the kernel keeps more, with fewer the model is gone through more often. -/
 def lawsAtOnce : Nat := 32
 
-/-- Proves that all of them hold in the model, and of which there is a case in it. Given back are those that cannot be told so, and those without a case. -/
-def certify (w : Name) (d : PartialModel) (facts : Array Record) : CommandElabM (Array Name × Array Name) := do
+/-- Proves that all of them hold in the model, that the file has the bytes it is written with (`lines`: from a byte to its file, its place and its value), and of which there is a case in it. Given back are those that cannot be told so, and those without a case. -/
+def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) : CommandElabM (Array Name × Array Name) := do
   let b : Book := entries.getState (← getEnv)
   let sight := b.sight
   let widths : Std.HashMap (Name × Bool) Nat := (List.range d.elements.size).foldl (init := {}) fun m i =>
     let here : Std.HashMap (Name × Bool) Nat := (d.at' i).foldl (init := {}) fun h (r, u, _) => h.alter (r, u) fun n => some (n.getD 0 + 1)
     here.fold (init := m) fun m k n => m.alter k fun l => some (max n (l.getD 0))
-  let build : StateM Codes (Model × Array Name × Array Name × Std.HashMap Nat (List Law) × List Law) := do
+  let build : StateM Codes (Model × Array Name × Array Name × Std.HashMap Nat (List Law) × List Law × Option (Nat × Cond × List (Nat × Nat) × Expr)) := do
     let codes ← d.codes
     let m ← d.mapped codes
-    let mut (left, bare, kinds, numbers) := (#[], #[], ({} : Std.HashMap Nat (List Law)), [])
+    let mut (left, vacuous, kinds, numbers) := (#[], #[], ({} : Std.HashMap Nat (List Law)), [])
     for r in facts do
       if !r.what.all || r.what.denied then left := left.push r.name; continue
       let some ((g, s), (h, t)) ← (do return (← b.condOf r.what.subject, ← b.condOf r.what.says) : OptionT (StateM Codes) _) | left := left.push r.name
@@ -147,7 +147,7 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) : CommandElabM 
       let subject := b.deep r.what.subject
       let number := b.numeric (.word g)
       let case := (List.range d.elements.size).find? fun i => (match (d.elements[i]? : Option ModelElement) with | some (.thing k) => k == g | some (.number _) => number | none => false) && sight.counts d subject i [] == some true
-      if case.isNone then bare := bare.push r.name
+      if case.isNone then vacuous := vacuous.push r.name
       let law : Law := { subject := s, says := t, case := case.bind (codes[·]?) }
       if number then
         if s.wants then numbers := law :: numbers else left := left.push r.name
@@ -155,8 +155,19 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) : CommandElabM 
         let (c, k) := (← get).kind g
         set c
         kinds := kinds.alter k fun l => some (law :: l.getD [])
-    return (m, left, bare, kinds, numbers)
-  let (m, left, bare, kinds, numbers) := (build.run { widths }).1
+    let line (n : Name) : StateM Codes Nat := do let (c, k) := (← get).line n; set c; return k
+    let digits (r : Name) : StateM Codes (Option (Nat × Nat)) := do
+      let some w := ((b.entry? r).bind (·.ends)).bind fun (_, t) => b.numeralsOf (b.flat (.word t)).1 | return none
+      return some (← line w.rests, ← line w.sets)
+    let (has, at', worth) := lines
+    let file ← (b.condOf (.word w) : OptionT (StateM Codes) _)
+    let (within, place, value) := (← line has, ← line at', ← line worth)
+    let script := match file, ← digits at', ← digits worth with
+      | some (_, says), some (pr, ps), some (vr, vs) =>
+        some (codes.getD 0 0, says, bytes.toList.map fun (v, i) => (codes.getD i 0, v), mkAppN (mkConst ``Script.mk) (#[within, place, value, pr, ps, vr, vs].map toExpr))
+      | _, _, _ => none
+    return (m, left, vacuous, kinds, numbers, script)
+  let (m, left, vacuous, kinds, numbers, script) := (build.run { widths }).1
   let name (s : String) := `Cscl.Certified ++ w ++ .mkSimple s
   let add (d : Declaration) : CommandElabM Unit := do
     match (← getEnv).addDeclCore 0 100000 d none with
@@ -167,7 +178,13 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) : CommandElabM 
   let model := mkConst (name "model")
   let holds (e : Expr) := mkApp3 (mkConst ``Eq [.succ .zero]) (mkConst ``Bool) e (mkConst ``true)
   let sure := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``true)
-  add (.thmDecl { name := name "sane", levelParams := [], type := holds (mkApp (mkConst ``Model.sane) model), value := sure })
+  add (.thmDecl { name := name "well_formed", levelParams := [], type := holds (mkApp (mkConst ``Model.wellFormed) model), value := sure })
+  let some (file, says, its, script) := script | throwError "[FAIL] code:not_certified / of:{w.said}"
+  define (name "script") (mkConst ``Script) script
+  let args := #[model, mkConst (name "script"), toExpr file, toExpr says, toExpr its]
+  add (.thmDecl { name := name "spelt", levelParams := [], type := holds (mkAppN (mkConst ``spelt) args), value := sure })
+  let proof := mkAppN (mkConst ``spelt_told) (#[model, mkConst (name "well_formed")] ++ args.extract 1 5 ++ #[mkConst (name "spelt")])
+  add (.thmDecl { name := name "bytes", levelParams := [], type := ← liftTermElabM (Meta.inferType proof), value := proof })
   let laws : Array (Option Nat × Law) := ((kinds.toList.flatMap fun ((k, l) : Nat × List Law) => l.map (some k, ·)) ++ numbers.map (none, ·)).toArray
   for i in [0:(laws.size + lawsAtOnce - 1) / lawsAtOnce] do
     let part := (laws.extract (i * lawsAtOnce) ((i + 1) * lawsAtOnce)).toList
@@ -177,8 +194,8 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) : CommandElabM 
     let own := name s!"passes_{i}"
     add (.thmDecl { name := own, levelParams := [], type := holds (mkApp3 (mkConst ``passes) model kinds numbers), value := sure })
     -- What the laws say of the world of the model, by `passes_told`.
-    let proof := mkAppN (mkConst ``passes_told) #[model, kinds, numbers, mkConst (name "sane"), mkConst own]
+    let proof := mkAppN (mkConst ``passes_told) #[model, kinds, numbers, mkConst (name "well_formed"), mkConst own]
     add (.thmDecl { name := name s!"told_{i}", levelParams := [], type := ← liftTermElabM (Meta.inferType proof), value := proof })
-  return (left, bare)
+  return (left, vacuous)
 
 end Cscl

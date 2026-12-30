@@ -3,6 +3,19 @@ written by recursors and slow with what is written by cases, so what it runs is 
 
 set_option autoImplicit false
 
+namespace Cscl
+
+/-- A row of `n + 1` digits: what it rests on is one of `n`, and the last rests on none. -/
+def Wide {S : Type} (rests : S → S → Prop) : Nat → S → Prop
+  | 0, s => ¬ ∃ t, rests s t
+  | n + 1, s => ∃ t, rests s t ∧ Wide rests n t
+/-- The number that such a row stands for, the lowest digit first. -/
+def Worth {S : Type} (rests : S → S → Prop) (odd : S → Prop) : Nat → S → Nat → Prop
+  | 0, s, v => (odd s ∧ v = 1) ∨ (¬ odd s ∧ v = 0)
+  | n + 1, s, v => ∃ t w, rests s t ∧ Worth rests odd n t w ∧ ((odd s ∧ v = 2 * w + 1) ∨ (¬ odd s ∧ v = 2 * w))
+
+end Cscl
+
 namespace Cscl.Decide
 
 /-- What is held of things: over any world, that of a model or the one outside. -/
@@ -111,7 +124,7 @@ def Row.has (t : Row) (y : Nat) : Bool :=
 def Row.count (p : Nat → Bool) (t : Row) : Nat := Row.rec 0 (fun _ v _ l r => Nat.add l (Nat.add (choose (p v) 1 0) r)) t
 def Row.all (p : Nat → Bool) (t : Row) : Bool := Row.rec true (fun _ v _ l r => andb (p v) (andb l r)) t
 /-- In order, from `low` on and before `high`. -/
-def Row.rises (t : Row) : Nat → Nat → Bool :=
+def Row.ordered (t : Row) : Nat → Nat → Bool :=
   Row.rec (motive := fun _ => Nat → Nat → Bool) (fun _ _ => true) (fun _ v _ l r low high =>
     andb (Nat.ble low v) (andb (Nat.ble (Nat.succ v) high) (andb (l low v) (r (Nat.succ v) high)))) t
 theorem Row.all_iff (p : Nat → Bool) (t : Row) : t.all p = true ↔ ∀ y ∈ t.list, p y = true := by
@@ -126,13 +139,13 @@ theorem Row.all_iff (p : Nat → Bool) (t : Row) : t.all p = true ↔ ∀ y ∈ 
       · exact a
       · exact c y h
     · intro h; exact ⟨h v (.inr (.inl rfl)), fun y hy => h y (.inl hy), fun y hy => h y (.inr (.inr hy))⟩
-theorem Row.rises_iff (t : Row) : ∀ (low high : Nat), t.rises low high = true →
+theorem Row.ordered_iff (t : Row) : ∀ (low high : Nat), t.ordered low high = true →
     (∀ y ∈ t.list, low ≤ y ∧ y < high) ∧ t.list.Nodup ∧ ∀ y, t.has y = true ↔ y ∈ t.list := by
   induction t with
   | leaf => intro _ _ _; exact ⟨fun _ h => absurd h List.not_mem_nil, .nil, fun y => ⟨fun h => (nomatch h), fun h => absurd h List.not_mem_nil⟩⟩
   | node l v r il ir =>
     intro low high h
-    change andb (Nat.ble low v) (andb (Nat.ble (v + 1) high) (andb (l.rises low v) (r.rises (v + 1) high))) = true at h
+    change andb (Nat.ble low v) (andb (Nat.ble (v + 1) high) (andb (l.ordered low v) (r.ordered (v + 1) high))) = true at h
     simp only [andb_iff, Nat.ble_eq] at h
     obtain ⟨a, b, c, d⟩ := h
     obtain ⟨l1, l2, l3⟩ := il _ _ c
@@ -242,8 +255,8 @@ def Cond.fit : Cond → Bool
 
 noncomputable section
 /-- Each list is in order, and each way out leads back. -/
-def Model.sane (m : Model) : Bool := m.all (fun p v => Node.rec (fun c out => andb (Nat.beq (place c) p)
-  (List.rec true (fun w _ rest => andb (Prod.rec (fun k t => andb (t.rises 0 1208925819614629174706176) (t.all fun y => (m.near y (turn k)).has c)) w) rest) out)) v) 1 0
+def Model.wellFormed (m : Model) : Bool := m.all (fun p v => Node.rec (fun c out => andb (Nat.beq (place c) p)
+  (List.rec true (fun w _ rest => andb (Prod.rec (fun k t => andb (t.ordered 0 1208925819614629174706176) (t.all fun y => (m.near y (turn k)).has c)) w) rest) out)) v) 1 0
 end
 
 theorem mem_known {m : Model} {x k y : Nat} (h : y ∈ (m.near x k).list) : ∃ v, m.get (place x) = some v ∧ v.code = x ∧ m.near x k = look v.out k := by
@@ -265,10 +278,10 @@ theorem look_mem : ∀ (l : List (Nat × Row)) (k : Nat), look l k = .leaf ∨ (
     | true => rw [Nat.eq_of_beq_eq_true e]; exact .inr List.mem_cons_self
     | false => exact (look_mem l k).imp id (List.mem_cons_of_mem _)
 
-variable {m : Model} (s : m.sane = true)
+variable {m : Model} (s : m.wellFormed = true)
 include s
-theorem sane_at {p : Nat} {v : Node} (g : m.get p = some v) : place v.code = p ∧
-    ∀ w ∈ v.out, w.2.rises 0 1208925819614629174706176 = true ∧ ∀ y ∈ w.2.list, (m.near y (turn w.1)).has v.code = true := by
+theorem well_formed_at {p : Nat} {v : Node} (g : m.get p = some v) : place v.code = p ∧
+    ∀ w ∈ v.out, w.2.ordered 0 1208925819614629174706176 = true ∧ ∀ y ∈ w.2.list, (m.near y (turn w.1)).has v.code = true := by
   have := Trie.all_at s g
   obtain ⟨c, out⟩ := v
   change andb _ _ = true at this
@@ -288,7 +301,7 @@ theorem sane_at {p : Nat} {v : Node} (g : m.get p = some v) : place v.code = p �
     rcases List.mem_cons.1 h with rfl | h
     · exact this.1
     · exact ih this.2 w h
-theorem near_rises (x k : Nat) : (m.near x k).list.Nodup ∧ ∀ y, (m.near x k).has y = true ↔ y ∈ (m.near x k).list := by
+theorem near_ordered (x k : Nat) : (m.near x k).list.Nodup ∧ ∀ y, (m.near x k).has y = true ↔ y ∈ (m.near x k).list := by
   cases e : m.near x k with
   | leaf => exact ⟨.nil, fun y => ⟨fun h => (nomatch h), fun h => absurd h List.not_mem_nil⟩⟩
   | node l v r =>
@@ -297,16 +310,16 @@ theorem near_rises (x k : Nat) : (m.near x k).list.Nodup ∧ ∀ y, (m.near x k)
     rw [n] at e
     rcases look_mem w.out k with h | h
     · rw [e] at h; cases h
-    · have := (Row.rises_iff _ _ _ ((sane_at s g).2 _ h).1).2
+    · have := (Row.ordered_iff _ _ _ ((well_formed_at s g).2 _ h).1).2
       rwa [e] at this
 theorem near_back {x k y : Nat} (h : y ∈ (m.near x k).list) : x ∈ (m.near y (turn k)).list := by
   obtain ⟨w, g, c, n⟩ := mem_known h
   rw [n] at h
   rcases look_mem w.out k with e | e
   · rw [e] at h; exact absurd h List.not_mem_nil
-  · have := ((sane_at s g).2 _ e).2 y h
+  · have := ((well_formed_at s g).2 _ e).2 y h
     rw [c] at this
-    exact ((near_rises s y _).2 x).1 this
+    exact ((near_ordered s y _).2 x).1 this
 omit s in
 theorem turn_even (r : Nat) : turn (2 * r) = 2 * r + 1 := by
   have : Nat.beq ((2 * r) % 2) 0 = true := by rw [show (2 * r) % 2 = 0 by omega]; rfl
@@ -364,12 +377,12 @@ theorem ends_iff (r : Rel) (f : r.ended = true) (u : Bool) (x y : Nat) : y ∈ (
 theorem ends_apart (r : Rel) (u : Bool) (x : Nat) : (m.ends r u x).list.Nodup ∧ ∀ y, (m.ends r u x).has y = true ↔ y ∈ (m.ends r u x).list := by
   have none' : (Row.leaf).list.Nodup ∧ ∀ y, (Row.leaf).has y = true ↔ y ∈ (Row.leaf).list := ⟨.nil, fun y => ⟨fun h => (nomatch h), fun h => absurd h List.not_mem_nil⟩⟩
   have one (a : Nat) : (Row.node .leaf a .leaf).list.Nodup ∧ ∀ y, (Row.node .leaf a .leaf).has y = true ↔ y ∈ (Row.node .leaf a .leaf).list :=
-    (Row.rises_iff (.node .leaf a .leaf) a (a + 1) (by
+    (Row.ordered_iff (.node .leaf a .leaf) a (a + 1) (by
       change andb (Nat.ble a a) (andb (Nat.ble (a + 1) (a + 1)) (andb true true)) = true
       simp only [andb_iff, Nat.ble_eq, Nat.le_refl, and_self])).2
   cases r with
   | below => exact none'
-  | line r => exact near_rises s _ _
+  | line r => exact near_ordered s _ _
   | next =>
     change (choose (number x) (choose u (choose (Nat.ble 3 x) (.node .leaf (x - 2) .leaf) .leaf) (.node .leaf (x + 2) .leaf)) Row.leaf).list.Nodup ∧
       ∀ y, (choose (number x) (choose u (choose (Nat.ble 3 x) (.node .leaf (x - 2) .leaf) .leaf) (.node .leaf (x + 2) .leaf)) Row.leaf).has y = true ↔ y ∈ (choose (number x) (choose u (choose (Nat.ble 3 x) (.node .leaf (x - 2) .leaf) .leaf) (.node .leaf (x + 2) .leaf)) Row.leaf).list
@@ -546,22 +559,22 @@ def Model.there (m : Model) (x : Nat) : Bool := Option.rec false (fun v => Node.
 def rule (m : Model) (x : Nat) (l : List Law) : Bool :=
   List.rec true (fun a _ rest => Law.rec (fun s t _ => choose (s.check m [] x) (andb (t.check m [] x) rest) rest) a) l
 /-- Is each case one? -/
-def cased (m : Model) (kind : Nat → Bool) (l : List Law) : Bool :=
+def nonVacuous (m : Model) (kind : Nat → Bool) (l : List Law) : Bool :=
   List.rec true (fun a _ rest => Law.rec (fun s _ c => andb (Option.rec true (fun x => andb (kind x) (andb (m.there x) (s.check m [] x))) c) rest) a) l
 def Model.ofKind (k x : Nat) : Bool := choose (number x) false (Nat.beq (kindIn x) k)
 /-- Each thing by the laws of its kind. No kind is 0; of a number nothing is asked but by its lines. -/
 def passes (m : Model) (kinds : Trie (List Law)) (numbers : List Law) : Bool :=
   andb
     (m.all (fun _ v => Node.rec (fun x _ => choose (number x) (rule m x numbers) (Option.rec true (rule m x) (kinds.get (kindIn x)))) v) 1 0)
-    (andb (kinds.all (fun k l => andb (Nat.ble 1 k) (andb (l.all Law.fit) (cased m (Model.ofKind k) l))) 1 0)
-      (andb (andb (numbers.all Law.fit) (numbers.all fun a => a.subject.wants)) (cased m number numbers)))
+    (andb (kinds.all (fun k l => andb (Nat.ble 1 k) (andb (l.all Law.fit) (nonVacuous m (Model.ofKind k) l))) 1 0)
+      (andb (andb (numbers.all Law.fit) (numbers.all fun a => a.subject.wants)) (nonVacuous m number numbers)))
 end
 theorem there_known {x : Nat} (h : m.there x = true) : m.known x := by
   unfold Model.there at h
   cases g : m.get (place x) with
   | none => rw [g] at h; cases h
   | some v => rw [g] at h; obtain ⟨c, out⟩ := v; exact .inr ⟨_, g, Nat.eq_of_beq_eq_true h⟩
-theorem rule_holds (s : m.sane = true) {x : Nat} (w : m.known x) : ∀ (l : List Law), l.all Law.fit = true → rule m x l = true →
+theorem rule_holds (s : m.wellFormed = true) {x : Nat} (w : m.known x) : ∀ (l : List Law), l.all Law.fit = true → rule m x l = true →
     ∀ p ∈ l, p.subject.holds m.world [] x → p.says.holds m.world [] x
   | [], _, _, p, h => absurd h List.not_mem_nil
   | ⟨a, b, c⟩ :: t, f, r, p, h => by
@@ -575,12 +588,12 @@ theorem rule_holds (s : m.sane = true) {x : Nat} (w : m.known x) : ∀ (l : List
       cases e : a.check m [] x with
       | true => rw [e] at r; exact ((andb_iff _ _).1 r).2
       | false => rw [e] at r; exact r
-theorem case_holds (s : m.sane = true) {kind : Nat → Bool} {k : Option Nat} (kindly : ∀ x, m.known x → kind x = true → m.world.kind x = k) : ∀ (l : List Law),
-    l.all Law.fit = true → cased m kind l = true → ∀ p ∈ l, p.case.isSome = true → ∃ x, m.world.kind x = k ∧ p.subject.holds m.world [] x
+theorem non_vacuous (s : m.wellFormed = true) {kind : Nat → Bool} {k : Option Nat} (kindly : ∀ x, m.known x → kind x = true → m.world.kind x = k) : ∀ (l : List Law),
+    l.all Law.fit = true → nonVacuous m kind l = true → ∀ p ∈ l, p.case.isSome = true → ∃ x, m.world.kind x = k ∧ p.subject.holds m.world [] x
   | [], _, _, p, h => absurd h List.not_mem_nil
   | ⟨a, b, c⟩ :: t, f, r, p, h => by
     simp only [List.all_cons, Law.fit, Bool.and_eq_true] at f
-    change andb (Option.rec true (fun x => andb (kind x) (andb (m.there x) (a.check m [] x))) c) (cased m kind t) = true at r
+    change andb (Option.rec true (fun x => andb (kind x) (andb (m.there x) (a.check m [] x))) c) (nonVacuous m kind t) = true at r
     rw [andb_iff] at r
     rcases List.mem_cons.1 h with rfl | h
     · intro k
@@ -591,10 +604,10 @@ theorem case_holds (s : m.sane = true) {kind : Nat → Bool} {k : Option Nat} (k
         simp only [andb_iff] at r
         have w := there_known r.2.1
         exact ⟨x, kindly x w r.1, (check_iff s a f.1.1 [] x w).1 r.2.2⟩
-    · exact case_holds s kindly t f.2 r.2 p h
+    · exact non_vacuous s kindly t f.2 r.2 p h
 /-- What the kernel is to run, and what is so then: all that is told by the laws is so in the world of the model. The laws may be many: some of them
 are run at a time, as the kernel keeps what it found until it is done with one theorem. -/
-theorem passes_told {kinds : Trie (List Law)} {numbers : List Law} (s : m.sane = true) (h : passes m kinds numbers = true) :
+theorem passes_told {kinds : Trie (List Law)} {numbers : List Law} (s : m.wellFormed = true) (h : passes m kinds numbers = true) :
     (∀ k l, kinds.get k = some l → ∀ p ∈ l, p.told m.world (some k)) ∧ ∀ p ∈ numbers, p.told m.world none := by
   simp only [passes, andb_iff] at h
   obtain ⟨h, fk, ⟨fn, wn⟩, cn⟩ := h
@@ -603,7 +616,7 @@ theorem passes_told {kinds : Trie (List Law)} {numbers : List Law} (s : m.sane =
   · intro k l g p hp
     have fk := Trie.all_at fk g
     simp only [andb_iff, Nat.ble_eq] at fk
-    refine ⟨fun (x : Nat) e a => ?_, case_holds s (fun x w e => ?_) l fk.2.1 fk.2.2 p hp⟩
+    refine ⟨fun (x : Nat) e a => ?_, non_vacuous s (fun x w e => ?_) l fk.2.1 fk.2.2 p hp⟩
     · replace e := (kind_of x).symm.trans e
       split at e
       · cases e
@@ -626,7 +639,7 @@ theorem passes_told {kinds : Trie (List Law)} {numbers : List Law} (s : m.sane =
       simp only [Model.ofKind, n, choose] at e
       rw [Nat.eq_of_beq_eq_true e]
   · intro p hp
-    refine ⟨fun (x : Nat) e a => ?_, case_holds s (fun x _ e => ite_eq_left e) numbers fn cn p hp⟩
+    refine ⟨fun (x : Nat) e a => ?_, non_vacuous s (fun x _ e => ite_eq_left e) numbers fn cn p hp⟩
     replace e := (kind_of x).symm.trans e
     split at e
     · next n =>
@@ -649,4 +662,141 @@ theorem passes_told {kinds : Trie (List Law)} {numbers : List Law} (s : m.sane =
         simp only [Law.fit, Bool.and_eq_true] at fit
         rw [(check_iff s p.subject fit.1 [] x (.inl n)).2 a] at this; cases this
     · split at e <;> cases e
+/-- What a file is to be told by: which lines lead from a byte to its file, to its place and to its value, and how the digits of these are told. -/
+structure Script where
+  within : Nat
+  at' : Nat
+  worth : Nat
+  placeRests : Nat
+  placeSets : Nat
+  worthRests : Nat
+  worthSets : Nat
+/-- The number of so many digits (and one more) that a numeral stands for: a digit is 1 if a line leads from it, else 0. -/
+def World.stands (W : World) (rests sets width : Nat) (x : W.U) (v : Nat) : Prop := Worth (W.line rests) (fun s => ∃ y, W.line sets s y) width x v
+/-- Those in the file are as many as the bytes, and in their order: each has one place and one value, and these are the ones told. -/
+def Script.told (c : Script) (W : World) (file : W.U) (bytes : List Nat) : Prop := ∃ l : List W.U,
+  l.length = bytes.length ∧ l.Nodup ∧ (∀ x, W.line c.within x file ↔ x ∈ l) ∧
+  ∀ (i : Nat) (x : W.U) (v : Nat), l[i]? = some x → bytes[i]? = some v →
+    (∃ p, (∀ q, W.line c.at' x q ↔ q = p) ∧ W.stands c.placeRests c.placeSets 15 p i) ∧
+    ∃ p, (∀ q, W.line c.worth x q ↔ q = p) ∧ W.stands c.worthRests c.worthSets 7 p v
+
+noncomputable section
+def Row.bare (t : Row) : Bool := Row.rec true (fun _ _ _ _ _ => false) t
+/-- One alone, and of it this. -/
+def Row.only (p : Nat → Bool) (t : Row) : Bool := Row.rec false (fun l v r _ _ => andb l.bare (andb r.bare (p v))) t
+def digit (t : Row) : Nat := Row.rec 0 (fun _ _ _ _ _ => 1) t
+def Model.stands (m : Model) (rests sets width : Nat) : Nat → Nat → Bool :=
+  Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun x v => Nat.beq v (digit (m.near x (way sets false))))
+    (fun _ more x v => andb (Nat.beq (Nat.mod v 2) (digit (m.near x (way sets false)))) ((m.near x (way rests false)).only fun y => more y (Nat.div v 2))) width
+def Script.each (c : Script) (m : Model) (its : Row) (l : List (Prod Nat Nat)) : Nat → Bool :=
+  List.rec (motive := fun _ => Nat → Bool) (fun _ => true) (fun a _ rest i => Prod.rec (fun x v => andb (its.has x)
+    (andb ((m.near x (way c.at' false)).only fun p => m.stands c.placeRests c.placeSets 15 p i)
+      (andb ((m.near x (way c.worth false)).only fun p => m.stands c.worthRests c.worthSets 7 p v) (rest (Nat.succ i))))) a) l
+def spelt (m : Model) (c : Script) (file : Nat) (says : Cond) (l : List (Prod Nat Nat)) : Bool :=
+  andb (m.there file) (andb (andb says.fit (says.check m [] file))
+    (andb (Nat.beq ((m.near file (way c.within true)).count fun _ => true) l.length) (c.each m (m.near file (way c.within true)) l 0)))
+end
+theorem bare_iff (t : Row) : t.bare = true → t.list = [] := by
+  cases t with
+  | leaf => exact fun _ => rfl
+  | node => exact fun h => nomatch h
+theorem only_one {p : Nat → Bool} {t : Row} (h : t.only p = true) : ∃ v, t.list = [v] ∧ p v = true := by
+  cases t with
+  | leaf => cases h
+  | node l v r =>
+    change andb l.bare (andb r.bare (p v)) = true at h
+    simp only [andb_iff] at h
+    exact ⟨v, by simp [Row.list, bare_iff l h.1, bare_iff r h.2.1], h.2.2⟩
+theorem digit_or (t : Row) : (digit t = 1 ∧ ∃ y, y ∈ t.list) ∨ (digit t = 0 ∧ ¬ ∃ y, y ∈ t.list) := by
+  cases t with
+  | leaf => exact .inr ⟨rfl, fun ⟨_, h⟩ => absurd h List.not_mem_nil⟩
+  | node l v r => exact .inl ⟨rfl, v, by simp [Row.list]⟩
+theorem stands_told (rests sets : Nat) : ∀ (width x v : Nat), m.stands rests sets width x v = true → m.world.stands rests sets width x v
+  | 0, x, v, h => by
+    have e : v = digit (m.near x (way sets false)) := Nat.eq_of_beq_eq_true h
+    rcases digit_or (m.near x (way sets false)) with ⟨a, b⟩ | ⟨a, b⟩
+    · exact .inl ⟨b, e.trans a⟩
+    · exact .inr ⟨b, e.trans a⟩
+  | n + 1, x, v, h => by
+    change andb (Nat.beq (v % 2) (digit (m.near x (way sets false)))) ((m.near x (way rests false)).only fun y => m.stands rests sets n y (v / 2)) = true at h
+    rw [andb_iff] at h
+    have e := Nat.eq_of_beq_eq_true h.1
+    obtain ⟨y, l, k⟩ := only_one h.2
+    refine ⟨y, v / 2, ?_, stands_told rests sets n y _ k, ?_⟩
+    · change y ∈ (m.near x (way rests false)).list; rw [l]; exact List.mem_cons_self
+    · rcases digit_or (m.near x (way sets false)) with ⟨a, b⟩ | ⟨a, b⟩
+      · exact .inl ⟨b, by omega⟩
+      · exact .inr ⟨b, by omega⟩
+/-- A numeral stands for one number. -/
+theorem stands_one (rests sets : Nat) : ∀ (width x v w : Nat), m.stands rests sets width x v = true → m.stands rests sets width x w = true → v = w
+  | 0, _, _, _, h, k => (Nat.eq_of_beq_eq_true h).trans (Nat.eq_of_beq_eq_true k).symm
+  | n + 1, x, v, w, h, k => by
+    change andb (Nat.beq (v % 2) (digit (m.near x (way sets false)))) ((m.near x (way rests false)).only fun y => m.stands rests sets n y (v / 2)) = true at h
+    change andb (Nat.beq (w % 2) (digit (m.near x (way sets false)))) ((m.near x (way rests false)).only fun y => m.stands rests sets n y (w / 2)) = true at k
+    rw [andb_iff] at h k
+    have a := Nat.eq_of_beq_eq_true h.1
+    have b := Nat.eq_of_beq_eq_true k.1
+    obtain ⟨y, l, p⟩ := only_one h.2
+    obtain ⟨z, l', q⟩ := only_one k.2
+    rw [l] at l'
+    cases l'
+    have := stands_one rests sets n y _ _ p q
+    omega
+theorem each_told (c : Script) (its : Row) : ∀ (l : List (Nat × Nat)) (n : Nat), c.each m its l n = true → ∀ (i x v : Nat), l[i]? = some (x, v) →
+    its.has x = true ∧ (∃ p, (m.near x (way c.at' false)).list = [p] ∧ m.stands c.placeRests c.placeSets 15 p (n + i) = true) ∧
+      ∃ p, (m.near x (way c.worth false)).list = [p] ∧ m.stands c.worthRests c.worthSets 7 p v = true
+  | [], _, _, _, _, _, h => by simp at h
+  | (y, w) :: l, n, h, i, x, v, g => by
+    change andb _ (andb _ (andb _ (c.each m its l (n + 1)))) = true at h
+    simp only [andb_iff] at h
+    cases i with
+    | zero => simp at g; obtain ⟨rfl, rfl⟩ := g; exact ⟨h.1, only_one h.2.1, only_one h.2.2.1⟩
+    | succ i =>
+      have := each_told c its l (n + 1) h.2.2.2 i x v (by simpa using g)
+      rwa [Nat.add_right_comm, Nat.add_assoc] at this
+/-- What the kernel is to run for the bytes that are written, and what is so then: the file falls under what is said of it, and has these bytes and no other. -/
+theorem spelt_told (s : m.wellFormed = true) {c : Script} {file : Nat} {says : Cond} {l : List (Nat × Nat)} (h : spelt m c file says l = true) :
+    says.holds m.world [] file ∧ c.told m.world file (l.map (·.2)) := by
+  simp only [spelt, andb_iff] at h
+  obtain ⟨t, ⟨f, g⟩, n, e⟩ := h
+  refine ⟨(check_iff s says f [] file (there_known t)).1 g, ?_⟩
+  have e := each_told c _ l 0 e
+  have n : (m.near file (way c.within true)).list.length = l.length := by
+    have := Nat.eq_of_beq_eq_true n; rwa [Row.count_filter, List.filter_eq_self.2 (fun _ _ => rfl)] at this
+  have pick {i x : Nat} (h : (l.map (·.1))[i]? = some x) : ∃ v, l[i]? = some (x, v) := by
+    rw [List.getElem?_map] at h
+    cases g : l[i]? with
+    | none => rw [g] at h; cases h
+    | some a => rw [g] at h; cases h; exact ⟨a.2, rfl⟩
+  have one : (l.map (·.1)).Nodup := by
+    refine List.pairwise_iff_getElem.2 fun i j hi hj ij h => ?_
+    obtain ⟨x, hx⟩ : ∃ x, (l.map (·.1))[j]? = some x := ⟨_, List.getElem?_eq_getElem hj⟩
+    obtain ⟨_, a⟩ := pick ((List.getElem?_eq_getElem hi).trans ((congrArg some h).trans ((List.getElem?_eq_getElem hj).symm.trans hx)))
+    obtain ⟨_, b⟩ := pick hx
+    obtain ⟨p, a1, a2⟩ := (e i x _ a).2.1
+    obtain ⟨q, b1, b2⟩ := (e j x _ b).2.1
+    rw [a1] at b1; cases b1
+    have := stands_one _ _ _ _ _ _ a2 b2
+    omega
+  have sub : ∀ x ∈ l.map (·.1), x ∈ (m.near file (way c.within true)).list := by
+    intro x hx
+    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hx
+    obtain ⟨v, hv⟩ := pick hi
+    exact ((near_ordered s _ _).2 x).1 (e i x v hv).1
+  refine ⟨l.map (·.1), (List.length_map _).trans (List.length_map _).symm, one, fun x => ?_, fun i x v hx hv => ?_⟩
+  · refine (back s c.within file x).symm.trans ⟨fun h => ?_, sub x⟩
+    refine Classical.byContradiction fun no => ?_
+    have := short (x :: l.map (·.1)) _ (List.nodup_cons.2 ⟨no, one⟩) fun y hy => (List.mem_cons.1 hy).elim (fun a => a ▸ h) (sub y)
+    rw [n] at this
+    have more : (x :: l.map (·.1)).length = l.length + 1 := congrArg (· + 1) (List.length_map _)
+    exact Nat.not_succ_le_self _ (more ▸ this)
+  · obtain ⟨w, g⟩ := pick hx
+    rw [List.getElem?_map, g] at hv
+    cases hv
+    obtain ⟨_, ⟨p, a, b⟩, q, c', d⟩ := e i x _ g
+    rw [Nat.zero_add] at b
+    refine ⟨⟨p, fun y => ?_, stands_told _ _ _ _ _ b⟩, q, fun y => ?_, stands_told _ _ _ _ _ d⟩
+    · change y ∈ (m.near x (way c.at' false)).list ↔ _; rw [a]; exact List.mem_singleton
+    · change y ∈ (m.near x (way c.worth false)).list ↔ _; rw [c']; exact List.mem_singleton
+
 end Cscl.Decide

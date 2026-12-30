@@ -1,3 +1,4 @@
+import Evidence.Model.Decider
 import Evidence.Model.Joiner
 import Evidence.Model.Holder
 import Evidence.Reason.Solver
@@ -46,14 +47,6 @@ theorem told_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Pro
   · exact absurd ⟨x :: l, by simp [hn], List.nodup_cons.mpr ⟨h, hd⟩, fun y hy =>
       (List.mem_cons.mp hy).elim (fun e => e ▸ hx) fun h => (hl y h).1⟩ most
 
-/-- A row of `n + 1` digits: what it rests on is one of `n`, and the last rests on none. -/
-def Wide {S : Type} (rests : S → S → Prop) : Nat → S → Prop
-  | 0, s => ¬ ∃ t, rests s t
-  | n + 1, s => ∃ t, rests s t ∧ Wide rests n t
-/-- The number that such a row stands for, the lowest digit first. -/
-def Worth {S : Type} (rests : S → S → Prop) (odd : S → Prop) : Nat → S → Nat → Prop
-  | 0, s, v => (odd s ∧ v = 1) ∨ (¬ odd s ∧ v = 0)
-  | n + 1, s, v => ∃ t w, rests s t ∧ Worth rests odd n t w ∧ ((odd s ∧ v = 2 * w + 1) ∨ (¬ odd s ∧ v = 2 * w))
 theorem worth_there {S : Type} (rests : S → S → Prop) (odd : S → Prop) : (n : Nat) → (s : S) → Wide rests n s → ∃ v, Worth rests odd n s v
   | 0, s, _ => (Classical.em (odd s)).elim (fun h => ⟨1, .inl ⟨h, rfl⟩⟩) fun h => ⟨0, .inr ⟨h, rfl⟩⟩
   | n + 1, s, ⟨t, ht, hw⟩ =>
@@ -282,10 +275,10 @@ def Book.valueIn (b : Book) (d : PartialModel) (i : Nat) (digits : Nat) : Option
 def placeDigits : Nat := 16
 def valueDigits : Nat := 8
 
-/-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
+/-- The bytes of the one file that falls under the word, each with where it stands in the model. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
-def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (ByteArray × PartialModel × Array Record) := do
+def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Array (Nat × Nat) × PartialModel × Array Record) := do
   let b := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
@@ -385,7 +378,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Byt
     chained (next (.con place [set .no, on (.word place)])) place (on (above 2)) digits
     chained (next (.con place [set .some])) place (set .no) digits
     chained (next (.con place [set .some])) place (on (next (above 3))) digits
-  return (⟨told.map fun (_, v, _) => v.toUInt8⟩, d, facts)
+  return (told.map (·.2), d, facts)
 
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.

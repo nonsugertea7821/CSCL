@@ -68,3 +68,4 @@ settled_layers = record { saying(must(evaluation { relied_by(conclusion, _) }[al
 settled_guards = record { saying(must(law { guards(_, register) }[all] : law { governs(_, domain { conceptualizes(_, abstraction) }) })) }
 release_based  = interpretation { because(proof_first), saying(must(release[all] : release { waits_for(_, settled_proofs), waits_for(_, settled_layers), waits_for(_, settled_guards) })) }
 never_falsified = report { because(cases_split), saying(law[1..] : law { falsifies[0](_, proof) }) }
+bytes_attested = report { because(attested_told), meeting(attested_told), saying(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) }) }
