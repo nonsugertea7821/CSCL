@@ -1,6 +1,7 @@
 import Text.Exchange.Order.Attester
 import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
+import Text.Exchange.Order.Profiler
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Watcher
 
@@ -576,16 +577,6 @@ def jumpChain (n : Nat) : List (String × String) × List String :=
    each.flatMap fun i =>
     [s!"goes_{i + 1} = assembly.hop \{ assembly.before(skip{i}, _) }[all] : assembly.hop \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_assembly.hop, _) }) }) }"])
 
-/-- What was last laid down of the cost of reading a domain. -/
-def latestAllocations (name : String) : IO (Option Nat) := do
-  let files := (← (← cacheDir).readDir).filter (·.path.extension == some "cost")
-  let mut last : Option (IO.FS.SystemTime × Nat) := none
-  for f in files do for l in ← IO.FS.lines f.path do
-    if l.startsWith s!"[COST] of:domain:{name} / " then if let some n := (between "allocations:" " /" l).bind (·.toNat?) then
-      let t := (← f.path.metadata).modified
-      if last.all fun (u, _) => !decide (t < u) then last := some (t, n)
-  return last.map (·.2)
-
 /-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
 much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
 the square is 200. Both have their ceilings, in cases/expectation/bound/growth.txt. -/
@@ -602,7 +593,7 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
     let gave := (← ran (place / s!"{own}.out") []).map (·.2.toNat)
     if gave != some gives then out := out.push s!"[FAIL] growth:{own} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:write"
-    let some forReading ← latestAllocations own | return out.push s!"[FAIL] growth:{own} / code:not_counted / of:read"
+    let forReading ← match ← allocationsOf (at' / own) with | .ok n => pure n | .error m => return out.push m
     found := found.push (forReading, forWriting)
   let limits := (← IO.FS.lines ("cases" / "expectation" / "bound" / "growth.txt")).map (·.splitOn " ")
   for (kind, l) in [("read", found.map (·.1)), ("write", found.map (·.2))] do

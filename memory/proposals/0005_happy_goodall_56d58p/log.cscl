@@ -1,7 +1,15 @@
 rewrites = morphism(technique, program)
+translates = morphism(program, domain)
 mutating_technique = technique { rewrites(_, program) }
 
 instructions_counted = report { because(counting_misses), saying(technique[1..] : technique { estimates(_, quantity { incurs(evaluation, _) }) }) }
 refuting_altered = report { because(refuting_repeated), saying(evaluation { rechecks(_, model { refutes(_, law) }) }[1..] : evaluation { revisits(_, law) }) }
 mutating_heeded = interpretation { because(mutation_told), saying(must(mutating_technique[all] : technique { examines(record { cites(_, evidence) }, _) })) }
 mutating_examined = report { because(mutating_heeded), saying(live_claim[1..] : claim { recites(_, limitation { satisfies[0](mutating_technique, _) }) }) }
+mutants_offered = report { because(mutation_told), saying(mutating_technique[1..] : technique { rewrites(_, program) }) }
+translation_wanted = interpretation { because(mutation_told), saying(must(program { mutates(tool, _) }[all] : program { translates(_, domain) })) }
+translation_told = aim { because(translation_wanted), saying(must(program { mutates(tool, _) }[all] : program { translates(_, domain) })) }
+measured_alone = interpretation { because(growth_told), saying(must(costing[all] : technique { populates[0](_, cache) })) }
+measured_cold = report { because(measured_alone), saying(costing[1..] : technique { populates[0](_, cache) }) }
+cache_wanted = interpretation { because(measured_alone), saying(must(cache[all] : cache { keyed_by(_, input) })) }
+cache_told = aim { because(cache_wanted), saying(must(cache[all] : cache { keyed_by(_, input) })) }

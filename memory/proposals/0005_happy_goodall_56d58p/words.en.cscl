@@ -1,2 +1,3 @@
 verb rewrites "rewrite" s
 noun mutating_technique "mutator" of technique
+verb translates "translate" s

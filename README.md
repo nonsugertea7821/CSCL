@@ -150,6 +150,8 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | 命令 | すること |
 |---|---|
 | `sh cscl/run.sh domain 領域` | 領域を読んで確かめる |
+| `sh cscl/run.sh cost 領域 …` | 領域を読むのに要る割り当ての回数を、前の結果を使わずに数える |
+| `sh cscl/run.sh mutate ファイル 定義 [出力先]` | 本体の定義を 1 か所変えた候補を挙げる。答えが同じかも速いかも、ここでは確かめない |
 | `sh cscl/run.sh profile 領域 …` | 領域を読むのに実行した命令の数を数える |
 | `sh cscl/run.sh domain 領域 en 'why "文"'` | その文が何から出るか。出なければ、そうならない例 |
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
