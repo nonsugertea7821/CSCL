@@ -1,3 +1,5 @@
+substantiates = morphism(proof, program)
+ratifies = morphism(kernel, proof)
 expands = morphism(evaluation, form)
 relied_by = morphism(conclusion, evaluation)
 guards = morphism(law, register)
@@ -47,3 +49,6 @@ layers_opened = report { because(layers_relied), saying(evaluation[1..] : evalua
 registers_joined = report { because(sharing_reached), saying(law { guards(_, register) }[1..] : law { governs[2..](_, domain) }) }
 registers_alone = interpretation { because(border_told), saying(must(law { guards(_, register) }[all] : law { governs[1](_, domain) })) }
 registers_parted = report { because(registers_alone), saying(law { guards(_, register) }[1..] : law { governs[1](_, domain) }) }
+program_attested = interpretation { because(purpose), saying(must(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) })) }
+attested_told = aim { because(program_attested), saying(must(program[all] : program { substantiates(proof { ratifies(kernel, _) }, _) })) }
+unattested = report { because(program_attested), saying(program[1..] : program { substantiates[0](proof, _) }) }

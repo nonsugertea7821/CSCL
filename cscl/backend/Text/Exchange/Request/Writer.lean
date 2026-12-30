@@ -344,6 +344,9 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
       let against := looks.filterMap fun (c, l) => if l.get then some c else none
       let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
       fail s!"code:does_not_hold / of:{r.name.said}{against} / thing:[{", ".intercalate its}]"
+  -- What is left open is no less refused: else it would be written as if all that is laid down held of it.
+  let undecided := facts.filter fun r => b.holdsIn d r.what == none
+  unless undecided.isEmpty do fail s!"code:not_seen_to_hold / of:{names undecided}"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
   for w in if places.row == values.row then [places] else [places, values] do
