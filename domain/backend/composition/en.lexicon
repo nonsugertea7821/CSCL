@@ -1,0 +1,16 @@
+noun source "source"
+noun line "line"
+noun word "word"
+noun level "level"
+noun relation "relation"
+noun law "law"
+noun dictionary "dictionary"
+noun import "import"
+noun telling "telling" of line
+verb stands_in "stand" s before in
+verb imports "import" s
+verb follows "follow" s
+verb nests "nest" s
+verb repeats "repeat" s
+verb narrows "narrow" s
+verb interprets "interpret" s

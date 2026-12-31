@@ -96,8 +96,19 @@ error: [FAIL] norm:kernel_told / of:3 / not_so:1 / such_as:[kernel:os]
 error: [FAIL] norm:byte_told / of:1 / not_so:1 / such_as:[file]
 error: [FAIL] norm:seam_told / of:36 / not_so:4 / such_as:[law:file.odd_seam, law:os.one_request, law:os.one_os, law:os.handed]
 error: [FAIL] norm:nested_told / of:3 / not_so:1 / such_as:[directory:stray]
-[OPEN] norm:codifying_told / of:32 / not_so:24 / such_as:[file_told, backend_parted, suppose_told, unobserved_told, core_told, manifest_told, trial_told, delta_told, clash_told, graduation_told, cost_told, clock_told, run_told, manifest_bare, import_told, ties_told, nesting_told, sequence_told, attested_told, cases_told, equal_told, false_told, dictionary_told, runs_agreed]
-[OPEN] norm:all_checkable / of:86 / not_so:75 / such_as:[change_told, change_runs, file_told, command_bytes, free_text, self_built, place_safe, failure_told, guide_told, backend_parted, release_told, suppose_told, idle_told, unobserved_told, sorting_told, type_told, core_told, shield_told, verify_told, manifest_told, order_told, trial_told, twin_told, delta_told, route_told, usual_told, processor_told, relay_told, practice_told, clash_told, graduation_told, scale_told, breadth_told, cost_told, derived_told, clock_told, run_told, release_run, manifest_bare, speed_told, pattern_told, example_told, growth_told, ceiling_told, import_told, border_told, bits_told, ties_told, title_told, axis_told, checker_told, machine_told, rephrase_told, search_told, register_told, editor_told, spreadsheet_told, mutation_told, trials_told, translation_told, cache_told, nesting_told, sequence_told, sharing_told, layers_told, attested_told, cases_told, equal_told, false_told, dictionary_told, revision_told, runs_agreed, outcome_told, supplier_told, partition_told]
+[OK] norm:import_told
+[OK] norm:nesting_told
+[OK] norm:sequence_told
+[OK] norm:dictionary_told
+error: [FAIL] norm:import_told / of:3 / not_so:1 / such_as:[domain/box/box.cscl:4]
+error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box.cscl:3]
+error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
+[OK] norm:clock_told / of:90 / not_so:0
+[OK] norm:backend_parted / of:72 / not_so:0
+[OK] norm:trial_told / of:56 / not_so:0
+[OK] norm:codifying_told / of:32 / not_so:0
+[OPEN] norm:all_checkable / of:86 / not_so:52 / such_as:[change_told, change_runs, command_bytes, free_text, self_built, place_safe, failure_told, guide_told, release_told, idle_told, sorting_told, type_told, shield_told, verify_told, order_told, twin_told, route_told, usual_told, processor_told, relay_told, practice_told, scale_told, breadth_told, derived_told, release_run, speed_told, pattern_told, example_told, growth_told, ceiling_told, border_told, bits_told, title_told, axis_told, checker_told, machine_told, rephrase_told, search_told, register_told, editor_told, spreadsheet_told, mutation_told, trials_told, translation_told, cache_told, sharing_told, layers_told, revision_told, outcome_told, supplier_told, partition_told, delta_due]
+[OK] norm:graduation_told / of:1 / not_so:0
 [OK] cases:110 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
@@ -221,7 +232,7 @@ error: file:shop/shop.cscl / line:8 / [FAIL] record:shown / code:contradicts / o
 [OK] record:went_round / some ticket which shows a secret is a ticket which posts to an output
 [INFO] facts:4 / hold_together:yes / size:2
 [OK] word:runnable / bytes:173 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:317 / vacuous:148
+[INFO] word:runnable / certified_laws:317 / equated:317 / vacuous:148
 [OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
 [OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"
 [OK] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 0"
@@ -303,11 +314,11 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] fault:parts.case / refused_at:cases_0
 [OK] fault:parts.copy / refused_at:holds_0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:317 / vacuous:177
+[INFO] word:runnable / certified_laws:317 / equated:317 / vacuous:177
 [OK] program:least / exits_with:42
 [OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows] / expected:[expectation/hello_linux, expectation/hello_windows]
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:332 / vacuous:170
+[INFO] word:runnable / certified_laws:332 / equated:332 / vacuous:170
 [OK] program:hello_linux / allocations_within:285000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/sequence / domains:[sequence]
@@ -320,10 +331,11 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_linux / dependency:standard/os/linux / domains:[linux, assembly_linux, executable_linux, os_linux]
 [INFO] manifest_of:hello_linux / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_linux / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
+[INFO] manifest_of:hello_linux / told_of_runs:[]
 [INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
 [INFO] program:hello_linux / exits_with:0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:332 / vacuous:170
+[INFO] word:runnable / certified_laws:332 / equated:332 / vacuous:170
 [OK] program:hello_linux / allocations_within:285000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/sequence / domains:[sequence]
@@ -336,11 +348,12 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_linux / dependency:standard/os/linux / domains:[linux, assembly_linux, executable_linux, os_linux]
 [INFO] manifest_of:hello_linux / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_linux / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
+[INFO] manifest_of:hello_linux / told_of_runs:[]
 [INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
 [INFO] untested:[] / untested_in:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
 [INFO] program:hello_linux / exits_with:7
 [OK] word:runnable / bytes:368 / determined:yes
-[INFO] word:runnable / certified_laws:315 / vacuous:173
+[INFO] word:runnable / certified_laws:315 / equated:315 / vacuous:173
 [OK] program:hello_windows / allocations_within:550000000
 [INFO] manifest_of:hello_windows / type:https://in-toto.io/Statement/v1 / subject:[hello_windows_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_windows / dependency:standard/sequence / domains:[sequence]
@@ -353,14 +366,17 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [INFO] manifest_of:hello_windows / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_windows / dependency:standard/os/windows / domains:[windows, assembly_windows, os_windows]
 [INFO] manifest_of:hello_windows / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
+[INFO] manifest_of:hello_windows / told_of_runs:[]
 [INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[] / interpretations_of:[assembly_portable, calling_assembly, os_calling, os_assembly, assembly_windows, os_windows]
 [INFO] untested:[] / untested_in:[assembly_portable, calling_assembly, os_calling, os_assembly, assembly_windows, os_windows]
 [FAIL] expectation:hello_linux/ends / code:differs / of:exitCode / wanted:0 / found:7
 [INFO] assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] attestation_of:hello_linux / subject:[hello_linux_7] / on:[environment] / against:[expectation/hello_linux/ends.json]
 [INFO] program:hello_linux / attested:FAILED
 [OK] expectation:hello_linux/ends
 [INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] attestation_of:hello_linux / subject:[hello_linux_7] / on:[environment] / against:[expectation/hello_linux/ends.json]
 [INFO] program:hello_linux / attested:PASSED
 [OPEN] command:test / code:not_run / made_for:windows/amd64 / here:linux/amd64
 [FAIL] command:test / code:not_all_run
@@ -371,7 +387,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 error: [FAIL] domain:hello_bare / code:norm_not_met / norm:rival_told / rests_on:[bits, file, os, os_assembly, hello]
 [INFO] domain:os / chosen:none / one_of:[os_linux, os_windows]
 [OK] word:runnable / bytes:137 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:317 / vacuous:177
+[INFO] word:runnable / certified_laws:317 / equated:317 / vacuous:177
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
@@ -382,7 +398,7 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.one_width
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:317 / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 129]
 [INFO] program:alone / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, hello_assembly.interpretation_2, hello_assembly.interpretation_3]
-[INFO] word:runnable / certified_laws:322 / vacuous:177
+[INFO] word:runnable / certified_laws:322 / equated:322 / vacuous:177
 [INFO] program:met / exits_with:0
 error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:hello.need_1 / certified_laws:321
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
@@ -391,14 +407,14 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
 [INFO] program:unborne / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.doubts_1, assembly_linux.doubts_3]
-[INFO] word:runnable / certified_laws:315 / vacuous:190
+[INFO] word:runnable / certified_laws:315 / equated:315 / vacuous:190
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / unclaimed:[assembly.settled] / assumptions:[assembly_linux.doubts_1, assembly_linux.doubts_3]
-[INFO] word:runnable / certified_laws:315 / vacuous:190
+[INFO] word:runnable / certified_laws:315 / equated:315 / vacuous:190
 [OK] program:unpromised / exits_with:42
 [INFO] facts:321 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:321 / vacuous:124
+[INFO] word:runnable / certified_laws:321 / equated:321 / vacuous:124
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
 [OK] program:echo / fed:long / given_back:same
@@ -424,7 +440,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
 [INFO] facts:322 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:322 / vacuous:104
+[INFO] word:runnable / certified_laws:322 / equated:322 / vacuous:104
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
 [OK] program:tell / told:9 / given_back:same
@@ -456,7 +472,7 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] facts:328 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:328 / vacuous:82
+[INFO] word:runnable / certified_laws:328 / equated:328 / vacuous:82
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
 [OK] program:pair / told:0 / given_back:""
@@ -509,7 +525,7 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / ce
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:318 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:319 / vacuous:158
+[INFO] word:runnable / certified_laws:319 / equated:319 / vacuous:158
 [INFO] program:told / exits_with:5
 [INFO] program:far_none / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1 / certified_laws:316 / against:[assembly_linux.mistrusts_1]
@@ -523,7 +539,7 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / ce
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly_linux.aimed_2 / certified_laws:316 / against:[assembly.next_one, assembly.next_two, assembly.exceeds_1, assembly.exceeds_4]
 [INFO] program:far_short / written:yes
 [OK] word:runnable / bytes:152 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:317 / vacuous:168
+[INFO] word:runnable / certified_laws:317 / equated:317 / vacuous:168
 [INFO] program:far_number / written:no
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing / certified_laws:316
 [INFO] program:far_home / written:no
@@ -534,7 +550,7 @@ error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / ce
 [FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing / certified_laws:319
 [INFO] program:far_closed / written:yes
 [OK] word:runnable / bytes:146 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:320 / vacuous:147
+[INFO] word:runnable / certified_laws:320 / equated:320 / vacuous:147
 [INFO] put_in:"stuck = login.locked" / file:login/login.cscl
 error: file:login/login.cscl / line:14 / [FAIL] code:own_domain_named / name:login.locked
 [INFO] put_in:"odd = state" / file:login_system/interpretation.cscl
@@ -555,3 +571,37 @@ error: file:bits/bits.cscl / line:24 / [FAIL] word:turns_to / code:ends_differ /
 error: file:login/login.cscl / line:14 / [FAIL] word:bits.zero / code:other_domain_named
 [INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }" / file:login_system/interpretation.cscl
 error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]
+[OK] norm:manifest_told / of:3 / not_so:0
+[OK] norm:manifest_bare / of:3 / not_so:0
+[OK] norm:ties_told / of:3 / not_so:0
+[OK] norm:file_told / of:15 / not_so:0
+[OK] norm:attested_told / of:15 / not_so:0
+[OK] norm:cases_told / of:15 / not_so:0
+[OK] norm:equal_told / of:4809 / not_so:0
+[OK] norm:false_told / of:26 / not_so:0
+[OK] norm:core_told / of:21 / not_so:0
+[OK] norm:unobserved_told / of:13 / not_so:0
+[OK] norm:suppose_told / of:12 / not_so:0
+[OK] norm:clash_told / of:5 / not_so:0
+[OK] norm:run_told / of:2 / not_so:0
+[OK] norm:runs_agreed / of:50 / not_so:0
+[OK] norm:cost_told / of:0 / not_so:0
+error: [FAIL] norm:cost_told / of:2 / not_so:2
+error: [FAIL] norm:clock_told / of:7 / not_so:1
+error: [FAIL] norm:backend_parted / of:72 / not_so:72
+error: [FAIL] norm:trial_told / of:2 / not_so:1
+error: [FAIL] norm:graduation_told / of:1 / not_so:1
+error: [FAIL] norm:manifest_told / of:2 / not_so:1 / such_as:[program:13]
+error: [FAIL] norm:manifest_bare / of:1 / not_so:1 / such_as:[manifest:program:1]
+error: [FAIL] norm:ties_told / of:1 / not_so:1 / such_as:[manifest:program:1]
+error: [FAIL] norm:file_told / of:2 / not_so:1 / such_as:[program:13]
+error: [FAIL] norm:attested_told / of:2 / not_so:1 / such_as:[program:1]
+error: [FAIL] norm:cases_told / of:2 / not_so:1 / such_as:[proof:10]
+error: [FAIL] norm:equal_told / of:3 / not_so:1 / such_as:[law:14:2]
+error: [FAIL] norm:false_told / of:1 / not_so:1 / such_as:[proof:10]
+error: [FAIL] norm:core_told / of:1 / not_so:1 / such_as:[refusal:9]
+error: [FAIL] norm:unobserved_told / of:1 / not_so:1 / such_as:[interpretation:7:box_crate]
+error: [FAIL] norm:suppose_told / of:1 / not_so:1 / such_as:[assumption:6:box.guess]
+error: [FAIL] norm:clash_told / of:1 / not_so:1 / such_as:[decision:12:one]
+error: [FAIL] norm:run_told / of:3 / not_so:3 / such_as:[told:5:result, run:8, departed:11]
+error: [FAIL] norm:runs_agreed / of:1 / not_so:1 / such_as:[command:11]

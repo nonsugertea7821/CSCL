@@ -86,6 +86,7 @@ noun command "command" of part
 noun runner "runner" of part
 noun cacher "cacher" of part
 noun loader "loader" of part
+noun surveyor "surveyor" of part
 noun noter "noter" of part
 noun designer "designer" of part
 noun founder "founder" of part

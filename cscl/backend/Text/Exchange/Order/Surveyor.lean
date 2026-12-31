@@ -1,0 +1,311 @@
+import Text.Exchange.Order.Loader
+
+/-! Looks at what stands in the repository and lays down what is seen as facts, which are held against the norms of the domains of the backend. Each
+norm that an aim comes to is held so: the facts are found here, and what is to be so is told by the norm alone. -/
+
+set_option autoImplicit false
+
+open Lean
+
+namespace Cscl
+
+/-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
+def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal"]
+
+/-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
+memory. One that was replaced is none any more. -/
+def aims (logs : Option (List System.FilePath) := none) : IO (Array String) := do
+  let mut told := #["thing tool command"]
+  let mut laws : List String := []
+  for d in enforced do
+    told := told ++ #[s!"thing domain:{d} domain", s!"line enforces tool domain:{d}"]
+    for l in toldIn d (← IO.FS.readFile (layoutAt.parent.getD "." / d / s!"{d}.cscl")) do if l.what == .claimed then
+      let n := (l.name.splitOn ".").getLastD ""
+      if laws.contains n then return #[s!"[FAIL] law:{n} / code:already_named"]
+      laws := n :: laws
+      told := told ++ #[s!"thing law:{n} law", s!"line governs law:{n} domain:{d}"]
+  let mut records : List (String × List String) := []
+  for f in ← logs.elim (memoryFiles "log.cscl") pure do
+    for l in toldIn "" (← IO.FS.readFile f) do if l.says.contains ".because" then records := (l.name, l.says) :: records
+  let rec after (w : String) : List String → List String
+    | a :: "(" :: b :: rest => if a == w then b :: after w rest else after w ("(" :: b :: rest)
+    | _ :: rest => after w rest
+    | [] => []
+  let gone := records.flatMap fun (_, says) => after ".replacing" says
+  let bare (n : String) : String := (n.drop 1).toString
+  let open' := records.reverse.filter fun (n, says) => says.head? == some ".aim" && !gone.contains n
+  for (n, _) in open' do
+    told := told.push s!"thing {bare n} aim"
+    if laws.contains (bare n) then told := told.push s!"line defined_as {bare n} law:{bare n}"
+  for (r, says) in records do for n in after ".meeting" says do if open'.any (·.1 == n) then
+    told := told ++ #[s!"thing report:{bare r}:{bare n} report", s!"line meets report:{bare r}:{bare n} {bare n}"]
+  -- The language is mature by one criterion: what the records that stand say of it, and those that stand no more do not.
+  told := told.push "thing language language"
+  let lines := records.filter fun (n, says) => !gone.contains n && says.contains ".criterion" && says.contains ".stipulates" && says.contains "must"
+  unless lines.isEmpty do
+    told := told ++ #["thing criterion criterion", "line graduates_by language criterion"]
+    for (n, _) in lines do told := told ++ #[s!"thing stipulated:{bare n} report", s!"line stipulates criterion stipulated:{bare n}"]
+  against "facts" "agenda" told
+
+/-- What of the domains of a library is seen from their names, their places and the words they use. A domain presumes a processor if it is `cpu` or
+`assembly`, or draws on one that does, over however many steps; that of a kernel has the name of the directory it stands in, in `os` or below. -/
+def dependences (library : System.FilePath) : IO (Array String) := do
+  let shelves' ← librariesFrom library
+  let mut told := #["thing processor processor"]
+  let mut all : Array (String × List Line) := #[]
+  for l in shelves' do
+    let name := l.fileName.getD ""
+    told := told.push s!"thing directory:{name} directory"
+    for d in ← suppliedBy l do
+      let n := d.fileName.getD ""
+      if all.any (·.1 == n) then return #[s!"[FAIL] domain:{n} / code:already_named"]
+      all := all.push (n, (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1)
+      told := told.push s!"thing {n} domain"
+      if n == name then
+        told := told.push s!"line displays directory:{name} {n}"
+        if l.components.contains "os" then told := told ++ #[s!"thing kernel:{n} kernel", s!"line portrays {n} kernel:{n}"]
+  for l in shelves' do for o in shelves' do if l.parent == some o then
+    told := told.push s!"line stands_within directory:{l.fileName.getD ""} directory:{o.fileName.getD ""}"
+  let of (w : String) : String := (w.splitOn ".").headD ""
+  let others (n : String) (l : Line) : List String := (l.words.map of).eraseDups.filter fun o => o != n && all.any (·.1 == o)
+  let drawn : Std.HashMap String (List String) := .ofList (all.toList.map fun (n, ls) => (n, (ls.flatMap (others n)).eraseDups))
+  let headless (n : String) : Bool := !all.any fun (o, _) => n.startsWith s!"{o}_"
+  let mut presuming := ["cpu", "assembly"]
+  for _ in all do for (n, _) in all do
+    if !presuming.contains n && (drawn.getD n []).any presuming.contains then presuming := n :: presuming
+  for (n, ls) in all do
+    -- What a law speaks of by a word that is defined in the same domain, it speaks of as well.
+    let mut meant : Std.HashMap String (List String) := {}
+    for l in ls do if l.what != .claimed then
+      meant := meant.insert l.name ((l.words ++ l.words.flatMap fun w => meant.getD w []).eraseDups)
+    for o in drawn.getD n [] do told := told.push s!"line draws_on {n} {o}"
+    for (o, _) in all do if n.startsWith s!"{o}_" then told := told.push s!"line headed_by {n} {o}"
+    if presuming.contains n then told := told.push s!"line presumes {n} processor"
+    if ls.any fun l => l.what != .claimed && l.name == s!"{n}.byte" then told := told ++ #[s!"thing byte:{n} byte", s!"line encloses {n} byte:{n}"]
+    for l in ls do if l.what == .claimed then
+      told := told ++ #[s!"thing law:{l.name} law", s!"line governs law:{l.name} {n}"]
+      let on := (((l.words ++ l.words.flatMap fun w => meant.getD w []).map of).eraseDups).filter fun o => all.any (·.1 == o)
+      if on.any fun o => presuming.contains o && (o != n || headless n) then told := told.push s!"line shifts processor law:{l.name}"
+      for o in on do if told.contains s!"thing kernel:{o} kernel" then
+        told := told.push s!"line sways kernel:{o} law:{l.name}"
+  against "facts" "dependence" told
+
+/-! ## What stands in the sources -/
+
+/-- How a statement is put together, seen from its parts: how deep its braces are nested, each sentence that is spoken of by itself, and along which
+morphisms it goes twice or more in a row, one right within the other and in the same direction. -/
+def putTogether (says : List String) : Nat × List String := Id.run do
+  -- What is open: a parenthesis with the morphism before it and the way it is gone, or a brace; with how deep it was before.
+  let mut opened : List (Option (String × Bool) × Nat) := []
+  let mut depth := 0
+  let mut deepest := 0
+  let mut last := ""
+  let mut row : List String := []
+  let mut rest := says
+  while !rest.isEmpty do
+    let w := rest.headD ""
+    rest := rest.drop 1
+    if w == "(" then
+      let way := rest.headD "" == "_"
+      if let some (some (r, v), _) := opened.find? (·.1.isSome) then if !r.isEmpty && r == last && v == way && !row.contains r then row := r :: row
+      opened := (some (last, way), depth) :: opened
+      if last.endsWith ".saying" then depth := 0; opened := (none, 0) :: opened.drop 1
+    else if w == "{" then
+      opened := (none, depth) :: opened
+      depth := depth + 1
+      deepest := max deepest depth
+    else if w == ")" || w == "}" then
+      depth := (opened.head?.map (·.2)).getD 0
+      opened := opened.drop 1
+    -- Only what stands right before a parenthesis is what it belongs to.
+    last := if w.contains '.' && w.length > 1 && !w.front.isDigit then w else ""
+  return (deepest, row)
+
+/-- The signs of the language that stand in a law, by the names they have in the dictionaries. -/
+def signsIn (says : List String) : List String := Id.run do
+  let mut found := if says.contains "{" then ["differentia"] else []
+  if says.contains "must" then found := "must" :: found
+  let mut rest := says
+  while !rest.isEmpty do
+    match rest with
+    | "[" :: more =>
+      let inner := "".intercalate (more.takeWhile (· != "]"))
+      found := (if inner == "all" then ["all"] else if inner == "0" then ["not"] else if inner.startsWith ".." then ["most"]
+        else if inner.endsWith ".." then ["least"] else ["least", "most"]) ++ found
+      rest := more
+    | "(" :: w :: "," :: v :: more =>
+      if w.startsWith "_" then found := "along" :: found
+      if v.startsWith "_" then found := "against" :: found
+      if [w, v].any fun x => !x.isEmpty && x.all Char.isDigit then found := "number" :: found
+      rest := v :: more
+    | _ :: more => rest := more
+    | [] => pure ()
+  return found.eraseDups
+
+/-- The morphism that one is told to be a species of, where a line tells no more than that: `follows = sequence.precedes(field, field)`. -/
+def Line.genusTaken (l : Line) : Option String := match l.says with
+  | g :: "(" :: _ => if g.contains '.' && !l.says.contains "{" && !l.says.contains ":" then some g else none
+  | _ => none
+
+/-- Does it take in a word of another domain, or one that a dictionary gives, and say no more? -/
+def Line.isTaken (ties : List String) (l : Line) : Bool :=
+  l.genusTaken.isSome || l.says.length == 1 && l.says.any fun w => ties.contains ((w.splitOn ".").getLastD "")
+
+/-- What is seen of the sources: how each statement is put together, and in which order they stand. -/
+def compositions (root : System.FilePath) : IO (Array String) := do
+  let mut files : Array (System.FilePath × String) := #[]
+  for d in ["library", "domain", "configuration", "memory"] do
+    if ← (root / d).pathExists then files := files ++ ((← filesBelow (root / d)).filter fun (f, _) => f.extension == some "cscl" && !(f.fileName.getD "").startsWith "words.")
+  let dictionaries := (← filesBelow "dict").filterMap fun (f, text) =>
+    let ties := (text.splitOn "\n").filterMap fun l => match l.splitOn " " with | k :: w :: "to" :: _ => if k == "tie" || k == "mean" then some w else none | _ => none
+    if ties.isEmpty then none else some (f.fileName.getD "", ties)
+  let given := dictionaries.toList.flatMap (·.2)
+  let mut told := dictionaries.map fun (n, _) => s!"thing dictionary:{n} dictionary"
+  let mut relations : List String := []
+  for k in List.range 12 do told := told.push s!"thing level:{k + 1} level"
+  for (f, text) in files do
+    let (dir, file) := ((f.parent.bind (·.fileName)).getD "", f.toString.replace " " "_")
+    told := told.push s!"thing {file} source"
+    let mut own : Option String := none
+    for (l, k) in (toldIn dir text).zipIdx do
+      let at' := s!"{file}:{k + 1}"
+      let (deep, row) := putTogether l.says
+      told := told ++ #[s!"thing {at'} line", s!"line stands_in {at'} {file}", s!"thing word:{at'} word"]
+      if l.what == .declared || l.isTaken given then
+        told := told.push s!"line imports {at'} word:{at'}"
+        if let some o := own then told := told.push s!"line follows {at'} {o}"
+        if let some r := l.genusTaken then
+          unless relations.contains l.name do relations := l.name :: relations; told := told.push s!"thing relation:{l.name} relation"
+          unless relations.contains r do relations := r :: relations; told := told.push s!"thing relation:{r} relation"
+          told := told.push s!"line narrows relation:{l.name} relation:{r}"
+      else own := some at'
+      for n in List.range deep do told := told.push s!"line nests word:{at'} level:{n + 1}"
+      for r in row do
+        unless relations.contains r do relations := r :: relations; told := told.push s!"thing relation:{r} relation"
+        told := told.push s!"line repeats word:{at'} relation:{r}"
+      if l.what == .claimed then
+        told := told.push s!"thing law:{at'} law"
+        for (n, ties) in dictionaries do
+          if (signsIn l.says).all fun s => (ties.filter (· == s)).length == 1 then told := told.push s!"line interprets dictionary:{n} law:{at'}"
+  against "facts" "composition" told
+
+/-! ## What the language is made of -/
+
+/-- What is seen of the backend itself: which part is done in which file, whether one looks at a clock, and whether what is told of the language rests on
+an example. -/
+def implementations (backend : System.FilePath := "backend") (sources : List System.FilePath := [".." / "library", ".." / "domain"]) : IO (Array String) := do
+  let mut told := #["thing clock clock"]
+  let clocks := ["mono" ++ "MsNow", "mono" ++ "NanosNow", "Std." ++ "Time", "Instant" ++ "::now", "System" ++ "Time"]
+  let files := (← filesBelow backend ["lean"]) ++ (← filesBelow ("tool" / "src") ["rs"])
+  for (f, text) in files do
+    told := told.push s!"thing {f} module"
+    if clocks.any fun w => (text.splitOn w).length > 1 then told := told.push s!"line reads {f} clock"
+  for l in toldIn "lean" (← IO.FS.readFile (layoutAt.parent.getD "." / "lean" / "parts.cscl")) do if l.what == .defined && l.says.head? == some "lean.part" && l.says.contains "lean.gives" then
+    let n := (l.name.splitOn ".").getLastD ""
+    told := told.push s!"thing part:{n} part"
+    for (f, _) in files do if f.fileName == some s!"{n.capitalize}.lean" && !f.components.contains "Test" then told := told.push s!"line done_by part:{n} {f}"
+  let examples := ((← filesBelow ("cases" / "input" / "integration")).filter (·.1.extension == some "cscl")).toList.flatMap fun (f, _) =>
+    [f.fileStem.getD "", (f.parent.bind (·.fileName)).getD ""]
+  let examples := examples.eraseDups.filter fun e => !["interpretation", "program", ""].contains e
+  for e in examples do told := told.push s!"thing example:{e} example"
+  for d in sources do for (f, text) in ← filesBelow d do if f.extension == some "cscl" then
+    told := told.push s!"thing {f} language"
+    let used := ((toldIn "" text).flatMap (·.words)).map fun w => (w.splitOn ".").headD ""
+    for e in examples do if used.contains e then told := told.push s!"line bolsters example:{e} {f}"
+  against "facts" "implementation" told
+
+/-! ## What came out -/
+
+/-- What stands in a line after a key, and the names in it where it is a row. -/
+def fieldOf (l key : String) : Option String := ((l.splitOn s!"{key}:")[1]?).map fun r => (r.splitOn " / ").headD ""
+def rowOf (l key : String) : List String :=
+  (((fieldOf l key).getD "").replace "[" "" |>.replace "]" "").splitOn ", " |>.filter (!·.isEmpty)
+
+/-- What is seen in what came out of the cases, each group from one of them: the programs that were written with what stands beside them, the runs, and
+what the backend refused. -/
+def rehearsals (groups : Array (Array String)) : IO (Array String) := do
+  let mut told := #["thing compiler compiler", "thing kernel kernel"]
+  let mut count := 0
+  let has (l w : String) : Bool := (l.splitOn w).length > 1
+  for group in groups do
+    let loose := group.any (has · "code:may_be_loose")
+    let mut program := ""
+    let mut supposed : List String := []
+    let mut subjects : List (String × String) := []
+    let mut read : List String := []
+    for l in group do
+      count := count + 1
+      let it := toString count
+      if l.startsWith "[OK] word:" && has l " / bytes:" then
+        program := s!"program:{it}"
+        supposed := rowOf l "assumptions"
+        told := told ++ #[s!"thing {program} program", s!"thing byte:{it} byte", s!"line consists_of {program} byte:{it}"]
+        for v in if loose then ["1", "2"] else ["1"] do told := told ++ #[s!"thing value:{it}:{v} value", s!"line worth byte:{it} value:{it}:{v}"]
+      else if has l " / certified_laws:" && has l "word:" && !program.isEmpty then
+        told := told ++ #[s!"thing proof:{it} proof", s!"line substantiates proof:{it} {program}"]
+        unless has l "uncertified:" do told := told.push s!"line ratifies kernel proof:{it}"
+        let (all, equated) := ((fieldOf l "certified_laws").bind (·.toNat?) |>.getD 0, (fieldOf l "equated").bind (·.toNat?) |>.getD 0)
+        for k in List.range all do
+          told := told ++ #[s!"thing law:{it}:{k} law", s!"line distinguishes proof:{it} law:{it}:{k}"]
+          if k < equated then told := told.push s!"line equates proof:{it} law:{it}:{k}"
+      else if has l "program:" && has l " / allocations_within:" then told := told.push s!"line publishes compiler {program}"
+      else if l.startsWith "[INFO] manifest_of:" then
+        let manifest := s!"manifest:{program}"
+        if has l " / subject:" then
+          told := told ++ #[s!"thing {manifest} manifest", s!"line covers {manifest} {program}"]
+          subjects := (rowOf l "subject").map (·, program) ++ subjects
+        else if has l " / dictionaries:" then
+          if (rowOf l "dictionaries").contains "cscl/dict/lean.cscl" then told := told ++ #[s!"thing dictionary:{it} dictionary", s!"line declares {manifest} dictionary:{it}"]
+        else if has l " / told_of_runs:" then
+          for r in rowOf l "told_of_runs" do told := told ++ #[s!"thing told:{it}:{r} run", s!"line attests {manifest} told:{it}:{r}"]
+        else if has l " / assumptions:" then
+          read := rowOf l "interpretations_of"
+          let there := rowOf l "assumptions"
+          for a in supposed do
+            told := told.push s!"thing assumption:{it}:{a} assumption"
+            if there.contains a then told := told.push s!"line lists {manifest} assumption:{it}:{a}"
+      else if l.startsWith "[INFO] untested:" then
+        let there := rowOf l "untested_in"
+        for i in read do
+          told := told.push s!"thing interpretation:{it}:{i} interpretation"
+          if there.contains i then told := told.push s!"line reveals compiler interpretation:{it}:{i}"
+      else if l.startsWith "[INFO] attestation_of:" then
+        told := told.push s!"thing run:{it} run"
+        for s in rowOf l "subject" do if let some p := subjects.lookup s then told := told.push s!"line observes run:{it} {p}"
+        for e in rowOf l "on" do told := told ++ #[s!"thing environment:{it}:{e} environment", s!"line occurs_in run:{it} environment:{it}:{e}"]
+        for e in rowOf l "against" do told := told ++ #[s!"thing expectation:{it}:{e} expectation", s!"line judged_by run:{it} expectation:{it}:{e}"]
+      else if has l "code:does_not_follow" || has l "code:no_case" then
+        told := told.push s!"thing refusal:{it} refusal"
+        if has l "certified_laws:" || has l "proved_by:" then told := told ++ #[s!"thing certificate:{it} certificate", s!"line vouches certificate:{it} refusal:{it}"]
+      else if has l "] fault:" && has l " / refused_at:" then
+        told := told ++ #[s!"thing proof:{it} proof", s!"thing law:{it} law", s!"line contradicts proof:{it} law:{it}"]
+        unless l.startsWith "[OK]" do told := told.push s!"line ratifies kernel proof:{it}"
+      else if has l "] command:" && has l " / as_told:" then
+        told := told.push s!"thing command:{it} command"
+        unless fieldOf l "cases" == fieldOf l "as_told" do told := told ++ #[s!"thing departed:{it} run", s!"line departs_from command:{it} departed:{it}"]
+      else if has l "code:clashes" then
+        let of := rowOf l "between"
+        for d in of do told := told ++ #[s!"thing decision:{it}:{d} decision", s!"line settles compiler decision:{it}:{d}"]
+        for d in of do for e in of do if d != e then told := told.push s!"line clashes decision:{it}:{d} decision:{it}:{e}"
+      else if has l " / unsettled:" then
+        for d in rowOf l "unsettled" do told := told ++ #[s!"thing decision:{it}:{d} decision", s!"line clashes decision:{it}:{d} decision:{it}:{d}"]
+  against "facts" "rehearsal" told
+
+/-- Whether what each answer took is confined, seen from what was laid down of it. How many there are is no matter of the backend: only what is not so is told. -/
+def costs (files : Array System.FilePath) : IO (Array String) := do
+  let ceilings ← ceilings
+  let mut told := ceilings.zipIdx.map fun (_, i) => s!"thing ceiling:{i} ceiling"
+  let mut seen : Std.HashSet String := {}
+  for f in files do for l in ← IO.FS.lines f do
+    let (of, found, size) := ((fieldOf l "of:domain").elim ((fieldOf l "of").getD "") (s!"domain:{·}"), (fieldOf l "allocations").bind (·.toNat?), ((fieldOf l "words").bind (·.toNat?)).getD 0)
+    let there := ceilings.zipIdx.filter (·.1.1 == of)
+    let there := if there.isEmpty && of.startsWith "domain:" then ceilings.zipIdx.filter (·.1.1 == "domain:other") else there
+    let within := there.filter fun ((_, base, each), _) => found.any (· ≤ base + each * size)
+    let key := s!"{of}:{within.map (·.2)}"
+    if seen.contains key then continue
+    seen := seen.insert key
+    told := told.push s!"thing evaluation:{key.replace " " ""} evaluation"
+    for (_, i) in within do told := told.push s!"line confines ceiling:{i} evaluation:{key.replace " " ""}"
+  return (← against "facts" "rehearsal" told).filter failed
+
+end Cscl

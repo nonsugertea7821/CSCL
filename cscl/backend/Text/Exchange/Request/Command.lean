@@ -260,6 +260,10 @@ elab "#renamings " f:str " by " d:str : command => do
         let allocated := (← allocations) - before
         -- The kernel looks at all of it once more: only what it bears out is written.
         let (left, vacuous) ← certify (← known w) model facts (some (ms[0]!, ms[1]!, ms[2]!)) bytes
+        -- The theorems by which a law is what the kernel has run, in both directions.
+        let borne := (← getEnv).constants.map₂.foldl (init := ({} : NameSet)) fun s n c =>
+          if n.getPrefix != .anonymous && (`Cscl.Certified).isPrefixOf n && n.getString!.startsWith "law_" then (c.type.iff?.bind (·.1.constName?)).elim s s.insert else s
+        let equated := (facts.filter fun f => borne.contains f.name).size
         if faulty.isSome then refusals (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
         IO.FS.writeBinFile o.getString ⟨bytes.map (·.1.toUInt8)⟩
         let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
@@ -269,7 +273,7 @@ elab "#renamings " f:str " by " d:str : command => do
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
         logInfo m!"[INFO] word:{w.getId} / allocations:{allocated}"
         let without := if left.isEmpty then "" else s!" / uncertified:[{", ".intercalate (left.toList.map (·.said))}]"
-        logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / vacuous:{vacuous.size}{without}"
+        logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / equated:{equated} / vacuous:{vacuous.size}{without}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
           let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"

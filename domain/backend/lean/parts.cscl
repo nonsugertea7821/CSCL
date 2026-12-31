@@ -71,6 +71,7 @@ command   = part { takes(source), gives(request) }
 runner    = part { takes(order), gives(text) }
 cacher    = part { takes(order), takes(text), gives(text) }
 loader    = part { takes(order), takes(domain), gives(text) }
+surveyor  = part { takes(order), takes(source), takes(text), gives(refusal) }
 noter     = part { takes(order), gives(statement) }
 designer  = part { takes(order), gives(source) }
 founder   = part { takes(order), gives(domain) }

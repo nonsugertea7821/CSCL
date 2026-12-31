@@ -3,6 +3,7 @@ import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Profiler
 import Text.Exchange.Order.Publisher
+import Text.Exchange.Order.Surveyor
 import Text.Exchange.Order.Watcher
 
 /-! Lays the domains of this repository and those under cases/input/integration/analysis/reading/login beside one another, reads them, and asks of them what they are for: what
@@ -123,6 +124,9 @@ def checkedManifest (name : String) (file : Path) : IO (Array String) := do
   let ties := each (at' said ["dictionaries"])
   if ties.isEmpty || ties.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "dictionary_without_digest"
   out := out.push s!"[INFO] manifest_of:{name} / dictionaries:{inRow (ties.map (at' · ["name"]))}"
+  -- That it was run and what came of it is told elsewhere: a manifest is of the file alone.
+  let runs := (["result", "passedTests", "failedTests", "configuration"].filter fun k => (said.getObjVal? k).toOption.isSome)
+  out := out.push s!"[INFO] manifest_of:{name} / told_of_runs:[{", ".intercalate runs}]"
   return out.push s!"[INFO] manifest_of:{name} / sources:{inRow (named (at' said ["sources"]))} / unclaimed:{inRow (each (at' said ["unclaimed"]))} / assumptions:{inRow (each (at' said ["assumptions"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
 
 /-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/
@@ -171,7 +175,14 @@ def made (place : Path) : IO (Array String) := do
     let said ← again ["test", (dir / "configuration" / settled).toString, file.toString]
     let result := (← (try some <$> IO.FS.readFile (attestationOf file) catch _ => pure none)).bind fun t => (Json.parse t).toOption
     let told := (result.bind fun j => ((j.getObjVal? "predicate").bind (·.getObjValAs? String "result")).toOption).getD "none"
-    return said.push s!"[INFO] program:{settled} / attested:{told}"
+    -- What it says it is of: the file, the system it ran on, and what it was held against.
+    let field (j : Json) (k : String) : Json := (j.getObjVal? k).toOption.getD .null
+    let names (j : Json) : List String := (j.getArr?.toOption.getD #[]).toList.filterMap fun x => (x.getObjValAs? String "name").toOption
+    let seen := result.map fun j =>
+      let on := names (field (field j "predicate") "configuration")
+      let row (l : List String) := s!"[{", ".intercalate l}]"
+      s!"[INFO] attestation_of:{settled} / subject:{row (names (field j "subject"))} / on:{row (on.filter (· == "environment"))} / against:{row (on.filter (· != "environment"))}"
+    return said ++ seen.toArray |>.push s!"[INFO] program:{settled} / attested:{told}"
   if !System.Platform.isWindows then
     out := out ++ (← tried "hello_linux")
     IO.FS.writeFile (expected / "ends.json") "{ \"exitCode\": 7 }\n"
@@ -224,7 +235,7 @@ def cacheInvalidation (place : Path) : IO (Array String) := do
     if ← file.pathExists then IO.FS.removeFile file
     let _ ← memoized of file (do IO.FS.writeFile file text; return #["[INFO] made"])
     IO.FS.readFile file
-  let key := s!"reused {← IO.monoNanosNow}"
+  let key := s!"reused {(← IO.getRandomBytes 8).toUInt64LE!}"
   let (a, b, c) := (← made "one" key, ← made "two" key, ← made "two" (key ++ "1"))
   return out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
 
@@ -527,6 +538,39 @@ def logged (place : Path) (of : String → Path) : IO (Array String) := do
     out := out.push s!"[INFO] logged:{name} / refused:{if bad.isEmpty then "no" else "yes"}" ++ bad
   return out
 
+/-- How many there are changes with every record: only what comes out of it is told. -/
+def uncounted (l : Array String) : Array String := l.map fun x => if x.startsWith "[OK]" then (x.splitOn " / of:").headD x else x
+
+/-- Sources of which each breaks one of the norms for how they are put together. -/
+def decomposed (place : Path) : IO (Array String) := do
+  let dir := place / "decomposed"
+  freshly dir
+  IO.FS.createDirAll (dir / "domain" / "box")
+  IO.FS.writeFile (dir / "domain" / "box" / "box.cscl") ("\n".intercalate ["box = object", "holds = morphism(box, box)",
+    "deep = box { holds(_, box { holds(_, box { holds(_, box { holds(_, box { holds(_, box) }) }) }) }) }", "late = object"] ++ "\n")
+  return (keep (← compositions dir) ["FAIL"]).map (·.replace s!"{dir}/" "")
+
+/-- One line for each norm for what comes out, which breaks it: every one of them has to be told of. -/
+def misrehearsed (place : Path) : IO (Array String) := do
+  let program := ["[OK] word:runnable / bytes:3 / determined:yes / assumptions:[box.guess]"]
+  let lines := program ++ ["[OK] program:box / allocations_within:1", "[INFO] manifest_of:box / type:x / subject:[box_1] / predicate:[y]", "[INFO] manifest_of:box / dictionaries:[cscl/dict/en.cscl]",
+    "[INFO] manifest_of:box / told_of_runs:[result]", "[INFO] manifest_of:box / sources:[box] / unclaimed:[] / assumptions:[] / interpretations_of:[box_crate]", "[INFO] untested:[] / untested_in:[]",
+    "[INFO] attestation_of:box / subject:[box_1] / on:[] / against:[ends]", "error: [FAIL] why:x / code:does_not_follow / case:[]", "[FAIL] fault:byte / refused_at:none",
+    "[OK] command:popping / cases:5 / as_told:4", "[INFO] of:standing / reconciled:10 / unsettled:[one]"]
+  let halfway := ["[INFO] word:runnable / certified_laws:3 / equated:2 / vacuous:0", "error: [FAIL] word:runnable / code:may_be_loose"]
+  let short (l : Array String) := (keep l ["FAIL"]).map fun x => (x.splitOn " / such_as:").headD x
+  -- An answer that took more than it may, one for which nothing is told, a file that looks at the clock and does no part, a language that rests on an
+  -- example, and a memory in which nothing is told of when the language is mature.
+  let dir := place / "misrehearsed"
+  freshly dir
+  IO.FS.createDirAll (dir / "backend")
+  IO.FS.writeFile (dir / "slow.cost") "[COST] of:ask / allocations:999999999999 / words:1\n[COST] of:nothing / allocations:1 / words:1\n"
+  IO.FS.writeFile (dir / "backend" / "Stray.lean") s!"def now := IO.{"mono"}MsNow\n"
+  IO.FS.writeFile (dir / "leaning.cscl") "odd = login.state\n"
+  IO.FS.writeFile (dir / "log.cscl") "kept = report { because(purpose), saying(box) }\n"
+  let rest := short (← costs #[dir / "slow.cost"]) ++ short (← implementations (dir / "backend") [dir]) ++ short (← aims (some [dir / "log.cscl"]))
+  return rest ++ keep (← rehearsals #[lines.toArray, (program ++ halfway ++ ["[OK] program:crate / allocations_within:1"]).toArray]) ["FAIL"]
+
 /-- The dependences of a library in which each norm that is reached is broken once: every one of them has to be told of. -/
 def entangled (place : Path) : IO (Array String) := do
   let dir := place / "entangled"
@@ -658,7 +702,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
-     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, aims,
+     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, aims,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
@@ -681,6 +725,10 @@ def rehearse (place : Path) : IO (Array String) := do
   let outs ← tasks.mapM fun t => do match ← IO.wait t with
     | .ok l => pure l
     | .error e => pure #[s!"[FAIL] code:part_failed / said:{toString e}"]
-  return outs.toArray.flatten
+  -- What came out is itself held against the norms for it; so are the decisions, those of the case that clash and those of the memory.
+  let unit : Path := "cases" / "input" / "unit"
+  let clashing ← shaped ["dict" / "ja.cscl", "dict" / "lean.cscl"] [unit / "reconcile.cscl"] [unit / "reconcile.ja.cscl"] " reconcile standing"
+  let more ← rehearsals (outs ++ [clashing, ← reconciled []]).toArray
+  return outs.toArray.flatten ++ more ++ (← misrehearsed place)
 
 end Cscl

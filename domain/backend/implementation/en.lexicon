@@ -1,0 +1,8 @@
+noun module "module"
+noun part "part"
+noun clock "clock"
+noun language "language"
+noun example "example"
+verb reads "read" s
+verb done_by "done" done before by
+verb bolsters "bolster" s

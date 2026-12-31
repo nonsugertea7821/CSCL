@@ -1,0 +1,46 @@
+program, manifest, run, environment, expectation = object
+interpretation, assumption, decision, command = object
+dictionary, compiler, evaluation, ceiling = object
+proof, kernel, law, refusal, certificate = object
+byte, value = object
+
+publishes   = morphism(compiler, program)
+covers      = morphism(manifest, program)
+attests     = morphism(manifest, run)
+declares    = morphism(manifest, dictionary)
+consists_of = morphism(program, byte)
+worth       = morphism(byte, value)
+substantiates = morphism(proof, program)
+ratifies    = morphism(kernel, proof)
+distinguishes, equates, contradicts = morphism(proof, law)
+vouches     = morphism(certificate, refusal)
+tests       = morphism(run, interpretation)
+reveals     = morphism(compiler, interpretation)
+lists       = morphism(manifest, assumption)
+clashes     = morphism(decision, decision)
+settles     = morphism(compiler, decision)
+observes    = morphism(run, program)
+occurs_in   = morphism(run, environment)
+judged_by   = morphism(run, expectation)
+departs_from = morphism(command, run)
+confines    = morphism(ceiling, evaluation)
+
+ratified = proof { ratifies(kernel, _) }
+sound    = byte { worth[1](_, value) }
+tried    = run { observes[1](_, program), occurs_in[1](_, environment), judged_by(_, expectation) }
+
+manifest_told   = program { publishes(compiler, _) }[all] : program { covers(manifest, _) }
+manifest_bare   = manifest[all] : manifest { attests[0](_, run) }
+ties_told       = manifest[all] : manifest { declares(_, dictionary) }
+file_told       = program[all] : program { consists_of(_, sound) }
+attested_told   = program[all] : program { substantiates(ratified, _) }
+cases_told      = ratified[all] : proof { distinguishes(_, law) }
+equal_told      = law { distinguishes(ratified, _) }[all] : law { equates(proof, _) }
+false_told      = proof { contradicts(_, law) }[all] : proof { ratifies[0](kernel, _) }
+core_told       = refusal[all] : refusal { vouches(certificate, _) }
+unobserved_told = interpretation { tests[0](run, _) }[all] : interpretation { reveals(compiler, _) }
+suppose_told    = assumption[all] : assumption { lists(manifest, _) }
+clash_told      = decision { clashes(_, decision) }[all] : decision { settles(compiler, _) }
+run_told        = run[all] : tried
+runs_agreed     = command[all] : command { departs_from[0](_, run) }
+cost_told       = evaluation[all] : evaluation { confines[1](ceiling, _) }

@@ -27,7 +27,7 @@ def joinedInputs (parts : List String) : String := String.join (parts.map fun s 
 
 /-- A file is there whole or not at all, whoever else lays it down. -/
 def atomicWrite (file : System.FilePath) (bytes : ByteArray) : IO Unit := do
-  let new := file.addExtension s!"{← IO.monoNanosNow}_{← IO.Process.getPID}"
+  let new := file.addExtension s!"{← IO.Process.getPID}_{(← IO.getRandomBytes 8).toUInt64LE!}"
   IO.FS.writeBinFile new bytes
   IO.FS.rename new file
 

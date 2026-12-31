@@ -53,12 +53,12 @@ def toldIn (domain text : String) : List Line :=
     | _ => []
 
 /-- The files below a directory, by their path. -/
-partial def filesBelow (dir : System.FilePath) : IO (Array (System.FilePath × String)) := do
+partial def filesBelow (dir : System.FilePath) (endings : List String := ["cscl", "lexicon"]) : IO (Array (System.FilePath × String)) := do
   let mut found := #[]
   for f in (← dir.readDir).qsort (·.fileName < ·.fileName) do
     if f.fileName.startsWith "." then continue
-    if ← f.path.isDir then found := found ++ (← filesBelow f.path)
-    else if ["cscl", "lexicon"].any (f.path.extension == some ·) then found := found.push (f.path, ← IO.FS.readFile f.path)
+    if ← f.path.isDir then found := found ++ (← filesBelow f.path endings)
+    else if endings.any (f.path.extension == some ·) then found := found.push (f.path, ← IO.FS.readFile f.path)
   return found
 
 /-- The same as git has them in a version. -/

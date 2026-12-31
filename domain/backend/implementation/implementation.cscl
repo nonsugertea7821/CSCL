@@ -1,0 +1,9 @@
+module, part, clock, language, example = object
+
+reads    = morphism(module, clock)
+done_by  = morphism(part, module)
+bolsters = morphism(example, language)
+
+clock_told     = module[all] : module { reads[0](_, clock) }
+backend_parted = part[all] : part { done_by[1](_, module) }
+trial_told     = language[all] : language { bolsters[0](example, _) }
