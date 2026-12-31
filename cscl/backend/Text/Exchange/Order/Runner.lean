@@ -57,11 +57,25 @@ def again (words : List String) : IO (Array String) := do
 /-- What it took to answer is for the one who watches over the backend, not for whoever asks: it is laid down beside what is kept. -/
 def costFile (text : String) : IO System.FilePath := return (← cacheDir) / s!"{hash text}.cost"
 
+/-- So many sources are read at a time, by whomever: each takes most of a gigabyte, and more of them than there are processors are not done sooner. -/
+def readAtOnce : Nat := 6
+
+/-- Waits until fewer than that many are read, and does it. A place is held by the lock on a file, so it is free again also where the one that held it was ended. -/
+def withSemaphore {A : Type} (one : IO A) : IO A := do
+  let dir := (← cacheDir) / "turns"
+  IO.FS.createDirAll dir
+  let places ← (List.range readAtOnce).mapM fun i => IO.FS.Handle.mk (dir / toString i) .write
+  repeat
+    for h in places do if ← h.tryLock then
+      try return ← one finally h.unlock
+    IO.sleep 20
+  one
+
 /-- Each source is read by a process of its own. -/
 def run (text : String) (name : Name := `asked) (keep : Option System.FilePath := none) : IO (Array String) := IO.FS.withTempFile fun h f => do
   h.putStr text
   h.flush
-  let (cost, lines) := (← again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList)).partition (·.startsWith "[COST] ")
+  let (cost, lines) := (← withSemaphore (again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList))).partition (·.startsWith "[COST] ")
   IO.FS.createDirAll (← cacheDir)
   atomicWrite (← costFile text) (String.join (cost.toList.map (· ++ "\n"))).toUTF8
   return lines

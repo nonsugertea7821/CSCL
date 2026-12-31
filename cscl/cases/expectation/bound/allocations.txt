@@ -9,7 +9,7 @@ domain:cpu_assembly 110000000
 domain:login_system 75000000
 domain:shop 75000000
 domain:lean 75000000
-domain:cpu 46000000
+domain:cpu 61400000
 domain:echo 161000000
 domain:tell 160000000
 domain:portable 27000000
@@ -34,10 +34,10 @@ domain:jumps_8 244000000
 domain:hello_linux 75000000
 domain:executable_linux 37000000
 domain:os_linux 30000000
-domain:windows 7000000
-domain:os_assembly 7000000
+domain:windows 14900000
+domain:os_assembly 15200000
 domain:os_calling 6000000
-domain:os 6000000
+domain:os 14400000
 domain:hello 8000000
 domain:chain_128 21000000
 domain:chain_64 12000000

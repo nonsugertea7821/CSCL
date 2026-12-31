@@ -51,6 +51,11 @@ syntax (name := verbNumberEntry) &"verb " ident ppSpace str ident (&" before " i
 /-- One word of CSCL for one word of Lean. The notation has no words of its own: the marks do the joining, and what a word between
 them does is what the Lean word it is tied to does. -/
 syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
+/-- What a mark means: how many there are, that all of it holds, from which end a line is read. The meaning is a word of Lean. -/
+syntax (name := meaningEntry) &"mean " ident &" to " ident : cscl_entry
+initialize markMeanings : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
+def meaningRoles : List Name := [`some, `differentia, `least, `most, `along, `against]
 /-- What the mark that plays a part looks like. -/
 syntax (name := signEntry) &"sign " ident ppSpace str : cscl_entry
 initialize ties : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
@@ -169,6 +174,11 @@ def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
     if let some (w, l) := (ties.getState env).find? fun (w, l) => w == name || l == lean then
       throwError "[FAIL] entry:{key} / code:tied_twice / as:{w} / to:{l}"
     modifyEnv (ties.addEntry · (name, lean))
+  | ``meaningEntry =>
+    unless meaningRoles.contains name do throwError "[FAIL] entry:{key} / code:no_such_part"
+    let lean ← liftCoreM <| realizeGlobalConstNoOverload (stx.getArg 3)
+    if (markMeanings.getState env).any (·.1 == name) then throwError "[FAIL] entry:{key} / code:entry_twice"
+    modifyEnv (markMeanings.addEntry · (name, lean))
   | ``signEntry => newSign key (text 2)
   | ``nounEntry => own "noun" #[] (text 2); word (.noun (text 2))
   | ``particleEntry => own "particle" #[text 4] (text 2)

@@ -250,6 +250,6 @@ initialize declared : SimplePersistentEnvExtension Name (Array Name) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 
 /-- Up to this number each one is named, and contents are compared by trying the orders of the names. More are taken as a list. -/
-def namedLimit : Nat := 5
+def namedLimit : Nat := 4
 
 end Cscl

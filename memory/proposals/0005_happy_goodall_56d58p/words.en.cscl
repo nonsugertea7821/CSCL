@@ -1,0 +1,28 @@
+verb rewrites "rewrite" s
+noun mutating_technique "mutator" of technique
+verb translates "translate" s
+noun level "level" with plural
+noun relation "relation" with plural
+verb nests "nest" s
+verb repeats "repeat" s
+verb narrows "narrow" s
+verb blocks "block" s
+verb confined_to "confined" done before to
+verb disturbs "disturb" s
+verb guards "guard" s
+verb expands "expand" s
+verb relied_by "trusted" done before by
+verb substantiates "substantiate" s
+verb ratifies "ratify" es
+verb succeeds "succeed" s
+verb distinguishes "distinguish" es
+verb falsifies "falsify" ies
+verb interprets "interpret" s
+verb exhibits "exhibit" s
+verb fulfills "fulfill" s
+verb stacks_on "stack" s before on
+verb attaches "attach" es
+verb revises "revise" s
+verb paraphrases "paraphrase" s
+verb shapes "shape" s
+verb flags "flag" s

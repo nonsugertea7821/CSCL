@@ -1,6 +1,7 @@
 import Evidence.Model.Denier
 import Evidence.Reason.Prover
 import Text.Sayer
+import Text.Exchange.Request.Certifier
 
 /-! Takes a statement and gives the statements it follows from, and whether another set of them would do. -/
 
@@ -47,9 +48,13 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
   let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
   let less (ns : List Name) := near.filter fun r => !ns.contains r.name
-  let refuse (tries : Nat) : CommandElabM Unit := do
-    if let some d := b.without near none s tries then
-      throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+  -- A case is told apart from one that the kernel has seen to be one.
+  let notSo (d : PartialModel) : CommandElabM Unit := do
+    let told := match ← countermodel near s d with
+      | some (n, left) => s!"does_not_follow{certifiedIn n left}"
+      | none => "not_seen_to_follow"
+    throwError "[FAIL] why:\"{text}\" / code:{told} / case:[{", ".intercalate d.told}]"
+  let refuse (tries : Nat) : CommandElabM Unit := do if let some d := b.without near none s tries then notSo d
   -- Each is looked at for itself, so they are built at the same time.
   let each (rs : Array Record) (tries : Nat := 40) : CommandElabM (Array (Record × PartialModel)) := do
     let looks ← rs.mapM fun r => return (r, ← meteredTask fun _ => b.without (rs.filter (·.name != r.name)) (some r) s tries)
@@ -149,7 +154,7 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       let drop : BaseIO Unit := do IO.cancel whole.2; looks.forM fun (_, _, l) => IO.cancel l
       if wholeEnded then if let some d := whole.2.get then
         drop
-        throwError "[FAIL] why:\"{text}\" / code:does_not_follow / case:[{", ".intercalate d.told}]"
+        notSo d
       let cases := near.filterMap fun r => (ended.find? (·.1.name == r.name)).bind fun (_, _, l) => l.get.map (r, ·)
       open' := ended.size < looks.size || !wholeEnded
       -- The long proof is tried once, when many were built.

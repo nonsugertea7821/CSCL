@@ -70,7 +70,7 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) (out : List Term) : CommandEl
     let apart ← (pairs ys).mapM fun (a, b) => `($a ≠ $b)
     let body ← both ((← ys.mapM fun y => hits ⟨y.raw⟩) ++ apart)
     ys.foldrM (fun y b => `(∃ $y:ident, $b)) body
-  | .most n => if n > namedLimit then return ← `(¬ $(← many (n + 1))) else do
+  | .most n => if n + 1 > namedLimit then return ← `(¬ $(← many (n + 1))) else do
     let ys := vars (n + 1)
     let eqs ← (pairs ys).mapM fun (a, b) => `($a = $b)
     let one ← eqs.tail.foldlM (fun a b => `($a ∨ $b)) eqs.head!

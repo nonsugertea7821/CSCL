@@ -95,8 +95,10 @@ def settled : CommandElabM Bool := do
   for (i, r, _, g) in known do
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names (g.getD #[])}"
     modifyEnv (following.addEntry · r.name)
+  let found ← modelsFound.get
+  let altered (r : Record) (same : Array Record) := (found[toString r.name]?).bind fun (d, _) => (b.altered r.what d).find? (b.refutes same r.what)
   let looks ← l.mapM fun (i, r, same, _) => return (i, r, same, ← meteredTask fun _ =>
-    ((earlier[s!"¬ {r.name}"]?).filter (b.refutes same r.what)).orElse fun _ => (b.countermodel same r.what).orElse fun _ =>
+    ((earlier[s!"¬ {r.name}"]?).filter (b.refutes same r.what)).orElse fun _ => (altered r same).orElse fun _ => (b.countermodel same r.what).orElse fun _ =>
       if same.size ≤ 40 then b.without same none r.what else none)
   for (i, r, same, new) in looks do match new.get with
     | some d => countermodels.modify (·.insert s!"¬ {r.name}" d)

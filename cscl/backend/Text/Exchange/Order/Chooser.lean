@@ -3,9 +3,12 @@ import Text.Exchange.Order.Attester
 import Text.Exchange.Order.Designer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Loader
+import Text.Exchange.Order.Mutator
 import Text.Exchange.Order.Noter
+import Text.Exchange.Order.Profiler
 import Text.Exchange.Order.Publisher
 import Text.Exchange.Order.Tester
+import Text.Exchange.Order.Trier
 import Text.Exchange.Order.Watcher
 
 /-! The way in: from the line of a command to the part that does it. -/
@@ -31,11 +34,21 @@ def choose (o : Order) : IO UInt32 := do
   | "hear", _ => tell #[o.usage "language source,source words sentence ..."]
   | "try", p :: d :: more => tell (← try' (o.path p) (o.path d) more)
   | "try", _ => tell #[o.usage "source words [sentence ...]"]
+  | "mutate", [f, n] => tell (← mutate (o.path f) n none)
+  | "mutate", [f, n, d] => tell (← mutate (o.path f) n (some (o.path d)))
+  | "mutate", _ => tell #[o.usage "file definition [directory]"]
+  | "trial", c :: f :: n :: d :: more =>
+    if c == "cost" || c == "profile" then tell (← trial c (o.path f) n ((d :: more).map o.path)) else tell #[o.usage "cost|profile file definition directory ..."]
+  | "trial", _ => tell #[o.usage "cost|profile file definition directory ..."]
   | "note", [k, n, r, s] => tell (← note k n r s none)
   | "note", [k, n, r, s, m, a] => tell (← note k n r s (some (m, a)))
   | "note", _ => tell #[o.usage "kind name reason[,reason] sentence [relation record]"]
   | "new", [p] => tell (← found (o.path p) p)
   | "new", _ => tell #[o.usage "domain/name"]
+  | "cost", p :: more => tell (← cost ((p :: more).map o.path))
+  | "cost", _ => tell #[o.usage "directory [directory ...]"]
+  | "profile", p :: more => tell (← profile ((p :: more).map o.path))
+  | "profile", _ => tell #[o.usage "directory [directory ...]"]
   | "write", [p, f] => tell (← publish (o.path p) (o.path f))
   | "write", _ => tell #[o.usage "domain/name file"]
   | "test", [p, f] => tell (← attest (o.path p) (o.path f))
@@ -52,7 +65,7 @@ def choose (o : Order) : IO UInt32 := do
   | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
   | "domains", [out] => tell (← rehearse (o.path out))
   | "check", [] => tell (← test (".." / ".cache" / "check"))
-  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, design, domain, domains, hear, memory, new, note, observe, reconcile, test, try, write]"]
+  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, cost, design, domain, domains, hear, memory, mutate, new, note, observe, profile, reconcile, test, trial, try, write]"]
 
 end Cscl
 

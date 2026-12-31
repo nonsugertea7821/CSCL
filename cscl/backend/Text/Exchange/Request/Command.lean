@@ -8,6 +8,7 @@ import Text.Exchange.Request.Guesser
 import Text.Exchange.Request.Reconciler
 import Text.Exchange.Request.Shower
 import Text.Exchange.Request.Writer
+import Text.Exchange.Request.Certifier
 
 /-! `#shape`: takes what is asked for on the line of a command and has the other parts do it.
 
@@ -22,14 +23,14 @@ namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
   casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -148,7 +149,12 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
     -- What is taken for granted: nothing it is said of is of the domain that says it, and it does not follow.
     let supposing ← do
       let (b, given) : Book × Array Name := (entries.getState (← getEnv), following.getState (← getEnv))
-      let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix r.what && !given.contains r.name
+      let between : Std.HashSet Name := match laid with
+        | some l => match l.book.entry? (space ++ `interpretation) with
+          | some reading => .ofArray (l.claims.filterMap fun (c, _, _, i) => if l.is (.word reading.name) i then some c else none)
+          | none => {}
+        | none => {}
+      let taken := ((records.getState (← getEnv)).filter (!·.what.norm)).filter fun r => b.ofOthers r.name.getPrefix (between.contains r.name) r.what && !given.contains r.name
       pure (if taken.isEmpty then "" else s!" / assumptions:{names taken}")
     -- That no contradiction was found says little; a case in which all that is claimed holds, and is about something, says there is none.
     let facts := (records.getState (← getEnv)).filter (!·.what.norm)
@@ -169,6 +175,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         try withRef q <| do question (← shapeSaid s) catch e => logErrorAt q e.toMessageData
     -- What was seen: is there a case of it in which all that is claimed holds?
     let seen : Array (TSyntax `str) := (fs.map (·.getElems)).getD #[]
+    let left ← IO.mkRef refutingAtMost.2
     let mut refused : Array (Nat × Statement) := #[]
     let mut tried : Array Name := #[]
     let mut count := 0
@@ -195,7 +202,10 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
               match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
             let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
             let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
-            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:no_case{against}"
+            -- That none was found is told apart from that there is none: the second is proved.
+            let proof ← refutation left facts whole
+            let told := match proof with | some rs => s!"no_case{against} / proved_by:{names rs}" | none => s!"no_case_found{against}"
+            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:{told}"
             return (refused.push (count, s), tried ++ named.toArray)
         catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
@@ -234,16 +244,22 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         let before ← allocations
         let ms ← ms.mapM known
         unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
-        let bytes ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
+        let (bytes, model, facts) ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
         let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
-        IO.FS.writeBinFile o.getString bytes
+        let allocated := (← allocations) - before
+        -- The kernel looks at all of it once more: only what it bears out is written.
+        let (left, vacuous) ← certify (← known w) model facts (some (ms[0]!, ms[1]!, ms[2]!)) bytes
+        if faulty.isSome then refusals (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
+        IO.FS.writeBinFile o.getString ⟨bytes.map (·.1.toUInt8)⟩
         let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
         let b : Book := entries.getState (← getEnv)
         let none' := b.unpromised (← known w)
         let without := if none'.isEmpty then "" else s!" / unclaimed:[{", ".intercalate (none'.map (·.said))}]"
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
-        logInfo m!"[INFO] word:{w.getId} / allocations:{(← allocations) - before}"
+        logInfo m!"[INFO] word:{w.getId} / allocations:{allocated}"
+        let without := if left.isEmpty then "" else s!" / uncertified:[{", ".intercalate (left.toList.map (·.said))}]"
+        logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / vacuous:{vacuous.size}{without}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
           let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
@@ -253,7 +269,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
             let of := across.filter (·.2.1 == d.name)
             if of.isEmpty then none else some (Json.mkObj [("domain", d.name), ("laws", said (of.map (·.1)).toList)])
           let rests := Json.mkObj [("definition", toString w.getId), ("dependencies", Json.arr (l.libraries.map fun (n, on, _) => Json.mkObj [("name", n), ("domains", toJson on)])),
-            ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("assumptions", said granted.toList),
+            ("sources", toJson ((ds.filter (·.library.isNone)).map (·.name))), ("unclaimed", said none'), ("vacuous", said vacuous.toList), ("uncertified", said left.toList), ("assumptions", said granted.toList),
             ("interpretations", Json.arr laws)]
           logInfo m!"[MANIFEST] {rests.compress}"
       catch e => logErrorAt w e.toMessageData

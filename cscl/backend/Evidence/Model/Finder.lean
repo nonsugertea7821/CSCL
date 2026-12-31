@@ -29,10 +29,16 @@ theorem single_last {P F : Type} (lies ends : P → F → Prop) (B : P → Prop)
     (one : ∀ f x y, ends x f → ends y f → x = y) : ∀ f x y, B x → B y → lies x f → lies y f → x = y :=
   fun f x y bx b' lx ly => one f x y (told x f bx lx) (told y f b' ly)
 
+/-- The rules by which `Sight.single` can answer at all, with their places: one that says of all that there is one at most, or one that tells of
+something by what else goes to it. How many these are does not grow with a program, so they are chosen once and not at every question. -/
+def Sight.singling (b : Sight) (rules : List (Target × List Dif)) : List ((Target × List Dif) × Nat) := rules.zipIdx.filter fun ((s, ds), _) =>
+  (b.isWord s && ds.any fun (.mk q ..) => q.bounds.2.any (· ≤ 1)) || ds.any fun
+    | .mk q _ _ (.con _ [.mk q' _ true (.outer 1 _)]) | .mk q _ false (.con _ [.mk q' _ true (.con _ [.mk _ _ _ (.outer 2 _)])]) => 0 < q.bounds.1 && q'.bounds == (1, none)
+    | _ => false
+
 /-- Does it follow from the rules that one `t` at most goes to each thing by `r`? By `single_before` and `single_last`, whose premises have to be told by
-the rules as they stand. Given is by which rules. -/
-partial def Sight.single (b : Sight) (rules : List (Target × List Dif)) (r : Name) (t : Target) : Option (List Nat) := do
-  let numbered := rules.zipIdx
+the rules as they stand. Given is by which rules. `numbered`: what `Sight.singling` chooses of them. -/
+partial def Sight.single (b : Sight) (numbered : List ((Target × List Dif) × Nat)) (r : Name) (t : Target) : Option (List Nat) := do
   -- "Every piece is a piece which at most one piece precedes", said of all that there are.
   let oneAt (r : Name) (u : Bool) : Option Nat := do
     let (x, y) ← b.ends[r]?
@@ -72,6 +78,11 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
   let ss := ss.map (Target.joined one)
+  -- "Every register is coded as a number as which at most one register is coded": as nothing but registers is, that is told of the number.
+  let rules := rules ++ rules.flatMap fun (s, ds) => if !sight.isWord s then [] else ds.flatMap fun (.mk q r u t) => match t with
+    | .con _ es => if q.bounds.1 == 0 || !(b.flat t).2.all (fun x => es.any fun y => (Target.con .anonymous [x]).beq (.con .anonymous [y])) then [] else es.filterMap fun e@(.mk q' r' u' t') =>
+        if r == r' && u' == !u && q'.bounds.2 == some 1 && sight.isWord t' && (b.flat t').1 == (b.flat s).1 then some (.word (b.flat t).1, [e]) else none
+    | _ => []
   let most : List (Name × Bool × Target) := rules.flatMap fun ((_, ds) : Target × List Dif) => ds.filterMap fun ((.mk q r u t) : Dif) => if q.bounds.2 == some 1 then some (r, u, t) else none
   let plain : List (Name × Bool) := most.filterMap fun (r, u, t) => if sight.isWord t then some (r, u) else none
   let b : Sight := { sight with
@@ -84,11 +95,12 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
     if lack.isEmpty then none else some (.con g has, lack)
   let b := b.sorted rules
   -- Of what is told by where it lies, there may be one only by what the rules tell of its neighbours: then it need not be told.
+  let singling := if branching then [] else b.singling rules
   let further := if branching then [] else rules.flatMap fun (_, ds) => ds.filterMap fun (.mk _ _ _ t) => match t with
     | .con g es => es.findSome? fun e => match e with
       | .mk .some r false (.con _ [.mk .some r' true (.outer 2 _)]) =>
         let t := Target.con g (es.filter fun x => !(Target.con g [x]).beq (.con g [e]))
-        if r == r' && (b.kindOf t r true).isNone && (b.single rules r t).isSome then some (r, true, t) else none
+        if r == r' && (b.kindOf t r true).isNone && (b.single singling r t).isSome then some (r, true, t) else none
       | _ => none
     | _ => none
   let b := { b with once := b.once ++ further.toArray }

@@ -1,6 +1,8 @@
+import Evidence.Model.Decider
 import Evidence.Model.Joiner
 import Evidence.Model.Holder
 import Evidence.Reason.Solver
+import Text.Exchange.Request.Certifier
 
 /-! Takes a description of a file and writes the one file that falls under it.
 
@@ -46,14 +48,6 @@ theorem told_is_all {A : Type} (p : A → Prop) (place worth : A → Nat → Pro
   · exact absurd ⟨x :: l, by simp [hn], List.nodup_cons.mpr ⟨h, hd⟩, fun y hy =>
       (List.mem_cons.mp hy).elim (fun e => e ▸ hx) fun h => (hl y h).1⟩ most
 
-/-- A row of `n + 1` digits: what it rests on is one of `n`, and the last rests on none. -/
-def Wide {S : Type} (rests : S → S → Prop) : Nat → S → Prop
-  | 0, s => ¬ ∃ t, rests s t
-  | n + 1, s => ∃ t, rests s t ∧ Wide rests n t
-/-- The number that such a row stands for, the lowest digit first. -/
-def Worth {S : Type} (rests : S → S → Prop) (odd : S → Prop) : Nat → S → Nat → Prop
-  | 0, s, v => (odd s ∧ v = 1) ∨ (¬ odd s ∧ v = 0)
-  | n + 1, s, v => ∃ t w, rests s t ∧ Worth rests odd n t w ∧ ((odd s ∧ v = 2 * w + 1) ∨ (¬ odd s ∧ v = 2 * w))
 theorem worth_there {S : Type} (rests : S → S → Prop) (odd : S → Prop) : (n : Nat) → (s : S) → Wide rests n s → ∃ v, Worth rests odd n s v
   | 0, s, _ => (Classical.em (odd s)).elim (fun h => ⟨1, .inl ⟨h, rfl⟩⟩) fun h => ⟨0, .inr ⟨h, rfl⟩⟩
   | n + 1, s, ⟨t, ht, hw⟩ =>
@@ -282,10 +276,10 @@ def Book.valueIn (b : Book) (d : PartialModel) (i : Nat) (digits : Nat) : Option
 def placeDigits : Nat := 16
 def valueDigits : Nat := 8
 
-/-- The bytes of the one file that falls under the word. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
+/-- The bytes of the one file that falls under the word, each with where it stands in the model. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
 one thing is left. -/
-def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM ByteArray := do
+def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Array (Nat × Nat) × PartialModel × Array Record) := do
   let b := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
@@ -325,6 +319,8 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     if i < n then fail s!"code:told_twice / place:{i}"
   for r in facts do
     if b.holdsIn d r.what == some false then
+      -- That there is one is not so where there is none: no other law is against it.
+      unless r.what.all do fail s!"code:no_case / of:{r.name.said}"
       -- The first thing of which it does not hold, by the numbers that are told of it.
       let sight := b.sight
       let (s, t) := (b.deep r.what.subject, b.deep r.what.says)
@@ -343,7 +339,14 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
         return left.all fun x => b.holdsIn e x.what != some false)
       let against := looks.filterMap fun (c, l) => if l.get then some c else none
       let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
-      fail s!"code:does_not_hold / of:{r.name.said}{against} / thing:[{", ".intercalate its}]"
+      -- That it does not hold there is told only once the kernel has seen it, together with those that do hold; another may be broken as well.
+      let refuted := match ← countermodel (facts.filter fun x => b.holdsIn d x.what == some true) r.what d with
+        | some (n, left) => s!"does_not_hold / of:{r.name.said}{certifiedIn n left}"
+        | none => s!"not_seen_to_hold / of:{r.name.said}"
+      fail s!"code:{refuted}{against} / thing:[{", ".intercalate its}]"
+  -- What is left open is no less refused: else it would be written as if all that is laid down held of it.
+  let undecided := facts.filter fun r => b.holdsIn d r.what == none
+  unless undecided.isEmpty do fail s!"code:not_seen_to_hold / of:{names undecided}"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
   for w in if places.row == values.row then [places] else [places, values] do
@@ -382,7 +385,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM Byte
     chained (next (.con place [set .no, on (.word place)])) place (on (above 2)) digits
     chained (next (.con place [set .some])) place (set .no) digits
     chained (next (.con place [set .some])) place (on (next (above 3))) digits
-  return ⟨told.map fun (_, v, _) => v.toUInt8⟩
+  return (told.map (·.2), d, facts)
 
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.

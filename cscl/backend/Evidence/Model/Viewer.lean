@@ -94,7 +94,17 @@ partial def Sight.countsDif (b : Sight) (d : PartialModel) (dif : Dif) (i : Nat)
   -- Of what a line goes to, where none is left to be built, it is seen which are not among them.
   let seen (_ : Unit) := (match t with | .lit _ => true | .word _ | .con .. => q == .no && !b.isWord t | _ => false) && d.isWhole i r u &&
     (d.at' i).all fun (r', u', j) => !(r' == r && u' == u) || b.fails d t j (i :: out)
-  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen () then
+  -- Or it is seen from the other end: those of which it is told are the ones a line from something spoken of already goes to, none more of them can
+  -- come, and of each it is told all that it goes to, which this is not among.
+  let without (x : Nat) := (d.isWhole x r !u || d.none'.contains (x, r, !u)) && !(d.at' x).contains (r, !u, i)
+  let seenFrom (_ : Unit) := q == .no && !b.isWord t && match t with
+    | .outer k _ => ((i :: out)[k]?).any without
+    | .con .. => (b.told t).any fun (.mk q r2 u2 t2) => match t2 with
+      | .outer (k + 1) _ => 0 < q.bounds.1 && !b.isGiven r2 && ((i :: out)[k]?).any fun o => d.isWhole o r2 !u2 &&
+          (d.at' o).all fun (r', u', x) => !(r' == r2 && u' == !u2) || without x
+      | _ => false
+    | _ => false
+  if sure && q.bounds.2.isSome && !(q == .no && d.none'.contains (i, r, u)) && !seen () && !seenFrom () then
     let some' ← (if q.bounds.1 == 0 then return false else b.countsDif d (.mk (.least q.bounds.1) r u t) i out sure)
     return some' && q.bounds.1 == 0
   let around ← if b.isNext r then do
@@ -171,6 +181,11 @@ partial def Sight.sure (b : Sight) (t : Target) : Bool := match t with
 partial def Sight.sureBy (b : Sight) (t : Target) : Dif → Bool
   | .mk q r u t' => 0 < q.bounds.1 && (b.isNext r || b.one.contains (r, !u) || (b.kindOf t r !u).isSome) && b.sure t'
 end
+
+/-- Is there one such thing at most in all? What it is told by is an exact number, or one of which there is one at most, to which one line at most goes. -/
+partial def Sight.only (b : Sight) (t : Target) : Bool := match t with
+  | .con .. | .word _ => (b.told t).any fun (.mk q r u t') => 0 < q.bounds.1 && !b.isGiven r && b.one.contains (r, !u) && (match t' with | .lit _ => true | .con .. | .word _ => !b.isWord t' && b.only t' | _ => false)
+  | _ => false
 
 /-- The things that can be `t`, found from what is known already by going along lines. -/
 partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : StateM PartialModel (List Nat) := do

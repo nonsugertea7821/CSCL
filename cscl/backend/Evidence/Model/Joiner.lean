@@ -20,6 +20,22 @@ def Book.hasCountermodel (b : Book) (rs : Array Record) (s : Statement) : Bool :
 def Book.refutes (b : Book) (rs : Array Record) (s : Statement) (d : PartialModel) : Bool :=
   s.all && b.allHold d rs.toList == some true && b.holdsIn d s == some false
 
+/-- A case in which the statement holds, changed in one place so that it may not: a line it speaks of is taken away, or goes to another thing of the
+same kind. To build such a case from nothing for each law would grow with the laws times the size of the case. Whether it is one is told by `refutes`. -/
+def Book.altered (b : Book) (s : Statement) (d : PartialModel) (tries : Nat := 4) : List PartialModel := Id.run do
+  if !s.all || s.denied then return []
+  let sight := b.sight
+  let (subject, says) := (b.deep s.subject, (b.flat s.says).2.map b.deepDif)
+  let some x := (List.range d.elements.size).find? fun i => sight.counts d subject i [] == some true | return []
+  let mut out := []
+  for .mk _ r u t in says do
+    if b.isGiven r then continue
+    for (_, _, y) in ((d.at' x).filter fun (r', u', y) => r' == r && u' == u && sight.counts d t y [x] == some true).toList.take 1 do
+      let less := { d with lines := (d.lines.modify x (·.erase (r, u, y))).modify y (·.erase (r, !u, x)) }
+      let others := (List.range d.elements.size).filter fun z => z != y && z != x && d.sameKind y z
+      out := out ++ less :: (others.take tries).map fun z => if u then less.line r z x else less.line r x z
+  return out
+
 /-- "Every number": there are numbers in every model, so none has to be made for it. -/
 def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2.isEmpty
 
@@ -28,19 +44,31 @@ def Book.satisfiable (b : Book) (rs : Array Record) : Bool :=
   [false, true].any fun fresh =>
     ((b.findModelOf ((rs.toList.map (·.what.subject)).filter fun s => !b.anyNumber s) (Book.rules rs b) (branching := true) (fresh := fresh)).bind fun d => b.allHold d rs.toList).getD false
 
+/-- A key constraint: what is one with a number. Each has one, no two have the same, and nothing else goes out from it. Of these there is one for each number however many models
+are laid side by side, so they are shared as numbers are. With each, the morphism that leads to its key. -/
+def Book.keyed (b : Book) (rs : Array Record) : List (Name × Name) := (rs.toList.filter fun r => r.what.all && !r.what.denied).flatMap fun r =>
+  let (g, own) := b.flat r.what.subject
+  let ds := (b.flat r.what.says).2
+  if !own.isEmpty then [] else ds.filterMap fun (.mk q m u t) => match t with
+    | .con _ [.mk q' m' true w] =>
+      if 0 < q.bounds.1 && !u && m == m' && q'.bounds.2 == some 1 && b.numeric t && b.isWord w && (b.flat w).1 == g && (b.flat w).2.isEmpty &&
+        ds.any (fun (.mk one m' u' t) => m == m' && !u' && one.bounds == (1, some 1) && b.isWord t) &&
+        b.all.all (fun e => e.name == m || e.ends.all fun (x, _) => (b.flat (.word x)).1 != g) then some (g, m) else none
+    | _ => none
+
 mutual
 /-- Does what is told of the things themselves stay as it is, when another model that shares nothing but the numbers is laid beside it?
 A number then has more lines than before, so what is counted along them has to be tied, thing by thing, to one that is spoken of already:
-what is tied to it so is in its own model. -/
-partial def Book.alone (b : Book) (t : Target) : Bool := match t with
-  | .con .. => (b.flat t).2.all fun d => b.aloneDif d
-  | .word _ => (b.flat t).2.all fun d => b.aloneDif d
+what is tied to it so is in its own model. `keyed`: what is shared with the numbers. -/
+partial def Book.alone (b : Book) (keyed : List (Name × Name)) (t : Target) : Bool := match t with
+  | .con .. => (b.flat t).2.all fun d => b.aloneDif keyed d
+  | .word _ => (b.flat t).2.all fun d => b.aloneDif keyed d
   | .said .. => false
   | _ => true
-partial def Book.aloneDif (b : Book) : Dif → Bool
+partial def Book.aloneDif (b : Book) (keyed : List (Name × Name)) : Dif → Bool
   | .mk q r u t =>
-    let ofNumber := u && ((b.entry? r).bind (·.ends)).any fun (_, y) => b.numeric (.word y)
-    b.alone t && (!ofNumber || b.isGiven r || b.tied t)
+    let shared := u && ((b.entry? r).bind (·.ends)).any fun (_, y) => b.numeric (.word y) || keyed.any (·.1 == (b.flat (.word y)).1)
+    b.alone keyed t && (!shared || b.isGiven r || keyed.any (·.2 == r) || b.tied t)
 partial def Book.tied (b : Book) (t : Target) : Bool := match t with
   | .outer _ n => n != .anonymous && !b.numeric (.word n)
   | .con .. => !b.numeric t && (b.flat t).2.any fun (.mk q _ _ t) => 0 < q.bounds.1 && b.tied t
@@ -117,7 +145,8 @@ def Checked.of (known : Array Checked) (rs : Array Record) (seen : List Record) 
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
-  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone r.what.subject && b.alone r.what.says) do return false
+  let keyed := b.keyed rs
+  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone keyed r.what.subject && b.alone keyed r.what.says) do return false
   let (sight, earlier) := (b.sight, ← modelsBefore.get)
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]
