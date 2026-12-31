@@ -1,82 +1,98 @@
 import Evidence.Model.Decider
 
-/-! What is asked of a thing of a model hangs only on the lines that are looked at for it: where two models have these alike, the answer is the same. So a model
-that is made of parts need not be laid out as a whole: each thing is looked at in a part that has all its lines. -/
+/-! What is asked of a thing of a model hangs only on the lines that are read for it. So a model that is made of parts is never laid out as a whole: each part is
+run alone, and what holds in it of a thing holds in all of them together, as long as no other part has a line more at what is read. -/
 
 set_option autoImplicit false
 
 namespace Cscl.Decide
 
-/-- Of a way out of a thing: is it one that is looked up in the model? -/
+/-- Of a way out of a thing: is it one that may be read? What comes next to a number is in no model. -/
 def Rel.readsOnly (see : Nat → Nat → Prop) (r : Rel) (u : Bool) (x : Nat) : Prop := match r with | .line r => see x (way r u) | _ => True
 
-/-- All that is looked up in the model, to tell whether `x` falls under it, is of what may be seen. -/
+/-- All that is read to tell whether `x` falls under it is of what may be read. -/
 def Cond.readsOnly (m : Model) (see : Nat → Nat → Prop) : Cond → List Nat → Nat → Prop
   | .top, _, _ | .kind _, _, _ => True
   | .both a b, o, x => a.readsOnly m see o x ∧ b.readsOnly m see o x
   | .least _ r u c, o, x | .most _ r u c, o, x => r.readsOnly see u x ∧ ∀ y ∈ (m.ends r u x).list, c.readsOnly m see (x :: o) y
-  | .beside _ _ r u s v k c, o, x => r.readsOnly see u x ∧ ∀ z, nth (x :: o) k = some z → s.readsOnly see (choose v false true) z ∧
+  | .beside _ _ r u s v k c, o, x => r.readsOnly see u x ∧ ∀ z, (x :: o)[k]? = some z → s.readsOnly see (choose v false true) z ∧
       ∀ y ∈ (m.ends s (choose v false true) z).list, c.readsOnly m see (x :: o) y
   | .tie _ r u _, _, x | .lit _ r u _, _, x => r.readsOnly see u x
 
-variable {m n : Model} {see : Nat → Nat → Prop} (alike : ∀ x k, see x k → m.near x k = n.near x k)
-include alike
+attribute [local instance] Classical.propDecidable
+/-- The parts together: there is a line where one of them has it. It is only spoken of, never run. -/
+noncomputable def together {P : Type} (part : P → Model) : World where
+  U := Nat
+  kind x := if number x = true then none else if ∃ p, (part p).known x then some (kindIn x) else some 0
+  num n := 2 * n + 1
+  line r x y := ∃ p, y ∈ ((part p).near x (way r false)).list
 
-theorem ends_alike (r : Rel) (u : Bool) (x : Nat) (h : r.readsOnly see u x) : m.ends r u x = n.ends r u x := by
+variable {P : Type} {part : P → Model} (s : ∀ p, (part p).wellFormed = true)
+  {see : P → Nat → Nat → Prop} (all : ∀ p x k, see p x k → ∀ q, ∀ y ∈ ((part q).near x k).list, y ∈ ((part p).near x k).list)
+include s all
+
+/-- What may be read in a part is there as it is in all of them together. -/
+theorem holds_together (p : P) (r : Rel) (u : Bool) (x y : Nat) (h : r.readsOnly (see p) u x) :
+    (part p).world.holds r u x y ↔ (together part).holds r u x y := by
   cases r with
-  | line r => exact alike x _ h
-  | next | below => rfl
-theorem on_alike (r : Rel) (u : Bool) (x y : Nat) (h : r.readsOnly see u x) : m.on r u x y = n.on r u x y := by
-  cases r with
-  | line r => change (m.near x (way r u)).has y = (n.near x (way r u)).has y; rw [alike x _ h]
-  | next | below => rfl
+  | next | below => exact Iff.rfl
+  | line r => cases u with
+    | false => exact ⟨fun g => ⟨p, g⟩, fun ⟨q, g⟩ => all p x _ h q y g⟩
+    | true => exact ⟨fun g => ⟨p, g⟩, fun ⟨q, g⟩ => (back (s p) r x y).1 (all p x _ h q y ((back (s q) r x y).2 g))⟩
 
-omit alike in
-theorem count_alike (p q : Nat → Bool) (t : Row) (h : ∀ y ∈ t.list, p y = q y) : t.count p = t.count q := by
-  rw [Row.count_filter, Row.count_filter, List.filter_congr h]
+omit s all in
+theorem kind_together (p : P) (x : Nat) (w : (part p).known x) : (part p).world.kind x = (together part).kind x := by
+  change (if number x = true then none else if (part p).known x then some (kindIn x) else some 0) =
+    (if number x = true then none else if ∃ p, (part p).known x then some (kindIn x) else some 0)
+  rw [ite_eq_left (c := (part p).known x) w, ite_eq_left (c := ∃ p, (part p).known x) ⟨p, w⟩]
 
-theorem check_alike : ∀ (c : Cond) (o : List Nat) (x : Nat), c.readsOnly m see o x → c.check m o x = c.check n o x
-  | .top, _, _, _ | .kind _, _, _, _ => rfl
-  | .both a b, o, x, h => by
-    change andb (a.check m o x) (b.check m o x) = andb (a.check n o x) (b.check n o x)
-    rw [check_alike a o x h.1, check_alike b o x h.2]
-  | .least k r u c, o, x, h => by
-    change Nat.ble k ((m.ends r u x).count (c.check m (x :: o))) = Nat.ble k ((n.ends r u x).count (c.check n (x :: o)))
-    rw [count_alike _ _ _ fun y hy => check_alike c (x :: o) y (h.2 y hy), ends_alike alike r u x h.1]
-  | .most k r u c, o, x, h => by
-    change Nat.ble ((m.ends r u x).count (c.check m (x :: o))) k = Nat.ble ((n.ends r u x).count (c.check n (x :: o))) k
-    rw [count_alike _ _ _ fun y hy => check_alike c (x :: o) y (h.2 y hy), ends_alike alike r u x h.1]
-  | .beside few k r u s v j c, o, x, h => by
-    have found : (Option.rec 0 (fun z => (m.ends s (choose v false true) z).count (fun y => andb (m.on r u x y) (c.check m (x :: o) y))) (nth (x :: o) j) : Nat) =
-        Option.rec 0 (fun z => (n.ends s (choose v false true) z).count (fun y => andb (n.on r u x y) (c.check n (x :: o) y))) (nth (x :: o) j) := by
-      cases e : nth (x :: o) j with
-      | none => rfl
-      | some z =>
-        have h' := h.2 z e
-        change (m.ends s _ z).count _ = (n.ends s _ z).count _
-        rw [← ends_alike alike s _ z h'.1]
-        exact count_alike _ _ _ fun y hy => by rw [on_alike alike r u x y h.1, check_alike c (x :: o) y (h'.2 y hy)]
-    exact congrArg (fun found => choose few (Nat.ble found k) (Nat.ble k found)) found
-  | .tie yes r u k, o, x, h => by
-    change (Option.rec false (fun y => same yes (m.on r u x y)) (nth (x :: o) k) : Bool) = Option.rec false (fun y => same yes (n.on r u x y)) (nth (x :: o) k)
-    cases nth (x :: o) k with
-    | none => rfl
-    | some y => change same yes _ = same yes _; rw [on_alike alike r u x y h]
-  | .lit yes r u k, _, x, h => by change same yes _ = same yes _; rw [on_alike alike r u x _ h]
-omit alike
+omit s all in
+theorem list_alike {A : Type} (n : Nat) {a b : A → Prop} (h : ∀ y, a y ↔ b y) :
+    (∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, a y) ↔ ∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, b y := by
+  rw [show a = b from funext fun y => propext (h y)]
 
-/-- A law holds of the whole, if each thing of the whole that falls under it is looked at in some part, with all that is looked up there as it is in the whole.
-The whole itself is not run: only the parts are. -/
-theorem holds_of_parts {P : Type} {whole : Model} (s : whole.wellFormed = true) (part : P → Model) (see : P → Nat → Nat → Prop)
-    (alike : ∀ p x k, see p x k → (part p).near x k = whole.near x k) (l : Law) (fit : l.fit = true) (kind : Option Nat)
-    (each : ∀ x, whole.known x → whole.world.kind x = kind → ∃ p, l.subject.readsOnly (part p) (see p) [] x ∧
-      (l.subject.check (part p) [] x = true → l.says.readsOnly (part p) (see p) [] x ∧ l.says.check (part p) [] x = true))
-    (x : Nat) (known : whole.known x) (k : whole.world.kind x = kind) (h : l.subject.holds whole.world [] x) : l.says.holds whole.world [] x := by
+theorem cond_together (p : P) : ∀ (c : Cond), c.fit = true → ∀ (o : List Nat) (x : Nat), (part p).known x → c.readsOnly (part p) (see p) o x →
+    (c.holds (part p).world o x ↔ c.holds (together part) o x)
+  | .top, _, _, _, _, _ => Iff.rfl
+  | .kind k, _, _, x, w, _ => by
+    change (part p).world.kind x = k ↔ (together part).kind x = k
+    rw [kind_together p x w]
+  | .both a b, f, o, x, w, h => by
+    simp only [Cond.fit, Bool.and_eq_true] at f
+    exact and_congr (cond_together p a f.1 o x w h.1) (cond_together p b f.2 o x w h.2)
+  | .least n r u c, f, o, x, w, h => by
+    simp only [Cond.fit, Bool.and_eq_true] at f
+    exact list_alike n fun y => (and_congr_right fun g => cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
+      (h.2 y ((ends_iff (s p) r f.1 u x y).2 g))).trans (and_congr_left fun _ => holds_together s all p r u x y h.1)
+  | .most n r u c, f, o, x, w, h => by
+    simp only [Cond.fit, Bool.and_eq_true] at f
+    exact not_congr (list_alike (n + 1) fun y => (and_congr_right fun g => cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
+      (h.2 y ((ends_iff (s p) r f.1 u x y).2 g))).trans (and_congr_left fun _ => holds_together s all p r u x y h.1))
+  | .beside few n r u q v k c, f, o, x, w, h => by
+    simp only [Cond.fit, Bool.and_eq_true] at f
+    have turned (W : World) (a b : W.U) : W.holds q v a b ↔ W.holds q (choose v false true) b a := by cases v <;> exact Iff.rfl
+    have key (n : Nat) := list_alike n (a := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (part p).world.holds q v y z) ∧ (part p).world.holds r u x y ∧ c.holds (part p).world (x :: o) y)
+      (b := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (together part).holds q v y z) ∧ (together part).holds r u x y ∧ c.holds (together part) (x :: o) y) fun y => by
+        have there : (∃ z, (x :: o)[k]? = some z ∧ (part p).world.holds q v y z) ↔ ∃ z, (x :: o)[k]? = some z ∧ (together part).holds q v y z :=
+          exists_congr fun z => and_congr_right fun e => (turned (part p).world y z).trans ((holds_together s all p q _ z y (h.2 z e).1).trans (turned (together part) y z).symm)
+        rw [← there, ← holds_together s all p r u x y h.1]
+        exact and_congr_right fun ⟨z, e, g⟩ => and_congr_right fun g' => cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g')
+          ((h.2 z e).2 y ((ends_iff (s p) q f.1 _ z y).2 ((turned (part p).world y z).1 g)))
+    cases few with
+    | false => exact key n
+    | true => exact not_congr (key (n + 1))
+  | .tie yes r u k, _, o, x, _, h => exists_congr fun y => and_congr_right fun _ => iff_congr (holds_together s all p r u x y h) Iff.rfl
+  | .lit yes r u n, _, _, x, _, h => iff_congr (holds_together s all p r u x (2 * n + 1) h) Iff.rfl
+
+/-- A law holds of all the parts together, if each thing that falls under it is looked at in one of them, where all that is read for it is as in all of them. -/
+theorem law_together (l : Law) (fit : l.fit = true) (kind : Option Nat)
+    (each : ∀ x, (together part).kind x = kind → l.subject.holds (together part) [] x → ∃ p, (part p).known x ∧ l.subject.readsOnly (part p) (see p) [] x ∧
+      (l.subject.check (part p) [] x = true → l.says.readsOnly (part p) (see p) [] x ∧ l.says.check (part p) [] x = true)) :
+    ∀ x, (together part).kind x = kind → l.subject.holds (together part) [] x → l.says.holds (together part) [] x := by
   simp only [Law.fit, Bool.and_eq_true] at fit
-  obtain ⟨p, a, b⟩ := each x known k
-  rw [check_alike (alike p) _ _ _ a] at b
-  obtain ⟨c, d⟩ := b ((check_iff s _ fit.1 [] x known).2 h)
-  rw [check_alike (alike p) _ _ _ c] at d
-  exact (check_iff s _ fit.2 [] x known).1 d
+  intro x k h
+  obtain ⟨p, w, a, b⟩ := each x k h
+  obtain ⟨c, d⟩ := b ((check_iff (s p) _ fit.1 [] x w).2 ((cond_together s all p _ fit.1 [] x w a).2 h))
+  exact (cond_together s all p _ fit.2 [] x w c).1 ((check_iff (s p) _ fit.2 [] x w).1 d)
 
 end Cscl.Decide

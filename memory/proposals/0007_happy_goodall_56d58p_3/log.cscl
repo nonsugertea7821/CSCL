@@ -19,3 +19,4 @@ outcome_based   = interpretation { because(release_based), saying(must(release[a
 outcome_lacking = report { because(outcome_unique), saying(uniqueness[1..] : uniqueness { secures[0](proof, _) }) }
 models_extended = report { because(layers_told), saying(model { refutes(_, law) }[1..] : model { extends(_, model) }) }
 layers_composed = report { because(layers_told), saying(conclusion { proved_from(_, law) }[1..] : conclusion { relied_by[0](_, evaluation) }) }
+parts_united = report { because(layers_composed), saying(conclusion[1..] : conclusion { relied_by[0](_, evaluation { rechecks(_, model) }) }) }
