@@ -272,6 +272,14 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] fault:dictionary.most / refused_at:file_in_model
 [OK] fault:dictionary.along / refused_at:next
 [OK] fault:dictionary.against / refused_at:file_in_model
+[OK] fault:parts.byte / refused_at:has_bytes_0
+[OK] fault:parts.shorter / refused_at:in_order
+[OK] fault:parts.model / refused_at:formed_0
+[OK] fault:parts.lent / refused_at:borrows_1
+[OK] fault:parts.shown / refused_at:shows_0
+[OK] fault:parts.law / refused_at:passes_0_0
+[OK] fault:parts.case / refused_at:cases_0
+[OK] fault:parts.copy / refused_at:holds_0
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] word:runnable / certified_laws:317 / vacuous:177
 [OK] program:least / exits_with:42

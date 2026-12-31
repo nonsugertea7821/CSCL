@@ -260,6 +260,8 @@ inductive Fault where
   | byte | shorter
   /-- The first thing of the model has no lines. -/
   | model
+  /-- Of parts: what one takes from another is not lent, and of what is shown not all is. -/
+  | lent | shown
   /-- A law that does not hold in the model, and one that is said to have a case and has none. -/
   | law | case
   /-- What is read as the law as it stands is without its subject. -/
@@ -272,11 +274,34 @@ def faults : List (String × Fault × String) :=
   [(`object, ``Fault.otherObject), (`number, ``Fault.noNumber), (`successor, ``Below), (`magnitude, ``Successor), (`all, ``Exist), (`some, ``Every), (`not, ``Fault.asserted), (`differentia, ``Or),
     (`least, ``NoMore), (`most, ``NoFewer), (`along, ``Against), (`against, ``Along)].map fun (w, m) => (s!"dictionary.{w}", .meaning w m, match w with | `successor => "next" | `magnitude => "below" | _ => "")
 
+/-- Those of a file that is looked at in parts. What the words mean is told there as in one. -/
+def faultsOfParts : List (String × Fault × String) :=
+  [("byte", .byte, "has_bytes"), ("shorter", .shorter, "in_order"), ("model", .model, "formed"), ("lent", .lent, "borrows"), ("shown", .shown, "shows"), ("law", .law, "passes"),
+    ("case", .case, "cases"), ("copy", .copy, "holds")]
+/-- The first of them that has lines is without where they lead to. -/
+def withoutEnds : Decide.Trie Node → Option (Decide.Trie Node)
+  | .leaf => none
+  | .node v l r =>
+    let own := v.bind fun n => if n.out.any fun (_, t) => !t.list.isEmpty then some { n with out := n.out.map fun (k, _) => (k, Row.of #[]) } else none
+    match own, withoutEnds l with
+    | some n, _ => some (.node (some n) l r)
+    | _, some l => some (.node v l r)
+    | _, _ => (withoutEnds r).map (.node v l ·)
+def Fault.inParts (f : Fault) (l : Array Piece) : Array Piece :=
+  let first (p : Piece → Bool) (g : Piece → Piece) := match l.findIdx? p with | some i => l.modify i g | none => l
+  match f with
+  | .byte => l.modify 0 fun a => { a with bytes := match a.bytes with | (i, v) :: t => (i, v ^^^ 1) :: t | [] => [] }
+  | .model => l.modify 0 fun a => { a with model := (withoutEnds a.model).getD a.model }
+  | .lent => first (fun a => (withoutEnds a.lent).isSome) fun a => { a with lent := Decide.Trie.leaf }
+  | .shown => first (fun a => (withoutEnds a.shown).isSome) fun a => { a with shown := (withoutEnds a.shown).getD a.shown }
+  | _ => l
+
 /-- Proves that all of them hold in the model, that the file has the bytes it is written with (`lines`: from a byte to its file, its place and its value), and of which
 there is a case in it. What a law says there and what it says as it stands is put together from the meanings in the dictionary. Given back are those that cannot be
 told so, and those without a case. With a `fault` the same is proved again of what is made wrong: what is as it was is not looked at once more, and where the
-kernel refuses is put into `refused`. Without `lines` there is no file, and it is only of the model. -/
-def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option (Name × Name × Name)) (bytes : Array (Nat × Nat)) (fault : Option Fault := none) (refused : Option (IO.Ref (Option String)) := none) :
+kernel refuses is put into `refused`. A file of twice `atOnce` bytes is looked at in parts. Without `lines` there is no file, and it is only of the model. -/
+def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option (Name × Name × Name)) (bytes : Array (Nat × Nat)) (fault : Option Fault := none) (refused : Option (IO.Ref (Option String)) := none)
+    (atOnce : Nat := bytesAtOnce) :
     CommandElabM (Array Name × Array Name) := do
   let env ← getEnv
   let b : Book := entries.getState env
@@ -336,6 +361,9 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
         ends := ends.push (r, k, both.map fun ((a, s), (c, t)) => ((a, c), s, t))
     return (m, left, vacuous, laws, script, ends)
   let ((m, left, vacuous, laws, script, ends), codes) := build.run { widths, kinds := objects }
+  -- Where the file is long, the kernel looks at each part of it alone, and what is so of all of them follows.
+  let division : Option Division := script.bind fun (file, (says, _), its, layout) =>
+    divide m (laws.map fun l => (l.kind, l.law)) (ends.filterMap fun (_, k, both) => both.map fun (e, _) => (k, e)) (file, says) its.toArray layout atOnce
   let bytes' (l : List (Nat × Nat)) := match fault, l with | some .byte, (i, v) :: l => (i, v ^^^ 1) :: l | some .shorter, l => l.dropLast | _, l => l
   let script := script.map fun (f, c, l, e) => (f, c, bytes' l, e)
   let m := match fault, m with | some .model, .node (some n) l r => .node (some { n with out := [] }) l r | _, _ => m
@@ -345,8 +373,10 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
     | some .case => change laws (fun l => l.law.case.isNone && l.kind.isSome) fun l => { l with law := { l.law with case := some (codes.kinds.fold (fun m _ k => max m k) 0) } }
     | some .copy => change laws (fun l => l.said.1.depth != 0 && l.kind.isSome) fun l => { l with said := (.top, l.said.2) }
     | _ => laws
+  let pieces := match division, fault with | some v, some f => f.inParts v.pieces | some v, none => v.pieces | none, _ => #[]
   -- Of another model all is another; else what is changed is told by what stands there already.
-  let name (s : String) := `Cscl.Certified ++ (match fault with | some .model => `fault | _ => .anonymous) ++ w ++ .mkSimple s
+  let name (s : String) := `Cscl.Certified ++ (if atOnce == bytesAtOnce then .anonymous else `parts) ++
+    (match fault with | some .model | some .lent | some .shown => `fault | some .byte => if pieces.isEmpty then .anonymous else `fault | _ => .anonymous) ++ w ++ .mkSimple s
   let add (d : Declaration) : CommandElabM Unit := do
     let (n, type, value) := match d with | .thmDecl t => (t.name, t.type, t.value) | .defnDecl t => (t.name, t.type, t.value) | _ => (.anonymous, default, default)
     let there := (← getEnv).find? n
@@ -363,13 +393,9 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
   let theorem' (n : String) (type value : Expr) := add (.thmDecl { name := name n, levelParams := [], type, value })
   -- What it says is what the theorem it comes by says.
   let byOne (n : String) (proof : Expr) : CommandElabM Unit := do theorem' n (← liftTermElabM (Meta.inferType proof)) proof
-  -- Where the file is long, the kernel looks at each part of it alone, and what is so of all of them follows.
-  let division : Option Division := if fault.isSome then none else script.bind fun (file, (says, _), its, layout) =>
-    divide m (laws.map fun l => (l.kind, l.law)) (ends.filterMap fun (_, k, both) => both.map fun (e, _) => (k, e)) (file, says) its.toArray layout
   let told : Nat → Nat := match division with | some v => v.told | none => id
   let laws := laws.map fun l => { l with law := { l.law with case := l.law.case.map told } }
   let script := script.map fun (f, c, l, e) => (told f, c, List.map (fun (a : Nat × Nat) => (told a.1, a.2)) l, e)
-  let pieces := match division with | some v => v.pieces | none => #[]
   let parted := !pieces.isEmpty
   let width := toExpr (match division with | some v => v.width | none => 0)
   unless parted do define (name "model") (mkConst ``Model) (toExpr (α := Decide.Trie Node) m)
@@ -522,8 +548,9 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
     let own := name s!"passes_{i}"
     -- What the laws say of the world of the model, by `passes_told`.
     if parted then
-      define (name s!"laws_{i}") (toTypeExpr (Decide.Trie (List Law))) run
-      let run := mkConst (name s!"laws_{i}")
+      let these := name (if fault matches some .law | some .case then s!"laws_{i}_fault" else s!"laws_{i}")
+      define these (toTypeExpr (Decide.Trie (List Law))) run
+      let run := mkConst these
       theorem' s!"cases_{i}" (holds (mkApp3 (mkConst ``casesIn) width listed run)) sure
       let passed ← runEach s!"passes_{i}" fun p a => mkAppN (mkConst ``passesIn) #[width, modelOf a, p, shownOf a, run]
       byOne s!"told_{i}" (mkAppN (mkConst ``pieces_laws) #[width, listed, fine, run, mkConst (name s!"cases_{i}"), passed])
@@ -554,10 +581,12 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
 
 /-- Of each fault, where the kernel refuses it. One that is not refused, or not where it is to be, is told as such. -/
 def refusals (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) : CommandElabM Unit := do
+  let atOnce := bytes.size / 2
+  discard <| certify w d facts (some lines) bytes (atOnce := atOnce)
   let env ← getEnv
-  for (n, m, wanted) in faults do
+  for (n, m, wanted, atOnce) in faults.map (fun (n, m, t) => (n, m, t, bytesAtOnce)) ++ faultsOfParts.map fun (n, m, t) => (s!"parts.{n}", m, t, atOnce) do
     let refused ← IO.mkRef none
-    let said ← try discard <| certify w d facts (some lines) bytes (some m) (some refused); pure "" catch e => e.toMessageData.toString
+    let said ← try discard <| certify w d facts (some lines) bytes (some m) (some refused) atOnce; pure "" catch e => e.toMessageData.toString
     let found := (← refused.get).getD "none"
     setEnv env
     if found.startsWith "none" || !found.startsWith wanted then logError m!"[FAIL] fault:{n} / refused_at:{found}{if said.isEmpty then "" else s!" / said:{said}"}"

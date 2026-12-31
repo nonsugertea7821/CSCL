@@ -245,7 +245,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         let ms ← ms.mapM known
         unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
         let (bytes, model, facts) ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
-        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
+        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! facts model (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
         let allocated := (← allocations) - before
         -- The kernel looks at all of it once more: only what it bears out is written.

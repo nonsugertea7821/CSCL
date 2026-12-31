@@ -167,8 +167,8 @@ structure Division where
   /-- Of a law that each part counts for itself, by its place among them: the morphism, and how many there are in each. -/
   tallies : Std.HashMap Nat (Nat × List Nat)
   told : Nat → Nat
-def divide (m : Model) (laws : Array (Option Nat × Law)) (ends : Array (Nat × Cond × Cond)) (file : Nat × Cond) (bytes : Array (Nat × Nat)) (layout : ByteLayout) : Option Division := Id.run do
-  let many := bytes.size / bytesAtOnce
+def divide (m : Model) (laws : Array (Option Nat × Law)) (ends : Array (Nat × Cond × Cond)) (file : Nat × Cond) (bytes : Array (Nat × Nat)) (layout : ByteLayout) (atOnce : Nat := bytesAtOnce) : Option Division := Id.run do
+  let many := bytes.size / atOnce
   if many < 2 || laws.any (·.1.isNone) then return none
   let all := Lines.of m
   let width := 2 ^ (many - 1).log2.succ
@@ -176,7 +176,7 @@ def divide (m : Model) (laws : Array (Option Nat × Law)) (ends : Array (Nat × 
   let mut owner : Std.HashMap Nat Nat := {}
   let mut order := #[]
   for (b, i) in bytes.map (·.1) |>.zipIdx do
-    owner := owner.insert b (min (i / bytesAtOnce) (many - 1))
+    owner := owner.insert b (min (i / atOnce) (many - 1))
     order := order.push b
   repeat
     let mut new := #[]
@@ -240,7 +240,7 @@ def divide (m : Model) (laws : Array (Option Nat × Law)) (ends : Array (Nat × 
     m.insert (if x % 2 == 1 then x else 2 * (c / 131072)) { code := c, out := ((ks.qsort (· < ·)).map fun k => (k, Row.of (((l.row x k).map told).qsort (· < ·)))).toList }
   let pieces := parts.zipIdx.map fun (q, p) =>
     let mine := (bytes.filter fun (b, _) => owner.getD b 0 == p).map fun (b, v) => (told b, v)
-    { model := model q.lines, lent := model lent[p]!, shown := model shown[p]!, of := (from'[p]!.toArray.qsort (· < ·)).toList, bytes := mine.toList, start := p * bytesAtOnce : Piece }
+    { model := model q.lines, lent := model lent[p]!, shown := model shown[p]!, of := (from'[p]!.toArray.qsort (· < ·)).toList, bytes := mine.toList, start := p * atOnce : Piece }
   let mut tallies : Std.HashMap Nat (Nat × List Nat) := {}
   for ((k, l), i) in laws.zipIdx do if let some (_, r, u, c) := l.counted all k then
     let most := parts.zipIdx.map fun (q, p) => q.lines.ways.fold (init := 0) fun m x _ =>
