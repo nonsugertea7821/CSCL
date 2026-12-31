@@ -38,3 +38,4 @@ parts_refused = report { because(parts_proved), saying(evaluation[1..] : evaluat
 outcome_tried = report { because(outcome_told), saying(uniqueness[1..] : uniqueness { secures(proof, _) }) }
 groundwork_first = interpretation { because(layers_told), saying(must(report { tells(_, work { underlies(work, _) }) }[all] : report { because(_, report { tells(_, work { underlies(_, work) }) }) })) }
 stages_bounded = report { because(groundwork_first), saying(model { extends(_, model) }[1..] : model { extends(_, model { rechecks[0](evaluation, _) }) }) }
+stages_lightened = report { because(stages_bounded), saying(quantity { incurs(evaluation { rechecks(_, model { extends(_, model) }) }, _) }[1..] : quantity { varies_with(_, size) }) }

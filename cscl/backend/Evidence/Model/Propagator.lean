@@ -72,16 +72,18 @@ def PartialModel.sorted (d : PartialModel) : PartialModel :=
 they have it, and then they are among these. `since`: only those where something was told since then, or beside which it was. -/
 def Sight.places (b : Sight) (d : PartialModel) (k : Nat) (s : Target) (since : Option Nat := none) (there : Option (Option (Array Nat)) := none) : Array Nat :=
   let all := d.sorts.getD (if b.numeric s then .anonymous else (b.head s)) #[]
-  if let some last := since then
-    let (number, g) := (b.numeric s, (b.head s))
-    match there.getD (d.toldSince last (b.reaches.getD k 1) all.size) with
-    | none => all
-    | some there => if all.size < 4 * there.size then all else there.filter fun i => match d.elements[i]? with | some (.thing n) => !number && n == g | some (.number _) => number | none => false
-  else
   let (few, rarer) := (b.needs.getD k []).foldl (init := (all, false)) fun (few, rarer) x =>
     let l := d.bearing.getD x #[]
     if l.size < few.size then (l, true) else (few, rarer)
-  if rarer then few.qsort (· < ·) else few
+  let fewest := few.size
+  let few (_ : Unit) := if rarer then few.qsort (· < ·) else few
+  if let some last := since then
+    let (number, g) := (b.numeric s, (b.head s))
+    match there.getD (d.toldSince last (b.reaches.getD k 1) all.size) with
+    | none => few ()
+    -- Which of the few are beside what was told since is seen at each: where they are fewer than what is, nothing is gained by going by that.
+    | some there => if (if rarer then fewest else fewest / 4) < there.size then few () else there.filter fun i => match d.elements[i]? with | some (.thing n) => !number && n == g | some (.number _) => number | none => false
+  else few ()
 
 mutual
 /-- Is a thing of this kind for what it does not have? -/
@@ -135,12 +137,13 @@ def Sight.toMerge (b : Sight) (d : PartialModel) (first : Nat) (close late : Boo
     for (_, s, ds) in bound do
       for .mk q r u t in ds do
         if q.bounds.2 != some 1 || !twice.contains (r, u) then continue
-        -- Where many meet, two are one only if something was told of one of them since.
-        if close && besideLimit < here.size && !b.isWord t && !(here.any fun (x, y, j) => x == r && y == u && d.joined < d.toldNear 3 j) then continue
         let ends := here.filter fun (x, y, _) => x == r && y == u
         if ends.size < 2 || b.counts d s i [] != some true then continue
         -- What is one of them only for not having something is so once that is told: as yet it may still come to have it.
-        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] (!late && b.lacking t) == some true
+        let such (j : Nat) := b.counts d t j [i] (!late && b.lacking t) == some true
+        -- Of the two at least one is such since then: only where there is one are the others looked at.
+        if close && besideLimit < here.size && !b.isWord t && !(ends.any fun (_, _, j) => d.joined < d.toldNear 3 j && such j) then continue
+        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => such j
         if let x :: ys := ends.toList then
           if let some y := ys.find? fun y => d.sameKind x.2.2 y.2.2 || (d.unify x.2.2 y.2.2).isSome then return some (x.2.2, y.2.2)
   return none
