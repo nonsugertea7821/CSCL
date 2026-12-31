@@ -436,4 +436,142 @@ theorem parts_told {kinds : Trie (List Law)} (fit : kinds.all (fun k l => andb (
     have := (Nat.ble_eq).mp fk.1
     omega
 
+include hs in
+/-- That there is one is told by the part in which it is. -/
+theorem case_told {p : Fin many} {k x : Nat} {c : Cond} (fit : c.fit = true) (there : (part p).there x = true) (kind : Model.ofKind k x = true)
+    (h : c.meets (part p) (readable (part p) p ((of p).map shown)) true [] x = true) (g : c.check (part p) [] x = true) :
+    ∃ x, (together part).kind x = some k ∧ c.holds (together part) [] x := by
+  have w := there_known there
+  have odd : number x = false := by cases e : number x with | false => rfl | true => unfold Model.ofKind at kind; rw [e] at kind; cases kind
+  unfold Model.ofKind at kind
+  rw [odd] at kind
+  refine ⟨x, ?_, (cond_together s (see := fun p x k => readable (part p) p ((of p).map shown) x k = true) (fun _ _ _ h => readable_whole s lent sl shown hs of hb hl h)
+    p c fit [] x w).1 (meets_needs _ _ _ _ h) ((check_iff (s p) c fit [] x w).1 g)⟩
+  rw [← kind_together p x w, kind_known w odd, Nat.eq_of_beq_eq_true kind]
+
+noncomputable section
+/-- Where many parts have a line each to one thing, each part counts its own: that there are at most so many of them. -/
+def countsIn (m : Model) (p : Nat) (see : Nat → Nat → Bool) (k : Nat) (r : Nat) (u : Bool) (c : Cond) (most : Nat) : Bool :=
+  m.all (fun _ v => Node.rec (fun x _ => choose (Model.ofKind k x) (andb
+    ((m.near x (way r u)).all fun y => choose (number y) false (choose (owns p y) (c.meets m see false [x] y) true))
+    (Nat.ble ((m.near x (way r u)).count fun y => andb (owns p y) (c.check m [x] y)) most)) true) v) 1 0
+end
+omit s sl hb hl in
+theorem sum_more {A : Type} (f g : A → Nat) : ∀ (l : List A), (∀ a ∈ l, f a ≤ g a) → (l.map f).sum ≤ (l.map g).sum ∧ ((∃ a ∈ l, f a + 1 ≤ g a) → (l.map f).sum + 1 ≤ (l.map g).sum)
+  | [], _ => ⟨Nat.le_refl _, fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩
+  | a :: l, h => by
+    have a' := h a List.mem_cons_self
+    have ⟨i, j⟩ := sum_more f g l fun b hb => h b (List.mem_cons_of_mem _ hb)
+    simp only [List.map_cons, List.sum_cons]
+    refine ⟨by omega, fun ⟨b, hb, e⟩ => ?_⟩
+    rcases List.mem_cons.1 hb with rfl | hb
+    · omega
+    · have := j ⟨b, hb, e⟩; omega
+omit s sl hb hl in
+/-- If each falls to some of them, there are no more than fall to one and to another together. -/
+theorem shared_out {A P : Type} (q : P → A → Bool) (ps : List P) : ∀ (l : List A), (∀ a ∈ l, ∃ p ∈ ps, q p a = true) → l.length ≤ (ps.map fun p => (l.filter (q p)).length).sum
+  | [], _ => Nat.zero_le _
+  | a :: l, h => by
+    have i := shared_out q ps l fun b hb => h b (List.mem_cons_of_mem _ hb)
+    obtain ⟨p, hp, e⟩ := h a List.mem_cons_self
+    have := (sum_more (fun p => (l.filter (q p)).length) (fun p => ((a :: l).filter (q p)).length) ps fun p _ => by
+      simp only [List.filter_cons]; split <;> simp).2 ⟨p, hp, by simp [e]⟩
+    simp only [List.length_cons]
+    omega
+
+include hs in
+/-- There are at most so many of all, if those that each part counts of its own are together no more. -/
+theorem counts_told {k r : Nat} {u : Bool} {c : Cond} (fit : c.fit = true) (some' : 1 ≤ k) (most : Fin many → Nat) {n : Nat} (few : ((List.finRange many).map most).sum ≤ n)
+    (h : ∀ p, countsIn (part p) p (readable (part p) p ((of p).map shown)) k r u c (most p) = true) :
+    ∀ x, (together part).kind x = some k → (Cond.most n (.line r) u c).holds (together part) [] x := by
+  intro x kind ⟨l, size, once, all⟩
+  replace kind := (kind_joined part x).symm.trans kind
+  split at kind
+  · cases kind
+  next odd =>
+  have odd : number x = false := by cases o : number x with | false => rfl | true => exact absurd o odd
+  split at kind
+  case isFalse => simp only [Option.some.injEq] at kind; omega
+  simp only [Option.some.injEq] at kind
+  have whole := fun p x k (h : readable (part p) p ((of p).map shown) x k = true) => readable_whole s lent sl shown hs of hb hl h
+  have ofKind : Model.ofKind k x = true := by unfold Model.ofKind; rw [odd, kind]; exact Nat.beq_refl k
+  -- What a part has at `x`, it has counted.
+  have counted (p : Fin many) (y : Nat) (hy : y ∈ ((part p).near x (way r u)).list) : number y = false ∧ (owns p y = true → c.meets (part p) (readable (part p) p ((of p).map shown)) false [x] y = true) ∧
+      ((part p).near x (way r u)).count (fun y => andb (owns p y) (c.check (part p) [x] y)) ≤ most p := by
+    obtain ⟨v, g, e, _⟩ := mem_known hy
+    have a := Trie.all_at (h p) g
+    obtain ⟨d, out⟩ := v
+    simp only at e; subst e
+    simp only [ofKind, choose, andb_iff, Nat.ble_eq] at a
+    have b := (Row.all_iff _ _).1 a.1 y hy
+    cases o : number y with
+    | true => rw [o] at b; cases b
+    | false => rw [o] at b; exact ⟨rfl, fun o' => by rw [o'] at b; exact b, a.2⟩
+  -- Each of them is in the part that owns it, and counted there.
+  have home (y : Nat) (hy : y ∈ l) : ∃ p : Fin many, owns p y = true ∧ y ∈ ((part p).near x (way r u)).list ∧ c.check (part p) [x] y = true := by
+    obtain ⟨line, holds⟩ := all y hy
+    have : ∃ q, y ∈ ((part q).near x (way r u)).list := by
+      cases u with
+      | false => exact line
+      | true => obtain ⟨q, g⟩ := line; exact ⟨q, (back (s q) r x y).2 g⟩
+    obtain ⟨q, g⟩ := this
+    have plain := (counted q y g).1
+    have b := near_back (s q) g
+    obtain ⟨v, gy, e, _⟩ := mem_known b
+    obtain ⟨p, o, w, t⟩ := owner_tells s lent sl of hb hl plain (.inr ⟨v, gy, e⟩)
+    have there : y ∈ ((part p).near x (way r u)).list := by
+      have b := near_back (s p) (t _ x b)
+      have : turn (turn (way r u)) = way r u := by
+        cases u with
+        | false => change turn (turn (2 * r)) = 2 * r; rw [turn_even, turn_odd]
+        | true => change turn (turn (2 * r + 1)) = 2 * r + 1; rw [turn_odd, turn_even]
+      rwa [this] at b
+    exact ⟨p, o, there, (check_iff (s p) c fit [x] y w).2 ((cond_together s whole p c fit [x] y w).2 (meets_needs _ _ _ _ ((counted p y there).2.1 o)) holds)⟩
+  have total := shared_out (fun (p : Fin many) y => owns p y) (List.finRange many) l fun y hy => have ⟨p, o, _⟩ := home y hy; ⟨p, List.mem_finRange p, o⟩
+  have each := (sum_more (fun p : Fin many => (l.filter fun y => owns p y).length) most (List.finRange many) fun p _ => by
+    change (l.filter fun y => owns p y).length ≤ most p
+    cases e : l.filter fun y => owns p y with
+    | nil => exact Nat.zero_le _
+    | cons y t =>
+      rw [← e]
+      have here (y : Nat) (hy : y ∈ l.filter fun y => owns p y) : y ∈ ((part p).near x (way r u)).list ∧ c.check (part p) [x] y = true := by
+        obtain ⟨a, b⟩ := List.mem_filter.1 hy
+        obtain ⟨q, o, g⟩ := home y a
+        cases Fin.ext (owns_one b o); exact g
+      have first := here y (by rw [e]; exact List.mem_cons_self)
+      refine Nat.le_trans ?_ (counted p y first.1).2.2
+      rw [Row.count_filter]
+      exact short _ _ (once.filter _) fun y hy => List.mem_filter.2 ⟨(here y hy).1, (andb_iff _ _).2 ⟨(List.mem_filter.1 hy).2, (here y hy).2⟩⟩).1
+  replace size : @List.length Nat l = n + 1 := size
+  rw [size] at total
+  omega
+
+/-- Does it only ask that there is something? Then what one part tells of it is enough. -/
+def Cond.positive : Cond → Bool
+  | .top | .kind _ | .tie true .. | .lit true .. => true
+  | .both a b => a.positive && b.positive
+  | .least _ _ _ c | .beside false _ _ _ _ _ _ c => c.positive
+  | _ => false
+omit s sl hb hl in
+theorem positive_needs {m : Model} {see : Nat → Nat → Prop} : ∀ (c : Cond), c.positive = true → ∀ (o : List Nat) (x : Nat), c.needs m see true o x
+  | .top, _, _, _ | .kind _, _, _, _ => trivial
+  | .tie true .., _, _, _ | .lit true .., _, _, _ => .inl rfl
+  | .both a b, h, o, x => by simp only [Cond.positive, Bool.and_eq_true] at h; exact ⟨positive_needs a h.1 o x, positive_needs b h.2 o x⟩
+  | .least _ _ _ c, h, o, x => ⟨fun e => (nomatch e), fun y _ => positive_needs c h (x :: o) y⟩
+  | .beside false _ _ _ _ _ _ c, h, o, x => fun _ _ => ⟨fun e => (nomatch e), fun y _ => ⟨fun e => (nomatch e), positive_needs c h (x :: o) y⟩⟩
+  | .most .., h, _, _ | .beside true .., h, _, _ | .tie false .., h, _, _ | .lit false .., h, _, _ => nomatch h
+
+include hs in
+/-- What stands at the two ends of a line is told by a part that has the line. -/
+theorem ends_together {ends : Trie (Cond × Cond)} (plain : ends.all (fun _ e => andb e.1.positive e.2.positive) 1 0 = true) (h : ∀ p, typed (part p) ends = true)
+    (r x y : Nat) (l : (together part).line r x y) : ∃ a b, ends.get r = some (a, b) ∧ a.holds (together part) [] x ∧ b.holds (together part) [] y := by
+  obtain ⟨p, l⟩ := l
+  obtain ⟨a, b, g, ha, hb'⟩ := typed_told (s p) (h p) r x y l
+  have fit := (andb_iff _ _).1 (Trie.all_at ((andb_iff _ _).1 (h p)).1 g)
+  have plain := (andb_iff _ _).1 (Trie.all_at plain g)
+  have whole := fun p x k (h : readable (part p) p ((of p).map shown) x k = true) => readable_whole s lent sl shown hs of hb hl h
+  have from' : (part p).known x := by obtain ⟨v, g, e, _⟩ := mem_known l; exact .inr ⟨v, g, e⟩
+  exact ⟨a, b, g, (cond_together s whole p a fit.1 [] x from').1 (positive_needs a plain.1 _ _) ha,
+    (cond_together s whole p b fit.2 [] y (ends_known (s p) (.line r) false x y l)).1 (positive_needs b plain.2 _ _) hb'⟩
+
 end Cscl.Decide

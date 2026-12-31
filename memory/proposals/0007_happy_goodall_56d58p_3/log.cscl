@@ -3,6 +3,7 @@ pledges = morphism(relation, uniqueness)
 secures = morphism(proof, uniqueness)
 extends = morphism(model, model)
 construed_in = morphism(relation, interpretation)
+appoints = morphism(configuration, library)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -26,3 +27,6 @@ parts_confined = report { because(parts_weighed), saying(quantity { incurs(evalu
 genus_construed = interpretation { because(span_construes), saying(must(relation { narrows(_, relation) }[all] : relation { construed_in(_, interpretation) })) }
 narrowing_told = aim { because(genus_construed), saying(must(relation { narrows(_, relation) }[all] : relation { construed_in(_, interpretation) })) }
 genus_unmarked = report { because(genus_construed), saying(relation { narrows(_, relation) }[1..] : relation { construed_in[0](_, interpretation) }) }
+parts_counted = report { because(parts_confined), saying(evaluation { incurs(_, quantity { varies_with[0](_, size) }) }[1..] : evaluation { relied_by(conclusion, _) }) }
+supplier_appointed = interpretation { because(rival_nominated), saying(must(domain { defines[2..](library, _) }[all] : domain { defines[1](library { appoints(configuration, _) }, _) })) }
+supplier_told = aim { because(supplier_appointed), saying(must(domain { defines[2..](library, _) }[all] : domain { defines[1](library { appoints(configuration, _) }, _) })) }
