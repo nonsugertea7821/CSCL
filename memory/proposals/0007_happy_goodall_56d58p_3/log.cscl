@@ -32,3 +32,4 @@ supplier_appointed = interpretation { because(rival_nominated), saying(must(doma
 supplier_told = aim { because(supplier_appointed), saying(must(domain { defines[2..](library, _) }[all] : domain { defines[1](library { appoints(configuration, _) }, _) })) }
 supplier_unasked = report { because(supplier_appointed), saying(configuration[all] : configuration { appoints[0](_, library) }) }
 parts_written = report { because(parts_counted), saying(evaluation { incurs(_, quantity { varies_with[0](_, size) }) }[1..] : evaluation { rechecks(_, model) }) }
+parts_proved = report { because(parts_written), saying(evaluation { rechecks(_, model { extends(model, _) }) }[1..] : evaluation { relied_by(conclusion, _) }) }

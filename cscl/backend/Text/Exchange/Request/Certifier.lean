@@ -1,7 +1,7 @@
-import Evidence.Model.Composer
 import Evidence.Model.Decider
 import Evidence.Model.Denier
 import Evidence.Model.Equator
+import Evidence.Model.Partitioner
 import Evidence.Model.Refuter
 import Evidence.Reason.Solver
 import Text.Source.Namer
@@ -40,10 +40,6 @@ def rowExpr : Row → Expr
 instance : ToExpr Row where
   toTypeExpr := mkConst ``Row
   toExpr := rowExpr
-instance : Inhabited Row := ⟨.leaf⟩
-/-- Numbers in their order, halved time and again. -/
-partial def Decide.Row.of (l : Array Nat) : Row :=
-  if h : 0 < l.size then let k := l.size / 2; .node (Row.of (l.extract 0 k)) (l[k]'(Nat.div_lt_self h (by decide))) (Row.of (l.extract (k + 1) l.size)) else .leaf
 instance : ToExpr Node where
   toTypeExpr := mkConst ``Node
   toExpr v := mkApp2 (mkConst ``Node.mk) (toExpr v.code) (toExpr v.out)
@@ -53,10 +49,6 @@ instance {A : Type} [ToExpr A] : ToExpr (Decide.Trie A) where
     | .leaf => mkApp (mkConst ``Decide.Trie.leaf) (toTypeExpr A)
     | .node v l r => mkApp4 (mkConst ``Decide.Trie.node) (toTypeExpr A) (toExpr v) (go l) (go r)
     go
-
-partial def Decide.Trie.insert {A : Type} (t : Decide.Trie A) (n : Nat) (a : A) : Decide.Trie A :=
-  let (v, l, r) := match t with | .leaf => (none, .leaf, .leaf) | .node v l r => (v, l, r)
-  if n == 0 then .node (some a) l r else if (n - 1) % 2 == 0 then .node v (l.insert ((n - 1) / 2) a) r else .node v l (r.insert ((n - 1) / 2) a)
 
 /-- The numbers by which kinds and morphisms go. -/
 structure Codes where
@@ -297,7 +289,7 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
   let objects := b.objectsIn env
   let kindOf (g : Name) : Option Nat := if b.numeric (.word g) then none else some (objects.getD g 0)
   let whole (t : Name) : OptionT (StateM Codes) (Cond × Cond) := do let (g, c) ← b.condOf (.word t); return (.both (.kind (kindOf g)) c, ← b.translationOf (.word t))
-  let build : StateM Codes (Model × Array Name × Array Name × Array Certified × Option (Nat × (Cond × Cond) × List (Nat × Nat) × Expr) × Array (Name × Nat × Option ((Cond × Cond) × Cond × Cond))) := do
+  let build : StateM Codes (Model × Array Name × Array Name × Array Certified × Option (Nat × (Cond × Cond) × List (Nat × Nat) × ByteLayout) × Array (Name × Nat × Option ((Cond × Cond) × Cond × Cond))) := do
     let codes ← d.codes
     let m ← d.mapped codes
     let mut (left, vacuous, laws) := (#[], #[], #[])
@@ -329,7 +321,7 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
         let (within, place, value) := (← line has, ← line at', ← line worth)
         pure <| match file, ← digits at', ← digits worth with
           | some file, some (pr, ps), some (vr, vs) =>
-            some (codes.getD 0 0, file, bytes.toList.map fun (v, i) => (codes.getD i 0, v), mkAppN (mkConst ``ByteLayout.mk) (#[within, place, value, pr, ps, vr, vs].map toExpr))
+            some (codes.getD 0 0, file, bytes.toList.map fun (v, i) => (codes.getD i 0, v), ⟨within, place, value, pr, ps, vr, vs⟩)
           | _, _, _ => none
     -- What stands at an end may speak of lines that nothing else speaks of.
     let mut ends := #[]
@@ -371,11 +363,20 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
   let theorem' (n : String) (type value : Expr) := add (.thmDecl { name := name n, levelParams := [], type, value })
   -- What it says is what the theorem it comes by says.
   let byOne (n : String) (proof : Expr) : CommandElabM Unit := do theorem' n (← liftTermElabM (Meta.inferType proof)) proof
-  define (name "model") (mkConst ``Model) (toExpr (α := Decide.Trie Node) m)
+  -- Where the file is long, the kernel looks at each part of it alone, and what is so of all of them follows.
+  let division : Option Division := if fault.isSome then none else script.bind fun (file, (says, _), its, layout) =>
+    divide m (laws.map fun l => (l.kind, l.law)) (ends.filterMap fun (_, k, both) => both.map fun (e, _) => (k, e)) (file, says) its.toArray layout
+  let told : Nat → Nat := match division with | some v => v.told | none => id
+  let laws := laws.map fun l => { l with law := { l.law with case := l.law.case.map told } }
+  let script := script.map fun (f, c, l, e) => (told f, c, List.map (fun (a : Nat × Nat) => (told a.1, a.2)) l, e)
+  let pieces := match division with | some v => v.pieces | none => #[]
+  let parted := !pieces.isEmpty
+  let width := toExpr (match division with | some v => v.width | none => 0)
+  unless parted do define (name "model") (mkConst ``Model) (toExpr (α := Decide.Trie Node) m)
   let model := mkConst (name "model")
   let holds (e : Expr) := mkApp3 (mkConst ``Eq [.succ .zero]) (mkConst ``Bool) e (mkConst ``true)
   let sure := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``true)
-  theorem' "well_formed" (holds (mkApp (mkConst ``Model.wellFormed) model)) sure
+  unless parted do theorem' "well_formed" (holds (mkApp (mkConst ``Model.wellFormed) model)) sure
   let formed := mkConst (name "well_formed")
   let element := mkConst ``Element
   let relation := mkForall `x .default element (mkForall `y .default element (mkSort .zero))
@@ -400,8 +401,43 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
     let n := name (if fault matches some (.meaning ..) then s!"{n}_fault" else n)
     define n type e
     return mkConst n
-  let (inner, outer) := (mkApp (mkConst ``Model.world) model, mkApp (mkConst ``outside) lines)
-  let (innerNum, outerNum) := (mkApp (mkConst ``model_num) model, mkApp (mkConst ``outside_num) lines)
+  -- The parts, each with what it lends and shows, and of each that it is as it is to be.
+  let piece := mkConst ``Piece
+  let listed := mkConst (name "pieces")
+  let alone (i : Nat) := mkConst (name s!"piece_{i}")
+  let rest (i : Nat) := (List.range (pieces.size - i)).foldr (fun j l => mkApp3 (mkConst ``List.cons [.zero]) piece (alone (i + j)) l) (mkApp (mkConst ``List.nil [.zero]) piece)
+  -- Of each one the same, `p` of its place and itself: `one` is the proof for one.
+  let each (n : String) (p : Expr) (one : Nat → Expr) : CommandElabM Expr := do
+    let proof := (List.range pieces.size).foldr (fun i l => mkAppN (mkConst ``Each.cons) #[piece, p, toExpr i, alone i, rest (i + 1), one i, l]) (mkApp3 (mkConst ``Each.nil) piece p (toExpr pieces.size))
+    theorem' n (mkApp4 (mkConst ``Each) piece p (toExpr 0) listed) proof
+    return mkConst (name n)
+  -- What the kernel runs for each: `run` of its place and itself.
+  let runEach (n : String) (run : Expr → Expr → Expr) : CommandElabM Expr := do
+    for i in [0:pieces.size] do theorem' s!"{n}_{i}" (holds (run (toExpr i) (alone i))) sure
+    each n (mkLambda `p .default (mkConst ``Nat) (mkLambda `a .default piece (holds (run (.bvar 1) (.bvar 0))))) fun i => mkConst (name s!"{n}_{i}")
+  let modelOf (a : Expr) := mkApp (mkConst ``Piece.model) a
+  let shownOf (a : Expr) := mkApp2 (mkConst ``shownTo) listed a
+  let readOf (p a : Expr) := mkApp4 (mkConst ``readable) width (modelOf a) p (shownOf a)
+  if parted then
+    for (v, i) in pieces.zipIdx do
+      let mut its := #[]
+      for (n, m) in [("model", v.model), ("lent", v.lent), ("shown", v.shown)] do
+        define (name s!"{n}_{i}") (mkConst ``Model) (toExpr (α := Decide.Trie Node) m)
+        its := its.push (mkConst (name s!"{n}_{i}"))
+      define (name s!"piece_{i}") piece (mkAppN (mkConst ``Piece.mk) (its ++ #[toExpr v.of, toExpr v.bytes, toExpr v.start]))
+    define (name "pieces") (mkApp (mkConst ``List [.zero]) piece) (rest 0)
+    for i in [0:pieces.size] do
+      let (a, p) := (alone i, toExpr i)
+      let fields := #[("formed", mkApp (mkConst ``Model.wellFormed) (modelOf a)), ("lends", mkApp4 (mkConst ``lends) width (modelOf a) p (mkApp (mkConst ``Piece.lent) a)),
+        ("shows", mkApp4 (mkConst ``shows) width (modelOf a) p (mkApp (mkConst ``Piece.shown) a)), ("borrows", mkApp4 (mkConst ``borrows) width (modelOf a) p (mkApp2 (mkConst ``lentTo) listed a))]
+      for (n, e) in fields do theorem' s!"{n}_{i}" (holds e) sure
+      theorem' s!"fine_{i}" (mkApp4 (mkConst ``Piece.Fine) width listed p a) (mkAppN (mkConst ``Piece.Fine.mk) (#[width, listed, p, a] ++ fields.map fun (n, _) => mkConst (name s!"{n}_{i}")))
+    discard <| each "fine" (mkApp2 (mkConst ``Piece.Fine) width listed) fun i => mkConst (name s!"fine_{i}")
+  let fine := mkConst (name "fine")
+  let several := mkApp (mkConst ``Fin) (mkApp2 (mkConst ``List.length [.zero]) piece listed)
+  let parts := mkApp (mkConst ``partOf) listed
+  let (inner, outer) := (if parted then mkApp2 (mkConst ``together) several parts else mkApp (mkConst ``Model.world) model, mkApp (mkConst ``outside) lines)
+  let (innerNum, outerNum) := (if parted then mkApp2 (mkConst ``together_num) several parts else mkApp (mkConst ``model_num) model, mkApp (mkConst ``outside_num) lines)
   let (innerMeaning, outerMeaning) := (← meaningIn "meaning_in_model" inner true, ← meaningIn "meaning" outer false)
   let denotation (world meaning : Expr) (c : Cond) := mkApp4 (mkConst ``Cond.denotation) world meaning (toExpr c) (mkApp (mkConst ``List.nil [.zero]) (mkApp (mkConst ``World.U) world))
   let statement (all : Bool) (world meaning : Expr) (s : Cond × Cond) :=
@@ -415,10 +451,17 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
   -- The file: what it falls under, and its bytes.
   if written then
     let some (file, (says, said), its, script) := script | failed w
-    define (name "byte_layout") (mkConst ``ByteLayout) script
-    let args := #[model, mkConst (name "byte_layout"), toExpr file, toExpr says, toExpr its]
-    theorem' "has_bytes" (holds (mkAppN (mkConst ``hasBytes) args)) sure
-    byOne "bytes" (mkAppN (mkConst ``has_bytes_told) (#[model, formed] ++ args.extract 1 5 ++ #[mkConst (name "has_bytes")]))
+    define (name "byte_layout") (mkConst ``ByteLayout) (mkAppN (mkConst ``ByteLayout.mk) (#[script.within, script.at', script.worth, script.placeRests, script.placeSets, script.worthRests, script.worthSets].map toExpr))
+    let layout := mkConst (name "byte_layout")
+    if parted then
+      theorem' "file_falls" (holds (mkApp2 (mkConst ``andb) (mkApp (mkConst ``Cond.fit) (toExpr says)) (mkApp4 (mkConst ``caseHere) width listed (toExpr says) (toExpr file)))) sure
+      theorem' "in_order" (holds (mkApp2 (mkConst ``inOrder) listed (toExpr its))) sure
+      let told ← runEach "has_bytes" fun p a => mkAppN (mkConst ``bytesIn) #[width, modelOf a, p, readOf p a, layout, toExpr file, mkApp (mkConst ``Piece.bytes) a, mkApp (mkConst ``Piece.start) a]
+      byOne "bytes" (mkAppN (mkConst ``pieces_file) #[width, listed, fine, layout, toExpr file, toExpr says, toExpr its, mkConst (name "file_falls"), mkConst (name "in_order"), told])
+    else
+      let args := #[model, layout, toExpr file, toExpr says, toExpr its]
+      theorem' "has_bytes" (holds (mkAppN (mkConst ``hasBytes) args)) sure
+      byOne "bytes" (mkAppN (mkConst ``has_bytes_told) (#[model, formed] ++ args.extract 1 5 ++ #[mkConst (name "has_bytes")]))
     let bytesType ← liftTermElabM (Meta.inferType (mkConst (name "bytes")))
     let some (p, q) := bytesType.and? | failed w
     theorem' "file_in_model" (mkApp (denotation inner innerMeaning said) (toExpr file))
@@ -435,10 +478,41 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
         let some (p, q) := (← Meta.whnf (mkApp2 (mkConst r) a c)).and? | throwError "[FAIL] code:not_certified / of:{r.said}"
         Meta.mkLambdaFVars #[a, c, h] (mkApp3 (mkConst ``And.left) p q h)
     byOne s!"ends_{k}" (mkAppN (mkConst ``ends_same) #[toExpr (max s.depth t.depth + 1), lines, mkConst r, toExpr x, toExpr y, toExpr s, toExpr t, sure, given])
-  theorem' "typed" (holds (mkApp2 (mkConst ``typed) model (toExpr table))) sure
-  byOne "lines_typed" (mkAppN (mkConst ``typed_told) #[model, formed, toExpr table, mkConst (name "typed")])
+  if parted then
+    define (name "ends") (toTypeExpr (Decide.Trie (Cond × Cond))) (toExpr table)
+    let of := mkConst (name "ends")
+    theorem' "ends_fit" (holds (mkApp (mkConst ``fitEnds) of)) sure
+    let told ← runEach "typed" fun p a => mkAppN (mkConst ``typedIn) #[width, modelOf a, p, readOf p a, of]
+    byOne "lines_typed" (mkAppN (mkConst ``pieces_typed) #[width, listed, fine, of, mkConst (name "ends_fit"), told])
+  else
+    theorem' "typed" (holds (mkApp2 (mkConst ``typed) model (toExpr table))) sure
+    byOne "lines_typed" (mkAppN (mkConst ``typed_told) #[model, formed, toExpr table, mkConst (name "typed")])
   -- The laws, so many at a time.
-  let sorted := laws.filter (·.kind.isSome) ++ laws.filter (·.kind.isNone)
+  let tallies := match division with | some v => v.tallies | none => {}
+  let tallied := laws.zipIdx.filterMap fun (l, i) => (tallies[i]?).map (l, ·)
+  let others := laws.zipIdx.filterMap fun (l, i) => if tallies.contains i then none else some l
+  let sorted := others.filter (·.kind.isSome) ++ others.filter (·.kind.isNone)
+  -- What is said of one is told of the model and of the world outside; `picked` is that it is told by it.
+  let conclude (l : Certified) (id : Nat) (picked : Expr) : CommandElabM Unit := do
+    let law := toExpr l.law
+    let (s, t) := l.said
+    let depth := toExpr (max s.depth t.depth + 1)
+    let shown (all : Bool) := statement all inner innerMeaning l.said
+    match l.some' with
+    | none =>
+      let proof := mkAppN (mkConst ``all_told) #[inner, innerNum, depth, toExpr l.kind, law, toExpr s, toExpr t, sure, picked]
+      let both ← liftTermElabM (Meta.inferType proof)
+      let some (p, q) := both.and? | failed l.name
+      theorem' s!"holds_{id}" (shown true) (mkApp3 (mkConst ``And.left) p q proof)
+      if l.law.case.isSome then
+        theorem' s!"case_{id}" (shown false) (.app (mkApp3 (mkConst ``And.right) p q proof) sure)
+    | some (a, c) =>
+      theorem' s!"holds_{id}" (shown false) (mkAppN (mkConst ``some_told) #[inner, innerNum, depth, toExpr l.kind, toExpr a, toExpr c, toExpr s, toExpr t, toExpr (l.law.case.getD 0), sure, picked])
+    -- The law itself says the same of the world outside.
+    let all := l.some'.isNone
+    if env.contains l.name then
+      theorem' s!"law_{id}" (mkApp2 (mkConst ``Iff) (mkConst l.name) (statement all outer outerMeaning l.said))
+        (mkAppN (mkConst (if all then ``all_denotation else ``some_denotation)) #[outer, outerNum, toExpr s, toExpr t])
   for i in [0:(sorted.size + lawsAtOnce - 1) / lawsAtOnce] do
     let part := sorted.extract (i * lawsAtOnce) ((i + 1) * lawsAtOnce)
     let of (k : Option Nat) : List Law := (part.filter (·.kind == k)).toList.map (·.law)
@@ -446,9 +520,16 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
     let (kindly, numbers) := (kinds.foldl (init := Decide.Trie.leaf) fun t k => t.insert k (of (some k)), of none)
     let (run, numbers') := (toExpr kindly, toExpr numbers)
     let own := name s!"passes_{i}"
-    theorem' s!"passes_{i}" (holds (mkApp3 (mkConst ``passes) model run numbers')) sure
     -- What the laws say of the world of the model, by `passes_told`.
-    byOne s!"told_{i}" (mkAppN (mkConst ``passes_told) #[model, run, numbers', formed, mkConst own])
+    if parted then
+      define (name s!"laws_{i}") (toTypeExpr (Decide.Trie (List Law))) run
+      let run := mkConst (name s!"laws_{i}")
+      theorem' s!"cases_{i}" (holds (mkApp3 (mkConst ``casesIn) width listed run)) sure
+      let passed ← runEach s!"passes_{i}" fun p a => mkAppN (mkConst ``passesIn) #[width, modelOf a, p, shownOf a, run]
+      byOne s!"told_{i}" (mkAppN (mkConst ``pieces_laws) #[width, listed, fine, run, mkConst (name s!"cases_{i}"), passed])
+    else
+      theorem' s!"passes_{i}" (holds (mkApp3 (mkConst ``passes) model run numbers')) sure
+      byOne s!"told_{i}" (mkAppN (mkConst ``passes_told) #[model, run, numbers', formed, mkConst own])
     let told := mkConst (name s!"told_{i}")
     let mut places : Std.HashMap (Option Nat) Nat := {}
     for (l, j) in part.zipIdx do
@@ -461,25 +542,14 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
       let picked := match l.kind with
         | some k => mkAppN (mkConst ``told_kind) #[inner, run, numbers', told, toExpr k, toExpr at', its, law, same (mkApp (mkConst ``List [.zero]) (mkConst ``Law)) its, same (mkConst ``Law) law]
         | none => mkAppN (mkConst ``told_number) #[inner, run, numbers', told, toExpr at', law, same (mkConst ``Law) law]
-      let (s, t) := l.said
-      let id := i * lawsAtOnce + j
-      let depth := toExpr (max s.depth t.depth + 1)
-      let shown (all : Bool) := statement all inner innerMeaning l.said
-      match l.some' with
-      | none =>
-        let proof := mkAppN (mkConst ``all_told) #[inner, innerNum, depth, toExpr l.kind, law, toExpr s, toExpr t, sure, picked]
-        let both ← liftTermElabM (Meta.inferType proof)
-        let some (p, q) := both.and? | failed l.name
-        theorem' s!"holds_{id}" (shown true) (mkApp3 (mkConst ``And.left) p q proof)
-        if l.law.case.isSome then
-          theorem' s!"case_{id}" (shown false) (.app (mkApp3 (mkConst ``And.right) p q proof) sure)
-      | some (a, c) =>
-        theorem' s!"holds_{id}" (shown false) (mkAppN (mkConst ``some_told) #[inner, innerNum, depth, toExpr l.kind, toExpr a, toExpr c, toExpr s, toExpr t, toExpr (l.law.case.getD 0), sure, picked])
-      -- The law itself says the same of the world outside.
-      let all := l.some'.isNone
-      if env.contains l.name then
-        theorem' s!"law_{id}" (mkApp2 (mkConst ``Iff) (mkConst l.name) (statement all outer outerMeaning l.said))
-          (mkAppN (mkConst (if all then ``all_denotation else ``some_denotation)) #[outer, outerNum, toExpr s, toExpr t])
+      conclude l (i * lawsAtOnce + j) picked
+  for ((l, r, most), i) in tallied.zipIdx do
+    let .most n _ u c := l.law.says | failed l.name
+    let (k, most, rel, u, c, s, case) := (toExpr (l.kind.getD 0), toExpr most, toExpr r, toExpr u, toExpr c, toExpr l.law.subject, toExpr l.law.case)
+    let own := #[k, toExpr n, rel, u, c, s, case, most]
+    theorem' s!"tally_{i}" (holds (mkAppN (mkConst ``tallied) #[width, listed, k, toExpr n, c, s, case, most])) sure
+    let counted ← runEach s!"counts_{i}" fun p a => mkAppN (mkConst ``countsIn) #[width, modelOf a, p, readOf p a, k, rel, u, c, mkApp4 (mkConst ``List.getD [.zero]) (mkConst ``Nat) most p (toExpr 0)]
+    conclude l (sorted.size + i) (mkAppN (mkConst ``pieces_most) (#[width, listed, fine] ++ own ++ #[mkConst (name s!"tally_{i}"), counted]))
   return (left, vacuous)
 
 /-- Of each fault, where the kernel refuses it. One that is not refused, or not where it is to be, is told as such. -/
