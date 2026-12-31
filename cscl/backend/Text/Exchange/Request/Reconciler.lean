@@ -87,7 +87,7 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   -- Records that speak of the same things have the same laws beside them, so a case that was built for one often serves another. To look at one costs
   -- little beside building it. They are kept by what kind of thing they were built for.
   let mut built : Std.HashMap Name (Array PartialModel) := {}
-  let mut looks : Array (Record × Task (Array Record)) := #[]
+  let mut looks : Array Record := #[]
   for (r, near) in rs.zip nears do
     let (r', near') := (as r, near.map as)
     let deep := deepened near'
@@ -99,13 +99,33 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
     -- A small case is looked for first: whether there is one is soon known, and where many laws bear on it none may be built from one thing on.
     match small near' deep r' with
     | some d => built := built.insert kind ((built.getD kind #[]).push d)
-    | none => looks := looks.push (r, ← meteredTask fun _ => if (b.modelFor near' (b.seen r'.what)).isSome then #[] else b.narrowed near' r')
+    -- One that is built is kept for the others as well.
+    | none => match b.modelFor near' (b.seen r'.what) with
+      | some d => built := built.insert kind ((built.getD kind #[]).push d)
+      | none => looks := looks.push r
   let mut clashes : Array (Array Record) := #[]
   let mut open' : Array Record := #[]
-  for (r, look) in looks do
-    let mut few := look.get
-    if few.isEmpty || clashes.any (·.any (·.name == r.name)) then continue
+  -- What kept others from having a case, that is not proved to leave no room.
+  let mut held : Array (Array Record) := #[]
+  for r in looks do
+    if clashes.any (·.any (·.name == r.name)) then continue
     let mut near := (as r, ((rs.zip nears).find? (·.1.name == r.name)).elim #[] (·.2.map as))
+    -- What clashes keeps many from having a case. It is told once: where one is found without it, nothing more is looked for, as to look for the
+    -- fewest again for each of them would grow with how many they are.
+    let told' := clashes.flatten.map (·.name)
+    let less := near.2.filter fun q => q.name == r.name || !told'.contains q.name
+    if less.size < near.2.size then
+      if ((small less (deepened less) near.1).orElse fun _ => b.modelFor less (b.seen near.1.what)).isSome then
+        -- It may go against one of them itself: that is another clash.
+        for q in rs.filter fun q => told'.contains q.name do
+          let two := #[as q, near.1]
+          let apart := ((small two (deepened two) near.1).orElse fun _ => b.modelFor two (b.seen near.1.what)).isNone
+          if apart then if (← crowdedOut #[q, r]).isSome then clashes := clashes.push (rs.filter fun x => x.name == q.name || x.name == r.name)
+        continue
+      near := (near.1, less)
+    let mut few := match held.find? fun l => l.all (fun q => near.2.any (·.name == q.name)) && (b.modelFor (l.push near.1) (b.seen near.1.what)).isNone with
+      | some l => #[near.1] ++ l
+      | none => b.narrowed near.2 near.1
     -- What is seen to disagree by its differentiae is held against it first.
     let mut hit ← match rs.find? fun q => q.name != r.name && whole.disagree r.what q.what with
       | some q => Record.core (rs.filter fun x => x.name == q.name || x.name == r.name)
@@ -123,7 +143,10 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
       if hit.isNone then few := b.narrowed near.2 near.1
     match hit with
     | some core => unless clashes.any fun c => c.map (·.name) == core.map (·.name) do clashes := clashes.push core
-    | none => open' := open'.push r
+    | none =>
+      open' := open'.push r
+      let others := few.filter (·.name != r.name)
+      unless others.isEmpty do held := held.push others
   return (clashes, open')
 
 end Cscl

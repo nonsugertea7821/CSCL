@@ -22,7 +22,7 @@ def Book.refutes (b : Book) (rs : Array Record) (s : Statement) (d : PartialMode
 
 /-- Where the laws read a line, by its morphism and its way: how one comes to there from the thing that the law is told of, the last step first, and which
 laws read it so. Of those in `whole` this is not told, as they speak of more than lines: they are looked at everywhere. -/
-structure LineReaders where
+structure InvertedIndex where
   whole : Array Nat := #[]
   readers : Std.HashMap (Name × Bool) (Array (List (Name × Bool) × Array Nat)) := {}
 
@@ -34,7 +34,7 @@ partial def Sight.linesRead (b : Sight) (t : Target) (way : List (Name × Bool) 
     if b.isNext r then (if b.isWord t then some l else none) else
     (b.linesRead t ((r, u) :: way)).map fun more => (r, u, way) :: more ++ l
 
-def Sight.lineReaders (b : Sight) (laws : Array Record) : LineReaders := Id.run do
+def Sight.invertedIndex (b : Sight) (laws : Array Record) : InvertedIndex := Id.run do
   let mut whole := #[]
   let mut by' : Std.HashMap (Name × Bool × List (Name × Bool)) (Array Nat) := {}
   for (law, k) in laws.zipIdx do
@@ -46,7 +46,7 @@ def Sight.lineReaders (b : Sight) (laws : Array Record) : LineReaders := Id.run 
 
 /-- A model in which all the laws hold is changed at these lines only, each told by its morphism, its way and the thing it leaves: is there one of the laws
 that `counted` takes and that does not hold any more? Only where a changed line is read can that be: at a thing from which a law comes to it. -/
-def Sight.brokenNear (b : Sight) (laws : Array Record) (readers : LineReaders) (d : PartialModel) (changed : List (Name × Bool × Nat)) (counted : Record → Bool) : Bool :=
+def Sight.brokenNear (b : Sight) (laws : Array Record) (readers : InvertedIndex) (d : PartialModel) (changed : List (Name × Bool × Nat)) (counted : Record → Bool) : Bool :=
   let fails (k i : Nat) : Bool := (laws[k]?).any fun law => match b.counts d law.what.subject i [] with
     | some false => false
     | some true => b.counts d law.what.says i [] != some (!law.what.denied) && counted law
@@ -77,7 +77,7 @@ def Sight.altered (sight : Sight) (s : Statement) (d : PartialModel) (tries : Na
   return out
 
 /-- Is it a case in which the premises hold and the statement does not? -/
-def Sight.refutedNear (b : Sight) (laws : Array Record) (readers : LineReaders) (premises : Array Record) (s : Statement) :
+def Sight.refutedNear (b : Sight) (laws : Array Record) (readers : InvertedIndex) (premises : Array Record) (s : Statement) :
     PartialModel × Nat × List (Name × Bool × Nat) → Bool := fun (d, x, changed) =>
   b.counts d s.subject x [] == some true && b.counts d s.says x [] == some false &&
     !b.brokenNear laws readers d changed fun law => premises.any (·.name == law.name)
@@ -140,7 +140,7 @@ def Book.stillModel (b : Book) (rs : Array Record) (s : Target) (d : PartialMode
 stands in a row with others may have no case but there. -/
 def Book.modelFor (b : Book) (rs : Array Record) (s : Target) : Option PartialModel :=
   let rules := Book.rules rs b
-  let alone := [false, true].findSome? fun fresh => (b.findModel s rules (branching := true) (fresh := fresh)).bind fun (d, _) =>
+  let alone := [(false, false), (false, true), (true, false)].findSome? fun (fresh, blocking) => (b.findModel s rules (branching := true) (fresh := fresh) (blocking := blocking)).bind fun (d, _) =>
     if b.allHold d rs.toList == some true then some d else none
   alone.orElse fun _ => Id.run do
     let head := match s with | .word n | .con n _ => n | _ => .anonymous

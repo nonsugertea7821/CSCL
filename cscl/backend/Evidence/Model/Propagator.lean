@@ -525,6 +525,10 @@ def Sight.branchOn (b : Sight) (rules : List (Target × List Dif)) (d : PartialM
         let next := match there with
           | some (_, _, j) => some (if u then e.line r j i else e.line r i j)
           | none => (if left < tries then one e i out r u t else none).orElse fun _ =>
+            (if d.blocking then (List.range e.elements.size).findSome? fun j => do
+              guard (j != i && !b.fullAt rules e j r !u && !e.none'.contains (i, r, u) && !e.none'.contains (j, r, !u) && b.counts e t j (i :: out) == some true)
+              let e' := if u then e.line r j i else e.line r i j
+              if b.barred rules e' i || b.barred rules e' j then none else some e' else none).orElse fun _ =>
             let (d', j) := e.add (.thing (b.head t))
             b.construct t j (i :: out) (if u then d'.line r j i else d'.line r i j) true (rules := rules)
         if let some e' := next then

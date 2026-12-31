@@ -79,6 +79,9 @@ structure Snapshot where
   bearing : Std.HashMap (Name × Bool) (Array Nat) := {}
   /-- Two that have to be one are left as two: so it is seen what each was built for, where they cannot be one. -/
   apart : Bool := false
+  /-- What a rule asks for goes back to a thing that is one already, before a new one is made: rules that lead back to where they began ask for new ones
+  without end. In a tableau this is known as blocking. -/
+  blocking : Bool := false
   /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be built, as long as there is a way that is sure. -/
   strict : Bool := false
 

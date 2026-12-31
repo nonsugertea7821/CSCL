@@ -98,7 +98,7 @@ def settled : CommandElabM Bool := do
   let found ← modelsFound.get
   -- A case that was found is one of all that is laid down: where a line of it is changed, only what reads that line is looked at again.
   let sight := b.sight
-  let readers := sight.lineReaders facts
+  let readers := sight.invertedIndex facts
   let mut looked : Array Checked := #[]
   let mut standing : Std.HashMap Name PartialModel := {}
   for (_, r, _, _) in l do if let some (d, seen) := found[toString r.name]? then

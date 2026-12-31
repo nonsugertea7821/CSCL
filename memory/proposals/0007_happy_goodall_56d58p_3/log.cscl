@@ -1,3 +1,8 @@
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
 numbers_indexed = report { because(lines_indexed), saying(evaluation { incurs(_, quantity) }[1..] : evaluation { rechecks(_, model) }) }
+settled_search = record { saying(must(interpretation[all] : interpretation { clashes[0](_, interpretation) })) }
+root_first   = interpretation { because(milestone_wanted), saying(must(milestone[all] : milestone { presupposes(_, settled_search) })) }
+cycle_closed = report { because(root_first), saying(interpretation[1..] : interpretation { clashes[0](_, interpretation) }) }
+runs_apart = report { because(run_traced), saying(interpretation[1..] : interpretation { departs_from(_, run) }) }
+runs_agreed = aim { because(runs_apart), saying(must(interpretation[all] : interpretation { departs_from[0](_, run) })) }
