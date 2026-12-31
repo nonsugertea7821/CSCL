@@ -52,6 +52,12 @@ partial def Constraint.force (want : Bool) (a : Assignment) : Constraint → Opt
         let all (w : Bool) := left.foldlM (fun a f => f.force w a) a
         if yes + left.length == lo then all true else if hi == some yes then all false else some a
 
+/-- The pairs that `f` speaks of. -/
+partial def Constraint.links (f : Constraint) (more : List Nat := []) : List Nat := match f with
+  | .link v => v :: more
+  | .not f => f.links more
+  | .count _ _ fs => fs.foldr (fun f m => f.links m) more
+
 /-- A pair that is still open and bears on `f`. -/
 partial def Constraint.open? (a : Assignment) : Constraint → Option Nat
   | .link v => if a[v]!.isNone then some v else none
@@ -67,8 +73,10 @@ partial def search (fs : List Constraint) (a : Assignment) : StateM Nat (Option 
   if (← get) == 0 then return none
   modify (· - 1)
   let some a := propagateAll fs a | return none
+  -- What holds already holds whatever is settled after it: it is not looked at again.
+  let fs := fs.filter (·.known a != some true)
   match fs.findSome? (·.open? a) with
-  | none => return if fs.all (·.known a == some true) then some a else none
+  | none => return if fs.isEmpty then some a else none
   | some v =>
     if let some r ← search fs (a.set! v (some true)) then return some r
     search fs (a.set! v (some false))
@@ -145,7 +153,9 @@ def FiniteModel.solve (b : Book) (premises : Array Statement) (more : FiniteMode
     let a := a.map fun v => some (v.getD false)
     guard (all.all (·.known a == some true))
     -- No line that the case can do without.
-    let a := (List.range a.size).foldl (fun a v => if a[v]! == some true && all.all (·.known (a.set! v (some false)) == some true) then a.set! v (some false) else a) a
+    let bears : Array (List (Constraint × Nat)) := all.zipIdx.foldl (init := Array.replicate a.size []) fun m (f, k) =>
+      f.links.foldl (fun m v => m.modify v fun l => if (l.head?.map (·.2)) == some k then l else (f, k) :: l) m
+    let a := (List.range a.size).foldl (fun a v => if a[v]! == some true && bears[v]!.all (·.1.known (a.set! v (some false)) == some true) then a.set! v (some false) else a) a
     return (w, a)
 
 /-- The pairs there, each by the place of its morphism, and what is at its ends. -/

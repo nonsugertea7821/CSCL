@@ -66,3 +66,4 @@ dependences_checked = report { because(aims_enforced), saying(aim { meeting(reco
 delta_overstated = interpretation { because(evaluation_weighed), saying(must(evaluation[all] : evaluation { revisits[0](_, dormant) })) }
 delta_due = aim { because(delta_overstated), replacing(delta_told), saying(must(evaluation[all] : evaluation { revisits[0](_, dormant) })) }
 aims_verified = report { because(aims_enforced), meeting(codifying_told), saying(aim { meeting(record, _) }[all] : aim { codified_as(_, law { governs(_, domain) }) }) }
+cases_lightened = report { because(aims_verified), saying(evaluation { rechecks(_, model { refutes[0](_, law) }) }[1..] : evaluation { revisits[0](_, law) }) }

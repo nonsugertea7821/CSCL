@@ -68,7 +68,10 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
   -- What goes round in a ring has no case that is built from one thing on; it may have a small one.
   let (b, told) := whole.quoting rs
   let sight := b.sight
-  let deepened (rs : Array Record) : Array Statement := rs.map fun q => { q.what with subject := b.deep q.what.subject, says := b.deep q.what.says }
+  -- Each is written out once, however many it stands beside: how many stand beside each other grows with the square of how many there are.
+  let deep' (q : Record) : Statement := { q.what with subject := b.deep q.what.subject, says := b.deep q.what.says }
+  let deeps : Std.HashMap Name Statement := told.foldl (fun m q => m.insert q.name (deep' q)) {}
+  let deepened (rs : Array Record) : Array Statement := rs.map fun q => (deeps[q.name]?).getD (deep' q)
   let small (near : Array Record) (deep : Array Statement) (r : Record) : Option PartialModel := Id.run do
     -- Few laws bear on a small case. So it is built beside none but what `r` says, and of the others only those are taken in that fail in what was built.
     let mut few := near.filter (·.name == r.name)
@@ -83,7 +86,8 @@ def reconcile (rs : Array Record) : CommandElabM (Array (Array Record) × Array 
       if failing.any (in'[·]!) then return none
       for i in failing do in' := in'.set! i true; few := few.push near[i]!
     return none
-  let as (r : Record) := (told.find? (·.name == r.name)).getD r
+  let named : Std.HashMap Name Record := told.foldl (fun m q => m.insert q.name q) {}
+  let as (r : Record) := (named[r.name]?).getD r
   -- Records that speak of the same things have the same laws beside them, so a case that was built for one often serves another. To look at one costs
   -- little beside building it. They are kept by what kind of thing they were built for.
   let mut built : Std.HashMap Name (Array PartialModel) := {}
