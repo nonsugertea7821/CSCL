@@ -1,4 +1,5 @@
 import Text.Domain.Orderer
+import Text.Domain.Renamer
 import Evidence.Model.Observer
 import Text.Exchange.Request.Explainer
 import Text.Refusal.Breaker
@@ -23,14 +24,18 @@ namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" laws")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
   casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
 
+/-- Holds the laws that stand in a file, each on a line, against the norms in a directory. -/
+elab "#renamings " f:str " by " d:str : command => do
+  renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
+
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[laws%$laws]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -238,6 +243,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         try found ← withRef y <| do reasons (← shapeSaid s) found
         catch e => logErrorAt y e.toMessageData
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
+    if laws.isSome then if let some f := files.back? then withRef p <| tellLaws (space ++ .mkSimple f.name)
     if let (some w, some ms, some o) := (w, ms, o) then
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"

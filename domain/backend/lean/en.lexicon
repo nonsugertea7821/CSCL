@@ -74,6 +74,7 @@ noun recorder "recorder" of part
 noun definer "definer" of part
 noun orderer "orderer" of part
 noun placer "placer" of part
+noun renamer "renamer" of part
 noun asker "asker" of part
 noun explainer "explainer" of part
 noun shower "shower" of part

@@ -59,3 +59,4 @@ restating_found = report { because(restating_wanted), saying(law[1..] : law { ma
 aims_codified = interpretation { because(partition_costly), saying(must(aim { meeting(record, _) }[all] : aim { codified_as(_, law { governs(_, domain) }) })) }
 codifying_told = aim { because(aims_codified), saying(must(aim { meeting(record, _) }[all] : aim { codified_as(_, law { governs(_, domain) }) })) }
 aims_reported = report { because(aims_codified), saying(aim { meeting(record, _) }[1..] : aim { codified_as[0](_, law) }) }
+renamings_checked = report { because(restating_wanted), saying(evaluation[1..] : evaluation { relied_by(conclusion { proved_from(_, law { mapped_by(_, renaming) }) }, _) }) }

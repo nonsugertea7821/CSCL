@@ -94,4 +94,20 @@ def load (place : System.FilePath) (tongue asked : String) (out : Option System.
   -- Where it is not known what is needed, the answer is not kept: it is of something that is not told here.
   if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
 
+/-- Holds the laws of all domains of a library against the norms for renamings. Each domain is read by itself, and what it gives is kept. -/
+def renamings (library : System.FilePath) : IO (Array String) := do
+  let domains ← (← librariesFrom library).flatMapM suppliedBy
+  let tasks ← domains.mapM fun d => IO.asTask (load d "en" "laws")
+  let said := (← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).flatten
+  let bad := said.filter failed
+  unless bad.isEmpty do return bad
+  let lines := said.filterMap fun l => (l.dropPrefix? "[LAW] ").map (·.toString)
+  let norms := layoutAt.parent.getD "." / "renaming"
+  let told := "\n".intercalate lines.toList ++ "\n"
+  let file := (← cacheDir) / s!"laws_{hash told}.txt"
+  atomicWrite file told.toUTF8
+  let text := asking s!"{dictionaries "en"}#renamings {file.toString.quote} by {norms.toString.quote}"
+  let read ← ["renaming.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (norms / f)
+  return (← memoized (joinedInputs (text :: told :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
+
 end Cscl

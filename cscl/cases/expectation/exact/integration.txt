@@ -76,6 +76,17 @@ error: [FAIL] code:refused / Unknown constant `again`
 [FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
 [FAIL] directory:domain/inner / code:not_defined
+[INFO] renaming:[assembly_executable, assembly_portable] / laws:15 / of:[17, 17] / such_as:[shown_5, shown_1, shown_2]
+[INFO] renaming:[os_linux, os_windows] / laws:1 / of:[3, 3] / such_as:[begins]
+[INFO] renaming:[assembly, file] / laws:1 / of:[154, 17] / such_as:[from_low]
+[INFO] renaming:[assembly, storage] / laws:1 / of:[154, 15] / such_as:[opener_in]
+[INFO] renaming:[calling_assembly, storage] / laws:1 / of:[1, 15] / such_as:[amounted]
+[INFO] renaming:[bits, storage_bits] / laws:1 / of:[33, 4] / such_as:[next_from]
+[INFO] renaming:[cpu, storage] / laws:1 / of:[30, 15] / such_as:[law_11]
+[INFO] renaming:[assembly, execution] / laws:1 / of:[154, 1] / such_as:[gone]
+[INFO] renaming:[executable, portable] / laws:1 / of:[2, 2] / such_as:[one_aim]
+[INFO] renaming:[file, storage] / laws:1 / of:[17, 15] / such_as:[further]
+[OPEN] norm:single / laws:356 / not_so:24
 [OK] cases:110 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited

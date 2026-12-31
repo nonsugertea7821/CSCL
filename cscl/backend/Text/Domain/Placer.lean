@@ -16,9 +16,10 @@ def filesOf (env : Environment) (ws : Array Name) (files : Array Source) (n : Na
   let of := used.toList.filterMap fun m => if m.getPrefix == n.getPrefix then none else some (m.getPrefix.componentsRev.headD .anonymous).toString
   files.filterMap fun f => if f.declares.any used.contains || of.contains f.name then some f.name else none
 
-/-- The words and the sentences of `layout.cscl`, which say what an interpretation is and where it stands. They are read apart, so that they
-are no words of the sources. -/
-def layout : CommandElabM (Book × Array Record) := do
+/-- The words and the sentences of a domain that describes the language itself, of which `at'` is the directory. They are read apart, so that they are
+no words of the sources. -/
+def normsAt (at' : System.FilePath) : CommandElabM (Book × Array Record) := do
+  let file := s!"{at'.fileName.getD ""}.cscl"
   let env ← getEnv
   let b : Book := entries.getState env
   let before := (records.getState env).size
@@ -27,13 +28,16 @@ def layout : CommandElabM (Book × Array Record) := do
   let forms : Array Entry := (entries.getState env).all.filter fun e => !["many", "single", "bare"].contains e.name.getPrefix.toString
   setEnv (lexicon.setState (entries.setState (pieces.setState env grammar) forms) #[])
   try
-    dictionary s!"{layoutAt}/{if b.nounFirst then "en" else "ja"}.lexicon"
-    for (s, l) in ← readSigned (← IO.FS.readFile s!"{layoutAt}/layout.cscl") "layout.cscl" `shape_stmt do
-      try shape' s catch e => logError m!"file:layout.cscl / line:{l} / {e.toMessageData}"
+    dictionary s!"{at'}/{if b.nounFirst then "en" else "ja"}.lexicon"
+    for (s, l) in ← readSigned (← IO.FS.readFile s!"{at'}/{file}") file `shape_stmt do
+      try shape' s catch e => logError m!"file:{file} / line:{l} / {e.toMessageData}"
     let now ← getEnv
     let all : Book := entries.getState now
     return (all, (records.getState now).extract before)
   finally setEnv env
+
+/-- What `layout.cscl` says: what an interpretation is and where it stands. -/
+def layout : CommandElabM (Book × Array Record) := normsAt layoutAt
 
 /-- `library`: the one that supplies a domain. What is seen of the sources: in which file each sentence stands, and which domains it spans. These are the files whose words it uses, but its
 own; of two of which one rests on the other, the one that rests on it. The sentences come with the domains, and what is of each. -/

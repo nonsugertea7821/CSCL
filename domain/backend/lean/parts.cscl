@@ -57,6 +57,7 @@ definer  = part { takes(source), gives(word) }
 
 orderer = part { takes(source), gives(domain) }
 placer  = part { takes(domain), gives(refusal) }
+renamer = part { takes[2..](domain), gives(refusal) }
 
 asker     = part { takes(request), gives(text) }
 explainer = part { takes(request), gives(reason) }

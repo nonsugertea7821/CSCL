@@ -1,0 +1,11 @@
+renaming, law, domain, relation = object
+
+governs  = morphism(law, domain)
+connects = morphism(law, relation)
+maps     = morphism(renaming, law)
+reaches  = morphism(renaming, law)
+
+one_mapping = renaming[all] : renaming { maps[1](_, law), reaches[1](_, law) }
+between     = renaming[all] : renaming { maps(_, law { governs(_, domain { governs[0](law { reaches(_renaming, _) }, _) }) }) }
+connecting  = law { connects[2..](_, relation) }
+single      = must(connecting[all] : connecting { maps[0](renaming, _) })

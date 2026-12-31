@@ -55,6 +55,9 @@ def choose (o : Order) : IO UInt32 := do
   | "test", _ => tell #[o.usage "configuration/name file"]
   | "compare", [a, b] => tell (← versionDiff a (o.path a) (o.path b))
   | "compare", _ => tell #[o.usage "version|directory directory"]
+  | "renamings", [] => tell (← renamings (".." / "library" / "standard"))
+  | "renamings", [p] => tell (← renamings (o.path p))
+  | "renamings", _ => tell #[o.usage "[library]"]
   | "design", [s, d, w, out] => tell (← design (o.path s) (o.path d) (o.path w) (o.path out).toString none)
   | "design", [s, d, w, out, seen] => tell (← design (o.path s) (o.path d) (o.path w) (o.path out).toString (some (o.path seen)))
   | "design", _ => tell #[o.usage "source words sentences out [seen]"]
@@ -65,7 +68,7 @@ def choose (o : Order) : IO UInt32 := do
   | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
   | "domains", [out] => tell (← rehearse (o.path out))
   | "check", [] => tell (← test (".." / ".cache" / "check"))
-  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, cost, design, domain, domains, hear, memory, mutate, new, note, observe, profile, reconcile, test, trial, try, write]"]
+  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, cost, design, domain, domains, hear, memory, mutate, new, note, observe, profile, reconcile, renamings, test, trial, try, write]"]
 
 end Cscl
 
