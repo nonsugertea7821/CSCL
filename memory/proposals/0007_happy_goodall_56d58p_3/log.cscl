@@ -5,6 +5,7 @@ extends = morphism(model, model)
 construed_in = morphism(relation, interpretation)
 appoints = morphism(configuration, library)
 underlies = morphism(work, work)
+involves = morphism(domain, word)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -39,3 +40,6 @@ outcome_tried = report { because(outcome_told), saying(uniqueness[1..] : uniquen
 groundwork_first = interpretation { because(layers_told), saying(must(report { tells(_, work { underlies(work, _) }) }[all] : report { because(_, report { tells(_, work { underlies(_, work) }) }) })) }
 stages_bounded = report { because(groundwork_first), saying(model { extends(_, model) }[1..] : model { extends(_, model { rechecks[0](evaluation, _) }) }) }
 stages_lightened = report { because(stages_bounded), saying(quantity { incurs(evaluation { rechecks(_, model { extends(_, model) }) }, _) }[1..] : quantity { varies_with(_, size) }) }
+borrowing_construed = interpretation { because(genus_construed), saying(must(domain { involves(_, word { labelled_with(_, domain) }) }[all] : domain { headed_by(_, domain) })) }
+borrowing_told = aim { because(borrowing_construed), replacing(narrowing_told), saying(must(domain { involves(_, word { labelled_with(_, domain) }) }[all] : domain { headed_by(_, domain) })) }
+borrowing_bare = report { because(borrowing_construed), saying(domain { conceptualizes(_, abstraction) }[1..] : domain { involves(_, word { labelled_with(_, domain) }) }) }
