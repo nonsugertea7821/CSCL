@@ -1,5 +1,5 @@
-noun hosted "hosted" of file.file
-noun starting "starting" of assembly.piece
+noun hosted "Windows-hosted" of file.file
+noun starting "Windows-starting" of assembly.piece
 verb ships "ship" s
 noun windows "Windows" of os.os
 noun taken "Windows-bound" of os.ending

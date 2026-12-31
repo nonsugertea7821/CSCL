@@ -75,3 +75,10 @@ verb stands_for "represent" s
 noun topmost "topmost" of founding
 verb classified_by "classified" done before by
 noun classed "classified" of domain
+noun fact "fact" with plural
+noun shelf "shelf"
+verb confronts "confront" s
+verb accepts "accept" s
+verb carries "carry" ies
+noun requirement "requirement" of backend
+noun description "description" of backend

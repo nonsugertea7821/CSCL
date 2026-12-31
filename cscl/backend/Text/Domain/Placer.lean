@@ -304,6 +304,47 @@ def casesPlaced (cases domains : Array String) : CommandElabM Unit := do
       logError m!"[FAIL] {what} / code:norm_not_met / norm:{r.name.said}"
   unless broken do logInfo m!"[OK] cases:{cases.size} / suites:[{", ".intercalate (suites.map (·.1)).toList}]"
 
+/-- Where the domains that describe the language stand is held against the same norms. A species of such a domain that has domains below it is a shelf:
+it accepts what falls under its definition, and carries what stands in its directory. `domains`: each by its way from the root, after a sign for whether
+its laws are held against facts, with the layout itself among them. -/
+def shelvesHeld (domains : Array (Bool × String)) : CommandElabM Unit := do
+  let space ← getCurrNamespace
+  let (book, rules) ← layout
+  let word (s : String) : CommandElabM Name := do
+    match book.entry? (space ++ .mkSimple s) with
+    | some e => pure e.name | none => throwError "[FAIL] file:layout.cscl / code:no_word / wanted:{s}"
+  let ways ← layoutWays
+  let backend ← wayTo "backend"
+  let mut d : PartialModel := {}
+  let (d', tongue) := d.add (.thing (← word "language"))
+  d := d'
+  let mut placed : Array (String × Nat) := #[]
+  for (seen, way) in domains do
+    let (d', i) := d.add (.thing (← word "domain"))
+    d := d'.line (← word "describes") i tongue
+    if seen then
+      let (d', j) := d.add (.thing (← word "fact"))
+      d := d'.line (← word "confronts") i j
+    placed := placed.push (way, i)
+  let held (d : PartialModel) (t : Target) (i : Nat) : Bool := book.sight.counts d (book.deep t) i [] == some true
+  let mut shelves := #[]
+  for (n, way) in ways do if way.startsWith s!"{backend}/" && !placed.any (·.1 == way) then
+    let (d', k) := d.add (.thing (← word "shelf"))
+    let mut d' := d'
+    for (w, i) in placed do
+      if held d (.word (← word n)) i then d' := d'.line (← word "accepts") k i
+      if w.startsWith s!"{way}/" then d' := d'.line (← word "carries") k i
+    d := d'
+    shelves := shelves.push (n, k)
+  let asked := rules.filter fun r => r.what.all && (book.flat r.what.subject).1 == space ++ `shelf
+  let mut broken := false
+  for r in asked do
+    let not' := shelves.filter fun (_, k) => held d r.what.subject k && held d r.what.says k == r.what.denied
+    unless not'.isEmpty do
+      broken := true
+      logError m!"[FAIL] norm:{r.name.getString!} / of:{shelves.size} / not_so:{not'.size} / such_as:[{", ".intercalate (not'.map (·.1)).toList}]"
+  unless broken do logInfo m!"[OK] norm:{", ".intercalate (asked.map (·.name.getString!)).toList} / of:{shelves.size} / holding:{placed.size}"
+
 /-- The names written in a source, each as it stands there. -/
 def wordsIn (text : String) : List String :=
   ((text.map fun c => if nameChar c || c == '.' then c else ' ').splitOn " ").filter fun w => !w.isEmpty && !w.front.isDigit

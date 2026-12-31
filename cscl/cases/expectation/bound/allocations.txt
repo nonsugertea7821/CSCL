@@ -1,9 +1,8 @@
 hello_linux 285000000
 hello_windows 550000000
-domain:assembly_portable 815000000
 domain:program 399000000
 domain:assembly 207000000
-domain:assembly_executable 244000000
+domain:assembly_executable 142000000
 domain:pair 581000000
 domain:cpu_assembly 110000000
 domain:login_system 75000000
@@ -12,7 +11,7 @@ domain:lean 75000000
 domain:cpu 61400000
 domain:echo 161000000
 domain:tell 160000000
-domain:portable 27000000
+domain:executable_portable 48000000
 domain:hello_windows 43000000
 domain:assembly_linux 28000000
 domain:assembly_windows 23000000

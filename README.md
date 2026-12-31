@@ -166,6 +166,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh domain 領域` | 領域を読んで確かめる |
 | `sh cscl/run.sh renamings` | 名前を付け替えると別の領域の法則と同じになる法則を、標準ライブラリから探す |
 | `sh cscl/run.sh dependences` | 標準ライブラリの領域どうしの依存と置き場所が、依存の規範に合うか |
+| `sh cscl/run.sh shelvings` | CSCL 自身を説明する領域が、類の定義どおりのディレクトリに立つか |
 | `sh cscl/run.sh compositions` | 原稿の書き方（宣言の位置・入れ子の深さ・繰り返し・辞書）が規範に合うか |
 | `sh cscl/run.sh implementations` | バックエンドの部品と読み取り元が規範に合うか |
 | `sh cscl/run.sh aims` | 目標のうち、検査がまだ突き合わせていないものを数える |
@@ -247,16 +248,17 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `domain/` | 自分の領域 |
 | `configuration/` | 構成。作る実行ファイル 1 つにつき 1 つ。何も、構成には依れない |
 | `expectation/` | 期待値。構成と同じ名前のディレクトリに置く。原稿ではないので、領域としては読まない |
-| `domain/backend/` | CSCL 自身を説明する領域。`lean` は本体の部品の役割、`layout` は領域の置き場、`contribution` は変更の出し方、`trial` は検査器を速くするための試行と記録の形式。`trial_contribution` は 2 つを結ぶ解釈、`lean_trial` は試行を本体の部品と結ぶ解釈と、試行の記録 |
+| `domain/backend/requirement/` | CSCL 自身を説明する領域のうち、法則を道具が事実と突き合わせるもの（名前が `_told` で終わる法則など）。`layout` は領域の置き場、`composition` は原稿の書き方、`dependence` は領域どうしの依存、`renaming` は法則の重複、`implementation` は本体、`rehearsal` はテストの結果、`agenda` は記憶の目標 |
+| `domain/backend/description/` | 同じく、まだ事実と突き合わせていないもの。`lean` は本体の部品の役割、`contribution` は変更の出し方、`trial` は検査器を速くするための試行と記録の形式、`partition` は領域の分け方。`trial_contribution` と `lean_trial` は 2 つを結ぶ解釈 |
 | `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。中身は下の表 |
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
-| `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/lean/` に CSCL で書いた役割から決まる |
+| `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/description/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
-| `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
+| `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/requirement/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
-領域がどこに立ち、何に依ってよいかは、`domain/backend/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければエラーにします。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければエラーにし、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
+領域がどこに立ち、何に依ってよいかは、`domain/backend/requirement/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければエラーにします。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければエラーにし、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
 
 標準ライブラリは、OS を替えたら変わるか、CPU を替えたら変わるかで分けてあります。両方で変わるもの（終わる依頼の番号など）は、どちらの領域にも入れず、解釈に置きます。
 
@@ -268,7 +270,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `file` | ファイルと、その中のバイト。何バイトかに分けて置く値と、その並べ方（リトルエンディアンとビッグエンディアン）。どちらの並べ方かは、ここでは決めない。CPU も OS も出ない |
 | `storage` | 記憶域。書くと何が変わり、書かないときと電源断のあとに何が残るか。種は、名前で見つかるか（`file` と `memory`。`memory` は番地で直接読め、読んだときの中身が得られる）、書ける場所があるか（`writable` と `read_only`）、電源断を越えて残るか（`durable` と `volatile`）で分かれる。`ram` と `rom` はその組み合わせ |
 | `cpu`、`assembly` | CPU の働きと、命令 |
-| `executable`、`portable` | Linux（ELF）と Windows（PE）のファイルの形 |
+| `executable` | 実行ファイルの形。その下に `elf`（Linux の ELF）と `portable`（Windows の PE） |
 | `execution` | 動かして見たこと |
 | `bits` | ビット列。いちばん下のビット（`sets`）と、それを除いた残りの列（`rests_on`）で表し、1 を足すとそれぞれがどうなるかを言う。幅は残りの列をたどれる回数（`octet` は 8、`double` は 16）。大小は、2 つの列を下のビットから順に引いたときの借り（`borrows`）で表す。最後の桁でも上から借りる必要があれば、引かれる側が小さい。符号は `octet` のいちばん上のビットで決まる（`negative` と `nonnegative`）。2 つの列は、下に来る列と上に来る列を言って 1 つにつなぐ（`concatenation`）。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
 | `sequence` | 列と、その項目。ほかの領域の「次」「属する」「最後」の関係が、これを類にする。次は高々 1 つ（`next`）、そのうえ前も高々 1 つ（`precedes`）、属する列（`part_of`）、列の最後（`last_of`） |

@@ -1,4 +1,4 @@
-//! Where the files of the backend have to stand. Their parts are described in `domain/backend/lean`: what each takes and gives. A directory is
+//! Where the files of the backend have to stand. Their parts are described in `domain/backend/description/lean`: what each takes and gives. A directory is
 //! the way through the classes of data down to a kind; a part stands in that of the last kind it speaks of, under its own name, and uses
 //! nothing of a kind that comes after its own.
 use crate::line::line;
@@ -7,7 +7,7 @@ use std::path::Path;
 
 /// The part that is run. What it does not import, itself or by others, is not built, and what is proved there is not looked at.
 const FIRST: &str = "Text/Exchange/Order/Chooser";
-const PLACE: &str = "domain/backend/lean";
+const PLACE: &str = "domain/backend/description/lean";
 
 fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').filter(|w| !w.is_empty())

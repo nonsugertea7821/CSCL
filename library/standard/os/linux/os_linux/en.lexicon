@@ -1,5 +1,5 @@
-noun hosted "hosted" of file.file
-noun starting "starting" of assembly.piece
+noun hosted "Linux-hosted" of file.file
+noun starting "Linux-starting" of assembly.piece
 verb offers "offer" s
 noun linux "Linux" of os.os
 noun taken "Linux-bound" of os.ending

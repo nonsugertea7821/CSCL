@@ -12,6 +12,20 @@ namespace Cscl
 /-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
 def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal"]
 
+/-- Holds where the domains that describe the language stand against the layout. Which of them have their laws held against facts is told by the tool that
+does it, and not by where they stand. -/
+def shelvings (root : System.FilePath := "..") : IO (Array String) := do
+  let backend ← wayTo "backend"
+  let mut found := #[]
+  if ← (root / backend).isDir then for f in ← (root / backend).walkDir do if f.extension == some "cscl" then
+    let dir := "/".intercalate (((f.parent.getD ".").components).drop (root.components.length))
+    unless found.contains dir do found := found.push dir
+  let (seen, beside) := (found.qsort (· < ·)).partition fun d => enforced.contains ((d.splitOn "/").getLastD "")
+  let quoted (l : Array String) : String := ", ".intercalate (l.map String.quote).toList
+  let text := asking s!"{dictionaries "en"}#shelves {quoted seen} beside {quoted beside}"
+  let read ← ["layout.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (layoutAt / f)
+  return (← memoized (joinedInputs (text :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
+
 /-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
 memory. One that was replaced is none any more. -/
 def aims (logs : Option (List System.FilePath) := none) : IO (Array String) := do
@@ -200,7 +214,7 @@ def implementations (backend : System.FilePath := "backend") (sources : List Sys
   for (f, text) in files do
     told := told.push s!"thing {f} module"
     if clocks.any fun w => (text.splitOn w).length > 1 then told := told.push s!"line reads {f} clock"
-  for l in toldIn "lean" (← IO.FS.readFile (layoutAt.parent.getD "." / "lean" / "parts.cscl")) do if l.what == .defined && l.says.head? == some "lean.part" && l.says.contains "lean.gives" then
+  for l in toldIn "lean" (← IO.FS.readFile (".." / (← wayTo "description") / "lean" / "parts.cscl")) do if l.what == .defined && l.says.head? == some "lean.part" && l.says.contains "lean.gives" then
     let n := (l.name.splitOn ".").getLastD ""
     told := told.push s!"thing part:{n} part"
     for (f, _) in files do if f.fileName == some s!"{n.capitalize}.lean" && !f.components.contains "Test" then told := told.push s!"line done_by part:{n} {f}"

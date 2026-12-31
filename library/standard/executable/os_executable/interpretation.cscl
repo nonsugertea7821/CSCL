@@ -1,0 +1,3 @@
+hosted   = file.file { assembly_executable.written(executable.executable, _), os_assembly.performs(_, os.ending) }
+starting = os_assembly.begun { assembly.piece_of(_, hosted) }
+begins   = starting[all] : starting { assembly_executable.entered(file.file { assembly.piece_of(_starting, _) }, _) }

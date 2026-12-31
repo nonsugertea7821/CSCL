@@ -28,7 +28,7 @@ def freshly (dir : Path) : IO Unit := do if ← dir.pathExists then IO.FS.remove
 
 /-- What the repository has: its own domains and those of the standard library, all in one place. -/
 def given' (dir : Path) : IO Unit := do
-  copyInto (".." / "domain" / "backend") dir
+  for w in ["requirement", "description"] do copyInto (".." / (← wayTo w)) dir
   for l in ← librariesFrom (".." / "library" / "standard") do for d in ← suppliedBy l do copyInto d (dir / d.fileName.getD "")
 
 /-- The domains beside one another, to be changed at will. -/
@@ -372,7 +372,10 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(executable.executable, _), assembly_linux.executes(linux.process, _),"))
+    -- What Linux loads is told by the word that is replaced here, so the form of the file is told by one of the program's own.
+    edit (t / "program" / "runnable.cscl") ("imaged = executable.executable { executable.last_of(executable_elf.closing, _) }" :: ·)
+    add (t / "program" / "en.lexicon") ["noun imaged \"imaged\" of executable.executable"]
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(imaged, _), assembly_linux.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -380,7 +383,7 @@ def supplied (place : Path) : IO (Array String) := do
   let mut out := #[]
   for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box/box", "domain/crate"), ("leaning", "library/standard/box/box", "library/other/crate/crate"),
       ("lumped", "library/other/box/box", "library/other/box/crate"), ("misnamed", "library/other/shelf/box", ""), ("shallow", "library/standard/box", ""),
-      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate"),
+      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/description/crate"), ("settled", "domain/box", "configuration/crate"),
       ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", ""), ("lawless", "library/other/box/box", ""), ("idle", "domain/box", "")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
@@ -686,6 +689,15 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
       else s!"[FAIL] growth:{name} / of:{kind} / code:above_ceiling / coefficient:{coefficient} / ceiling:{most} / when_doubled:{ratio} / ceiling:{steepest}")
   return out
 
+/-- One domain of norms that stands beside the shelf that accepts it. -/
+def misshelved (place : Path) : IO (Array String) := do
+  let root := place / "misshelved"
+  freshly root
+  let (backend, shelf) := (← wayTo "backend", ← wayTo "requirement")
+  copyInto (".." / backend) (root / backend)
+  IO.FS.rename (root / shelf / "renaming") (root / backend / "renaming")
+  shelvings root
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
@@ -702,7 +714,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
-     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, aims,
+     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place, aims,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.

@@ -122,7 +122,7 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let libraries ← librariesFrom (".." / "library" / "standard")
   let domains := sorted (← libraries.flatMapM fun l => return (← suppliedBy l).map (·.fileName.getD ""))
   let quoted (l : List String) : String := ", ".intercalate (l.map String.quote)
-  let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", ".." / "domain" / "backend" / "layout" / "layout.cscl", ".." / "domain" / "backend" / "layout" / "en.lexicon"]
+  let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", layoutAt / "layout.cscl", layoutAt / "en.lexicon"]
   let text := asking s!"{dictionaries "en"}#cases {quoted cases} of {quoted domains}"
   return (← memoized (joinedInputs (text :: (← read.mapM IO.FS.readFile))) none (run text)).filter fun l => !l.startsWith "[OK] record:"
 
@@ -134,10 +134,10 @@ def directoriesHeld (root : System.FilePath := "..") (start : System.FilePath :=
   let own ← wayTo "layout"
   unless (System.FilePath.mk ".." / own).components == start.components do
     out := out.push s!"[FAIL] file:layout.cscl / code:tells_another_place / told:{own} / read_from:{"/".intercalate (start.components.drop 1)}"
-  for w in ["domain", "backend", "library", "standard"] do
+  for w in ["domain", "backend", "requirement", "description", "library", "standard"] do
     let way ← wayTo w
     unless ← (root / way).isDir do out := out.push s!"[FAIL] directory:{way} / code:not_there / told_by:{w}"
-  for w in ["domain", "backend"] do
+  for w in ["domain", "backend", "requirement", "description"] do
     let way ← wayTo w
     if ← (root / way).isDir then for d in (← (root / way).readDir).qsort (·.fileName < ·.fileName) do
       if ← d.path.isDir then

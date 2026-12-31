@@ -12,7 +12,7 @@ namespace Cscl
 
 /-- Where it is told what may stand where. Reading starts here, so this is known beforehand; what is read tells the names
 of all directories, its own too, and that has to be this one. -/
-def layoutAt : System.FilePath := ".." / "domain" / "backend" / "layout"
+def layoutAt : System.FilePath := ".." / "domain" / "backend" / "requirement" / "layout"
 
 /-- The directories, by what they show: an object of the layout has one of its name, and a species stands in that of its genus. So a directory is called
 as what stands in it is defined, and has another name when that has. The suites stand where the cases are, or those of one's own at the top. -/
@@ -84,7 +84,7 @@ def Domain.at' (dir : System.FilePath) (files : Array (String × String)) : IO D
   let supplied := match belowWay near (← wayTo "library") with | some (_, a :: b :: more) => some ("/".intercalate (a :: b :: more)) | _ => none
   let name := dir.fileName.getD ""
   return { name, files, library := supplied, classified := ← if supplied.isSome then classifiedIn near name else pure #[],
-           inner := (beneath near (← wayTo "backend")).isSome, settling := (beneath near (← wayTo "configuration")).isSome }
+           inner := (belowWay near (← wayTo "backend")).isSome, settling := (beneath near (← wayTo "configuration")).isSome }
 
 /-- A library and those that stand in it. A directory with sources is a domain; one that has only directories is a library. -/
 partial def shelves (library : System.FilePath) : IO (Array System.FilePath) := do
@@ -111,7 +111,7 @@ which nothing rests; the words are those of `layout.cscl`. What stands in none h
 def placesOf (domain : System.FilePath) : IO (System.FilePath × Array System.FilePath) := do
   let near := domain.parent.getD "."
   let library ← wayTo "library"
-  let own ← ["domain", "backend", "configuration"].mapM wayTo
+  let own ← ["domain", "requirement", "description", "configuration"].mapM wayTo
   let supplied := belowWay near library
   if supplied.any (·.2.length == 1) then throw <| .userError s!"[FAIL] place:{domain} / code:not_in_a_library / wanted:{library}/source/library/domain"
   let some root := (own.findSome? (beneath near)).orElse fun _ => supplied.map (·.1) | return (near, #[near])

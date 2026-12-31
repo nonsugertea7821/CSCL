@@ -162,7 +162,7 @@ fn understated(root: &Path) -> Option<(&'static str, &'static str)> {
     if headers.is_empty() || !there(base) {
         return None;
     }
-    ["library", "domain/backend/layout"].into_iter().filter(|p| !git(root, &["diff", "--name-only", base, "HEAD", "--", p]).is_empty()).find_map(|p| {
+    ["library", "domain/backend/requirement/layout"].into_iter().filter(|p| !git(root, &["diff", "--name-only", base, "HEAD", "--", p]).is_empty()).find_map(|p| {
         let found = run(root, "sh", &["cscl/run.sh", "compare", base, p]).1;
         guard::understated(&headers, &found).map(|k| (p, k))
     })

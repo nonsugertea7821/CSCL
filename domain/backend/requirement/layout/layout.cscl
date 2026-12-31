@@ -3,6 +3,7 @@ library, language = object
 configuration = object
 sort, relation = object
 candidate = object
+fact, shelf = object
 case, suite, genus = object
 division, axis, kind, count = object
 spans  = morphism(record, domain)
@@ -35,6 +36,8 @@ displays = morphism(suite, genus)
 follows = morphism(division, axis)
 allows  = morphism(kind, count)
 expects = morphism(case, case)
+confronts = morphism(domain, fact)
+accepts, carries = morphism(shelf, domain)
 
 interpretation = record { spans[2..](_, domain) }
 apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
@@ -45,7 +48,11 @@ supplied_apart = must(domain { supplies(library, _) }[all] : domain { rests_on[0
 standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(library { bundles[0](language, _) }, _) }) })
 
 backend       = domain { describes(_, language) }
-layout        = backend { locates(_, _) }
+requirement   = backend { confronts(_, fact) }
+description   = backend { confronts[0](_, fact) }
+layout        = requirement { locates(_, _) }
+shelf_told    = shelf[all] : shelf { accepts[0](_, domain { carries[0](_shelf, _) }), carries[0](_, domain { accepts[0](_shelf, _) }) }
+one_shelf     = domain[all] : domain { carries[..1](shelf, _) }
 one_place     = must(domain[all] : domain { locates[..1](domain, _) })
 backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_on[0](_, backend) })
 

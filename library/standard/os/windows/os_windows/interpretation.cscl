@@ -1,8 +1,7 @@
 ships = morphism(os.os, windows.library)
 
-begins   = os_assembly.begun[all] : os_assembly.begun { assembly_portable.entered(file.file { assembly.piece_of(_os_assembly.begun, _) }, _) }
 answered = os.ending[all] : os.ending { os_calling.serves(windows.quitting, _) }
-hosted   = assembly_portable.loadable { os_assembly.performs(_, os.ending) }
+hosted   = os_executable.hosted { assembly_executable.written(executable_portable.portable, _) }
 starting = assembly_windows.opening { assembly.piece_of(_, hosted) }
 windows  = os.os { ships(_, windows.library) }
 taken    = os.ending { os.accepts(windows, _) }

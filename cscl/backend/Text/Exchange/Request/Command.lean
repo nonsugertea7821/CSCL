@@ -30,6 +30,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
   casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
 
+/-- Holds where the domains that describe the language stand against the layout; first those whose laws are held against facts. -/
+elab "#shelves " cs:str,* &" beside " ds:str,* : command =>
+  shelvesHeld ((cs.getElems.map (true, ·.getString)) ++ ds.getElems.map (false, ·.getString))
+
 /-- Holds what was seen, as it stands in a file, against the norms in a directory. -/
 elab "#facts " f:str " by " d:str : command => do
   factsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
