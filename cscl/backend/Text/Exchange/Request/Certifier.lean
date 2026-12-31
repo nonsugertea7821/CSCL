@@ -1,3 +1,4 @@
+import Evidence.Model.Composer
 import Evidence.Model.Decider
 import Evidence.Model.Denier
 import Evidence.Model.Equator

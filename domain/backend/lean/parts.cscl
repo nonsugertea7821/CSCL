@@ -30,6 +30,7 @@ finder   = part { takes[2](concept), gives(model) }
 quoter   = part { takes[2..](concept), gives(concept) }
 holder   = part { takes(model), takes(statement), gives[0](data) }
 decider  = part { takes(model), takes(statement), gives(reason) }
+composer = part { takes[2..](model), takes(statement), gives(reason) }
 equator  = part { takes(model), takes(proposition), gives(reason) }
 refuter  = part { takes(model), takes[2..](proposition), gives(reason) }
 sampler  = part { takes(statement), gives[2..](model) }
