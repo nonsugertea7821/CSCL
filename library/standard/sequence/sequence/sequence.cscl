@@ -1,8 +1,7 @@
 sequence, item = object
-next, precedes = morphism(item, item)
+precedes = morphism(item, item)
 part_of, last_of = morphism(item, sequence)
 
-one_next = item[all] : item { next[..1](_, item) }
 one_line = item[all] : item { precedes[..1](_, item), precedes[..1](item, _) }
 one_whole = item[all] : item { part_of[..1](_, sequence) }
 one_end   = item[all] : item { last_of[..1](_, sequence) }

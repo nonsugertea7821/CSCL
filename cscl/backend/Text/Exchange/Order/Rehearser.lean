@@ -532,7 +532,7 @@ def logged (place : Path) (of : String → Path) : IO (Array String) := do
       ("repeated", [entry "propagator", (entry "propagator").replace "skipped" "again"])] do
     let dir := place / "logged" / name
     freshly dir
-    for d in ["sequence", "bits", "lean", "trial"] do copyInto (of d) (dir / d)
+    for d in ["node", "sequence", "bits", "lean", "trial"] do copyInto (of d) (dir / d)
     let own := dir / "lean_trial"
     IO.FS.createDirAll own
     for f in ["interpretation.cscl", "en.lexicon"] do IO.FS.writeFile (own / f) (← IO.FS.readFile (of "lean_trial" / f))
@@ -730,7 +730,7 @@ def rehearse (place : Path) : IO (Array String) := do
     ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
-     wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = sequence.next(bits, bit)",
+     wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",
      wrong place "other" "login/login.cscl" "bits.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }"]
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one

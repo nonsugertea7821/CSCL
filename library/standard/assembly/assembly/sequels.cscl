@@ -1,4 +1,4 @@
-sequels  = sequence.next(piece, piece)
+sequels  = node.next(piece, piece)
 sequel_1 = fork[all] : fork { sequels(_, piece { before(jumping { closes(_fork, _) }, _) }) }
 sequel_2 = call[all] : call { sequels(_, piece { before(jumping { closes(_call, _) }, _) }) }
 one_sequel = piece[all] : piece { sequels[..1](piece, _), nears[..1](piece, _) }

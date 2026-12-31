@@ -82,3 +82,4 @@ twin_seen = report { because(twin_told), saying(notion[1..] : notion { resembles
 twin_apart = report { because(twin_told), meeting(twin_told), saying(notion[all] : notion { resembles[0](_, notion) }) }
 twin_misread = report { because(twin_told), replacing(twin_seen), saying(notion[1..] : notion { resembles[0](_, notion), posits(domain, _) }) }
 partition_seen = report { because(partition_costly), saying(domain[1..] : domain { divides(partition { loses[0](_, conclusion) }, _) }) }
+partition_joined = report { because(partition_costly), saying(domain[1..] : domain { divides[0](partition { loses[0](_, conclusion) }, _) }) }

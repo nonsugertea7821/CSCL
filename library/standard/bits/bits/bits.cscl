@@ -1,5 +1,5 @@
 bits, bit = object
-rests_on   = sequence.next(bits, bits)
+rests_on   = node.next(bits, bits)
 increments = sequence.precedes(bits, bits)
 sets       = morphism(bits, bit)
 

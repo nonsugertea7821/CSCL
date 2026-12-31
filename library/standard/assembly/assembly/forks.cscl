@@ -1,4 +1,4 @@
-nears, mids, fars, rests, closes = sequence.next(piece, piece)
+nears, mids, fars, rests, closes = node.next(piece, piece)
 far     = hop { before(_, high { before(_, swapping { before(_, jumping) }) }) }
 fork    = offering { before(_, hop { before(_, high { before(_, preparing { before(_, far) }) }) }) }
 near_way  = fork[all] : fork { nears(_, hop { before(_fork, _) }) }

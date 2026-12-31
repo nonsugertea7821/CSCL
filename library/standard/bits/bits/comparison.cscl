@@ -2,7 +2,7 @@ comparison = object
 examines   = morphism(comparison, bits)
 refers_to  = morphism(comparison, bits)
 confirms     = morphism(comparison, bit)
-extends_to = sequence.next(comparison, comparison)
+extends_to = node.next(comparison, comparison)
 
 one_pair   = comparison[all] : comparison { examines[1](_, bits), refers_to[1](_, bits), confirms[..1](_, bit) }
 longer     = comparison { examines(_, bits { rests_on(_, bits) }), refers_to(_, bits { rests_on(_, bits) }) }

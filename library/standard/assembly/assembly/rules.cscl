@@ -8,7 +8,7 @@ given = morphism(piece, bits.bits)
 piece_of   = sequence.part_of(piece, file.file)
 ends_with  = morphism(file.file, piece)
 leaps = morphism(piece, piece)
-goes_to = sequence.next(piece, piece)
+goes_to = node.next(piece, piece)
 
 one_end   = file.byte[all] : file.byte { starts[..1](piece, _), stops[..1](piece, _) }
 one_take  = file.datum[all] : file.datum { takes[..1](piece, _) }
@@ -45,3 +45,4 @@ final_in = ended[all] : file.file { file.finals(_, file.byte { stops(piece { end
 
 goer     = piece { goes_to(_, piece) }
 one_assembly = piece[all] : piece { comprises[..1](assembly, _) }
+one_unit = piece { before(piece { comprises(assembly, _) }, _) }[all] : piece { comprises(assembly { comprises(_, piece { before(_, _piece) }) }, _) }

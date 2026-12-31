@@ -2,7 +2,7 @@ concatenation = object
 lower      = morphism(concatenation, bits)
 upper      = morphism(concatenation, bits)
 results_in = morphism(concatenation, bits)
-leads_on   = sequence.next(concatenation, concatenation)
+leads_on   = node.next(concatenation, concatenation)
 
 one_whole  = concatenation[all] : concatenation { lower[1](_, bits), upper[1](_, bits), results_in[1](_, bits) }
 even_first = concatenation { lower(_, even) }[all] : concatenation { results_in(_, even) }
