@@ -383,11 +383,15 @@ def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Un
       d := d.line (← word m) i j
     | _ => throwError "[FAIL] code:no_fact / of:{l}"
   let is (t : Target) (i : Nat) : Bool := book.sight.counts d (book.deep t) i [] == some true
-  for r in rules do if r.what.all then
+  for r in rules do
     let of := things.filter fun (_, i) => is r.what.subject i
     let broken := (of.filter fun (_, i) => is r.what.says i == r.what.denied).map (·.1)
+    -- That some are so is missed by all of them, or by none.
+    let broken := if r.what.all || broken.size == of.size then broken else #[]
     let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:{broken.size}"
-    let which := s!" / such_as:[{", ".intercalate broken.toList}]"
+    -- Of nothing it cannot be seen that what must be so is so.
+    if of.isEmpty && r.what.norm then logInfo m!"[OPEN] {text} / code:nothing_seen"; continue
+    let which := s!" / such_as:[{", ".intercalate (broken.extract 0 60).toList}]"
     if broken.isEmpty then logInfo m!"[OK] {text}" else if r.what.norm then logInfo m!"[OPEN] {text}{which}" else logError m!"[FAIL] {text}{which}"
 
 end Cscl

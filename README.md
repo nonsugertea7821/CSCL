@@ -167,6 +167,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh renamings` | 名前を付け替えると別の領域の法則と同じになる法則を、標準ライブラリから探す |
 | `sh cscl/run.sh dependences` | 標準ライブラリの領域どうしの依存と置き場所が、依存の規範に合うか |
 | `sh cscl/run.sh shelvings` | CSCL 自身を説明する領域が、類の定義どおりのディレクトリに立つか |
+| `sh cscl/run.sh surveys` | 目標と同じ名前の法則を、ライブラリ・配置・辞書などから集めた事実と突き合わせる。見るものが 1 つも無い法則は `nothing_seen` と出て、未達に数える |
 | `sh cscl/run.sh compositions` | 原稿の書き方（宣言の位置・入れ子の深さ・繰り返し・辞書）が規範に合うか |
 | `sh cscl/run.sh implementations` | バックエンドの部品と読み取り元が規範に合うか |
 | `sh cscl/run.sh aims` | 目標のうち、検査がまだ突き合わせていないものを数える |
@@ -248,8 +249,8 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `domain/` | 自分の領域 |
 | `configuration/` | 構成。作る実行ファイル 1 つにつき 1 つ。何も、構成には依れない |
 | `expectation/` | 期待値。構成と同じ名前のディレクトリに置く。原稿ではないので、領域としては読まない |
-| `domain/backend/requirement/` | CSCL 自身を説明する領域のうち、法則を道具が事実と突き合わせるもの（名前が `_told` で終わる法則など）。`layout` は領域の置き場、`composition` は原稿の書き方、`dependence` は領域どうしの依存、`renaming` は法則の重複、`implementation` は本体、`rehearsal` はテストの結果、`agenda` は記憶の目標 |
-| `domain/backend/description/` | 同じく、まだ事実と突き合わせていないもの。`lean` は本体の部品の役割、`contribution` は変更の出し方、`trial` は検査器を速くするための試行と記録の形式、`partition` は領域の分け方。`trial_contribution` と `lean_trial` は 2 つを結ぶ解釈 |
+| `domain/backend/requirement/` | CSCL 自身を説明する領域のうち、法則を道具が事実と突き合わせるもの（名前が `_told` で終わる法則など）。`layout` は領域の置き場、`composition` は原稿の書き方、`dependence` は領域どうしの依存、`renaming` は法則の重複、`implementation` は本体、`rehearsal` はテストの結果、`agenda` は記憶の目標、`partition` は領域の分け方。`architecture`・`terminology`・`verification`・`optimization`・`delivery`・`application` は、まだ果たしていない目標を法則にしたもので、果たすと `must` を外す |
+| `domain/backend/description/` | 同じく、まだ事実と突き合わせていないもの。`lean` は本体の部品の役割、`contribution` は変更の出し方、`trial` は検査器を速くするための試行と記録の形式。`trial_contribution` と `lean_trial` は 2 つを結ぶ解釈 |
 | `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。中身は下の表 |
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/description/lean/` に CSCL で書いた役割から決まる |

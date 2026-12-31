@@ -1,0 +1,27 @@
+release, change, genus, library, compiler, environment, observation = object
+processor, practice, milestone, domain, explanation, source, law = object
+proposal, example = object
+
+announces = morphism(release, change)
+sorts = morphism(genus, change)
+delivers = morphism(release, library)
+verifies = morphism(compiler, library)
+targets = morphism(release, environment)
+occurs_in = morphism(observation, environment)
+taken_from = morphism(observation, processor)
+awaits = morphism(milestone, practice)
+prescribes = morphism(domain, practice)
+translated_from = morphism(explanation, source)
+revises = morphism(proposal, law)
+paraphrases = morphism(compiler, law)
+exhibits = morphism(example, law)
+
+run = observation { taken_from(_, processor) }
+
+release_told = must(release[all] : release { announces(_, change) })
+sorting_told = must(genus { sorts(_, change) }[all] : genus { sorts(_, change { announces(release, _) }) })
+verify_told = must(library { delivers(release, _) }[all] : library { verifies(compiler, _) })
+release_run = must(environment { targets(release, _) }[all] : environment { occurs_in(run, _) })
+practice_told = must(practice { awaits(milestone, _) }[all] : practice { prescribes(domain, _) })
+guide_told = must(explanation[all] : explanation { translated_from(_, source) })
+revision_told = must(law { revises(proposal, _) }[all] : law { paraphrases[1](compiler, _), exhibits(example, _) })

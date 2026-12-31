@@ -10,7 +10,8 @@ open Lean
 namespace Cscl
 
 /-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
-def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal"]
+def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal",
+  "partition", "architecture", "terminology", "verification", "optimization", "delivery", "application"]
 
 /-- Holds where the domains that describe the language stand against the layout. Which of them have their laws held against facts is told by the tool that
 does it, and not by where they stand. -/
@@ -27,8 +28,13 @@ def shelvings (root : System.FilePath := "..") : IO (Array String) := do
   return (← memoized (joinedInputs (text :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
 
 /-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
-memory. One that was replaced is none any more. -/
-def aims (logs : Option (List System.FilePath) := none) : IO (Array String) := do
+memory. One that was replaced is none any more. `lines`: what the norms were told of. A law witnessed by no fact is only written down; what the layout says
+is held against each domain that is read, and what each answer took against its ceiling, and neither is told of there. -/
+def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array String) := none) : IO (Array String) := do
+  let lines ← lines.elim (IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) pure
+  let seen : Std.HashSet String := .ofArray (lines.filterMap fun l => do
+    let l ← ((l.dropPrefix? "[OK] norm:").orElse fun _ => l.dropPrefix? "[OPEN] norm:").map (·.toString)
+    if (l.splitOn " / of:0 ").length > 1 then none else return (l.splitOn " / ").headD "")
   let mut told := #["thing tool command"]
   let mut laws : List String := []
   for d in enforced do
@@ -38,6 +44,7 @@ def aims (logs : Option (List System.FilePath) := none) : IO (Array String) := d
       if laws.contains n then return #[s!"[FAIL] law:{n} / code:already_named"]
       laws := n :: laws
       told := told ++ #[s!"thing law:{n} law", s!"line governs law:{n} domain:{d}"]
+      if d == "layout" || n == "cost_told" || d == "agenda" || seen.contains n then told := told ++ #[s!"thing fact:{n} fact", s!"line witnesses fact:{n} law:{n}"]
   let mut records : List (String × List String) := []
   for f in ← logs.elim (memoryFiles "log.cscl") pure do
     for l in toldIn "" (← IO.FS.readFile f) do if l.says.contains ".because" then records := (l.name, l.says) :: records
@@ -103,6 +110,148 @@ def dependences (library : System.FilePath) : IO (Array String) := do
       for o in on do if told.contains s!"thing kernel:{o} kernel" then
         told := told.push s!"line sways kernel:{o} law:{l.name}"
   against "facts" "dependence" told
+
+/-! ## What is seen of what is aimed at
+
+Most of these norms are not met. What is laid down is what is there: of what they ask besides, a line is laid down only where it is found. -/
+
+/-- The words a line has right behind a morphism, `f(_, x)` or `f(_, 3)`. -/
+def behind (f : String) : List String → List String
+  | a :: "(" :: "_" :: "," :: x :: rest => if a == f then x :: behind f rest else behind f ("(" :: "_" :: "," :: x :: rest)
+  | _ :: rest => behind f rest
+  | [] => []
+
+/-- How what the libraries tell of machines, of the systems on them and of bits is divided among domains. -/
+def architectures (library : System.FilePath) : IO (Array String) := do
+  let shelves' ← librariesFrom library
+  let mut told := #["thing processor processor"]
+  let mut all : Array (String × String × List Line) := #[]
+  let mut within : List (String × String) := []
+  for l in shelves' do
+    let name := l.fileName.getD ""
+    told := told ++ #[s!"thing library:{name} library", s!"thing directory:{name} directory", s!"line houses directory:{name} library:{name}"]
+    for o in shelves' do if l.parent == some o then within := (name, o.fileName.getD "") :: within
+    for d in ← suppliedBy l do
+      all := all.push (d.fileName.getD "", name, (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1)
+  let names := all.map (·.1)
+  let headed (n : String) := names.any fun o => n.startsWith s!"{o}_"
+  -- One interpretation of the one and the other, whichever is named first.
+  let between (a b : String) := names.contains s!"{a}_{b}" || names.contains s!"{b}_{a}"
+  for (n, _, _) in all do told := told.push s!"thing {n} domain"
+  told := told.push "thing abstraction abstraction"
+  let machines := ["cpu", "assembly"].filter names.contains
+  let mut registers : List String := []
+  let named := ["cpu.placed", "cpu.reads", "cpu.writes"]
+  for (n, l, ls) in all do
+    if !headed n then told := told.push s!"line defines library:{l} {n}"
+    if n == l then told := told.push s!"line titled_from directory:{l} {n}"
+    if within.any (·.2 == l) && !headed n then told := told.push s!"line conceptualizes {n} abstraction"
+    for (o, _, _) in all do if n.startsWith s!"{o}_" then told := told.push s!"line headed_by {n} {o}"
+    if machines.contains n then told := told ++ #[s!"line presumes {n} processor", s!"line inhabits processor {n}"]
+    if within.contains (n, "os") then
+      told := told.push s!"thing kernel:{n} kernel"
+      if between n "file" || between n "bits" then told := told ++ #[s!"thing byte:{n} byte", s!"line relays kernel:{n} byte:{n}"]
+    told := told ++ #[s!"thing source:{n} source", s!"line stands_in source:{n} {n}"]
+    for x in ls do
+      let others := (x.words.map fun w => (w.splitOn ".").headD "").eraseDups.filter fun o => o != n && names.contains o
+      unless others.isEmpty do told := told ++ #[s!"thing interpretation:{x.name} interpretation", s!"line found_in interpretation:{x.name} source:{n}"]
+      for f in named do for v in behind f x.says do
+        if !v.isEmpty && v.all Char.isDigit && !registers.contains v then registers := v :: registers
+  for r in registers do told := told.push s!"thing register:{r} register"
+  -- A register that is told by its bits is told by what the domain of the bits has.
+  for (n, _, ls) in all do for x in ls do
+    if x.what == .claimed && x.words.any fun w => named.contains w || ["assembly.fills", "assembly.needs", "assembly.bare"].contains w then
+      if let some r := registers.head? then told := told ++ #[s!"thing law:{x.name} law", s!"line governs law:{x.name} {n}", s!"line guards law:{x.name} register:{r}"]
+    if n == "bits" && x.what == .defined && x.says.head? == some "bits.bits" then
+      told := told.push s!"thing {x.name} bit_string"
+      if between "bits" "number" then told := told ++ #[s!"thing integer:{x.name} integer", s!"line signifies {x.name} integer:{x.name}"]
+      if between "bits" "file" then told := told ++ #[s!"thing of:{x.name} byte", s!"line split_into {x.name} of:{x.name}"]
+    if n == "assembly" && x.what == .defined && x.says.head? == some "assembly.piece" && x.says.contains "assembly.starts" then
+      told := told.push s!"thing {x.name} command"
+  -- In which order the bytes of a value stand is told where a machine meets them.
+  if between "file" "cpu" then told := told ++ #["thing order law", "thing ordering interpretation", "line connects order ordering", "line shifts processor order"]
+  for (l, o) in within do told := told.push s!"line stands_within directory:{l} directory:{o}"
+  against "facts" "architecture" told
+
+/-- How the library is divided now, by what each part is a species of. That a conclusion is lost by it is laid down where it is shown. -/
+def partitions (library : System.FilePath) : IO (Array String) := do
+  let shelves' ← librariesFrom library
+  let mut told := #[]
+  for l in shelves' do
+    let inner := shelves'.filter fun o => o.parent == some l
+    if inner.isEmpty then continue
+    let n := l.fileName.getD ""
+    told := told ++ #[s!"thing partition:{n} partition", s!"thing whole:{n} domain", s!"line divides partition:{n} whole:{n}"]
+    for o in inner do
+      let part := o.fileName.getD ""
+      told := told ++ #[s!"thing part:{part} domain", s!"line leaves partition:{n} part:{part}"]
+      for d in ← suppliedBy o do for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .claimed then
+        told := told ++ #[s!"thing law:{x.name} law", s!"line governs law:{x.name} part:{part}"]
+  against "facts" "partition" told
+
+/-- The words that have a meaning before any source is read, the directories that show a genus, and the examples. -/
+def terminologies (library : System.FilePath) : IO (Array String) := do
+  let names := (← (← librariesFrom library).flatMapM suppliedBy).map (·.fileName.getD "")
+  let mut told := #["thing dictionary dictionary"]
+  for l in (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" do match l.splitOn " " with
+    | [_, w, "to", c] =>
+      told := told ++ #[s!"thing word:{w} word", s!"line reserved_by word:{w} dictionary", s!"thing concept:{c} concept", s!"line names word:{w} concept:{c}"]
+      if names.contains w then told := told ++ #[s!"thing domain:{w} domain", s!"line labelled_with word:{w} domain:{w}"]
+    | _ => pure ()
+  for (n, way) in ← layoutWays do if !way.isEmpty && ((← (System.FilePath.mk ".." / way).isDir) || (← ("cases" / way : System.FilePath).isDir)) then
+    told := told ++ #[s!"thing genus:{n} genus", s!"thing directory:{n} directory", s!"line displays directory:{n} genus:{n}"]
+  let programs := ("cases" / "input" / "integration" / "program" : System.FilePath)
+  for d in (← programs.readDir).qsort (·.fileName < ·.fileName) do if ← d.path.isDir then
+    told := told ++ #[s!"thing example:{d.fileName} example", s!"thing shelter:{d.fileName} directory", s!"line shelters shelter:{d.fileName} example:{d.fileName}"]
+  -- Those that are put together by a tool stand in no directory of the cases.
+  for part in ((← IO.FS.readFile ("backend" / "Text" / "Exchange" / "Order" / "Rehearser.lean")).splitOn "doublingTest place \"").drop 1 do
+    told := told.push s!"thing example:{(part.splitOn "\"").headD ""} example"
+  against "facts" "terminology" told
+
+/-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
+def verifications (library : System.FilePath) : IO (Array String) := do
+  let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"]
+  let mut relations : List String := []
+  for l in ← librariesFrom library do for d in ← suppliedBy l do
+    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .claimed then
+      let rec once : List String → List String
+        | r :: "[" :: rest =>
+          let inner := "".intercalate (rest.takeWhile (· != "]"))
+          if r.contains '.' && ["1", "..1"].contains inner then r :: once rest else once rest
+        | _ :: rest => once rest
+        | [] => []
+      for r in once x.says do unless relations.contains r do relations := r :: relations
+  for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
+  for ((of, _, each), i) in (← ceilings).zipIdx do
+    told := told ++ #[s!"thing ceiling:{of}:{i} ceiling", s!"thing quantity:{of}:{i} quantity", s!"line confines ceiling:{of}:{i} quantity:{of}:{i}"]
+    if 0 < each then told := told ++ #[s!"thing size:{of}:{i} size", s!"line varies_with quantity:{of}:{i} size:{of}:{i}"]
+  against "facts" "verification" told
+
+/-- What changes programs by itself. -/
+def optimizations : IO (Array String) := do
+  let mut told := #[]
+  if ← ("backend" / "Text" / "Exchange" / "Order" / "Mutator.lean" : System.FilePath).pathExists then
+    told := #["thing mutator tool", "thing backend program", "line mutates mutator backend"]
+  against "facts" "optimization" told
+
+/-- What is explained to people. -/
+def deliveries (root : System.FilePath := "..") : IO (Array String) := do
+  let mut told := #[]
+  for f in (← root.readDir).qsort (·.fileName < ·.fileName) do if f.path.extension == some "md" then told := told.push s!"thing {f.fileName} explanation"
+  against "facts" "delivery" told
+
+/-- The programs there are, what explains them, and the tools they are made with. -/
+def applications (root : System.FilePath := "..") : IO (Array String) := do
+  let mut told := #["thing home repository", "thing language language", "line houses_language home language"]
+  for d in (← ("cases" / "input" / "integration" / "program" : System.FilePath).readDir).qsort (·.fileName < ·.fileName) do if ← d.path.isDir then
+    told := told ++ #[s!"thing program:{d.fileName} program", s!"line resides_in program:{d.fileName} home"]
+  for f in (← root.readDir).qsort (·.fileName < ·.fileName) do if f.path.extension == some "md" then told := told.push s!"thing {f.fileName} explanation"
+  for t in ["backend", "tool"] do told := told.push s!"thing tool:{t} tool"
+  against "facts" "application" told
+
+/-- All of these. -/
+def surveys (library : System.FilePath) : IO (Array String) := do
+  return (← architectures library) ++ (← partitions library) ++ (← terminologies library) ++ (← verifications library) ++ (← optimizations) ++ (← deliveries) ++ (← applications)
 
 /-! ## What stands in the sources -/
 

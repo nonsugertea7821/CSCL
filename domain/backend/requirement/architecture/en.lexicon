@@ -1,0 +1,47 @@
+noun change "change" with plural
+noun source "source" with plural
+noun syntax "syntax"
+noun processor "processor" with plural
+noun command "command" with plural
+noun byte "byte" with plural
+noun place "place" with plural
+noun law "law" with plural
+noun interpretation "interpretation" with plural
+noun domain "domain" with plural
+noun kernel "kernel" with plural
+noun bit_string "bit-string" with plural
+noun integer "integer" with plural
+noun library "library" with plural
+noun directory "directory"
+noun register "register" with plural
+noun abstraction "abstraction" with plural
+noun configuration "configuration" with plural
+verb told_in "told" done before in
+verb written_in "written" done before in
+verb runs_on "run" s before on
+verb written_as "written" done before as
+verb turns_into "turn" s before into
+verb fills "fill" s
+verb shifts "shift" s
+verb connects "connect" s
+verb inhabits "inhabit" s
+verb relays "relay" s
+verb found_in "found" done before in
+verb stands_in "live" s before in
+verb headed_by "headed" done before by
+verb signifies "signify" ies
+verb split_into "split" done before into
+verb defines "define" s
+verb presumes "presume" s
+verb houses "house" s
+verb stands_within "nest" s before in
+verb titled_from "titled" done before from
+verb addresses "address" es
+verb guards "guard" s
+verb governs "govern" s
+verb conceptualizes "conceptualize" s
+verb appoints "appoint" s
+noun formal "formal" of source
+noun seam "seam" of law
+noun machine_domain "architecture-specific" of domain
+noun machine_library "architecture-bound" of library

@@ -714,7 +714,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
-     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place, aims,
+     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place, surveys (".." / "library" / "standard"),
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
@@ -741,6 +741,7 @@ def rehearse (place : Path) : IO (Array String) := do
   let unit : Path := "cases" / "input" / "unit"
   let clashing ← shaped ["dict" / "ja.cscl", "dict" / "lean.cscl"] [unit / "reconcile.cscl"] [unit / "reconcile.ja.cscl"] " reconcile standing"
   let more ← rehearsals (outs ++ [clashing, ← reconciled []]).toArray
-  return outs.toArray.flatten ++ more ++ (← misrehearsed place)
+  let all := outs.toArray.flatten ++ more
+  return all ++ (← aims (lines := all)) ++ (← misrehearsed place)
 
 end Cscl

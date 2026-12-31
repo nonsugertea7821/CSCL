@@ -11,3 +11,6 @@ noun language "language"
 noun criterion "criterion"
 verb graduates_by "graduate" s before by
 verb stipulates "stipulate" s
+noun fact "fact"
+verb witnesses "witness" es
+noun witnessed "witnessed" of law

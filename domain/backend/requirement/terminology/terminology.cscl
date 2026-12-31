@@ -1,0 +1,24 @@
+word, dictionary, concept, domain, notion, trade, genus = object
+directory, type, axis, example, difference, law = object
+
+reserved_by = morphism(word, dictionary)
+names = morphism(word, concept)
+labelled_with = morphism(word, domain)
+resembles = morphism(notion, notion)
+utters = morphism(trade, word)
+displays = morphism(directory, genus)
+embodies = morphism(type, genus)
+classified_by = morphism(genus, axis)
+shelters = morphism(directory, example)
+employs = morphism(law, difference)
+brings = morphism(concept, difference)
+
+usual = word { utters(trade, _) }
+
+title_told = must(word { reserved_by(_, dictionary) }[all] : word { names[1](_, concept), labelled_with[0](_, domain) })
+twin_told = must(notion[all] : notion { resembles[0](_, notion) })
+usual_told = must(word[all] : usual)
+type_told = must(genus { displays(directory, _) }[all] : genus { embodies[1](type, _) })
+axis_told = must(genus { embodies(type, _) }[all] : genus { classified_by[..1](_, axis) })
+example_told = must(example[all] : example { shelters[1](directory, _) })
+idle_told = must(difference { employs[0](law, _) }[all] : difference { brings[0](concept, _) })

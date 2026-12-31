@@ -1,0 +1,30 @@
+noun release "release" with plural
+noun change "change" with plural
+noun genus "genus"
+noun library "library" with plural
+noun compiler "compiler"
+noun environment "environment" with plural
+noun observation "observation" with plural
+noun processor "processor" with plural
+noun practice "practice" with plural
+noun milestone "milestone" with plural
+noun domain "domain" with plural
+noun explanation "explanation" with plural
+noun source "source" with plural
+noun law "law" with plural
+noun proposal "proposal" with plural
+noun example "example" with plural
+verb announces "announce" s
+verb sorts "sort" s
+verb delivers "deliver" s
+verb verifies "verify" ies
+verb targets "target" s
+verb occurs_in "occur" s before in
+verb taken_from "taken" done before from
+verb awaits "await" s
+verb prescribes "prescribe" s
+verb translated_from "translated" done before from
+verb revises "revise" s
+verb paraphrases "paraphrase" s
+verb exhibits "exhibit" s
+noun run "run" of observation

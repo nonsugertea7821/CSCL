@@ -104,12 +104,64 @@ error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box
 error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
 [OK] norm:clock_told / of:90 / not_so:0
 [OK] norm:backend_parted / of:72 / not_so:0
-[OK] norm:trial_told / of:59 / not_so:0
-[OK] norm:shelf_told / of:2 / holding:13
+[OK] norm:trial_told / of:65 / not_so:0
+[OK] norm:shelf_told / of:2 / holding:19
 error: [FAIL] norm:shelf_told / of:2 / not_so:1 / such_as:[requirement]
-[OK] norm:codifying_told / of:32 / not_so:0
-[OPEN] norm:all_checkable / of:86 / not_so:52 / such_as:[change_told, change_runs, command_bytes, free_text, self_built, place_safe, failure_told, guide_told, release_told, idle_told, sorting_told, type_told, shield_told, verify_told, order_told, twin_told, route_told, usual_told, processor_told, relay_told, practice_told, scale_told, breadth_told, derived_told, release_run, speed_told, pattern_told, example_told, growth_told, ceiling_told, border_told, bits_told, title_told, axis_told, checker_told, machine_told, rephrase_told, search_told, register_told, editor_told, spreadsheet_told, mutation_told, trials_told, translation_told, cache_told, sharing_told, layers_told, revision_told, outcome_told, supplier_told, partition_told, delta_due]
-[OK] norm:graduation_told / of:1 / not_so:0
+[OPEN] norm:change_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:change_runs / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:command_bytes / of:23 / not_so:23 / such_as:[assembly.syscall, assembly.popping, assembly.lowering, assembly.pointing, assembly.raising, assembly.matching, assembly.limiting, assembly.clearing, assembly.keeping, assembly.answering, assembly.pushing, assembly.testing, assembly.swapping, assembly.jumping, assembly.taking, assembly.probing, assembly.looking, assembly.saving, assembly.restoring, assembly.ranging, assembly.stepping, assembly.vaulting, assembly.returning]
+[OPEN] norm:place_safe / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:order_told / of:1 / not_so:1 / such_as:[processor]
+[OPEN] norm:processor_told / of:1 / not_so:1 / such_as:[processor]
+[OPEN] norm:relay_told / of:2 / not_so:2 / such_as:[kernel:linux, kernel:windows]
+[OPEN] norm:border_told / of:488 / not_so:267 / such_as:[interpretation:assembly.zeros_1, interpretation:assembly.zeros_3, interpretation:assembly.zeros_7, interpretation:assembly.one, interpretation:assembly.two, interpretation:assembly.four, interpretation:assembly.eight, interpretation:assembly.double, interpretation:assembly.syscall, interpretation:assembly.popping, interpretation:assembly.lowering, interpretation:assembly.pointing, interpretation:assembly.raising, interpretation:assembly.matching, interpretation:assembly.limiting, interpretation:assembly.clearing, interpretation:assembly.keeping, interpretation:assembly.answering, interpretation:assembly.pushing, interpretation:assembly.testing, interpretation:assembly.swapping, interpretation:assembly.jumping, interpretation:assembly.taking, interpretation:assembly.probing, interpretation:assembly.looking, interpretation:assembly.saving, interpretation:assembly.restoring, interpretation:assembly.ranging, interpretation:assembly.stepping, interpretation:assembly.vaulting, interpretation:assembly.slot, interpretation:assembly.begins_at, interpretation:assembly.one_begin, interpretation:assembly.begun, interpretation:assembly.gone, interpretation:assembly.nears, interpretation:assembly.mids, interpretation:assembly.fars, interpretation:assembly.rests, interpretation:assembly.closes, interpretation:assembly.expects, interpretation:assembly.supplies, interpretation:assembly.one_width, interpretation:assembly.supplies_4, interpretation:assembly.operand, interpretation:assembly.matched, interpretation:assembly.owned_1, interpretation:assembly.fills, interpretation:assembly.needs, interpretation:assembly.bare, interpretation:assembly.idle, interpretation:assembly.next_one, interpretation:assembly.kept, interpretation:assembly.work_1, interpretation:assembly.work_2, interpretation:assembly.work_3, interpretation:assembly.work_4, interpretation:assembly.work_5, interpretation:assembly.work_6, interpretation:assembly.work_8]
+[OPEN] norm:bits_told / of:11 / not_so:11 / such_as:[bits.odd, bits.even, bits.from_even, bits.from_odd, bits.passing, bits.nibble, bits.octet, bits.dozen, bits.double, bits.fourth, bits.fourth_clear]
+[OPEN] norm:machine_told / of:2 / not_so:2 / such_as:[library:assembly, library:cpu]
+[OPEN] norm:register_told / of:11 / not_so:11 / such_as:[register:8, register:18, register:17, register:1, register:6, register:2, register:7, register:0, register:16, register:3, register:4]
+[OPEN] norm:sharing_told / of:92 / not_so:92 / such_as:[law:assembly.owned_1, law:assembly.next_one, law:assembly.kept, law:assembly.carried_0, law:assembly.carried_1, law:assembly.carried_2, law:assembly.carried_3, law:assembly.carried_6, law:assembly.carried_7, law:assembly.carried_8, law:assembly.carried_16, law:assembly.work_1, law:assembly.work_2, law:assembly.work_3, law:assembly.work_4, law:assembly.work_5, law:assembly.work_6, law:assembly.work_8, law:assembly.work_9, law:assembly.work_10, law:assembly.work_11, law:assembly.work_12, law:assembly.work_13, law:assembly.work_14, law:assembly.work_15, law:assembly.work_16, law:assembly.work_17, law:assembly.work_18, law:assembly.work_19, law:assembly.work_20, law:assembly.work_21, law:assembly.work_22, law:assembly.work_23, law:assembly.work_24, law:assembly.work_28, law:assembly.work_29, law:assembly.work_30, law:assembly.work_31, law:assembly.judges_5, law:assembly.mistrusts_2, law:assembly.ends_5, law:assembly.exceeds_4, law:assembly.hides_2, law:assembly.work_25, law:assembly.work_26, law:assembly.work_27, law:assembly.strays_4, law:assembly.aside, law:assembly.standing, law:assembly.level_1, law:cpu_assembly.does_1, law:cpu_assembly.does_2, law:cpu_assembly.does_3, law:cpu_assembly.does_4, law:cpu_assembly.does_5, law:cpu_assembly.does_6, law:cpu_assembly.does_7, law:cpu_assembly.does_8, law:cpu_assembly.does_9, law:cpu_assembly.does_10]
+[OPEN] norm:supplier_told / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:one_divided / of:2 / not_so:0
+[OK] norm:governed / of:4 / not_so:0
+[OK] norm:carried / of:0 / not_so:0
+[OPEN] norm:partition_told / of:2 / not_so:2 / such_as:[partition:executable, partition:os]
+[OPEN] norm:title_told / of:15 / not_so:1 / such_as:[word:number]
+[OPEN] norm:twin_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:usual_told / of:15 / not_so:15 / such_as:[word:object, word:morphism, word:sentence, word:number, word:successor, word:magnitude, word:all, word:not, word:must, word:some, word:differentia, word:least, word:most, word:along, word:against]
+[OPEN] norm:type_told / of:17 / not_so:17 / such_as:[genus:bound, genus:exact, genus:expectation, genus:question, genus:reading, genus:analysis, genus:program, genus:integration, genus:unit, genus:input, genus:layout, genus:description, genus:requirement, genus:backend, genus:standard, genus:library, genus:domain]
+[OPEN] norm:axis_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:example_told / of:4 / not_so:3 / such_as:[example:chain, example:jumps, example:parts]
+[OPEN] norm:idle_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:checker_told / of:1 / not_so:1 / such_as:[kernel]
+[OPEN] norm:search_told / of:1 / not_so:1 / such_as:[proof]
+[OPEN] norm:layers_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:delta_due / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:outcome_told / of:102 / not_so:102 / such_as:[uniqueness:assembly.begins_at, uniqueness:assembly.expects, uniqueness:assembly.supplies, uniqueness:assembly.fills, uniqueness:assembly.awaits, uniqueness:assembly.judges, uniqueness:assembly.denies, uniqueness:assembly.lands, uniqueness:assembly.piece_of, uniqueness:assembly.starts, uniqueness:assembly.stops, uniqueness:assembly.takes, uniqueness:assembly.given, uniqueness:assembly.opens_with, uniqueness:assembly.ends_with, uniqueness:assembly.comprises, uniqueness:assembly.sequels, uniqueness:assembly.nears, uniqueness:calling_assembly.carried_by, uniqueness:calling_assembly.amounts, uniqueness:cpu.writes, uniqueness:os_assembly.performs, uniqueness:os_assembly.fulfils, uniqueness:bits.sets, uniqueness:bits.examines, uniqueness:bits.refers_to, uniqueness:bits.confirms, uniqueness:bits.lower, uniqueness:bits.upper, uniqueness:bits.results_in, uniqueness:bits.starts_from, uniqueness:bits.takes_away, uniqueness:bits.borrows, uniqueness:storage_bits.spelled_by, uniqueness:storage_bits.encoded_by, uniqueness:calling.conveys, uniqueness:calling.binds, uniqueness:os_calling.serves, uniqueness:cpu.executes, uniqueness:cpu.kind, uniqueness:cpu.fed, uniqueness:cpu.reads, uniqueness:cpu.meets, uniqueness:cpu.gets, uniqueness:cpu.left_by, uniqueness:cpu.placed, uniqueness:cpu.leads, uniqueness:cpu.holds, uniqueness:cpu.performs, uniqueness:assembly_executable.written, uniqueness:assembly_executable.entered, uniqueness:assembly_executable.shown_by, uniqueness:assembly_executable.borne_by, uniqueness:assembly_executable.enters_at, uniqueness:executable.wide, uniqueness:executable.carries, uniqueness:executable.bears, uniqueness:executable.aims, uniqueness:executable.measures, uniqueness:executable.field_of]
+[OPEN] norm:route_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:shield_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:derived_told / of:48 / not_so:48 / such_as:[quantity:hello_linux:0, quantity:hello_windows:1, quantity:domain:program:2, quantity:domain:assembly:3, quantity:domain:assembly_executable:4, quantity:domain:pair:5, quantity:domain:cpu_assembly:6, quantity:domain:login_system:7, quantity:domain:shop:8, quantity:domain:lean:9, quantity:domain:cpu:10, quantity:domain:echo:11, quantity:domain:tell:12, quantity:domain:executable_portable:13, quantity:domain:hello_windows:14, quantity:domain:assembly_linux:15, quantity:domain:assembly_windows:16, quantity:domain:hello_assembly:17, quantity:domain:os_windows:18, quantity:domain:other:19, quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:ask:23, quantity:fit:24, quantity:why:25, quantity:write:26, quantity:reconcile:27, quantity:reconcile_twice:28, quantity:domain:jumps_2:29, quantity:domain:jumps_4:30, quantity:domain:jumps_8:31, quantity:domain:hello_linux:32, quantity:domain:executable_linux:33, quantity:domain:os_linux:34, quantity:domain:windows:35, quantity:domain:os_assembly:36, quantity:domain:os_calling:37, quantity:domain:os:38, quantity:domain:hello:39, quantity:domain:chain_48:40, quantity:domain:chain_24:41, quantity:domain:calling_assembly:42, quantity:domain:chain_12:43, quantity:domain:bits:44, quantity:domain:parts_2:45, quantity:domain:parts_4:46, quantity:domain:parts_8:47]
+[OPEN] norm:growth_told / of:5 / not_so:5 / such_as:[quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:reconcile:27, quantity:reconcile_twice:28]
+[OPEN] norm:ceiling_told / of:48 / not_so:48 / such_as:[ceiling:hello_linux:0, ceiling:hello_windows:1, ceiling:domain:program:2, ceiling:domain:assembly:3, ceiling:domain:assembly_executable:4, ceiling:domain:pair:5, ceiling:domain:cpu_assembly:6, ceiling:domain:login_system:7, ceiling:domain:shop:8, ceiling:domain:lean:9, ceiling:domain:cpu:10, ceiling:domain:echo:11, ceiling:domain:tell:12, ceiling:domain:executable_portable:13, ceiling:domain:hello_windows:14, ceiling:domain:assembly_linux:15, ceiling:domain:assembly_windows:16, ceiling:domain:hello_assembly:17, ceiling:domain:os_windows:18, ceiling:domain:other:19, ceiling:read:20, ceiling:read_twice:21, ceiling:list:22, ceiling:ask:23, ceiling:fit:24, ceiling:why:25, ceiling:write:26, ceiling:reconcile:27, ceiling:reconcile_twice:28, ceiling:domain:jumps_2:29, ceiling:domain:jumps_4:30, ceiling:domain:jumps_8:31, ceiling:domain:hello_linux:32, ceiling:domain:executable_linux:33, ceiling:domain:os_linux:34, ceiling:domain:windows:35, ceiling:domain:os_assembly:36, ceiling:domain:os_calling:37, ceiling:domain:os:38, ceiling:domain:hello:39, ceiling:domain:chain_48:40, ceiling:domain:chain_24:41, ceiling:domain:calling_assembly:42, ceiling:domain:chain_12:43, ceiling:domain:bits:44, ceiling:domain:parts_2:45, ceiling:domain:parts_4:46, ceiling:domain:parts_8:47]
+[OPEN] norm:mutation_told / of:1 / not_so:1 / such_as:[mutator]
+[OPEN] norm:translation_told / of:1 / not_so:1 / such_as:[backend]
+[OPEN] norm:rephrase_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:speed_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:trials_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:pattern_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:cache_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:release_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:sorting_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:verify_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:release_run / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:practice_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:guide_told / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
+[OPEN] norm:revision_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:scale_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:breadth_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:editor_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:spreadsheet_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:free_text / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
+[OPEN] norm:self_built / of:2 / not_so:2 / such_as:[tool:backend, tool:tool]
+[OPEN] norm:failure_told / of:0 / not_so:0 / code:nothing_seen
 [OK] cases:110 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
@@ -593,6 +645,9 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OK] norm:run_told / of:2 / not_so:0
 [OK] norm:runs_agreed / of:50 / not_so:0
 [OK] norm:cost_told / of:0 / not_so:0
+[OK] norm:codifying_told / of:32 / not_so:0
+[OPEN] norm:all_checkable / of:86 / not_so:23 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, twin_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, layers_told, revision_told, supplier_told, delta_due]
+[OK] norm:graduation_told / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
 error: [FAIL] norm:clock_told / of:7 / not_so:1
 error: [FAIL] norm:backend_parted / of:72 / not_so:72

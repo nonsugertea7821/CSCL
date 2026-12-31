@@ -1,0 +1,41 @@
+noun tool "tool" with plural
+noun proof "proof" with plural
+noun domain "domain" with plural
+noun technique "technique" with plural
+noun evaluation "evaluation" with plural
+noun conclusion "conclusion" with plural
+noun form "form" with plural
+noun law "law" with plural
+noun uniqueness "uniqueness"
+noun relation "relation" with plural
+noun route "route" with plural
+noun concept "concept" with plural
+noun library "library" with plural
+noun program "program" with plural
+noun quantity "quantit" with plural_ies
+noun ceiling "ceiling" with plural
+noun source "source" with plural
+noun size "size" with plural
+verb inspects "inspect" s
+verb specified_by "specified" done before by
+verb agrees_with "agree" s before with
+verb vouches "vouch" es before for
+verb retrieves "retrieve" s
+verb relied_by "trusted" done before by
+verb expands "expand" s
+verb revisits "revisit" s
+verb alters "alter" s
+verb pledges "pledge" s
+verb secures "secure" s
+verb pursues "pursue" s
+verb undercuts "undercut" s
+verb shields "shield" s
+verb breaches "breach" es
+verb confines "confine" s
+verb derives_from "deriv" es before from
+verb varies_with "var" ies before with
+verb estimates "estimate" s
+verb enumerates "enumerate" s
+noun proof_checker "proof-checker" with plural
+noun dormant "dormant" of law
+noun cheapest "cheapest" of route

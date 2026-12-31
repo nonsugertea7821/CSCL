@@ -1,0 +1,39 @@
+tool, proof, domain, technique, evaluation, conclusion, form = object
+law, uniqueness, relation, route, concept, library, program = object
+quantity, ceiling, source, size = object
+
+inspects = morphism(tool, proof)
+specified_by = morphism(tool, domain)
+agrees_with = morphism(tool, tool)
+vouches = morphism(proof, tool)
+retrieves = morphism(technique, proof)
+relied_by = morphism(conclusion, evaluation)
+expands = morphism(evaluation, form)
+revisits = morphism(evaluation, law)
+alters = morphism(law, evaluation)
+pledges = morphism(relation, uniqueness)
+secures = morphism(proof, uniqueness)
+pursues = morphism(evaluation, route)
+undercuts = morphism(route, route)
+shields = morphism(library, concept)
+breaches = morphism(program, concept)
+confines = morphism(ceiling, quantity)
+derives_from = morphism(quantity, source)
+varies_with = morphism(quantity, size)
+estimates = morphism(technique, quantity)
+enumerates = morphism(domain, ceiling)
+
+proof_checker = tool { inspects(_, proof) }
+dormant = law { alters[0](_, evaluation) }
+cheapest = route { undercuts[0](route, _) }
+
+checker_told = must(proof_checker[all] : proof_checker { specified_by(_, domain), agrees_with(_, proof_checker), vouches(proof, _) })
+search_told = must(proof[all] : proof { retrieves(technique, _), inspects(proof_checker, _) })
+layers_told = must(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) })
+delta_due = must(evaluation[all] : evaluation { revisits[0](_, dormant) })
+outcome_told = must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })
+route_told = must(evaluation[all] : evaluation { pursues(_, cheapest) })
+shield_told = must(concept { shields(library, _) }[all] : concept { breaches[0](program, _) })
+derived_told = must(quantity { confines(ceiling, _) }[all] : quantity { derives_from(_, source) })
+growth_told = must(quantity { varies_with(_, size) }[all] : quantity { estimates(technique, _) })
+ceiling_told = must(ceiling[all] : ceiling { enumerates[1](domain, _) })
