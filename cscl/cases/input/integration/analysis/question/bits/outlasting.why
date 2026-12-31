@@ -1,0 +1,1 @@
+outlasting[all] : outlasting { extends_to(_, comparison { refers_to(_, even) }) }

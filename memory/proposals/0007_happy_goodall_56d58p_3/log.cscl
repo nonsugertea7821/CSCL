@@ -1,3 +1,7 @@
+uniqueness = object
+pledges = morphism(relation, uniqueness)
+secures = morphism(proof, uniqueness)
+
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
 numbers_indexed = report { because(lines_indexed), saying(evaluation { incurs(_, quantity) }[1..] : evaluation { rechecks(_, model) }) }
@@ -6,3 +10,8 @@ root_first   = interpretation { because(milestone_wanted), saying(must(milestone
 cycle_closed = report { because(root_first), saying(interpretation[1..] : interpretation { clashes[0](_, interpretation) }) }
 runs_apart = report { because(run_traced), saying(interpretation[1..] : interpretation { departs_from(_, run) }) }
 runs_agreed = aim { because(runs_apart), saying(must(interpretation[all] : interpretation { departs_from[0](_, run) })) }
+runs_settled = report { because(runs_agreed), meeting(runs_agreed), saying(interpretation { departs_from(_, observation) }[all] : interpretation { departs_from[0](_, run) }) }
+outcome_unique  = interpretation { because(layers_firm), saying(must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })) }
+outcome_told    = aim { because(outcome_unique), saying(must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })) }
+settled_outcomes = record { saying(must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })) }
+outcome_based   = interpretation { because(release_based), saying(must(release[all] : release { waits_for(_, settled_outcomes) })) }
