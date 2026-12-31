@@ -1,4 +1,5 @@
 import Text.Domain
+import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Runner
 
 /-! Reads a domain, which is a directory, and with it the ones it needs, which are the directories beside it. What was read of a domain and
@@ -94,6 +95,17 @@ def load (place : System.FilePath) (tongue asked : String) (out : Option System.
   -- Where it is not known what is needed, the answer is not kept: it is of something that is not told here.
   if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
 
+/-- Has what was seen held against the norms of a domain of the backend. -/
+def against (command domain : String) (lines : Array String) : IO (Array String) := do
+  IO.FS.createDirAll (← cacheDir)
+  let norms := layoutAt.parent.getD "." / domain
+  let told := "\n".intercalate lines.toList ++ "\n"
+  let file := (← cacheDir) / s!"seen_{hash told}.txt"
+  atomicWrite file told.toUTF8
+  let text := asking s!"{dictionaries "en"}#{command} {file.toString.quote} by {norms.toString.quote}"
+  let read ← [s!"{domain}.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (norms / f)
+  return (← memoized (joinedInputs (text :: told :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
+
 /-- Holds the laws of all domains of a library against the norms for renamings. Each domain is read by itself, and what it gives is kept. -/
 def renamings (library : System.FilePath) : IO (Array String) := do
   let domains ← (← librariesFrom library).flatMapM suppliedBy
@@ -102,12 +114,38 @@ def renamings (library : System.FilePath) : IO (Array String) := do
   let bad := said.filter failed
   unless bad.isEmpty do return bad
   let lines := said.filterMap fun l => (l.dropPrefix? "[LAW] ").map (·.toString)
-  let norms := layoutAt.parent.getD "." / "renaming"
-  let told := "\n".intercalate lines.toList ++ "\n"
-  let file := (← cacheDir) / s!"laws_{hash told}.txt"
-  atomicWrite file told.toUTF8
-  let text := asking s!"{dictionaries "en"}#renamings {file.toString.quote} by {norms.toString.quote}"
-  let read ← ["renaming.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (norms / f)
-  return (← memoized (joinedInputs (text :: told :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
+  against "renamings" "renaming" lines
+
+/-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
+def enforced : List String := ["layout", "renaming", "agenda"]
+
+/-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
+memory. One that was replaced is none any more. -/
+def aims : IO (Array String) := do
+  let mut told := #["thing tool command"]
+  let mut laws : List String := []
+  for d in enforced do
+    told := told ++ #[s!"thing domain:{d} domain", s!"line enforces tool domain:{d}"]
+    for l in toldIn d (← IO.FS.readFile (layoutAt.parent.getD "." / d / s!"{d}.cscl")) do if l.what == .claimed then
+      let n := (l.name.splitOn ".").getLastD ""
+      if laws.contains n then return #[s!"[FAIL] law:{n} / code:already_named"]
+      laws := n :: laws
+      told := told ++ #[s!"thing law:{n} law", s!"line governs law:{n} domain:{d}"]
+  let mut records : List (String × List String) := []
+  for f in ← memoryFiles "log.cscl" do
+    for l in toldIn "" (← IO.FS.readFile f) do if l.says.contains ".because" then records := (l.name, l.says) :: records
+  let rec after (w : String) : List String → List String
+    | a :: "(" :: b :: rest => if a == w then b :: after w rest else after w ("(" :: b :: rest)
+    | _ :: rest => after w rest
+    | [] => []
+  let gone := records.flatMap fun (_, says) => after ".replacing" says
+  let bare (n : String) : String := (n.drop 1).toString
+  let open' := records.reverse.filter fun (n, says) => says.head? == some ".aim" && !gone.contains n
+  for (n, _) in open' do
+    told := told.push s!"thing {bare n} aim"
+    if laws.contains (bare n) then told := told.push s!"line defined_as {bare n} law:{bare n}"
+  for (r, says) in records do for n in after ".meeting" says do if open'.any (·.1 == n) then
+    told := told ++ #[s!"thing report:{bare r}:{bare n} report", s!"line meets report:{bare r}:{bare n} {bare n}"]
+  against "facts" "agenda" told
 
 end Cscl

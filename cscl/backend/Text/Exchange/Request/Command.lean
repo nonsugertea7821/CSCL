@@ -30,6 +30,10 @@ syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
   casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
 
+/-- Holds what was seen, as it stands in a file, against the norms in a directory. -/
+elab "#facts " f:str " by " d:str : command => do
+  factsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
+
 /-- Holds the laws that stand in a file, each on a line, against the norms in a directory. -/
 elab "#renamings " f:str " by " d:str : command => do
   renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))

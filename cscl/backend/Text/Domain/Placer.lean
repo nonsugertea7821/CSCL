@@ -320,4 +320,33 @@ def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array
       return some (name, on)
     return (n, (there.filter fun (w, _) => !there.any fun (v, on) => v != w && on.contains w).map (·.1))
 
+/-- Holds what was seen against the norms in a directory. Each line of what was seen names a thing and its word, `thing name word`, or tells how two
+stand, `line morphism one other`. Where a norm says that something must be so, what is not is only told of: it is still to be reached. Where it says
+that it is so, that is a failure. -/
+def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Unit := do
+  let space ← getCurrNamespace
+  let (book, rules) ← normsAt norms
+  let word (s : String) : CommandElabM Name := do
+    match book.entry? (space ++ .mkSimple s) with
+    | some e => pure e.name | none => throwError "[FAIL] file:{norms} / code:no_word / wanted:{s}"
+  let mut d : PartialModel := {}
+  let mut placed : Std.HashMap String Nat := {}
+  let mut things : Array (String × Nat) := #[]
+  for l in lines do match l.splitOn " " with
+    | ["thing", n, w] =>
+      if placed.contains n then throwError "[FAIL] code:already_named / of:{n}"
+      let (d', i) := d.add (.thing (← word w))
+      d := d'; placed := placed.insert n i; things := things.push (n, i)
+    | ["line", m, a, b] =>
+      let (some i, some j) := (placed[a]?, placed[b]?) | throwError "[FAIL] code:not_told / of:[{a}, {b}]"
+      d := d.line (← word m) i j
+    | _ => throwError "[FAIL] code:no_fact / of:{l}"
+  let is (t : Target) (i : Nat) : Bool := book.sight.counts d (book.deep t) i [] == some true
+  for r in rules do if r.what.all then
+    let of := things.filter fun (_, i) => is r.what.subject i
+    let broken := (of.filter fun (_, i) => is r.what.says i == r.what.denied).map (·.1)
+    let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:{broken.size}"
+    let which := s!" / such_as:[{", ".intercalate broken.toList}]"
+    if broken.isEmpty then logInfo m!"[OK] {text}" else if r.what.norm then logInfo m!"[OPEN] {text}{which}" else logError m!"[FAIL] {text}{which}"
+
 end Cscl

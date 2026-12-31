@@ -50,6 +50,7 @@ one_place     = must(domain[all] : domain { locates[..1](domain, _) })
 backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_on[0](_, backend) })
 
 defining    = domain { bears[0](_, interpretation) }
+library_told = standard[all] : standard { supplies[1](_, defining) }
 one_defined = must(library[all] : library { supplies[..1](_, defining) })
 
 own_name    = must(defining { supplies(library, _) }[all] : defining { named_by(_, library { supplies(_, _defining) }) })
@@ -64,19 +65,19 @@ sheltered = library { nests_in(_, library) }
 shelved   = must(placing[all] : placing { nests_in(_, library { supplies(_, domain { species_of(domain { supplies(_placing, _) }, _) }) }) })
 justly    = must(sheltered[all] : sheltered { supplies(_, specific) })
 
-settled_apart = must(domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) })
+choice_told = domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) }
 
 founding = defining { supplies(library, _) }
 topmost   = founding { classified_by[0](_, file) }
 genus_told = must(topmost[all] : topmost { stands_for(_, sort) })
 classed    = domain { classified_by(_, file) }
 told_once  = must(classed[all] : classed { stands_for[0](_, sort) })
-founded  = must(founding[all] : founding { declares(_, sort) })
+posit_told = founding[all] : founding { declares(_, sort) }
 rooted   = must(relation { relates(founding, _) }[all] : relation { joins(_, sort { declares(domain { relates(_, _relation) }, _) }) })
 
 settling  = domain { settles(configuration, _) }
 contested = domain { construes[2..](candidate, _) }
-chosen    = must(settling[all] : settling { rests_on[0](_, contested { construes[0](candidate { admits(_settling, _) }, _) }) })
+rival_told = settling[all] : settling { rests_on[0](_, contested { construes[0](candidate { admits(_settling, _) }, _) }) }
 
 supplied = relation { relates(domain { supplies(library, _) }, _) }
 earned   = must(supplied[all] : supplied { employs(record { bears(domain { relates(_, _supplied) }, _) }, _) })

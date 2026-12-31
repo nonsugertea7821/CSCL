@@ -165,6 +165,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 |---|---|
 | `sh cscl/run.sh domain 領域` | 領域を読んで確かめる |
 | `sh cscl/run.sh renamings` | 名前を付け替えると別の領域の法則と同じになる法則を、標準ライブラリから探す |
+| `sh cscl/run.sh aims` | 目標のうち、検査がまだ突き合わせていないものを数える |
 | `sh cscl/run.sh cost 領域 …` | 領域を読むのに要る割り当ての回数を、前の結果を使わずに数える |
 | `sh cscl/run.sh mutate ファイル 定義 [出力先]` | 本体の定義を 1 か所変えた候補を挙げる。答えが同じかも速いかも、ここでは確かめない |
 | `sh cscl/run.sh trial cost\|profile ファイル 定義 領域 …` | 候補ごとに `.cache/trials` に作業場所を作り、組み立てて、答えを比べ、割り当て（`cost`）か命令数（`profile`）を数える。領域は小さい順に、性質の違うものを混ぜて渡す（1 つで得をして別の領域で何倍も損をする候補があるため）。どの領域も悪くしないものの中で一番良いものから繰り返し、本体には入れない |

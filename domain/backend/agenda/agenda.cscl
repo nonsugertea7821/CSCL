@@ -1,0 +1,11 @@
+aim, law, domain, command, report = object
+
+meets      = morphism(report, aim)
+defined_as = morphism(aim, law)
+governs    = morphism(law, domain)
+enforces   = morphism(command, domain)
+
+checkable = aim { defined_as(_, law { governs(_, domain { enforces(command, _) }) }) }
+met       = aim { meets(report, _) }
+codifying_told = must(met[all] : checkable)
+all_checkable  = must(aim[all] : checkable)

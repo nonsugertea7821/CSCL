@@ -86,7 +86,9 @@ error: [FAIL] code:refused / Unknown constant `again`
 [INFO] renaming:[assembly, execution] / laws:1 / of:[154, 1] / such_as:[gone]
 [INFO] renaming:[executable, portable] / laws:1 / of:[2, 2] / such_as:[one_aim]
 [INFO] renaming:[file, storage] / laws:1 / of:[17, 15] / such_as:[further]
-[OPEN] norm:single / laws:356 / not_so:24
+[OPEN] norm:restating_told / laws:356 / not_so:24
+[OPEN] norm:codifying_told / of:32 / not_so:28 / such_as:[file_told, backend_parted, suppose_told, unobserved_told, core_told, manifest_told, kernel_told, trial_told, seam_told, delta_told, byte_told, clash_told, graduation_told, cost_told, clock_told, run_told, manifest_bare, import_told, ties_told, nested_told, nesting_told, sequence_told, attested_told, cases_told, equal_told, false_told, dictionary_told, runs_agreed]
+[OPEN] norm:all_checkable / of:86 / not_so:80 / such_as:[change_told, change_runs, file_told, command_bytes, free_text, self_built, place_safe, failure_told, guide_told, backend_parted, release_told, suppose_told, idle_told, unobserved_told, sorting_told, type_told, core_told, shield_told, verify_told, manifest_told, kernel_told, order_told, trial_told, seam_told, twin_told, delta_told, route_told, usual_told, processor_told, relay_told, byte_told, practice_told, clash_told, graduation_told, scale_told, breadth_told, cost_told, derived_told, clock_told, run_told, release_run, manifest_bare, speed_told, pattern_told, example_told, growth_told, ceiling_told, import_told, border_told, bits_told, ties_told, title_told, axis_told, checker_told, nested_told, machine_told, rephrase_told, search_told, register_told, editor_told, spreadsheet_told, mutation_told, trials_told, translation_told, cache_told, nesting_told, sequence_told, sharing_told, layers_told, attested_told, cases_told, equal_told, false_told, dictionary_told, revision_told, runs_agreed, outcome_told, supplier_told, borrowing_told, partition_told]
 [OK] cases:110 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
@@ -127,10 +129,10 @@ error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standar
 [INFO] standing:inward / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[number, crate]
 [INFO] standing:settled / refused:yes
-error: [FAIL] domain:box / code:norm_not_met / norm:settled_apart / rests_on:[number, crate]
+error: [FAIL] domain:box / code:norm_not_met / norm:choice_told / rests_on:[number, crate]
 [INFO] standing:barren / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:genus_told / rests_on:[number]
-error: [FAIL] domain:box / code:norm_not_met / norm:founded / rests_on:[number]
+error: [FAIL] domain:box / code:norm_not_met / norm:posit_told / rests_on:[number]
 error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:rooted / between:[number.integer, number.integer]
 [INFO] standing:borrowed / refused:yes
 error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:rooted / between:[number.integer, number.integer]
@@ -357,7 +359,7 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [FAIL] expectation:hello_linux/slip.json / code:unknown_field / field:exitcode
 [INFO] program:hello_linux / attested:none
 [INFO] program:hello_bare / written:no / manifest:no
-error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[bits, file, os, os_assembly, hello]
+error: [FAIL] domain:hello_bare / code:norm_not_met / norm:rival_told / rests_on:[bits, file, os, os_assembly, hello]
 [INFO] domain:os / chosen:none / one_of:[os_linux, os_windows]
 [OK] word:runnable / bytes:137 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
 [INFO] word:runnable / certified_laws:317 / vacuous:177
