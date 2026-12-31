@@ -15,3 +15,4 @@ outcome_unique  = interpretation { because(layers_firm), saying(must(uniqueness 
 outcome_told    = aim { because(outcome_unique), saying(must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })) }
 settled_outcomes = record { saying(must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })) }
 outcome_based   = interpretation { because(release_based), saying(must(release[all] : release { waits_for(_, settled_outcomes) })) }
+outcome_lacking = report { because(outcome_unique), saying(uniqueness[1..] : uniqueness { secures[0](proof, _) }) }
