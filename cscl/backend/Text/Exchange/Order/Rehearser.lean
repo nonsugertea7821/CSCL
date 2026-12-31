@@ -527,6 +527,18 @@ def logged (place : Path) (of : String → Path) : IO (Array String) := do
     out := out.push s!"[INFO] logged:{name} / refused:{if bad.isEmpty then "no" else "yes"}" ++ bad
   return out
 
+/-- The dependences of a library in which each norm that is reached is broken once: every one of them has to be told of. -/
+def entangled (place : Path) : IO (Array String) := do
+  let dir := place / "entangled"
+  freshly dir
+  copyInto (".." / "library" / "standard") dir
+  add (dir / "file" / "file" / "file.cscl") ["odd_seam = os.state[all] : assembly.piece", "odd = cpu.state"]
+  add (dir / "os" / "os" / "os.cscl") ["odd = cpu.state"]
+  for d in [dir / "nothing" / "stray" / "stray"] do
+    IO.FS.createDirAll d
+    IO.FS.writeFile (d / "stray.cscl") "stray = object\n"
+  return keep (← dependences dir) ["FAIL"]
+
 /-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
 def compared (place : Path) : IO (Array String) := do
   let words := ["noun box \"box\" with plural", "verb holds \"hold\" s", "noun wide \"wide\" of box", "numeral box by holds"]
@@ -646,7 +658,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
-     renamings (".." / "library" / "standard"), aims,
+     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, aims,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.

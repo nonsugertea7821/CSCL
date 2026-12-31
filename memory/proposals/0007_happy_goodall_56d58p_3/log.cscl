@@ -62,3 +62,4 @@ aims_reported = report { because(aims_codified), saying(aim { meeting(record, _)
 renamings_checked = report { because(restating_wanted), saying(evaluation[1..] : evaluation { relied_by(conclusion { proved_from(_, law { mapped_by(_, renaming) }) }, _) }) }
 aims_enforced = interpretation { because(aims_codified), saying(must(aim[all] : aim { codified_as(_, law { governs(_, domain) }) })) }
 aims_counted = report { because(aims_enforced), saying(aim[1..] : aim { codified_as(_, law { governs(_, domain) }) }) }
+dependences_checked = report { because(aims_enforced), saying(aim { meeting(record, _) }[1..] : aim { codified_as(_, law { governs(_, domain) }) }) }

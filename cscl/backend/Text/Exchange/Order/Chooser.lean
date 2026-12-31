@@ -57,6 +57,9 @@ def choose (o : Order) : IO UInt32 := do
   | "compare", _ => tell #[o.usage "version|directory directory"]
   | "aims", [] => tell (← aims)
   | "aims", _ => tell #[o.usage ""]
+  | "dependences", [] => tell (← dependences (".." / "library" / "standard"))
+  | "dependences", [p] => tell (← dependences (o.path p))
+  | "dependences", _ => tell #[o.usage "[library]"]
   | "renamings", [] => tell (← renamings (".." / "library" / "standard"))
   | "renamings", [p] => tell (← renamings (o.path p))
   | "renamings", _ => tell #[o.usage "[library]"]
@@ -70,7 +73,7 @@ def choose (o : Order) : IO UInt32 := do
   | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
   | "domains", [out] => tell (← rehearse (o.path out))
   | "check", [] => tell (← test (".." / ".cache" / "check"))
-  | _, _ => tell #["[FAIL] command:cscl / commands:[aims, check, commands, compare, cost, design, domain, domains, hear, memory, mutate, new, note, observe, profile, reconcile, renamings, test, trial, try, write]"]
+  | _, _ => tell #["[FAIL] command:cscl / commands:[aims, check, commands, compare, cost, dependences, design, domain, domains, hear, memory, mutate, new, note, observe, profile, reconcile, renamings, test, trial, try, write]"]
 
 end Cscl
 

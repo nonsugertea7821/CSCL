@@ -117,7 +117,7 @@ def renamings (library : System.FilePath) : IO (Array String) := do
   against "renamings" "renaming" lines
 
 /-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
-def enforced : List String := ["layout", "renaming", "agenda"]
+def enforced : List String := ["layout", "renaming", "agenda", "dependence"]
 
 /-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
 memory. One that was replaced is none any more. -/
@@ -147,5 +147,48 @@ def aims : IO (Array String) := do
   for (r, says) in records do for n in after ".meeting" says do if open'.any (·.1 == n) then
     told := told ++ #[s!"thing report:{bare r}:{bare n} report", s!"line meets report:{bare r}:{bare n} {bare n}"]
   against "facts" "agenda" told
+
+/-- What of the domains of a library is seen from their names, their places and the words they use. A domain presumes a processor if it is `cpu` or
+`assembly`, or draws on one that does, over however many steps; that of a kernel has the name of the directory it stands in, in `os` or below. -/
+def dependences (library : System.FilePath) : IO (Array String) := do
+  let shelves' ← librariesFrom library
+  let mut told := #["thing processor processor"]
+  let mut all : Array (String × List Line) := #[]
+  for l in shelves' do
+    let name := l.fileName.getD ""
+    told := told.push s!"thing directory:{name} directory"
+    for d in ← suppliedBy l do
+      let n := d.fileName.getD ""
+      if all.any (·.1 == n) then return #[s!"[FAIL] domain:{n} / code:already_named"]
+      all := all.push (n, (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1)
+      told := told.push s!"thing {n} domain"
+      if n == name then
+        told := told.push s!"line displays directory:{name} {n}"
+        if l.components.contains "os" then told := told ++ #[s!"thing kernel:{n} kernel", s!"line portrays {n} kernel:{n}"]
+  for l in shelves' do for o in shelves' do if l.parent == some o then
+    told := told.push s!"line stands_within directory:{l.fileName.getD ""} directory:{o.fileName.getD ""}"
+  let of (w : String) : String := (w.splitOn ".").headD ""
+  let others (n : String) (l : Line) : List String := (l.words.map of).eraseDups.filter fun o => o != n && all.any (·.1 == o)
+  let drawn : Std.HashMap String (List String) := .ofList (all.toList.map fun (n, ls) => (n, (ls.flatMap (others n)).eraseDups))
+  let headless (n : String) : Bool := !all.any fun (o, _) => n.startsWith s!"{o}_"
+  let mut presuming := ["cpu", "assembly"]
+  for _ in all do for (n, _) in all do
+    if !presuming.contains n && (drawn.getD n []).any presuming.contains then presuming := n :: presuming
+  for (n, ls) in all do
+    -- What a law speaks of by a word that is defined in the same domain, it speaks of as well.
+    let mut meant : Std.HashMap String (List String) := {}
+    for l in ls do if l.what != .claimed then
+      meant := meant.insert l.name ((l.words ++ l.words.flatMap fun w => meant.getD w []).eraseDups)
+    for o in drawn.getD n [] do told := told.push s!"line draws_on {n} {o}"
+    for (o, _) in all do if n.startsWith s!"{o}_" then told := told.push s!"line headed_by {n} {o}"
+    if presuming.contains n then told := told.push s!"line presumes {n} processor"
+    if ls.any fun l => l.what != .claimed && l.name == s!"{n}.byte" then told := told ++ #[s!"thing byte:{n} byte", s!"line encloses {n} byte:{n}"]
+    for l in ls do if l.what == .claimed then
+      told := told ++ #[s!"thing law:{l.name} law", s!"line governs law:{l.name} {n}"]
+      let on := (((l.words ++ l.words.flatMap fun w => meant.getD w []).map of).eraseDups).filter fun o => all.any (·.1 == o)
+      if on.any fun o => presuming.contains o && (o != n || headless n) then told := told.push s!"line shifts processor law:{l.name}"
+      for o in on do if told.contains s!"thing kernel:{o} kernel" then
+        told := told.push s!"line sways kernel:{o} law:{l.name}"
+  against "facts" "dependence" told
 
 end Cscl
