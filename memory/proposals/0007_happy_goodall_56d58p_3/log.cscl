@@ -43,3 +43,5 @@ stages_lightened = report { because(stages_bounded), saying(quantity { incurs(ev
 borrowing_construed = interpretation { because(genus_construed), saying(must(domain { involves(_, word { labelled_with(_, domain) }) }[all] : domain { headed_by(_, domain) })) }
 borrowing_told = aim { because(borrowing_construed), replacing(narrowing_told), saying(must(domain { involves(_, word { labelled_with(_, domain) }) }[all] : domain { headed_by(_, domain) })) }
 borrowing_bare = report { because(borrowing_construed), saying(domain { conceptualizes(_, abstraction) }[1..] : domain { involves(_, word { labelled_with(_, domain) }) }) }
+split_warranted = interpretation { because(borrowing_construed), saying(must(domain { conceptualizes(_, abstraction) }[all] : domain { governs(law { governs[1](_, domain) }, _) })) }
+split_astray = report { because(split_warranted), saying(law { governs(_, domain { conceptualizes(_, abstraction) }) }[1..] : law { governs[2..](_, domain) }) }
