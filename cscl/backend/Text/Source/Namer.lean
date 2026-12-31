@@ -55,7 +55,7 @@ syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
 syntax (name := meaningEntry) &"mean " ident &" to " ident : cscl_entry
 initialize markMeanings : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
-def meaningRoles : List Name := [`some, `differentia, `least, `most, `along, `against]
+def meaningRoles : List Name := [`number, `some, `differentia, `least, `most, `along, `against]
 /-- What the mark that plays a part looks like. -/
 syntax (name := signEntry) &"sign " ident ppSpace str : cscl_entry
 initialize ties : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←

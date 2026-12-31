@@ -76,3 +76,6 @@ formats_lifted = report { because(restating_wanted), saying(domain[1..] : domain
 aims_witnessed = interpretation { because(aims_first), saying(must(law { codified_as(aim, _) }[all] : law { witnessed_by(_, fact) })) }
 aims_codified_all = report { because(aims_first), saying(aim[all] : aim { codified_as[1](_, law) }) }
 aims_unseen = report { because(aims_witnessed), saying(law[1..] : law { codified_as(aim, _), witnessed_by[0](_, fact) }) }
+title_freed = report { because(title_told), meeting(title_told), saying(word { reserved_by(_, dictionary) }[all] : word { names[1](_, concept) }) }
+growth_begun = report { because(growth_told), saying(quantity { varies_with(_, size) }[1..] : quantity { estimates(technique, _) }) }
+twin_seen = report { because(twin_told), saying(notion[1..] : notion { resembles(_, notion) }) }

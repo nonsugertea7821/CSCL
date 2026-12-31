@@ -212,7 +212,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | 類と種差に名を付ける | `locked = account { failed[3..](attempt, _) }` |
 | そうである | `no_entry = session[all] : session { belongs_to[0](_, locked) }` |
 | そうであるべき | `rule = must(session[all] : session { belongs_to[0](_, locked) })` |
-| 数 | `integer = number`、`below = magnitude(integer, integer)` |
+| 数 | `integer = object`、`next = successor(integer, integer)`、`below = magnitude(integer, integer)` |
 
 | 記号 | 役目 |
 |---|---|
@@ -222,19 +222,19 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `[ ]` | いくつか。`[0]` `[1]` `[1..]` `[..3]`。種差で省くと 1 つ以上 |
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
 
-予約語は、辞書（`cscl/dict/lean.cscl`）が `tie` で Lean のものに結ぶ 9 語だけです。意味は辞書が決めるので、どの領域も自分の語として定義できず、定義すると `reserved_word` のエラーにします。領域の語ではないので、`number.integer` のような領域名は付けません。ほかの語は、`if` や `def` のような他の言語の予約語も含めて、自由に使えます。
+予約語は、辞書（`cscl/dict/lean.cscl`）が `tie` で Lean のものに結ぶ 8 語だけです。意味は辞書が決めるので、どの領域も自分の語として定義できず、定義すると `reserved_word` のエラーにします。領域の語ではないので、`number.integer` のような領域名は付けません。ほかの語は、`if` や `def` のような他の言語の予約語も含めて、自由に使えます。
 
 | 予約語 | 役目 |
 |---|---|
 | `object`、`morphism` | 対象と射を取り込む |
-| `sentence`、`number` | 文と数を、`object` として取り込む |
-| `successor`、`magnitude` | 数の間の「次」と「大小」を、`morphism` として取り込む |
+| `sentence` | 文を、`object` として取り込む |
+| `successor`、`magnitude` | 数の間の「次」と「大小」を、`morphism` として取り込む。`successor` が結ぶ `object` は、数として読む |
 | `all`、`not`、`must` | すべて、否定、そうであるべき |
 
-記号の意味も、同じ辞書が `mean` で Lean のものに結びます。「ある」（左の `[1..]`）は `Cscl.Exist`、種差を並べることは `And`、個数の下限と上限は `Cscl.NoFewer` と `Cscl.NoMore`、線を始点から読むことと終点から読むことは `Cscl.Along` と `Cscl.Against` です。書き出すときは、法則を Lean に訳した命題が、辞書の語と記号の意味で組み立てたものと同値であることを、法則ごとに証明します。辞書の行を別の意味に変えると、`not_certified` のエラーにします。辞書の行そのものが正しいかは、人が読んで確かめます。
+記号の意味も、同じ辞書が `mean` で Lean のものに結びます。数は `Cscl.Number`、「ある」（左の `[1..]`）は `Cscl.Exist`、種差を並べることは `And`、個数の下限と上限は `Cscl.NoFewer` と `Cscl.NoMore`、線を始点から読むことと終点から読むことは `Cscl.Along` と `Cscl.Against` です。書き出すときは、法則を Lean に訳した命題が、辞書の語と記号の意味で組み立てたものと同値であることを、法則ごとに証明します。辞書の行を別の意味に変えると、`not_certified` のエラーにします。辞書の行そのものが正しいかは、人が読んで確かめます。
 
 - 語は、前に置いたものだけを使える。ほかの領域の語は `login.state` のように領域名を付け、自分の領域の語には付けない。
-- `object` と `morphism` の行（`sentence`・`number` なども）は、ファイルの冒頭に集める。中身をほかの語で言えない、外から取り込むものだから。自分の定義や法則より後にあると `import_after_own` のエラーにする。`morphism` の両端に、同じファイルで定義した語は使えない（その類を使い、狭めたいことは法則で言う）。
+- `object` と `morphism` の行（`sentence`・`successor` なども）は、ファイルの冒頭に集める。中身をほかの語で言えない、外から取り込むものだから。自分の定義や法則より後にあると `import_after_own` のエラーにする。`morphism` の両端に、同じファイルで定義した語は使えない（その類を使い、狭めたいことは法則で言う）。
 - 数字は、`number` の領域では数そのもの、ビット列を取る所ではビット列の略記として読む（値が収まる 8・16・32・64 桁のうちの最も短いもの。それより上の桁については何も言わない）。どのビット列の略記にするかは、辞書が `numeral string by rests_on sets increments` で言う。
 - コメントは書けない。名前とコメントを消して区別が消えるなら、種差が足りていない。
 - 辞書の 1 項目は、1 つの形態素。

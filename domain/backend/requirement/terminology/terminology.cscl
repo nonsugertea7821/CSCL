@@ -15,7 +15,7 @@ brings = morphism(concept, difference)
 
 usual = word { utters(trade, _) }
 
-title_told = must(word { reserved_by(_, dictionary) }[all] : word { names[1](_, concept), labelled_with[0](_, domain) })
+title_told = word { reserved_by(_, dictionary) }[all] : word { names[1](_, concept), labelled_with[0](_, domain) }
 twin_told = must(notion[all] : notion { resembles[0](_, notion) })
 usual_told = must(word[all] : usual)
 type_told = must(genus { displays(directory, _) }[all] : genus { embodies[1](type, _) })

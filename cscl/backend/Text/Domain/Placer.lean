@@ -29,8 +29,9 @@ def normsAt (at' : System.FilePath) : CommandElabM (Book × Array Record) := do
   setEnv (lexicon.setState (entries.setState (pieces.setState env grammar) forms) #[])
   try
     dictionary s!"{at'}/{if b.nounFirst then "en" else "ja"}.lexicon"
-    for (s, l) in ← readSigned (← IO.FS.readFile s!"{at'}/{file}") file `shape_stmt do
-      try shape' s catch e => logError m!"file:{file} / line:{l} / {e.toMessageData}"
+    let stmts ← readSigned (← IO.FS.readFile s!"{at'}/{file}") file `shape_stmt
+    for (s, l) in stmts do
+      try shape' s (stmts.map (·.1)) catch e => logError m!"file:{file} / line:{l} / {e.toMessageData}"
     let now ← getEnv
     let all : Book := entries.getState now
     return (all, (records.getState now).extract before)

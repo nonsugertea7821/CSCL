@@ -81,7 +81,7 @@ elab "#renamings " f:str " by " d:str : command => do
           let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
           let stmts ← readSigned text path `shape_stmt
           for (s, l) in stmts do
-            try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+            try withRef p <| shape' s (stmts.map (·.1)) catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
           for (names, l) in ← lateImports (stmts.map fun (s, l) => (s, l)) do
             logErrorAt p m!"{file}line:{l} / [FAIL] code:import_after_own / names:[{names}] / wanted:front_of_file"
           for n in commentLines (← sign "remark") text do

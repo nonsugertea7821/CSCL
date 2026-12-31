@@ -194,7 +194,7 @@ def terminologies (library : System.FilePath) : IO (Array String) := do
   let names := (← (← librariesFrom library).flatMapM suppliedBy).map (·.fileName.getD "")
   let mut told := #["thing dictionary dictionary"]
   for l in (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" do match l.splitOn " " with
-    | [_, w, "to", c] =>
+    | ["tie", w, "to", c] =>
       told := told ++ #[s!"thing word:{w} word", s!"line reserved_by word:{w} dictionary", s!"thing concept:{c} concept", s!"line names word:{w} concept:{c}"]
       if names.contains w then told := told ++ #[s!"thing domain:{w} domain", s!"line labelled_with word:{w} domain:{w}"]
     | _ => pure ()
@@ -206,6 +206,13 @@ def terminologies (library : System.FilePath) : IO (Array String) := do
   -- Those that are put together by a tool stand in no directory of the cases.
   for part in ((← IO.FS.readFile ("backend" / "Text" / "Exchange" / "Order" / "Rehearser.lean")).splitOn "doublingTest place \"").drop 1 do
     told := told.push s!"thing example:{(part.splitOn "\"").headD ""} example"
+  -- Two words of one domain or of two that are told by the very same words are one notion.
+  let mut notions : Std.HashMap String String := {}
+  for l in ← librariesFrom library do for d in ← suppliedBy l do
+    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .defined then
+      told := told.push s!"thing notion:{x.name} notion"
+      let text := " ".intercalate x.says
+      if let some o := notions[text]? then told := told.push s!"line resembles notion:{x.name} notion:{o}" else notions := notions.insert text x.name
   against "facts" "terminology" told
 
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
@@ -225,6 +232,10 @@ def verifications (library : System.FilePath) : IO (Array String) := do
   for ((of, _, each), i) in (← ceilings).zipIdx do
     told := told ++ #[s!"thing ceiling:{of}:{i} ceiling", s!"thing quantity:{of}:{i} quantity", s!"line confines ceiling:{of}:{i} quantity:{of}:{i}"]
     if 0 < each then told := told ++ #[s!"thing size:{of}:{i} size", s!"line varies_with quantity:{of}:{i} size:{of}:{i}"]
+  -- How much more a program takes that is twice as large is worked out for these, from three sizes of it.
+  told := told.push "thing doubling technique"
+  for l in ← IO.FS.lines ("cases" / "expectation" / "bound" / "growth.txt") do if let of :: _ :: _ := l.splitOn " " then
+    told := told ++ #[s!"thing growth:{of} quantity", s!"thing size:{of} size", s!"line varies_with growth:{of} size:{of}", s!"line estimates doubling growth:{of}"]
   against "facts" "verification" told
 
 /-- What changes programs by itself. -/
