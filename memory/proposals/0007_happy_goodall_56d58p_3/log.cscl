@@ -11,6 +11,7 @@ divides = morphism(partition, domain)
 loses = morphism(partition, conclusion)
 renaming = object
 mapped_by = morphism(law, renaming)
+codified_as = morphism(record, law)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -55,3 +56,6 @@ partition_told = aim { because(partition_costly), saying(must(partition { divide
 restating_wanted = interpretation { because(split_warranted), saying(must(law[all] : law { mapped_by[0](_, renaming) })) }
 restating_told = aim { because(restating_wanted), saying(must(law[all] : law { mapped_by[0](_, renaming) })) }
 restating_found = report { because(restating_wanted), saying(law[1..] : law { mapped_by(_, renaming) }) }
+aims_codified = interpretation { because(partition_costly), saying(must(aim { meeting(record, _) }[all] : aim { codified_as(_, law { governs(_, domain) }) })) }
+codifying_told = aim { because(aims_codified), saying(must(aim { meeting(record, _) }[all] : aim { codified_as(_, law { governs(_, domain) }) })) }
+aims_reported = report { because(aims_codified), saying(aim { meeting(record, _) }[1..] : aim { codified_as[0](_, law) }) }

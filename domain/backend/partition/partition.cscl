@@ -1,0 +1,16 @@
+partition, domain, law, conclusion = object
+
+divides = morphism(partition, domain)
+leaves  = morphism(partition, domain)
+governs = morphism(law, domain)
+phrases = morphism(domain, conclusion)
+entails = morphism(domain, conclusion)
+
+one_divided = partition[all] : partition { divides[1](_, domain), leaves[2..](_, domain) }
+part        = domain { leaves(partition, _) }
+governed    = part[all] : part { governs(law, _) }
+kept        = conclusion { entails(part, _) }
+carried     = kept[all] : kept { entails(domain { divides(partition { leaves(_, part { entails(_, _kept) }) }, _) }, _) }
+lossy        = partition { leaves(_, domain { phrases(_, conclusion { entails[0](_domain, _), entails(domain { divides(_partition, _) }, _) }) }) }
+conservative = partition { leaves[0](_, domain { phrases(_, conclusion { entails[0](_domain, _), entails(domain { divides(_partition, _) }, _) }) }) }
+least        = must(partition[all] : lossy)
