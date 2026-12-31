@@ -31,3 +31,4 @@ parts_counted = report { because(parts_confined), saying(evaluation { incurs(_, 
 supplier_appointed = interpretation { because(rival_nominated), saying(must(domain { defines[2..](library, _) }[all] : domain { defines[1](library { appoints(configuration, _) }, _) })) }
 supplier_told = aim { because(supplier_appointed), saying(must(domain { defines[2..](library, _) }[all] : domain { defines[1](library { appoints(configuration, _) }, _) })) }
 supplier_unasked = report { because(supplier_appointed), saying(configuration[all] : configuration { appoints[0](_, library) }) }
+parts_written = report { because(parts_counted), saying(evaluation { incurs(_, quantity { varies_with[0](_, size) }) }[1..] : evaluation { rechecks(_, model) }) }

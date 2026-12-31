@@ -574,4 +574,179 @@ theorem ends_together {ends : Trie (Cond × Cond)} (plain : ends.all (fun _ e =>
   exact ⟨a, b, g, (cond_together s whole p a fit.1 [] x from').1 (positive_needs a plain.1 _ _) ha,
     (cond_together s whole p b fit.2 [] y (ends_known (s p) (.line r) false x y l)).1 (positive_needs b plain.2 _ _) hb'⟩
 
+noncomputable section
+/-- A numeral as it stands in a part, where all that leads from it may be read. -/
+def Model.standsIn (m : Model) (see : Nat → Nat → Bool) (rests sets width : Nat) : Nat → Nat → Bool :=
+  Nat.rec (motive := fun _ => Nat → Nat → Bool) (fun x v => andb (see x (way sets false)) (Nat.beq v (digit (m.near x (way sets false)))))
+    (fun _ more x v => andb (see x (way sets false)) (andb (Nat.beq (Nat.mod v 2) (digit (m.near x (way sets false)))) ((m.near x (way rests false)).only fun y => more y (Nat.div v 2)))) width
+/-- The bytes that a part owns, from the place at which they begin. -/
+def ByteLayout.eachIn (c : ByteLayout) (m : Model) (p : Nat) (see : Nat → Nat → Bool) (its : Row) (l : List (Prod Nat Nat)) : Nat → Bool :=
+  List.rec (motive := fun _ => Nat → Bool) (fun _ => true) (fun a _ rest i => Prod.rec (fun x v => andb (andb (owns p x) (its.has x))
+    (andb (andb (see x (way c.at' false)) ((m.near x (way c.at' false)).only fun p => m.standsIn see c.placeRests c.placeSets 15 p i))
+      (andb (andb (see x (way c.worth false)) ((m.near x (way c.worth false)).only fun p => m.standsIn see c.worthRests c.worthSets 7 p v)) (rest (Nat.succ i))))) a) l
+def bytesIn (m : Model) (p : Nat) (see : Nat → Nat → Bool) (c : ByteLayout) (file : Nat) (l : List (Prod Nat Nat)) (start : Nat) : Bool :=
+  andb (Nat.beq ((m.near file (way c.within true)).count fun x => owns p x) l.length)
+    (andb ((m.near file (way c.within true)).all fun x => choose (number x) false true) (c.eachIn m p see (m.near file (way c.within true)) l start))
+end
+omit s sl hb hl in
+theorem bare_of {t : Row} (h : t.list = []) : t.bare = true := by cases t with | leaf => rfl | node l v r => simp [Row.list] at h
+omit s sl hb hl in
+theorem only_of {p : Nat → Bool} {t : Row} {v : Nat} (h : t.list = [v]) (k : p v = true) : t.only p = true := by
+  cases t with
+  | leaf => simp [Row.list] at h
+  | node l w r =>
+    simp only [Row.list] at h
+    have : l.list = [] ∧ w = v ∧ r.list = [] := by cases e : l.list <;> simp_all
+    exact (andb_iff _ _).2 ⟨bare_of this.1, (andb_iff _ _).2 ⟨bare_of this.2.2, by rw [this.2.1]; exact k⟩⟩
+omit s sl hb hl in
+theorem sublist_flat {A P : Type} (f : P → List A) {p : P} : ∀ {ps : List P}, p ∈ ps → (f p).Sublist (ps.flatMap f)
+  | q :: ps, h => by
+    rw [List.flatMap_cons]
+    rcases List.mem_cons.1 h with rfl | h
+    · exact List.sublist_append_left _ _
+    · exact (sublist_flat f h).trans (List.sublist_append_right _ _)
+omit s sl hb hl in
+theorem stands_in {p : Fin many} {see : Nat → Nat → Bool} (whole : ∀ x k, see x k = true → ∀ (q : Fin many) (y : Nat), y ∈ ((part q).near x k).list → y ∈ ((part p).near x k).list)
+    (rests sets : Nat) : ∀ (width x v : Nat), (part p).standsIn see rests sets width x v = true → (part p).stands rests sets width x v = true ∧ (together part).stands rests sets width x v
+  | 0, x, v, h => by
+    have h := (andb_iff _ _).1 h
+    refine ⟨h.2, ?_⟩
+    have e : v = digit ((part p).near x (way sets false)) := Nat.eq_of_beq_eq_true h.2
+    rcases digit_or ((part p).near x (way sets false)) with ⟨a, y, b⟩ | ⟨a, b⟩
+    · exact .inl ⟨⟨y, p, b⟩, e.trans a⟩
+    · exact .inr ⟨fun ⟨y, q, l⟩ => b ⟨y, whole _ _ h.1 q y l⟩, e.trans a⟩
+  | n + 1, x, v, h => by
+    have ⟨h1, h2⟩ := (andb_iff _ _).1 h
+    have ⟨h2, h3⟩ := (andb_iff _ _).1 h2
+    have e := Nat.eq_of_beq_eq_true h2
+    obtain ⟨y, l, k⟩ := only_one h3
+    obtain ⟨a', b'⟩ := stands_in whole rests sets n y _ k
+    have e : v % 2 = digit ((part p).near x (way sets false)) := e
+    refine ⟨(andb_iff _ _).2 ⟨h2, only_of l a'⟩, y, v / 2, ⟨p, ?_⟩, b', ?_⟩
+    · rw [l]; exact List.mem_cons_self
+    · rcases digit_or ((part p).near x (way sets false)) with ⟨a, y, b⟩ | ⟨a, b⟩
+      · exact .inl ⟨⟨y, p, b⟩, by omega⟩
+      · exact .inr ⟨fun ⟨y, q, l⟩ => b ⟨y, whole _ _ h1 q y l⟩, by omega⟩
+omit s sl hb hl in
+theorem each_in {m : Model} {p : Nat} {see : Nat → Nat → Bool} (c : ByteLayout) (its : Row) : ∀ (l : List (Nat × Nat)) (n : Nat), c.eachIn m p see its l n = true → ∀ (i x v : Nat), l[i]? = some (x, v) →
+    (owns p x = true ∧ its.has x = true) ∧ (see x (way c.at' false) = true ∧ ∃ p, (m.near x (way c.at' false)).list = [p] ∧ m.standsIn see c.placeRests c.placeSets 15 p (n + i) = true) ∧
+      see x (way c.worth false) = true ∧ ∃ p, (m.near x (way c.worth false)).list = [p] ∧ m.standsIn see c.worthRests c.worthSets 7 p v = true
+  | [], _, _, _, _, _, h => by simp at h
+  | (y, w) :: l, n, h, i, x, v, g => by
+    have ⟨h1, h⟩ := (andb_iff _ _).1 h
+    have ⟨h2, h⟩ := (andb_iff _ _).1 h
+    have ⟨h3, h⟩ := (andb_iff _ _).1 h
+    cases i with
+    | zero =>
+      simp at g; obtain ⟨rfl, rfl⟩ := g
+      have h2 := (andb_iff _ _).1 h2
+      have h3 := (andb_iff _ _).1 h3
+      exact ⟨(andb_iff _ _).1 h1, ⟨h2.1, only_one h2.2⟩, h3.1, only_one h3.2⟩
+    | succ i =>
+      have := each_in c its l (n + 1) h i x v (by simpa using g)
+      rwa [Nat.add_right_comm, Nat.add_assoc] at this
+omit s sl hb hl in
+/-- Where in one of the lists that which stands at a place of them all is. -/
+theorem at_flat {A P : Type} (f : P → List A) (a : A) : ∀ (ps : List P) (i : Nat), (ps.flatMap f)[i]? = some a →
+    ∃ k p j, ps[k]? = some p ∧ (f p)[j]? = some a ∧ i = ((ps.take k).map fun p => (f p).length).sum + j
+  | [], i, h => by simp at h
+  | p :: ps, i, h => by
+    rw [List.flatMap_cons, List.getElem?_append] at h
+    split at h
+    · exact ⟨0, p, i, rfl, h, by simp⟩
+    next o =>
+      obtain ⟨k, q, j, a, b, e⟩ := at_flat f a ps _ h
+      exact ⟨k + 1, q, j, a, b, by simp only [List.take_succ_cons, List.map_cons, List.sum_cons]; omega⟩
+
+include hs in
+/-- Each part tells its own bytes and where they begin; one after the other, they are all of the file. -/
+theorem bytes_told {c : ByteLayout} {file : Nat} (l : Fin many → List (Nat × Nat)) (start : Fin many → Nat) (first : ∀ p : Fin many, p.1 = 0 → start p = 0)
+    (next : ∀ p q : Fin many, q.1 = p.1 + 1 → start q = start p + (l p).length)
+    (h : ∀ p, bytesIn (part p) p (readable (part p) p ((of p).map shown)) c file (l p) (start p) = true) :
+    c.told (together part) file (((List.finRange many).flatMap l).map (·.2)) := by
+  have whole := fun (p : Fin many) x k (h : readable (part p) p ((of p).map shown) x k = true) => readable_whole s lent sl shown hs of hb hl h
+  have parts (p : Fin many) := (andb_iff _ _).1 (h p)
+  have each (p : Fin many) := each_in c _ (l p) _ ((andb_iff _ _).1 (parts p).2).2
+  have pick {A : Type} {f : Nat × Nat → A} {l : List (Nat × Nat)} {i : Nat} {x : A} (h : (l.map f)[i]? = some x) : ∃ a, l[i]? = some a ∧ f a = x := by
+    rw [List.getElem?_map] at h
+    cases g : l[i]? with
+    | none => rw [g] at h; cases h
+    | some a => rw [g] at h; cases h; exact ⟨a, rfl, rfl⟩
+  have begins : ∀ (k : Nat) (p : Fin many), p.1 = k → start p = (((List.finRange many).take k).map fun p => (l p).length).sum := by
+    intro k
+    induction k with
+    | zero => intro p e; rw [first p e]; rfl
+    | succ k ih =>
+      intro p e
+      have o : k < many := by omega
+      rw [next ⟨k, o⟩ p e, ih ⟨k, o⟩ rfl, List.take_succ, List.getElem?_eq_getElem (by simpa using o)]
+      simp
+  -- What stands at a place of all the bytes, a part tells.
+  have found {i x v : Nat} (g : ((List.finRange many).flatMap l)[i]? = some (x, v)) : ∃ p j, (l p)[j]? = some (x, v) ∧ i = start p + j := by
+    obtain ⟨k, p, j, a, b, e⟩ := at_flat l _ _ _ g
+    have : p.1 = k := by
+      obtain ⟨o, e⟩ := List.getElem?_eq_some_iff.1 a
+      rw [← e]; simp
+    exact ⟨p, j, b, by rw [e, begins k p this]⟩
+  have one : (((List.finRange many).flatMap l).map (·.1)).Nodup := by
+    refine List.pairwise_iff_getElem.2 fun i j hi hj ij h => ?_
+    obtain ⟨⟨x, v⟩, a, e⟩ := pick (List.getElem?_eq_getElem hi)
+    obtain ⟨⟨y, w⟩, b, e'⟩ := pick (List.getElem?_eq_getElem hj)
+    rw [h, ← e'] at e; simp only at e; subst e
+    obtain ⟨p, i', a, ei⟩ := found a
+    obtain ⟨q, j', b, ej⟩ := found b
+    have a := each p _ _ _ a
+    have b := each q _ _ _ b
+    cases Fin.ext (owns_one a.1.1 b.1.1)
+    obtain ⟨_, u, a1, a2⟩ := a.2.1
+    obtain ⟨_, u', b1, b2⟩ := b.2.1
+    rw [a1] at b1; cases b1
+    have := stands_one _ _ _ _ _ _ (stands_in (whole p) _ _ _ _ _ a2).1 (stands_in (whole p) _ _ _ _ _ b2).1
+    omega
+  refine ⟨((List.finRange many).flatMap l).map (·.1), (List.length_map _).trans (List.length_map _).symm, one, fun x => ⟨fun ⟨q, line⟩ => ?_, fun hx => ?_⟩, fun i x v hx hv => ?_⟩
+  · -- One in the file is owned by a part, and that has told as many as it owns.
+    have there := (back (s q) c.within file x).2 line
+    have plain : number x = false := by
+      have := (Row.all_iff _ _).1 ((andb_iff _ _).1 (parts q).2).1 x there
+      cases e : number x with | false => rfl | true => rw [e] at this; cases this
+    obtain ⟨v, gy, e, _⟩ := mem_known line
+    obtain ⟨p, o, _, t⟩ := owner_tells s lent sl of hb hl plain (.inr ⟨v, gy, e⟩)
+    have there := (back (s p) c.within file x).2 (t _ file line)
+    refine List.mem_map.2 ?_
+    suffices x ∈ (l p).map (·.1) by
+      obtain ⟨a, ha, e⟩ := List.mem_map.1 this
+      exact ⟨a, List.mem_flatMap.2 ⟨p, List.mem_finRange p, ha⟩, e⟩
+    refine Classical.byContradiction fun no => ?_
+    have mine : ((l p).map (·.1)).Nodup := by
+      have : ((l p).map (·.1)).Sublist (((List.finRange many).flatMap l).map (·.1)) := (sublist_flat l (List.mem_finRange p)).map _
+      exact one.sublist this
+    have := short (x :: (l p).map (·.1)) (((part p).near file (way c.within true)).list.filter fun x => owns p x) (List.nodup_cons.2 ⟨no, mine⟩) fun y hy => by
+      refine List.mem_filter.2 ?_
+      rcases List.mem_cons.1 hy with rfl | hy
+      · exact ⟨there, o⟩
+      · obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hy
+        obtain ⟨⟨z, v⟩, g, e⟩ := pick hi
+        simp only at e; subst e
+        have := (each p _ _ _ g).1
+        exact ⟨((near_ordered (s p) _ _).2 _).1 this.2, this.1⟩
+    have n := Nat.eq_of_beq_eq_true (parts p).1
+    rw [Row.count_filter] at n
+    rw [n] at this
+    have more : (x :: (l p).map (·.1)).length = (l p).length + 1 := congrArg (· + 1) (List.length_map _)
+    exact Nat.not_succ_le_self _ (more ▸ this)
+  · obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hx
+    obtain ⟨⟨z, v⟩, g, e⟩ := pick hi
+    simp only at e; subst e
+    obtain ⟨p, j, g, _⟩ := found g
+    exact ⟨p, (back (s p) c.within file _).1 (((near_ordered (s p) _ _).2 _).1 (each p _ _ _ g).1.2)⟩
+  · obtain ⟨⟨z, w⟩, g, e⟩ := pick hx
+    simp only at e; subst e
+    rw [List.getElem?_map, g] at hv
+    cases hv
+    obtain ⟨p, j, g, e⟩ := found g
+    obtain ⟨_, ⟨sa, u, a, b⟩, sb, r, a', b'⟩ := each p _ _ _ g
+    rw [← e] at b
+    exact ⟨⟨u, fun y => ⟨fun ⟨q, m⟩ => List.mem_singleton.1 (a ▸ whole p _ _ sa q y m), fun e => ⟨p, by rw [a, e]; exact List.mem_cons_self⟩⟩, (stands_in (whole p) _ _ _ _ _ b).2⟩,
+      r, fun y => ⟨fun ⟨q, m⟩ => List.mem_singleton.1 (a' ▸ whole p _ _ sb q y m), fun e => ⟨p, by rw [a', e]; exact List.mem_cons_self⟩⟩, (stands_in (whole p) _ _ _ _ _ b').2⟩
+
 end Cscl.Decide
