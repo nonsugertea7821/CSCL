@@ -1,6 +1,6 @@
 storage, place, cell, content, write, outage, name, address, read, moment = object
 lies_in = morphism(place, storage)
-stands_at = morphism(cell, place)
+stands_at = sequence.part_of(cell, place)
 holds = morphism(cell, content)
 renews = sequence.precedes(cell, cell)
 stores = morphism(write, content)
@@ -24,7 +24,6 @@ one_stored = write[all] : write { stores[1](_, content), fills[1](_, cell) }
 own_lock = place { locks(storage, _) }[all] : place { lies_in(_, storage { locks(_, _place) }) }
 later = cell { renews(_, cell) }
 written = cell { fills(write, _) }
-same_place = later[all] : later { stands_at(_, place { stands_at(cell { renews(_later, _) }, _) }) }
 takes = written[all] : written { holds(_, content { stores(write { fills(_, _written) }, _) }) }
 idle = later { fills[0](write, _) }
 steady = idle { crosses[0](_, outage) }

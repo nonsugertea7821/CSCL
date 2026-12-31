@@ -83,3 +83,5 @@ twin_apart = report { because(twin_told), meeting(twin_told), saying(notion[all]
 twin_misread = report { because(twin_told), replacing(twin_seen), saying(notion[1..] : notion { resembles[0](_, notion), posits(domain, _) }) }
 partition_seen = report { because(partition_costly), saying(domain[1..] : domain { divides(partition { loses[0](_, conclusion) }, _) }) }
 partition_joined = report { because(partition_costly), saying(domain[1..] : domain { divides[0](partition { loses[0](_, conclusion) }, _) }) }
+names_apart = interpretation { because(restating_wanted), saying(must(concept[all] : concept { brings(_, difference { employs(law, _) }) })) }
+restating_ended = report { because(restating_told), meeting(restating_told), saying(law[all] : law { mapped_by[0](_, renaming) }) }

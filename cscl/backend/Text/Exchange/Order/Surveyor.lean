@@ -189,7 +189,7 @@ def partitions (library : System.FilePath) : IO (Array String) := do
     let .ok (.arr #[.str n, _, _, _, .arr ms]) := Lean.Json.parse l | return #[s!"[FAIL] code:no_law / of:{l}"]
     let name := n.splitOn "."
     let d := name.dropLast.getLastD ""
-    let law := (s!"{d}.{name.getLastD ""}", ms.toList.filterMap (·.getStr?.toOption))
+    let law := (s!"{d}.{name.getLastD ""}", ms.toList.filterMap fun | .arr #[.str m, _, .str x, _, _] => if x.isEmpty then none else some m | _ => none)
     of := match of.findIdx? (·.1 == d) with
       | some i => of.modify i fun (d, ls) => (d, ls.push law)
       | none => of.push (d, #[law])

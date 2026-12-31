@@ -689,6 +689,21 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
       else s!"[FAIL] growth:{name} / of:{kind} / code:above_ceiling / coefficient:{coefficient} / ceiling:{most} / when_doubled:{ratio} / ceiling:{steepest}")
   return out
 
+/-- A domain that is another under other names, and one on top of each that differ by no more than of which of the two they speak. -/
+def restated (place : Path) : IO (Array String) := do
+  let shelf := place / "restated" / "library" / "standard"
+  freshly (place / "restated")
+  for l in ["sequence", "node"] do copyInto (".." / "library" / "standard" / l) (shelf / l)
+  let upper := shelf / "sequence" / "node_sequence"
+  IO.FS.createDirAll upper
+  IO.FS.writeFile (upper / "interpretation.cscl") "stems = morphism(sequence.item, node.node)\n\nstemmed = sequence.item { sequence.precedes(_, sequence.item { stems(_, node.node) }) }[all] : sequence.item { stems(_, node.node) }\n"
+  IO.FS.writeFile (upper / "en.lexicon") "verb stems \"stem\" s before from\n"
+  for d in ["sequence", "node_sequence"] do
+    let to' (s : String) := s.replace "sequence" "series"
+    IO.FS.createDirAll (shelf / "series" / to' d)
+    for f in ← (shelf / "sequence" / d).readDir do IO.FS.writeFile (shelf / "series" / to' d / to' f.fileName) (to' (← IO.FS.readFile f.path))
+  renamings shelf
+
 /-- One domain of norms that stands beside the shelf that accepts it. -/
 def misshelved (place : Path) : IO (Array String) := do
   let root := place / "misshelved"
@@ -714,7 +729,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
-     renamings (".." / "library" / "standard"), dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place,
+     renamings (".." / "library" / "standard"), restated place, dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.

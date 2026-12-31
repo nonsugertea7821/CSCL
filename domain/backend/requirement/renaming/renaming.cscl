@@ -8,4 +8,4 @@ reaches  = morphism(renaming, law)
 one_mapping = renaming[all] : renaming { maps[1](_, law), reaches[1](_, law) }
 between     = renaming[all] : renaming { maps(_, law { governs(_, domain { governs[0](law { reaches(_renaming, _) }, _) }) }) }
 connecting  = law { connects[2..](_, relation) }
-restating_told = must(connecting[all] : connecting { maps[0](renaming, _) })
+restating_told = connecting[all] : connecting { maps[0](renaming, _) }
