@@ -190,7 +190,7 @@ def partitions (library : System.FilePath) : IO (Array String) := do
   against "facts" "partition" told
 
 /-- The words that have a meaning before any source is read, the directories that show a genus, and the examples. -/
-def terminologies (library : System.FilePath) : IO (Array String) := do
+def terminologies (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let names := (← (← librariesFrom library).flatMapM suppliedBy).map (·.fileName.getD "")
   let mut told := #["thing dictionary dictionary"]
   for l in (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" do match l.splitOn " " with
@@ -206,13 +206,15 @@ def terminologies (library : System.FilePath) : IO (Array String) := do
   -- Those that are put together by a tool stand in no directory of the cases.
   for part in ((← IO.FS.readFile ("backend" / "Text" / "Exchange" / "Order" / "Rehearser.lean")).splitOn "doublingTest place \"").drop 1 do
     told := told.push s!"thing example:{(part.splitOn "\"").headD ""} example"
-  -- Two words of one domain or of two that are told by the very same words are one notion.
-  let mut notions : Std.HashMap String String := {}
+  -- The objects a domain has are told apart by what holds of them, where it was read: what can be carried onto another is one that resembles it.
   for l in ← librariesFrom library do for d in ← suppliedBy l do
-    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .defined then
+    let n := d.fileName.getD ""
+    unless lines.any fun x => (x.splitOn s!" library:{l.fileName.getD ""} / domain:{n} / ").length > 1 do continue
+    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.says == ["object"] then
       told := told.push s!"thing notion:{x.name} notion"
-      let text := " ".intercalate x.says
-      if let some o := notions[text]? then told := told.push s!"line resembles notion:{x.name} notion:{o}" else notions := notions.insert text x.name
+  for l in lines do if let _ :: rest :: _ := l.splitOn "code:automorphism / moves:[" then
+    for m in ((rest.splitOn "]").headD "").splitOn ", " do if let [x, y] := m.splitOn "->" then
+      if told.contains s!"thing notion:{x} notion" && told.contains s!"thing notion:{y} notion" then told := told.push s!"line resembles notion:{x} notion:{y}"
   against "facts" "terminology" told
 
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
@@ -260,9 +262,10 @@ def applications (root : System.FilePath := "..") : IO (Array String) := do
   for t in ["backend", "tool"] do told := told.push s!"thing tool:{t} tool"
   against "facts" "application" told
 
-/-- All of these. -/
-def surveys (library : System.FilePath) : IO (Array String) := do
-  return (← architectures library) ++ (← partitions library) ++ (← terminologies library) ++ (← verifications library) ++ (← optimizations) ++ (← deliveries) ++ (← applications)
+/-- All of these. `lines`: what was seen when the domains were read. -/
+def surveys (library : System.FilePath) (lines : Option (Array String) := none) : IO (Array String) := do
+  let lines ← lines.elim (IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) pure
+  return (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library) ++ (← optimizations) ++ (← deliveries) ++ (← applications)
 
 /-! ## What stands in the sources -/
 
