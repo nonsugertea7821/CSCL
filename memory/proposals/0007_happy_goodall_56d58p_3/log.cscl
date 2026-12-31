@@ -1,6 +1,7 @@
 uniqueness = object
 pledges = morphism(relation, uniqueness)
 secures = morphism(proof, uniqueness)
+extends = morphism(model, model)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -16,3 +17,4 @@ outcome_told    = aim { because(outcome_unique), saying(must(uniqueness { pledge
 settled_outcomes = record { saying(must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })) }
 outcome_based   = interpretation { because(release_based), saying(must(release[all] : release { waits_for(_, settled_outcomes) })) }
 outcome_lacking = report { because(outcome_unique), saying(uniqueness[1..] : uniqueness { secures[0](proof, _) }) }
+models_extended = report { because(layers_told), saying(model { refutes(_, law) }[1..] : model { extends(_, model) }) }

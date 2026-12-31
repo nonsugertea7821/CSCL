@@ -15,6 +15,17 @@ partial def Target.depth : Target → Nat
   | .said _ _ _ s t => max s.depth t.depth
   | _ => 0
 
+mutual
+/-- Is it told of by something outside of it? -/
+partial def Target.tiedOut (deep : Nat := 0) : Target → Bool
+  | .outer k _ => deep ≤ k
+  | .said .. => true
+  | .con _ ds => ds.any (Dif.tiedOut (deep + 1))
+  | _ => false
+partial def Dif.tiedOut (deep : Nat) : Dif → Bool
+  | .mk _ _ _ t => t.tiedOut deep
+end
+
 /-- The rules laid out by the lines they give a limit to. -/
 def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
   let lines (ds : List Dif) := (ds.filterMap fun (.mk q r u _) => if q.bounds.2.isSome then some (r, u) else none).eraseDups
@@ -42,8 +53,10 @@ def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
     if c.isEmpty then none else some (c.toArray.qsort (· < ·))
   let reaches := rules.map fun (s, ds) => max 1 (min 3 (max s.depth (ds.foldl (fun m (.mk _ _ _ t) => max m (1 + t.depth)) 0) - 1))
   let needs := rules.map fun (s, _) => (b.told s).filterMap fun (.mk q r u _) => if q.wantsSome && !b.isGiven r then some (r, u) else none
+  let making := rules.map fun (_, ds) => ds.filter fun (.mk q r u t) => q == .some && (match t with | .con .. => true | _ => false) &&
+    !b.isWord t && (b.one.contains (r, u) || b.only t) && !b.numeric t && !t.tiedOut
   let spared := Std.HashSet.ofList (rules.foldr (fun (s, _) more => b.sparedIn s false more) [])
-  { b with limits, spared, needs := needs.toArray, reaches := reaches.toArray, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
+  { b with limits, spared, needs := needs.toArray, making := making.toArray, reaches := reaches.toArray, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
 
 /-- The things by what they are; numbers are under no name. One that was taken for another since stays where it was: nothing holds of it. -/
 def PartialModel.sorted (d : PartialModel) : PartialModel :=
@@ -152,17 +165,6 @@ def Sight.merge (b : Sight) (d : PartialModel) (close : Bool := false) (late : B
       first := 0
       again := false
   return d
-
-mutual
-/-- Is it told of by something outside of it? -/
-partial def Target.tiedOut (deep : Nat := 0) : Target → Bool
-  | .outer k _ => deep ≤ k
-  | .said .. => true
-  | .con _ ds => ds.any (Dif.tiedOut (deep + 1))
-  | _ => false
-partial def Dif.tiedOut (deep : Nat) : Dif → Bool
-  | .mk _ _ _ t => t.tiedOut deep
-end
 
 /-- How many numbers come before what is told of. -/
 partial def Sight.above (b : Sight) (t : Target) : Nat :=
@@ -357,13 +359,11 @@ def Sight.propagateMakingOnce (b : Sight) (rules : List (Target × List Dif)) (d
   -- To look at all once more for each thing that is made would grow with the square of how many are: it is done when nothing is left to make.
   let d := b.propagate rules d (far := false)
   if tries == 0 || most.any (· < d.elements.size) then return .inr { b.propagate rules d with exhausted := tries == 0 }
-  -- What a rule can ever have made is seen from the rule alone.
-  let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && (b.one.contains (r, u) || b.only t) && !b.numeric t
   -- Where many can go along the line, it is one of its own that is looked for: there is none yet, neither here nor elsewhere.
   let wanting (d : PartialModel) (i : Nat) : Dif → Bool := fun (.mk _ r u t) => !d.none'.contains (i, r, u) &&
     if b.one.contains (r, u) then !d.taken i r u else ((b.solve t [some i]).run d).1.isEmpty
-  let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, ds), k) =>
-    match ds.filter fun e@(.mk _ r u t) => canMake e && b.fellows.contains (r, u) == late && (match t with | .con .. => true | _ => false) with
+  let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, _), k) =>
+    match (b.making.getD k []).filter fun (.mk _ r u _) => b.fellows.contains (r, u) == late with
     | [] => none | es => some (k, s, es)
   let before := d.sorted
   let mut d := before

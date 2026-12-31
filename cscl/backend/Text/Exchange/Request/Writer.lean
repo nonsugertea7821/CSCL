@@ -246,6 +246,49 @@ def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialMod
     | some (_, p) => build left (some (if others.isEmpty then p else ({ toSnapshot := p } : PartialModel).anew.toSnapshot))
     | none => if others.isEmpty then some d else build left none
 
+/-- The same for many, one left out at a time. What comes without all of them comes without each: that is built once, and the others are added to it by
+halves, one half where the other is left out. So each is laid down again as often as they can be halved, not as often as there are others. Only those are
+taken that give no limit and tell nothing of what is shared, and of which no other rule is made: by these a model only grows, and it can be gone on from,
+by `same_since`. -/
+def Book.retractions (b : Book) (w : Name) (facts : Array Record) (d : PartialModel) (rs : Array Record) : Array (Name × Option PartialModel) := Id.run do
+  let laid (l : Array Record) := ((Book.rules l b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)).toArray
+  let all := laid facts
+  let sight := b.roots.sight
+  let more := b.toldByLaws w facts
+  let ruling := facts.filter fun r => r.what.all && !r.what.denied
+  let rs := rs.filterMap fun r => do
+    guard (r.what.all && !r.what.denied && !b.speaksOfShared r.what.subject)
+    let k := ruling.findIdx (·.name == r.name)
+    let (s, ds) ← all[k]?
+    guard (!ds.any (fun (.mk q ..) => q.bounds.2.isSome) && (b.inferredFrom sight s ds).isEmpty)
+    let left := laid (facts.filter (·.name != r.name))
+    let alike (x y : Target × List Dif) := x.1.beq y.1 && (Target.con .anonymous x.2).beq (.con .anonymous y.2)
+    guard (left.size + 1 == all.size && (List.range left.size).all fun j => match left[j]?, all[if j < k then j else j + 1]? with | some x, some y => alike x y | _, _ => false)
+    return (r.name, k)
+  if rs.size < 2 then return #[]
+  let build (out : Array Nat) (since : Option Snapshot) :=
+    b.findModelBy sight [.word w] (all.mapIdx fun k (s, ds) => if out.contains k then (s, []) else (s, ds)).toList
+      (bound := some (2 * d.elements.size)) (since := since) (more := more) (partway := 1 < out.size)
+  let places (l : Array (Name × Nat)) := l.map (·.2)
+  let some base := build (places rs) ((d.first.find? fun (j, _) => (places rs).contains j).map (·.2)) | return #[]
+  -- Of what was seen to be done, nothing was seen of those that come in now.
+  let add (d : PartialModel) (out new : Array Nat) : Option PartialModel :=
+    build out (some { d.toSnapshot with
+      done := d.done.filter fun (k, _) _ => !new.contains k
+      looked := d.looked.filter fun k _ => !new.contains k
+      glanced := d.glanced.filter fun k _ => !new.contains k
+      sought := d.sought.filter fun k _ => !new.contains (k / 2) })
+  let mut found := #[]
+  let mut waiting := [(rs, some base)]
+  for _ in [0:2 * rs.size] do
+    let (l, d) :: rest := waiting | return found
+    waiting := rest
+    if l.size ≤ 1 then found := found ++ l.map fun (n, _) => (n, d) else
+      let (one, two) := (l.extract 0 (l.size / 2), l.extract (l.size / 2) l.size)
+      let go (keep new : Array (Name × Nat)) := (keep, d.bind fun d => add d (places keep) (places new))
+      waiting := go one two :: go two one :: waiting
+  return found
+
 /-- The model of `w` built without some of them, if it is as large as `d`, the one with all. -/
 def Book.asLargeWithout (b : Book) (w : Name) (facts l : Array Record) (d : PartialModel) : Option PartialModel := do
   let size (d : PartialModel) := (d.elements.size, d.lines.foldl (· + ·.size) 0)
@@ -411,9 +454,12 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   let without (l : Array Record) : Bool := (b.asLargeWithout w facts l all).any fun d =>
     bytes d == whole && facts.all fun r => b.holdsIn d r.what == some true || b.holdsIn d r.what == none && !l.any (·.name == r.name)
   let spared := (← meteredTask fun _ => leftOut without quiet).get
+  -- Those by which the model only grows are left out one at a time all in one go.
+  let many := far.filter fun r => !spared.contains r.name && !idle.contains r.name
+  let apart ← meteredTask fun _ => Std.HashMap.ofList (b.retractions w facts all many).toList
   let looks ← far.mapM fun r => return (r.name, ← if spared.contains r.name then pure (.pure false) else meteredTask fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
-    let some d := if idle.contains r.name then some all else b.retraction w facts all r | return false
+    let some d := if idle.contains r.name then some all else (apart.get[r.name]?).getD (b.retraction w facts all r) | return false
     -- Not built to the end, it does not show that the same would come of it without this one: that is told as an assumption.
     if d.exhausted then return true
     return bytes d == whole && (b.holdsIn d r.what != some true ||

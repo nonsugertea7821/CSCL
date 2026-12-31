@@ -31,6 +31,8 @@ structure Sight where
   reaches : Array Nat := #[]
   /-- The lines that a thing has to have for the rule to speak of it. -/
   needs : Array (List (Name × Bool)) := #[]
+  /-- What each rule can ever have made: it is seen from the rule alone, once, not at every turn. -/
+  making : Array (List Dif) := #[]
   /-- The strongly connected components of the rules: each rule by its place. -/
   components : Array (Array Nat) := #[]
   /-- The lines of which a rule asks that none goes to what is told of: it has to be seen when there is no other to come. -/
