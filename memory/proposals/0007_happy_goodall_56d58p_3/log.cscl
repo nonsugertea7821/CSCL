@@ -21,3 +21,4 @@ models_extended = report { because(layers_told), saying(model { refutes(_, law) 
 layers_composed = report { because(layers_told), saying(conclusion { proved_from(_, law) }[1..] : conclusion { relied_by[0](_, evaluation) }) }
 parts_united = report { because(layers_composed), saying(conclusion[1..] : conclusion { relied_by[0](_, evaluation { rechecks(_, model) }) }) }
 parts_weighed = report { because(parts_united), saying(conclusion { relied_by[2..](_, evaluation) }[1..] : conclusion { proved_from(_, law) }) }
+parts_confined = report { because(parts_weighed), saying(quantity { incurs(evaluation, _) }[1..] : quantity { varies_with[0](_, size) }) }

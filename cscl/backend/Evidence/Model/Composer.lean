@@ -1,23 +1,29 @@
 import Evidence.Model.Decider
 
 /-! What is asked of a thing of a model hangs only on the lines that are read for it. So a model that is made of parts is never laid out as a whole: each part is
-run alone, and what holds in it of a thing holds in all of them together, as long as no other part has a line more at what is read. -/
+run alone, and what holds in it of a thing holds in all of them together. That there is something is told by one part; only for that there is nothing, or no more,
+must no other part have a line more at what is read. -/
 
 set_option autoImplicit false
 
 namespace Cscl.Decide
 
-/-- Of a way out of a thing: is it one that may be read? What comes next to a number is in no model. -/
-def Rel.readsOnly (see : Nat → Nat → Prop) (r : Rel) (u : Bool) (x : Nat) : Prop := match r with | .line r => see x (way r u) | _ => True
+/-- Of a way out of a thing: is it one of which all may be read? What comes next to a number is in no model. -/
+def Rel.whole (see : Nat → Nat → Prop) (r : Rel) (u : Bool) (x : Nat) : Prop := match r with | .line r => see x (way r u) | _ => True
+/-- Whether there is a line between two is told from either end. -/
+def Rel.settled (see : Nat → Nat → Prop) (r : Rel) (u : Bool) (x y : Nat) : Prop := r.whole see u x ∨ r.whole see (choose u false true) y
 
-/-- All that is read to tell whether `x` falls under it is of what may be read. -/
-def Cond.readsOnly (m : Model) (see : Nat → Nat → Prop) : Cond → List Nat → Nat → Prop
-  | .top, _, _ | .kind _, _, _ => True
-  | .both a b, o, x => a.readsOnly m see o x ∧ b.readsOnly m see o x
-  | .least _ r u c, o, x | .most _ r u c, o, x => r.readsOnly see u x ∧ ∀ y ∈ (m.ends r u x).list, c.readsOnly m see (x :: o) y
-  | .beside _ _ r u s v k c, o, x => r.readsOnly see u x ∧ ∀ z, (x :: o)[k]? = some z → s.readsOnly see (choose v false true) z ∧
-      ∀ y ∈ (m.ends s (choose v false true) z).list, c.readsOnly m see (x :: o) y
-  | .tie _ r u _, _, x | .lit _ r u _, _, x => r.readsOnly see u x
+/-- What has to be there in whole, for `x` to fall under it in all of the parts if it does in this one (`up`), or in this one if it does in all of them. That there
+are so many is told by these alone; that there are no more, by all that there are. -/
+def Cond.needs (m : Model) (see : Nat → Nat → Prop) : Cond → Bool → List Nat → Nat → Prop
+  | .top, _, _, _ | .kind _, _, _, _ => True
+  | .both a b, up, o, x => a.needs m see up o x ∧ b.needs m see up o x
+  | .least _ r u c, up, o, x => (up = false → r.whole see u x) ∧ ∀ y ∈ (m.ends r u x).list, c.needs m see up (x :: o) y
+  | .most _ r u c, up, o, x => (up = true → r.whole see u x) ∧ ∀ y ∈ (m.ends r u x).list, c.needs m see (choose up false true) (x :: o) y
+  | .beside few _ r u s v k c, up, o, x => ∀ z, (x :: o)[k]? = some z → (up = few → s.whole see (choose v false true) z) ∧
+      ∀ y ∈ (m.ends s (choose v false true) z).list, (up = few → r.settled see u x y) ∧ c.needs m see (choose few (choose up false true) up) (x :: o) y
+  | .tie yes r u k, up, o, x => up = yes ∨ ∀ y, (x :: o)[k]? = some y → r.settled see u x y
+  | .lit yes r u n, up, _, x => up = yes ∨ r.settled see u x (2 * n + 1)
 
 attribute [local instance] Classical.propDecidable
 /-- The parts together: there is a line where one of them has it. It is only spoken of, never run. -/
@@ -35,14 +41,23 @@ variable {P : Type} {part : P → Model} (s : ∀ p, (part p).wellFormed = true)
   {see : P → Nat → Nat → Prop} (all : ∀ p x k, see p x k → ∀ q, ∀ y ∈ ((part q).near x k).list, y ∈ ((part p).near x k).list)
 include s all
 
-/-- What may be read in a part is there as it is in all of them together. -/
-theorem holds_together (p : P) (r : Rel) (u : Bool) (x y : Nat) (h : r.readsOnly (see p) u x) :
-    (part p).world.holds r u x y ↔ (together part).holds r u x y := by
+omit s all in
+theorem holds_up (p : P) (r : Rel) (u : Bool) (x y : Nat) (h : (part p).world.holds r u x y) : (together part).holds r u x y := by
   cases r with
-  | next | below => exact Iff.rfl
+  | next | below => exact h
+  | line r => cases u <;> exact ⟨p, h⟩
+theorem holds_down (p : P) (r : Rel) (u : Bool) (x y : Nat) (h : r.whole (see p) u x) (g : (together part).holds r u x y) : (part p).world.holds r u x y := by
+  cases r with
+  | next | below => exact g
   | line r => cases u with
-    | false => exact ⟨fun g => ⟨p, g⟩, fun ⟨q, g⟩ => all p x _ h q y g⟩
-    | true => exact ⟨fun g => ⟨p, g⟩, fun ⟨q, g⟩ => (back (s p) r x y).1 (all p x _ h q y ((back (s q) r x y).2 g))⟩
+    | false => obtain ⟨q, g⟩ := g; exact all p x _ h q y g
+    | true => obtain ⟨q, g⟩ := g; exact (back (s p) r x y).1 (all p x _ h q y ((back (s q) r x y).2 g))
+omit s all in
+theorem turned (W : World) (r : Rel) (u : Bool) (a b : W.U) : W.holds r u a b ↔ W.holds r (choose u false true) b a := by cases u <;> exact Iff.rfl
+theorem settled_down (p : P) (r : Rel) (u : Bool) (x y : Nat) (h : r.settled (see p) u x y) (g : (together part).holds r u x y) : (part p).world.holds r u x y := by
+  rcases h with h | h
+  · exact holds_down s all p r u x y h g
+  · exact (turned (part p).world r u x y).2 (holds_down s all p r _ y x h ((turned (together part) r u x y).1 g))
 
 omit s all in
 theorem kind_together (p : P) (x : Nat) (w : (part p).known x) : (part p).world.kind x = (together part).kind x := by
@@ -51,88 +66,151 @@ theorem kind_together (p : P) (x : Nat) (w : (part p).known x) : (part p).world.
   rw [ite_eq_left (c := (part p).known x) w, ite_eq_left (c := ∃ p, (part p).known x) ⟨p, w⟩]
 
 omit s all in
-theorem list_alike {A : Type} (n : Nat) {a b : A → Prop} (h : ∀ y, a y ↔ b y) :
-    (∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, a y) ↔ ∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, b y := by
-  rw [show a = b from funext fun y => propext (h y)]
+theorem list_more {A : Type} {n : Nat} {a b : A → Prop} (h : ∀ y, a y → b y) :
+    (∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, a y) → ∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, b y :=
+  fun ⟨l, e, d, g⟩ => ⟨l, e, d, fun y hy => h y (g y hy)⟩
 
-theorem cond_together (p : P) : ∀ (c : Cond), c.fit = true → ∀ (o : List Nat) (x : Nat), (part p).known x → c.readsOnly (part p) (see p) o x →
-    (c.holds (part p).world o x ↔ c.holds (together part) o x)
-  | .top, _, _, _, _, _ => Iff.rfl
-  | .kind k, _, _, x, w, _ => by
-    change (part p).world.kind x = k ↔ (together part).kind x = k
+theorem cond_together (p : P) : ∀ (c : Cond), c.fit = true → ∀ (o : List Nat) (x : Nat), (part p).known x →
+    (c.needs (part p) (see p) true o x → c.holds (part p).world o x → c.holds (together part) o x) ∧
+    (c.needs (part p) (see p) false o x → c.holds (together part) o x → c.holds (part p).world o x)
+  | .top, _, _, _, _ => ⟨fun _ h => h, fun _ h => h⟩
+  | .kind k, _, _, x, w => by
+    change (_ → (part p).world.kind x = k → (together part).kind x = k) ∧ (_ → (together part).kind x = k → (part p).world.kind x = k)
     rw [kind_together p x w]
-  | .both a b, f, o, x, w, h => by
+    exact ⟨fun _ h => h, fun _ h => h⟩
+  | .both a b, f, o, x, w => by
     simp only [Cond.fit, Bool.and_eq_true] at f
-    exact and_congr (cond_together p a f.1 o x w h.1) (cond_together p b f.2 o x w h.2)
-  | .least n r u c, f, o, x, w, h => by
+    have a := cond_together p a f.1 o x w
+    have b := cond_together p b f.2 o x w
+    exact ⟨fun h g => ⟨a.1 h.1 g.1, b.1 h.2 g.2⟩, fun h g => ⟨a.2 h.1 g.1, b.2 h.2 g.2⟩⟩
+  | .least n r u c, f, o, x, w => by
     simp only [Cond.fit, Bool.and_eq_true] at f
-    exact list_alike n fun y => (and_congr_right fun g => cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
-      (h.2 y ((ends_iff (s p) r f.1 u x y).2 g))).trans (and_congr_left fun _ => holds_together s all p r u x y h.1)
-  | .most n r u c, f, o, x, w, h => by
+    have c' (y : Nat) (g : (part p).world.holds r u x y) := cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
+    have there (y : Nat) (g : (part p).world.holds r u x y) := (ends_iff (s p) r f.1 u x y).2 g
+    refine ⟨fun h => list_more fun y g => ⟨holds_up p r u x y g.1, (c' y g.1).1 (h.2 y (there y g.1)) g.2⟩, fun h => list_more fun y g => ?_⟩
+    have g' := holds_down s all p r u x y (h.1 rfl) g.1
+    exact ⟨g', (c' y g').2 (h.2 y (there y g')) g.2⟩
+  | .most n r u c, f, o, x, w => by
     simp only [Cond.fit, Bool.and_eq_true] at f
-    exact not_congr (list_alike (n + 1) fun y => (and_congr_right fun g => cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
-      (h.2 y ((ends_iff (s p) r f.1 u x y).2 g))).trans (and_congr_left fun _ => holds_together s all p r u x y h.1))
-  | .beside few n r u q v k c, f, o, x, w, h => by
+    have c' (y : Nat) (g : (part p).world.holds r u x y) := cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
+    have there (y : Nat) (g : (part p).world.holds r u x y) := (ends_iff (s p) r f.1 u x y).2 g
+    refine ⟨fun h => mt (list_more fun y g => ?_), fun h => mt (list_more fun y g => ⟨holds_up p r u x y g.1, (c' y g.1).1 (h.2 y (there y g.1)) g.2⟩)⟩
+    have g' := holds_down s all p r u x y (h.1 rfl) g.1
+    exact ⟨g', (c' y g').2 (h.2 y (there y g')) g.2⟩
+  | .beside few n r u q v k c, f, o, x, w => by
     simp only [Cond.fit, Bool.and_eq_true] at f
-    have turned (W : World) (a b : W.U) : W.holds q v a b ↔ W.holds q (choose v false true) b a := by cases v <;> exact Iff.rfl
-    have key (n : Nat) := list_alike n (a := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (part p).world.holds q v y z) ∧ (part p).world.holds r u x y ∧ c.holds (part p).world (x :: o) y)
-      (b := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (together part).holds q v y z) ∧ (together part).holds r u x y ∧ c.holds (together part) (x :: o) y) fun y => by
-        have there : (∃ z, (x :: o)[k]? = some z ∧ (part p).world.holds q v y z) ↔ ∃ z, (x :: o)[k]? = some z ∧ (together part).holds q v y z :=
-          exists_congr fun z => and_congr_right fun e => (turned (part p).world y z).trans ((holds_together s all p q _ z y (h.2 z e).1).trans (turned (together part) y z).symm)
-        rw [← there, ← holds_together s all p r u x y h.1]
-        exact and_congr_right fun ⟨z, e, g⟩ => and_congr_right fun g' => cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g')
-          ((h.2 z e).2 y ((ends_iff (s p) q f.1 _ z y).2 ((turned (part p).world y z).1 g)))
+    have c' (y : Nat) (g : (part p).world.holds r u x y) := cond_together p c f.2 (x :: o) y (ends_known (s p) r u x y g)
+    have there (y z : Nat) (g : (part p).world.holds q v y z) := (ends_iff (s p) q f.1 _ z y).2 ((turned (part p).world q v y z).1 g)
+    have up (n : Nat) (h : ∀ z, (x :: o)[k]? = some z → ∀ y ∈ ((part p).ends q (choose v false true) z).list, c.needs (part p) (see p) true (x :: o) y) :=
+      list_more (n := n) (a := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (part p).world.holds q v y z) ∧ (part p).world.holds r u x y ∧ c.holds (part p).world (x :: o) y)
+        (b := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (together part).holds q v y z) ∧ (together part).holds r u x y ∧ c.holds (together part) (x :: o) y)
+        fun y ⟨⟨z, e, a⟩, b, d⟩ => ⟨⟨z, e, holds_up p q v y z a⟩, holds_up p r u x y b, (c' y b).1 (h z e y (there y z a)) d⟩
+    have down (n : Nat) (h : ∀ z, (x :: o)[k]? = some z → q.whole (see p) (choose v false true) z ∧
+        ∀ y ∈ ((part p).ends q (choose v false true) z).list, r.settled (see p) u x y ∧ c.needs (part p) (see p) false (x :: o) y) :=
+      list_more (n := n) (a := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (together part).holds q v y z) ∧ (together part).holds r u x y ∧ c.holds (together part) (x :: o) y)
+        (b := fun y : Nat => (∃ z, (x :: o)[k]? = some z ∧ (part p).world.holds q v y z) ∧ (part p).world.holds r u x y ∧ c.holds (part p).world (x :: o) y)
+        fun y ⟨⟨z, e, a⟩, b, d⟩ =>
+          have a' := (turned (part p).world q v y z).2 (holds_down s all p q _ z y (h z e).1 ((turned (together part) q v y z).1 a))
+          have h := (h z e).2 y (there y z a')
+          have b' := settled_down s all p r u x y h.1 b
+          ⟨⟨z, e, a'⟩, b', (c' y b').2 h.2 d⟩
     cases few with
-    | false => exact key n
-    | true => exact not_congr (key (n + 1))
-  | .tie yes r u k, _, o, x, _, h => exists_congr fun y => and_congr_right fun _ => iff_congr (holds_together s all p r u x y h) Iff.rfl
-  | .lit yes r u n, _, _, x, _, h => iff_congr (holds_together s all p r u x (2 * n + 1) h) Iff.rfl
+    | false => exact ⟨fun h => up n fun z e y hy => ((h z e).2 y hy).2, fun h => down n fun z e => ⟨(h z e).1 rfl, fun y hy => ⟨((h z e).2 y hy).1 rfl, ((h z e).2 y hy).2⟩⟩⟩
+    | true => exact ⟨fun h => mt (down (n + 1) fun z e => ⟨(h z e).1 rfl, fun y hy => ⟨((h z e).2 y hy).1 rfl, ((h z e).2 y hy).2⟩⟩), fun h => mt (up (n + 1) fun z e y hy => ((h z e).2 y hy).2)⟩
+  | .tie yes r u k, _, o, x, _ => by
+    constructor
+    · intro h ⟨y, e, g⟩
+      refine ⟨y, e, ?_⟩
+      cases yes with
+      | true => exact iff_of_true (holds_up p r u x y (g.2 rfl)) rfl
+      | false => exact iff_of_false (fun a => absurd (g.1 (settled_down s all p r u x y ((h.resolve_left (by decide)) y e) a)) (by decide)) (by decide)
+    · intro h ⟨y, e, g⟩
+      refine ⟨y, e, ?_⟩
+      cases yes with
+      | true => exact iff_of_true (settled_down s all p r u x y ((h.resolve_left (by decide)) y e) (g.2 rfl)) rfl
+      | false => exact iff_of_false (fun a => absurd (g.1 (holds_up p r u x y a)) (by decide)) (by decide)
+  | .lit yes r u n, _, _, x, _ => by
+    constructor
+    · intro h g
+      cases yes with
+      | true => exact iff_of_true (holds_up p r u x _ (g.2 rfl)) rfl
+      | false => exact iff_of_false (fun a => absurd (g.1 (settled_down s all p r u x _ (h.resolve_left (by decide)) a)) (by decide)) (by decide)
+    · intro h g
+      cases yes with
+      | true => exact iff_of_true (settled_down s all p r u x _ (h.resolve_left (by decide)) (g.2 rfl)) rfl
+      | false => exact iff_of_false (fun a => absurd (g.1 (holds_up p r u x _ a)) (by decide)) (by decide)
 
 /-- A law holds of all the parts together, if each thing that falls under it is looked at in one of them, where all that is read for it is as in all of them. -/
 theorem law_together (l : Law) (fit : l.fit = true) (kind : Option Nat)
-    (each : ∀ x, (together part).kind x = kind → l.subject.holds (together part) [] x → ∃ p, (part p).known x ∧ l.subject.readsOnly (part p) (see p) [] x ∧
-      (l.subject.check (part p) [] x = true → l.says.readsOnly (part p) (see p) [] x ∧ l.says.check (part p) [] x = true)) :
+    (each : ∀ x, (together part).kind x = kind → l.subject.holds (together part) [] x → ∃ p, (part p).known x ∧ l.subject.needs (part p) (see p) false [] x ∧
+      (l.subject.check (part p) [] x = true → l.says.needs (part p) (see p) true [] x ∧ l.says.check (part p) [] x = true)) :
     ∀ x, (together part).kind x = kind → l.subject.holds (together part) [] x → l.says.holds (together part) [] x := by
   simp only [Law.fit, Bool.and_eq_true] at fit
   intro x k h
   obtain ⟨p, w, a, b⟩ := each x k h
-  obtain ⟨c, d⟩ := b ((check_iff (s p) _ fit.1 [] x w).2 ((cond_together s all p _ fit.1 [] x w a).2 h))
-  exact (cond_together s all p _ fit.2 [] x w c).1 ((check_iff (s p) _ fit.2 [] x w).1 d)
+  obtain ⟨c, d⟩ := b ((check_iff (s p) _ fit.1 [] x w).2 ((cond_together s all p _ fit.1 [] x w).2 a h))
+  exact (cond_together s all p _ fit.2 [] x w).1 c ((check_iff (s p) _ fit.2 [] x w).1 d)
 
 end
 
 noncomputable section
-def Rel.reads (see : Nat → Nat → Bool) (r : Rel) (u : Bool) (x : Nat) : Bool := Rel.rec (fun r => see x (way r u)) true true r
-/-- `Cond.readsOnly`, as the kernel runs it. -/
-def Cond.reads (m : Model) (see : Nat → Nat → Bool) (c : Cond) : List Nat → Nat → Bool :=
-  Cond.rec (motive := fun _ => List Nat → Nat → Bool)
-    (fun _ _ => true)
+def Rel.wholly (see : Nat → Nat → Bool) (r : Rel) (u : Bool) (x : Nat) : Bool := Rel.rec (fun r => see x (way r u)) true true r
+def Rel.settles (see : Nat → Nat → Bool) (r : Rel) (u : Bool) (x y : Nat) : Bool := choose (r.wholly see u x) true (r.wholly see (choose u false true) y)
+/-- `Cond.needs`, as the kernel runs it. -/
+def Cond.meets (m : Model) (see : Nat → Nat → Bool) (c : Cond) : Bool → List Nat → Nat → Bool :=
+  Cond.rec (motive := fun _ => Bool → List Nat → Nat → Bool)
     (fun _ _ _ => true)
-    (fun _ _ a b o x => andb (a o x) (b o x))
-    (fun _ r u _ c o x => andb (r.reads see u x) ((m.ends r u x).all (c (x :: o))))
-    (fun _ r u _ c o x => andb (r.reads see u x) ((m.ends r u x).all (c (x :: o))))
-    (fun _ _ r u s v k _ c o x => andb (r.reads see u x)
-      (Option.rec true (fun z => andb (s.reads see (choose v false true) z) ((m.ends s (choose v false true) z).all (c (x :: o)))) (nth (x :: o) k)))
-    (fun _ r u _ _ x => r.reads see u x)
-    (fun _ r u _ _ x => r.reads see u x) c
+    (fun _ _ _ _ => true)
+    (fun _ _ a b up o x => andb (a up o x) (b up o x))
+    (fun _ r u _ c up o x => andb (choose up true (r.wholly see u x)) ((m.ends r u x).all (c up (x :: o))))
+    (fun _ r u _ c up o x => andb (choose up (r.wholly see u x) true) ((m.ends r u x).all (c (choose up false true) (x :: o))))
+    (fun few _ r u s v k _ c up o x => Option.rec true (fun z => andb (choose (same up few) (s.wholly see (choose v false true) z) true)
+      ((m.ends s (choose v false true) z).all fun y => andb (choose (same up few) (r.settles see u x y) true) (c (choose few (choose up false true) up) (x :: o) y))) (nth (x :: o) k))
+    (fun yes r u k up o x => choose (same up yes) true (Option.rec true (fun y => r.settles see u x y) (nth (x :: o) k)))
+    (fun yes r u n up _ x => choose (same up yes) true (r.settles see u x (Nat.succ (Nat.mul 2 n)))) c
 end
-theorem rel_reads {see : Nat → Nat → Bool} {r : Rel} {u : Bool} {x : Nat} (h : r.reads see u x = true) : r.readsOnly (fun x k => see x k = true) u x := by
+theorem wholly_whole {see : Nat → Nat → Bool} {r : Rel} {u : Bool} {x : Nat} (h : r.wholly see u x = true) : r.whole (fun x k => see x k = true) u x := by
   cases r with
   | line r => exact h
   | next | below => trivial
-theorem cond_reads {m : Model} {see : Nat → Nat → Bool} : ∀ (c : Cond) (o : List Nat) (x : Nat), c.reads m see o x = true → c.readsOnly m (fun x k => see x k = true) o x
-  | .top, _, _, _ | .kind _, _, _, _ => trivial
-  | .both a b, o, x, h => have h := (andb_iff _ _).1 h; ⟨cond_reads a o x h.1, cond_reads b o x h.2⟩
-  | .least _ r u c, o, x, h | .most _ r u c, o, x, h =>
-    have h := (andb_iff _ _).1 h; ⟨rel_reads h.1, fun y hy => cond_reads c (x :: o) y ((Row.all_iff _ _).1 h.2 y hy)⟩
-  | .beside _ _ r u s v k c, o, x, h => by
+theorem settles_settled {see : Nat → Nat → Bool} {r : Rel} {u : Bool} {x y : Nat} (h : r.settles see u x y = true) : r.settled (fun x k => see x k = true) u x y := by
+  unfold Rel.settles at h
+  cases e : r.wholly see u x with
+  | true => exact .inl (wholly_whole e)
+  | false => rw [e] at h; exact .inr (wholly_whole h)
+theorem same_eq (a b : Bool) : same a b = true ↔ a = b := by cases a <;> cases b <;> decide
+theorem chosen {a b : Bool} (h : choose a b true = true) (g : a = true) : b = true := by rw [g] at h; exact h
+theorem meets_needs {m : Model} {see : Nat → Nat → Bool} : ∀ (c : Cond) (up : Bool) (o : List Nat) (x : Nat), c.meets m see up o x = true → c.needs m (fun x k => see x k = true) up o x
+  | .top, _, _, _, _ | .kind _, _, _, _, _ => trivial
+  | .both a b, up, o, x, h => have h := (andb_iff _ _).1 h; ⟨meets_needs a up o x h.1, meets_needs b up o x h.2⟩
+  | .least _ r u c, up, o, x, h => by
     have h := (andb_iff _ _).1 h
-    refine ⟨rel_reads h.1, fun z e => ?_⟩
-    have h' := h.2
-    rw [nth_get, e] at h'
-    have h' := (andb_iff _ _).1 h'
-    exact ⟨rel_reads h'.1, fun y hy => cond_reads c (x :: o) y ((Row.all_iff _ _).1 h'.2 y hy)⟩
-  | .tie .., _, _, h | .lit .., _, _, h => rel_reads h
+    refine ⟨fun e => ?_, fun y hy => meets_needs c up (x :: o) y ((Row.all_iff _ _).1 h.2 y hy)⟩
+    rw [e] at h; exact wholly_whole h.1
+  | .most _ r u c, up, o, x, h => by
+    have h := (andb_iff _ _).1 h
+    exact ⟨fun e => wholly_whole (chosen h.1 e), fun y hy => meets_needs c _ (x :: o) y ((Row.all_iff _ _).1 h.2 y hy)⟩
+  | .beside few _ r u s v k c, up, o, x, h => by
+    intro z e
+    change (Option.rec true _ (nth (x :: o) k) : Bool) = true at h
+    rw [nth_get, e] at h
+    have h := (andb_iff _ _).1 h
+    refine ⟨fun e => wholly_whole (chosen h.1 ((same_eq _ _).2 e)), fun y hy => ?_⟩
+    have h := (andb_iff _ _).1 ((Row.all_iff _ _).1 h.2 y hy)
+    exact ⟨fun e => settles_settled (chosen h.1 ((same_eq _ _).2 e)), meets_needs c _ (x :: o) y h.2⟩
+  | .tie yes r u k, up, o, x, h => by
+    change choose (same up yes) true (Option.rec true (fun y => r.settles see u x y) (nth (x :: o) k)) = true at h
+    cases e : same up yes with
+    | true => exact .inl ((same_eq _ _).1 e)
+    | false =>
+      refine .inr fun y g => ?_
+      rw [e, nth_get, g] at h
+      exact settles_settled h
+  | .lit yes r u n, up, o, x, h => by
+    change choose (same up yes) true (r.settles see u x (2 * n + 1)) = true at h
+    cases e : same up yes with
+    | true => exact .inl ((same_eq _ _).1 e)
+    | false => rw [e] at h; exact .inr (settles_settled h)
 
 /-- So many things can be in one part: the number of a thing tells its part, above the digits that tell it from the others there. -/
 def partSize : Nat := 1099511627776
@@ -270,14 +348,14 @@ theorem owner_tells {q : Fin many} {x : Nat} (odd : number x = false) (w : (part
 noncomputable section
 /-- Does each law hold of `x`, by what may be read? -/
 def ruleIn (m : Model) (see : Nat → Nat → Bool) (x : Nat) (l : List Law) : Bool :=
-  List.rec true (fun a _ rest => Law.rec (fun s t _ => andb (s.reads m see [] x) (choose (s.check m [] x) (andb (t.reads m see [] x) (andb (t.check m [] x) rest)) rest)) a) l
+  List.rec true (fun a _ rest => Law.rec (fun s t _ => andb (s.meets m see false [] x) (choose (s.check m [] x) (andb (t.meets m see true [] x) (andb (t.check m [] x) rest)) rest)) a) l
 /-- Each thing of the part itself by the laws of its kind: the others are run where they are at home. -/
 def passesIn (m : Model) (p : Nat) (shown : List Model) (kinds : Trie (List Law)) : Bool :=
   m.all (fun _ v => Node.rec (fun x _ => choose (owns p x) (Option.rec true (ruleIn m (readable m p shown) x) (kinds.get (kindIn x))) true) v) 1 0
 end
 omit s sl hb hl in
 theorem rule_in {m : Model} {see : Nat → Nat → Bool} {x : Nat} : ∀ {l : List Law}, ruleIn m see x l = true → ∀ a ∈ l,
-    a.subject.reads m see [] x = true ∧ (a.subject.check m [] x = true → a.says.reads m see [] x = true ∧ a.says.check m [] x = true)
+    a.subject.meets m see false [] x = true ∧ (a.subject.check m [] x = true → a.says.meets m see true [] x = true ∧ a.says.check m [] x = true)
   | [], _, a, h => absurd h List.not_mem_nil
   | ⟨b, c, d⟩ :: l, r, a, h => by
     have r := (andb_iff _ _).1 r
@@ -353,7 +431,7 @@ theorem parts_told {kinds : Trie (List Law)} (fit : kinds.all (fun k l => andb (
     simp only [Option.some.injEq] at e
     simp only [o, e, g, choose] at r
     have r := rule_in r a ha
-    exact ⟨p, .inr ⟨_, gx, rfl⟩, cond_reads _ _ _ r.1, fun k => ⟨cond_reads _ _ _ (r.2 k).1, (r.2 k).2⟩⟩
+    exact ⟨p, .inr ⟨_, gx, rfl⟩, meets_needs _ _ _ _ r.1, fun k => ⟨meets_needs _ _ _ _ (r.2 k).1, (r.2 k).2⟩⟩
   · simp only [Option.some.injEq] at e
     have := (Nat.ble_eq).mp fk.1
     omega
