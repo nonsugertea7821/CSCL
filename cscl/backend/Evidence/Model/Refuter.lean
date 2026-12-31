@@ -592,8 +592,32 @@ def Tableau.shorter (t : Tableau) (laws : Laws) (ends : List (Nat × Cond × Con
     if (without (left.insert k)).2.closes laws ends [start] then left := left.insert k
   let found := (without left).2
   return if found.closes laws ends [start] then found else t
-/-- The laws are gone through again and again, until it is closed or nothing is told any more; then what is told to be one of two ways is gone on from in both. -/
-partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (start : Branch) (splits : Nat) (done : Done := {}) : StateM Nat (Option Tableau) := do
+/-- How many lines it is from the first thing to each, up to so many: what is further is told as one more. -/
+def Branch.distances (b : Branch) (most : Nat) : Array Nat := Id.run do
+  let mut far := (Array.replicate b.next (most + 1)).set! 0 0
+  for n in [0:most] do
+    for f in b.facts do if let .line true _ x y := f then
+      if far[x]! == n && n + 1 < far[y]! then far := far.set! y (n + 1)
+      if far[y]! == n && n + 1 < far[x]! then far := far.set! x (n + 1)
+  return far
+/-- Is it told of this that it falls under it, or that it does not? That there is one, and that there is none, are told by each other. -/
+def Branch.toldOf (b : Branch) (o : List Nat) (x : Nat) (c : Cond) : Option Bool :=
+  let o := c.trim o 5 0
+  let other := match c with | .least 1 r u d => some (Cond.most 0 r u d) | .most 0 r u d => some (.least 1 r u d) | _ => none
+  b.facts.findSome? fun
+    | .falls yes p y d => if x == y && sameNodes o p then (if sameCond c d then some yes else if other.any (sameCond · d) then some !yes else none) else none
+    | _ => none
+/-- What a law asks of a thing, down to what is asked of those that it leads to. -/
+partial def Branch.asked (b : Branch) (o : List Nat) (x : Nat) (c : Cond) : List (List Nat × Nat × Cond) := match c with
+  | .both p q => b.asked o x p ++ b.asked o x q
+  | .top | .kind _ | .tie .. | .lit .. => []
+  | .least 1 r u d =>
+    let l := (b.facts.toList.filterMap (·.reaches r u x)).eraseDups
+    if l.isEmpty then [(o, x, c)] else l.flatMap (b.asked (x :: o) · d)
+  | _ => [(o, x, c)]
+/-- The laws are gone through again and again, until it is closed or nothing is told any more; then what is told to be one of two ways is gone on from in both. With `cuts`, where nothing else is left, what
+a law asks of a thing and is not told is taken to be so and not to be so, so many times on each way: first for the law that is short of the least. -/
+partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (start : Branch) (splits : Nat) (done : Done := {}) (cuts : Nat := 0) (within : Nat := 0) : StateM Nat (Option Tableau) := do
   let mut b := start
   let mut done := done
   let mut path : List (Tableau → Tableau) := []
@@ -638,8 +662,10 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
             done := { done with parts := done.parts.insert i }
       waiting := waiting ++ (List.range (b.facts.size - size)).map (size + ·)
     let size := b.facts.size
-    -- The laws that bear on something.
+    -- The laws that bear on something. What is further away than `within`, if that is told, is left as it is: along a row more would come without end.
+    let far := if within == 0 then #[] else b.distances within
     for x in List.range b.next do
+      if within < far.getD x 0 then continue
       let kind := b.facts.findSome? fun | .falls true _ y (.kind k) => if x == y then some k else none | .value y _ => if x == y then some none else none | _ => none
       let some kind := kind | continue
       for k in List.range laws.size do
@@ -659,6 +685,7 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
       let f := b.facts[i]!
       let other : Option Fact := match f with | .falls true o x c@(.least ..) => some (.falls false o x c) | .falls false o x c@(.most ..) => some (.falls true o x c) | _ => none
       let some other := other | continue
+      if within != 0 && (match f with | .falls _ _ x _ => within ≤ far.getD x (within + 1) | _ => false) then continue
       done := { done with parts := done.parts.insert i }
       if (← ({ b with facts := b.facts.set! i (.falls true [] 0 .top) }.and [other]).quick 4 [size]).isSome then continue
       let l := f.parts b.next
@@ -666,8 +693,7 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
       path := .part (b.place i) b.next :: path
       b := b.and l 1
     if size < b.facts.size then waiting := (List.range (b.facts.size - size)).map (size + ·); continue
-    if splits == 0 then return none
-    for i in List.range size do
+    if splits != 0 then for i in List.range size do
       if done.parts.contains i then continue
       if let .falls false o x (.both p q) := b.facts[i]! then
         done := { done with parts := done.parts.insert i }
@@ -683,19 +709,53 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
           b := l
           waiting := [size]
           break
-        let some t ← Laws.search laws ends l (splits - 1) done | return none
-        let some u ← Laws.search laws ends r (splits - 1) done | return none
+        let some t ← Laws.search laws ends l (splits - 1) done cuts within | return none
+        let some u ← Laws.search laws ends r (splits - 1) done cuts within | return none
         return some (whole path (.fork (b.place i) t u))
-    if size == b.facts.size then return none
+    if size < b.facts.size then continue
+    if cuts == 0 then return none
+    -- Only of the kind that is asked of: what the laws tell of others is told of any of them, and would never end.
+    let home := match b.facts[0]! with | Fact.falls _ _ _ c => c.kindly | _ => none
+    let mut best : Option (Nat × List Nat × Nat × Cond) := none
+    for x in List.range b.next do
+      if within < far.getD x 0 then continue
+      let kind := b.facts.findSome? fun | .falls true _ y (.kind k) => if x == y then some k else none | .value y _ => if x == y then some none else none | _ => none
+      let some kind := kind | continue
+      for k in List.range laws.size do
+        if done.laws.contains (k, x) then continue
+        let (s, _) := laws[k]!
+        if s.kindly != some kind || home != some kind then continue
+        if ← ended b.facts.size then return none
+        let l := (b.asked [] x s).map fun (o, y, c) => (b.toldOf o y c, o, y, c)
+        if l.any (·.1 == some false) then continue
+        let l := l.filter (·.1.isNone)
+        for (_, o, y, c) in l do
+          -- What is near goes first: what is asked there is asked again of all that comes of it.
+          let rank := far.getD y 0 * 100 + l.length
+          if (within == 0 || far.getD y 0 < within) && best.all (rank < ·.1) then best := some (rank, c.trim o 5 0, y, c)
+    let some (_, o, x, c) := best | return none
+    let (l, r) := (b.and [.falls false o x c], b.and [.falls true o x c])
+    if let some t ← l.quick 4 [size] then
+      path := .cut o x c t :: path
+      b := r
+      waiting := [size]
+    else if let some t ← r.quick 4 [size] then
+      path := (fun u => .cut o x c u t) :: path
+      b := l
+      waiting := [size]
+    else
+      let some t ← Laws.search laws ends l splits done (cuts - 1) within | return none
+      let some u ← Laws.search laws ends r splits done (cuts - 1) within | return none
+      return some (whole path (.cut o x c t u))
   return none
 
 /-- Few of these by which it is refuted, by their places, and the tableau by these alone. What is searched for with many laws goes ways that lead nowhere; those it needs
 are seen once the steps that nothing hangs on are gone, and with these alone it is searched for once more. What may be looked at is counted down. -/
-def Laws.refute (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (c : Cond) (splits : Nat) : StateM Nat (Option (Array Nat × Tableau)) := do
+def Laws.refute (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (c : Cond) (splits : Nat) (cuts within : Nat := 0) : StateM Nat (Option (Array Nat × Tableau)) := do
   let start := Fact.falls true [] 0 c
   let look (keep : Array Nat) : StateM Nat (Option (Array Nat × Tableau)) := do
     let few := keep.map (laws[·]!)
-    let some t ← Laws.search few ends { facts := #[start], next := 1 } splits | return none
+    let some t ← Laws.search few ends { facts := #[start], next := 1 } splits (cuts := cuts) (within := within) | return none
     let t := t.shorter few.toList ends.toList start
     return some ((t.laws.eraseDups.mergeSort.map (keep[·]!)).toArray, t)
   let some (used, _) ← look (Array.range laws.size) | return none

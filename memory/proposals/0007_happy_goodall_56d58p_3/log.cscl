@@ -34,3 +34,4 @@ supplier_unasked = report { because(supplier_appointed), saying(configuration[al
 parts_written = report { because(parts_counted), saying(evaluation { incurs(_, quantity { varies_with[0](_, size) }) }[1..] : evaluation { rechecks(_, model) }) }
 parts_proved = report { because(parts_written), saying(evaluation { rechecks(_, model { extends(model, _) }) }[1..] : evaluation { relied_by(conclusion, _) }) }
 parts_refused = report { because(parts_proved), saying(evaluation[1..] : evaluation { rechecks(_, model { extends(model, _), refutes(_, law) }) }) }
+outcome_tried = report { because(outcome_told), saying(uniqueness[1..] : uniqueness { secures(proof, _) }) }
