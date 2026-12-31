@@ -2,6 +2,7 @@ uniqueness = object
 pledges = morphism(relation, uniqueness)
 secures = morphism(proof, uniqueness)
 extends = morphism(model, model)
+construed_in = morphism(relation, interpretation)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -22,3 +23,6 @@ layers_composed = report { because(layers_told), saying(conclusion { proved_from
 parts_united = report { because(layers_composed), saying(conclusion[1..] : conclusion { relied_by[0](_, evaluation { rechecks(_, model) }) }) }
 parts_weighed = report { because(parts_united), saying(conclusion { relied_by[2..](_, evaluation) }[1..] : conclusion { proved_from(_, law) }) }
 parts_confined = report { because(parts_weighed), saying(quantity { incurs(evaluation, _) }[1..] : quantity { varies_with[0](_, size) }) }
+genus_construed = interpretation { because(span_construes), saying(must(relation { narrows(_, relation) }[all] : relation { construed_in(_, interpretation) })) }
+narrowing_told = aim { because(genus_construed), saying(must(relation { narrows(_, relation) }[all] : relation { construed_in(_, interpretation) })) }
+genus_unmarked = report { because(genus_construed), saying(relation { narrows(_, relation) }[1..] : relation { construed_in[0](_, interpretation) }) }
