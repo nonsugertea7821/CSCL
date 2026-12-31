@@ -204,7 +204,7 @@ partial def Sight.construct (b : Sight) (t : Target) (i : Nat) (out : List Nat) 
     | 0, _ => return if q == .no && b.isWord t then d.never i r u else d
     | _, .itself => return d.line r i i
     | _, .outer k _ => return join d (← (i :: out)[k]?)
-    | _, .lit n => let (d, j) := d.number n; return join d j
+    | _, .lit n => let (d, j) := d.exactly n; return join d j
     | _, .said .. => none
     | n, t =>
       -- What is told as an exact number may be built already. A number that is only told of is found by propagation.
@@ -220,7 +220,8 @@ partial def Sight.construct (b : Sight) (t : Target) (i : Nat) (out : List Nat) 
           return ← b.construct t j (i :: out) d branching fresh rules
         if b.isWord t then
           if n ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size then return d
-          let (d, j) := if fresh then d.any else d.number 0
+          -- Where there is one only, another rule may tell which: it is left open, or the two would not be one.
+          let (d, j) := if fresh || b.one.contains (r, u) then d.any else d.number 0
           return join d j
         let (ys, d') := (b.solve t (some i :: out.map some)).run d
         -- Not one that it is told to go to in no case: then it is one that is not there yet.

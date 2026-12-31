@@ -1,9 +1,9 @@
 ships = morphism(os.os, windows.library)
 
+one_shipped = windows.library[all] : windows.library { ships[..1](os.os, _) }
 answered = os.ending[all] : os.ending { os_calling.serves(windows.quitting, _) }
 hosted   = os_executable.hosted { assembly_executable.written(executable_portable.portable, _) }
 starting = assembly_windows.opening { assembly.piece_of(_, hosted) }
 windows  = os.os { ships(_, windows.library) }
-taken    = os.ending { os.accepts(windows, _) }
-indirect = calling.call { windows.invokes(_, windows.routine { windows.exported(_, windows.library { ships(windows, _) }) }) }
-by_library = taken[all] : taken { os_calling.serves(indirect, _) }
+shipped  = windows.library[all] : windows.library { ships(windows, _) }
+heeds    = os.ending[all] : os.ending { os.accepts(windows, _) }

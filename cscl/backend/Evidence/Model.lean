@@ -45,6 +45,8 @@ structure Snapshot where
   made : Array (Name × Bool) := #[]
   /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
   free : List Nat := []
+  /-- Numbers that are told outright: they stand for themselves, however near an open one they are. -/
+  exact : Std.HashSet Nat := {}
   /-- When the lines of a morphism were last changed, things of a kind added, or everything; and when each rule was last looked at. -/
   clock : Nat := 1
   changed : Std.HashMap Name Nat := {}
@@ -245,6 +247,10 @@ def PartialModel.number (d : PartialModel) (n : Nat) : PartialModel × Nat :=
   match d.whereIs n with
   | some j => (d, j)
   | none => d.add (.number n)
+/-- A number that is told outright. -/
+def PartialModel.exactly (d : PartialModel) (n : Nat) : PartialModel × Nat :=
+  let (d, j) := d.number n
+  if d.exact.contains n then (d, j) else ({ d with exact := d.exact.insert n }, j)
 /-- A number that is not built: more than all that are. -/
 def PartialModel.unused (d : PartialModel) : Nat := d.elements.foldl (fun m s => match s with | .number n => max m (n + 1) | .thing _ => m) 5
 /-- How far from an open number those next to it can be. -/
@@ -291,7 +297,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
   match ← d.elements[i]?, ← d.elements[j]? with
   | .thing r, .thing s => if r == s then return d.join (min i j) (max i j) else none
   | .number m, .number n =>
-    let near (x : Nat) := d.free.find? fun f => x ≤ f + openSpan && f ≤ x + openSpan
+    let near (x : Nat) := if d.exact.contains x && !d.free.contains x then none else d.free.find? fun f => x ≤ f + openSpan && f ≤ x + openSpan
     let (gone, base, stays) ← match near m, near n with
       | some f, some g => if f == g then none else some (m, f, n)
       | some f, none => some (m, f, n)
@@ -299,7 +305,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
       | none, none => none
     -- Those next to it move with it.
     let group := (List.range d.elements.size).filterMap fun k => match d.elements.getD k (.thing .anonymous) with
-      | .number x => if x ≤ base + openSpan && base ≤ x + openSpan then some (k, x) else none | .thing _ => none
+      | .number x => if (x == base || !d.exact.contains x) && x ≤ base + openSpan && base ≤ x + openSpan then some (k, x) else none | .thing _ => none
     guard (group.all fun (_, x) => gone ≤ x + stays)
     let d := d.anew
     let d := { d with free := d.free.erase base, unified := d.clock, lost := Array.replicate d.elements.size d.clock }

@@ -194,7 +194,7 @@ partial def Sight.solve (b : Sight) (t : Target) (out : List (Option Nat)) : Sta
   match t with
   | .itself => return (out.head?.bind id).toList
   | .outer k _ => return ((out[k]?).bind id).toList
-  | .lit n => let (d, j) := (← get).number n; set d; return [j]
+  | .lit n => let (d, j) := (← get).exactly n; set d; return [j]
   | .said .. => return []
   | t =>
     let has := b.told t

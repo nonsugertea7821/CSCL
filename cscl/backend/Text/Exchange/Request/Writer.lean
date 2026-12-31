@@ -236,7 +236,18 @@ def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialMod
   match all[k]? with
   | none => build left none
   | some (s, ds) =>
-    if b.speaksOfShared r.what.subject || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then build left none else
+    -- One that only limits how many there are is asked of only by what speaks of the same morphisms: until the first of these told something, nothing came by it.
+    let limited := ds.map fun (.mk _ r' _ _) => r'
+    let speaks (t : Target) := (b.morphismsOf t).any limited.contains
+    if !b.speaksOfShared r.what.subject && b.isWord r.what.subject && ds.all (fun (.mk q _ _ t) => q.bounds.1 == 0 && b.isWord t) && !speaks (.word w) then
+      let about := (List.range all.size).filter fun j => j != k && (all[j]?).any fun (s, ds) => speaks s || speaks (.con .anonymous ds)
+      -- What the limits tell of the neighbours of a thing is asked of all at once: where another law speaks so of the same, it is built anew.
+      let tied := about.any fun j => (all[j]?).any fun (s, ds) => b.isWord s && ds.any fun (.mk q r' _ _) => q.bounds.2.isSome && limited.contains r'
+      if tied then build left none else
+      match d.first.find? fun (j, _) => about.contains j with
+      | some (_, p) => build left (some ({ toSnapshot := p } : PartialModel).anew.toSnapshot)
+      | none => build left none
+    else if b.speaksOfShared r.what.subject || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then build left none else
     -- It keeps its place, and tells nothing.
     let left := left.extract 0 k ++ #[(s, [])] ++ left.extract k left.size
     let told (ds : List Dif) := Target.con .anonymous ds
@@ -468,7 +479,9 @@ def grantedIn (w has at' worth : Name) (facts : Array Record) (all : PartialMode
   -- One that speaks of its own domain alone tells what is wanted, and it is not seen to be so. Else it says what one domain is in another.
   let own (r : Record) := ((b.flat r.what.subject).1 :: (b.flat r.what.says).1 :: (b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says)).all fun n =>
     n.isAnonymous || n.getPrefix == r.name.getPrefix || writing.contains n.getPrefix || b.numeric (.word n) || b.isGiven n
-  return found.partition fun n => !(facts.find? (·.name == n)).any own
+  -- One that only gives a limit asks for nothing that there would have to be: that it is kept is seen in the model, and what is told by it is told under it.
+  let limiting (r : Record) := !r.what.denied && (b.flat r.what.says).2.all fun (.mk q ..) => q.bounds.1 == 0 && q.bounds.2.any (0 < ·)
+  return found.partition fun n => !(facts.find? (·.name == n)).any fun r => own r && !limiting r
 
 
 end Cscl
