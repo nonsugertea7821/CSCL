@@ -603,10 +603,10 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:register_told / of:11 / not_so:11 / such_as:[register:8, register:18, register:17, register:1, register:6, register:2, register:7, register:0, register:16, register:3, register:4]
 [OPEN] norm:sharing_told / of:92 / not_so:92 / such_as:[law:assembly.owned_1, law:assembly.next_one, law:assembly.kept, law:assembly.carried_0, law:assembly.carried_1, law:assembly.carried_2, law:assembly.carried_3, law:assembly.carried_6, law:assembly.carried_7, law:assembly.carried_8, law:assembly.carried_16, law:assembly.work_1, law:assembly.work_2, law:assembly.work_3, law:assembly.work_4, law:assembly.work_5, law:assembly.work_6, law:assembly.work_8, law:assembly.work_9, law:assembly.work_10, law:assembly.work_11, law:assembly.work_12, law:assembly.work_13, law:assembly.work_14, law:assembly.work_15, law:assembly.work_16, law:assembly.work_17, law:assembly.work_18, law:assembly.work_19, law:assembly.work_20, law:assembly.work_21, law:assembly.work_22, law:assembly.work_23, law:assembly.work_24, law:assembly.work_28, law:assembly.work_29, law:assembly.work_30, law:assembly.work_31, law:assembly.judges_5, law:assembly.mistrusts_2, law:assembly.ends_5, law:assembly.exceeds_4, law:assembly.hides_2, law:assembly.work_25, law:assembly.work_26, law:assembly.work_27, law:assembly.strays_4, law:assembly.aside, law:assembly.standing, law:assembly.level_1, law:cpu_assembly.does_1, law:cpu_assembly.does_2, law:cpu_assembly.does_3, law:cpu_assembly.does_4, law:cpu_assembly.does_5, law:cpu_assembly.does_6, law:cpu_assembly.does_7, law:cpu_assembly.does_8, law:cpu_assembly.does_9, law:cpu_assembly.does_10]
 [OPEN] norm:supplier_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:one_divided / of:2 / not_so:0
-[OK] norm:governed / of:4 / not_so:0
+[OK] norm:one_divided / of:5 / not_so:0
+[OK] norm:governed / of:10 / not_so:0
 [OK] norm:carried / of:0 / not_so:0
-[OPEN] norm:partition_told / of:2 / not_so:2 / such_as:[partition:executable, partition:os]
+[OPEN] norm:partition_told / of:26 / not_so:5 / such_as:[assembly, calling, cpu, os, sequence]
 [OK] norm:title_told / of:8 / not_so:0
 [OK] norm:twin_told / of:40 / not_so:0
 [OPEN] norm:usual_told / of:8 / not_so:8 / such_as:[word:object, word:morphism, word:sentence, word:successor, word:magnitude, word:all, word:not, word:must]

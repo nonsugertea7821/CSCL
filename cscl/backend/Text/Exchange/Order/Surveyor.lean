@@ -173,20 +173,36 @@ def architectures (library : System.FilePath) : IO (Array String) := do
   for (l, o) in within do told := told.push s!"line stands_within directory:{l} directory:{o}"
   against "facts" "architecture" told
 
-/-- How the library is divided now, by what each part is a species of. That a conclusion is lost by it is laid down where it is shown. -/
+/-- Laws in groups of which no two speak of a relation both: each group with its relations. -/
+def linkedLaws (laws : Array (String × List String)) : List (List String × List String) :=
+  laws.foldl (init := []) fun groups (n, on) =>
+    let (with', apart) := groups.partition fun (_, rs) => rs.any on.contains
+    (n :: with'.flatMap (·.1), (on ++ with'.flatMap (·.2)).eraseDups) :: apart
+
+/-- Where a domain could be divided further. Laws of which none speaks of a relation another speaks of say nothing of one another: to set them apart loses
+nothing. Which domains cannot be divided so is seen as well; that something is lost by dividing them otherwise is not looked for here. -/
 def partitions (library : System.FilePath) : IO (Array String) := do
-  let shelves' ← librariesFrom library
+  let (lines, bad) ← writtenLaws library
+  unless bad.isEmpty do return bad
+  let mut of : Array (String × Array (String × List String)) := #[]
+  for l in lines do
+    let .ok (.arr #[.str n, _, _, _, .arr ms]) := Lean.Json.parse l | return #[s!"[FAIL] code:no_law / of:{l}"]
+    let name := n.splitOn "."
+    let d := name.dropLast.getLastD ""
+    let law := (s!"{d}.{name.getLastD ""}", ms.toList.filterMap (·.getStr?.toOption))
+    of := match of.findIdx? (·.1 == d) with
+      | some i => of.modify i fun (d, ls) => (d, ls.push law)
+      | none => of.push (d, #[law])
   let mut told := #[]
-  for l in shelves' do
-    let inner := shelves'.filter fun o => o.parent == some l
-    if inner.isEmpty then continue
-    let n := l.fileName.getD ""
-    told := told ++ #[s!"thing partition:{n} partition", s!"thing whole:{n} domain", s!"line divides partition:{n} whole:{n}"]
-    for o in inner do
-      let part := o.fileName.getD ""
-      told := told ++ #[s!"thing part:{part} domain", s!"line leaves partition:{n} part:{part}"]
-      for d in ← suppliedBy o do for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .claimed then
-        told := told ++ #[s!"thing law:{x.name} law", s!"line governs law:{x.name} part:{part}"]
+  for (d, laws) in of do
+    let whole := laws[0]!.1
+    told := told ++ #[s!"thing {d} domain", s!"thing law:{whole} law", s!"line governs law:{whole} {d}"]
+    let groups := linkedLaws laws
+    if groups.length < 2 then continue
+    told := told ++ #[s!"thing partition:{d} partition", s!"line divides partition:{d} {d}"]
+    for (ls, _) in groups do
+      let one := ls.getLastD ""
+      told := told ++ #[s!"thing part:{one} domain", s!"line leaves partition:{d} part:{one}", s!"thing own:{one} law", s!"line governs own:{one} part:{one}"]
   against "facts" "partition" told
 
 /-- The words that have a meaning before any source is read, the directories that show a genus, and the examples. -/

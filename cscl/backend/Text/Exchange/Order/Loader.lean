@@ -106,14 +106,17 @@ def against (command domain : String) (lines : Array String) : IO (Array String)
   let read ← [s!"{domain}.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (norms / f)
   return (← memoized (joinedInputs (text :: told :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
 
-/-- Holds the laws of all domains of a library against the norms for renamings. Each domain is read by itself, and what it gives is kept. -/
-def renamings (library : System.FilePath) : IO (Array String) := do
+/-- The laws of all domains of a library, each a line with all its words written out. Each domain is read by itself, and what it gives is kept. -/
+def writtenLaws (library : System.FilePath) : IO (Array String × Array String) := do
   let domains ← (← librariesFrom library).flatMapM suppliedBy
   let tasks ← domains.mapM fun d => IO.asTask (load d "en" "laws")
   let said := (← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).flatten
-  let bad := said.filter failed
+  return (said.filterMap fun l => (l.dropPrefix? "[LAW] ").map (·.toString), said.filter failed)
+
+/-- Holds the laws of all domains of a library against the norms for renamings. -/
+def renamings (library : System.FilePath) : IO (Array String) := do
+  let (lines, bad) ← writtenLaws library
   unless bad.isEmpty do return bad
-  let lines := said.filterMap fun l => (l.dropPrefix? "[LAW] ").map (·.toString)
   against "renamings" "renaming" lines
 
 end Cscl

@@ -13,4 +13,5 @@ kept        = conclusion { entails(part, _) }
 carried     = kept[all] : kept { entails(domain { divides(partition { leaves(_, part { entails(_, _kept) }) }, _) }, _) }
 lossy        = partition { leaves(_, domain { phrases(_, conclusion { entails[0](_domain, _), entails(domain { divides(_partition, _) }, _) }) }) }
 conservative = partition { leaves[0](_, domain { phrases(_, conclusion { entails[0](_domain, _), entails(domain { divides(_partition, _) }, _) }) }) }
-partition_told = must(partition[all] : lossy)
+whole = domain { governs(law, _), leaves[0](partition, _) }
+partition_told = must(whole[all] : whole { divides[0](conservative, _) })
