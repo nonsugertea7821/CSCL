@@ -1,0 +1,3 @@
+milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
+milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
+numbers_indexed = report { because(lines_indexed), saying(evaluation { incurs(_, quantity) }[1..] : evaluation { rechecks(_, model) }) }

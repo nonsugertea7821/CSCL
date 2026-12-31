@@ -183,7 +183,15 @@ def PartialModel.lose (d : PartialModel) (i : Nat) : PartialModel := Id.run do
 def PartialModel.isDone (d : PartialModel) (k i : Nat) (close : Bool) : Bool :=
   match d.done[(k, i)]? with | some t => (if close then d.lost.getD i 0 else d.unified) ≤ t | none => false
 def PartialModel.isWhole (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool := match d.whole[(i, r, u)]? with | some t => d.lost.getD i 0 ≤ t | none => false
+/-- `i` is this number now: that is kept as it is told. To look through what was added since would grow with how many there are, each time one is looked for. -/
+def PartialModel.placeNumber (d : PartialModel) (n i : Nat) : PartialModel :=
+  let numbers := d.numbers
+  let d := { d with numbers := {} }
+  { d with numbers := numbers.insertIfNew n i }
 def PartialModel.add (d : PartialModel) (s : ModelElement) : PartialModel × Nat :=
+  let d := if d.kept != d.elements.size then d else match s with
+    | .number n => { d.placeNumber n d.elements.size with kept := d.kept + 1 }
+    | .thing _ => { d with kept := d.kept + 1 }
   let d := d.touch (match s with | .thing n => n | _ => .anonymous)
   (({ d with elements := d.elements.push s, lines := d.lines.push #[] } : PartialModel).mark d.elements.size, d.elements.size)
 def PartialModel.at' (d : PartialModel) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
@@ -296,7 +304,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
       let new := x + stays - gone
       match d.elements.findIdx? (· == .number new) with
       | some y => d.join y k
-      | none => { d with elements := d.elements.setIfInBounds k (.number new) }) d
+      | none => { d with elements := d.elements.setIfInBounds k (.number new), numbers := d.numbers.insert new k }) d
   | _, _ => none
 
 def PartialModel.never (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : PartialModel :=
