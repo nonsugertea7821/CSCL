@@ -4,6 +4,7 @@ secures = morphism(proof, uniqueness)
 extends = morphism(model, model)
 construed_in = morphism(relation, interpretation)
 appoints = morphism(configuration, library)
+underlies = morphism(work, work)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -35,3 +36,5 @@ parts_written = report { because(parts_counted), saying(evaluation { incurs(_, q
 parts_proved = report { because(parts_written), saying(evaluation { rechecks(_, model { extends(model, _) }) }[1..] : evaluation { relied_by(conclusion, _) }) }
 parts_refused = report { because(parts_proved), saying(evaluation[1..] : evaluation { rechecks(_, model { extends(model, _), refutes(_, law) }) }) }
 outcome_tried = report { because(outcome_told), saying(uniqueness[1..] : uniqueness { secures(proof, _) }) }
+groundwork_first = interpretation { because(layers_told), saying(must(report { tells(_, work { underlies(work, _) }) }[all] : report { because(_, report { tells(_, work { underlies(_, work) }) }) })) }
+stages_bounded = report { because(groundwork_first), saying(model { extends(_, model) }[1..] : model { extends(_, model { rechecks[0](evaluation, _) }) }) }
