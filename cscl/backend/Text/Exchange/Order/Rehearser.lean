@@ -706,6 +706,14 @@ def singled (place : Path) (without : String) : IO (Array String) := do
   let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
   return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
 
+/-- That what comes of the same things is the same is told of a comparison by its laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/
+def indeterminate (place : Path) (without : String) : IO (Array String) := do
+  let dir := place / s!"indeterminate_{without}"
+  for (of, name) in [("bits", "bits"), ("node", "node"), ("sequence", "sequence")] do copyInto (".." / "library" / "standard" / of / name) (dir / name)
+  edit (dir / "bits" / "comparison.cscl") (·.filter (!·.startsWith s!"{without} "))
+  let said := (← askOf (dir / "bits") "settle").filter fun l => has l "norm:"
+  return #[s!"[INFO] indeterminate:without_{without}"] ++ said.map fun l => ((l.splitOn " / case:").headD l)
+
 /-- So many commands in a row, two in a word: more would be nested too deep. As a word reaches 59 others at most, 48 are the most that can be told so. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
   let parts := List.range (n / 2)
@@ -796,7 +804,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad"].map (indeterminate place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
      wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",

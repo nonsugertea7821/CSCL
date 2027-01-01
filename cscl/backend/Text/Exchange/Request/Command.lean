@@ -2,6 +2,7 @@ import Text.Domain.Orderer
 import Text.Domain.Renamer
 import Evidence.Model.Observer
 import Text.Exchange.Request.Explainer
+import Text.Exchange.Request.Inductor
 import Text.Refusal.Breaker
 import Text.Refusal.Mirror
 import Text.Exchange.Request.Asker
@@ -24,7 +25,7 @@ namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" staged")? (&" laws")? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" staged")? (&" laws")? (&" settle")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
@@ -43,7 +44,7 @@ elab "#renamings " f:str " by " d:str : command => do
   renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[staged%$staged]? $[laws%$laws]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[staged%$staged]? $[laws%$laws]? $[settle%$settle]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -251,6 +252,7 @@ elab "#renamings " f:str " by " d:str : command => do
         try found ← withRef y <| do reasons (← shapeSaid s) found
         catch e => logErrorAt y e.toMessageData
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
+    if settle.isSome then if let some f := files.back? then withRef p <| settleNorms facts ((records.getState (← getEnv)).filter fun r => r.what.norm && f.claims.contains r.name)
     if laws.isSome then if let some f := files.back? then withRef p <| tellLaws (space ++ .mkSimple f.name)
     if let (some w, some ms, some o) := (w, ms, o) then
       try
@@ -304,7 +306,7 @@ elab "#renamings " f:str " by " d:str : command => do
     inside space
     let size := (words.getState (← getEnv)).size
     setEnv env
-    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if ls.isSome then "list" else if twice then "read_twice" else "read"
+    let kind := if w.isSome then "write" else if settle.isSome then "settle" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if ls.isSome then "list" else if twice then "read_twice" else "read"
     logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 

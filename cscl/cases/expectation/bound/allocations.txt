@@ -24,6 +24,7 @@ list 10000000 75000
 ask 35000000
 fit 490000000
 why 1200000000
+settle 1500000000
 write 2065000000
 reconcile 10000000 74000
 reconcile_twice 20000000 148000
@@ -42,7 +43,7 @@ domain:chain_48 31000000
 domain:chain_24 15600000
 domain:calling_assembly 6000000
 domain:chain_12 9800000
-domain:bits 49000000
+domain:bits 51000000
 domain:parts_2 42000000
 domain:parts_4 65000000
 domain:parts_8 115000000

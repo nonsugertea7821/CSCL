@@ -62,6 +62,7 @@ renamer = part { takes[2..](domain), gives(refusal) }
 
 asker     = part { takes(request), gives(text) }
 explainer = part { takes(request), gives(reason) }
+inductor  = part { takes(request), takes(statement), gives(reason) }
 shower    = part { takes(request), takes(word), gives(text) }
 guesser   = part { takes(request), takes(text), gives(source) }
 reconciler = part { takes(request), takes[2..](statement), gives(refusal) }

@@ -1,0 +1,2 @@
+unmatched = comparison { confirms[0](_, bit) }
+one_outcome = must(unmatched[all] : unmatched { examines(_, bits { examines[0](matching { refers_to(_, bits { refers_to(_unmatched, _) }) }, _) }) })

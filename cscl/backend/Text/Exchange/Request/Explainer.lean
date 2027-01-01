@@ -41,6 +41,20 @@ def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Arra
     seen := seen ++ links r.what
   return asked
 
+/-- Is the statement what these say together, that there is nothing of each? -/
+def saidTogether (s : Statement) (against : List Target) : CommandElabM Bool := do
+  let b : Book := entries.getState (← getEnv)
+  let x := mkIdent `x
+  let none' ← against.toArray.mapM fun t => do `(∀ $x:ident, ¬ $(← fits t x))
+  -- Both speak of the same, so it is put together without going into what the words mean, but for the genera above its own; only where that will not
+  -- do are all written out.
+  let whole ← s.term
+  let all ← none'.foldrM (fun h g => `($h → $g)) whole
+  let genera := (((b.above (match s.subject with | .con g _ => g | .word g => g | _ => .anonymous)).filter fun g => (b.form? g).isSome).map (mkCIdent ·)).toArray
+  let plainly ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by intros; first | grind | (simp only [$[$genera:ident],*] at *; grind)))
+  if plainly then return true
+  follows #[] whole none'
+
 /-- The few facts from which it follows, each needed for this proof: that there is nothing of the subject for which it does not hold is proved by a
 tableau, and the kernel sees that the statement is what these proofs say together. It finds long ways from one fact to the next, which `follows` gives up. -/
 def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Option (Array Record)) := do
@@ -59,15 +73,7 @@ def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Optio
   let mut keep := first
   for r in first do
     if keep.any (·.name == r.name) then if let some fewer ← refuted (keep.filter (·.name != r.name)) then keep := fewer
-  let x := mkIdent `x
-  let none' ← against.toArray.mapM fun t => do `(∀ $x:ident, ¬ $(← fits t x))
-  -- Both speak of the same, so it is put together without going into what the words mean, but for the genera above its own; only where that will not
-  -- do are all written out.
-  let whole ← s.term
-  let all ← none'.foldrM (fun h g => `($h → $g)) whole
-  let genera := (((b.above (match s.subject with | .con g _ => g | .word g => g | _ => .anonymous)).filter fun g => (b.form? g).isSome).map (mkCIdent ·)).toArray
-  let plainly ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by intros; first | grind | (simp only [$[$genera:ident],*] at *; grind)))
-  return if ← (if plainly then pure true else follows #[] whole none') then some keep else none
+  return if ← saidTogether s against then some keep else none
 
 /-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
 def reasons (s : Statement) (found : Found) : CommandElabM Found := do

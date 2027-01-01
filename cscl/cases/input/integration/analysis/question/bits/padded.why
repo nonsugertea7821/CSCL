@@ -1,1 +1,1 @@
-outlasting { extends_to(_, right_padded { examines(_, odd) }) }[all] : comparison { confirms[0](_, bit) }
+outlasting { extends_to(_, comparison { examines(_, odd) }) }[all] : comparison { confirms[0](_, bit) }

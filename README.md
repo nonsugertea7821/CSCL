@@ -127,6 +127,8 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `does_not_follow`（`why`） | 決まりが成り立ち、問うたことが成り立たない例がある | `not_seen_to_follow` |
 | `does_not_hold`（`write`） | 組み立てたモデルで、その法則が成り立たない | `not_seen_to_hold` |
 
+結果が入力から 1 つに決まるはずの関係には、そのことを `must(...)` で書きます（例 `bits` の `one_outcome`: 一致しなかった比較には、同じ 2 つを比べて一致した比較が無い）。検査はこれを `settle` で確かめ、答えは 3 通りです。法則から証明できれば `[OK]` で、使った法則（`proved_by`）を示します。同じ入力で結果が違う例があれば `does_not_follow` と、その例（`case`）を示します。どちらも見つからなければ `not_seen_to_follow` です。後の 2 つはエラーです。長さに上限の無い列についての証明は、列に沿った整礎帰納法で、`every_row_ends` に挙げた列がどれも終わることを仮定しています。この仮定は、法則には書いていません。
+
 `no_case` の証明は、分析タブロー（tableau）の形です。当てはまる物があるとして法則を当てはめていき、どの枝でも食い違いに行き着くことを示します。探す手間には上限があり、届いたときも `no_case_found` です。
 
 `allocations` は、書き出すのに使った計算量です。メモリを割り当てた回数で数えるので、同じ入力なら、計算機の速さやスレッドの数が違ってもほぼ同じ値になります（同じ計算機での差は 0.01% 未満）。メモリを割り当てない計算（並べ替えなど）は、この数に入りません。リポジトリの検査は、書き出し、領域を 1 つ読むこと、質問への答え、記録の突き合わせの計算量を、`cscl/cases/expectation/bound/allocations.txt` の上限と比べ、超えたら落とします。行に数が 2 つあるものは、固定の分と、読んだ語 1 つごとの分です。`why` だけは、答えが出た時点で残りの仕事を打ち切るので、同じ入力でも値が変わります。
@@ -180,6 +182,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `sh cscl/run.sh trial cost\|profile ファイル 定義 領域 …` | 候補ごとに `.cache/trials` に作業場所を作り、組み立てて、答えを比べ、割り当て（`cost`）か命令数（`profile`）を数える。領域は小さい順に、性質の違うものを混ぜて渡す（1 つで得をして別の領域で何倍も損をする候補があるため）。どの領域も悪くしないものの中で一番良いものから繰り返し、本体には入れない |
 | `sh cscl/run.sh profile 領域 …` | 領域を読むのに実行した命令の数を数える |
 | `sh cscl/run.sh domain 領域 en 'why "文"'` | その文が何から出るか。出なければ、そうならない例 |
+| `sh cscl/run.sh domain 領域 en 'settle'` | 領域に `must(...)` で書いた決まりが、その領域の法則から出るか。出れば使った法則、出なければ反例 |
 | `sh cscl/run.sh domain 領域 en 'fit "文"'` | 見たことが、書いたことと両立するか |
 | `sh cscl/run.sh domain 領域 en 'hear "英文"'` | 英文を原稿の形に直す |
 | `sh cscl/run.sh new domain/名前` | プログラムのひな形と、OS ごとの構成（`configuration/名前_linux` など）を置く |

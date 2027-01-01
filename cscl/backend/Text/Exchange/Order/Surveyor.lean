@@ -237,7 +237,9 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
 def verifications (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"]
   let mut relations : List String := []
+  let mut settling : Array System.FilePath := #[]
   for l in ← librariesFrom library do for d in ← suppliedBy l do
+    if (← (← filesBelow d).filterM fun f => return f.1.extension == some "cscl" && ((← IO.FS.readFile f.1).splitOn "= must(").length > 1).size != 0 then settling := settling.push d
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .claimed then
       let rec once : List String → List String
         | r :: "[" :: rest =>
@@ -247,6 +249,12 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
         | [] => []
       for r in once x.says do unless relations.contains r do relations := r :: relations
   for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
+  -- What a domain of a library says must be so is to follow from its laws: each such proof is one that what it is of is told to be one only.
+  let settled := (← (← settling.mapM fun d => IO.asTask (load d "en" "settle")).mapM fun t => do IO.ofExcept (← IO.wait t)).flatten.filter fun l => (l.splitOn "] norm:").length > 1
+  for l in settled do if l.startsWith "[OK] norm:" then
+    let norm := ((l.drop 10).toString.splitOn " / ").headD ""
+    for r in ((((l.splitOn " / of:[")[1]?.getD "").splitOn "]").headD "").splitOn ", " do if relations.contains r then
+      told := told ++ #[s!"thing proof:{norm}:{r} proof", s!"line inspects kernel proof:{norm}:{r}", s!"line secures proof:{norm}:{r} uniqueness:{r}"]
   for ((of, _, each), i) in (← ceilings).zipIdx do
     told := told ++ #[s!"thing ceiling:{of}:{i} ceiling", s!"thing quantity:{of}:{i} quantity", s!"line confines ceiling:{of}:{i} quantity:{of}:{i}"]
     if 0 < each then told := told ++ #[s!"thing size:{of}:{i} size", s!"line varies_with quantity:{of}:{i} size:{of}:{i}"]
@@ -261,7 +269,7 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
     for (n, i) in (((row.splitOn "]").headD "").splitOn ", ").zipIdx do
       told := told ++ #[s!"thing evaluation:{k}:{i} evaluation", s!"thing conclusion:{k}:{i} conclusion", s!"line relied_by conclusion:{k}:{i} evaluation:{k}:{i}"]
       if ((l.splitOn " / divided_from:")[1]?.bind (·.toNat?)).any (· ≤ n.toNat?.getD 0) then told := told ++ #[s!"thing form:{k}:{i} form", s!"line expands evaluation:{k}:{i} form:{k}:{i}"]
-  against "facts" "verification" told
+  return settled ++ (← against "facts" "verification" told)
 
 /-- What changes programs by itself. -/
 def optimizations : IO (Array String) := do

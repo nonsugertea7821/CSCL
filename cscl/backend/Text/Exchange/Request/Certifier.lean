@@ -191,8 +191,8 @@ def reifyTableau : Tableau → Expr
 /-- How much may be looked at, in facts, for one proof, and for all that are asked for at once: else it would grow with how many are refused. What the examples need for one is
 under a third of the first. -/
 def refutingAtMost : Nat × Nat := (20000000, 40000000)
-/-- The same for a proof that goes on from what is taken to be so and not to be so: it is looked for once, and what the comparison of two rows of any length needs is about half of it. -/
-def settlingAtMost : Nat := 1000000000
+/-- The same for a proof that goes on from what is taken to be so and not to be so: it is looked for once for each norm. -/
+def settlingAtMost : Nat := 20000000000
 
 /-- Few of the facts by which it is proved that there is nothing of the concept; the kernel has looked at the proof. Nothing, where none is found: that is
 no sign that there is something. `left`: what may still be looked at. `cuts`, `within`: as in `Laws.search`. -/
@@ -216,7 +216,7 @@ def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts wit
   let ((some c, laws, ends), codes) := build.run { kinds := b.objectsIn env } | return none
   let most := min refutingAtMost.1 (← left.get)
   let most := if cuts != 0 then settlingAtMost else most
-  let (found, rest) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c 3 cuts within).run most
+  let (found, rest) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c (if cuts == 0 then 3 else 12) cuts within).run most
   if cuts == 0 then left.modify (· - (most - rest))
   let some (keep, found) := found | return none
   let core := keep.filterMap (laws[·]?)

@@ -104,3 +104,4 @@ jumps_repeated = report { because(jumps_staged), saying(model { extends(_, model
 bytes_staged = report { because(stages_wanted), saying(evaluation { rechecks(_, model { extends(_, model) }) }[1..] : evaluation { pursues(_, route) }) }
 grounds_staged = report { because(stages_wanted), saying(evaluation { revisits(_, assumption) }[1..] : evaluation { rechecks(_, model { extends(_, model) }) }) }
 layers_ended = report { because(grounds_staged), meeting(layers_told), saying(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) }) }
+outcome_proved = report { because(outcome_tried), saying(uniqueness { pledges(relation, _) }[1..] : uniqueness { secures(proof { inspects(tool, _) }, _) }) }
