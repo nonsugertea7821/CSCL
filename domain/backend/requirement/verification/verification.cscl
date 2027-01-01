@@ -29,7 +29,7 @@ cheapest = route { undercuts[0](route, _) }
 
 checker_told = must(proof_checker[all] : proof_checker { specified_by(_, domain), agrees_with(_, proof_checker), vouches(proof, _) })
 search_told = must(proof[all] : proof { retrieves(technique, _), inspects(proof_checker, _) })
-layers_told = must(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) })
+layers_told = evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) }
 delta_due = must(evaluation[all] : evaluation { revisits[0](_, dormant) })
 outcome_told = must(uniqueness { pledges(relation, _) }[all] : uniqueness { secures(proof, _) })
 route_told = must(evaluation[all] : evaluation { pursues(_, cheapest) })

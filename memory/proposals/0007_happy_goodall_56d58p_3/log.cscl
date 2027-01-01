@@ -103,3 +103,4 @@ jumps_staged = report { because(jumps_settled), saying(evaluation { rechecks(_, 
 jumps_repeated = report { because(jumps_staged), saying(model { extends(_, model) }[1..] : model { refutes[0](_, law) }) }
 bytes_staged = report { because(stages_wanted), saying(evaluation { rechecks(_, model { extends(_, model) }) }[1..] : evaluation { pursues(_, route) }) }
 grounds_staged = report { because(stages_wanted), saying(evaluation { revisits(_, assumption) }[1..] : evaluation { rechecks(_, model { extends(_, model) }) }) }
+layers_ended = report { because(grounds_staged), meeting(layers_told), saying(evaluation { relied_by(conclusion, _) }[all] : evaluation { expands[0](_, form) }) }

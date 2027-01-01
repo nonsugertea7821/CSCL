@@ -676,7 +676,7 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:free_text / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
 [OPEN] norm:self_built / of:2 / not_so:2 / such_as:[tool:backend, tool:tool]
 [OPEN] norm:failure_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:codifying_told / of:35 / not_so:0
+[OK] norm:codifying_told / of:36 / not_so:0
 [OPEN] norm:all_checkable / of:86 / not_so:21 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due]
 [OK] norm:graduation_told / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
