@@ -11,7 +11,7 @@ namespace Cscl
 
 /-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
 def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal",
-  "partition", "architecture", "terminology", "verification", "optimization", "delivery", "application"]
+  "partition", "architecture", "terminology", "verification", "optimization", "delivery", "application", "feature"]
 
 /-- Holds where the domains that describe the language stand against the layout. Which of them have their laws held against facts is told by the tool that
 does it, and not by where they stand. -/
@@ -27,6 +27,23 @@ def shelvings (root : System.FilePath := "..") : IO (Array String) := do
   let read ← ["layout.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (layoutAt / f)
   return (← memoized (joinedInputs (text :: read)) none (runCharged text)).filter fun l => !l.startsWith "[OK] record:"
 
+/-- What a record names by a morphism. -/
+def namedBy (w : String) : List String → List String
+  | a :: "(" :: b :: rest => if a == w then b :: namedBy w rest else namedBy w ("(" :: b :: rest)
+  | _ :: rest => namedBy w rest
+  | [] => []
+
+def bareName (n : String) : String := (n.drop 1).toString
+
+/-- The records of the memory, the names of those that were replaced, and the aims that were not. -/
+def standingAims (logs : Option (List System.FilePath)) : IO (List (String × List String) × List String × List (String × List String)) := do
+  let mut records : List (String × List String) := []
+  for f in ← logs.elim (memoryFiles "log.cscl") pure do
+    for l in toldIn "" (← IO.FS.readFile f) do if l.says.contains ".because" then records := (l.name, l.says) :: records
+  let gone := records.flatMap fun (_, says) => namedBy ".replacing" says
+  let open' := records.reverse.filter fun (n, says) => says.head? == some ".aim" && !gone.contains n
+  return (records, gone, open')
+
 /-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
 memory. One that was replaced is none any more. `lines`: what the norms were told of. A law witnessed by no fact is only written down; what the layout says
 is held against each domain that is read, and what each answer took against its ceiling, and neither is told of there. -/
@@ -35,7 +52,12 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
   let seen : Std.HashSet String := .ofArray (lines.filterMap fun l => do
     let l ← ((l.dropPrefix? "[OK] norm:").orElse fun _ => l.dropPrefix? "[OPEN] norm:").map (·.toString)
     if (l.splitOn " / of:0 ").length > 1 || (l.splitOn "code:nothing_seen").length > 1 then none else return (l.splitOn " / ").headD "")
-  let mut told := #["thing tool command"]
+  -- What was seen of some and is so of all of them.
+  let borne : Std.HashSet String := .ofArray (lines.filterMap fun l => do
+    let l ← (l.dropPrefix? "[OK] norm:").map (·.toString)
+    if (l.splitOn " / of:0 ").length > 1 then none else return (l.splitOn " / ").headD "")
+  let mut told := #["thing tool command", "thing language language", "unseen loosens"]
+  let mut demanded : List String := []
   let mut laws : List String := []
   for d in enforced do
     told := told ++ #[s!"thing domain:{d} domain", s!"line enforces tool domain:{d}"]
@@ -43,29 +65,26 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
       let n := (l.name.splitOn ".").getLastD ""
       if laws.contains n then return #[s!"[FAIL] law:{n} / code:already_named"]
       laws := n :: laws
+      if l.says.contains "must" then demanded := n :: demanded
       told := told ++ #[s!"thing law:{n} law", s!"line governs law:{n} domain:{d}"]
       if d == "layout" || n == "cost_told" || d == "agenda" || seen.contains n then told := told ++ #[s!"thing fact:{n} fact", s!"line witnesses fact:{n} law:{n}"]
-  let mut records : List (String × List String) := []
-  for f in ← logs.elim (memoryFiles "log.cscl") pure do
-    for l in toldIn "" (← IO.FS.readFile f) do if l.says.contains ".because" then records := (l.name, l.says) :: records
-  let rec after (w : String) : List String → List String
-    | a :: "(" :: b :: rest => if a == w then b :: after w rest else after w ("(" :: b :: rest)
-    | _ :: rest => after w rest
-    | [] => []
-  let gone := records.flatMap fun (_, says) => after ".replacing" says
-  let bare (n : String) : String := (n.drop 1).toString
-  let open' := records.reverse.filter fun (n, says) => says.head? == some ".aim" && !gone.contains n
+  let (records, gone, open') ← standingAims logs
+  -- A law is a detail of an aim if its name begins with that of the aim; it is still demanded as long as it is told as what has to be.
+  for n in demanded do
+    told := told.push s!"line demands language law:{n}"
+    if borne.contains n then told := told ++ #[s!"thing holding:{n} fact", s!"line satisfies holding:{n} law:{n}"]
+  for n in laws do unless open'.any (bareName ·.1 == n) do for a in laws do
+    if a.endsWith "_told" && a != n && n.startsWith (a.dropEnd "told".length).toString then told := told.push s!"line refines law:{n} law:{a}"
   for (n, _) in open' do
-    told := told.push s!"thing {bare n} aim"
-    if laws.contains (bare n) then told := told.push s!"line defined_as {bare n} law:{bare n}"
-  for (r, says) in records do for n in after ".meeting" says do if open'.any (·.1 == n) then
-    told := told ++ #[s!"thing report:{bare r}:{bare n} report", s!"line meets report:{bare r}:{bare n} {bare n}"]
+    told := told.push s!"thing {bareName n} aim"
+    if laws.contains (bareName n) then told := told.push s!"line defined_as {bareName n} law:{bareName n}"
+  for (r, says) in records do for n in namedBy ".meeting" says do if open'.any (·.1 == n) then
+    told := told ++ #[s!"thing report:{bareName r}:{bareName n} report", s!"line meets report:{bareName r}:{bareName n} {bareName n}"]
   -- The language is mature by one criterion: what the records that stand say of it, and those that stand no more do not.
-  told := told.push "thing language language"
   let lines := records.filter fun (n, says) => !gone.contains n && says.contains ".criterion" && says.contains ".stipulates" && says.contains "must"
   unless lines.isEmpty do
     told := told ++ #["thing criterion criterion", "line graduates_by language criterion"]
-    for (n, _) in lines do told := told ++ #[s!"thing stipulated:{bare n} report", s!"line stipulates criterion stipulated:{bare n}"]
+    for (n, _) in lines do told := told ++ #[s!"thing stipulated:{bareName n} report", s!"line stipulates criterion stipulated:{bareName n}"]
   against "facts" "agenda" told
 
 /-- What of the domains of a library is seen from their names, their places and the words they use. A domain presumes a processor if it is `cpu` or
@@ -254,7 +273,7 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
   for l in settled do if l.startsWith "[OK] norm:" then
     let norm := ((l.drop 10).toString.splitOn " / ").headD ""
     for r in ((((l.splitOn " / of:[")[1]?.getD "").splitOn "]").headD "").splitOn ", " do if relations.contains r then
-      told := told ++ #[s!"thing proof:{norm}:{r} proof", s!"line inspects kernel proof:{norm}:{r}", s!"line secures proof:{norm}:{r} uniqueness:{r}"]
+      told := told ++ #[s!"thing proof:{norm}:{r} proof", s!"line inspects kernel proof:{norm}:{r}", s!"line secures proof:{norm}:{r} uniqueness:{r}", s!"line decides proof:{norm}:{r} {r}"]
   for ((of, _, each), i) in (← ceilings).zipIdx do
     told := told ++ #[s!"thing ceiling:{of}:{i} ceiling", s!"thing quantity:{of}:{i} quantity", s!"line confines ceiling:{of}:{i} quantity:{of}:{i}"]
     if 0 < each then told := told ++ #[s!"thing size:{of}:{i} size", s!"line varies_with quantity:{of}:{i} size:{of}:{i}"]
@@ -293,10 +312,33 @@ def applications (root : System.FilePath := "..") : IO (Array String) := do
   for t in ["backend", "tool"] do told := told.push s!"thing tool:{t} tool"
   against "facts" "application" told
 
+/-- The plan: which aim each feature comes to, told by its name, and after which it is taken up. That a person agreed to one is told by no fact.
+`without`: one that is left out of it. -/
+def features (without : Option String := none) : IO (Array String) := do
+  let (records, _, open') ← standingAims none
+  let aims := open'.map fun (n, _) => bareName n
+  let met := records.flatMap fun (_, says) => (namedBy ".meeting" says).map bareName
+  let mut told := #["unseen approves"]
+  for n in aims do
+    told := told.push s!"thing aim:{n} aim"
+    if met.contains n then told := told ++ #[s!"thing report:{n} report", s!"line meets report:{n} aim:{n}"]
+  let planned := (toldIn "" (← IO.FS.readFile (layoutAt.parent.getD "." / "feature" / "feature.cscl"))).filter fun l => l.what == .defined && l.says.head? == some ".feature" && l.name.endsWith "_feature"
+  let planned := planned.filter fun l => without != some l.name
+  for l in planned do told := told.push s!"thing {l.name} feature"
+  for l in planned do
+    let n := ((bareName l.name).dropEnd "_feature".length).toString
+    for a in [s!"{n}_told", n] do if aims.contains a then told := told.push s!"line plans {l.name} aim:{a}"
+    let rec before : List String → List String
+      | ".ensues" :: "(" :: "_" :: "," :: b :: rest => b :: before rest
+      | _ :: rest => before rest
+      | [] => []
+    for b in before l.says do if planned.any (·.name == b) then told := told.push s!"line ensues {l.name} {b}"
+  against "facts" "feature" told
+
 /-- All of these. `lines`: what was seen when the domains were read. -/
 def surveys (library : System.FilePath) (lines : Option (Array String) := none) : IO (Array String) := do
   let lines ← lines.elim (IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) pure
-  return (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library lines) ++ (← optimizations) ++ (← deliveries) ++ (← applications)
+  return (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library lines) ++ (← optimizations) ++ (← deliveries) ++ (← applications) ++ (← features)
 
 /-! ## What stands in the sources -/
 

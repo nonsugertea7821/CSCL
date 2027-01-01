@@ -1,0 +1,65 @@
+noun feature "feature" with plural
+noun aim "aim" with plural
+noun report "report" with plural
+noun human "human" with plural
+noun release "release" with plural
+verb plans "plan" s
+verb meets "meet" s
+verb ensues "ensue" s before from
+verb needed_for "needed" done before for
+verb deliberated_with "deliberated" done before with
+noun partition_feature "partition-feature" of feature
+noun outcome_feature "outcome-feature" of feature
+noun borrowing_feature "borrowing-feature" of feature
+noun sharing_feature "sharing-feature" of feature
+noun register_feature "register-feature" of feature
+noun border_feature "border-feature" of feature
+noun bits_feature "bits-feature" of feature
+noun processor_feature "processor-feature" of feature
+noun machine_feature "machine-feature" of feature
+noun relay_feature "relay-feature" of feature
+noun command_bytes_feature "command-bytes-feature" of feature
+noun axis_feature "axis-feature" of feature
+noun usual_feature "usual-feature" of feature
+noun idle_feature "idle-feature" of feature
+noun type_feature "type-feature" of feature
+noun example_feature "example-feature" of feature
+noun shield_feature "shield-feature" of feature
+noun revision_feature "revision-feature" of feature
+noun practice_feature "practice-feature" of feature
+noun release_feature "release-feature" of feature
+noun verify_feature "verify-feature" of feature
+noun sorting_feature "sorting-feature" of feature
+noun release_run_feature "release-run-feature" of feature
+noun guide_feature "guide-feature" of feature
+noun speed_feature "speed-feature" of feature
+noun search_feature "search-feature" of feature
+noun ceiling_feature "ceiling-feature" of feature
+noun cache_feature "cache-feature" of feature
+noun mutation_feature "mutation-feature" of feature
+noun translation_feature "translation-feature" of feature
+noun pattern_feature "pattern-feature" of feature
+noun rephrase_feature "rephrase-feature" of feature
+noun route_feature "route-feature" of feature
+noun derived_feature "derived-feature" of feature
+noun growth_feature "growth-feature" of feature
+noun trials_feature "trials-feature" of feature
+noun supplier_feature "supplier-feature" of feature
+noun checker_feature "checker-feature" of feature
+noun self_built_feature "self-built-feature" of feature
+noun scale_feature "scale-feature" of feature
+noun breadth_feature "breadth-feature" of feature
+noun editor_feature "editor-feature" of feature
+noun spreadsheet_feature "spreadsheet-feature" of feature
+noun change_feature "change-feature" of feature
+noun change_runs_feature "change-runs-feature" of feature
+noun free_text_feature "free-text-feature" of feature
+noun place_safe_feature "place-safe-feature" of feature
+noun order_feature "order-feature" of feature
+noun failure_feature "failure-feature" of feature
+noun delta_due_feature "delta-due-feature" of feature
+noun pending "pending" of aim
+noun finished "finished" of feature
+verb approves "approve" s
+verb issues "issue" s
+noun vacuity_feature "vacuity-feature" of feature

@@ -1,5 +1,6 @@
 aim, law, domain, command, report, fact = object
 language, criterion = object
+case, technique, path, condition = object
 
 meets      = morphism(report, aim)
 defined_as = morphism(aim, law)
@@ -8,6 +9,14 @@ enforces   = morphism(command, domain)
 witnesses  = morphism(fact, law)
 graduates_by = morphism(language, criterion)
 stipulates   = morphism(criterion, report)
+loosens = morphism(report, criterion)
+refines = morphism(law, law)
+demands = morphism(language, law)
+satisfies = morphism(fact, law)
+illustrates, violates = morphism(case, law)
+accepts, rejects, regenerates = morphism(command, case)
+probes = morphism(technique, path)
+lacks = morphism(case, condition)
 
 witnessed = law { governs(_, domain { enforces(command, _) }), witnesses(fact, _) }
 checkable = aim { defined_as(_, witnessed) }
@@ -15,3 +24,18 @@ met       = aim { meets(report, _) }
 codifying_told = met[all] : checkable
 all_checkable  = must(aim[all] : checkable)
 graduation_told = language[all] : language { graduates_by[1](_, criterion { stipulates(_, report) }) }
+
+demanded = law { demands(language, _) }
+fulfilled = law { satisfies(fact, _), refines[0](demanded, _) }
+fulfilled_told = fulfilled[all] : fulfilled { demands[0](language, _) }
+released_told = met[all] : met { defined_as[0](_, demanded) }
+credited_told = aim { defined_as(_, law { demands[0](language, _) }) }[all] : met
+details_told = met[all] : met { defined_as[0](_, law { refines(demanded, _) }) }
+criterion_kept = must(report { meets(_, aim) }[all] : report { loosens[0](_, criterion) })
+
+vacuity_told = must(law { defined_as(aim, _) }[all] : law { illustrates(case, _), violates(case, _) })
+vacuity_accepted = must(case { illustrates(_, law) }[all] : case { accepts(command, _) })
+vacuity_rejected = must(case { violates(_, law) }[all] : case { rejects(command, _) })
+vacuity_single = must(case { violates(_, law) }[all] : case { lacks[1](_, condition) })
+vacuity_kept = must(case[all] : case { regenerates[0](command, _) })
+vacuity_us8612905 = must(technique[all] : technique { probes[0](_, path) })

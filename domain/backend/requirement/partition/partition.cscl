@@ -1,10 +1,11 @@
-partition, domain, law, conclusion = object
+partition, domain, law, conclusion, proof = object
 
 divides = morphism(partition, domain)
 leaves  = morphism(partition, domain)
 governs = morphism(law, domain)
 phrases = morphism(domain, conclusion)
 entails = morphism(domain, conclusion)
+weighs = morphism(proof, partition)
 
 one_divided = partition[all] : partition { divides[1](_, domain), leaves[2..](_, domain) }
 part        = domain { leaves(partition, _) }
@@ -15,3 +16,4 @@ lossy        = partition { leaves(_, domain { phrases(_, conclusion { entails[0]
 conservative = partition { leaves[0](_, domain { phrases(_, conclusion { entails[0](_domain, _), entails(domain { divides(_partition, _) }, _) }) }) }
 whole = domain { governs(law, _), leaves[0](partition, _) }
 partition_told = must(whole[all] : whole { divides[0](conservative, _) })
+partition_proved = must(partition[all] : partition { weighs(proof, _) })

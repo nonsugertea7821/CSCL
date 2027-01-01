@@ -39,3 +39,42 @@ verb enumerates "enumerate" s
 noun proof_checker "proof-checker" with plural
 noun dormant "dormant" of law
 noun cheapest "cheapest" of route
+noun question "question" with plural
+noun example "example" with plural
+noun assumption "assumption" with plural
+noun word "word" with plural
+noun digit "digit" with plural
+noun bit "bit" with plural
+noun fact "fact" with plural
+noun lack "lack" with plural
+noun individual "individual" with plural
+noun phase "phase" with plural
+noun conflict "conflict" with plural
+noun interval "interval" with plural
+noun measurement "measurement" with plural
+noun operation "operation" with plural
+noun moment "moment" with plural
+noun cause "cause" with plural
+verb decides "decide" s
+verb excepts "except" s
+verb answers "answer" s
+verb refutes "refute" s
+verb reports "report" s
+verb explains "explain" s
+verb states "state" s
+verb serves "serve" s
+verb employed_in "employed" done before in
+verb continues "continue" s
+verb borrows "borrow" s
+verb repeats "repeat" s
+verb conceals "conceal" s
+verb summarizes "summarize" s
+verb splits "split" s
+verb certifies "certify" ies
+verb separates "separate" s
+verb minimizes "minimize" s
+verb gauges "gauge" s
+verb counts "count" s
+verb times "time" s
+noun undecided "undecided" of relation
+noun unknown "unknown" of question

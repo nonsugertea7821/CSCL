@@ -714,6 +714,23 @@ def indeterminate (place : Path) (without : String) : IO (Array String) := do
   let said := (← askOf (dir / "bits") "settle").filter fun l => has l "norm:"
   return #[s!"[INFO] indeterminate:without_{without}"] ++ said.map fun l => ((l.splitOn " / case:").headD l)
 
+/-- An aim that no feature of the plan comes to is missed. -/
+def unplanned (without : String) : IO (Array String) := do
+  return #[s!"[INFO] unplanned:without_{without}"] ++ (← features (some s!".{without}")).filter fun l => has l "norm:features_told"
+
+/-- An aim is not met while it, or what is told in detail of it, is still to be; and what is seen to be so is not to be any more. -/
+def undetailed (place : Path) : IO (Array String) := do
+  let log := place / "undetailed.cscl"
+  IO.FS.writeFile log "outcome_told = aim { because(wanted) }\nhasty = report { because(outcome_told), meeting(outcome_told) }\n"
+  return #["[INFO] undetailed:outcome_told"] ++ (← aims (some [log])).filter fun l => has l "norm:details_told" || has l "norm:released_told"
+
+/-- What is seen to be so, and is still told as what has to be. -/
+def overdue (place : Path) : IO (Array String) := do
+  let log := place / "overdue.cscl"
+  IO.FS.writeFile log "outcome_told = aim { because(wanted) }\n"
+  let seen (n : String) := do return (← aims (some [log]) (some #[s!"[OK] norm:{n} / of:1 / not_so:0"])).filter fun l => has l "norm:fulfilled_told"
+  return #["[INFO] overdue:[mutation_us10296330, outcome_told]"] ++ (← seen "mutation_us10296330") ++ (← seen "outcome_told")
+
 /-- So many commands in a row, two in a word: more would be nested too deep. As a word reaches 59 others at most, 48 are the most that can be told so. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
   let parts := List.range (n / 2)
@@ -804,7 +821,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad"].map (indeterminate place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad"].map (indeterminate place) ++ [unplanned "borrowing_feature", undetailed place, overdue place] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
      wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",

@@ -1,6 +1,7 @@
 release, change, genus, library, compiler, environment, observation = object
 processor, practice, milestone, domain, explanation, source, law = object
 proposal, example = object
+summary, wording, file, byte, version, word, tool = object
 
 announces = morphism(release, change)
 sorts = morphism(genus, change)
@@ -15,6 +16,21 @@ translated_from = morphism(explanation, source)
 revises = morphism(proposal, law)
 paraphrases = morphism(compiler, law)
 exhibits = morphism(example, law)
+alters_law = morphism(change, law)
+alters_word = morphism(change, word)
+alters_file = morphism(change, file)
+alters_byte = morphism(change, byte)
+mentions = morphism(law, word)
+holds = morphism(file, law)
+lists_law = morphism(summary, law)
+lists_file = morphism(summary, file)
+lists_byte = morphism(summary, byte)
+appraises = morphism(summary, change)
+drafts = morphism(tool, summary)
+built_from = morphism(tool, version)
+precedes = morphism(version, version)
+shows = morphism(summary, wording)
+hears = morphism(tool, wording)
 
 run = observation { taken_from(_, processor) }
 
@@ -25,3 +41,13 @@ release_run = must(environment { targets(release, _) }[all] : environment { occu
 practice_told = must(practice { awaits(milestone, _) }[all] : practice { prescribes(domain, _) })
 guide_told = must(explanation[all] : explanation { translated_from(_, source) })
 revision_told = must(law { revises(proposal, _) }[all] : law { paraphrases[1](compiler, _), exhibits(example, _) })
+
+altered = law { alters_law(change, _) }
+affected = law { mentions(_, word { alters_word(change, _) }) }
+revision_altered = must(altered[all] : altered { lists_law(summary, _) })
+revision_affected = must(affected[all] : affected { lists_law(summary, _) })
+revision_files = must(file { alters_file(change, _), holds[0](_, law) }[all] : file { lists_file(summary, _) })
+revision_bytes = must(byte { alters_byte(change, _) }[all] : byte { lists_byte(summary, _) })
+revision_neutral = must(summary[all] : summary { appraises[0](_, change) })
+revision_drafted = must(summary[all] : summary { drafts(tool { built_from(_, version { precedes(_, version) }) }, _) })
+revision_heard = must(wording { shows(summary, _) }[all] : wording { hears(tool, _) })

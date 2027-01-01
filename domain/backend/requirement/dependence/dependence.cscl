@@ -1,5 +1,6 @@
 domain, law, directory = object
 kernel, processor, byte = object
+program, interpretation, word, sort = object
 
 draws_on  = morphism(domain, domain)
 headed_by = morphism(domain, domain)
@@ -11,6 +12,11 @@ sways     = morphism(kernel, law)
 shifts    = morphism(processor, law)
 stands_within = morphism(directory, directory)
 displays  = morphism(directory, domain)
+amounts_to = morphism(program, interpretation)
+employs = morphism(interpretation, word)
+belongs_to = morphism(word, domain)
+reaches = morphism(interpretation, domain)
+adopts, declares = morphism(domain, sort)
 
 interpreting = domain { headed_by(_, domain) }
 seam         = law { sways(kernel, _), shifts(processor, _) }
@@ -19,3 +25,7 @@ kernel_told    = kernel[all] : kernel { portrays(domain { presumes[0](_, process
 byte_told      = domain { encloses(_, byte) }[all] : domain { presumes[0](_, processor) }
 seam_told      = seam[all] : law { governs(_, interpreting) }
 nested_told    = directory { stands_within(_, directory) }[all] : directory { stands_within[1](_, directory { displays(_, domain) }) }
+
+borrowing_program = must(program[all] : program { amounts_to[0](_, interpretation) })
+borrowing_reach = must(interpretation[all] : interpretation { employs[0](_, word { belongs_to(_, domain { reaches[0](_interpretation, _) }) }) })
+borrowing_kind = must(domain { adopts(_, sort) }[all] : domain { declares(_, sort) })

@@ -28,3 +28,27 @@ verb revises "revise" s
 verb paraphrases "paraphrase" s
 verb exhibits "exhibit" s
 noun run "run" of observation
+noun summary "summary"
+noun wording "wording"
+noun file "file" with plural
+noun byte "byte" with plural
+noun version "version" with plural
+noun word "word" with plural
+noun tool "tool" with plural
+verb alters_law "amend" s
+verb alters_word "redefine" s
+verb alters_file "edit" s
+verb alters_byte "alter" s
+verb mentions "mention" s
+verb holds "hold" s
+verb lists_law "list" s
+verb lists_file "enumerate" s
+verb lists_byte "print" s
+verb appraises "appraise" s
+verb drafts "draft" s
+verb built_from "built" done before from
+verb precedes "precede" s
+verb shows "show" s
+verb hears "hear" s
+noun altered "amended" of law
+noun affected "affected" of law
