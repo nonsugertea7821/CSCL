@@ -127,7 +127,11 @@ def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth
   -- What a law adds to what its subject has by itself.
   let told (k : Nat) : List Target := (all[k]?).elim [] fun (s, ds) => if b.isWord s || b.numeric s then [] else
     (ds.filter fun d => !(b.flat s).2.any (same d)).filterMap fun (.mk q _ _ t) => if 0 < q.bounds.1 then some t else none
-  let sent (k : Nat) := ((told k).filter fun t => t.tiedOut && rowAtOnce ≤ b.inRow (b.flat t).1 t.untied).map (·.untied)
+  -- It is another part of the whole that the subject is a part of: a jump goes to such a one, near or far, before or behind.
+  let fellow (t : Target) := (b.flat t).2.any fun (.mk q r u t) => 0 < q.bounds.1 && !u && match t with
+    | .con _ [.mk _ r' true (.outer ..)] => r == r'
+    | _ => false
+  let sent (k : Nat) := ((told k).filter fun t => t.tiedOut && (fellow t && !(b.flat t.untied).2.isEmpty || rowAtOnce ≤ b.inRow (b.flat t).1 t.untied)).map (·.untied)
   let long (k : Nat) := (told k).any fun t => !t.tiedOut && (all[k]?).any fun (s, _) => rowAtOnce ≤ b.inRow (b.flat s).1 t
   let mut sends := (List.range count).filter fun k => !(sent k).isEmpty
   let mut waiting := (List.range count).filter fun k => long k && (sent k).isEmpty

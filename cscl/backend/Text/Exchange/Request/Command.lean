@@ -179,7 +179,7 @@ elab "#renamings " f:str " by " d:str : command => do
         | some (n, _) => pure s!"yes / size:{n}"
         | none => if b.satisfiable facts then pure "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
-          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject).isNone
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject (b.toldByLaws r.name facts)).isNone
           pure s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}{if w.isSome then "" else supposing}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]

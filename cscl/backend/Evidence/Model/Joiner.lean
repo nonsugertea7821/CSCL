@@ -137,10 +137,10 @@ def Book.stillModel (b : Book) (rs : Array Record) (s : Target) (d : PartialMode
   sight.hasCase d s && b.allHold d rs.toList == some true
 
 /-- Is there a case of `s` in which all hold? Built for itself first; else as a part of what is defined by it, the last defined first: what
-stands in a row with others may have no case but there. -/
-def Book.modelFor (b : Book) (rs : Array Record) (s : Target) : Option PartialModel :=
+stands in a row with others may have no case but there. `more`: how much is told of it by laws and not by its words, which is to be built as well. -/
+def Book.modelFor (b : Book) (rs : Array Record) (s : Target) (more : Nat := 0) : Option PartialModel :=
   let rules := Book.rules rs b
-  let alone := [(false, false), (false, true), (true, false)].findSome? fun (fresh, blocking) => (b.findModel s rules (branching := true) (fresh := fresh) (blocking := blocking)).bind fun (d, _) =>
+  let alone := [(false, false), (false, true), (true, false)].findSome? fun (fresh, blocking) => (b.findModel s rules (branching := true) (fresh := fresh) (steps := 200 + 2 * more) (more := more) (blocking := blocking)).bind fun (d, _) =>
     if b.allHold d rs.toList == some true then some d else none
   alone.orElse fun _ => Id.run do
     let head := match s with | .word n | .con n _ => n | _ => .anonymous
@@ -148,7 +148,7 @@ def Book.modelFor (b : Book) (rs : Array Record) (s : Target) : Option PartialMo
       | some (g, ds) => if (Target.con g ds).speaksOf ns then e.name :: ns else ns
       | none => ns
     return (wider.filter (· != head)).take 2 |>.findSome? fun w => [false, true].findSome? fun branching =>
-      (b.findModel (.word w) rules (branching := branching)).bind fun (d, _) => if b.stillModel rs s d then some d else none
+      (b.findModel (.word w) rules (branching := branching) (steps := 200 + 2 * more) (more := more)).bind fun (d, _) => if b.stillModel rs s d then some d else none
 
 /-- The same words, telling the same: a name can be given again after what had it was refused. -/
 def Record.same (r q : Record) : Bool :=
@@ -250,7 +250,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do
     let there (d : PartialModel) := sight.hasCase d r.what.subject
-    let some d := (good.find? there).orElse fun _ => (b.modelFor rs r.what.subject).orElse fun _ =>
+    let some d := (good.find? there).orElse fun _ => (b.modelFor rs r.what.subject (b.toldByLaws r.name rs)).orElse fun _ =>
       -- One that has no case for itself may have one in a case of another that was kept.
       kept.find? there | return false
     unless good.any there do good := good.push d

@@ -371,7 +371,10 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
   for i in along 0 has true do
     match number i at', number i worth with
     | some n, some v => told := told.push (n, v, i)
-    | some n, none => fail s!"code:value_not_told / place:{n}"
+    | some n, none =>
+      -- What is told to go to one that is described, where more than one may be such, goes to none: these laws are not kept.
+      let open' := (facts.filter fun r => r.what.all && !r.what.denied && b.holdsIn d r.what == some false).map (·.name.said)
+      fail s!"code:value_not_told / place:{n} / laws_not_kept:[{", ".intercalate open'.toList}]"
     | none, _ => fail s!"code:place_not_told / value:{((number i worth).map toString).getD "none"}"
   told := told.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)
   if told.isEmpty then fail "code:no_bytes"

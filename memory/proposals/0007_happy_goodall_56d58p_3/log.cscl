@@ -96,3 +96,7 @@ stages_equal = report { because(stages_wanted), saying(model { extends(_, model)
 trials_apart = interpretation { because(cache_wanted), saying(must(work[all] : work { disturbs[0](_, evaluation { reuses(_, cache) }) })) }
 costs_apart = report { because(trials_apart), saying(evaluation { reuses(_, cache) }[1..] : evaluation { disturbs[0](work, _) }) }
 laws_told_once = report { because(costs_apart), saying(conclusion { proved_from(_, law) }[1..] : conclusion { relied_by[1](_, evaluation) }) }
+jumps_first = interpretation { because(stages_equal), saying(must(technique { resumes(_, model) }[all] : technique { examines(record { cites(_, evidence) }, _) })) }
+jumps_searched = report { because(patent_heeded), saying(technique { resumes(_, model) }[1..] : technique { discloses(lapsed, _) }) }
+jumps_settled = report { because(stages_equal), saying(conflict[1..] : conflict { arises_from(_, condition) }) }
+jumps_staged = report { because(jumps_settled), saying(evaluation { rechecks(_, model { extends(_, model) }) }[1..] : evaluation { revisits(_, law) }) }

@@ -47,3 +47,6 @@ domain:parts_2 42000000
 domain:parts_4 65000000
 domain:parts_8 115000000
 domain:crossed 55000000
+domain:returned 135000000
+domain:returned_8 180000000
+domain:unmarked 48000000
