@@ -263,16 +263,14 @@ elab "#renamings " f:str " by " d:str : command => do
         -- In stages first: that all laws hold is then seen by the kernel, part by part. What is not seen so, or not told, is looked at in one model of the whole.
         let inStages ← speculativelyStaged (← known w) ms[0]! ms[1]! ms[2]! ms[3]? fun model facts bytes => certify wanted model facts roles bytes
         let (bytes, model, facts) ← match inStages with
-          | some (told, _, _, _) => pure told
+          | some (told, _) => pure told
           | none => bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
-        let all ← if inStages.isNone then pure model else
-          match (entries.getState (← getEnv)).modelOfAll (← known w) facts with | some d => pure d | none => throwError "[FAIL] word:{w.getId} / code:not_drawn"
-        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! facts all (ms.extract 4 ms.size)
+        let (granted, unborne, supposedAtOnce) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! facts model (ms.extract 4 ms.size) (inStages.elim #[] fun (_, _, _, _, stages) => stages)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
-        let allocated := (← allocations) - before - (inStages.elim 0 fun (_, _, _, spent) => spent)
+        let allocated := (← allocations) - before - (inStages.elim 0 fun (_, _, _, spent, _) => spent)
         -- The kernel looks at all of it once more: only what it bears out is written.
         let (left, vacuous, atOnce) ← match inStages with
-          | some (_, seen, _, _) => pure seen
+          | some (_, seen, _) => pure seen
           | none => certify (← known w) model facts roles bytes
         -- The theorems by which a law is what the kernel has run, in both directions.
         let borne := (← getEnv).constants.map₂.foldl (init := ({} : NameSet)) fun s n c =>
@@ -288,8 +286,8 @@ elab "#renamings " f:str " by " d:str : command => do
         logInfo m!"[INFO] word:{w.getId} / allocations:{allocated}"
         let without := if left.isEmpty then "" else s!" / uncertified:[{", ".intercalate (left.toList.map (·.said))}]"
         logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / equated:{equated} / vacuous:{vacuous.size}{without}"
-        -- What the bytes rest on is found in one model of the whole file.
-        logInfo m!"[INFO] word:{w.getId} / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[{inStages.elim bytes.size fun (_, _, most, _) => most}, {bytes.size}, {atOnce}] / divided_from:{2 * Decide.bytesAtOnce}"
+        -- What the bytes rest on is found in models that are built as that of the bytes was.
+        logInfo m!"[INFO] word:{w.getId} / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[{inStages.elim bytes.size fun (_, _, most, _) => most}, {inStages.elim bytes.size fun (_, _, most, _) => max most supposedAtOnce}, {atOnce}] / divided_from:{2 * Decide.bytesAtOnce}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
           let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"

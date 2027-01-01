@@ -38,10 +38,14 @@ def Target.untied : Target → Target
   | .con g ds => .con g (ds.filter fun d => !d.tiedOut 1)
   | t => t
 
-/-- The things by which it is seen that one falls under it. -/
+/-- The things by which it is seen that one falls under it, which it does. Where one line only can be what is asked for, it is: to look again at each depth would grow with
+the square of how deep it is told. -/
 partial def Sight.witnesses (b : Sight) (d : PartialModel) (i : Nat) : Target → List Nat
   | .con _ ds => i :: ds.flatMap fun (.mk q r u t) => if q.bounds.1 == 0 then [] else
-    (((d.at' i).toList.filter fun (r', u', j) => r == r' && u == u' && b.counts d t j [i] == some true).take 1).flatMap fun (_, _, j) => b.witnesses d j t
+    let ends := (d.at' i).toList.filterMap fun (r', u', j) => if r == r' && u == u' then some j else none
+    match ends with
+    | [j] => b.witnesses d j t
+    | _ => (ends.find? fun j => b.counts d t j [i] == some true).elim [] (b.witnesses d · t)
   | _ => [i]
 
 /-- Only these things are left of it, in the order they stood in. -/
@@ -115,14 +119,41 @@ def sightAcross : Nat := 3
 /-- How many things of one kind are worth a stage of their own. -/
 def rowAtOnce : Nat := 8
 
-/-- The model of `w` by all of them, built in stages, and how many bytes the largest of them had. A law by which many of one kind come at once waits
-until all else is built; one that tells of a thing by many others waits until that is there. Of each stage only this is gone on from: what the next
-law is about, what a law that waits is told by, the bytes whose value is not told yet, and what lies near these. `none`, where there is one stage only. -/
-def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth : Name) : Option (PartialModel × Nat) := do
-  let sight := b.roots.sight
+/-- What a stage begins with: what was built so far and where the things of the stage are in it, what the stage goes on from, the laws that are asked for the first time,
+those that wait, and those that told something before. `first`: what was there in the stage before each of them first told something in it. -/
+structure Checkpoint where
+  whole : PartialModel := {}
+  of : Array Nat := #[]
+  since : Option Snapshot := none
+  got : Std.HashSet Nat := {}
+  now : List Nat := []
+  waiting : List Nat := []
+  sends : List Nat := []
+  acted : Std.HashSet Nat := {}
+  first : Array (Nat × Snapshot) := #[]
+  deriving Inhabited
+
+/-- What was built, to be gone on from with these laws: of what was seen to be done, nothing was seen of them. -/
+def Snapshot.reopened (d : Snapshot) (new : List Nat) : Snapshot := { d with
+  done := d.done.filter fun (k, _) _ => !new.contains k
+  looked := d.looked.filter fun k _ => !new.contains k
+  glanced := d.glanced.filter fun k _ => !new.contains k
+  sought := d.sought.filter fun k _ => !new.contains (k / 2) }
+
+/-- The laws in the order in which they are asked for: `all`, written out; `sent`, to which things each sends its subject, for those (`sends`) that wait until these are there;
+`goals`, those by which there is something a jump goes to; `waiting`, those that wait until all else is built; `more`, how much they add. -/
+structure Stratification where
+  all : Array (Target × List Dif)
+  more : Nat
+  sent : Array (List Target)
+  sends : List Nat
+  goals : List Nat
+  waiting : List Nat
+
+/-- Which of them wait: a law by which many of one kind come at once, and one that tells of a thing by many others. It is seen from the laws alone, once for all models. -/
+def Book.stratified (b : Book) (w : Name) (facts : Array Record) : Stratification :=
   let count := (facts.filter fun r => r.what.all && !r.what.denied).size
   let all := ((Book.rules facts b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)).toArray
-  let more := b.toldByLaws w facts
   let same (x y : Dif) := (Target.con .anonymous [x]).beq (.con .anonymous [y])
   -- What a law adds to what its subject has by itself.
   let told (k : Nat) : List Target := (all[k]?).elim [] fun (s, ds) => if b.isWord s || b.numeric s then [] else
@@ -133,11 +164,29 @@ def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth
     | _ => false
   let sent (k : Nat) := ((told k).filter fun t => t.tiedOut && (fellow t && !(b.flat t.untied).2.isEmpty || rowAtOnce ≤ b.inRow (b.flat t).1 t.untied)).map (·.untied)
   let long (k : Nat) := (told k).any fun t => !t.tiedOut && (all[k]?).any fun (s, _) => rowAtOnce ≤ b.inRow (b.flat s).1 t
-  let mut sends := (List.range count).filter fun k => !(sent k).isEmpty
+  let sent := (Array.range count).map sent
+  let sends := (List.range count).filter fun k => !(sent.getD k []).isEmpty
   -- More jumps to the same may come in any stage that follows: what tells it apart is kept for as long as there are any.
   let goals := (List.range count).filter fun k => (told k).any fun t => t.tiedOut && fellow t && !(b.flat t.untied).2.isEmpty
-  let mut waiting := (List.range count).filter fun k => long k && (sent k).isEmpty
-  guard (!waiting.isEmpty)
+  let waiting := (List.range count).filter fun k => long k && (sent.getD k []).isEmpty
+  { all, more := b.toldByLaws w facts, sent, sends, goals, waiting }
+
+/-- The model of `w` by all of them, built in stages, and how many bytes the largest of them had. A law by which many of one kind come at once waits
+until all else is built; one that tells of a thing by many others waits until that is there. Of each stage only this is gone on from: what the next
+law is about, what a law that waits is told by, the bytes whose value is not told yet, and what lies near these. `none`, where there is one stage only, unless `single`. Told is also what each stage
+began with. `left`: this law tells nothing, and it is gone on from there, by `same_since`; the model
+of that stage is given where it is known. `strata`: how all of them are ordered, where that is known. -/
+def Book.stagedFrom (b : Book) (w : Name) (facts : Array Record) (has at' worth : Name) (left : Option (Nat × Checkpoint × Option PartialModel) := none) (single := false)
+    (strata : Option Stratification := none) :
+    Option (PartialModel × Nat × Array Checkpoint) := do
+  let sight := b.roots.sight
+  let strata := match strata with | some l => l | none => b.stratified w facts
+  let all := match left with | some (k, _, _) => strata.all.modify k fun (s, _) => (s, []) | none => strata.all
+  let (more, goals) := (strata.more, strata.goals)
+  let sent (k : Nat) := if left.any (·.1 == k) then [] else strata.sent.getD k []
+  let mut sends := strata.sends
+  let mut waiting := strata.waiting
+  guard (single || !waiting.isEmpty)
   let number (d : PartialModel) (i : Nat) (r : Name) (n : Nat) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) => if r == r' && !u then b.valueIn d j n else none
   let mut whole : PartialModel := {}
   let mut of : Array Nat := #[]
@@ -145,28 +194,38 @@ def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth
   let mut got : Std.HashSet Nat := {}
   let mut now : List Nat := []
   let mut most := 0
+  let mut points : Array Checkpoint := #[]
+  let mut known := left.bind (·.2.2)
+  if let some (k, p, _) := left then
+    let but (l : List Nat) := l.filter (· != k)
+    (whole, of, since, got, now) := (p.whole, p.of, p.since, p.got, but p.now)
+    (waiting, sends) := (but p.waiting, but p.sends)
   for _ in [0:waiting.length + sends.length + 1] do
+    points := points.push { whole, of, since, got, now, waiting, sends, acted := whole.acted }
     let out := waiting ++ sends
     let new := now
     let rules := all.toList.mapIdx fun k (s, ds) => if out.contains k then (s, []) else (s, ds)
-    let e ← b.findModelBy sight [.word w] rules (more := more) (partway := true) (since := since.map fun d => { d with
-      done := d.done.filter fun (k, _) _ => !new.contains k
-      looked := d.looked.filter fun k _ => !new.contains k
-      glanced := d.glanced.filter fun k _ => !new.contains k
-      sought := d.sought.filter fun k _ => !new.contains (k / 2) })
+    let e ← match known with
+      | some e => pure e
+      | none => b.findModelBy sight [.word w] rules (more := more) (partway := true) (traced := left.isNone) (since := since.map (·.reopened new))
+    known := none
+    points := points.modify (points.size - 1) fun p => { p with first := e.first }
     guard (!e.torn)
     let (whole', of') ← whole.gluing of e.toSnapshot
-    whole := whole'
+    whole := { whole' with met := e.met.fold (·.insert ·) whole.met, acted := e.acted.fold (·.insert ·) whole.acted, made := e.made, exhausted := whole.exhausted || e.exhausted }
     let bytes := (e.at' 0).toList.filterMap fun (r, u, i) => if r == has && u then some (i, number e i at' placeDigits, (number e i worth valueDigits).isSome) else none
     most := max most bytes.length
     got := bytes.foldl (fun m (_, p, v) => match p with | some p => if v then m.insert p else m | none => m) got
     let openBytes := bytes.filterMap fun (i, p, _) => if p.any got.contains then none else some i
     let under (t : Target) := (List.range e.elements.size).filter fun i => sight.counts e t i [] == some true
-    let cases (k : Nat) : List Nat := (all[k]?).elim [] fun (s, _) => (under s).flatMap (sight.witnesses e · s)
-    let there (k : Nat) := (sent k).map fun t => (under t).flatMap (sight.witnesses e · t)
+    -- What each of them is about and where it sends that is looked for among all things: once.
+    let casesOf : Std.HashMap Nat (List Nat) := .ofList ((waiting ++ sends).map fun k => (k, (all[k]?).elim [] fun (s, _) => (under s).flatMap (sight.witnesses e · s)))
+    let cases (k : Nat) := casesOf.getD k []
+    let thereOf : Std.HashMap Nat (List (List Nat)) := .ofList ((sends ++ goals.filter (!sends.contains ·)).map fun k => (k, (sent k).map fun t => (under t).flatMap (sight.witnesses e · t)))
+    let there (k : Nat) := thereOf.getD k []
     let (go, stay) := sends.partition fun k => !(cases k).isEmpty && (there k).all (!·.isEmpty)
     now := (waiting.filter fun k => !(cases k).isEmpty) ++ go
-    if now.isEmpty then return ((sight.sorted all.toList).congruenceClosure whole, most)
+    if now.isEmpty then return ({ (sight.sorted all.toList).congruenceClosure whole with made := whole.made }, most, points)
     let mut row := 0 :: openBytes ++ now.flatMap cases ++ (go ++ stay ++ goals.filter fun k => !go.contains k && !stay.contains k).flatMap (fun k => (there k).flatten) ++ stay.flatMap cases
     sends := stay
     let released := now
@@ -196,5 +255,8 @@ def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth
     since := some (e.toSnapshot.only keep)
     of := (of'.zipIdx.filter fun (_, i) => keep.getD i false).map (·.1)
   none
+
+def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth : Name) : Option (PartialModel × Nat) :=
+  (b.stagedFrom w facts has at' worth).map fun (d, n, _) => (d, n)
 
 end Cscl

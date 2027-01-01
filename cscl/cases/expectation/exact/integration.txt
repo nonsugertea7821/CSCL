@@ -541,8 +541,8 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [OK] growth:jumps / of:read / coefficient_within:10000000 / when_doubled_within:150
 [OK] growth:jumps / of:write / coefficient_within:82000000 / when_doubled_within:160
 [INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[247, 247, 247] / divided_from:512
-[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[235, 357, 357] / divided_from:512
-[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[235, 577, 321] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[235, 235, 357] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[235, 235, 321] / divided_from:512
 [OK] growth:parts / of:read / coefficient_within:12000000 / when_doubled_within:150
 [OK] growth:parts / of:write / coefficient_within:95000000 / when_doubled_within:150
 [INFO] single:without_none / follow:[once_exit, once_near, once_deep]
@@ -647,7 +647,7 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:idle_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:checker_told / of:1 / not_so:1 / such_as:[kernel]
 [OPEN] norm:search_told / of:1 / not_so:1 / such_as:[proof]
-[OPEN] norm:layers_told / of:72 / not_so:1 / such_as:[evaluation:544:1]
+[OK] norm:layers_told / of:72 / not_so:0
 [OPEN] norm:delta_due / of:72 / not_so:0 / code:nothing_seen
 [OPEN] norm:outcome_told / of:105 / not_so:105 / such_as:[uniqueness:assembly.begins_at, uniqueness:assembly.expects, uniqueness:assembly.supplies, uniqueness:assembly.fills, uniqueness:assembly.awaits, uniqueness:assembly.judges, uniqueness:assembly.denies, uniqueness:assembly.lands, uniqueness:assembly.piece_of, uniqueness:assembly.starts, uniqueness:assembly.stops, uniqueness:assembly.takes, uniqueness:assembly.given, uniqueness:assembly.opens_with, uniqueness:assembly.ends_with, uniqueness:assembly.comprises, uniqueness:assembly.sequels, uniqueness:assembly.nears, uniqueness:calling_assembly.carried_by, uniqueness:calling_assembly.amounts, uniqueness:cpu.writes, uniqueness:os_assembly.performs, uniqueness:os_assembly.fulfils, uniqueness:bits.sets, uniqueness:bits.examines, uniqueness:bits.refers_to, uniqueness:bits.confirms, uniqueness:bits.lower, uniqueness:bits.upper, uniqueness:bits.results_in, uniqueness:bits.starts_from, uniqueness:bits.takes_away, uniqueness:bits.borrows, uniqueness:storage_bits.spelled_by, uniqueness:storage_bits.encoded_by, uniqueness:calling.conveys, uniqueness:calling.binds, uniqueness:calling.passes_by, uniqueness:os_calling.serves, uniqueness:cpu.executes, uniqueness:cpu.kind, uniqueness:cpu.fed, uniqueness:cpu.reads, uniqueness:cpu.meets, uniqueness:cpu.gets, uniqueness:cpu.left_by, uniqueness:cpu.placed, uniqueness:cpu.leads, uniqueness:cpu.holds, uniqueness:cpu.performs, uniqueness:assembly_executable.written, uniqueness:assembly_executable.entered, uniqueness:assembly_executable.shown_by, uniqueness:assembly_executable.borne_by, uniqueness:assembly_executable.enters_at, uniqueness:executable.wide, uniqueness:executable.carries, uniqueness:executable.bears, uniqueness:executable.aims, uniqueness:executable.measures]
 [OPEN] norm:route_told / of:72 / not_so:0 / code:nothing_seen

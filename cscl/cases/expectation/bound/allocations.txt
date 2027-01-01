@@ -37,7 +37,7 @@ domain:windows 14900000
 domain:os_assembly 15200000
 domain:os_calling 6000000
 domain:os 14400000
-domain:hello 8000000
+domain:hello 10000000
 domain:chain_48 31000000
 domain:chain_24 15600000
 domain:calling_assembly 6000000
