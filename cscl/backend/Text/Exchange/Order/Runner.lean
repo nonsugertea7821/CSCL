@@ -47,7 +47,7 @@ def readOnce (text : String) (name : Name) (keep : Option System.FilePath) : IO 
 
 /-- The backend itself, once more, for what is to be done beside something else. -/
 def again (words : List String) : IO (Array String) := do
-  let o ← IO.Process.output { cmd := (← IO.appPath).toString, args := words.toArray }
+  let o ← IO.Process.output { cmd := (← IO.appPath).toString, args := words.toArray, env := ((← ledger).map fun f => (ledgerVariable, some f.toString)).toArray }
   let all := o.stdout ++ o.stderr
   if all.isEmpty then return if o.exitCode == 0 then #[] else #[s!"[FAIL] command:{words.headD ""} / code:ended_by_the_system / exit:{o.exitCode}"]
   let said := ((if all.endsWith "\n" then (all.dropEnd 1).toString else all).splitOn "\n").toArray
@@ -55,7 +55,7 @@ def again (words : List String) : IO (Array String) := do
   return if o.exitCode ≤ 1 then said else said.push s!"[FAIL] command:{words.headD ""} / code:ended_by_the_system / exit:{o.exitCode}"
 
 /-- What it took to answer is for the one who watches over the backend, not for whoever asks: it is laid down beside what is kept. -/
-def costFile (text : String) : IO System.FilePath := return (← cacheDir) / s!"{hash text}.cost"
+def costFile (text : String) : IO System.FilePath := return (← cacheDir) / costName text
 
 /-- So many sources are read at a time, by whomever: each takes most of a gigabyte, and more of them than there are processors are not done sooner. -/
 def readAtOnce : Nat := 6
@@ -78,7 +78,11 @@ def run (text : String) (name : Name := `asked) (keep : Option System.FilePath :
   let (cost, lines) := (← withSemaphore (again (["read", f.toString, name.toString] ++ (keep.map (·.toString)).toList))).partition (·.startsWith "[COST] ")
   IO.FS.createDirAll (← cacheDir)
   atomicWrite (← costFile text) (String.join (cost.toList.map (· ++ "\n"))).toUTF8
+  charge [costName text]
   return lines
+
+/-- The answer with the cost it was read at, as it is kept. -/
+def runCharged (text : String) : IO (Array String × List String) := return (← run text, [costName text])
 
 /-- What may be allocated, for each program that is written, each domain that is read and each kind of question: so much, and so much more for each word that is read. -/
 def ceilings : IO (Array (String × Nat × Nat)) := do
@@ -108,7 +112,7 @@ def shaped (tongues sources words : List System.FilePath) (then' : String) (boun
   let laid := if sources.length < 2 then [] else ["layout.cscl", "en.lexicon", "ja.lexicon"].map fun (f : String) => layoutAt / f
   let there ← (tongues ++ sources ++ words ++ laid).mapM fun f => do
     if ← f.pathExists then return s!"there {← IO.FS.readFile f}" else return "none"
-  let said ← memoized (joinedInputs (text :: there)) none (run text)
+  let said ← memoized (joinedInputs (text :: there)) none (runCharged text)
   if bounded then return said ++ (← allocationBoundCheck #[← costFile text]) else return said
 
 /-- Holds where the cases stand against the layout: those that are there, and `more`. What is there is a part of what is asked, so that no answer is
@@ -124,7 +128,7 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let quoted (l : List String) : String := ", ".intercalate (l.map String.quote)
   let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", layoutAt / "layout.cscl", layoutAt / "en.lexicon"]
   let text := asking s!"{dictionaries "en"}#cases {quoted cases} of {quoted domains}"
-  return (← memoized (joinedInputs (text :: (← read.mapM IO.FS.readFile))) none (run text)).filter fun l => !l.startsWith "[OK] record:"
+  return (← memoized (joinedInputs (text :: (← read.mapM IO.FS.readFile))) none (runCharged text)).filter fun l => !l.startsWith "[OK] record:"
 
 /-- Holds the directories of the domains against the definitions their names are taken from: each that is defined is there, and among the domains stands
 none that is neither a domain nor defined. The layout has to tell the place it was read from: `start`. -/

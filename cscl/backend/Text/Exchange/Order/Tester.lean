@@ -128,6 +128,7 @@ where unlocked : IO (Array String) := do
   freshly place
   IO.FS.createDirAll place
   let place ← IO.FS.realPath place
+  setLedger (place / "charged")
   let files ← leanFiles "backend"
   let inTest (f : Path) := f.components.contains "Test"
   let shapes := ["texts", "shape", "comment", "shape_refused", "ends", "memory", "invariant", "outside", "moved_pair", "moved_group", "moved_turn", "breaks", "reconcile"]
@@ -141,8 +142,9 @@ where unlocked : IO (Array String) := do
     ["shape", "shape_refused", "ends", "memory", "outside"].map (nameless place) ++ (files.toList.filter inTest).map tested
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one
   let mut bad := (← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).toArray.flatten
-  -- Every answer that was given with this backend, here or before.
-  let told := ((← (← cacheDir).readDir).map (·.path)).filter (·.extension == some "cost")
+  -- Every answer that this check rests on, whether it was given here or before.
+  let told ← charged
+  if told.isEmpty then bad := bad.push "[FAIL] check:language / code:no_cost_told"
   bad := bad ++ (← allocationBoundCheck told) ++ (← costs told)
   for f in files do
     if !inTest f && (← IO.FS.readFile f).toList.any japanese then bad := bad.push s!"[FAIL] check:language / code:language_in_lean / file:{f}"

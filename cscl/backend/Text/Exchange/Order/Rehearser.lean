@@ -289,11 +289,23 @@ def cacheInvalidation (place : Path) : IO (Array String) := do
   let file := place / "reused.out"
   let made (text : String) (of : String) := do
     if ← file.pathExists then IO.FS.removeFile file
-    let _ ← memoized of file (do IO.FS.writeFile file text; return #["[INFO] made"])
+    let _ ← memoized of file (do IO.FS.writeFile file text; return (#["[INFO] made"], []))
     IO.FS.readFile file
   let key := s!"reused {(← IO.getRandomBytes 8).toUInt64LE!}"
   let (a, b, c) := (← made "one" key, ← made "two" key, ← made "two" (key ++ "1"))
-  return out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
+  out := out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
+  -- An answer that is given again is charged at what it was read at; what lies beside it in the cache, above every ceiling, is no matter of this check.
+  let (own, stray) := ("reused.cost", "stray.cost")
+  let told (name : String) : IO Bool := return (← charged).any (·.fileName == some name)
+  IO.FS.writeFile ((← cacheDir) / own) ""
+  IO.FS.writeFile ((← cacheDir) / stray) "[COST] of:ask / allocations:999999999999 / words:1\n"
+  let answer := memoized s!"{key}2" none (return (#["[INFO] made"], [own]))
+  let _ ← answer
+  if let some dir := ← ledger then IO.FS.removeFile (dir / own)
+  let _ ← answer
+  out := out.push s!"[INFO] reused:cost / told_again:{← told own} / told_of_others:{← told stray}"
+  IO.FS.removeFile ((← cacheDir) / stray)
+  return out
 
 /-- The program: written out, watched by the command, and held against what is wanted of a login; four things not seen are put in. -/
 def login (place at' : Path) : IO (Array String) := do
@@ -740,6 +752,7 @@ def misshelved (place : Path) : IO (Array String) := do
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
   let place ← IO.FS.realPath place
+  if (← ledger).isNone then setLedger (place / "charged")
   let at' ← tree place "whole"
   let of (n : String) := at' / n
   let fars := ["none", "end", "count", "under", "long", "short", "number", "home", "open", "into", "closed"]

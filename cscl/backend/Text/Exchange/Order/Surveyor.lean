@@ -25,7 +25,7 @@ def shelvings (root : System.FilePath := "..") : IO (Array String) := do
   let quoted (l : Array String) : String := ", ".intercalate (l.map String.quote).toList
   let text := asking s!"{dictionaries "en"}#shelves {quoted seen} beside {quoted beside}"
   let read ← ["layout.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (layoutAt / f)
-  return (← memoized (joinedInputs (text :: read)) none (run text)).filter fun l => !l.startsWith "[OK] record:"
+  return (← memoized (joinedInputs (text :: read)) none (runCharged text)).filter fun l => !l.startsWith "[OK] record:"
 
 /-- Holds the aims of the memory against the norms for aims. An aim is defined as the law that has its name; the record that meets it is told by the
 memory. One that was replaced is none any more. `lines`: what the norms were told of. A law witnessed by no fact is only written down; what the layout says

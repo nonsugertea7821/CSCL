@@ -93,3 +93,5 @@ stages_linked = report { because(stages_trimmed), saying(conclusion[1..] : concl
 links_kept = report { because(stages_linked), saying(evaluation { rechecks(_, model) }[1..] : evaluation { relied_by(conclusion { proved_from(_, law) }, _) }) }
 stages_wanted = interpretation { because(links_kept), saying(must(evaluation { rechecks(_, model) }[all] : evaluation { rechecks(_, model { extends(_, model) }) })) }
 stages_equal = report { because(stages_wanted), saying(model { extends(_, model) }[1..] : model { refutes[0](_, law), rechecks(evaluation, _) }) }
+trials_apart = interpretation { because(cache_wanted), saying(must(work[all] : work { disturbs[0](_, evaluation { reuses(_, cache) }) })) }
+costs_apart = report { because(trials_apart), saying(evaluation { reuses(_, cache) }[1..] : evaluation { disturbs[0](work, _) }) }
