@@ -413,7 +413,7 @@ universe u
 theorem every_nil {A : Type u} (p : A → Prop) : ∀ a ∈ ([] : List A), p a := fun _ h => nomatch h
 theorem every_cons {A : Type u} (p : A → Prop) (a : A) (l : List A) (h : p a) (k : ∀ b ∈ l, p b) : ∀ b ∈ a :: l, p b := List.forall_mem_cons.2 ⟨h, k⟩
 /-- There is nothing of the world outside that falls under it. -/
-theorem nothing_such (lines : List (Element → Element → Prop)) (laws : Laws) (ends : List (Nat × Cond × Cond)) (p : Tableau) (c : Cond)
+theorem nothing_such (lines : Trie (Element → Element → Prop)) (laws : Laws) (ends : List (Nat × Cond × Cond)) (p : Tableau) (c : Cond)
     (h : p.closes laws ends [.falls true [] 0 c] = true) (hold : ∀ l ∈ laws, (outside lines).lawful l) (typed : ∀ l ∈ ends, (outside lines).typed l)
     (x : Element) : ¬ c.said (outside lines) [] x := fun k => by
   have num (n : Nat) : (outside lines).kind ((outside lines).num n) = none := rfl

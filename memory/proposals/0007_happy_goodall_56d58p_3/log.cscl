@@ -95,3 +95,4 @@ stages_wanted = interpretation { because(links_kept), saying(must(evaluation { r
 stages_equal = report { because(stages_wanted), saying(model { extends(_, model) }[1..] : model { refutes[0](_, law), rechecks(evaluation, _) }) }
 trials_apart = interpretation { because(cache_wanted), saying(must(work[all] : work { disturbs[0](_, evaluation { reuses(_, cache) }) })) }
 costs_apart = report { because(trials_apart), saying(evaluation { reuses(_, cache) }[1..] : evaluation { disturbs[0](work, _) }) }
+laws_told_once = report { because(costs_apart), saying(conclusion { proved_from(_, law) }[1..] : conclusion { relied_by[1](_, evaluation) }) }

@@ -8,12 +8,13 @@ set_option autoImplicit false
 
 namespace Cscl.Decide
 
-/-- The world outside: the things are of the kinds they are declared of, and the lines are the morphisms. -/
-def outside (lines : List (Element → Element → Prop)) : World where
+/-- The world outside: the things are of the kinds they are declared of, and the lines are the morphisms. Each is found by the digits of its number: so to find
+one takes as many steps as the number has digits, and not as many as there are morphisms. -/
+def outside (lines : Trie (Element → Element → Prop)) : World where
   U := Element
   kind := objectOf
   num := Element.number
-  line r := lines.getD r fun _ _ => False
+  line r := (lines.get r).getD fun _ _ => False
 
 variable (W : World)
 
@@ -38,17 +39,19 @@ def few' {A : Type} (p : A → Prop) : Nat → Prop
   | 2 => ∀ a b c, p a → p b → p c → (a = b ∨ a = c) ∨ b = c
   | 3 => ∀ a b c d, p a → p b → p c → p d → ((((a = b ∨ a = c) ∨ a = d) ∨ b = c) ∨ b = d) ∨ c = d
   | n => ¬ ∃ l : List A, l.length = n + 1 ∧ l.Nodup ∧ ∀ y ∈ l, p y
-def Cond.said : Cond → List W.U → W.U → Prop
-  | .top, _, _ => True
-  | .kind k, _, x => W.kind x = k
-  | .both a b, o, x => a.said o x ∧ b.said o x
-  | .least n r u c, o, x => some' (fun y => W.told r u x y ∧ c.said (x :: o) y) n
-  | .most n r u c, o, x => few' (fun y => W.told r u x y ∧ c.said (x :: o) y) n
-  | .beside few n r u s v k c, o, x => (Cond.beside few n r u s v k c).holds W o x
-  | .tie yes r u k, o, x => match (x :: o)[k]? with
-    | some y => (match yes with | true => W.told r u x y | false => ¬ W.told r u x y)
-    | none => False
-  | .lit yes r u n, _, x => match yes with | true => W.told r u x (W.num n) | false => ¬ W.told r u x (W.num n)
+/-- It is told by the recursor itself: the kernel unfolds it for each law, and that takes less than what Lean makes of equations. -/
+noncomputable def Cond.said (c : Cond) : List W.U → W.U → Prop :=
+  Cond.rec (motive := fun _ => List W.U → W.U → Prop)
+    (fun _ _ => True)
+    (fun k _ x => W.kind x = k)
+    (fun _ _ a b o x => a o x ∧ b o x)
+    (fun n r u _ c o x => some' (fun y => W.told r u x y ∧ c (x :: o) y) n)
+    (fun n r u _ c o x => few' (fun y => W.told r u x y ∧ c (x :: o) y) n)
+    (fun few n r u s v k c _ o x => (Cond.beside few n r u s v k c).holds W o x)
+    (fun yes r u k o x => match (x :: o)[k]? with
+      | some y => (match yes with | true => W.told r u x y | false => ¬ W.told r u x y)
+      | none => False)
+    (fun yes r u n _ x => match yes with | true => W.told r u x (W.num n) | false => ¬ W.told r u x (W.num n)) c
 
 theorem some_iff {A : Type} (p : A → Prop) (n : Nat) : some' p n ↔ ∃ l : List A, l.length = n ∧ l.Nodup ∧ ∀ y ∈ l, p y := by
   match n with
@@ -83,12 +86,10 @@ theorem told_iff (num : ∀ n, W.kind (W.num n) = none) (r : Rel) (u : Bool) (x 
 theorem said_iff (num : ∀ n, W.kind (W.num n) = none) : ∀ (c : Cond) (o : List W.U) (x : W.U), c.said W o x ↔ c.holds W o x
   | .top, _, _ | .kind _, _, _ | .beside .., _, _ => Iff.rfl
   | .both a b, o, x => and_congr (said_iff num a o x) (said_iff num b o x)
-  | .least n r u c, o, x => by
-    refine (some_iff _ n).trans ?_
-    simp only [told_iff W num, said_iff num c, Cond.holds]
-  | .most n r u c, o, x => by
-    refine (few_iff _ n).trans ?_
-    simp only [told_iff W num, said_iff num c, Cond.holds]
+  | .least n r u c, o, x =>
+    (some_iff _ n).trans (exists_congr fun _ => and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => and_congr (told_iff W num r u x y) (said_iff num c (x :: o) y))
+  | .most n r u c, o, x =>
+    (few_iff _ n).trans (not_congr (exists_congr fun _ => and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun y => forall_congr' fun _ => and_congr (told_iff W num r u x y) (said_iff num c (x :: o) y)))
   | .tie yes r u k, o, x => by
     simp only [Cond.said, Cond.holds]
     cases (x :: o)[k]? with
@@ -208,7 +209,7 @@ theorem alike_iff : ∀ (n : Nat) (a b : Cond), alike n a b = true → ∀ (o : 
     exact paired_iff _ (fun c => c.holds W o x) (fun c d e => same_iff_by W (alike_iff n) c d e o x) _ _ h
 
 /-- What the ends of a morphism are is what the kernel looks for there. -/
-theorem ends_same (n : Nat) {lines : List (Element → Element → Prop)} (line : Element → Element → Prop) (a b s t : Cond) (h : andb (alike n s a) (alike n t b) = true)
+theorem ends_same (n : Nat) {lines : Trie (Element → Element → Prop)} (line : Element → Element → Prop) (a b s t : Cond) (h : andb (alike n s a) (alike n t b) = true)
     (e : ∀ x y, line x y → s.said (outside lines) [] x ∧ t.said (outside lines) [] y) (x y : Element) (l : line x y) :
     a.holds (outside lines) [] x ∧ b.holds (outside lines) [] y := by
   rw [andb_iff] at h
@@ -310,7 +311,7 @@ theorem some_told (n : Nat) (kind : Option Nat) (a b s t : Cond) (x : Nat) (h : 
   exact ⟨x, (alike_denotation num h.1 x).2 ⟨k, a⟩, (alike_denotation num h.2 x).2 ⟨k, b⟩⟩
 theorem word_told (n : Nat) (c s : Cond) (h : alike n s c = true) (x : W.U) (k : c.holds W [] x) : s.denotation (Meaning.proved W) [] x := (alike_denotation num h x).2 k
 end
-theorem outside_num (lines : List (Element → Element → Prop)) (n : Nat) : (outside lines).kind ((outside lines).num n) = none := rfl
+theorem outside_num (lines : Trie (Element → Element → Prop)) (n : Nat) : (outside lines).kind ((outside lines).num n) = none := rfl
 theorem model_num (m : Model) (n : Nat) : m.world.kind (m.world.num n) = none := by
   classical exact ite_eq_left ((number_iff _).2 (by change (2 * n + 1) % 2 = 1; omega))
 /-- One of the many that are run in one theorem. -/

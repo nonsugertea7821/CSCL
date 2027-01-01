@@ -56,6 +56,20 @@ structure Codes where
   lines : Std.HashMap Name Nat := {}
   /-- How many lines of a morphism meet at one thing at most. -/
   widths : Std.HashMap (Name × Bool) Nat := {}
+def Decide.Trie.map {A B : Type} (f : A → B) : Decide.Trie A → Decide.Trie B
+  | .leaf => .leaf
+  | .node v l r => .node (v.map f) (l.map f) (r.map f)
+/-- A map of what is told in Lean already. -/
+def trieExpr (type : Expr) : Decide.Trie Expr → Expr
+  | .leaf => mkApp (mkConst ``Decide.Trie.leaf) type
+  | .node v l r =>
+    let own := match v with | some e => mkApp2 (mkConst ``Option.some [.zero]) type e | none => mkApp (mkConst ``Option.none [.zero]) type
+    mkApp4 (mkConst ``Decide.Trie.node) type own (trieExpr type l) (trieExpr type r)
+/-- The morphisms by their numbers, and what they are in Lean: each holds of two things or not. -/
+def Codes.relations (c : Codes) : Expr × Expr :=
+  let element := mkConst ``Element
+  let relation := mkForall `x .default element (mkForall `y .default element (mkSort .zero))
+  (mkApp (mkConst ``Decide.Trie) relation, trieExpr relation (c.lines.toArray.foldl (fun (t : Decide.Trie Expr) (n, k) => t.insert k (mkConst n)) .leaf))
 /-- The number an object is declared by; 0 for what is none. -/
 def Codes.kind (c : Codes) (n : Name) : Nat := c.kinds.getD n 0
 def Codes.line (c : Codes) (n : Name) : Codes × Nat := match c.lines[n]? with
@@ -207,15 +221,13 @@ def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts wit
   let some (keep, found) := found | return none
   let core := keep.filterMap (laws[·]?)
   let element := mkConst ``Element
-  let relation := mkForall `x .default element (mkForall `y .default element (mkSort .zero))
-  let row := (codes.lines.toArray.qsort (·.2 < ·.2)).toList.map (mkConst ·.1)
   let list (type : Expr) (l : List Expr) := l.foldr (fun a l => mkApp3 (mkConst ``List.cons [.zero]) type a l) (mkApp (mkConst ``List.nil [.zero]) type)
   let name := `Cscl.Refuted
   let x := mkIdent `x
   let its ← fits t x
   let checked ← try
     let (type, value) ← liftTermElabM do
-      let lines := list relation row
+      let lines := codes.relations.2
       let pair := mkApp2 (mkConst ``Prod [.zero, .zero]) (mkConst ``Cond) (mkConst ``Cond)
       let real := mkApp (mkConst ``outside) lines
       let such ← Lean.Elab.Term.elabType (← `(∀ $x:ident, ¬ $its))
@@ -408,9 +420,8 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
   unless parted do theorem' "well_formed" (holds (mkApp (mkConst ``Model.wellFormed) model)) sure
   let formed := mkConst (name "well_formed")
   let element := mkConst ``Element
-  let relation := mkForall `x .default element (mkForall `y .default element (mkSort .zero))
-  let row := (codes.lines.toArray.qsort (·.2 < ·.2)).toList.map (mkConst ·.1)
-  define (name "lines") (mkApp (mkConst ``List [.zero]) relation) (row.foldr (fun a l => mkApp3 (mkConst ``List.cons [.zero]) relation a l) (mkApp (mkConst ``List.nil [.zero]) relation))
+  let (relations, row) := codes.relations
+  define (name "lines") relations row
   let lines := mkConst (name "lines")
   -- What the words mean is taken from the dictionary, so that what is proved is of what stands there. In the model, what a thing is and which number comes next is told by the model.
   let meaningIn (n : String) (world : Expr) (inside : Bool) : CommandElabM Expr := do
@@ -546,26 +557,36 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
     let part := sorted.extract (i * lawsAtOnce) ((i + 1) * lawsAtOnce)
     let of (k : Option Nat) : List Law := (part.filter (·.kind == k)).toList.map (·.law)
     let kinds := (part.toList.filterMap (·.kind)).eraseDups
-    let (kindly, numbers) := (kinds.foldl (init := Decide.Trie.leaf) fun t k => t.insert k (of (some k)), of none)
-    let (run, numbers') := (toExpr kindly, toExpr numbers)
+    let (kindly, numbers) := (kinds.foldl (init := Decide.Trie.leaf) fun t k => t.insert k k, of none)
+    -- The laws of one kind are told once, by a name: each of them is told with all of its kind, and to go through these for each would grow with the square of how many there are.
+    let laws' := mkApp (mkConst ``List [.zero]) (mkConst ``Law)
+    let mut listsOf : List (Option Nat × Expr) := []
+    let whole := kinds.map fun k => (k, toExpr (of (some k)))
+    for (k, l) in whole do
+      let n := name (if fault matches some .law | some .case then s!"these_{i}_{k}_fault" else s!"these_{i}_{k}")
+      define n laws' l
+      listsOf := (some k, mkConst n) :: listsOf
+    let numbers' := toExpr numbers
+    -- What the kernel runs has them as they stand: a name would be looked up again at each thing of the model.
+    let these := name (if fault matches some .law | some .case then s!"laws_{i}_fault" else s!"laws_{i}")
+    let inFull := trieExpr laws' (kindly.map fun k => (whole.lookup k).getD numbers')
+    define these (toTypeExpr (Decide.Trie (List Law))) inFull
+    let run := mkConst these
     let own := name s!"passes_{i}"
     -- What the laws say of the world of the model, by `passes_told`.
     if parted then
-      let these := name (if fault matches some .law | some .case then s!"laws_{i}_fault" else s!"laws_{i}")
-      define these (toTypeExpr (Decide.Trie (List Law))) run
-      let run := mkConst these
       theorem' s!"cases_{i}" (holds (mkApp3 (mkConst ``casesIn) width listed run)) sure
-      let passed ← runEach s!"passes_{i}" fun p a => mkAppN (mkConst ``passesIn) #[width, modelOf a, p, shownOf a, run]
+      let passed ← runEach s!"passes_{i}" fun p a => mkAppN (mkConst ``passesIn) #[width, modelOf a, p, shownOf a, inFull]
       byOne s!"told_{i}" (mkAppN (mkConst ``pieces_laws) #[width, listed, fine, run, mkConst (name s!"cases_{i}"), passed])
     else
-      theorem' s!"passes_{i}" (holds (mkApp3 (mkConst ``passes) model run numbers')) sure
+      theorem' s!"passes_{i}" (holds (mkApp3 (mkConst ``passes) model inFull numbers')) sure
       byOne s!"told_{i}" (mkAppN (mkConst ``passes_told) #[model, run, numbers', formed, mkConst own])
     let told := mkConst (name s!"told_{i}")
     let mut places : Std.HashMap (Option Nat) Nat := {}
     for (l, j) in part.zipIdx do
       let at' := places.getD l.kind 0
       places := places.insert l.kind (at' + 1)
-      let its := toExpr (of l.kind)
+      let its := (listsOf.lookup l.kind).getD numbers'
       let some' (type e : Expr) := mkApp2 (mkConst ``Option.some [.zero]) type e
       let same (type e : Expr) := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkApp (mkConst ``Option [.zero]) type) (some' type e)
       let law := toExpr l.law
