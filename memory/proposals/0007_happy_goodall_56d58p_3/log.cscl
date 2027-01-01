@@ -118,3 +118,6 @@ attained_checked = report { because(attained_judged), saying(record { meeting(_,
 vacuity_feared = interpretation { because(attained_judged), saying(must(law[all] : law { exhibits(example, _) })) }
 vacuity_told = aim { because(vacuity_feared), saying(must(law[all] : law { exhibits(example, _) })) }
 vacuity_searched = report { because(vacuity_told), saying(law[1..] : law { exhibits[0](example, _) }) }
+example_apart = interpretation { because(vacuity_feared), saying(must(example[all] : example { exhibits[..1](_, law) })) }
+vacuity_shown = report { because(vacuity_told), meeting(vacuity_told), saying(law[1..] : law { exhibits(example, _) }) }
+reading_unscaled = report { because(vacuity_told), saying(quantity { incurs(evaluation, _) }[1..] : quantity { rated_by[0](_, coefficient) }) }

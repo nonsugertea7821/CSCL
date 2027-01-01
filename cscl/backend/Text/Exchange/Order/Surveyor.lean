@@ -27,6 +27,50 @@ def shelvings (root : System.FilePath := "..") : IO (Array String) := do
   let read ← ["layout.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (layoutAt / f)
   return (← memoized (joinedInputs (text :: read)) none (runCharged text)).filter fun l => !l.startsWith "[OK] record:"
 
+/-- The examples, each on a line after its law, and on the same line of the other file whether the law is so in it. -/
+def examplesAt : System.FilePath := "cases" / "input" / "unit" / "examples.txt"
+def verdictsAt : System.FilePath := "cases" / "expectation" / "exact" / "unit" / "examples.txt"
+
+def keptExamples : IO (Array String) := do
+  let (given, wanted) := (← IO.FS.lines examplesAt, ← IO.FS.lines verdictsAt)
+  return (Array.range (max given.size wanted.size)).map fun i =>
+    let (law, things) := match (given[i]?.getD "").splitOn " " with | l :: rest => (l, rest) | [] => ("", [])
+    let (of, way) := match (wanted[i]?.getD "").splitOn " " with | [l, w] => (l, w) | _ => ("", "")
+    " ".intercalate (law :: (if law == of then way else "told_of_another") :: things)
+
+/-- Holds the examples that were written down against the laws that the tool holds something against. `others`: laws that stand elsewhere, by their domain. -/
+def examples (others : List (String × System.FilePath) := []) : IO (Array String) := do
+  let kept ← keptExamples
+  let tasks ← enforced.mapM fun d => IO.asTask do
+    let own := kept.filterMap fun l => (l.dropPrefix? s!"{d}.").map (·.toString)
+    against "examples" d own ((others.find? (·.1 == d)).map (·.2))
+  return ((← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).zip enforced).toArray.flatMap fun (said, d) => said.map fun l => l.replace " example:" s!" example:{d}."
+
+/-- The examples as facts: which law each is of, whether the tool takes it as it was written down, and which conditions are not so in it. They are made
+from the laws alone, and no technique looks for a path without an end. -/
+def illustrated (said : Array String) : Array String := Id.run do
+  let mut told := #["thing technique:examples technique"]
+  for (l, n) in said.zipIdx do
+    let after (w : String) := ((l.splitOn w)[1]?.map fun r => (r.splitOn " ").headD "").filter (!·.isEmpty)
+    for (way, tie) in [("illustrates", "accepts"), ("violates", "rejects")] do if let some law := after s!" / {way}:" then
+      told := told ++ #[s!"thing example:{n} case", s!"line {way} example:{n} law:{law}"]
+      if !failed l then told := told.push s!"line {tie} tool example:{n}"
+    if let some row := (l.splitOn " / lacks:[")[1]? then for k in ((row.dropEnd 1).toString.splitOn ", ") do if !k.isEmpty then
+      told := told ++ #[s!"thing condition:{n}:{k} condition", s!"line lacks example:{n} condition:{n}:{k}"]
+  return told
+
+/-- Writes down the examples of the laws that have none. Those of a law that is another than it was stay as they are, until a person takes them away. -/
+def exemplify : IO (Array String) := do
+  let said ← examples
+  let new := said.filterMap fun l => match l.splitOn " / code:not_written_down / made:\"" with
+    | [a, b] => some ((((a.splitOn " example:").getLastD "").splitOn ".").headD "" ++ "." ++ (b.dropEnd 1).toString) | _ => none
+  let kept ← keptExamples
+  let all := (kept ++ new).toList.map (·.splitOn " ")
+  let lay (f : System.FilePath) (l : List (List String)) : IO Unit := IO.FS.writeFile f ("\n".intercalate (l.map (" ".intercalate ·)) ++ "\n")
+  lay examplesAt (all.map fun l => l.take 1 ++ l.drop 2)
+  lay verdictsAt (all.map (·.take 2))
+  return (said.filter fun l => failed l && !(l.splitOn "code:not_written_down").length > 1).push s!"[OK] command:examples / added:{new.size} / kept:{kept.size}"
+
 /-- What a record names by a morphism. -/
 def namedBy (w : String) : List String → List String
   | a :: "(" :: b :: rest => if a == w then b :: namedBy w rest else namedBy w ("(" :: b :: rest)
@@ -85,7 +129,7 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
   unless lines.isEmpty do
     told := told ++ #["thing criterion criterion", "line graduates_by language criterion"]
     for (n, _) in lines do told := told ++ #[s!"thing stipulated:{bareName n} report", s!"line stipulates criterion stipulated:{bareName n}"]
-  against "facts" "agenda" told
+  against "facts" "agenda" (told ++ illustrated (← examples))
 
 /-- What of the domains of a library is seen from their names, their places and the words they use. A domain presumes a processor if it is `cpu` or
 `assembly`, or draws on one that does, over however many steps; that of a kernel has the name of the directory it stands in, in `os` or below. -/

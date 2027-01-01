@@ -4,6 +4,7 @@
 - セッション開始のフックが、カノンと、まだ果たされていない目標（`open_aim`）を出す。フックが働いていないときは、`memory/canon.cscl` を読み、`sh cscl/run.sh memory` を実行する。
 - 人の発言を受けたら、その理解を `interpretation` で、作業をしたら、その内容を `report` で、自分の PR のディレクトリ（`memory/proposals/番号_ブランチ名/`）の `log.cscl` に足す。`memory/log.cscl` には足さない。新しい語は、同じディレクトリの `words.en.cscl` と `words.ja.cscl` に書く。書くには `sh cscl/run.sh note 種類 名前 根拠 "英語の文"` を使う。目標を果たした報告には `meeting(目標)` を付ける。`note` は、足す場所を自分で選ぶ。新しい `object`・`morphism` の行は末尾でなく `log.cscl` の冒頭（宣言の並びの最後）に入れる。終わりのフックが確かめる。
 - 作業の順番・設計の決定・分かった問題は、自然言語のメモにせず、初めから CSCL で書く。順番は `domain/backend/requirement/feature/feature.cscl` に置く。未達の目標がそこ（`…_feature`）に無いと、検査がエラーにする。設計の細かい条件は、その目標と同じ領域に `must` で、名前を目標の名前で始めて置く（`outcome_told` なら `outcome_…`）。達成したかどうかは検査が決める: 事実がすべて合ったのに `must` が残っていても、`must` が残ったまま達成と書いても、エラーになる。
+- バックエンドの領域に法則を足したら `sh cscl/run.sh examples new` で例を書き出す（例は `cscl/cases/input/unit/examples.txt`、満たすか破れるかは `cscl/cases/expectation/exact/unit/examples.txt` の同じ行）。法則ごとに、満たす例 1 つと、条件を 1 つずつ破る例がある。法則を変えると古い例との食い違いがエラーになる。弱めていないことを確かめてから、その法則の行だけを両方から消して書き出し直す。
 - 発言の原文は、リポジトリに入れない（公開されているため）。
 - push の前に `sh .claude/hooks/cscl.sh check` を通す。main への push・マージ・強制 push は、人がする。
 - コミットの 1 行目は、コマンドの出力と同じ形の英語にする: `[BREAKING|EXTENDING|KEEPING] of:対象 / key:value / key:[a, b]`。保証が減る変更と、通っていたものが断られる変更は `BREAKING`。記憶は、それを生んだ変更と同じコミットに入れる。push のときにフックが形を確かめる。ライブラリと配置の規範については、種類が実際の変更より弱くないかも確かめる（`sh cscl/run.sh compare origin/main library`）。

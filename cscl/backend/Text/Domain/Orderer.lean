@@ -1,5 +1,6 @@
 import Text.Domain
 import Text.Domain.Placer
+import Text.Domain.Illustrator
 
 /-! Takes a directory and gives the domains it needs, those that rest on nothing first. -/
 

@@ -101,9 +101,9 @@ def load (place : System.FilePath) (tongue asked : String) (out : Option System.
   if needed.isEmpty then return (← work).1 else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
 
 /-- Has what was seen held against the norms of a domain of the backend. -/
-def against (command domain : String) (lines : Array String) : IO (Array String) := do
+def against (command domain : String) (lines : Array String) (other : Option System.FilePath := none) : IO (Array String) := do
   IO.FS.createDirAll (← cacheDir)
-  let norms := layoutAt.parent.getD "." / domain
+  let norms := other.getD (layoutAt.parent.getD "." / domain)
   let told := "\n".intercalate lines.toList ++ "\n"
   let file := (← cacheDir) / s!"seen_{hash told}.txt"
   atomicWrite file told.toUTF8

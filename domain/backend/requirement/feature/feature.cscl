@@ -8,9 +8,9 @@ deliberated_with = morphism(feature, human)
 approves = morphism(human, feature)
 issues = morphism(human, release)
 
-partition_feature = feature { ensues[0](_, feature), needed_for(_, release) }
-vacuity_feature = feature { ensues(_, partition_feature), needed_for(_, release) }
-outcome_feature = feature { ensues(_, vacuity_feature), needed_for(_, release) }
+vacuity_feature = feature { ensues[0](_, feature), needed_for(_, release) }
+partition_feature = feature { ensues(_, vacuity_feature), needed_for(_, release) }
+outcome_feature = feature { ensues(_, partition_feature), needed_for(_, release) }
 borrowing_feature = feature { ensues(_, outcome_feature), needed_for(_, release) }
 sharing_feature = feature { ensues(_, borrowing_feature), needed_for(_, release) }
 register_feature = feature { ensues(_, sharing_feature), needed_for(_, release) }

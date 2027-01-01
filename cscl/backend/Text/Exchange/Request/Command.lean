@@ -39,6 +39,14 @@ elab "#shelves " cs:str,* &" beside " ds:str,* : command =>
 elab "#facts " f:str " by " d:str : command => do
   factsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
 
+/-- Holds the examples that stand in a file, each on a line, against the laws in a directory. -/
+elab "#examples " f:str " by " d:str : command => do
+  let lines := (← IO.FS.lines f.getString).filter (!·.isEmpty)
+  let (book, rules) ← normsAt d.getString
+  let started ← allocations
+  examplesHeld d.getString book rules lines
+  logInfo m!"[COST] of:examples / allocations:{(← allocations) - started} / words:{rules.size}"
+
 /-- Holds the laws that stand in a file, each on a line, against the norms in a directory. -/
 elab "#renamings " f:str " by " d:str : command => do
   renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))

@@ -36,6 +36,7 @@ stager     = part { takes(statement), takes(model), gives(model) }
 equator  = part { takes(model), takes(proposition), gives(reason) }
 refuter  = part { takes(model), takes[2..](proposition), gives(reason) }
 sampler  = part { takes(statement), gives[2..](model) }
+exemplifier = part { takes(statement), gives[2..](model), takes[0](model) }
 joiner   = part { takes[2..](statement), gives(model) }
 denier   = part { takes(statement), gives(model { meets[0](statement) }) }
 observer = part { takes[1](statement), gives(model) }
@@ -59,6 +60,7 @@ definer  = part { takes(source), gives(word) }
 orderer = part { takes(source), gives(domain) }
 placer  = part { takes(domain), gives(refusal) }
 renamer = part { takes[2..](domain), gives(refusal) }
+illustrator = part { takes(domain), takes(model), gives(refusal) }
 
 asker     = part { takes(request), gives(text) }
 explainer = part { takes(request), gives(reason) }

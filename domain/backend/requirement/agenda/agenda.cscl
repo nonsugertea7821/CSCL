@@ -33,9 +33,9 @@ credited_told = aim { defined_as(_, law { demands[0](language, _) }) }[all] : me
 details_told = met[all] : met { defined_as[0](_, law { refines(demanded, _) }) }
 criterion_kept = must(report { meets(_, aim) }[all] : report { loosens[0](_, criterion) })
 
-vacuity_told = must(law { defined_as(aim, _) }[all] : law { illustrates(case, _), violates(case, _) })
-vacuity_accepted = must(case { illustrates(_, law) }[all] : case { accepts(command, _) })
-vacuity_rejected = must(case { violates(_, law) }[all] : case { rejects(command, _) })
-vacuity_single = must(case { violates(_, law) }[all] : case { lacks[1](_, condition) })
-vacuity_kept = must(case[all] : case { regenerates[0](command, _) })
-vacuity_us8612905 = must(technique[all] : technique { probes[0](_, path) })
+vacuity_told = law { defined_as(aim, _) }[all] : law { illustrates(case, _), violates(case, _) }
+vacuity_accepted = case { illustrates(_, law) }[all] : case { accepts(command, _) }
+vacuity_rejected = case { violates(_, law) }[all] : case { rejects(command, _) }
+vacuity_single = case { violates(_, law) }[all] : case { lacks[1](_, condition) }
+vacuity_kept = case[all] : case { regenerates[0](command, _) }
+vacuity_us8612905 = technique[all] : technique { probes[0](_, path) }

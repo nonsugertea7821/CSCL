@@ -101,12 +101,12 @@ error: [FAIL] norm:nested_told / of:5 / not_so:1 / such_as:[directory:stray]
 error: [FAIL] norm:import_told / of:3 / not_so:1 / such_as:[domain/box/box.cscl:4]
 error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box.cscl:3]
 error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
-[OK] norm:clock_told / of:92 / not_so:0
-[OK] norm:backend_parted / of:74 / not_so:0
+[OK] norm:clock_told / of:94 / not_so:0
+[OK] norm:backend_parted / of:76 / not_so:0
 [OK] norm:trial_told / of:68 / not_so:0
 [OK] norm:shelf_told / of:2 / holding:20
 error: [FAIL] norm:shelf_told / of:2 / not_so:1 / such_as:[requirement]
-[OK] cases:110 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:112 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
@@ -560,13 +560,31 @@ error: [FAIL] norm:bits.one_outcome / of:[bits.confirms] / code:does_not_follow 
 [INFO] indeterminate:without_one_pad
 error: [FAIL] norm:bits.one_outcome / of:[bits.confirms] / code:not_seen_to_follow
 [INFO] unplanned:without_borrowing_feature
-error: [FAIL] norm:features_told / of:51 / not_so:1 / such_as:[aim:borrowing_told]
+error: [FAIL] norm:features_told / of:50 / not_so:1 / such_as:[aim:borrowing_told]
 [INFO] undetailed:outcome_told
 error: [FAIL] norm:released_told / of:1 / not_so:1 / such_as:[outcome_told]
 error: [FAIL] norm:details_told / of:1 / not_so:1 / such_as:[outcome_told]
 [INFO] overdue:[mutation_us10296330, outcome_told]
 error: [FAIL] norm:fulfilled_told / of:1 / not_so:1 / such_as:[law:mutation_us10296330]
 [OK] norm:fulfilled_told / of:0 / not_so:0
+[INFO] vacuous:weakened
+error: [FAIL] example:agenda.fulfilled_told / code:another_one / made:"fulfilled_told illustrates 0:law 1:fact 2:fact satisfies:1:0 witnesses:2:0"
+error: [FAIL] example:agenda.fulfilled_told / code:another_one / made:"fulfilled_told violates 0:law 1:fact 2:fact 3:language satisfies:1:0 witnesses:2:0 demands:3:0"
+error: [FAIL] example:agenda.fulfilled_told / code:asks_for_more / illustrates:fulfilled_told / of:"fulfilled_told illustrates 0:law 1:fact satisfies:1:0"
+error: [FAIL] example:agenda.fulfilled_told / code:asks_for_less / violates:fulfilled_told / of:"fulfilled_told violates 0:law 1:fact 2:language satisfies:1:0 demands:2:0"
+[INFO] vacuous:shortened
+error: [FAIL] example:agenda.vacuity_told / code:another_one / made:"vacuity_told illustrates 0:law 1:aim 2:case defined_as:1:0 illustrates:2:0"
+error: [FAIL] example:agenda.vacuity_told / code:another_one / made:"vacuity_told violates 0:law 1:aim defined_as:1:0"
+error: [FAIL] example:agenda.vacuity_told / code:asks_for_less / violates:vacuity_told / of:"vacuity_told violates 0:law 1:aim 2:case defined_as:1:0 illustrates:2:0"
+[INFO] vacuous:unfulfillable
+error: file:agenda.cscl / line:32 / [FAIL] record:told_never / code:contradicts / of:[]
+[INFO] vacuous:unbreakable
+error: [FAIL] example:agenda.told_again / code:nothing_breaks / condition:0
+error: [FAIL] example:agenda.told_again / code:not_written_down / made:"told_again illustrates 0:law 1:fact satisfies:1:0"
+[INFO] example:partition.carried / code:implied / condition:1
+[INFO] example:verification.search_told / code:implied / condition:1
+[INFO] example:application.spreadsheet_told / code:implied / condition:1
+[INFO] examples:436
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:329 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
 [INFO] program:untold / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:331 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
@@ -669,9 +687,9 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:outcome_told / of:106 / not_so:105 / such_as:[uniqueness:assembly.begins_at, uniqueness:assembly.expects, uniqueness:assembly.supplies, uniqueness:assembly.fills, uniqueness:assembly.awaits, uniqueness:assembly.judges, uniqueness:assembly.denies, uniqueness:assembly.lands, uniqueness:assembly.piece_of, uniqueness:assembly.starts, uniqueness:assembly.stops, uniqueness:assembly.takes, uniqueness:assembly.given, uniqueness:assembly.opens_with, uniqueness:assembly.ends_with, uniqueness:assembly.comprises, uniqueness:assembly.sequels, uniqueness:assembly.nears, uniqueness:calling_assembly.carried_by, uniqueness:calling_assembly.amounts, uniqueness:cpu.writes, uniqueness:os_assembly.performs, uniqueness:os_assembly.fulfils, uniqueness:bits.sets, uniqueness:bits.examines, uniqueness:bits.refers_to, uniqueness:bits.pads_with, uniqueness:bits.lower, uniqueness:bits.upper, uniqueness:bits.results_in, uniqueness:bits.starts_from, uniqueness:bits.takes_away, uniqueness:bits.borrows, uniqueness:storage_bits.spelled_by, uniqueness:storage_bits.encoded_by, uniqueness:calling.conveys, uniqueness:calling.binds, uniqueness:calling.passes_by, uniqueness:os_calling.serves, uniqueness:cpu.executes, uniqueness:cpu.kind, uniqueness:cpu.fed, uniqueness:cpu.reads, uniqueness:cpu.meets, uniqueness:cpu.gets, uniqueness:cpu.left_by, uniqueness:cpu.placed, uniqueness:cpu.leads, uniqueness:cpu.holds, uniqueness:cpu.performs, uniqueness:assembly_executable.written, uniqueness:assembly_executable.entered, uniqueness:assembly_executable.shown_by, uniqueness:assembly_executable.borne_by, uniqueness:assembly_executable.enters_at, uniqueness:executable.wide, uniqueness:executable.carries, uniqueness:executable.bears, uniqueness:executable.aims, uniqueness:executable.measures]
 [OPEN] norm:route_told / of:72 / not_so:0 / code:nothing_seen
 [OPEN] norm:shield_told / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:derived_told / of:54 / not_so:54 / such_as:[quantity:hello_linux:0, quantity:hello_windows:1, quantity:domain:program:2, quantity:domain:assembly:3, quantity:domain:assembly_executable:4, quantity:domain:pair:5, quantity:domain:cpu_assembly:6, quantity:domain:login_system:7, quantity:domain:shop:8, quantity:domain:lean:9, quantity:domain:cpu:10, quantity:domain:echo:11, quantity:domain:tell:12, quantity:domain:executable_portable:13, quantity:domain:hello_windows:14, quantity:domain:assembly_linux:15, quantity:domain:assembly_windows:16, quantity:domain:hello_assembly:17, quantity:domain:os_windows:18, quantity:domain:other:19, quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:ask:23, quantity:fit:24, quantity:why:25, quantity:settle:26, quantity:write:27, quantity:reconcile:28, quantity:reconcile_twice:29, quantity:domain:jumps_2:30, quantity:domain:jumps_4:31, quantity:domain:jumps_8:32, quantity:domain:hello_linux:33, quantity:domain:executable_linux:34, quantity:domain:os_linux:35, quantity:domain:windows:36, quantity:domain:os_assembly:37, quantity:domain:os_calling:38, quantity:domain:os:39, quantity:domain:hello:40, quantity:domain:chain_48:41, quantity:domain:chain_24:42, quantity:domain:calling_assembly:43, quantity:domain:chain_12:44, quantity:domain:bits:45, quantity:domain:parts_2:46, quantity:domain:parts_4:47, quantity:domain:parts_8:48, quantity:domain:crossed:49, quantity:domain:returned:50, quantity:domain:returned_8:51, quantity:domain:repeated:52, quantity:domain:unmarked:53]
-[OPEN] norm:growth_told / of:11 / not_so:5 / such_as:[quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:reconcile:28, quantity:reconcile_twice:29]
-[OPEN] norm:ceiling_told / of:54 / not_so:54 / such_as:[ceiling:hello_linux:0, ceiling:hello_windows:1, ceiling:domain:program:2, ceiling:domain:assembly:3, ceiling:domain:assembly_executable:4, ceiling:domain:pair:5, ceiling:domain:cpu_assembly:6, ceiling:domain:login_system:7, ceiling:domain:shop:8, ceiling:domain:lean:9, ceiling:domain:cpu:10, ceiling:domain:echo:11, ceiling:domain:tell:12, ceiling:domain:executable_portable:13, ceiling:domain:hello_windows:14, ceiling:domain:assembly_linux:15, ceiling:domain:assembly_windows:16, ceiling:domain:hello_assembly:17, ceiling:domain:os_windows:18, ceiling:domain:other:19, ceiling:read:20, ceiling:read_twice:21, ceiling:list:22, ceiling:ask:23, ceiling:fit:24, ceiling:why:25, ceiling:settle:26, ceiling:write:27, ceiling:reconcile:28, ceiling:reconcile_twice:29, ceiling:domain:jumps_2:30, ceiling:domain:jumps_4:31, ceiling:domain:jumps_8:32, ceiling:domain:hello_linux:33, ceiling:domain:executable_linux:34, ceiling:domain:os_linux:35, ceiling:domain:windows:36, ceiling:domain:os_assembly:37, ceiling:domain:os_calling:38, ceiling:domain:os:39, ceiling:domain:hello:40, ceiling:domain:chain_48:41, ceiling:domain:chain_24:42, ceiling:domain:calling_assembly:43, ceiling:domain:chain_12:44, ceiling:domain:bits:45, ceiling:domain:parts_2:46, ceiling:domain:parts_4:47, ceiling:domain:parts_8:48, ceiling:domain:crossed:49, ceiling:domain:returned:50, ceiling:domain:returned_8:51, ceiling:domain:repeated:52, ceiling:domain:unmarked:53]
+[OPEN] norm:derived_told / of:55 / not_so:55 / such_as:[quantity:hello_linux:0, quantity:hello_windows:1, quantity:domain:program:2, quantity:domain:assembly:3, quantity:domain:assembly_executable:4, quantity:domain:pair:5, quantity:domain:cpu_assembly:6, quantity:domain:login_system:7, quantity:domain:shop:8, quantity:domain:lean:9, quantity:domain:cpu:10, quantity:domain:echo:11, quantity:domain:tell:12, quantity:domain:executable_portable:13, quantity:domain:hello_windows:14, quantity:domain:assembly_linux:15, quantity:domain:assembly_windows:16, quantity:domain:hello_assembly:17, quantity:domain:os_windows:18, quantity:domain:other:19, quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:ask:23, quantity:fit:24, quantity:why:25, quantity:settle:26, quantity:write:27, quantity:reconcile:28, quantity:reconcile_twice:29, quantity:domain:jumps_2:30, quantity:domain:jumps_4:31, quantity:domain:jumps_8:32, quantity:domain:hello_linux:33, quantity:domain:executable_linux:34, quantity:domain:os_linux:35, quantity:domain:windows:36, quantity:domain:os_assembly:37, quantity:domain:os_calling:38, quantity:domain:os:39, quantity:domain:hello:40, quantity:domain:chain_48:41, quantity:domain:chain_24:42, quantity:domain:calling_assembly:43, quantity:domain:chain_12:44, quantity:domain:bits:45, quantity:domain:parts_2:46, quantity:domain:parts_4:47, quantity:domain:parts_8:48, quantity:domain:crossed:49, quantity:domain:returned:50, quantity:domain:returned_8:51, quantity:domain:repeated:52, quantity:domain:unmarked:53, quantity:examples:54]
+[OPEN] norm:growth_told / of:12 / not_so:6 / such_as:[quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:reconcile:28, quantity:reconcile_twice:29, quantity:examples:54]
+[OPEN] norm:ceiling_told / of:55 / not_so:55 / such_as:[ceiling:hello_linux:0, ceiling:hello_windows:1, ceiling:domain:program:2, ceiling:domain:assembly:3, ceiling:domain:assembly_executable:4, ceiling:domain:pair:5, ceiling:domain:cpu_assembly:6, ceiling:domain:login_system:7, ceiling:domain:shop:8, ceiling:domain:lean:9, ceiling:domain:cpu:10, ceiling:domain:echo:11, ceiling:domain:tell:12, ceiling:domain:executable_portable:13, ceiling:domain:hello_windows:14, ceiling:domain:assembly_linux:15, ceiling:domain:assembly_windows:16, ceiling:domain:hello_assembly:17, ceiling:domain:os_windows:18, ceiling:domain:other:19, ceiling:read:20, ceiling:read_twice:21, ceiling:list:22, ceiling:ask:23, ceiling:fit:24, ceiling:why:25, ceiling:settle:26, ceiling:write:27, ceiling:reconcile:28, ceiling:reconcile_twice:29, ceiling:domain:jumps_2:30, ceiling:domain:jumps_4:31, ceiling:domain:jumps_8:32, ceiling:domain:hello_linux:33, ceiling:domain:executable_linux:34, ceiling:domain:os_linux:35, ceiling:domain:windows:36, ceiling:domain:os_assembly:37, ceiling:domain:os_calling:38, ceiling:domain:os:39, ceiling:domain:hello:40, ceiling:domain:chain_48:41, ceiling:domain:chain_24:42, ceiling:domain:calling_assembly:43, ceiling:domain:chain_12:44, ceiling:domain:bits:45, ceiling:domain:parts_2:46, ceiling:domain:parts_4:47, ceiling:domain:parts_8:48, ceiling:domain:crossed:49, ceiling:domain:returned:50, ceiling:domain:returned_8:51, ceiling:domain:repeated:52, ceiling:domain:unmarked:53, ceiling:examples:54]
 [OPEN] norm:outcome_excepted / of:105 / not_so:105 / such_as:[assembly.begins_at, assembly.expects, assembly.supplies, assembly.fills, assembly.awaits, assembly.judges, assembly.denies, assembly.lands, assembly.piece_of, assembly.starts, assembly.stops, assembly.takes, assembly.given, assembly.opens_with, assembly.ends_with, assembly.comprises, assembly.sequels, assembly.nears, calling_assembly.carried_by, calling_assembly.amounts, cpu.writes, os_assembly.performs, os_assembly.fulfils, bits.sets, bits.examines, bits.refers_to, bits.pads_with, bits.lower, bits.upper, bits.results_in, bits.starts_from, bits.takes_away, bits.borrows, storage_bits.spelled_by, storage_bits.encoded_by, calling.conveys, calling.binds, calling.passes_by, os_calling.serves, cpu.executes, cpu.kind, cpu.fed, cpu.reads, cpu.meets, cpu.gets, cpu.left_by, cpu.placed, cpu.leads, cpu.holds, cpu.performs, assembly_executable.written, assembly_executable.entered, assembly_executable.shown_by, assembly_executable.borne_by, assembly_executable.enters_at, executable.wide, executable.carries, executable.bears, executable.aims, executable.measures]
 [OPEN] norm:outcome_unknown / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:outcome_explained / of:0 / not_so:0 / code:nothing_seen
@@ -715,27 +733,27 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:free_text / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
 [OPEN] norm:self_built / of:2 / not_so:2 / such_as:[tool:backend, tool:tool]
 [OPEN] norm:failure_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:features_told / of:51 / not_so:0
-[OK] norm:orderly_told / of:0 / not_so:0
+[OK] norm:features_told / of:50 / not_so:0
+[OK] norm:orderly_told / of:1 / not_so:0
 [OPEN] norm:agreed_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:issued_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:codifying_told / of:37 / not_so:0
+[OK] norm:codifying_told / of:38 / not_so:0
 [OPEN] norm:all_checkable / of:88 / not_so:21 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due]
 [OK] norm:graduation_told / of:1 / not_so:0
 [OK] norm:fulfilled_told / of:0 / not_so:0
-[OK] norm:released_told / of:37 / not_so:0
-[OK] norm:credited_told / of:37 / not_so:0
-[OK] norm:details_told / of:37 / not_so:0
-[OPEN] norm:criterion_kept / of:37 / not_so:0 / code:nothing_seen
-[OPEN] norm:vacuity_told / of:88 / not_so:88 / such_as:[law:library_told, law:choice_told, law:posit_told, law:rival_told, law:restating_told, law:codifying_told, law:graduation_told, law:vacuity_told, law:borrowing_told, law:kernel_told, law:byte_told, law:seam_told, law:nested_told, law:import_told, law:nesting_told, law:sequence_told, law:dictionary_told, law:clock_told, law:backend_parted, law:trial_told, law:manifest_told, law:manifest_bare, law:ties_told, law:file_told, law:attested_told, law:cases_told, law:equal_told, law:false_told, law:core_told, law:unobserved_told, law:suppose_told, law:clash_told, law:run_told, law:runs_agreed, law:cost_told, law:partition_told, law:change_told, law:change_runs, law:command_bytes, law:place_safe, law:order_told, law:processor_told, law:relay_told, law:border_told, law:bits_told, law:machine_told, law:register_told, law:sharing_told, law:supplier_told, law:title_told, law:twin_told, law:usual_told, law:type_told, law:axis_told, law:example_told, law:idle_told, law:checker_told, law:search_told, law:layers_told, law:delta_due]
-[OPEN] norm:vacuity_accepted / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:vacuity_rejected / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:vacuity_single / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:vacuity_kept / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:vacuity_us8612905 / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:released_told / of:38 / not_so:0
+[OK] norm:credited_told / of:38 / not_so:0
+[OK] norm:details_told / of:38 / not_so:0
+[OPEN] norm:criterion_kept / of:38 / not_so:0 / code:nothing_seen
+[OK] norm:vacuity_told / of:88 / not_so:0
+[OK] norm:vacuity_accepted / of:160 / not_so:0
+[OK] norm:vacuity_rejected / of:276 / not_so:0
+[OK] norm:vacuity_single / of:276 / not_so:0
+[OK] norm:vacuity_kept / of:436 / not_so:0
+[OK] norm:vacuity_us8612905 / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
 error: [FAIL] norm:clock_told / of:7 / not_so:1
-error: [FAIL] norm:backend_parted / of:74 / not_so:74
+error: [FAIL] norm:backend_parted / of:76 / not_so:76
 error: [FAIL] norm:trial_told / of:2 / not_so:1
 error: [FAIL] norm:graduation_told / of:1 / not_so:1
 error: [FAIL] norm:manifest_told / of:2 / not_so:1 / such_as:[program:13]

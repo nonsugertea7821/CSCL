@@ -724,6 +724,30 @@ def undetailed (place : Path) : IO (Array String) := do
   IO.FS.writeFile log "outcome_told = aim { because(wanted) }\nhasty = report { because(outcome_told), meeting(outcome_told) }\n"
   return #["[INFO] undetailed:outcome_told"] ++ (← aims (some [log])).filter fun l => has l "norm:details_told" || has l "norm:released_told"
 
+/-- A law that asks for less than it did, one that nothing falls under, and one that nothing can break are each told of; what was written down stays. -/
+def vacuous (place : Path) : IO (Array String) := do
+  let own := layoutAt.parent.getD "." / "agenda"
+  let text ← IO.FS.readFile (own / "agenda.cscl")
+  let before ← keptExamples
+  let mut out := #[]
+  for (way, old, new) in [
+      ("weakened", "fulfilled_told = fulfilled[all] : fulfilled { demands[0](language, _) }", "fulfilled_told = fulfilled { witnesses(fact, _) }[all] : fulfilled { demands[0](language, _) }"),
+      ("shortened", ", violates(case, _) }", " }"),
+      ("unfulfillable", "credited_told = aim", "told_never = must(met[all] : met { meets[0](report, _) })\ncredited_told = aim"),
+      ("unbreakable", "credited_told = aim", "told_again = fulfilled[all] : law { satisfies(fact, _) }\ncredited_told = aim")] do
+    let dir := place / s!"vacuous_{way}" / "agenda"
+    IO.FS.createDirAll dir
+    IO.FS.writeFile (dir / "agenda.cscl") (text.replace old new)
+    IO.FS.writeFile (dir / "en.lexicon") (← IO.FS.readFile (own / "en.lexicon"))
+    let said := (← examples [("agenda", dir)]).filter failed
+    out := out ++ #[s!"[INFO] vacuous:{way}"] ++ (if text.contains old then said else #["[INFO] code:nothing_replaced"])
+  return if (← keptExamples) == before then out else out.push "[FAIL] vacuous:regenerated"
+
+/-- The examples that were written down: how many, and what is not as it was. -/
+def exemplified : IO (Array String) := do
+  let (good, rest) := (← examples).partition (·.startsWith "[OK] example:")
+  return rest.push s!"[INFO] examples:{good.size}"
+
 /-- What is seen to be so, and is still told as what has to be. -/
 def overdue (place : Path) : IO (Array String) := do
   let log := place / "overdue.cscl"
@@ -821,7 +845,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad"].map (indeterminate place) ++ [unplanned "borrowing_feature", undetailed place, overdue place] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad"].map (indeterminate place) ++ [unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
      wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",
