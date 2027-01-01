@@ -334,13 +334,16 @@ def equivalenceCheck (w has at' worth : Name) : CommandElabM Unit := do
     let of (r : Name) (digits : Nat) := ((d.at' i).find? fun (r', u', _) => r' == r && !u').bind fun (_, _, j) => b.valueIn d j digits
     if r == has && u then some (of at' placeDigits, of worth valueDigits) else none).mergeSort fun x y => x.1.getD 0 ≤ y.1.getD 0
   let other := if read whole == read parts then other else "bytes" :: other
+  -- By which ways the lines were found is what it is then asked of whether there is one only: none of them may be lost from one stage to the next.
+  let ways (d : PartialModel) := (d.steps.map fun (r, u) => s!"{r.said} {u}") ++ d.kinds.map fun (r, u, k) => s!"{r.said} {u} {repr (b.flat k).1}"
+  let other := if (ways whole).all (ways parts).contains then other else "ways" :: other
   unless other.isEmpty do throwError "[FAIL] stages_of:{w.said} / code:not_the_same / of:[{", ".intercalate other}]"
   logInfo m!"[OK] stages_of:{w.said} / same_as_at_once:yes / bytes:{((whole.at' 0).filter fun (r, u, _) => r == has && u).size} / bytes_at_once:{most}"
 
 /-- The bytes of the one file that falls under the word, each with where it stands in the model. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
-one thing is left. -/
-def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Array (Nat × Nat) × PartialModel × Array Record) := do
+one thing is left. `staged`: the model where it was built in stages; whether the laws hold in it is then not looked at here, as that would be to go through all of the file at once. -/
+def bytesOf (w has at' worth : Name) (follows : Option Name) (staged : Option PartialModel := none) : CommandElabM (Array (Nat × Nat) × PartialModel × Array Record) := do
   let b := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
@@ -353,7 +356,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
   let some places := b.numeralsOf (root place) | fail s!"code:no_numerals / of:{place.said}"
   let some values := b.numeralsOf (root value) | fail s!"code:no_numerals / of:{value.said}"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let some d := b.modelOfAll w facts | fail "code:not_drawn"
+  let some d := staged.orElse fun _ => b.modelOfAll w facts | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
   let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
   -- Each way a line was found by leads to one thing only.
@@ -381,7 +384,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
   for ((i, _, _), n) in told.zipIdx do
     if n < i then fail s!"code:not_told / place:{n}"
     if i < n then fail s!"code:told_twice / place:{i}"
-  for r in facts do
+  for r in if staged.isSome then #[] else facts do
     if b.holdsIn d r.what == some false then
       -- That there is one is not so where there is none: no other law is against it.
       unless r.what.all do fail s!"code:no_case / of:{r.name.said}"
@@ -409,7 +412,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
         | none => s!"not_seen_to_hold / of:{r.name.said}"
       fail s!"code:{refuted}{against} / thing:[{", ".intercalate its}]"
   -- What is left open is no less refused: else it would be written as if all that is laid down held of it.
-  let undecided := facts.filter fun r => b.holdsIn d r.what == none
+  let undecided := if staged.isSome then #[] else facts.filter fun r => b.holdsIn d r.what == none
   unless undecided.isEmpty do fail s!"code:not_seen_to_hold / of:{names undecided}"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
@@ -450,6 +453,23 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
     chained (next (.con place [set .some])) place (set .no) digits
     chained (next (.con place [set .some])) place (on (next (above 3))) digits
   return (told.map (·.2), d, facts)
+
+/-- The bytes found in a model that is built in stages, what the kernel has seen of it (`certified`: what it could not be told of, what has no case, and how many bytes it
+looked at in one go), how many bytes the largest stage had, and what it took to have it seen. `none` where there is one stage only, where something is not told or not seen: then
+nothing is left of it, and it is for the model of the whole to tell what is wrong. -/
+def speculativelyStaged (w has at' worth : Name) (follows : Option Name) (certified : PartialModel → Array Record → Array (Nat × Nat) → CommandElabM (Array Name × Array Name × Nat)) :
+    CommandElabM (Option ((Array (Nat × Nat) × PartialModel × Array Record) × (Array Name × Array Name × Nat) × Nat × Nat)) := do
+  let b := entries.getState (← getEnv)
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  let some (d, most) := b.stagedModel w facts has at' worth | return none
+  let before ← get
+  try
+    let (bytes, d, facts) ← bytesOf w has at' worth follows (some d)
+    let start ← allocations
+    let seen ← certified d facts bytes
+    unless seen.1.isEmpty && !(← get).messages.hasErrors do set before; return none
+    return some ((bytes, d, facts), seen, most, (← allocations) - start)
+  catch _ => set before; return none
 
 /-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
 domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
