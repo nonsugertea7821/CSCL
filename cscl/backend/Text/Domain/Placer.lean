@@ -363,7 +363,7 @@ def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array
     return (n, (there.filter fun (w, _) => !there.any fun (v, on) => v != w && on.contains w).map (·.1))
 
 /-- Holds what was seen against the norms in a directory. Each line of what was seen names a thing and its word, `thing name word`, or tells how two
-stand, `line morphism one other`. Where a norm says that something must be so, what is not is only told of: it is still to be reached. Where it says
+stand, `line morphism one other`; or that it is not looked at whether any stand so, `unseen morphism`. Where a norm says that something must be so, what is not is only told of: it is still to be reached. Where it says
 that it is so, that is a failure. -/
 def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Unit := do
   let space ← getCurrNamespace
@@ -374,7 +374,9 @@ def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Un
   let mut d : PartialModel := {}
   let mut placed : Std.HashMap String Nat := {}
   let mut things : Array (String × Nat) := #[]
+  let mut unseen : List Name := []
   for l in lines do match l.splitOn " " with
+    | ["unseen", m] => unseen := (← word m) :: unseen
     | ["thing", n, w] =>
       if placed.contains n then throwError "[FAIL] code:already_named / of:{n}"
       let (d', i) := d.add (.thing (← word w))
@@ -390,8 +392,12 @@ def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Un
     -- That some are so is missed by all of them, or by none.
     let broken := if r.what.all || broken.size == of.size then broken else #[]
     let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:{broken.size}"
-    -- Of nothing it cannot be seen that what must be so is so.
-    if of.isEmpty && r.what.norm then logInfo m!"[OPEN] {text} / code:nothing_seen"; continue
+    -- Of nothing it cannot be seen that what must be so is so, nor of what is not looked at.
+    let reads := book.morphismsOf (book.deep r.what.subject) ++ book.morphismsOf (book.deep r.what.says)
+    if (of.isEmpty || reads.any unseen.contains) && r.what.norm then
+      let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:0"
+      logInfo m!"[OPEN] {text} / code:nothing_seen"
+      continue
     let which := s!" / such_as:[{", ".intercalate (broken.extract 0 60).toList}]"
     if broken.isEmpty then logInfo m!"[OK] {text}" else if r.what.norm then logInfo m!"[OPEN] {text}{which}" else logError m!"[FAIL] {text}{which}"
 

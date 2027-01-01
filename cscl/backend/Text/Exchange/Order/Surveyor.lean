@@ -34,7 +34,7 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
   let lines ← lines.elim (IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) pure
   let seen : Std.HashSet String := .ofArray (lines.filterMap fun l => do
     let l ← ((l.dropPrefix? "[OK] norm:").orElse fun _ => l.dropPrefix? "[OPEN] norm:").map (·.toString)
-    if (l.splitOn " / of:0 ").length > 1 then none else return (l.splitOn " / ").headD "")
+    if (l.splitOn " / of:0 ").length > 1 || (l.splitOn "code:nothing_seen").length > 1 then none else return (l.splitOn " / ").headD "")
   let mut told := #["thing tool command"]
   let mut laws : List String := []
   for d in enforced do
@@ -234,7 +234,7 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
   against "facts" "terminology" told
 
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
-def verifications (library : System.FilePath) : IO (Array String) := do
+def verifications (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"]
   let mut relations : List String := []
   for l in ← librariesFrom library do for d in ← suppliedBy l do
@@ -254,6 +254,13 @@ def verifications (library : System.FilePath) : IO (Array String) := do
   told := told.push "thing doubling technique"
   for l in ← IO.FS.lines ("cases" / "expectation" / "bound" / "growth.txt") do if let of :: _ :: _ := l.splitOn " " then
     told := told ++ #[s!"thing growth:{of} quantity", s!"thing size:{of} size", s!"line varies_with growth:{of} size:{of}", s!"line estimates doubling growth:{of}"]
+  -- Which laws each looks at once more, and in how many ways it could go, is not told by what comes out.
+  told := told ++ #["unseen revisits", "unseen pursues"]
+  -- What was looked at in one go to write a file: where that is more than a part of it can be, a part was not told by what the others come to.
+  for (l, k) in lines.zipIdx do if let some row := (l.splitOn " / bytes_at_once:[")[1]? then
+    for (n, i) in (((row.splitOn "]").headD "").splitOn ", ").zipIdx do
+      told := told ++ #[s!"thing evaluation:{k}:{i} evaluation", s!"thing conclusion:{k}:{i} conclusion", s!"line relied_by conclusion:{k}:{i} evaluation:{k}:{i}"]
+      if ((l.splitOn " / divided_from:")[1]?.bind (·.toNat?)).any (· ≤ n.toNat?.getD 0) then told := told ++ #[s!"thing form:{k}:{i} form", s!"line expands evaluation:{k}:{i} form:{k}:{i}"]
   against "facts" "verification" told
 
 /-- What changes programs by itself. -/
@@ -281,7 +288,7 @@ def applications (root : System.FilePath := "..") : IO (Array String) := do
 /-- All of these. `lines`: what was seen when the domains were read. -/
 def surveys (library : System.FilePath) (lines : Option (Array String) := none) : IO (Array String) := do
   let lines ← lines.elim (IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) pure
-  return (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library) ++ (← optimizations) ++ (← deliveries) ++ (← applications)
+  return (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library lines) ++ (← optimizations) ++ (← deliveries) ++ (← applications)
 
 /-! ## What stands in the sources -/
 

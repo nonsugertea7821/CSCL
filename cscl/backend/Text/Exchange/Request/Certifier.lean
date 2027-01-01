@@ -301,11 +301,11 @@ def Fault.inParts (f : Fault) (l : Array Piece) : Array Piece :=
 
 /-- Proves that all of them hold in the model, that the file has the bytes it is written with (`lines`: from a byte to its file, its place and its value), and of which
 there is a case in it. What a law says there and what it says as it stands is put together from the meanings in the dictionary. Given back are those that cannot be
-told so, and those without a case. With a `fault` the same is proved again of what is made wrong: what is as it was is not looked at once more, and where the
+told so, those without a case, and how many bytes the kernel looked at in one go at most. With a `fault` the same is proved again of what is made wrong: what is as it was is not looked at once more, and where the
 kernel refuses is put into `refused`. A file of twice `atOnce` bytes is looked at in parts. Without `lines` there is no file, and it is only of the model. -/
 def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option (Name × Name × Name)) (bytes : Array (Nat × Nat)) (fault : Option Fault := none) (refused : Option (IO.Ref (Option String)) := none)
     (atOnce : Nat := bytesAtOnce) :
-    CommandElabM (Array Name × Array Name) := do
+    CommandElabM (Array Name × Array Name × Nat) := do
   let env ← getEnv
   let b : Book := entries.getState env
   let sight := b.sight
@@ -580,7 +580,7 @@ def certify (w : Name) (d : PartialModel) (facts : Array Record) (lines : Option
     theorem' s!"tally_{i}" (holds (mkAppN (mkConst ``tallied) #[width, listed, k, toExpr n, c, s, case, most])) sure
     let counted ← runEach s!"counts_{i}" fun p a => mkAppN (mkConst ``countsIn) #[width, modelOf a, p, readOf p a, k, rel, u, c, mkApp4 (mkConst ``List.getD [.zero]) (mkConst ``Nat) most p (toExpr 0)]
     conclude l (sorted.size + i) (mkAppN (mkConst ``pieces_most) (#[width, listed, fine] ++ own ++ #[mkConst (name s!"tally_{i}"), counted]))
-  return (left, vacuous)
+  return (left, vacuous, if pieces.isEmpty then bytes.size else pieces.foldl (fun m v => max m v.bytes.length) 0)
 
 /-- Of each fault, where the kernel refuses it. One that is not refused, or not where it is to be, is told as such. -/
 def refusals (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name × Name × Name) (bytes : Array (Nat × Nat)) : CommandElabM Unit := do

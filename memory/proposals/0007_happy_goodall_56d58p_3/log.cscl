@@ -87,3 +87,4 @@ names_apart = interpretation { because(restating_wanted), saying(must(concept[al
 restating_ended = report { because(restating_told), meeting(restating_told), saying(law[all] : law { mapped_by[0](_, renaming) }) }
 partition_left = report { because(partition_joined), saying(domain[1..] : domain { divides(partition { loses[0](_, conclusion) }, _), involves(_, word) }) }
 partition_closed = report { because(partition_left), saying(domain { involves(_, word) }[1..] : domain { divides[0](partition { loses[0](_, conclusion) }, _) }) }
+expansion_seen = report { because(models_extended), saying(evaluation { relied_by(conclusion, _) }[1..] : evaluation { expands(_, form) }) }

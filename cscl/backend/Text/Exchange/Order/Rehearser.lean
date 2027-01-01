@@ -63,7 +63,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
   return (head.push s!"[FAIL] domain:{domain} / code:said_otherwise") ++ differ.map fun i => s!"wanted:{there[i]?.getD ""} / found:{read[i]?.getD ""}"
 
 /-- A program written out as the file it is; what is said of it. -/
-def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:", "certified_laws:"]) : IO (Array String) := do
+def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
   let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
   if ← file.pathExists then runnable file
@@ -163,7 +163,7 @@ def made (place : Path) : IO (Array String) := do
     let file := place / s!"{settled}_{gives}"
     if ← file.pathExists then IO.FS.removeFile file
     let told ← again ["write", (dir / "configuration" / settled).toString, file.toString]
-    out := (out ++ keep told ["FAIL", "bytes:", "certified_laws:"]).push (← withinCeiling settled told)
+    out := (out ++ keep told ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:"]).push (← withinCeiling settled told)
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     out := out ++ (← checkedManifest settled file)
     if gives == 7 then out := out ++ keep (← askOf (dir / "configuration" / settled) "") [" untested:"]
@@ -255,7 +255,7 @@ def login (place at' : Path) : IO (Array String) := do
 def told (place : Path) (name : String) (nouns : List (String × String)) (tries : Path → IO (Array String)) : IO (Array String) := do
   let at' ← other place name name s!"{name}.cscl" nouns
   let file := place / s!"{name}.out"
-  let out ← writtenOut (at' / name) file ["FAIL", "bytes:", "certified_laws:", "hold_together"]
+  let out ← writtenOut (at' / name) file ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:", "hold_together"]
   return out ++ (← tries file) ++ (← again ["commands", at'.toString, file.toString, "120", name])
 
 def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UInt32 := none) : Bool :=
@@ -672,8 +672,8 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
     let at' ← other place named named "ending.cscl" (("exit", "last") :: nouns)
     edit (at' / named / "ending.cscl") fun l => own.map (·.1) ++ l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
     add (at' / named / "en.lexicon") (own.map (·.2))
-    let said ← writtenOut (at' / named) (place / s!"{named}.out") ["FAIL", "allocations:"]
-    out := out ++ said.filter failed
+    let said ← writtenOut (at' / named) (place / s!"{named}.out") ["FAIL", "allocations:", "bytes_at_once:"]
+    out := out ++ said.filter fun l => failed l || (l.splitOn "bytes_at_once:").length > 1
     let gave := (← ran (place / s!"{named}.out") []).map (·.2.toNat)
     if gave != some gives then out := out.push s!"[FAIL] growth:{named} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{named} / code:not_counted / of:write"
