@@ -89,3 +89,4 @@ partition_left = report { because(partition_joined), saying(domain[1..] : domain
 partition_closed = report { because(partition_left), saying(domain { involves(_, word) }[1..] : domain { divides[0](partition { loses[0](_, conclusion) }, _) }) }
 expansion_seen = report { because(models_extended), saying(evaluation { relied_by(conclusion, _) }[1..] : evaluation { expands(_, form) }) }
 stages_trimmed = report { because(stages_lightened), saying(model { extends(_, model) }[1..] : model { rechecks[0](evaluation { relied_by(conclusion, _) }, _) }) }
+stages_linked = report { because(stages_trimmed), saying(conclusion[1..] : conclusion { relied_by(_, evaluation { rechecks(_, model { extends(model, _) }) }) }) }
