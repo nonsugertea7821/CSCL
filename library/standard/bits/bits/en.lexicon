@@ -54,3 +54,5 @@ verb repeats "repeat" s
 verb weighs "weigh" s
 noun repeating "repeating" of concatenation
 noun weighing "weighing" of comparison
+verb replicates "replicate" s
+noun replicating "replicating" of subtraction

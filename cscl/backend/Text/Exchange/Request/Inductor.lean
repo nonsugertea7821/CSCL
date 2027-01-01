@@ -1,7 +1,7 @@
 import Text.Exchange.Request.Explainer
 
 /-! What is to follow from the laws of a domain for things in a row of any length: it is proved by well-founded induction along one of its morphisms.
-That rows end is told by no law, so it stands in the theorem as what is supposed. -/
+It goes to where a row ends or, where each comes of the one before, to where it begins. That rows do is told by no law, so it stands in the theorem as what is supposed. -/
 
 set_option autoImplicit false
 
@@ -20,36 +20,54 @@ def inductionLimits : Nat × Nat := (24, 5)
 def Book.endomorphisms (b : Book) (g : Name) : List Name :=
   ((b.all.filter fun e => match e.ends with | some (x, y) => x == g && y == g | none => false).map (·.name)).toList
 
-/-- By which facts there is nothing that falls under it, and along which morphism every row has to end for that; none, where it follows without. The kernel has looked at the proof. -/
-def inducted (facts : Array Record) (t : Target) : CommandElabM (Option (Array Record × Option Name)) := do
+/-- By which facts there is nothing that falls under it, and along which morphism every row has to end for that, or, with `true`, to begin; none, where it follows without. The kernel has looked at the proof. -/
+def inducted (facts : Array Record) (t : Target) : CommandElabM (Option (Array Record × Option (Name × Bool))) := do
   let b : Book := entries.getState (← getEnv)
   let left ← IO.mkRef refutingAtMost.2
   if let some core ← refutation left facts t then return some (core, none)
   let (cuts, within) := inductionLimits
   let x := mkIdent `x
-  for r in b.endomorphisms (b.root (b.flat t).1) do
-    let (g, ds) := match t with | .con g ds => (g, ds) | t => ((b.flat t).1, (b.flat t).2)
-    let step := Target.con g (ds ++ [.mk .no r false (.con g ds)])
-    let some core ← refutation left facts step cuts within | continue
-    let along := mkCIdent r
-    if ← attempt (← `(example : (∀ $x:ident, ¬ $(← fits step x)) → WellFounded (fun y x => $along x y) → ∀ $x:ident, ¬ $(← fits (.con g ds) x) :=
-        fun last ended => none_of_none_last ended fun x h => Classical.byContradiction fun n => last x ⟨h, n⟩)) then return some (core, some r)
+  -- It goes on only where a law, or what is asked, tells of a thing that there is one further on, or before it.
+  let leads (r : Name) (back : Bool) := ((b.flat t).2 ++ facts.toList.flatMap fun f => if f.what.all && !f.what.denied then (b.flat f.what.says).2 else []).any fun (.mk q r' u _) =>
+    r' == r && u == back && 0 < q.bounds.1
+  let mut ways := ((b.endomorphisms (b.root (b.flat t).1)).flatMap fun r => [(r, false), (r, true)]).filter (fun (r, back) => leads r back) |>.flatMap fun (r, back) => [(r, back, false), (r, back, true)]
+  for (most, k) in settlingRounds.zipIdx do
+    -- It may follow without, where only what is not told is taken to be so and not to be so: that is soon seen, or not at all.
+    if k == 0 then for fewest in [false, true] do
+      left.set most
+      if let some core ← refutation left facts t cuts within fewest then return some (core, none)
+    for (r, back, fewest) in ways do
+      let (g, ds) := match t with | .con g ds => (g, ds) | t => ((b.flat t).1, (b.flat t).2)
+      let step := Target.con g (ds ++ [.mk .no r back (.con g ds)])
+      left.set most
+      let core ← refutation left facts step cuts within fewest
+      -- Where something is left of it, to look at more would change nothing.
+      if (← left.get) != 0 then ways := ways.filter (· != (r, back, fewest))
+      let some core := core | continue
+      let along := mkCIdent r
+      let onward ← if back then `(fun x y => $along y x) else `(fun x y => $along x y)
+      if ← attempt (← `(example : (∀ $x:ident, ¬ $(← fits step x)) → WellFounded (fun y x => ($onward : _ → _ → Prop) x y) → ∀ $x:ident, ¬ $(← fits (.con g ds) x) :=
+          fun last ended => none_of_none_last (r := $onward) ended fun x h => Classical.byContradiction fun n => last x ⟨h, n⟩)) then return some (core, some (r, back))
   return none
 
 /-- Holds each norm of a domain against its laws: it is told from which it follows, and along what every row has to end for that; or that it is not seen to follow. `of`: what of a thing is
 so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. -/
 def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
+  -- What was seen to follow without any row that has to end is so wherever the laws are: what comes after it may rest on it, and then on the laws it rests on.
+  let mut lemmas : Array (Record × Array Name) := #[]
   for n in norms do
     let s := n.what
+    let known := facts ++ lemmas.map (·.1)
     let against := (b.denying s.subject s.says).drop 1
     let found ← if !s.all || s.denied || against.isEmpty then pure none else against.foldlM (init := some #[]) fun l t => match l with
       | none => pure none
-      | some l => return (← inducted facts t).map (l.push ·)
+      | some l => return (← inducted known t).map (l.push ·)
     let found ← match found with
       | some l => pure (if ← saidTogether s against then some l else none)
       | none => pure none
-    let by' := facts.filter fun f => (found.getD #[]).any (·.1.any (·.name == f.name))
+    let used := lemmas.filter fun (f, _) => (found.getD #[]).any (·.1.any (·.name == f.name))
+    let by' := facts.filter fun f => (found.getD #[]).any (·.1.any (·.name == f.name)) || used.any (·.2.contains f.name)
     -- What the laws it follows from tell of just this is told of it as well.
     let of' := b.flat s.subject
     let apart := of'.2
@@ -68,6 +86,10 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
         logError m!"[FAIL] norm:{n.name.said} / {of} / code:{told}"
       | some l =>
         let along := (l.toList.filterMap (·.2)).eraseDups
-        logInfo m!"[OK] norm:{n.name.said} / {of} / proved_by:{names by'} / every_row_ends:[{", ".intercalate (along.map (·.said))}]"
+        let rows (back : Bool) := ", ".intercalate ((along.filter (·.2 == back)).map (·.1.said))
+        let begins := if along.any (·.2) then s!" / every_row_begins:[{rows true}]" else ""
+        if along.isEmpty then lemmas := lemmas.push ({ n with what := { s with norm := false } }, by'.map (·.name))
+        let lemmas' := if used.isEmpty then "" else s!" / lemmas:{names (used.map (·.1))}"
+        logInfo m!"[OK] norm:{n.name.said} / {of} / proved_by:{names by'}{lemmas'} / every_row_ends:[{rows false}]{begins}"
 
 end Cscl

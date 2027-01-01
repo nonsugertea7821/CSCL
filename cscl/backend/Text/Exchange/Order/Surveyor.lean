@@ -328,8 +328,11 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
   for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
   -- What a domain of a library says must be so is to follow from its laws: each such proof is one that what it is of is told to be one only.
   let settled := (← (← settling.mapM fun d => IO.asTask (load d "en" "settle")).mapM fun t => do IO.ofExcept (← IO.wait t)).flatten.filter fun l => (l.splitOn "] norm:").length > 1
+  -- One that others rest on is a step on the way: it is not told by it that there is one only.
+  let steps := settled.toList.flatMap fun l => (((l.splitOn " / lemmas:[")[1]?.map fun r => ((r.splitOn "]").headD "").splitOn ", ").getD [])
   for l in settled do if l.startsWith "[OK] norm:" then
     let norm := ((l.drop 10).toString.splitOn " / ").headD ""
+    if steps.contains norm then continue
     for r in ((((l.splitOn " / of:[")[1]?.getD "").splitOn "]").headD "").splitOn ", " do if relations.contains r then
       told := told ++ #[s!"thing proof:{norm}:{r} proof", s!"line inspects kernel proof:{norm}:{r}", s!"line secures proof:{norm}:{r} uniqueness:{r}", s!"line decides proof:{norm}:{r} {r}"]
   for ((of, _, each), i) in (← ceilings).zipIdx do

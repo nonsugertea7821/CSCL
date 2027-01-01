@@ -191,13 +191,13 @@ def reifyTableau : Tableau → Expr
 /-- How much may be looked at, in facts, for one proof, and for all that are asked for at once: else it would grow with how many are refused. What the examples need for one is
 under a third of the first. -/
 def refutingAtMost : Nat × Nat := (20000000, 40000000)
-/-- The same for a proof that goes on from what is taken to be so and not to be so, one round after the other. Which of two orders finds it soon is not seen
-beforehand, so in each round both are gone by. -/
-def settlingRounds : List Nat := [250000000, 1000000000]
+/-- The same for a proof that goes on from what is taken to be so and not to be so, one round after the other. Which of two orders, and along what, finds it soon is not seen
+beforehand, so in each round all are gone by. -/
+def settlingRounds : List Nat := [40000000, 250000000]
 
 /-- Few of the facts by which it is proved that there is nothing of the concept; the kernel has looked at the proof. Nothing, where none is found: that is
-no sign that there is something. `left`: what may still be looked at. `cuts`, `within`: as in `Laws.search`. -/
-def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts within : Nat := 0) : CommandElabM (Option (Array Record)) := do
+no sign that there is something. `left`: what may still be looked at. `cuts`, `within`, `fewest`: as in `Laws.search`. -/
+def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts within : Nat := 0) (fewest : Bool := false) : CommandElabM (Option (Array Record)) := do
   let env ← getEnv
   let b : Book := entries.getState env
   let given := facts.filter fun r => r.what.all && !r.what.denied && !r.what.norm
@@ -215,21 +215,10 @@ def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts wit
         if let some (s, t) ← (do return (← b.translationOf (.word x), ← b.translationOf (.word y)) : OptionT (StateM Codes) _) then ends := ends.push (r, k, s, t)
     return (c, laws, ends)
   let ((some c, laws, ends), codes) := build.run { kinds := b.objectsIn env } | return none
-  let most := min refutingAtMost.1 (← left.get)
-  let search (most : Nat) (fewest : Bool := false) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c (if cuts == 0 then 3 else 12) cuts within fewest).run most
-  let found ← if cuts == 0 then
-      let (found, rest) := search most
-      left.modify (· - (most - rest))
-      pure found
-    else
-      let mut found := none
-      let mut orders := [false, true]
-      for most in settlingRounds do for fewest in orders do if found.isNone then
-        let (one, rest) := search most fewest
-        found := one
-        -- Where something is left of it, to look at more would change nothing.
-        if rest != 0 then orders := orders.filter (· != fewest)
-      pure found
+  let there ← left.get
+  let most := if cuts == 0 then min refutingAtMost.1 there else there
+  let (found, rest) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c (if cuts == 0 then 3 else 12) cuts within fewest).run most
+  left.modify (· - (most - rest))
   let some (keep, found) := found | return none
   let core := keep.filterMap (laws[·]?)
   let element := mkConst ``Element
@@ -237,6 +226,8 @@ def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts wit
   let name := `Cscl.Refuted
   let x := mkIdent `x
   let its ← fits t x
+  -- Of what is to hold it is what it says that is supposed, not that it is to: that it is so was seen before.
+  let claimed (n : Name) : Expr := match (env.find? n).bind (·.value?) with | some (.app (.const ``ToHold _) p) => p | _ => mkConst n
   let checked ← try
     let (type, value) ← liftTermElabM do
       let lines := codes.relations.2
@@ -258,7 +249,7 @@ def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts wit
       let ended ← ends.toList.mapM fun (r, e) => Meta.withLocalDeclD `x element fun a => Meta.withLocalDeclD `y element fun c => Meta.withLocalDeclD `h (mkApp2 (mkConst r) a c) fun h => do
         let some (p, q) := (← Meta.whnf (mkApp2 (mkConst r) a c)).and? | throwError "[FAIL] code:not_certified / of:{r.said}"
         return (toExpr e, ← Meta.mkLambdaFVars #[a, c, h] (mkApp3 (mkConst ``And.left) p q h))
-      Meta.withLocalDeclsD (core.map fun (r, _) => (`h, fun _ => pure (mkConst r.name))) fun hs => do
+      Meta.withLocalDeclsD (core.map fun (r, _) => (`h, fun _ => pure (claimed r.name))) fun hs => do
         let laws := core.toList.map fun (_, l) => toExpr l
         let sure := mkApp2 (mkConst ``Eq.refl [.succ .zero]) (mkConst ``Bool) (mkConst ``true)
         let proof := mkAppN (mkConst ``nothing_such) #[lines, list pair laws, toExpr (ends.toList.map (·.2)), reifyTableau found, toExpr c, sure, ← all pair told (laws.zip hs.toList),

@@ -15,6 +15,7 @@ codified_as = morphism(record, law)
 witnessed_by = morphism(law, fact)
 plans = morphism(work, record)
 deliberated_with = morphism(record, human)
+invokes = morphism(proof, proof)
 
 milestone_closed = interpretation { because(release_based), saying(must(proposal { stacks_on(proposal, _) }[all] : proposal { fulfills(_, milestone) })) }
 milestone_skipped = report { because(milestone_closed), saying(proposal { stacks_on(proposal, _) }[1..] : proposal { fulfills[0](_, milestone) }) }
@@ -122,3 +123,4 @@ example_apart = interpretation { because(vacuity_feared), saying(must(example[al
 vacuity_shown = report { because(vacuity_told), meeting(vacuity_told), saying(law[1..] : law { exhibits(example, _) }) }
 reading_unscaled = report { because(vacuity_told), saying(quantity { incurs(evaluation, _) }[1..] : quantity { rated_by[0](_, coefficient) }) }
 joining_proved = report { because(outcome_proved), saying(uniqueness[1..] : uniqueness { secures(proof { inspects(tool, _) }, _) }) }
+borrowing_proved = report { because(joining_proved), saying(proof { secures(_, uniqueness) }[1..] : proof { invokes(_, proof { inspects(tool, _) }) }) }

@@ -43,7 +43,7 @@ domain:chain_48 31000000
 domain:chain_24 15600000
 domain:calling_assembly 6000000
 domain:chain_12 9800000
-domain:bits 51000000
+domain:bits 54000000
 domain:parts_2 42000000
 domain:parts_4 65000000
 domain:parts_8 115000000
