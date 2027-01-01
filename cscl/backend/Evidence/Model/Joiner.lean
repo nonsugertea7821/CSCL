@@ -20,21 +20,67 @@ def Book.hasCountermodel (b : Book) (rs : Array Record) (s : Statement) : Bool :
 def Book.refutes (b : Book) (rs : Array Record) (s : Statement) (d : PartialModel) : Bool :=
   s.all && b.allHold d rs.toList == some true && b.holdsIn d s == some false
 
+/-- Where the laws read a line, by its morphism and its way: how one comes to there from the thing that the law is told of, the last step first, and which
+laws read it so. Of those in `whole` this is not told, as they speak of more than lines: they are looked at everywhere. -/
+structure LineReaders where
+  whole : Array Nat := #[]
+  readers : Std.HashMap (Name × Bool) (Array (List (Name × Bool) × Array Nat)) := {}
+
+/-- The lines that are read to see whether a thing falls under it, each with the way there; `none` where more than lines is read. -/
+partial def Sight.linesRead (b : Sight) (t : Target) (way : List (Name × Bool) := []) : Option (List (Name × Bool × List (Name × Bool))) := match t with
+  | .said .. => none
+  | t => (b.told t).foldlM (init := []) fun l (.mk _ r u t) =>
+    if b.isOrder r then some l else
+    if b.isNext r then (if b.isWord t then some l else none) else
+    (b.linesRead t ((r, u) :: way)).map fun more => (r, u, way) :: more ++ l
+
+def Sight.lineReaders (b : Sight) (laws : Array Record) : LineReaders := Id.run do
+  let mut whole := #[]
+  let mut by' : Std.HashMap (Name × Bool × List (Name × Bool)) (Array Nat) := {}
+  for (law, k) in laws.zipIdx do
+    let read := if law.what.all then (b.linesRead law.what.subject).bind fun l => (b.linesRead law.what.says).map (l ++ ·) else none
+    match read with
+    | none => whole := whole.push k
+    | some l => for x in l do by' := by'.alter x fun ks => let ks := ks.getD #[]; some (if ks.back? == some k then ks else ks.push k)
+  return { whole, readers := by'.fold (init := {}) fun m (r, u, way) ks => m.alter (r, u) fun l => some ((l.getD #[]).push (way, ks)) }
+
+/-- A model in which all the laws hold is changed at these lines only, each told by its morphism, its way and the thing it leaves: is there one of the laws
+that `counted` takes and that does not hold any more? Only where a changed line is read can that be: at a thing from which a law comes to it. -/
+def Sight.brokenNear (b : Sight) (laws : Array Record) (readers : LineReaders) (d : PartialModel) (changed : List (Name × Bool × Nat)) (counted : Record → Bool) : Bool :=
+  let fails (k i : Nat) : Bool := (laws[k]?).any fun law => match b.counts d law.what.subject i [] with
+    | some false => false
+    | some true => b.counts d law.what.says i [] != some (!law.what.denied) && counted law
+    | none => counted law
+  (changed.any fun (r, u, i) => (readers.readers.getD (r, u) #[]).any fun (way, ks) =>
+    let starts := way.foldl (init := [i]) fun l (r, u) => l.flatMap fun j => (d.at' j).toList.filterMap fun (r', u', k) => if r' == r && u' == !u then some k else none
+    starts.any fun i => ks.any (fails · i)) ||
+  readers.whole.any fun k => (laws[k]?).any fun law => counted law && b.holdsIn d law.what != some true
+
 /-- A case in which the statement holds, changed in one place so that it may not: a line it speaks of is taken away, or goes to another thing of the
-same kind. To build such a case from nothing for each law would grow with the laws times the size of the case. Whether it is one is told by `refutes`. -/
-def Book.altered (b : Book) (s : Statement) (d : PartialModel) (tries : Nat := 4) : List PartialModel := Id.run do
+same kind. To build such a case from nothing for each law would grow with the laws times the size of the case, and so would looking at all of it for each.
+Given with each are the thing at which the statement may fail and the lines that are changed. -/
+def Sight.altered (sight : Sight) (s : Statement) (d : PartialModel) (tries : Nat := 4) : List (PartialModel × Nat × List (Name × Bool × Nat)) := Id.run do
   if !s.all || s.denied then return []
-  let sight := b.sight
-  let (subject, says) := (b.deep s.subject, (b.flat s.says).2.map b.deepDif)
+  let subject := s.subject
   let some x := (List.range d.elements.size).find? fun i => sight.counts d subject i [] == some true | return []
   let mut out := []
-  for .mk _ r u t in says do
-    if b.isGiven r then continue
+  for .mk _ r u t in sight.told s.says do
+    if sight.isGiven r then continue
     for (_, _, y) in ((d.at' x).filter fun (r', u', y) => r' == r && u' == u && sight.counts d t y [x] == some true).toList.take 1 do
       let less := { d with lines := (d.lines.modify x (·.erase (r, u, y))).modify y (·.erase (r, !u, x)) }
-      let others := (List.range d.elements.size).filter fun z => z != y && z != x && d.sameKind y z
-      out := out ++ less :: (others.take tries).map fun z => if u then less.line r z x else less.line r x z
+      let changed := [(r, u, x), (r, !u, y)]
+      let mut others := #[]
+      for z in [0:d.elements.size] do
+        if others.size == tries then break
+        if z != y && z != x && d.sameKind y z then others := others.push z
+      out := out ++ (less, x, changed) :: others.toList.map fun z => (if u then less.line r z x else less.line r x z, x, (r, !u, z) :: changed)
   return out
+
+/-- Is it a case in which the premises hold and the statement does not? -/
+def Sight.refutedNear (b : Sight) (laws : Array Record) (readers : LineReaders) (premises : Array Record) (s : Statement) :
+    PartialModel × Nat × List (Name × Bool × Nat) → Bool := fun (d, x, changed) =>
+  b.counts d s.subject x [] == some true && b.counts d s.says x [] == some false &&
+    !b.brokenNear laws readers d changed fun law => premises.any (·.name == law.name)
 
 /-- "Every number": there are numbers in every model, so none has to be made for it. -/
 def Book.anyNumber (b : Book) (s : Target) : Bool := b.numeric s && (b.flat s).2.isEmpty
@@ -142,6 +188,24 @@ def Checked.of (known : Array Checked) (rs : Array Record) (seen : List Record) 
     let k : Checked := { seen, new, all := if new.isEmpty then seen else seen ++ new }
     (known.push k, k)
 
+unsafe def modelAddress' (d : PartialModel) : USize := ptrAddrUnsafe d
+/-- Where a model is kept, as long as it is: two at one place are one. `0` says nothing. -/
+@[implemented_by modelAddress'] opaque modelAddress (d : PartialModel) : USize
+
+/-- What was found of the models that were looked at, by where they are kept: one model is a case of many laws, and is looked at once for all of them. Each
+is held here, so that no other can come to its place. -/
+abbrev Evaluated := Std.HashMap USize (Array (PartialModel × List Record × Bool))
+
+/-- Do these laws hold in the model? What was looked at before is not looked at again. -/
+def Sight.holdOnce (b : Sight) (evaluated : Evaluated) (d : PartialModel) (new : List Record) : Evaluated × Bool :=
+  if new.isEmpty then (evaluated, true) else
+  let at' := modelAddress d
+  match if at' == 0 then none else (evaluated.getD at' #[]).find? fun (_, l, _) => oneList l new with
+  | some (_, _, held) => (evaluated, held)
+  | none =>
+    let held := b.allHold d new == some true
+    (evaluated.insert at' ((evaluated.getD at' #[]).push (d, new, held)), held)
+
 /-- Has each of them a case in which all hold, and can these cases be laid side by side? Then there is one of all. -/
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
@@ -153,13 +217,16 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
   let mut kept : Array PartialModel := #[]
   let mut left : Array Record := #[]
   let mut looked : Array Checked := #[]
+  let mut evaluated : Evaluated := {}
   let whole := rs.toList
   for r in rs do
     match (← modelsFound.get)[toString r.name]? with
     | some (d, seen) =>
       let (more, { new, all, .. }) := Checked.of looked rs seen
       looked := more
-      if sight.allHold d new == some true then
+      let (more, held) := sight.holdOnce evaluated d new
+      evaluated := more
+      if held then
         unless new.isEmpty do
           modelsFound.modify (·.insert (toString r.name) (d, all))
           good := good.push d
@@ -177,7 +244,8 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
     let sizes := (b.all.filter (·.form.isSome)).map fun e => ((reach env ws e.name).size, (b.deep (.word e.name)).parts, e.name)
     -- One that goes on without end has no such case: it is left when it is far larger than what the word speaks of.
     if let some (_, n, w) := sizes.foldl (init := none) fun (m : Option (Nat × Nat × Name)) x => if m.any (fun y => x.1 < y.1 || x.1 == y.1 && x.2.1 ≤ y.2.1) then m else some x then
-      if let some (d, _) := b.findModel (.word w) (Book.rules rs b true) (bound := some (200 + 8 * n)) then
+      let more := b.toldByLaws w rs
+      if let some (d, _) := b.findModel (.word w) (Book.rules rs b true) (bound := some (200 + 8 * (n + more))) (more := more) then
         if sight.allHold d rs.toList == some true then good := good.push d
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do

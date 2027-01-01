@@ -63,6 +63,8 @@ structure Snapshot where
   posed : Std.HashMap Nat (Nat × Array Nat) := {}
   /-- All was looked at, and nothing but numbers was left to choose. -/
   resting : Bool := false
+  /-- Were the steps used up while something was left to make? Then what is not in it may only not have been reached. -/
+  exhausted : Bool := false
   glanced : Std.HashMap Nat Nat := {}
   /-- When it was last looked whether two of them are one. -/
   joined : Nat := 0

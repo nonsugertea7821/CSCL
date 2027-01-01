@@ -1,4 +1,4 @@
-routine  = assembly.vaulting { assembly.before[0](_, assembly.piece) }
+routine  = assembly.vaulting { assembly.before(_, assembly.slotted { assembly.before[0](_, assembly.piece) }) }
 lasting  = assembly.four { assembly.before(_, routine) }
 opening  = assembly.offering { assembly.before(_, lasting) }
 lowered  = windows.quitting[all] : windows.quitting { calling_assembly.carried_by(_, opening) }

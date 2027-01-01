@@ -220,7 +220,7 @@ def Book.quietIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Re
 
 /-- The model of `w` by all of them, with what was there before each first told something. -/
 def Book.modelOfAll (b : Book) (w : Name) (facts : Array Record) : Option PartialModel :=
-  b.findModelBy b.roots.sight [.word w] ((Book.rules facts b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) (traced := true)
+  b.findModelBy b.roots.sight [.word w] ((Book.rules facts b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) (traced := true) (more := b.toldByLaws w facts)
 
 /-- The model of `w` built without this one. `d`, the one with all, is `traced`: what was there before this one first told something came by the others, so
 it is gone on from there, by `same_since`; if it never told anything, it is the same model. Others of the same subject look for a thing by what this one tells
@@ -229,8 +229,9 @@ time: there it is built anew. -/
 def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialModel) (r : Record) : Option PartialModel :=
   let laid (l : Array Record) := ((Book.rules l b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)).toArray
   let (all, left) := (laid facts, laid (facts.filter (·.name != r.name)))
+  let more := b.toldByLaws w facts
   let build (rules : Array (Target × List Dif)) (since : Option Snapshot) :=
-    b.findModelBy b.roots.sight [.word w] rules.toList (bound := some (2 * d.elements.size)) (since := since)
+    b.findModelBy b.roots.sight [.word w] rules.toList (bound := some (2 * d.elements.size)) (since := since) (more := more)
   let k := (facts.filter fun r => r.what.all && !r.what.denied).findIdx (·.name == r.name)
   match all[k]? with
   | none => build left none
@@ -249,7 +250,7 @@ def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialMod
 def Book.asLargeWithout (b : Book) (w : Name) (facts l : Array Record) (d : PartialModel) : Option PartialModel := do
   let size (d : PartialModel) := (d.elements.size, d.lines.foldl (· + ·.size) 0)
   let left := facts.filter fun (r : Record) => !l.any (·.name == r.name)
-  let (e, _) ← b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size))
+  let (e, _) ← b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size)) (more := b.toldByLaws w facts)
   if size e == size d then some e else none
 
 /-- Is the statement one of those laid down, as it stands or by going into what they are defined by? Else a proof is looked for. -/
@@ -336,7 +337,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
         if idle.contains c.name || spared.contains c.name then return false
         let left := facts.filter (·.name != c.name)
         let some e := b.retraction w facts d c | return false
-        return left.all fun x => b.holdsIn e x.what != some false)
+        return !e.exhausted && left.all fun x => b.holdsIn e x.what != some false)
       let against := looks.filterMap fun (c, l) => if l.get then some c else none
       let against := if against.isEmpty then "" else s!" / against:[{", ".intercalate (against.toList.map (·.name.said))}]"
       -- That it does not hold there is told only once the kernel has seen it, together with those that do hold; another may be broken as well.
@@ -413,6 +414,8 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   let looks ← far.mapM fun r => return (r.name, ← if spared.contains r.name then pure (.pure false) else meteredTask fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
     let some d := if idle.contains r.name then some all else b.retraction w facts all r | return false
+    -- Not built to the end, it does not show that the same would come of it without this one: that is told as an assumption.
+    if d.exhausted then return true
     return bytes d == whole && (b.holdsIn d r.what != some true ||
       left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false))
   let found := looks.filterMap fun (n, l) => if l.get then some n else none

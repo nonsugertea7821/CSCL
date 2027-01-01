@@ -13,3 +13,5 @@ noun passing "passing" of change
 noun rising "rising" of change
 noun locked "locked" of state
 noun clear "clear" of state
+verb moves_from "move" s before from
+verb moves_to "move" s before to

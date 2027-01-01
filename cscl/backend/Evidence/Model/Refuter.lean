@@ -675,11 +675,13 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
         if let some t ← l.quick 4 [size] then
           path := .fork (b.place i) t :: path
           b := r
+          waiting := [size]
           break
         if let some t ← r.quick 4 [size] then
           let at' := b.place i
           path := (fun u => .fork at' u t) :: path
           b := l
+          waiting := [size]
           break
         let some t ← Laws.search laws ends l (splits - 1) done | return none
         let some u ← Laws.search laws ends r (splits - 1) done | return none

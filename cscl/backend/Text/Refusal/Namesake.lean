@@ -33,6 +33,7 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
       (if s.new.isEmpty then l.push d else l, looked)
     | none => (l, looked)
   let mut looked := looked
+  let mut evaluated : Evaluated := {}
   let known := (known.qsort (·.elements.size > ·.elements.size)).extract 0 4
   for n in ns do
     let mut up := heads[n]?
@@ -46,7 +47,9 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
       if let some (d, seen) := (← modelsFound.get)[key]? then
         let (more, { new, all, .. }) := Checked.of looked facts seen
         looked := more
-        if sight.allHold d new == some true then
+        let (more, held) := sight.holdOnce evaluated d new
+        evaluated := more
+        if held then
           unless new.isEmpty do modelsFound.modify (·.insert key (d, all))
           continue
       let apart (d : PartialModel) := sight.hasCase d (.word m) fun i => sight.counts d (.word n) i [] == some false

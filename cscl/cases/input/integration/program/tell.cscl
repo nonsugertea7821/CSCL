@@ -1,7 +1,9 @@
-finish = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }) }) }
+quit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }
+finish = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 0), assembly.before(_, quit) }) }
 to_judge = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, finish) }) }) }
 send = assembly.syscall { assembly.before(_, assembly.stepping { assembly.before(_, assembly.preparing { assembly.before(_, to_judge) }) }) }
-answer = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, send) }) }) }) }) }) }
+one_byte = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, send) }) }
+answer = assembly.mov_di { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 1), assembly.before(_, one_byte) }) }) }) }
 judge = assembly.looking { assembly.before(_, assembly.one { assembly.given(_, 0), assembly.before(_, assembly.fork) }) }
 code = assembly.popping { assembly.before(_, assembly.taking { assembly.before(_, assembly.taking { assembly.before(_, assembly.probing { assembly.before(_, assembly.fork) }) }) }) }
 at_start = assembly.fork { assembly.before(assembly.probing, _) }

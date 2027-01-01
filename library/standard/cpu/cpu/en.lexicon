@@ -62,3 +62,6 @@ noun seventh_set "seventh-bit-sifting" of step
 noun eighth_set "eighth-bit-sifting" of step
 verb performs "perform" s
 noun posed "posed" of step
+noun mask_tail "tail-clear" of bits.bits
+noun second "second-bit" of bits.bits
+noun third "third-bit" of bits.bits

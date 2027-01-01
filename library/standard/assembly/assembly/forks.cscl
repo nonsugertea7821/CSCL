@@ -1,5 +1,4 @@
-nears, mids, fars, rests, closes = morphism(piece, piece)
-one_way = piece[all] : piece { nears[..1](_, piece), mids[..1](_, piece), fars[..1](_, piece), rests[..1](_, piece), closes[..1](_, piece) }
+nears, mids, fars, rests, closes = sequence.next(piece, piece)
 far     = hop { before(_, high { before(_, swapping { before(_, jumping) }) }) }
 fork    = offering { before(_, hop { before(_, high { before(_, preparing { before(_, far) }) }) }) }
 near_way  = fork[all] : fork { nears(_, hop { before(_fork, _) }) }

@@ -23,6 +23,10 @@ def Book.rules (rs : Array Record) (b : Book) (each : Bool := false) : List (Tar
     | d => [d])
   joined
 
+/-- How much is told of `w` by the laws of its own domain: a long program is told in parts, and one part is joined to the next by such a law. -/
+def Book.toldByLaws (b : Book) (w : Name) (facts : Array Record) : Nat :=
+  (facts.filter fun r => r.name.getPrefix == w.getPrefix && r.what.all && !r.what.norm).foldl (fun n r => n + (b.deep r.what.says).things) 0
+
 /-- Does the statement, its words written out, hold in the model? -/
 def Sight.holdsIn (b : Sight) (d : PartialModel) (s : Statement) : Option Bool := do
   let (g, number) := (b.head s.subject, b.numeric s.subject)

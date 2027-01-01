@@ -21,6 +21,17 @@ def known (i : Ident) : CommandElabM Name := do
   if !i.getId.isAtomic && n.getPrefix == (← getCurrNamespace) then throwErrorAt i "[FAIL] code:own_domain_named / name:{i.getId}"
   return n
 
+/-- How deep the differentiae are nested in what is written, and in each sentence spoken of there: such a sentence is taken in by itself. -/
+partial def nestingDepth (stx : Syntax) : Nat :=
+  let (all, own) := go stx
+  max all own
+where
+  /-- The deepest of the sentences spoken of, and how deep it is itself. -/
+  go (s : Syntax) : Nat × Nat :=
+    let (spoken, own) := s.getArgs.foldl (fun (a, b) t => let (c, d) := go t; (max a c, max b d)) (0, 0)
+    let own := if s.getArgs.any fun t => t.isToken "§open_differentia" then own + 1 else own
+    if s.getKind == ``endSaid then (max spoken own, 0) else (spoken, own)
+
 def shapeTokens : Parser.TokenTable :=
   ((signRoles.filter (· != "remark")).map ("§" ++ ·)).foldl (fun t s => t.insert s s) {}
 

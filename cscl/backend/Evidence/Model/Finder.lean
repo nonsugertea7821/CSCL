@@ -73,7 +73,7 @@ partial def Sight.single (b : Sight) (numbered : List ((Target × List Dif) × N
 
 /-- One model with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
 between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every model. -/
-def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (traced : Bool := false) (since : Option Snapshot := none) : Option PartialModel := do
+def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (traced : Bool := false) (more : Nat := 0) (since : Option Snapshot := none) : Option PartialModel := do
   guard (!ss.any b.numeric)
   let ss := ss.map b.deep
   let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
@@ -106,15 +106,15 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let b := { b with once := b.once ++ further.toArray }
   -- What one rule writes out is built in as many steps as it is long: they are given beside those for what is chosen.
   let long := rules.foldl (fun m (_, ds) => ds.foldl (fun m (.mk _ _ _ t) => max m t.things) m) 0
-  -- For a thing that is told at length there is as much to make.
-  let asked := ss.foldl (fun n s => n + s.things) 0
+  -- For a thing that is told at length there is as much to make, and for what is told of it by laws: `more`.
+  let asked := ss.foldl (fun n s => n + s.things) more
   let (d, own) ← ss.foldlM (init := (({ apart, strict := !branching, traced, reach := b.reaches.foldl max 1 } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do
     let (d, i) := d.add (.thing (b.flat s).1)
     return (← b.construct s i [] d branching fresh rules, (s, i) :: own)
   -- What was built before can be gone on from, if the rules it came by are all among these.
   let d := match since with | some s => { toSnapshot := s } | none => d
   -- What a program does over and over could be written out without end: more than so many things are not told by what is asked.
-  let most := 2000 + 2 * d.elements.size + 10 * long
+  let most := 2000 + 2 * (d.elements.size + more) + 10 * long
   let d := if branching then b.branch rules d (steps + 2 * long) fresh most else b.propagateMaking rules d (60 + long + 2 * asked) (some (bound.getD (2 * most)))
   -- A number that is not told of stands for all others.
   let most := d.elements.foldl (fun m s => match s with | .number n => max m n | .thing _ => m) 0
@@ -156,11 +156,11 @@ def Book.rulesFor (b : Book) (ss : List Target) (rules : List (Target × List Di
         left := laid[k]!.1.wordsIn (laid[k]!.2.foldr Dif.wordsIn left)
   return (rules.zip taken.toList).filterMap fun (r, t) => if t then some r else none
 
-def Book.findModelOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option PartialModel :=
-  b.findModelBy b.roots.sight ss ((b.rulesFor ss rules).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) branching fresh steps apart bound
+def Book.findModelOf (b : Book) (ss : List Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (more : Nat := 0) : Option PartialModel :=
+  b.findModelBy b.roots.sight ss ((b.rulesFor ss rules).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) branching fresh steps apart bound (more := more)
 
-def Book.findModel (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) : Option (PartialModel × Nat) :=
-  (b.findModelOf [s] rules branching fresh steps apart bound).map (·, 0)
+def Book.findModel (b : Book) (s : Target) (rules : List (Target × List Dif) := []) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (more : Nat := 0) : Option (PartialModel × Nat) :=
+  (b.findModelOf [s] rules branching fresh steps apart bound more).map (·, 0)
 
 /-- What to build for a thing that is `s` and not `t`. -/
 def Book.denying (b : Book) (s t : Target) (denied : Bool := false) : List Target :=

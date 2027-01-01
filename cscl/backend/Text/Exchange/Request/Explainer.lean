@@ -41,6 +41,34 @@ def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Arra
     seen := seen ++ links r.what
   return asked
 
+/-- The few facts from which it follows, each needed for this proof: that there is nothing of the subject for which it does not hold is proved by a
+tableau, and the kernel sees that the statement is what these proofs say together. It finds long ways from one fact to the next, which `follows` gives up. -/
+def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Option (Array Record)) := do
+  let b : Book := entries.getState (← getEnv)
+  if s.norm || !s.all || s.denied || (b.flat s.subject).1 != (b.flat s.says).1 then return none
+  let against := (b.denying s.subject s.says).drop 1
+  if against.isEmpty then return none
+  let refuted (rs : Array Record) : CommandElabM (Option (Array Record)) := do
+    let left ← IO.mkRef refutingAtMost.2
+    let mut needed := #[]
+    for t in against do
+      let some core ← refutation left rs t | return none
+      needed := needed ++ core
+    return some (rs.filter fun r => needed.any (·.name == r.name))
+  let some first ← refuted near | return none
+  let mut keep := first
+  for r in first do
+    if keep.any (·.name == r.name) then if let some fewer ← refuted (keep.filter (·.name != r.name)) then keep := fewer
+  let x := mkIdent `x
+  let none' ← against.toArray.mapM fun t => do `(∀ $x:ident, ¬ $(← fits t x))
+  -- Both speak of the same, so it is put together without going into what the words mean, but for the genera above its own; only where that will not
+  -- do are all written out.
+  let whole ← s.term
+  let all ← none'.foldrM (fun h g => `($h → $g)) whole
+  let genera := (((b.above (match s.subject with | .con g _ => g | .word g => g | _ => .anonymous)).filter fun g => (b.form? g).isSome).map (mkCIdent ·)).toArray
+  let plainly ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by intros; first | grind | (simp only [$[$genera:ident],*] at *; grind)))
+  return if ← (if plainly then pure true else follows #[] whole none') then some keep else none
+
 /-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
 def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let b : Book := entries.getState (← getEnv)
@@ -97,14 +125,40 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
       step := step / 2
     return keep
   -- Which of these it follows from, each needed: none of `own`, which have a case, is taken away.
-  let among (own rs : Array Record) (known := false) : CommandElabM (Option Found) := do
+  let among (own rs : Array Record) (known := false) (another : Record → CommandElabM Bool := fun r => quickly (less [r.name])) : CommandElabM (Option Found) := do
     unless ← (if known then pure true else follows rs) do return none
     let reason ← if known then pure rs else fewest own rs
     for r in reason do unless own.any (·.name == r.name) do
-      if ← quickly (less [r.name]) then
+      if ← another r then
         throwError "[FAIL] why:\"{text}\" / code:more_than_one_reason / reasons:[{names reason}, {names (← fewest own (less [r.name]))}]"
     logInfo m!"[YES] why:\"{text}\" / reason:{names reason}"
     return some (found.push ({ name := .anonymous, what := s }, reason.toList.map (·.name)))
+  -- What a tableau refutes is proved without trying one set after the other. The facts that had to be asked for to do away with the cases that came
+  -- up are tried first: they are few, and the way a tableau goes grows with how many it is given.
+  let asked ← b.askedOf near s
+  if (b.without near none s 2).isNone then
+    let core ← do
+      let spoken := asked.foldl (fun l r => l ++ links r.what) (links s)
+      -- Beside them stand those that speak of nothing but what these do, and what is told of a kind as such: how many of each there may be.
+      let beside := near.filter fun r => asked.any (·.name == r.name) || (links r.what).all spoken.contains ||
+        (b.flat r.what.subject).2.isEmpty && (links r.what).any spoken.contains
+      let mut core := none
+      let mut before := 0
+      for some' in [near.filter fun r => asked.any (·.name == r.name), beside, near] do
+        if core.isNone && before < some'.size then
+          before := some'.size
+          core ← minimalUnsatCore some' s
+      pure core
+    if let some own := core then
+      -- Each that has a case without it is in every set of reasons; of the others `among` sees that there is no other set.
+      let looks ← own.mapM fun r => return (r, ← meteredTask fun _ => [2, 12].findSome? fun tries => b.without (less [r.name]) (some r) s tries)
+      let cases := looks.filterMap fun (r, d) => d.get.map (r, ·)
+      -- What a tableau needs may be more than what is needed: where no case tells that one is, it is tried without it in another way.
+      let sure := cases.map (·.1)
+      let own ← if cases.size == own.size then pure own else if ← joins (sure.map (·.what)) s true (asked := true) then pure sure else fewest sure own
+      if let some found ← among sure own (known := true) (another := fun r => return (← minimalUnsatCore (less [r.name]) s).isSome) then
+        tell cases
+        return found
   let byTurn := (b.flat s.subject).2.any fun (.mk _ r u t) => !u && b.numeric t && b.isWord t && !b.isNext r
   -- Each of those that have a case is in every set of reasons. So if it follows from those that are found so far, they are the one set, and
   -- there is no case for any other, nor against the sentence: what is still being looked for is dropped.
@@ -130,7 +184,6 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
           if let some d ← b.withoutM stop rs gone s tries starts then return some d
         return none
       return (built, look)
-    let asked ← b.askedOf near s
     let whole ← start none
     let mut looks ← asked.mapM fun r => do return (r, ← start (some r))
     let mut tried := 0
