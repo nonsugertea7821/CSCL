@@ -16,3 +16,7 @@ verb witnessed_by "witnessed" done before by
 verb plans "plan" s
 verb deliberated_with "deliberated" done before with
 verb invokes "invoke" s
+noun omission "omission"
+verb computed_from "computed" done before from
+verb uncovers "uncover" s
+verb accelerates "accelerate" s
