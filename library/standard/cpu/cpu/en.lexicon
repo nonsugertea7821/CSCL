@@ -65,3 +65,4 @@ noun posed "posed" of step
 noun mask_tail "tail-clear" of bits.bits
 noun second "second-bit" of bits.bits
 noun third "third-bit" of bits.bits
+noun refusing "mismatching" of comparing

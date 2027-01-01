@@ -296,17 +296,21 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
       if told.contains s!"thing notion:{x} notion" && told.contains s!"thing notion:{y} notion" then told := told.push s!"line resembles notion:{x} notion:{y}"
   against "facts" "terminology" told
 
-/-- The morphisms of a library that are declared beside what must be so and told of nowhere else: they are there for the proof alone. -/
+/-- The morphisms of a library that are declared beside what must be so and told of nowhere else: they are there for the proof alone.
+Where one morphism of the source is told of elsewhere, the source is not for the proof alone, and none of its morphisms is such. -/
 def aidsOf (library : System.FilePath) : IO (List String) := do
   let mut all : Array (System.FilePath × List String × String) := #[]
   for l in ← librariesFrom library do for d in ← suppliedBy l do for (f, _) in ← filesBelow d do if f.extension == some "cscl" then
     let text ← IO.FS.readFile f
     all := all.push (f, wordsIn text, text)
   let mut aids := []
-  for (f, _, text) in all do if (text.splitOn "= must(").length > 1 then for l in text.splitOn "\n" do if let [names, _] := l.splitOn "= morphism(" then for n in names.splitOn "," do
-    let n := n.trimAscii.toString
-    let full := s!"{(f.parent.bind (·.fileName)).getD ""}.{n}"
-    if all.all fun (g, words, _) => g == f || !(words.contains full || (g.parent == f.parent && words.contains n)) then aids := full :: aids
+  for (f, _, text) in all do if (text.splitOn "= must(").length > 1 then
+    let declared := (text.splitOn "\n").flatMap fun l => match l.splitOn "= morphism(" with
+      | [names, _] => (names.splitOn ",").map (·.trimAscii.toString)
+      | _ => []
+    let within := (f.parent.bind (·.fileName)).getD ""
+    let alone (n : String) := all.all fun (g, words, _) => g == f || !(words.contains s!"{within}.{n}" || (g.parent == f.parent && words.contains n))
+    if declared.all alone then aids := declared.map (s!"{within}.{·}") ++ aids
   return aids
 
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/

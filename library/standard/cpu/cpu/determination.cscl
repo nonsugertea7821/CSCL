@@ -1,0 +1,2 @@
+refusing = comparing { performs(_, bits.unmatched) }
+lowered_flag = must(written { left_by(_, refusing) }[all] : written { holds[0](_, bits.odd) })

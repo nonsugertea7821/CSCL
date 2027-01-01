@@ -50,8 +50,13 @@ def inducted (facts : Array Record) (t : Target) : CommandElabM (Option (Array R
           fun last ended => none_of_none_last (r := $onward) ended fun x h => Classical.byContradiction fun n => last x ⟨h, n⟩)) then return some (core, some (r, back))
   return none
 
+/-- Is a thing of this kind spoken of anywhere in it? -/
+partial def Book.mentions (b : Book) (kind : Name) (t : Target) : Bool := match t with
+  | .con .. | .word _ => let (g, ds) := b.flat t; b.root g == kind || ds.any fun (.mk _ _ _ t) => b.mentions kind t
+  | _ => false
+
 /-- Holds each norm of a domain against its laws: it is told from which it follows, and along what every row has to end for that; or that it is not seen to follow. `of`: what of a thing is
-so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. -/
+so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. Nothing is, where no other thing of the kind is spoken of: it is then told what one thing is, and not that two are alike. -/
 def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   -- What was seen to follow without any row that has to end is so wherever the laws are: what comes after it may rest on it, and then on the laws it rests on.
@@ -74,7 +79,9 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
     let wider := apart ++ (by'.toList.filter fun f => (Target.con (b.flat f.what.subject).1 (b.flat f.what.subject).2).beq (.con of'.1 of'.2)).flatMap fun f => (b.flat f.what.says).2
     let inner := wider.map fun (.mk _ r _ t) => (r, ((match t with | .con .. | .word _ => (b.flat t).2 | _ => []).map fun (e : Dif) => match e with | .mk _ r _ _ => r).eraseDups)
     let both := ((inner.flatMap (·.2)).filter fun r => 1 < ((inner.filter (·.2.contains r)).map (·.1)).eraseDups.length).eraseDups
-    let of := s!"of:[{", ".intercalate ((if both.isEmpty then apart.map fun (.mk _ r _ _) => r else both).map (·.said)).eraseDups}]"
+    let same (x y : Dif) := (Target.con .anonymous [x]).beq (.con .anonymous [y])
+    let compares := ((b.flat s.says).2.filter fun d => !apart.any (same d)).any fun (.mk _ _ _ t) => b.mentions (b.root of'.1) t
+    let of := s!"of:[{", ".intercalate ((if !both.isEmpty then both else if compares then apart.map fun (.mk _ r _ _) => r else []).map (·.said)).eraseDups}]"
     match found with
       | none =>
         -- That there is a case against it, as the kernel has seen, is told apart from that no proof was found.
