@@ -98,6 +98,62 @@ def faulty (place : Path) : IO (Array String) := do
   let file := place / "faulty.out"
   return keep (← askOf (at' / "program") s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote} faulty" file) ["FAIL", "fault:"]
 
+/-- So many parts of twelve commands, joined by laws and not by words: each ends at a command that is marked with its number, and a law tells what comes after
+the one so marked. No word of a part reaches those of the next, so a program can be longer than the 48 commands that one word can tell. -/
+def partChain (n : Nat) : List (String × String) × List String :=
+  let letter (i : Nat) := s!"{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"
+  let move (after : String) := s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }"
+  let pairs (s : Nat) := if s + 1 == n then 6 else 5
+  let opening (s : Nat) := s!"part{s}_{pairs s - 1}"
+  let last (s : Nat) := if s + 1 == n then "exit" else s!"end{s}"
+  let each := List.range n
+  let joined := List.range (n - 1)
+  (joined.flatMap (fun s => [(s!"cut{s}", s!"cutting{letter s}"), (s!"end{s}", s!"ending{letter s}")]) ++
+    each.flatMap (fun s => (List.range (pairs s)).map fun i => (s!"part{s}_{i}", s!"stretching{letter s}{letter i}")),
+   ["one_mark = assembly.piece[all] : assembly.piece { marks[..1](_, number.integer) }"] ++
+   joined.flatMap (fun s => [s!"cut{s} = assembly.four \{ assembly.given(_, 7), marks(_, {s}) }", s!"end{s} = assembly.mov_di \{ assembly.before(_, cut{s}) }"]) ++
+   each.flatMap (fun s => (List.range (pairs s)).map fun i => s!"part{s}_{i} = {move (move (if i == 0 then last s else s!"part{s}_{i - 1}"))}") ++
+   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {opening 0}) }) }"] ++
+   joined.map fun s => s!"joint{s} = cut{s}[all] : cut{s} \{ assembly.before(_, {opening (s + 1)}) }")
+
+/-- So many jumps, one after the other, each to the command that comes next. -/
+def jumpChain (n : Nat) : List (String × String) × List String :=
+  let each := List.range n
+  let goal (i : Nat) := if i == 0 then "exit" else s!"assembly.preparing \{ assembly.before(_, pass{i - 1}) }"
+  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"pass{i}", s!"passing{c}")],
+   (each.flatMap fun i =>
+    [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
+     s!"pass{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
+   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
+   each.map fun i => s!"goes_{i + 1} = pass{i}[all] : pass{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_pass{i}, _) }) }) }")
+
+def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }"
+
+/-- What is told to mark the parts of a program by. -/
+def marking : List (String × String) := [("marks = morphism(assembly.piece, number.integer)", "verb marks \"mark\" s")]
+
+/-- The program that ends with a number, made of these commands. -/
+def chainedAt (place : Path) (named : String) (rows : List (String × String) × List String) (own : List (String × String)) : IO Path := do
+  let at' ← other place named named "ending.cscl" (("exit", "last") :: rows.1)
+  edit (at' / named / "ending.cscl") fun l => own.map (·.1) ++ l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows.2 else [x]
+  add (at' / named / "en.lexicon") (own.map (·.2))
+  return at' / named
+
+/-- What is built in stages is what is built at once: of a program in three parts, where a jump in the first goes to the last, and of one in which some jump to the
+command that comes next. -/
+def staged (place : Path) : IO (Array String) := do
+  let mut out := #[]
+  let (nouns, rows) := partChain 3
+  let rows := rows.flatMap fun x => if x.startsWith "code = " then
+    ["leap = assembly.hop { assembly.before(_, assembly.high { assembly.before(_, assembly.jumping { assembly.before(_, part0_4) }) }) }",
+     "code = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.preparing { assembly.before(_, leap) }) }) }"] else [x]
+  let rows := rows ++ ["leaps = leap[all] : leap { assembly.goes_to(_, part2_5 { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"]
+  for (name, nouns, rows, own) in [("crossed", ("leap", "crossing") :: nouns, rows, marking), ("hopped", (jumpChain 2).1, (jumpChain 2).2, [])] do
+    let at' ← chainedAt place name (nouns, rows) own
+    let file := place / s!"{name}.out"
+    out := out ++ keep (← askOf at' s!"write runnable by file.part_of file.stands_at file.worth to {file.toString.quote} staged" file) ["FAIL", "stages_of:"]
+  return out
+
 /-- One instruction and its number more: no other line changes. -/
 def more (at' : Path) : IO Unit := do
   edit (at' / "program" / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "code = " then
@@ -292,8 +348,6 @@ def laid (place : Path) (name : String) (nouns : List (String × String)) (rows 
   let file := place / s!"{name}.out"
   let out ← writtenOut (at' / "program") file
   return (out, ← file.pathExists)
-
-def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }"
 
 /-- What is told of no place is not used: a program that uses it is not written out. The first tells nothing of what it exits with. The next goes
 past the command that tells it, so only one of its two ways is told; going to that command, it is. -/
@@ -630,35 +684,6 @@ def linearChain (n : Nat) : List (String × String) × List String :=
   (parts.map fun i => (s!"part{i}", s!"stretching{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"), parts.map (fun i => s!"part{i} = {part i}") ++
     [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal parts.length}) }) }"])
 
-/-- So many parts of twelve commands, joined by laws and not by words: each ends at a command that is marked with its number, and a law tells what comes after
-the one so marked. No word of a part reaches those of the next, so a program can be longer than the 48 commands that one word can tell. -/
-def partChain (n : Nat) : List (String × String) × List String :=
-  let letter (i : Nat) := s!"{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"
-  let move (after : String) := s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }"
-  let pairs (s : Nat) := if s + 1 == n then 6 else 5
-  let opening (s : Nat) := s!"part{s}_{pairs s - 1}"
-  let last (s : Nat) := if s + 1 == n then "exit" else s!"end{s}"
-  let each := List.range n
-  let joined := List.range (n - 1)
-  (joined.flatMap (fun s => [(s!"cut{s}", s!"cutting{letter s}"), (s!"end{s}", s!"ending{letter s}")]) ++
-    each.flatMap (fun s => (List.range (pairs s)).map fun i => (s!"part{s}_{i}", s!"stretching{letter s}{letter i}")),
-   ["one_mark = assembly.piece[all] : assembly.piece { marks[..1](_, number.integer) }"] ++
-   joined.flatMap (fun s => [s!"cut{s} = assembly.four \{ assembly.given(_, 7), marks(_, {s}) }", s!"end{s} = assembly.mov_di \{ assembly.before(_, cut{s}) }"]) ++
-   each.flatMap (fun s => (List.range (pairs s)).map fun i => s!"part{s}_{i} = {move (move (if i == 0 then last s else s!"part{s}_{i - 1}"))}") ++
-   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {opening 0}) }) }"] ++
-   joined.map fun s => s!"joint{s} = cut{s}[all] : cut{s} \{ assembly.before(_, {opening (s + 1)}) }")
-
-/-- So many jumps, one after the other, each to the command that comes next. -/
-def jumpChain (n : Nat) : List (String × String) × List String :=
-  let each := List.range n
-  let goal (i : Nat) := if i == 0 then "exit" else s!"assembly.preparing \{ assembly.before(_, pass{i - 1}) }"
-  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"pass{i}", s!"passing{c}")],
-   (each.flatMap fun i =>
-    [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
-     s!"pass{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
-   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
-   each.map fun i => s!"goes_{i + 1} = pass{i}[all] : pass{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_pass{i}, _) }) }) }")
-
 /-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
 much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
 the square is 200. Both have their ceilings, in cases/expectation/bound/growth.txt. -/
@@ -669,15 +694,13 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
   for n in [least, 2 * least, 4 * least] do
     let (nouns, rows) := of' n
     let named := s!"{name}_{n}"
-    let at' ← other place named named "ending.cscl" (("exit", "last") :: nouns)
-    edit (at' / named / "ending.cscl") fun l => own.map (·.1) ++ l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
-    add (at' / named / "en.lexicon") (own.map (·.2))
-    let said ← writtenOut (at' / named) (place / s!"{named}.out") ["FAIL", "allocations:", "bytes_at_once:"]
+    let at' ← chainedAt place named (nouns, rows) own
+    let said ← writtenOut at' (place / s!"{named}.out") ["FAIL", "allocations:", "bytes_at_once:"]
     out := out ++ said.filter fun l => failed l || (l.splitOn "bytes_at_once:").length > 1
     let gave := (← ran (place / s!"{named}.out") []).map (·.2.toNat)
     if gave != some gives then out := out.push s!"[FAIL] growth:{named} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{named} / code:not_counted / of:write"
-    let forReading ← match ← allocationsOf (at' / named) with | .ok n => pure n | .error m => return out.push m
+    let forReading ← match ← allocationsOf at' with | .ok n => pure n | .error m => return out.push m
     found := found.push (forReading, forWriting)
   let limits := (← IO.FS.lines ("cases" / "expectation" / "bound" / "growth.txt")).map (·.splitOn " ")
   for (kind, l) in [("read", found.map (·.1)), ("write", found.map (·.2))] do
@@ -731,7 +754,7 @@ def rehearse (place : Path) : IO (Array String) := do
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
      renamings (".." / "library" / "standard"), restated place, dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
-     limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, staged place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      misplaced place "stray" "assembly.four { assembly.given(_, 7), assembly.before(_, exit) }",
@@ -741,7 +764,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := [("marks = morphism(assembly.piece, number.integer)", "verb marks \"mark\" s")])] ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
     ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",

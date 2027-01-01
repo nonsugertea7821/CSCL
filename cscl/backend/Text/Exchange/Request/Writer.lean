@@ -1,6 +1,7 @@
 import Evidence.Model.Decider
 import Evidence.Model.Joiner
 import Evidence.Model.Holder
+import Evidence.Model.Stager
 import Evidence.Reason.Solver
 import Text.Exchange.Request.Certifier
 
@@ -314,22 +315,27 @@ def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
   if (b.singleBy rs s).isSome then return true
   return (← grounds (← bearing rs s) (← s.term) (b.hasCountermodel · s)).isSome
 
-/-- The number that a thing of the model is or is the numeral of, by its lowest digits: `none` where one of these is not told. -/
-def Book.valueIn (b : Book) (d : PartialModel) (i : Nat) (digits : Nat) : Option Nat := match (d.elements[i]? : Option ModelElement) with
-  | some (.number n) => some n
-  | some (.thing g) => (b.numeralsOf g).bind fun w =>
-    let rec go (i : Nat) : Nat → Option Nat
-      | 0 => some 0
-      | k + 1 => do
-        let low ← if (d.at' i).any fun (r, u, _) => r == w.sets && !u then some 1 else if d.none'.contains (i, w.sets, false) then some 0 else none
-        if k == 0 then return low
-        let (_, _, j) ← (d.at' i).find? fun (r, u, _) => r == w.rests && !u
-        return low + 2 * (← go j k)
-    go i digits
-  | none => none
-/-- A place is told by two bytes, a value by one. -/
-def placeDigits : Nat := 16
-def valueDigits : Nat := 8
+/-- Is the model that is built in stages the same as the one built at once? Told is how many bytes the largest stage had, or what differs: the
+place or the value of a byte, how many there are of a kind of thing or of line, how much is told to be lacking, or which law holds in one only. -/
+def equivalenceCheck (w has at' worth : Name) : CommandElabM Unit := do
+  let b := entries.getState (← getEnv)
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  let some whole := b.modelOfAll w facts | throwError "[FAIL] word:{w.said} / code:not_drawn"
+  let some (parts, most) := b.stagedModel w facts has at' worth | logInfo m!"[INFO] stages_of:{w.said} / stages:1"
+  let counted (d : PartialModel) : Std.HashMap String Nat :=
+    let add (m : Std.HashMap String Nat) (k : String) := m.alter k fun n => some (n.getD 0 + 1)
+    let things := d.elements.foldl (fun m x => match x with | .thing n => if n.isAnonymous then m else add m n.said | .number _ => add m "number") {}
+    let lines := d.lines.foldl (fun m l => l.foldl (fun m (r, u, _) => if u then m else add m r.said) m) things
+    d.none'.fold (fun m (_, r, _) => add m s!"without {r.said}") lines
+  let (x, y) := (counted whole, counted parts)
+  let keys := (x.toList ++ y.toList).map (·.1) |>.eraseDups
+  let other := keys.filter (fun k => x.getD k 0 != y.getD k 0) ++ (facts.toList.filter fun r => b.holdsIn whole r.what != b.holdsIn parts r.what).map (·.name.said)
+  let read (d : PartialModel) : List (Option Nat × Option Nat) := ((d.at' 0).toList.filterMap fun (r, u, i) =>
+    let of (r : Name) (digits : Nat) := ((d.at' i).find? fun (r', u', _) => r' == r && !u').bind fun (_, _, j) => b.valueIn d j digits
+    if r == has && u then some (of at' placeDigits, of worth valueDigits) else none).mergeSort fun x y => x.1.getD 0 ≤ y.1.getD 0
+  let other := if read whole == read parts then other else "bytes" :: other
+  unless other.isEmpty do throwError "[FAIL] stages_of:{w.said} / code:not_the_same / of:[{", ".intercalate other}]"
+  logInfo m!"[OK] stages_of:{w.said} / same_as_at_once:yes / bytes:{((whole.at' 0).filter fun (r, u, _) => r == has && u).size} / bytes_at_once:{most}"
 
 /-- The bytes of the one file that falls under the word, each with where it stands in the model. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where

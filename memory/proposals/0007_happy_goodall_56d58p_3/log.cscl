@@ -91,3 +91,5 @@ expansion_seen = report { because(models_extended), saying(evaluation { relied_b
 stages_trimmed = report { because(stages_lightened), saying(model { extends(_, model) }[1..] : model { rechecks[0](evaluation { relied_by(conclusion, _) }, _) }) }
 stages_linked = report { because(stages_trimmed), saying(conclusion[1..] : conclusion { relied_by(_, evaluation { rechecks(_, model { extends(model, _) }) }) }) }
 links_kept = report { because(stages_linked), saying(evaluation { rechecks(_, model) }[1..] : evaluation { relied_by(conclusion { proved_from(_, law) }, _) }) }
+stages_wanted = interpretation { because(links_kept), saying(must(evaluation { rechecks(_, model) }[all] : evaluation { rechecks(_, model { extends(_, model) }) })) }
+stages_equal = report { because(stages_wanted), saying(model { extends(_, model) }[1..] : model { refutes[0](_, law), rechecks(evaluation, _) }) }

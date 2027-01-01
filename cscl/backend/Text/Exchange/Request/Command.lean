@@ -24,7 +24,7 @@ namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" laws")? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" staged")? (&" laws")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
@@ -43,7 +43,7 @@ elab "#renamings " f:str " by " d:str : command => do
   renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[laws%$laws]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[staged%$staged]? $[laws%$laws]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -258,6 +258,7 @@ elab "#renamings " f:str " by " d:str : command => do
         let before ← allocations
         let ms ← ms.mapM known
         unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
+        if staged.isSome then equivalenceCheck (← known w) ms[0]! ms[1]! ms[2]! else
         let (bytes, model, facts) ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
         let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! facts model (ms.extract 4 ms.size)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"

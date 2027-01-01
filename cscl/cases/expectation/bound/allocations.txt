@@ -46,3 +46,4 @@ domain:bits 49000000
 domain:parts_2 42000000
 domain:parts_4 65000000
 domain:parts_8 115000000
+domain:crossed 55000000
