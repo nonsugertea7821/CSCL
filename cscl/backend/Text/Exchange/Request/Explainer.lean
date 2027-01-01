@@ -79,12 +79,13 @@ def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Optio
 def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let b : Book := entries.getState (← getEnv)
   let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
-  let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let bearing ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let near ← if s.all && !s.denied then reachableFor bearing (b.against s) else pure bearing
   let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
   let less (ns : List Name) := near.filter fun r => !ns.contains r.name
   -- A case is told apart from one that the kernel has seen to be one.
   let notSo (d : PartialModel) : CommandElabM Unit := do
-    let told := match ← countermodel near s d with
+    let told := match ← countermodel bearing s d with
       | some (n, left) => s!"does_not_follow{certifiedIn n left}"
       | none => "not_seen_to_follow"
     throwError "[FAIL] why:\"{text}\" / code:{told} / case:[{", ".intercalate d.told}]"
@@ -241,11 +242,12 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         let idle := (asked ++ near.filter fun r => caps r && !asked.any (·.name == r.name)).filter fun r => !own.any (·.name == r.name)
         -- Where none has a case it may follow from none of them: that is asked before any is taken for a reason.
         let mut told ← if own.isEmpty then (do if ← enough own then among own own (known := true) else return none) else pure none
-        if told.isNone then told ← among own asked
-        if told.isNone then told ← among own (near.filter fun r => asked.any (·.name == r.name) || caps r)
+        -- One at a time goes first: where it is not the one, a case is soon found, and to fail with many at once takes far longer.
         for r in idle do if told.isNone then
           let rs := near.filter fun x => x.name == r.name || own.any (·.name == x.name)
           if ← enough rs then told ← among own rs (known := true)
+        if told.isNone then told ← among own asked
+        if told.isNone then told ← among own (near.filter fun r => asked.any (·.name == r.name) || caps r)
         if let some f := told then
           drop
           tell cases

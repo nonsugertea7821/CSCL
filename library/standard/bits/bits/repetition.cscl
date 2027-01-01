@@ -1,0 +1,15 @@
+repeats = morphism(concatenation, concatenation)
+weighs  = morphism(comparison, concatenation)
+repeating = concatenation { repeats(_, concatenation) }
+weighing  = comparison { weighs(_, repeating) }
+one_repeat = concatenation[all] : concatenation { repeats[..1](_, concatenation) }
+one_weight = comparison[all] : comparison { weighs[..1](_, concatenation) }
+same_low  = repeating[all] : repeating { lower(_, bits { lower(concatenation { repeats(_repeating, _) }, _) }) }
+same_high = repeating[all] : repeating { upper(_, bits { upper(concatenation { repeats(_repeating, _) }, _) }) }
+same_next = repeating { leads_on(_, concatenation) }[all] : repeating { leads_on(_, concatenation { repeats(_, concatenation { leads_on(concatenation { repeats(_repeating, _) }, _) }) }) }
+weighed_1 = weighing[all] : weighing { examines(_, bits { results_in(concatenation { weighs(_weighing, _) }, _) }) }
+weighed_2 = weighing[all] : weighing { refers_to(_, bits { results_in(concatenation { repeats(concatenation { weighs(_weighing, _) }, _) }, _) }) }
+weighed_3 = weighing { weighs(_, opening) }[all] : weighing { extends_to(_, comparison { weighs(_, concatenation { leads_on(concatenation { weighs(_weighing, _) }, _) }) }) }
+weighed_even = weighing { weighs(_, concatenation { lower(_, even) }) }[all] : both_even
+weighed_odd  = weighing { weighs(_, concatenation { lower(_, odd) }) }[all] : both_odd
+same_result = must(weighing[all] : matching)

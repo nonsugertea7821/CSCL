@@ -121,3 +121,4 @@ vacuity_searched = report { because(vacuity_told), saying(law[1..] : law { exhib
 example_apart = interpretation { because(vacuity_feared), saying(must(example[all] : example { exhibits[..1](_, law) })) }
 vacuity_shown = report { because(vacuity_told), meeting(vacuity_told), saying(law[1..] : law { exhibits(example, _) }) }
 reading_unscaled = report { because(vacuity_told), saying(quantity { incurs(evaluation, _) }[1..] : quantity { rated_by[0](_, coefficient) }) }
+joining_proved = report { because(outcome_proved), saying(uniqueness[1..] : uniqueness { secures(proof { inspects(tool, _) }, _) }) }

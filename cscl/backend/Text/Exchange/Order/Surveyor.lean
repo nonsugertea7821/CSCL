@@ -296,11 +296,25 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
       if told.contains s!"thing notion:{x} notion" && told.contains s!"thing notion:{y} notion" then told := told.push s!"line resembles notion:{x} notion:{y}"
   against "facts" "terminology" told
 
+/-- The morphisms of a library that are declared beside what must be so and told of nowhere else: they are there for the proof alone. -/
+def aidsOf (library : System.FilePath) : IO (List String) := do
+  let mut all : Array (System.FilePath × List String × String) := #[]
+  for l in ← librariesFrom library do for d in ← suppliedBy l do for (f, _) in ← filesBelow d do if f.extension == some "cscl" then
+    let text ← IO.FS.readFile f
+    all := all.push (f, wordsIn text, text)
+  let mut aids := []
+  for (f, _, text) in all do if (text.splitOn "= must(").length > 1 then for l in text.splitOn "\n" do if let [names, _] := l.splitOn "= morphism(" then for n in names.splitOn "," do
+    let n := n.trimAscii.toString
+    let full := s!"{(f.parent.bind (·.fileName)).getD ""}.{n}"
+    if all.all fun (g, words, _) => g == f || !(words.contains full || (g.parent == f.parent && words.contains n)) then aids := full :: aids
+  return aids
+
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
 def verifications (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"]
   let mut relations : List String := []
   let mut settling : Array System.FilePath := #[]
+  let aids ← aidsOf library
   for l in ← librariesFrom library do for d in ← suppliedBy l do
     if (← (← filesBelow d).filterM fun f => return f.1.extension == some "cscl" && ((← IO.FS.readFile f.1).splitOn "= must(").length > 1).size != 0 then settling := settling.push d
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .claimed then
@@ -310,7 +324,7 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
           if r.contains '.' && ["1", "..1"].contains inner then r :: once rest else once rest
         | _ :: rest => once rest
         | [] => []
-      for r in once x.says do unless relations.contains r do relations := r :: relations
+      for r in once x.says do unless relations.contains r || aids.contains r do relations := r :: relations
   for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
   -- What a domain of a library says must be so is to follow from its laws: each such proof is one that what it is of is told to be one only.
   let settled := (← (← settling.mapM fun d => IO.asTask (load d "en" "settle")).mapM fun t => do IO.ofExcept (← IO.wait t)).flatten.filter fun l => (l.splitOn "] norm:").length > 1

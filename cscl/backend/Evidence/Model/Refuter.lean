@@ -89,6 +89,10 @@ def Fact.reaches (r : Rel) (u : Bool) (x : Nat) : Fact → Option Nat
     | true, true => match Nat.beq b x with | true => some a | false => none
     | _, _ => none
   | _ => none
+/-- The same told of the same thing. -/
+def Fact.alike : Fact → Fact → Bool
+  | .falls yes o x c, .falls yes' p y d => yes == yes' && Nat.beq x y && sameNodes o p && sameCond c d
+  | _, _ => false
 def Fact.isSo (o : List Nat) (x : Nat) (c : Cond) : Fact → Bool
   | .falls true p y d => Nat.beq x y && sameNodes o p && sameCond c d
   | _ => false
@@ -648,7 +652,7 @@ partial def Branch.asked (b : Branch) (o : List Nat) (x : Nat) (c : Cond) : List
   | _ => [(o, x, c)]
 /-- The laws are gone through again and again, until it is closed or nothing is told any more; then what is told to be one of two ways is gone on from in both. With `cuts`, where nothing else is left, what
 a law asks of a thing and is not told is taken to be so and not to be so, so many times on each way: first for the law that is short of the least. -/
-partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (start : Branch) (splits : Nat) (done : Done := {}) (cuts : Nat := 0) (within : Nat := 0) : StateM Nat (Option Tableau) := do
+partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (start : Branch) (splits : Nat) (done : Done := {}) (cuts : Nat := 0) (within : Nat := 0) (fewest : Bool := false) : StateM Nat (Option Tableau) := do
   let mut b := start
   let mut done := done
   let mut path : List (Tableau → Tableau) := []
@@ -718,7 +722,11 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
       let some other := other | continue
       if within != 0 && (match f with | .falls _ _ x _ => within ≤ far.getD x (within + 1) | _ => false) then continue
       done := { done with parts := done.parts.insert i }
-      if (← ({ b with facts := b.facts.set! i (.falls true [] 0 .top) }.and [other]).quick 4 [size]).isSome then continue
+      -- The same told twice is no sign that it is there: all of these are set aside.
+      let .falls _ _ x _ := f | continue
+      let same := (b.about x).filter fun j => f.alike b.facts[j]!
+      let without := { b with facts := same.foldl (fun l j => l.set! j (.falls true [] 0 .top)) b.facts }
+      if (← (without.and [other]).quick 4 [b.facts.size]).isSome then continue
       let l := f.parts b.next
       if l.isEmpty then continue
       path := .part (b.place i) b.next :: path
@@ -740,8 +748,8 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
           b := l
           waiting := [size]
           break
-        let some t ← Laws.search laws ends l (splits - 1) done cuts within | return none
-        let some u ← Laws.search laws ends r (splits - 1) done cuts within | return none
+        let some t ← Laws.search laws ends l (splits - 1) done cuts within fewest | return none
+        let some u ← Laws.search laws ends r (splits - 1) done cuts within fewest | return none
         return some (whole path (.fork (b.place i) t u))
     if size < b.facts.size then continue
     if cuts == 0 then return none
@@ -761,8 +769,8 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
         if l.any (·.1 == some false) then continue
         let l := l.filter (·.1.isNone)
         for (_, o, y, c) in l do
-          -- What is near goes first: what is asked there is asked again of all that comes of it.
-          let rank := far.getD y 0 * 100 + l.length
+          -- What is near goes first: what is asked there is asked again of all that comes of it. Or that of which the law is short of least, wherever it is.
+          let rank := if fewest then l.length * 100 + far.getD y 0 else far.getD y 0 * 100 + l.length
           if (within == 0 || far.getD y 0 < within) && best.all (rank < ·.1) then best := some (rank, c.trim o 5 0, y, c)
     let some (_, o, x, c) := best | return none
     let (l, r) := (b.and [.falls false o x c], b.and [.falls true o x c])
@@ -775,21 +783,46 @@ partial def Laws.search (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond
       b := l
       waiting := [size]
     else
-      let some t ← Laws.search laws ends l splits done (cuts - 1) within | return none
-      let some u ← Laws.search laws ends r splits done (cuts - 1) within | return none
+      let some t ← Laws.search laws ends l splits done (cuts - 1) within fewest | return none
+      let some u ← Laws.search laws ends r splits done (cuts - 1) within fewest | return none
       return some (whole path (.cut o x c t u))
   return none
 
+/-- The lines a thing has to have to fall under it. -/
+def Cond.needs : Cond → List Rel
+  | .both a b => a.needs ++ b.needs | .least (_ + 1) r _ c => r :: c.needs | _ => []
+/-- The lines of which there can come to be more where it is so, or, without `yes`, where it is not. -/
+def Cond.brings (yes : Bool) : Cond → List Rel
+  | .both a b => a.brings yes ++ b.brings yes
+  | .least _ r _ c => if yes then r :: c.brings true else c.brings false
+  | .most _ r _ c => if yes then c.brings false else r :: c.brings true
+  | .beside _ _ r _ s _ _ c => r :: s :: (c.brings true ++ c.brings false)
+  | .tie _ r _ _ | .lit _ r _ _ => [r]
+  | _ => []
+/-- The laws that can come to bear: each line they need is told of by what is asked, or by another that can, or is there where one of them does not bear. The others say
+nothing of what there is, and to take their lines to be there leads nowhere. -/
+def Laws.reachable (laws : Array (Cond × Cond)) (c : Cond) : Array Nat := Id.run do
+  let mut told := c.brings true
+  let mut kept := #[]
+  let mut left := List.range laws.size
+  for _ in [0:laws.size + 1] do
+    let (now, later) := left.partition fun k => (laws[k]!).1.needs.all fun r => (match r with | .line _ => false | _ => true) || told.any (sameRel r)
+    if now.isEmpty then break
+    left := later
+    kept := kept ++ now.toArray
+    for k in now do for r in (laws[k]!).2.brings true ++ (laws[k]!).1.brings false do unless told.any (sameRel r) do told := r :: told
+  return kept.qsort (· < ·)
+
 /-- Few of these by which it is refuted, by their places, and the tableau by these alone. What is searched for with many laws goes ways that lead nowhere; those it needs
 are seen once the steps that nothing hangs on are gone, and with these alone it is searched for once more. What may be looked at is counted down. -/
-def Laws.refute (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (c : Cond) (splits : Nat) (cuts within : Nat := 0) : StateM Nat (Option (Array Nat × Tableau)) := do
+def Laws.refute (laws : Array (Cond × Cond)) (ends : Array (Nat × Cond × Cond)) (c : Cond) (splits : Nat) (cuts within : Nat := 0) (fewest : Bool := false) : StateM Nat (Option (Array Nat × Tableau)) := do
   let start := Fact.falls true [] 0 c
   let look (keep : Array Nat) : StateM Nat (Option (Array Nat × Tableau)) := do
     let few := keep.map (laws[·]!)
-    let some t ← Laws.search few ends (.start start) splits (cuts := cuts) (within := within) | return none
+    let some t ← Laws.search few ends (.start start) splits (cuts := cuts) (within := within) (fewest := fewest) | return none
     let t := t.shorter few.toList ends.toList start
     return some ((t.laws.eraseDups.mergeSort.map (keep[·]!)).toArray, t)
-  let some (used, _) ← look (Array.range laws.size) | return none
+  let some (used, _) ← look (Laws.reachable laws c) | return none
   let some (_, found) ← look used | return none
   -- The laws of the tableau are known by their places among those it was searched for with.
   return some (used, found)

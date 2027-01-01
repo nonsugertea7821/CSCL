@@ -191,8 +191,9 @@ def reifyTableau : Tableau → Expr
 /-- How much may be looked at, in facts, for one proof, and for all that are asked for at once: else it would grow with how many are refused. What the examples need for one is
 under a third of the first. -/
 def refutingAtMost : Nat × Nat := (20000000, 40000000)
-/-- The same for a proof that goes on from what is taken to be so and not to be so: it is looked for once for each norm. -/
-def settlingAtMost : Nat := 20000000000
+/-- The same for a proof that goes on from what is taken to be so and not to be so, one round after the other. Which of two orders finds it soon is not seen
+beforehand, so in each round both are gone by. -/
+def settlingRounds : List Nat := [250000000, 1000000000]
 
 /-- Few of the facts by which it is proved that there is nothing of the concept; the kernel has looked at the proof. Nothing, where none is found: that is
 no sign that there is something. `left`: what may still be looked at. `cuts`, `within`: as in `Laws.search`. -/
@@ -215,9 +216,20 @@ def refutation (left : IO.Ref Nat) (facts : Array Record) (t : Target) (cuts wit
     return (c, laws, ends)
   let ((some c, laws, ends), codes) := build.run { kinds := b.objectsIn env } | return none
   let most := min refutingAtMost.1 (← left.get)
-  let most := if cuts != 0 then settlingAtMost else most
-  let (found, rest) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c (if cuts == 0 then 3 else 12) cuts within).run most
-  if cuts == 0 then left.modify (· - (most - rest))
+  let search (most : Nat) (fewest : Bool := false) := (Laws.refute (laws.map (·.2)) (ends.map (·.2)) c (if cuts == 0 then 3 else 12) cuts within fewest).run most
+  let found ← if cuts == 0 then
+      let (found, rest) := search most
+      left.modify (· - (most - rest))
+      pure found
+    else
+      let mut found := none
+      let mut orders := [false, true]
+      for most in settlingRounds do for fewest in orders do if found.isNone then
+        let (one, rest) := search most fewest
+        found := one
+        -- Where something is left of it, to look at more would change nothing.
+        if rest != 0 then orders := orders.filter (· != fewest)
+      pure found
   let some (keep, found) := found | return none
   let core := keep.filterMap (laws[·]?)
   let element := mkConst ``Element
@@ -615,6 +627,23 @@ def refusals (w : Name) (d : PartialModel) (facts : Array Record) (lines : Name 
     setEnv env
     if found.startsWith "none" || !found.startsWith wanted then logError m!"[FAIL] fault:{n} / refused_at:{found}{if said.isEmpty then "" else s!" / said:{said}"}"
     else logInfo m!"[OK] fault:{n} / refused_at:{found}"
+
+/-- Those of these that can come to bear on one of what is asked. What a case for it need not have, it can be without, and then the others hold in it: they are in no
+proof of it, and need not be looked at where a case is built. One that is not put in the form of the tableau is kept. -/
+def reachableFor (facts : Array Record) (asked : List Target) : CommandElabM (Array Record) := do
+  let env ← getEnv
+  let b : Book := entries.getState env
+  let build : StateM Codes (Option (List Cond) × Array (Option (Cond × Cond))) := do
+    let cs ← asked.mapM fun t => (b.translationOf t : OptionT (StateM Codes) _)
+    let laws ← facts.mapM fun r => do
+      if !r.what.all || r.what.denied then return none
+      (do return (← b.translationOf r.what.subject, ← b.translationOf r.what.says) : OptionT (StateM Codes) _)
+    return (cs.mapM id, laws)
+  let ((some cs, laws), _) := build.run { kinds := b.objectsIn env } | return facts
+  -- Of one that is not put in that form it is not known what it brings.
+  if laws.any (·.isNone) then return facts
+  let kept := Laws.reachable (laws.filterMap id) (cs.foldr .both .top)
+  return kept.map (facts[·]!)
 
 /-- Of how many of these it is proved that they hold in the model though the statement does not, and of which it is not; the kernel has looked at it. -/
 def countermodel (facts : Array Record) (s : Statement) (d : PartialModel) : CommandElabM (Option (Nat × Array Name)) := do

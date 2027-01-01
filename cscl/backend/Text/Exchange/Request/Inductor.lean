@@ -37,7 +37,7 @@ def inducted (facts : Array Record) (t : Target) : CommandElabM (Option (Array R
   return none
 
 /-- Holds each norm of a domain against its laws: it is told from which it follows, and along what every row has to end for that; or that it is not seen to follow. `of`: what of a thing is
-so told to be one only, by which the subject of the norm is told apart. -/
+so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. -/
 def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   for n in norms do
@@ -49,7 +49,14 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
     let found ← match found with
       | some l => pure (if ← saidTogether s against then some l else none)
       | none => pure none
-    let of := s!"of:[{", ".intercalate ((b.flat s.subject).2.map fun (.mk _ r _ _) => r.said).eraseDups}]"
+    let by' := facts.filter fun f => (found.getD #[]).any (·.1.any (·.name == f.name))
+    -- What the laws it follows from tell of just this is told of it as well.
+    let of' := b.flat s.subject
+    let apart := of'.2
+    let wider := apart ++ (by'.toList.filter fun f => (Target.con (b.flat f.what.subject).1 (b.flat f.what.subject).2).beq (.con of'.1 of'.2)).flatMap fun f => (b.flat f.what.says).2
+    let inner := wider.map fun (.mk _ r _ t) => (r, ((match t with | .con .. | .word _ => (b.flat t).2 | _ => []).map fun (e : Dif) => match e with | .mk _ r _ _ => r).eraseDups)
+    let both := ((inner.flatMap (·.2)).filter fun r => 1 < ((inner.filter (·.2.contains r)).map (·.1)).eraseDups.length).eraseDups
+    let of := s!"of:[{", ".intercalate ((if both.isEmpty then apart.map fun (.mk _ r _ _) => r else both).map (·.said)).eraseDups}]"
     match found with
       | none =>
         -- That there is a case against it, as the kernel has seen, is told apart from that no proof was found.
@@ -60,7 +67,6 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
           | none => pure "not_seen_to_follow"
         logError m!"[FAIL] norm:{n.name.said} / {of} / code:{told}"
       | some l =>
-        let by' := facts.filter fun f => l.any (·.1.any (·.name == f.name))
         let along := (l.toList.filterMap (·.2)).eraseDups
         logInfo m!"[OK] norm:{n.name.said} / {of} / proved_by:{names by'} / every_row_ends:[{", ".intercalate (along.map (·.said))}]"
 

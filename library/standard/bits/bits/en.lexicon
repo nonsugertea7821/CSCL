@@ -50,3 +50,7 @@ noun fourth "fourth-bit" of bits
 noun fourth_clear "fourth-clear" of bits
 verb pads_with "pad" s before with
 noun unmatched "failed" of comparison
+verb repeats "repeat" s
+verb weighs "weigh" s
+noun repeating "repeating" of concatenation
+noun weighing "weighing" of comparison
