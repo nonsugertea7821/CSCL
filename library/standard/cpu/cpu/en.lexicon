@@ -65,4 +65,12 @@ noun posed "posed" of step
 noun mask_tail "tail-clear" of bits.bits
 noun second "second-bit" of bits.bits
 noun third "third-bit" of bits.bits
-noun refusing "mismatching" of comparing
+noun refusing "mismatching" of step
+noun lowered_out "exhausted" of step
+noun raised_out "overflowing" of step
+noun lowered_mark "decrement-flag" of cell
+noun raised_mark "increment-flag" of cell
+noun lowered_on "unexhausted" of step
+noun raised_on "nonoverflowing" of step
+verb yields "yield" s
+noun yielding "yielding" of step

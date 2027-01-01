@@ -33,3 +33,12 @@ Every cell contains exactly one string.
 Every step performs at most one comparison.
 Every posed step performs a comparison that examines a string that that posed step gets.
 Every posed step performs a comparison that refers to a string that that posed step takes.
+Every lowered cell contains a string that a step that that lowered cell is left by yields.
+Every raised cell contains a string that a step that that raised cell is left by yields.
+Every decrement-flag cell that is left by an exhausted step is a cell that contains an odd string.
+Every decrement-flag cell that contains an odd string is a cell that is left by an exhausted step.
+Every increment-flag cell that is left by an overflowing step is a cell that contains an odd string.
+Every increment-flag cell that contains an odd string is a cell that is left by an overflowing step.
+Every step yields at most one string.
+Every yielding step performs a comparison that examines a string that that yielding step yields.
+Every yielding step performs a comparison that refers to 0.

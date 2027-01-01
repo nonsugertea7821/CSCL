@@ -135,3 +135,4 @@ outcome_conflated = report { because(outcome_computed), saying(relation { pledge
 outcome_unhurried = report { because(outcome_purposed), saying(proof { secures(_, uniqueness) }[all] : proof { accelerates[0](_, evaluation) }) }
 outcome_uncovered = report { because(outcome_purposed), saying(uniqueness { uncovers(_, omission) }[1..] : uniqueness { secures[0](proof, _) }) }
 outcome_miscounted = report { because(outcome_conflated), saying(proof[1..] : proof { secures[0](_, uniqueness) }) }
+outcome_mended = report { because(outcome_uncovered), saying(omission[1..] : omission { uncovers(uniqueness { secures(proof, _) }, _) }) }
