@@ -143,28 +143,33 @@ def chainedAt (place : Path) (named : String) (rows : List (String × String) ×
 def jumping (after : String) : String := s!"leap = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, {after}) }) }) }"
 def goingTo (goal : String) : String := s!"leaps = leap[all] : leap \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_leap, _) }) }) }"
 
-/-- So many parts, where a jump in the last goes back into the midst of the first. `single`: a law tells that a file has one such command only. -/
-def loopChain (single : Bool) (n : Nat) : List (String × String) × List String :=
+/-- So many parts, where a jump in each from `start` on goes back into the midst of the first part, all told so by one law. `single`: a law tells that a file has
+one such command only. -/
+def loopChain (single : Bool) (start n : Nat) : List (String × String) × List String :=
   let (nouns, rows) := partChain n
-  (("back", "repeating") :: ("leap", "crossing") :: nouns,
-   rows.flatMap (fun x => if x.startsWith s!"part{n - 1}_0 = " then
-      [jumping "exit", "back = assembly.preparing { assembly.before(_, leap) }", x.replace "assembly.before(_, exit)" "assembly.before(_, back)"] else [x]) ++
+  let jumps := (List.range n).filter (start ≤ ·)
+  let last (s : Nat) := if s + 1 == n then "exit" else s!"end{s}"
+  (("leap", "crossing") :: jumps.flatMap (fun s => let c := Char.ofNat (97 + s); [(s!"leap{s}", s!"crossing{c}"), (s!"back{s}", s!"repeating{c}")]) ++ nouns,
+   "leap = assembly.hop { marks(_, 99) }" :: rows.flatMap (fun x => match jumps.find? fun s => x.startsWith s!"part{s}_0 = " with
+      | some s => [s!"leap{s} = assembly.hop \{ marks(_, 99), assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, {last s}) }) }) }",
+        s!"back{s} = assembly.preparing \{ assembly.before(_, leap{s}) }", x.replace s!"assembly.before(_, {last s})" s!"assembly.before(_, back{s})"]
+      | none => [x]) ++
     (if single then ["one_goal = file.file[all] : file.file { assembly.piece_of[..1](part0_0, _) }"] else []) ++ [goingTo "part0_0"])
 
 /-- What is built in stages is what is built at once: of a program in three parts, where a jump in the first goes to the last, of one where a jump in the last goes back
-into the midst of the first, and of one in which some jump to the command that comes next. Where no law tells that a file has one such command only, more than
+into the midst of the first, of one where jumps in three of four parts do, and of one in which some jump to the command that comes next. Where no law tells that a file has one such command only, more than
 one may be what the jump back goes to: such a program is not written. And of eight such parts it is still seen that what is told of them holds together. -/
 def staged (place : Path) : IO (Array String) := do
   let mut out := #[]
   let (nouns, rows) := partChain 3
   let onward := rows.flatMap (fun x => if x.startsWith "code = " then
     [jumping "part0_4", "code = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.preparing { assembly.before(_, leap) }) }) }"] else [x]) ++ [goingTo "part2_5"]
-  for (name, rows, own) in [("crossed", (("leap", "crossing") :: nouns, onward), marking), ("returned", loopChain true 3, marking), ("unmarked", loopChain false 3, marking), ("hopped", jumpChain 2, [])] do
+  for (name, rows, own) in [("crossed", (("leap", "crossing") :: nouns, onward), marking), ("returned", loopChain true 2 3, marking), ("repeated", loopChain true 1 4, marking), ("unmarked", loopChain false 2 3, marking), ("hopped", jumpChain 2, [])] do
     let at' ← chainedAt place name rows own
     let file := place / s!"{name}.out"
     let how := if name == "unmarked" then "" else " staged"
     out := out ++ keep (← askOf at' s!"write runnable by file.part_of file.stands_at file.worth to {file.toString.quote}{how}" file) ["FAIL", "stages_of:"]
-  let long ← chainedAt place "returned_8" (loopChain true 8) marking
+  let long ← chainedAt place "returned_8" (loopChain true 7 8) marking
   return out ++ (keep (← askOf long "") ["FAIL", "hold_together:"]).map fun l => if has l "hold_together:yes" then "[OK] stages_of:returned_8 / hold_together:yes" else l
 
 /-- One instruction and its number more: no other line changes. -/

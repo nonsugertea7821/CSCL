@@ -134,6 +134,8 @@ def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth
   let sent (k : Nat) := ((told k).filter fun t => t.tiedOut && (fellow t && !(b.flat t.untied).2.isEmpty || rowAtOnce ≤ b.inRow (b.flat t).1 t.untied)).map (·.untied)
   let long (k : Nat) := (told k).any fun t => !t.tiedOut && (all[k]?).any fun (s, _) => rowAtOnce ≤ b.inRow (b.flat s).1 t
   let mut sends := (List.range count).filter fun k => !(sent k).isEmpty
+  -- More jumps to the same may come in any stage that follows: what tells it apart is kept for as long as there are any.
+  let goals := (List.range count).filter fun k => (told k).any fun t => t.tiedOut && fellow t && !(b.flat t.untied).2.isEmpty
   let mut waiting := (List.range count).filter fun k => long k && (sent k).isEmpty
   guard (!waiting.isEmpty)
   let number (d : PartialModel) (i : Nat) (r : Name) (n : Nat) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) => if r == r' && !u then b.valueIn d j n else none
@@ -165,7 +167,7 @@ def Book.stagedModel (b : Book) (w : Name) (facts : Array Record) (has at' worth
     let (go, stay) := sends.partition fun k => !(cases k).isEmpty && (there k).all (!·.isEmpty)
     now := (waiting.filter fun k => !(cases k).isEmpty) ++ go
     if now.isEmpty then return ((sight.sorted all.toList).congruenceClosure whole, most)
-    let mut row := 0 :: openBytes ++ now.flatMap cases ++ (go ++ stay).flatMap (fun k => (there k).flatten) ++ stay.flatMap cases
+    let mut row := 0 :: openBytes ++ now.flatMap cases ++ (go ++ stay ++ goals.filter fun k => !go.contains k && !stay.contains k).flatMap (fun k => (there k).flatten) ++ stay.flatMap cases
     sends := stay
     let released := now
     waiting := waiting.filter fun k => !released.contains k

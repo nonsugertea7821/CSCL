@@ -100,3 +100,4 @@ jumps_first = interpretation { because(stages_equal), saying(must(technique { re
 jumps_searched = report { because(patent_heeded), saying(technique { resumes(_, model) }[1..] : technique { discloses(lapsed, _) }) }
 jumps_settled = report { because(stages_equal), saying(conflict[1..] : conflict { arises_from(_, condition) }) }
 jumps_staged = report { because(jumps_settled), saying(evaluation { rechecks(_, model { extends(_, model) }) }[1..] : evaluation { revisits(_, law) }) }
+jumps_repeated = report { because(jumps_staged), saying(model { extends(_, model) }[1..] : model { refutes[0](_, law) }) }
