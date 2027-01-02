@@ -3,3 +3,6 @@ following = execution.execution { execution.is_fed(_, fed), execution.continues(
 step_told = does, fed(_, number), leads(_, next), cells_after }[1..] : step { after(_, step { cells_before }) }
 step_untold = does, leads(_, next), cells_after }[1..] : step { after(_, step { cells_before }) }
 cell_left = left_by(cell { placed(_, place), holds(_, number) }, _)
+told_by = cpu_assembly
+number_of = one 1 four 4 hop 4
+calls = syscall
