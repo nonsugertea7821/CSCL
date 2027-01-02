@@ -45,6 +45,8 @@ structure Snapshot where
   made : Array (Name × Bool) := #[]
   /-- Numbers of which nothing is told yet but how they stand to those next to them: each stands for any, and gives way to one that is told. -/
   free : List Nat := []
+  /-- Numbers that are told outright: they stand for themselves, however near an open one they are. -/
+  exact : Std.HashSet Nat := {}
   /-- When the lines of a morphism were last changed, things of a kind added, or everything; and when each rule was last looked at. -/
   clock : Nat := 1
   changed : Std.HashMap Name Nat := {}
@@ -79,6 +81,9 @@ structure Snapshot where
   bearing : Std.HashMap (Name × Bool) (Array Nat) := {}
   /-- Two that have to be one are left as two: so it is seen what each was built for, where they cannot be one. -/
   apart : Bool := false
+  /-- What a rule asks for goes back to a thing that is one already, before a new one is made: rules that lead back to where they began ask for new ones
+  without end. In a tableau this is known as blocking. -/
+  blocking : Bool := false
   /-- What is found is to be the only one by the rules: nothing is guessed from what happens to be built, as long as there is a way that is sure. -/
   strict : Bool := false
 
@@ -183,7 +188,15 @@ def PartialModel.lose (d : PartialModel) (i : Nat) : PartialModel := Id.run do
 def PartialModel.isDone (d : PartialModel) (k i : Nat) (close : Bool) : Bool :=
   match d.done[(k, i)]? with | some t => (if close then d.lost.getD i 0 else d.unified) ≤ t | none => false
 def PartialModel.isWhole (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : Bool := match d.whole[(i, r, u)]? with | some t => d.lost.getD i 0 ≤ t | none => false
+/-- `i` is this number now: that is kept as it is told. To look through what was added since would grow with how many there are, each time one is looked for. -/
+def PartialModel.placeNumber (d : PartialModel) (n i : Nat) : PartialModel :=
+  let numbers := d.numbers
+  let d := { d with numbers := {} }
+  { d with numbers := numbers.insertIfNew n i }
 def PartialModel.add (d : PartialModel) (s : ModelElement) : PartialModel × Nat :=
+  let d := if d.kept != d.elements.size then d else match s with
+    | .number n => { d.placeNumber n d.elements.size with kept := d.kept + 1 }
+    | .thing _ => { d with kept := d.kept + 1 }
   let d := d.touch (match s with | .thing n => n | _ => .anonymous)
   (({ d with elements := d.elements.push s, lines := d.lines.push #[] } : PartialModel).mark d.elements.size, d.elements.size)
 def PartialModel.at' (d : PartialModel) (i : Nat) : Array (Name × Bool × Nat) := d.lines.getD i #[]
@@ -234,6 +247,10 @@ def PartialModel.number (d : PartialModel) (n : Nat) : PartialModel × Nat :=
   match d.whereIs n with
   | some j => (d, j)
   | none => d.add (.number n)
+/-- A number that is told outright. -/
+def PartialModel.exactly (d : PartialModel) (n : Nat) : PartialModel × Nat :=
+  let (d, j) := d.number n
+  if d.exact.contains n then (d, j) else ({ d with exact := d.exact.insert n }, j)
 /-- A number that is not built: more than all that are. -/
 def PartialModel.unused (d : PartialModel) : Nat := d.elements.foldl (fun m s => match s with | .number n => max m (n + 1) | .thing _ => m) 5
 /-- How far from an open number those next to it can be. -/
@@ -280,7 +297,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
   match ← d.elements[i]?, ← d.elements[j]? with
   | .thing r, .thing s => if r == s then return d.join (min i j) (max i j) else none
   | .number m, .number n =>
-    let near (x : Nat) := d.free.find? fun f => x ≤ f + openSpan && f ≤ x + openSpan
+    let near (x : Nat) := if d.exact.contains x && !d.free.contains x then none else d.free.find? fun f => x ≤ f + openSpan && f ≤ x + openSpan
     let (gone, base, stays) ← match near m, near n with
       | some f, some g => if f == g then none else some (m, f, n)
       | some f, none => some (m, f, n)
@@ -288,7 +305,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
       | none, none => none
     -- Those next to it move with it.
     let group := (List.range d.elements.size).filterMap fun k => match d.elements.getD k (.thing .anonymous) with
-      | .number x => if x ≤ base + openSpan && base ≤ x + openSpan then some (k, x) else none | .thing _ => none
+      | .number x => if (x == base || !d.exact.contains x) && x ≤ base + openSpan && base ≤ x + openSpan then some (k, x) else none | .thing _ => none
     guard (group.all fun (_, x) => gone ≤ x + stays)
     let d := d.anew
     let d := { d with free := d.free.erase base, unified := d.clock, lost := Array.replicate d.elements.size d.clock }
@@ -296,7 +313,7 @@ def PartialModel.unify (d : PartialModel) (i j : Nat) : Option PartialModel := d
       let new := x + stays - gone
       match d.elements.findIdx? (· == .number new) with
       | some y => d.join y k
-      | none => { d with elements := d.elements.setIfInBounds k (.number new) }) d
+      | none => { d with elements := d.elements.setIfInBounds k (.number new), numbers := d.numbers.insert new k }) d
   | _, _ => none
 
 def PartialModel.never (d : PartialModel) (i : Nat) (r : Name) (u : Bool) : PartialModel :=

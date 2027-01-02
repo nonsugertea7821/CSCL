@@ -15,8 +15,8 @@ open Lean Meta Elab Command
 namespace Cscl
 
 /-- What is claimed in one source can be held against each other when all of it is laid down: one case then serves many. Here is what
-waits for that, each with what it was laid down after; `none` where each is held against what is before it at once. -/
-initialize waiting : IO.Ref (Option (Array (Ident × Record × Array Record))) ← IO.mkRef none
+waits for that, each with what it was laid down after, what holds and what has to; `none` where each is held against what is before it at once. -/
+initialize waiting : IO.Ref (Option (Array (Ident × Record × Array Record × Array Record))) ← IO.mkRef none
 
 /-- Does it follow from what was laid down before it? That is but a warning: where there are many, only what follows from one alone is told. -/
 def spare (i : Ident) (same : Array Record) (r : Record) : CommandElabM Unit := do
@@ -42,8 +42,9 @@ def enter (i : Ident) (what : Statement) : CommandElabM (Option String) := do
     return none
   let near ← bearing (records.getState (← getEnv)) what
   let same := near.filter (·.what.norm == what.norm)
-  if let some l := (← waiting.get) then if !what.norm && !near.any (·.what.norm) then
-    waiting.set (some (l.push (i, new, same)))
+  -- Beside what has to be in the same domain each is looked at by itself: those are few.
+  if let some l := (← waiting.get) then if !what.norm && !near.any (fun r => r.what.norm && r.name.getPrefix == new.name.getPrefix) then
+    waiting.set (some (l.push (i, new, same, near.filter (·.what.norm))))
     modifyEnv (records.addEntry · new)
     return some text
   -- What is soonest known is asked first: whether there is room for each; then against what is said in the same mood, every subject taken
@@ -87,18 +88,22 @@ def settled : CommandElabM Bool := do
   if (← get).messages.hasErrors then return false
   let b : Book := entries.getState (← getEnv)
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  -- Where there is a case in which all of them hold beside what has to, none breaks it.
+  let beside := l.filter fun (_, _, _, norms) => !norms.isEmpty
+  let norms := beside.foldl (init := #[]) fun all (_, _, _, norms) => all ++ norms.filter fun n => !all.any (·.name == n.name)
   unless l.isEmpty do unless ← agree facts do return false
+  unless norms.isEmpty do unless ← agree (norms ++ beside.map (·.2.1)) do return false
   if (← sameAsAbove ((b.all.filter (·.form.isSome)).map (·.name))).isSome then return false
   let earlier ← modelsBefore.get
   -- What is seen to follow by its neighbours has no case against it: none is looked for.
-  let (known, l) := (l.map fun (i, r, same) => (i, r, same, b.singleBy same r.what)).partition fun (_, _, _, g) => g.isSome
+  let (known, l) := (l.map fun (i, r, same, _) => (i, r, same, b.singleBy same r.what)).partition fun (_, _, _, g) => g.isSome
   for (i, r, _, g) in known do
     logWarning m!"[WARN] record:{i.getId} / code:already_follows / from:{names (g.getD #[])}"
     modifyEnv (following.addEntry · r.name)
   let found ← modelsFound.get
   -- A case that was found is one of all that is laid down: where a line of it is changed, only what reads that line is looked at again.
   let sight := b.sight
-  let readers := sight.lineReaders facts
+  let readers := sight.invertedIndex facts
   let mut looked : Array Checked := #[]
   let mut standing : Std.HashMap Name PartialModel := {}
   for (_, r, _, _) in l do if let some (d, seen) := found[toString r.name]? then

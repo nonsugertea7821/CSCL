@@ -1,0 +1,451 @@
+layout.apart 0:record 1:file 2:record 3:domain 4:domain 5:domain 6:domain set_in:0:1 spans:0:5 spans:0:6 set_in:2:1 spans:2:3 spans:2:4
+layout.apart 0:record 1:file 2:record 3:domain 4:domain 5:domain set_in:0:1 spans:0:5 set_in:2:1 spans:2:3 spans:2:4
+layout.supplied_apart 0:domain 1:library supplies:1:0
+layout.supplied_apart 0:domain 1:library 2:domain rests_on:0:2 supplies:1:0
+layout.standard_apart 0:domain 1:library 2:language supplies:1:0 bundles:2:1
+layout.standard_apart 0:domain 1:library 2:language 3:domain 4:library rests_on:0:3 supplies:1:0 bundles:2:1 supplies:4:3
+layout.shelf_told 0:shelf
+layout.shelf_told 0:shelf 1:domain accepts:0:1
+layout.shelf_told 0:shelf 1:domain carries:0:1
+layout.one_shelf 0:domain
+layout.one_shelf 0:domain 1:shelf 2:shelf carries:1:0 carries:2:0
+layout.one_place 0:domain
+layout.one_place 0:domain 1:domain 2:domain locates:1:0 locates:2:0
+layout.backend_apart 0:domain
+layout.backend_apart 0:domain 1:domain 2:language rests_on:0:1 describes:1:2
+layout.library_told 0:library 1:language 2:domain supplies:0:2 bundles:1:0
+layout.library_told 0:library 1:language bundles:1:0
+layout.library_told 0:library 1:language 2:domain 3:record 4:domain 5:domain supplies:0:2 bundles:1:0 bears:2:3 spans:3:4 spans:3:5
+layout.library_told 0:library 1:language 2:domain 3:domain supplies:0:2 supplies:0:3 bundles:1:0
+layout.one_defined 0:library
+layout.one_defined 0:library 1:domain 2:domain supplies:0:1 supplies:0:2
+layout.own_name 0:domain 1:library 2:library named_by:0:2 supplies:1:0 supplies:2:0
+layout.own_name 0:domain 1:library supplies:1:0
+layout.own_name 0:domain 1:library 2:library named_by:0:2 supplies:1:0
+layout.closes_own 0:domain 1:library 2:record 3:domain 4:domain 5:domain 6:library bears:0:2 closes_with:0:5 rests_on:0:5 supplies:1:0 spans:2:3 spans:2:4 supplies:6:5 supplies:6:0
+layout.closes_own 0:domain 1:library 2:record 3:domain 4:domain bears:0:2 supplies:1:0 spans:2:3 spans:2:4
+layout.closes_own 0:domain 1:library 2:record 3:domain 4:domain 5:domain 6:library bears:0:2 closes_with:0:5 supplies:1:0 spans:2:3 spans:2:4 supplies:6:5 supplies:6:0
+layout.closes_own 0:domain 1:library 2:record 3:domain 4:domain 5:domain bears:0:2 closes_with:0:5 rests_on:0:5 supplies:1:0 spans:2:3 spans:2:4
+layout.closes_own 0:domain 1:library 2:record 3:domain 4:domain 5:domain 6:library bears:0:2 closes_with:0:5 rests_on:0:5 supplies:1:0 spans:2:3 spans:2:4 supplies:6:5
+layout.opens_other 0:domain 1:library 2:record 3:domain 4:domain 5:domain bears:0:2 opens_with:0:5 rests_on:0:5 supplies:1:0 spans:2:3 spans:2:4
+layout.opens_other 0:domain 1:library 2:record 3:domain 4:domain bears:0:2 supplies:1:0 spans:2:3 spans:2:4
+layout.opens_other 0:domain 1:library 2:record 3:domain 4:domain 5:domain bears:0:2 opens_with:0:5 supplies:1:0 spans:2:3 spans:2:4
+layout.one_genus 0:domain
+layout.one_genus 0:domain 1:file 2:file classified_by:0:1 classified_by:0:2
+layout.shelved 0:library 1:domain 2:domain 3:library 4:domain 5:domain supplies:0:1 nests_in:0:3 supplies:0:5 species_of:1:2 supplies:3:4 species_of:5:4
+layout.shelved 0:library 1:domain 2:domain supplies:0:1 species_of:1:2
+layout.shelved 0:library 1:domain 2:domain 3:library supplies:0:1 nests_in:0:3 species_of:1:2
+layout.shelved 0:library 1:domain 2:domain 3:library 4:domain supplies:0:1 nests_in:0:3 species_of:1:2 supplies:3:4
+layout.shelved 0:library 1:domain 2:domain 3:library 4:domain 5:domain supplies:0:1 nests_in:0:3 species_of:1:2 supplies:3:4 species_of:5:4
+layout.justly 0:library 1:library 2:domain 3:domain nests_in:0:1 supplies:0:2 species_of:2:3
+layout.justly 0:library 1:library nests_in:0:1
+layout.justly 0:library 1:library 2:domain nests_in:0:1 supplies:0:2
+layout.choice_told 0:domain
+layout.choice_told 0:domain 1:domain 2:configuration rests_on:0:1 settles:2:1
+layout.genus_told 0:domain 1:library 2:sort stands_for:0:2 supplies:1:0
+layout.genus_told 0:domain 1:library supplies:1:0
+layout.told_once 0:domain 1:file classified_by:0:1
+layout.told_once 0:domain 1:file 2:sort classified_by:0:1 stands_for:0:2
+layout.posit_told 0:domain 1:library 2:sort declares:0:2 supplies:1:0
+layout.posit_told 0:domain 1:library supplies:1:0
+layout.rooted 0:relation 1:domain 2:library 3:sort 4:domain joins:0:3 relates:1:0 supplies:2:1 declares:4:3 relates:4:0
+layout.rooted 0:relation 1:domain 2:library relates:1:0 supplies:2:1
+layout.rooted 0:relation 1:domain 2:library 3:sort joins:0:3 relates:1:0 supplies:2:1
+layout.rooted 0:relation 1:domain 2:library 3:sort 4:domain joins:0:3 relates:1:0 supplies:2:1 declares:4:3
+layout.rival_told 0:domain 1:configuration settles:1:0
+layout.rival_told 0:domain 1:configuration 2:domain 3:candidate 4:candidate rests_on:0:2 settles:1:0 construes:3:2 construes:4:2
+layout.earned 0:relation 1:domain 2:library 3:record 4:domain relates:1:0 supplies:2:1 employs:3:0 bears:4:3 relates:4:0
+layout.earned 0:relation 1:domain 2:library relates:1:0 supplies:2:1
+layout.earned 0:relation 1:domain 2:library 3:record relates:1:0 supplies:2:1 employs:3:0
+layout.earned 0:relation 1:domain 2:library 3:record 4:domain relates:1:0 supplies:2:1 employs:3:0 bears:4:3
+layout.assembled 0:suite 1:domain 2:domain queries:0:1 assembles:0:2
+layout.assembled 0:suite 1:domain queries:0:1
+layout.one_axis 0:division 1:axis follows:0:1
+layout.one_axis 0:division
+layout.one_axis 0:division 1:axis 2:axis follows:0:1 follows:0:2
+layout.partitioned 0:count 1:kind allows:1:0
+layout.partitioned 0:count
+layout.partitioned 0:count 1:kind 2:kind allows:1:0 allows:2:0
+layout.displayed 0:genus 1:suite displays:1:0
+layout.displayed 0:genus
+layout.displayed 0:genus 1:suite 2:suite displays:1:0 displays:2:0
+layout.sorted 0:suite 1:genus displays:0:1
+layout.sorted 0:suite
+layout.sorted 0:suite 1:genus 2:genus displays:0:1 displays:0:2
+layout.grouped 0:case 1:suite belongs_to:0:1
+layout.grouped 0:case
+layout.grouped 0:case 1:suite 2:suite belongs_to:0:1 belongs_to:0:2
+layout.aimed 0:case 1:suite 2:domain 3:domain 4:domain 5:library 6:language belongs_to:0:1 targets:0:4 assembles:1:2 queries:1:3 supplies:5:4 bundles:6:5
+layout.aimed 0:case 1:suite 2:domain 3:domain belongs_to:0:1 assembles:1:2 queries:1:3
+layout.aimed 0:case 1:suite 2:domain 3:domain 4:domain belongs_to:0:1 targets:0:4 assembles:1:2 queries:1:3
+layout.aimed 0:case 1:suite 2:domain 3:domain 4:domain 5:library belongs_to:0:1 targets:0:4 assembles:1:2 queries:1:3 supplies:5:4
+layout.aimed 0:case 1:suite 2:domain 3:domain 4:domain 5:library 6:language 7:domain 8:library 9:language belongs_to:0:1 targets:0:4 targets:0:7 assembles:1:2 queries:1:3 supplies:5:4 bundles:6:5 supplies:8:7 bundles:9:8
+layout.awaited 0:case 1:suite 2:case 3:suite 4:language belongs_to:0:1 expects:2:0 belongs_to:2:3 judges:3:4
+layout.awaited 0:case 1:suite belongs_to:0:1
+layout.awaited 0:case 1:suite 2:case belongs_to:0:1 expects:2:0
+layout.awaited 0:case 1:suite 2:case 3:suite belongs_to:0:1 expects:2:0 belongs_to:2:3
+layout.awaited 0:case 1:suite 2:case 3:suite 4:language 5:language belongs_to:0:1 expects:2:0 belongs_to:2:3 judges:3:4 limits:3:5
+layout.awaited 0:case 1:suite 2:case 3:suite 4:language 5:case 6:suite 7:language belongs_to:0:1 expects:2:0 belongs_to:2:3 judges:3:4 expects:5:0 belongs_to:5:6 judges:6:7
+layout.justified 0:case 1:suite 2:language 3:case 4:suite belongs_to:0:1 expects:0:3 judges:1:2 belongs_to:3:4
+layout.justified 0:case 1:suite 2:language belongs_to:0:1 judges:1:2
+layout.justified 0:case 1:suite 2:language 3:case belongs_to:0:1 expects:0:3 judges:1:2
+layout.justified 0:case 1:suite 2:language 3:case 4:suite 5:language belongs_to:0:1 expects:0:3 judges:1:2 belongs_to:3:4 judges:4:5
+renaming.one_mapping 0:renaming 1:law 2:law maps:0:1 reaches:0:2
+renaming.one_mapping 0:renaming 1:law reaches:0:1
+renaming.one_mapping 0:renaming 1:law 2:law 3:law reaches:0:1 maps:0:2 maps:0:3
+renaming.one_mapping 0:renaming 1:law maps:0:1
+renaming.one_mapping 0:renaming 1:law 2:law 3:law maps:0:1 reaches:0:2 reaches:0:3
+renaming.between 0:renaming 1:law 2:domain maps:0:1 governs:1:2
+renaming.between 0:renaming
+renaming.between 0:renaming 1:law maps:0:1
+renaming.between 0:renaming 1:law 2:domain 3:law maps:0:1 reaches:0:3 governs:1:2 governs:3:2
+renaming.restating_told 0:law 1:relation 2:relation connects:0:1 connects:0:2
+renaming.restating_told 0:law 1:relation 2:relation 3:renaming connects:0:1 connects:0:2 maps:3:0
+agenda.codifying_told 0:aim 1:report 2:law 3:domain 4:command 5:fact defined_as:0:2 meets:1:0 governs:2:3 enforces:4:3 witnesses:5:2
+agenda.codifying_told 0:aim 1:report meets:1:0
+agenda.codifying_told 0:aim 1:report 2:law 3:fact defined_as:0:2 meets:1:0 witnesses:3:2
+agenda.codifying_told 0:aim 1:report 2:law 3:fact 4:domain defined_as:0:2 meets:1:0 governs:2:4 witnesses:3:2
+agenda.codifying_told 0:aim 1:report 2:law 3:domain 4:command defined_as:0:2 meets:1:0 governs:2:3 enforces:4:3
+agenda.all_checkable 0:aim 1:law 2:domain 3:command 4:fact defined_as:0:1 governs:1:2 enforces:3:2 witnesses:4:1
+agenda.all_checkable 0:aim
+agenda.all_checkable 0:aim 1:law 2:fact defined_as:0:1 witnesses:2:1
+agenda.all_checkable 0:aim 1:law 2:fact 3:domain defined_as:0:1 governs:1:3 witnesses:2:1
+agenda.all_checkable 0:aim 1:law 2:domain 3:command defined_as:0:1 governs:1:2 enforces:3:2
+agenda.graduation_told 0:language 1:criterion 2:report graduates_by:0:1 stipulates:1:2
+agenda.graduation_told 0:language
+agenda.graduation_told 0:language 1:criterion graduates_by:0:1
+agenda.graduation_told 0:language 1:criterion 2:report 3:criterion 4:report graduates_by:0:1 graduates_by:0:3 stipulates:1:2 stipulates:3:4
+agenda.fulfilled_told 0:law 1:fact satisfies:1:0
+agenda.fulfilled_told 0:law 1:fact 2:language satisfies:1:0 demands:2:0
+agenda.released_told 0:aim 1:report meets:1:0
+agenda.released_told 0:aim 1:report 2:law 3:language defined_as:0:2 meets:1:0 demands:3:2
+agenda.credited_told 0:aim 1:law 2:report defined_as:0:1 meets:2:0
+agenda.credited_told 0:aim 1:law defined_as:0:1
+agenda.details_told 0:aim 1:report meets:1:0
+agenda.details_told 0:aim 1:report 2:law 3:law 4:language defined_as:0:2 meets:1:0 refines:3:2 demands:4:3
+agenda.criterion_kept 0:report 1:aim meets:0:1
+agenda.criterion_kept 0:report 1:aim 2:criterion meets:0:1 loosens:0:2
+agenda.vacuity_told 0:law 1:aim 2:case 3:case defined_as:1:0 illustrates:2:0 violates:3:0
+agenda.vacuity_told 0:law 1:aim 2:case defined_as:1:0 violates:2:0
+agenda.vacuity_told 0:law 1:aim 2:case defined_as:1:0 illustrates:2:0
+agenda.vacuity_accepted 0:case 1:law 2:command illustrates:0:1 accepts:2:0
+agenda.vacuity_accepted 0:case 1:law illustrates:0:1
+agenda.vacuity_rejected 0:case 1:law 2:command violates:0:1 rejects:2:0
+agenda.vacuity_rejected 0:case 1:law violates:0:1
+agenda.vacuity_single 0:case 1:law 2:condition violates:0:1 lacks:0:2
+agenda.vacuity_single 0:case 1:law violates:0:1
+agenda.vacuity_single 0:case 1:law 2:condition 3:condition violates:0:1 lacks:0:2 lacks:0:3
+agenda.vacuity_kept 0:case
+agenda.vacuity_kept 0:case 1:command regenerates:1:0
+agenda.vacuity_us8612905 0:technique
+agenda.vacuity_us8612905 0:technique 1:path probes:0:1
+dependence.borrowing_told 0:domain 1:domain 2:domain draws_on:0:1 headed_by:0:2
+dependence.borrowing_told 0:domain 1:domain draws_on:0:1
+dependence.kernel_told 0:kernel 1:domain portrays:1:0
+dependence.kernel_told 0:kernel
+dependence.kernel_told 0:kernel 1:domain 2:processor portrays:1:0 presumes:1:2
+dependence.byte_told 0:domain 1:byte encloses:0:1
+dependence.byte_told 0:domain 1:byte 2:processor encloses:0:1 presumes:0:2
+dependence.seam_told 0:law 1:kernel 2:processor 3:domain 4:domain governs:0:3 sways:1:0 shifts:2:0 headed_by:3:4
+dependence.seam_told 0:law 1:kernel 2:processor sways:1:0 shifts:2:0
+dependence.seam_told 0:law 1:kernel 2:processor 3:domain governs:0:3 sways:1:0 shifts:2:0
+dependence.nested_told 0:directory 1:directory 2:directory 3:domain stands_within:0:1 stands_within:0:2 displays:2:3
+dependence.nested_told 0:directory 1:directory stands_within:0:1
+dependence.nested_told 0:directory 1:directory 2:directory stands_within:0:1 stands_within:0:2
+dependence.nested_told 0:directory 1:directory 2:directory 3:domain 4:directory 5:domain stands_within:0:1 stands_within:0:2 stands_within:0:4 displays:2:3 displays:4:5
+dependence.borrowing_program 0:program
+dependence.borrowing_program 0:program 1:interpretation amounts_to:0:1
+dependence.borrowing_reach 0:interpretation
+dependence.borrowing_reach 0:interpretation 1:word 2:domain employs:0:1 belongs_to:1:2
+dependence.borrowing_kind 0:domain 1:sort 2:sort adopts:0:1 declares:0:2
+dependence.borrowing_kind 0:domain 1:sort adopts:0:1
+composition.import_told 0:line 1:word imports:0:1
+composition.import_told 0:line 1:word 2:line imports:0:1 follows:0:2
+composition.nesting_told 0:word
+composition.nesting_told 0:word 1:level 2:level 3:level 4:level 5:level nests:0:1 nests:0:2 nests:0:3 nests:0:4 nests:0:5
+composition.sequence_told 0:relation 1:word 2:relation narrows:0:2 repeats:1:0
+composition.sequence_told 0:relation 1:word repeats:1:0
+composition.dictionary_told 0:law 1:dictionary interprets:1:0
+composition.dictionary_told 0:law
+composition.dictionary_told 0:law 1:dictionary 2:dictionary interprets:1:0 interprets:2:0
+implementation.clock_told 0:module
+implementation.clock_told 0:module 1:clock reads:0:1
+implementation.backend_parted 0:part 1:module done_by:0:1
+implementation.backend_parted 0:part
+implementation.backend_parted 0:part 1:module 2:module done_by:0:1 done_by:0:2
+implementation.trial_told 0:language
+implementation.trial_told 0:language 1:example bolsters:1:0
+rehearsal.manifest_told 0:program 1:compiler 2:manifest publishes:1:0 covers:2:0
+rehearsal.manifest_told 0:program 1:compiler publishes:1:0
+rehearsal.manifest_bare 0:manifest
+rehearsal.manifest_bare 0:manifest 1:run attests:0:1
+rehearsal.ties_told 0:manifest 1:dictionary declares:0:1
+rehearsal.ties_told 0:manifest
+rehearsal.file_told 0:program 1:byte 2:value consists_of:0:1 worth:1:2
+rehearsal.file_told 0:program
+rehearsal.file_told 0:program 1:byte consists_of:0:1
+rehearsal.file_told 0:program 1:byte 2:value 3:value consists_of:0:1 worth:1:2 worth:1:3
+rehearsal.attested_told 0:program 1:proof 2:kernel substantiates:1:0 ratifies:2:1
+rehearsal.attested_told 0:program
+rehearsal.attested_told 0:program 1:proof substantiates:1:0
+rehearsal.cases_told 0:proof 1:kernel 2:law distinguishes:0:2 ratifies:1:0
+rehearsal.cases_told 0:proof 1:kernel ratifies:1:0
+rehearsal.equal_told 0:law 1:proof 2:kernel 3:proof distinguishes:1:0 ratifies:2:1 equates:3:0
+rehearsal.equal_told 0:law 1:proof 2:kernel distinguishes:1:0 ratifies:2:1
+rehearsal.false_told 0:proof 1:law contradicts:0:1
+rehearsal.false_told 0:proof 1:law 2:kernel contradicts:0:1 ratifies:2:0
+rehearsal.core_told 0:refusal 1:certificate vouches:1:0
+rehearsal.core_told 0:refusal
+rehearsal.unobserved_told 0:interpretation 1:compiler reveals:1:0
+rehearsal.unobserved_told 0:interpretation
+rehearsal.suppose_told 0:assumption 1:manifest lists:1:0
+rehearsal.suppose_told 0:assumption
+rehearsal.clash_told 0:decision 1:decision 2:compiler clashes:0:1 settles:2:0
+rehearsal.clash_told 0:decision 1:decision clashes:0:1
+rehearsal.run_told 0:run 1:program 2:environment 3:expectation observes:0:1 occurs_in:0:2 judged_by:0:3
+rehearsal.run_told 0:run 1:environment 2:expectation occurs_in:0:1 judged_by:0:2
+rehearsal.run_told 0:run 1:environment 2:expectation 3:program 4:program occurs_in:0:1 judged_by:0:2 observes:0:3 observes:0:4
+rehearsal.run_told 0:run 1:program 2:expectation observes:0:1 judged_by:0:2
+rehearsal.run_told 0:run 1:program 2:expectation 3:environment 4:environment observes:0:1 judged_by:0:2 occurs_in:0:3 occurs_in:0:4
+rehearsal.run_told 0:run 1:program 2:environment observes:0:1 occurs_in:0:2
+rehearsal.runs_agreed 0:command
+rehearsal.runs_agreed 0:command 1:run departs_from:0:1
+rehearsal.cost_told 0:evaluation 1:ceiling confines:1:0
+rehearsal.cost_told 0:evaluation
+rehearsal.cost_told 0:evaluation 1:ceiling 2:ceiling confines:1:0 confines:2:0
+partition.one_divided 0:partition 1:domain 2:domain 3:domain divides:0:1 leaves:0:2 leaves:0:3
+partition.one_divided 0:partition 1:domain 2:domain leaves:0:1 leaves:0:2
+partition.one_divided 0:partition 1:domain 2:domain 3:domain 4:domain leaves:0:1 leaves:0:2 divides:0:3 divides:0:4
+partition.one_divided 0:partition 1:domain 2:domain divides:0:1 leaves:0:2
+partition.governed 0:domain 1:partition 2:law leaves:1:0 governs:2:0
+partition.governed 0:domain 1:partition leaves:1:0
+partition.carried 0:conclusion 1:domain 2:partition 3:domain 4:partition 5:domain entails:1:0 leaves:2:1 entails:3:0 divides:4:3 leaves:4:5 entails:5:0
+partition.carried 0:conclusion 1:domain 2:partition entails:1:0 leaves:2:1
+partition.carried 0:conclusion 1:domain 2:partition 3:domain entails:1:0 leaves:2:1 entails:3:0
+partition.carried 0:conclusion 1:domain 2:partition 3:domain 4:partition entails:1:0 leaves:2:1 entails:3:0 divides:4:3
+partition.carried 0:conclusion 1:domain 2:partition 3:domain 4:partition 5:domain entails:1:0 leaves:2:1 entails:3:0 divides:4:3 leaves:4:5
+partition.partition_told 0:domain 1:law governs:1:0
+partition.partition_told 0:domain 1:law 2:partition governs:1:0 divides:2:0
+partition.partition_proved 0:partition 1:proof weighs:1:0
+partition.partition_proved 0:partition
+architecture.change_told 0:change 1:source 2:syntax told_in:0:1 written_in:1:2
+architecture.change_told 0:change
+architecture.change_told 0:change 1:source told_in:0:1
+architecture.change_runs 0:change 1:processor runs_on:0:1
+architecture.change_runs 0:change
+architecture.command_bytes 0:command 1:byte 2:change written_as:0:1 turns_into:0:2
+architecture.command_bytes 0:command 1:change turns_into:0:1
+architecture.command_bytes 0:command 1:byte written_as:0:1
+architecture.command_bytes 0:command 1:byte 2:change 3:change written_as:0:1 turns_into:0:2 turns_into:0:3
+architecture.place_safe 0:place
+architecture.place_safe 0:place 1:change 2:change fills:1:0 fills:2:0
+architecture.order_told 0:processor 1:law 2:interpretation shifts:0:1 connects:1:2
+architecture.order_told 0:processor
+architecture.order_told 0:processor 1:law shifts:0:1
+architecture.processor_told 0:processor 1:domain inhabits:0:1
+architecture.processor_told 0:processor
+architecture.processor_told 0:processor 1:domain 2:domain inhabits:0:1 inhabits:0:2
+architecture.relay_told 0:kernel 1:byte relays:0:1
+architecture.relay_told 0:kernel
+architecture.border_told 0:interpretation 1:source 2:source 3:domain 4:domain found_in:0:1 found_in:0:2 stands_in:2:3 headed_by:3:4
+architecture.border_told 0:interpretation 1:source found_in:0:1
+architecture.border_told 0:interpretation 1:source 2:source found_in:0:1 found_in:0:2
+architecture.border_told 0:interpretation 1:source 2:source 3:domain found_in:0:1 found_in:0:2 stands_in:2:3
+architecture.bits_told 0:bit_string 1:integer 2:byte signifies:0:1 split_into:0:2
+architecture.bits_told 0:bit_string 1:byte split_into:0:1
+architecture.bits_told 0:bit_string 1:integer signifies:0:1
+architecture.machine_told 0:library 1:domain 2:processor 3:directory 4:directory 5:domain 6:processor defines:0:1 presumes:1:2 houses:3:0 stands_within:3:4 titled_from:3:5 presumes:5:6
+architecture.machine_told 0:library 1:domain 2:processor defines:0:1 presumes:1:2
+architecture.machine_told 0:library 1:domain 2:processor 3:directory 4:domain 5:processor defines:0:1 presumes:1:2 houses:3:0 titled_from:3:4 presumes:4:5
+architecture.machine_told 0:library 1:domain 2:processor 3:directory 4:directory defines:0:1 presumes:1:2 houses:3:0 stands_within:3:4
+architecture.machine_told 0:library 1:domain 2:processor 3:directory 4:directory 5:domain defines:0:1 presumes:1:2 houses:3:0 stands_within:3:4 titled_from:3:5
+architecture.machine_told 0:library 1:domain 2:processor 3:directory 4:directory 5:domain 6:processor 7:domain 8:processor defines:0:1 presumes:1:2 houses:3:0 stands_within:3:4 titled_from:3:5 titled_from:3:7 presumes:5:6 presumes:7:8
+architecture.register_told 0:register 1:bit_string addresses:1:0
+architecture.register_told 0:register
+architecture.register_told 0:register 1:bit_string 2:bit_string addresses:1:0 addresses:2:0
+architecture.sharing_told 0:law 1:register 2:domain 3:abstraction guards:0:1 governs:0:2 conceptualizes:2:3
+architecture.sharing_told 0:law 1:register guards:0:1
+architecture.sharing_told 0:law 1:register 2:domain guards:0:1 governs:0:2
+architecture.supplier_told 0:domain 1:library 2:library 3:library 4:configuration defines:1:0 defines:2:0 defines:3:0 appoints:4:3
+architecture.supplier_told 0:domain 1:library 2:library defines:1:0 defines:2:0
+architecture.supplier_told 0:domain 1:library 2:library 3:library defines:1:0 defines:2:0 defines:3:0
+architecture.supplier_told 0:domain 1:library 2:library 3:library 4:configuration 5:library 6:configuration defines:1:0 defines:2:0 defines:3:0 appoints:4:3 defines:5:0 appoints:6:5
+terminology.title_told 0:word 1:dictionary 2:concept reserved_by:0:1 names:0:2
+terminology.title_told 0:word 1:dictionary reserved_by:0:1
+terminology.title_told 0:word 1:dictionary 2:concept 3:concept reserved_by:0:1 names:0:2 names:0:3
+terminology.title_told 0:word 1:dictionary 2:concept 3:domain reserved_by:0:1 names:0:2 labelled_with:0:3
+terminology.twin_told 0:notion
+terminology.twin_told 0:notion 1:notion resembles:0:1
+terminology.usual_told 0:word 1:trade utters:1:0
+terminology.usual_told 0:word
+terminology.type_told 0:genus 1:directory 2:type displays:1:0 embodies:2:0
+terminology.type_told 0:genus 1:directory displays:1:0
+terminology.type_told 0:genus 1:directory 2:type 3:type displays:1:0 embodies:2:0 embodies:3:0
+terminology.axis_told 0:genus 1:type embodies:1:0
+terminology.axis_told 0:genus 1:type 2:axis 3:axis classified_by:0:2 classified_by:0:3 embodies:1:0
+terminology.example_told 0:example 1:directory shelters:1:0
+terminology.example_told 0:example
+terminology.example_told 0:example 1:directory 2:directory shelters:1:0 shelters:2:0
+terminology.idle_told 0:difference
+terminology.idle_told 0:difference 1:concept brings:1:0
+verification.checker_told 0:tool 1:proof 2:domain 3:tool 4:proof 5:proof inspects:0:1 specified_by:0:2 agrees_with:0:3 inspects:3:4 vouches:5:0
+verification.checker_told 0:tool 1:proof 2:tool 3:proof 4:proof inspects:0:1 agrees_with:0:2 inspects:2:3 vouches:4:0
+verification.checker_told 0:tool 1:proof 2:domain 3:proof inspects:0:1 specified_by:0:2 vouches:3:0
+verification.checker_told 0:tool 1:proof 2:domain 3:proof 4:tool inspects:0:1 specified_by:0:2 agrees_with:0:4 vouches:3:0
+verification.checker_told 0:tool 1:proof 2:domain 3:tool 4:proof inspects:0:1 specified_by:0:2 agrees_with:0:3 inspects:3:4
+verification.search_told 0:proof 1:technique 2:tool retrieves:1:0 inspects:2:0
+verification.search_told 0:proof 1:tool inspects:1:0
+verification.search_told 0:proof 1:technique retrieves:1:0
+verification.layers_told 0:evaluation 1:conclusion relied_by:1:0
+verification.layers_told 0:evaluation 1:conclusion 2:form expands:0:2 relied_by:1:0
+verification.delta_due 0:evaluation
+verification.delta_due 0:evaluation 1:law revisits:0:1
+verification.route_told 0:evaluation 1:route pursues:0:1
+verification.route_told 0:evaluation
+verification.route_told 0:evaluation 1:route 2:route pursues:0:1 undercuts:2:1
+verification.shield_told 0:concept 1:library shields:1:0
+verification.shield_told 0:concept 1:library 2:program shields:1:0 breaches:2:0
+verification.derived_told 0:quantity 1:ceiling 2:source derives_from:0:2 confines:1:0
+verification.derived_told 0:quantity 1:ceiling confines:1:0
+verification.growth_told 0:quantity 1:size 2:technique varies_with:0:1 estimates:2:0
+verification.growth_told 0:quantity 1:size varies_with:0:1
+verification.ceiling_told 0:ceiling 1:domain enumerates:1:0
+verification.ceiling_told 0:ceiling
+verification.ceiling_told 0:ceiling 1:domain 2:domain enumerates:1:0 enumerates:2:0
+verification.outcome_excepted 0:relation 1:law excepts:1:0
+verification.outcome_excepted 0:relation
+verification.outcome_unknown 0:question 1:tool reports:1:0
+verification.outcome_unknown 0:question
+verification.outcome_explained 0:question 1:cause explains:1:0
+verification.outcome_explained 0:question
+verification.outcome_assumed 0:assumption 1:law states:1:0
+verification.outcome_assumed 0:assumption
+verification.outcome_lemma 0:word 1:proof serves:0:1
+verification.outcome_lemma 0:word 1:proof 2:domain 3:word serves:0:1 employed_in:0:2 employed_in:3:2
+verification.outcome_digit 0:digit
+verification.outcome_digit 0:digit 1:bit borrows:0:1
+verification.search_repeated 0:fact 1:fact repeats:0:1
+verification.search_repeated 0:fact 1:fact 2:lack repeats:0:1 conceals:0:2
+verification.search_us7904401 0:technique 1:individual summarizes:0:1
+verification.search_us7904401 0:technique 1:individual 2:individual summarizes:0:1 splits:0:2
+verification.search_us9639450 0:technique 1:law certifies:0:1
+verification.search_us9639450 0:technique 1:law 2:phase certifies:0:1 separates:0:2
+verification.search_us9349094 0:technique 1:conflict minimizes:0:1
+verification.search_us9349094 0:technique 1:conflict 2:interval minimizes:0:1 gauges:0:2
+verification.growth_counted 0:measurement 1:operation counts:0:1
+verification.growth_counted 0:measurement
+verification.growth_counted 0:measurement 1:operation 2:moment counts:0:1 times:0:2
+optimization.mutation_told 0:tool 1:program 2:law 3:law 4:proof mutates:0:1 recommends:0:2 equates_to:2:3 vouches:4:0
+optimization.mutation_told 0:tool 1:program 2:proof mutates:0:1 vouches:2:0
+optimization.mutation_told 0:tool 1:program 2:proof 3:law mutates:0:1 recommends:0:3 vouches:2:0
+optimization.mutation_told 0:tool 1:program 2:law 3:law mutates:0:1 recommends:0:2 equates_to:2:3
+optimization.translation_told 0:program 1:tool 2:domain translates:0:2 mutates:1:0
+optimization.translation_told 0:program 1:tool mutates:1:0
+optimization.rephrase_told 0:law 1:evaluation 2:law 3:law 4:tool alters:0:1 implies:0:2 equates_to:2:3 recommends:4:2
+optimization.rephrase_told 0:law 1:evaluation alters:0:1
+optimization.rephrase_told 0:law 1:evaluation 2:law 3:tool alters:0:1 implies:0:2 recommends:3:2
+optimization.rephrase_told 0:law 1:evaluation 2:law 3:law alters:0:1 implies:0:2 equates_to:2:3
+optimization.speed_told 0:latency 1:optimization minimizes:1:0
+optimization.speed_told 0:latency
+optimization.trials_told 0:trial 1:repository logs:1:0
+optimization.trials_told 0:trial
+optimization.trials_told 0:trial 1:repository 2:repository logs:1:0 logs:2:0
+optimization.pattern_told 0:pattern 1:law 2:law 3:tool 4:proof instantiates:1:0 instantiates:2:0 discovers:3:0 warrants:4:0
+optimization.pattern_told 0:pattern 1:law 2:law 3:proof instantiates:1:0 instantiates:2:0 warrants:3:0
+optimization.pattern_told 0:pattern 1:law 2:law 3:tool instantiates:1:0 instantiates:2:0 discovers:3:0
+optimization.cache_told 0:cache 1:input keyed_by:0:1
+optimization.cache_told 0:cache
+optimization.speed_guess 0:guess
+optimization.speed_guess 0:guess 1:number 2:law equals:0:1 written_in:1:2
+optimization.speed_diagnosis 0:diagnosis
+optimization.speed_diagnosis 0:diagnosis 1:program expands:0:1
+optimization.mutation_us10296330 0:tool 1:program replaces:0:1
+optimization.mutation_us10296330 0:tool 1:program 2:function replaces:0:1 stores:0:2
+optimization.pattern_us9021409 0:tool 1:pattern discovers:0:1
+optimization.pattern_us9021409 0:tool 1:pattern 2:trace discovers:0:1 mines:0:2
+delivery.release_told 0:release 1:change announces:0:1
+delivery.release_told 0:release
+delivery.sorting_told 0:genus 1:change 2:change 3:release sorts:0:1 sorts:0:2 announces:3:2
+delivery.sorting_told 0:genus 1:change sorts:0:1
+delivery.sorting_told 0:genus 1:change 2:change sorts:0:1 sorts:0:2
+delivery.verify_told 0:library 1:release 2:compiler delivers:1:0 verifies:2:0
+delivery.verify_told 0:library 1:release delivers:1:0
+delivery.release_run 0:environment 1:release 2:observation 3:processor targets:1:0 occurs_in:2:0 taken_from:2:3
+delivery.release_run 0:environment 1:release targets:1:0
+delivery.release_run 0:environment 1:release 2:observation targets:1:0 occurs_in:2:0
+delivery.practice_told 0:practice 1:milestone 2:domain awaits:1:0 prescribes:2:0
+delivery.practice_told 0:practice 1:milestone awaits:1:0
+delivery.guide_told 0:explanation 1:source translated_from:0:1
+delivery.guide_told 0:explanation
+delivery.revision_told 0:law 1:proposal 2:compiler 3:example revises:1:0 paraphrases:2:0 exhibits:3:0
+delivery.revision_told 0:law 1:proposal 2:example revises:1:0 exhibits:2:0
+delivery.revision_told 0:law 1:proposal 2:example 3:compiler 4:compiler revises:1:0 exhibits:2:0 paraphrases:3:0 paraphrases:4:0
+delivery.revision_told 0:law 1:proposal 2:compiler revises:1:0 paraphrases:2:0
+delivery.revision_altered 0:law 1:change 2:summary alters_law:1:0 lists_law:2:0
+delivery.revision_altered 0:law 1:change alters_law:1:0
+delivery.revision_affected 0:law 1:word 2:change 3:summary mentions:0:1 alters_word:2:1 lists_law:3:0
+delivery.revision_affected 0:law 1:word 2:change mentions:0:1 alters_word:2:1
+delivery.revision_files 0:file 1:change 2:summary alters_file:1:0 lists_file:2:0
+delivery.revision_files 0:file 1:change alters_file:1:0
+delivery.revision_bytes 0:byte 1:change 2:summary alters_byte:1:0 lists_byte:2:0
+delivery.revision_bytes 0:byte 1:change alters_byte:1:0
+delivery.revision_neutral 0:summary
+delivery.revision_neutral 0:summary 1:change appraises:0:1
+delivery.revision_drafted 0:summary 1:tool 2:version 3:version drafts:1:0 built_from:1:2 precedes:2:3
+delivery.revision_drafted 0:summary
+delivery.revision_drafted 0:summary 1:tool drafts:1:0
+delivery.revision_drafted 0:summary 1:tool 2:version drafts:1:0 built_from:1:2
+delivery.revision_heard 0:wording 1:summary 2:tool shows:1:0 hears:2:0
+delivery.revision_heard 0:wording 1:summary shows:1:0
+application.scale_told 0:program 1:doom 2:repository recreates:0:1 resides_in:0:2
+application.scale_told 0:program 1:repository resides_in:0:1
+application.scale_told 0:program 1:doom 2:repository 3:repository 4:language recreates:0:1 resides_in:0:2 resides_in:0:3 houses_language:3:4
+application.scale_told 0:program 1:doom recreates:0:1
+application.scale_told 0:program 1:doom 2:repository 3:library recreates:0:1 resides_in:0:2 draws_on:0:3
+application.breadth_told 0:program 1:doom 2:kernel 3:kernel 4:processor 5:processor recreates:0:1 hosts:2:0 hosts:3:0 executes:4:0 executes:5:0
+application.breadth_told 0:program 1:kernel 2:kernel 3:processor 4:processor hosts:1:0 hosts:2:0 executes:3:0 executes:4:0
+application.breadth_told 0:program 1:doom 2:kernel 3:kernel 4:processor 5:processor 6:repository 7:language recreates:0:1 resides_in:0:6 hosts:2:0 hosts:3:0 executes:4:0 executes:5:0 houses_language:6:7
+application.breadth_told 0:program 1:doom 2:processor 3:processor 4:kernel recreates:0:1 executes:2:0 executes:3:0 hosts:4:0
+application.breadth_told 0:program 1:doom 2:kernel 3:kernel 4:processor recreates:0:1 hosts:2:0 hosts:3:0 executes:4:0
+application.breadth_told 0:program 1:doom 2:kernel 3:kernel 4:processor 5:processor 6:kernel recreates:0:1 mentions:0:6 hosts:2:0 hosts:3:0 executes:4:0 executes:5:0
+application.editor_told 0:program 1:document 2:interpretation 3:interpretation 4:record edits:0:1 discusses:1:4 renders:2:1 renders:3:1
+application.editor_told 0:program
+application.editor_told 0:program 1:document 2:record 3:interpretation edits:0:1 discusses:1:2 renders:3:1
+application.editor_told 0:program 1:document 2:interpretation 3:interpretation edits:0:1 renders:2:1 renders:3:1
+application.spreadsheet_told 0:program 1:document 2:quantity 3:quantity 4:document edits:0:1 recalculates:0:3 tabulates:1:2 tabulates:4:3
+application.spreadsheet_told 0:program 1:quantity 2:document recalculates:0:1 tabulates:2:1
+application.spreadsheet_told 0:program 1:quantity 2:document 3:document recalculates:0:1 edits:0:3 tabulates:2:1
+application.spreadsheet_told 0:program 1:document 2:quantity edits:0:1 tabulates:1:2
+application.spreadsheet_told 0:program 1:document 2:quantity 3:quantity edits:0:1 recalculates:0:3 tabulates:1:2
+application.free_text 0:explanation 1:tool heard_by:0:1
+application.free_text 0:explanation
+application.self_built 0:tool 1:source builds:1:0
+application.self_built 0:tool
+application.failure_told 0:failure 1:recovery recovers_by:0:1
+application.failure_told 0:failure
+feature.features_told 0:aim 1:feature plans:1:0
+feature.features_told 0:aim
+feature.features_told 0:aim 1:feature 2:feature plans:1:0 plans:2:0
+feature.orderly_told 0:feature 1:aim 2:report plans:0:1 meets:2:1
+feature.orderly_told 0:feature 1:aim 2:report 3:feature 4:aim plans:0:1 ensues:0:3 meets:2:1 plans:3:4
+feature.agreed_told 0:feature 1:aim 2:human 3:report 4:human plans:0:1 deliberated_with:0:2 meets:3:1 approves:4:0
+feature.agreed_told 0:feature 1:aim 2:human 3:report plans:0:1 deliberated_with:0:2 meets:3:1
+feature.issued_told 0:release 1:human issues:1:0
+feature.issued_told 0:release 1:human 2:feature 3:aim issues:1:0 needed_for:2:0 plans:2:3
+verification.outcome_told 0:uniqueness 1:relation 2:proof pledges:1:0 secures:2:0
+verification.outcome_told 0:uniqueness 1:relation pledges:1:0
+verification.outcome_input 0:relation 1:law excepts:1:0
+verification.outcome_input 0:relation 1:law 2:law excepts:1:0 determines:2:0
+terminology.primitive_told 0:word 1:compiler 2:dictionary privileges:1:0 explicates:2:0
+terminology.primitive_told 0:word 1:compiler privileges:1:0
+terminology.primitive_apart 0:word 1:compiler privileges:1:0
+terminology.primitive_apart 0:word 1:compiler 2:domain 3:standard labelled_with:0:2 privileges:1:0 bundles:3:2
+terminology.primitive_kind 0:word 1:compiler 2:kind assigned_to:0:2 privileges:1:0
+terminology.primitive_kind 0:word 1:compiler privileges:1:0
+terminology.primitive_kind 0:word 1:compiler 2:kind 3:kind assigned_to:0:2 assigned_to:0:3 privileges:1:0
+layout.unbundled_told 0:library 1:dictionary explicates:1:0
+layout.unbundled_told 0:library 1:dictionary 2:language explicates:1:0 bundles:2:0
+verification.outcome_apart 0:relation
+verification.outcome_apart 0:relation 1:event receives:1:0 produces:1:0
+terminology.refusal_told 0:relation 1:law refuses:1:0
+terminology.refusal_told 0:relation

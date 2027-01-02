@@ -1,0 +1,3 @@
+accepts = variable.takes(executable.field, variable.variable)
+input_1 = executable.field { executable.carries(_, bits.bits) }[all] : executable.field { accepts(_, variable.variable { variable_bits.shows(_, bits.bits { executable.carries(_executable.field, _) }) }) }
+input_2 = executable.field { executable.bears(_, bits.bits) }[all] : executable.field { accepts(_, variable.variable { variable_bits.shows(_, bits.bits { executable.bears(_executable.field, _) }) }) }

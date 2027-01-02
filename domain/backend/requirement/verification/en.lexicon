@@ -1,0 +1,84 @@
+noun tool "tool" with plural
+noun proof "proof" with plural
+noun domain "domain" with plural
+noun technique "technique" with plural
+noun evaluation "evaluation" with plural
+noun conclusion "conclusion" with plural
+noun form "form" with plural
+noun law "law" with plural
+noun uniqueness "uniqueness"
+noun relation "relation" with plural
+noun route "route" with plural
+noun concept "concept" with plural
+noun library "library" with plural
+noun program "program" with plural
+noun quantity "quantit" with plural_ies
+noun ceiling "ceiling" with plural
+noun source "source" with plural
+noun size "size" with plural
+verb inspects "inspect" s
+verb specified_by "specified" done before by
+verb agrees_with "agree" s before with
+verb vouches "vouch" es before for
+verb retrieves "retrieve" s
+verb relied_by "trusted" done before by
+verb expands "expand" s
+verb revisits "revisit" s
+verb alters "alter" s
+verb pledges "pledge" s
+verb secures "secure" s
+verb pursues "pursue" s
+verb undercuts "undercut" s
+verb shields "shield" s
+verb breaches "breach" es
+verb confines "confine" s
+verb derives_from "deriv" es before from
+verb varies_with "var" ies before with
+verb estimates "estimate" s
+verb enumerates "enumerate" s
+noun proof_checker "proof-checker" with plural
+noun dormant "dormant" of law
+noun cheapest "cheapest" of route
+noun question "question" with plural
+noun example "example" with plural
+noun assumption "assumption" with plural
+noun word "word" with plural
+noun digit "digit" with plural
+noun bit "bit" with plural
+noun fact "fact" with plural
+noun lack "lack" with plural
+noun individual "individual" with plural
+noun phase "phase" with plural
+noun conflict "conflict" with plural
+noun interval "interval" with plural
+noun measurement "measurement" with plural
+noun operation "operation" with plural
+noun moment "moment" with plural
+noun cause "cause" with plural
+verb decides "decide" s
+verb excepts "except" s
+verb determines "determine" s
+verb answers "answer" s
+verb refutes "refute" s
+verb reports "report" s
+verb explains "explain" s
+verb states "state" s
+verb serves "serve" s
+verb employed_in "employed" done before in
+verb continues "continue" s
+verb borrows "borrow" s
+verb repeats "repeat" s
+verb conceals "conceal" s
+verb summarizes "summarize" s
+verb splits "split" s
+verb certifies "certify" ies
+verb separates "separate" s
+verb minimizes "minimize" s
+verb gauges "gauge" s
+verb counts "count" s
+verb times "time" s
+noun undecided "undecided" of relation
+noun unknown "unknown" of question
+noun event "event" with plural
+verb receives "receive" s
+verb produces "produce" s

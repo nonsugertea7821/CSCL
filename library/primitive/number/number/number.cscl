@@ -1,0 +1,3 @@
+integer = object
+next = successor(integer, integer)
+below = magnitude(integer, integer)

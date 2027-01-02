@@ -1,0 +1,4 @@
+node = object
+next = morphism(node, node)
+
+one_next = node[all] : node { next[..1](_, node) }

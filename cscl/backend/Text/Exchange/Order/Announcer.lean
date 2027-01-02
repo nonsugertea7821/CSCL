@@ -19,13 +19,16 @@ structure Line where
   what : LineKind
   says : List String
 
+/-- The words that no domain has. They are those the dictionary ties to words of Lean: where the two differ, it is told as a failure. -/
+def reservedWords : List String := ["object", "morphism", "sentence", "successor", "magnitude", "all", "not", "must"]
+
 /-- The words of a statement and what stands between them, each a part: so that how it is laid out makes no difference. -/
 def partsIn (domain text : String) : List String := Id.run do
   let mut found : List String := []
   let mut word := ""
   let close (w : String) : String :=
     let bare := (w.dropWhile (· == '_')).toString
-    if bare.isEmpty || bare.front.isDigit || bare.contains '.' || ["object", "morphism", "must", "all"].contains bare then w
+    if bare.isEmpty || bare.front.isDigit || bare.contains '.' || reservedWords.contains bare then w
     else (w.takeWhile (· == '_')).toString ++ domain ++ "." ++ bare
   -- What stands between brackets counts: a dot there is none of a name.
   let mut inside := false
@@ -53,12 +56,12 @@ def toldIn (domain text : String) : List Line :=
     | _ => []
 
 /-- The files below a directory, by their path. -/
-partial def filesBelow (dir : System.FilePath) : IO (Array (System.FilePath × String)) := do
+partial def filesBelow (dir : System.FilePath) (endings : List String := ["cscl", "lexicon"]) : IO (Array (System.FilePath × String)) := do
   let mut found := #[]
   for f in (← dir.readDir).qsort (·.fileName < ·.fileName) do
     if f.fileName.startsWith "." then continue
-    if ← f.path.isDir then found := found ++ (← filesBelow f.path)
-    else if ["cscl", "lexicon"].any (f.path.extension == some ·) then found := found.push (f.path, ← IO.FS.readFile f.path)
+    if ← f.path.isDir then found := found ++ (← filesBelow f.path endings)
+    else if endings.any (f.path.extension == some ·) then found := found.push (f.path, ← IO.FS.readFile f.path)
   return found
 
 /-- The same as git has them in a version. -/

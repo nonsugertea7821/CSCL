@@ -1,10 +1,9 @@
 offers = morphism(os.os, linux.service)
 
-begins   = os_assembly.begun[all] : os_assembly.begun { assembly_executable.entered(file.file { assembly.piece_of(_os_assembly.begun, _) }, _) }
+one_offered = linux.service[all] : linux.service { offers[..1](os.os, _) }
 answered = os.ending[all] : os.ending { os_calling.serves(linux.exiting, _) }
 hosted   = executable_linux.loaded { os_assembly.performs(_, os.ending) }
-starting = assembly_linux.opening { assembly.piece_of(_, hosted) }
+starting = os_executable.starting { assembly.piece_of(_, hosted) }
 linux    = os.os { offers(_, linux.service) }
-taken    = os.ending { os.accepts(linux, _) }
-direct   = calling.call { linux.invokes(_, linux.service { offers(linux, _) }) }
-by_service = taken[all] : taken { os_calling.serves(direct, _) }
+offered  = linux.service[all] : linux.service { offers(linux, _) }
+heeds    = os.ending[all] : os.ending { os.accepts(linux, _) }

@@ -46,4 +46,20 @@ def broken (n : Nat) : Option (List Name) := (book.findModel (chain n) (Book.rul
 /-- info: [some [], some [], some [], some [], some []] -/
 #guard_msgs in #eval (List.range 5).map fun n => broken (n + 1)
 
+/-! Laws that lead back to where they began: each record lies in a source, that in a syntax, and that carries a record again. What is asked for
+goes back to a record that is there; else ever more of them would be made. -/
+
+def ring : Book := [{ name := `record }, { name := `source }, { name := `syntax }, { name := `milestone },
+  { name := `kept_in, ends := some (`record, `source) }, { name := `written_in, ends := some (`source, `syntax) }, { name := `carries, ends := some (`syntax, `record) },
+  { name := `meets, ends := some (`record, `record) }, { name := `presupposes, ends := some (`milestone, `record) }].foldl (fun (b : Book) (e : Entry) => b.push e) {}
+
+def ringLaws : Array Record := #[
+  law `kept (.word `record) (con `record [.mk .some `kept_in false (con `source [.mk .some `written_in false (.word `syntax)])]),
+  law `carried (.word `syntax) (con `syntax [.mk .some `carries false (con `record [.mk .some `meets false (.word `record)])]),
+  law `sound (.word `milestone) (con `milestone [.mk .some `presupposes false (.word `record)]),
+  law `met (con `record [.mk .some `presupposes true (.word `milestone)]) (con `record [.mk .some `meets true (.word `record)])]
+
+/-- info: [true, true, true, true] -/
+#guard_msgs in #eval ringLaws.toList.map fun r => (ring.modelFor ringLaws r.what.subject).isSome
+
 end Cscl.LawKept

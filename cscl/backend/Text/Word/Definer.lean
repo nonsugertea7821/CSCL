@@ -48,7 +48,15 @@ def instantiateLaws (i : Ident) (x : Species) : CommandElabM Unit := do
       let text ← enter (mkIdentFrom i (.mkSimple own)) { r.what with subject := subject.rename f, says := says.rename f }
       if let some t := text then logInfo m!"[OK] record:{own} / {t}"
 
-def shape' (stx : Syntax) : CommandElabM Unit := do
+/-- What the successor ranges over, by a line of these: it is the numbers, and no word has to be reserved for them. -/
+def numerics (all : Array Syntax) : CommandElabM (List Name) := do
+  let mut found := []
+  for s in all do if s.getKind == ``shapeMorphism then
+    if (← tied (s.getArg 2)) == some ``Successor then found := (s.getArg 4).getId :: (s.getArg 6).getId :: found
+  return found
+
+/-- `among`: the lines of the same file. -/
+def shape' (stx : Syntax) (among : Array Syntax := #[]) : CommandElabM Unit := do
   let k := stx.getKind
   let ids := if k == ``shapeNames || k == ``shapeMorphism then (stx.getArg 0).getSepArgs else #[stx.getArg 0]
   for i in ids do unless i.getId.isAtomic do throwErrorAt i "[FAIL] word:{i.getId} / code:other_domain_named"
@@ -91,13 +99,14 @@ def shape' (stx : Syntax) : CommandElabM Unit := do
   else if k == ``shapeDef then define (← shapeCon (stx.getArg 2))
   else if k == ``shapeNames then
     match ← tied (stx.getArg 2) with
-    | some ``object => for i in ids do
+    | some ``object =>
+      let ranged ← numerics among
+      for i in ids do
         let i : Ident := ⟨i⟩
+        if ranged.contains i.getId then make { name := ← fresh i, number := true } (← `(@[word] def $i : Element → Prop := Number)); continue
         declare i { name := ← fresh i } (← `(@[word] def $i : Element → Prop := object $(← next)))
     | some ``Sentence =>
       for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i } (← `(@[word] def $i : Element → Prop := Sentence))
-    | some ``Number =>
-      for i in ids do let i : Ident := ⟨i⟩; make { name := ← fresh i, number := true } (← `(@[word] def $i : Element → Prop := Number))
     | some l => throwErrorAt stx "[FAIL] word:{i.getId} / code:not_a_genus / of:{l}"
     | none =>
       if ids.size > 1 then need (stx.getArg 2) ``object

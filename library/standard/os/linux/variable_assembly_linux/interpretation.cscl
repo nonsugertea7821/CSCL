@@ -1,0 +1,4 @@
+accepts = variable.takes(linux.process, variable.variable)
+shows = morphism(variable.variable, file.file)
+one_shown = variable.variable[all] : variable.variable { shows[..1](_, file.file) }
+input_1 = linux.process { assembly_linux.executes(_, file.file) }[all] : linux.process { accepts(_, variable.variable { shows(_, file.file { assembly_linux.executes(_linux.process, _) }) }) }

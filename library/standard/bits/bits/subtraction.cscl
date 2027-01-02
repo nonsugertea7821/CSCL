@@ -12,6 +12,7 @@ short   = subtraction { starts_from(_, even), takes_away(_, odd) }
 ample   = subtraction { starts_from(_, odd), takes_away(_, even) }
 level   = subtraction { starts_from(_, odd), takes_away(_, odd) }
 blank   = subtraction { starts_from(_, even), takes_away(_, even) }
+first_unlent = subtraction { borrows(_, bit) }[all] : subtraction { goes_on_to(subtraction, _) }
 lent    = subtraction { goes_on_to(short, _) }[all] : subtraction { borrows(_, bit) }
 unlent  = subtraction { goes_on_to(ample, _) }[all] : subtraction { borrows[0](_, bit) }
 lent_level = subtraction { goes_on_to(level { borrows(_, bit) }, _) }[all] : subtraction { borrows(_, bit) }

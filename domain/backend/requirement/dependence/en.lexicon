@@ -1,0 +1,28 @@
+noun domain "domain"
+noun law "law"
+noun directory "directory"
+noun kernel "kernel"
+noun processor "processor"
+noun byte "byte"
+verb draws_on "draw" s before on
+verb headed_by "headed" done before by
+verb portrays "portray" s
+verb presumes "presume" s
+verb encloses "enclose" s
+verb governs "govern" s
+verb sways "sway" s
+verb shifts "shift" s
+verb stands_within "stand" s before in
+verb displays "display" s
+noun interpreting "interpreting" of domain
+noun seam "seam"
+noun program "program" with plural
+noun interpretation "interpretation" with plural
+noun word "word" with plural
+noun sort "sort" with plural
+verb amounts_to "amount" s before to
+verb employs "employ" s
+verb belongs_to "belong" s before to
+verb reaches "reach" es
+verb adopts "adopt" s
+verb declares "declare" s

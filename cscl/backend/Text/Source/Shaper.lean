@@ -145,7 +145,7 @@ partial def shapeDif' (g : Name) (out : List Name) (stx : Syntax) : CommandElabM
         unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
         let name ← numeralWord stx w n
         return qs.map fun q => .mk q r turned (.word name)
-      unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.said} / expected:{b.said} / found:{← wordFor ``Number}"
+      unless book.numeric (.word b) do throwErrorAt stx m!"[FAIL] code:wrong_kind / at:{r.said} / expected:{b.said} / found:number"
       unless qs == [.some] || qs == [.no] do throwErrorAt stx "[FAIL] code:range_of_one / at:{r.said}"
   return qs.map fun q => .mk q r turned t
 partial def shapeSaid (stx : Syntax) : CommandElabM Statement := do

@@ -1,0 +1,6 @@
+refusing = comparing { performs(_, bits.unmatched) }
+lowered_flag = must(written { left_by(_, refusing) }[all] : written { holds[0](_, bits.odd) })
+lowered_on = decreasing { performs(_, bits.unmatched) }
+raised_on = increasing { performs(_, bits.unmatched) }
+unmarked_1 = must(written { placed(_, 16), left_by(_, lowered_on) }[all] : written { holds[0](_, bits.odd) })
+unmarked_2 = must(written { placed(_, 16), left_by(_, raised_on) }[all] : written { holds[0](_, bits.odd) })

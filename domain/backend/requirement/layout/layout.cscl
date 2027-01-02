@@ -1,0 +1,118 @@
+record, file, domain = object
+library, language, dictionary = object
+configuration = object
+sort, relation = object
+candidate = object
+fact, shelf = object
+case, suite, genus = object
+division, axis, kind, count = object
+spans  = morphism(record, domain)
+set_in = morphism(record, file)
+supplies = morphism(library, domain)
+bundles  = morphism(language, library)
+explicates = morphism(dictionary, library)
+rests_on = morphism(domain, domain)
+describes     = morphism(domain, language)
+locates       = morphism(domain, domain)
+bears       = morphism(domain, record)
+named_by    = morphism(domain, library)
+opens_with, closes_with = morphism(domain, domain)
+settles       = morphism(configuration, domain)
+species_of    = morphism(domain, domain)
+nests_in      = morphism(library, library)
+stands_for    = morphism(domain, sort)
+classified_by = morphism(domain, file)
+declares = morphism(domain, sort)
+relates  = morphism(domain, relation)
+joins    = morphism(relation, sort)
+construes = morphism(candidate, domain)
+admits    = morphism(domain, candidate)
+employs = morphism(record, relation)
+belongs_to = morphism(case, suite)
+targets = morphism(case, domain)
+judges, limits = morphism(suite, language)
+assembles, queries = morphism(suite, domain)
+produces = morphism(suite, file)
+displays = morphism(suite, genus)
+follows = morphism(division, axis)
+allows  = morphism(kind, count)
+expects = morphism(case, case)
+confronts = morphism(domain, fact)
+accepts, carries = morphism(shelf, domain)
+
+interpretation = record { spans[2..](_, domain) }
+apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
+
+standard       = library { bundles(language, _) }
+primitive      = library { explicates(dictionary, _) }
+foreign        = library { bundles[0](language, _), explicates[0](dictionary, _) }
+own            = domain { supplies[0](library, _) }
+supplied_apart = must(domain { supplies(library, _) }[all] : domain { rests_on[0](_, own) })
+standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(foreign, _) }) })
+unbundled_told = must(primitive[all] : primitive { bundles[0](language, _) })
+
+backend       = domain { describes(_, language) }
+requirement   = backend { confronts(_, fact) }
+description   = backend { confronts[0](_, fact) }
+layout        = requirement { locates(_, _) }
+shelf_told    = shelf[all] : shelf { accepts[0](_, domain { carries[0](_shelf, _) }), carries[0](_, domain { accepts[0](_shelf, _) }) }
+one_shelf     = domain[all] : domain { carries[..1](shelf, _) }
+one_place     = must(domain[all] : domain { locates[..1](domain, _) })
+backend_apart = must(domain { describes[0](_, language) }[all] : domain { rests_on[0](_, backend) })
+
+defining    = domain { bears[0](_, interpretation) }
+library_told = standard[all] : standard { supplies[1](_, defining) }
+one_defined = must(library[all] : library { supplies[..1](_, defining) })
+
+own_name    = must(defining { supplies(library, _) }[all] : defining { named_by(_, library { supplies(_, _defining) }) })
+crossing    = domain { supplies(library, _), bears(_, interpretation) }
+closes_own  = must(crossing[all] : crossing { closes_with(_, domain { rests_on(_crossing, _), supplies(library { supplies(_, _crossing) }, _) }) })
+opens_other = must(crossing[all] : crossing { opens_with(_, domain { rests_on(_crossing, _) }) })
+
+specific  = domain { species_of(_, domain) }
+one_genus = must(domain[all] : domain { classified_by[..1](_, file) })
+placing   = library { supplies(_, specific) }
+sheltered = library { nests_in(_, library) }
+shelved   = must(placing[all] : placing { nests_in(_, library { supplies(_, domain { species_of(domain { supplies(_placing, _) }, _) }) }) })
+justly    = must(sheltered[all] : sheltered { supplies(_, specific) })
+
+choice_told = domain[all] : domain { rests_on[0](_, domain { settles(configuration, _) }) }
+
+founding = defining { supplies(library, _) }
+topmost   = founding { classified_by[0](_, file) }
+genus_told = must(topmost[all] : topmost { stands_for(_, sort) })
+classed    = domain { classified_by(_, file) }
+told_once  = must(classed[all] : classed { stands_for[0](_, sort) })
+posit_told = founding[all] : founding { declares(_, sort) }
+rooted   = must(relation { relates(founding, _) }[all] : relation { joins(_, sort { declares(domain { relates(_, _relation) }, _) }) })
+
+settling  = domain { settles(configuration, _) }
+contested = domain { construes[2..](candidate, _) }
+rival_told = settling[all] : settling { rests_on[0](_, contested { construes[0](candidate { admits(_settling, _) }, _) }) }
+
+supplied = relation { relates(domain { supplies(library, _) }, _) }
+earned   = must(supplied[all] : supplied { employs(record { bears(domain { relates(_, _supplied) }, _) }, _) })
+
+input       = suite { judges[0](_, language) }
+unit        = input { assembles[0](_, domain) }
+integration = input { assembles(_, domain) }
+program     = integration { produces(_, file) }
+analysis    = integration { produces[0](_, file) }
+reading     = analysis { queries[0](_, domain) }
+question    = analysis { queries(_, domain) }
+expectation = suite { judges(_, language) }
+exact       = expectation { limits[0](_, language) }
+bound       = expectation { limits(_, language) }
+
+assembled = must(suite { queries(_, domain) }[all] : suite { assembles(_, domain) })
+one_axis    = must(division[all] : division { follows[1](_, axis) })
+partitioned = must(count[all] : count { allows[1](kind, _) })
+
+displayed = must(genus[all] : genus { displays[1](suite, _) })
+sorted    = must(suite[all] : suite { displays[1](_, genus) })
+grouped   = must(case[all] : case { belongs_to[1](_, suite) })
+aimed     = must(case { belongs_to(_, question) }[all] : case { targets[1](_, domain { supplies(standard, _) }) })
+given     = case { belongs_to(_, input) }
+standing  = case { belongs_to(_, exact) }
+awaited   = must(given[all] : given { expects[1](standing, _) })
+justified = must(standing[all] : standing { expects(_, given) })

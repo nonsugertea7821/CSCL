@@ -1,0 +1,9 @@
+mirrors = morphism(datum, datum)
+mirroring = datum { mirrors(_, datum) }
+one_mirror = datum[all] : datum { mirrors[..1](_, datum) }
+same_datum = mirroring[all] : mirroring { represents(_, bits.bits { represents(datum { mirrors(_mirroring, _) }, _) }) }
+same_rest = mirroring { remains_as(_, datum) }[all] : datum { mirrors(_, continued) }
+same_strip_2 = must(mirroring { strips_2(_, bits.bits) }[all] : mirroring { strips_2(_, bits.bits { strips_2(datum { mirrors(_mirroring, _) }, _) }) })
+same_strip_4 = must(mirroring { strips_4(_, bits.bits) }[all] : mirroring { strips_4(_, bits.bits { strips_4(datum { mirrors(_mirroring, _) }, _) }) })
+same_strip_6 = must(mirroring { strips_6(_, bits.bits) }[all] : mirroring { strips_6(_, bits.bits { strips_6(datum { mirrors(_mirroring, _) }, _) }) })
+same_strip_8 = must(mirroring { strips_8(_, bits.bits) }[all] : mirroring { strips_8(_, bits.bits { strips_8(datum { mirrors(_mirroring, _) }, _) }) })

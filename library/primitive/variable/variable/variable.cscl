@@ -1,0 +1,7 @@
+event, variable = object
+takes, yields = morphism(event, variable)
+
+input      = variable { takes(event, _) }
+result     = variable { yields(event, _) }
+one_origin = variable[all] : variable { yields[..1](event, _) }
+apart      = variable[all] : variable { takes[0](event { yields(_, _variable) }, _) }

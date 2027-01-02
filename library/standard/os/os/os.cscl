@@ -6,3 +6,4 @@ one_request = request[all] : request { closes[..1](_, program), hands[..1](_, bi
 one_os = request[all] : request { accepts[..1](os, _) }
 ending = request { closes(_, program) }
 handed = ending[all] : ending { hands(_, bits.bits) }
+heeded = ending[all] : ending { accepts(os, _) }

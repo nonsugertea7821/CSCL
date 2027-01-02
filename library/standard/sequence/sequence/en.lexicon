@@ -1,6 +1,5 @@
 noun sequence "sequence" with plural
 noun item "item" with plural
-verb next "link" s before to
 verb precedes "antecede" s
 verb part_of "constitute" s
 verb last_of "terminate" s

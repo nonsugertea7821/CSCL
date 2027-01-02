@@ -1,6 +1,7 @@
 import Evidence.Model.Decider
 import Evidence.Model.Joiner
 import Evidence.Model.Holder
+import Evidence.Model.Stager
 import Evidence.Reason.Solver
 import Text.Exchange.Request.Certifier
 
@@ -184,10 +185,16 @@ theorem same_between {A : Type} {few some' all : List (List A × A)} (h : ∀ r 
     (same : ∀ a, Comes all a → Comes few a) (a : A) : Comes some' a ↔ Comes all a :=
   ⟨comes_of_more h', fun c => comes_of_more h (same a c)⟩
 
-/-- Those of them that can be left out all at once, found by halves: one that is alone is not looked at here. -/
-partial def leftOut (same : Array Record → Bool) (l : Array Record) : Array Name :=
-  if l.size < 2 then #[] else if same l then l.map (·.name) else
-  leftOut same (l.extract 0 (l.size / 2)) ++ leftOut same (l.extract (l.size / 2) l.size)
+/-- Those of them that can be left out all at once: one that is alone is not looked at here. Where they cannot, those that do not hold in what comes without them are
+left to be looked at alone; where that tells nothing, they are halved. Told is also the most of what each look took (`same`: are they left out, what it took, and which do not hold). -/
+partial def leftOut (same : Array Record → Bool × Nat × Array Name) (l : Array Record) : Array Name × Nat :=
+  if l.size < 2 then (#[], 0) else
+  let (so, n, refuted) := same l
+  if so then (l.map (·.name), n) else
+  let others := l.filter fun r => !refuted.contains r.name
+  if others.size < l.size then let (a, m) := leftOut same others; (a, max n m) else
+  let ((a, n1), (b, n2)) := (leftOut same (l.extract 0 (l.size / 2)), leftOut same (l.extract (l.size / 2) l.size))
+  (a ++ b, max n (max n1 n2))
 
 /-- What came by rules that are all still there comes anyway: to go on from it leads to the same as to begin anew. -/
 theorem same_since {A : Type} {rs : List (List A × A)} (there : List A) (h : ∀ a ∈ there, Comes rs a) (a : A) :
@@ -222,13 +229,23 @@ def Book.quietIn (b : Book) (facts : Array Record) (d : PartialModel) : Array Re
 def Book.modelOfAll (b : Book) (w : Name) (facts : Array Record) : Option PartialModel :=
   b.findModelBy b.roots.sight [.word w] ((Book.rules facts b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)) (traced := true) (more := b.toldByLaws w facts)
 
+/-- The rules of them, written out. -/
+def Book.laid (b : Book) (l : Array Record) : Array (Target × List Dif) := ((Book.rules l b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)).toArray
+
+/-- One that only limits how many there are is asked of only by what speaks of the same morphisms: until the first of these rules told something, nothing came by it. -/
+def Book.limitedBy (b : Book) (w : Name) (all : Array (Target × List Dif)) (k : Nat) (r : Record) : Option (List Nat) := do
+  let (_, ds) ← all[k]?
+  let limited := ds.map fun (.mk _ r' _ _) => r'
+  let speaks (t : Target) := (b.morphismsOf t).any limited.contains
+  guard (!b.speaksOfShared r.what.subject && b.isWord r.what.subject && ds.all (fun (.mk q _ _ t) => q.bounds.1 == 0 && b.isWord t) && !speaks (.word w))
+  return (List.range all.size).filter fun j => j != k && (all[j]?).any fun (s, ds) => speaks s || speaks (.con .anonymous ds)
+
 /-- The model of `w` built without this one. `d`, the one with all, is `traced`: what was there before this one first told something came by the others, so
 it is gone on from there, by `same_since`; if it never told anything, it is the same model. Others of the same subject look for a thing by what this one tells
 of it too: then it is gone on from before these first told something. One that gives a limit, or tells of what is shared, is asked of by the others at any
 time: there it is built anew. -/
 def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialModel) (r : Record) : Option PartialModel :=
-  let laid (l : Array Record) := ((Book.rules l b true).map fun (s, ds) => (b.deep s, ds.map b.deepDif)).toArray
-  let (all, left) := (laid facts, laid (facts.filter (·.name != r.name)))
+  let (all, left) := (b.laid facts, b.laid (facts.filter (·.name != r.name)))
   let more := b.toldByLaws w facts
   let build (rules : Array (Target × List Dif)) (since : Option Snapshot) :=
     b.findModelBy b.roots.sight [.word w] rules.toList (bound := some (2 * d.elements.size)) (since := since) (more := more)
@@ -236,7 +253,15 @@ def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialMod
   match all[k]? with
   | none => build left none
   | some (s, ds) =>
-    if b.speaksOfShared r.what.subject || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then build left none else
+    if let some about := b.limitedBy w all k r then
+      let limited := ds.map fun (.mk _ r' _ _) => r'
+      -- What the limits tell of the neighbours of a thing is asked of all at once: where another law speaks so of the same, it is built anew.
+      let tied := about.any fun j => (all[j]?).any fun (s, ds) => b.isWord s && ds.any fun (.mk q r' _ _) => q.bounds.2.isSome && limited.contains r'
+      if tied then build left none else
+      match d.first.find? fun (j, _) => about.contains j with
+      | some (_, p) => build left (some ({ toSnapshot := p } : PartialModel).anew.toSnapshot)
+      | none => build left none
+    else if b.speaksOfShared r.what.subject || ds.any (fun (.mk q ..) => q.bounds.2.isSome) then build left none else
     -- It keeps its place, and tells nothing.
     let left := left.extract 0 k ++ #[(s, [])] ++ left.extract k left.size
     let told (ds : List Dif) := Target.con .anonymous ds
@@ -246,12 +271,77 @@ def Book.retraction (b : Book) (w : Name) (facts : Array Record) (d : PartialMod
     | some (_, p) => build left (some (if others.isEmpty then p else ({ toSnapshot := p } : PartialModel).anew.toSnapshot))
     | none => if others.isEmpty then some d else build left none
 
+/-- The place of the rule among all (`laid`) where a model only grows by it: it gives no limit, tells nothing of what is shared, and no other rule is made of it. -/
+def Book.monotoneRule (b : Book) (facts : Array Record) (all : Array (Target × List Dif)) (r : Record) : Option Nat := do
+  guard (r.what.all && !r.what.denied && !b.speaksOfShared r.what.subject)
+  let k := (facts.filter fun r => r.what.all && !r.what.denied).findIdx (·.name == r.name)
+  let (s, ds) ← all[k]?
+  guard (!ds.any (fun (.mk q ..) => q.bounds.2.isSome) && (b.inferredFrom b.roots.sight s ds).isEmpty)
+  let left := b.laid (facts.filter (·.name != r.name))
+  let alike (x y : Target × List Dif) := x.1.beq y.1 && (Target.con .anonymous x.2).beq (.con .anonymous y.2)
+  guard (left.size + 1 == all.size && (List.range left.size).all fun j => match left[j]?, all[if j < k then j else j + 1]? with | some x, some y => alike x y | _, _ => false)
+  return k
+
+/-- The same for many, one left out at a time. What comes without all of them comes without each: that is built once, and the others are added to it by
+halves, one half where the other is left out. So each is laid down again as often as they can be halved, not as often as there are others. Only those are
+taken that give no limit and tell nothing of what is shared, and of which no other rule is made: by these a model only grows, and it can be gone on from,
+by `same_since`. `stage`: they are left out of this stage only, where `d` was built in stages. -/
+def Book.retractions (b : Book) (w : Name) (facts : Array Record) (all : Array (Target × List Dif)) (d : PartialModel) (rs : Array (Name × Nat)) (stage : Option Checkpoint := none) : Array (Name × Option PartialModel) := Id.run do
+  let sight := b.roots.sight
+  let more := b.toldByLaws w facts
+  if rs.size < (if stage.isSome then 1 else 2) then return #[]
+  let waiting := stage.elim [] fun p => p.waiting ++ p.sends
+  let first := stage.elim d.first (·.first)
+  let build (out : Array Nat) (since : Option Snapshot) :=
+    b.findModelBy sight [.word w] (all.mapIdx fun k (s, ds) => if out.contains k || waiting.contains k then (s, []) else (s, ds)).toList
+      (bound := if stage.isSome then none else some (2 * d.elements.size)) (since := since) (more := more) (partway := stage.isSome || 1 < out.size)
+  let places (l : Array (Name × Nat)) := l.map (·.2)
+  let some base := build (places rs) (((first.find? fun (j, _) => (places rs).contains j).map (·.2)).or (stage.bind fun p => p.since.map (·.reopened p.now))) | return #[]
+  let add (d : PartialModel) (out new : Array Nat) : Option PartialModel := build out (some (d.toSnapshot.reopened new.toList))
+  let mut found := #[]
+  let mut waiting := [(rs, some base)]
+  for _ in [0:2 * rs.size] do
+    let (l, d) :: rest := waiting | return found
+    waiting := rest
+    if l.size ≤ 1 then found := found ++ l.map fun (n, _) => (n, d) else
+      let (one, two) := (l.extract 0 (l.size / 2), l.extract (l.size / 2) l.size)
+      let go (keep new : Array (Name × Nat)) := (keep, d.bind fun d => add d (places keep) (places new))
+      waiting := go one two :: go two one :: waiting
+  return found
+
+/-- How many things and lines there are in it. -/
+def PartialModel.size (d : PartialModel) : Nat × Nat := (d.elements.size, d.lines.foldl (· + ·.size) 0)
+
+/-- The model built in stages, without one of them. By a law by which it only grows nothing came before the stage in which it first told something: it is gone on from
+there, by `same_since`, so what joins two parts of a file is not asked for the parts before these. Those that first told something in the same stage have its model in common,
+by `retractions`. Told is also how many bytes the largest stage had. -/
+def Book.stagedRetraction (b : Book) (w has at' worth : Name) (facts : Array Record) (strata : Stratification) (r : Record)
+    (since : Option (Nat × Checkpoint × Option PartialModel)) :
+    Option (PartialModel × Nat) :=
+  let built := if since.isSome then b.stagedFrom w facts has at' worth since true (some strata) else b.stagedFrom w (facts.filter (·.name != r.name)) has at' worth none true
+  built.map fun (d, n, _) => (d, n)
+
+/-- The rule of each of them by which a model only grows, and the last stage that began before it told something. -/
+def Book.stagesOf (b : Book) (facts : Array Record) (all : Array (Target × List Dif)) (stages : Array Checkpoint) (rs : Array Record) : Array (Name × Nat × Nat) := rs.filterMap fun r => do
+  let k ← b.monotoneRule facts all r
+  return (r.name, k, ← (List.range stages.size).reverse.find? fun i => (stages[i]?).any fun p => !p.acted.contains k)
+
+/-- Where it is gone on from without one that only limits, in the last stage that began before one that speaks of the same told something: all is looked at anew. -/
+def Book.stageOfLimit (b : Book) (w : Name) (facts : Array Record) (all : Array (Target × List Dif)) (stages : Array Checkpoint) (r : Record) : Option (Nat × Checkpoint × Option PartialModel) := do
+  guard (r.what.all && !r.what.denied)
+  let k := (facts.filter fun r => r.what.all && !r.what.denied).findIdx (·.name == r.name)
+  let about ← b.limitedBy w all k r
+  let limited := (← all[k]?).2.map fun (.mk _ r' _ _) => r'
+  guard !(about.any fun j => (all[j]?).any fun (s, ds) => b.isWord s && ds.any fun (.mk q r' _ _) => q.bounds.2.isSome && limited.contains r')
+  let p ← stages.toList.reverse.find? fun p => !about.any p.acted.contains
+  let since := ((p.first.find? fun (j, _) => about.contains j).map (·.2)).or p.since
+  return (k, { p with since := since.map fun s => ({ toSnapshot := s } : PartialModel).anew.toSnapshot }, none)
+
 /-- The model of `w` built without some of them, if it is as large as `d`, the one with all. -/
 def Book.asLargeWithout (b : Book) (w : Name) (facts l : Array Record) (d : PartialModel) : Option PartialModel := do
-  let size (d : PartialModel) := (d.elements.size, d.lines.foldl (· + ·.size) 0)
   let left := facts.filter fun (r : Record) => !l.any (·.name == r.name)
   let (e, _) ← b.findModel (.word w) (Book.rules left b true) (bound := some (2 * d.elements.size)) (more := b.toldByLaws w facts)
-  if size e == size d then some e else none
+  if e.size == d.size then some e else none
 
 /-- Is the statement one of those laid down, as it stands or by going into what they are defined by? Else a proof is looked for. -/
 def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
@@ -260,27 +350,35 @@ def laidOrProved (rs : Array Record) (s : Statement) : CommandElabM Bool := do
   if (b.singleBy rs s).isSome then return true
   return (← grounds (← bearing rs s) (← s.term) (b.hasCountermodel · s)).isSome
 
-/-- The number that a thing of the model is or is the numeral of, by its lowest digits: `none` where one of these is not told. -/
-def Book.valueIn (b : Book) (d : PartialModel) (i : Nat) (digits : Nat) : Option Nat := match (d.elements[i]? : Option ModelElement) with
-  | some (.number n) => some n
-  | some (.thing g) => (b.numeralsOf g).bind fun w =>
-    let rec go (i : Nat) : Nat → Option Nat
-      | 0 => some 0
-      | k + 1 => do
-        let low ← if (d.at' i).any fun (r, u, _) => r == w.sets && !u then some 1 else if d.none'.contains (i, w.sets, false) then some 0 else none
-        if k == 0 then return low
-        let (_, _, j) ← (d.at' i).find? fun (r, u, _) => r == w.rests && !u
-        return low + 2 * (← go j k)
-    go i digits
-  | none => none
-/-- A place is told by two bytes, a value by one. -/
-def placeDigits : Nat := 16
-def valueDigits : Nat := 8
+/-- Is the model that is built in stages the same as the one built at once? Told is how many bytes the largest stage had, or what differs: the
+place or the value of a byte, how many there are of a kind of thing or of line, how much is told to be lacking, or which law holds in one only. -/
+def equivalenceCheck (w has at' worth : Name) : CommandElabM Unit := do
+  let b := entries.getState (← getEnv)
+  let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  let some whole := b.modelOfAll w facts | throwError "[FAIL] word:{w.said} / code:not_drawn"
+  let some (parts, most) := b.stagedModel w facts has at' worth | logInfo m!"[INFO] stages_of:{w.said} / stages:1"
+  let counted (d : PartialModel) : Std.HashMap String Nat :=
+    let add (m : Std.HashMap String Nat) (k : String) := m.alter k fun n => some (n.getD 0 + 1)
+    let things := d.elements.foldl (fun m x => match x with | .thing n => if n.isAnonymous then m else add m n.said | .number _ => add m "number") {}
+    let lines := d.lines.foldl (fun m l => l.foldl (fun m (r, u, _) => if u then m else add m r.said) m) things
+    d.none'.fold (fun m (_, r, _) => add m s!"without {r.said}") lines
+  let (x, y) := (counted whole, counted parts)
+  let keys := (x.toList ++ y.toList).map (·.1) |>.eraseDups
+  let other := keys.filter (fun k => x.getD k 0 != y.getD k 0) ++ (facts.toList.filter fun r => b.holdsIn whole r.what != b.holdsIn parts r.what).map (·.name.said)
+  let read (d : PartialModel) : List (Option Nat × Option Nat) := ((d.at' 0).toList.filterMap fun (r, u, i) =>
+    let of (r : Name) (digits : Nat) := ((d.at' i).find? fun (r', u', _) => r' == r && !u').bind fun (_, _, j) => b.valueIn d j digits
+    if r == has && u then some (of at' placeDigits, of worth valueDigits) else none).mergeSort fun x y => x.1.getD 0 ≤ y.1.getD 0
+  let other := if read whole == read parts then other else "bytes" :: other
+  -- By which ways the lines were found is what it is then asked of whether there is one only: none of them may be lost from one stage to the next.
+  let ways (d : PartialModel) := (d.steps.map fun (r, u) => s!"{r.said} {u}") ++ d.kinds.map fun (r, u, k) => s!"{r.said} {u} {repr (b.flat k).1}"
+  let other := if (ways whole).all (ways parts).contains then other else "ways" :: other
+  unless other.isEmpty do throwError "[FAIL] stages_of:{w.said} / code:not_the_same / of:[{", ".intercalate other}]"
+  logInfo m!"[OK] stages_of:{w.said} / same_as_at_once:yes / bytes:{((whole.at' 0).filter fun (r, u, _) => r == has && u).size} / bytes_at_once:{most}"
 
 /-- The bytes of the one file that falls under the word, each with where it stands in the model. `has`, `at'` and `worth` are the morphisms from a byte to its file, to its
 place and to its value, `follows` that to the byte after it. What is not told is found by the rules laid down, each time only where
-one thing is left. -/
-def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Array (Nat × Nat) × PartialModel × Array Record) := do
+one thing is left. `staged`: the model where it was built in stages; whether the laws hold in it is then not looked at here, as that would be to go through all of the file at once. -/
+def bytesOf (w has at' worth : Name) (follows : Option Name) (staged : Option PartialModel := none) : CommandElabM (Array (Nat × Nat) × PartialModel × Array Record) := do
   let b := entries.getState (← getEnv)
   let fail {α : Type} (m : String) : CommandElabM α := throwError "[FAIL] word:{w.said} / {m}"
   let ends (r : Name) : CommandElabM (Name × Name) := do
@@ -293,7 +391,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
   let some places := b.numeralsOf (root place) | fail s!"code:no_numerals / of:{place.said}"
   let some values := b.numeralsOf (root value) | fail s!"code:no_numerals / of:{value.said}"
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
-  let some d := b.modelOfAll w facts | fail "code:not_drawn"
+  let some d := staged.orElse fun _ => b.modelOfAll w facts | fail "code:not_drawn"
   let each (s t : Name) (dif : Dif) : Statement := { norm := false, all := true, denied := false, subject := .word (root s), says := .con (root t) [dif] }
   let needed (s : Statement) (m : String) : CommandElabM Unit := do unless ← laidOrProved facts s do fail m
   -- Each way a line was found by leads to one thing only.
@@ -311,14 +409,17 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
   for i in along 0 has true do
     match number i at', number i worth with
     | some n, some v => told := told.push (n, v, i)
-    | some n, none => fail s!"code:value_not_told / place:{n}"
+    | some n, none =>
+      -- What is told to go to one that is described, where more than one may be such, goes to none: these laws are not kept.
+      let open' := (facts.filter fun r => r.what.all && !r.what.denied && b.holdsIn d r.what == some false).map (·.name.said)
+      fail s!"code:value_not_told / place:{n} / laws_not_kept:[{", ".intercalate open'.toList}]"
     | none, _ => fail s!"code:place_not_told / value:{((number i worth).map toString).getD "none"}"
   told := told.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)
   if told.isEmpty then fail "code:no_bytes"
   for ((i, _, _), n) in told.zipIdx do
     if n < i then fail s!"code:not_told / place:{n}"
     if i < n then fail s!"code:told_twice / place:{i}"
-  for r in facts do
+  for r in if staged.isSome then #[] else facts do
     if b.holdsIn d r.what == some false then
       -- That there is one is not so where there is none: no other law is against it.
       unless r.what.all do fail s!"code:no_case / of:{r.name.said}"
@@ -332,7 +433,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
       let idle := b.idleIn facts d
       -- Those without which the model is the same are left out together, by `same_between`: there it does not hold either.
       let quiet := (b.quietIn facts d).filter fun c => c.name.getPrefix != r.name.getPrefix && !idle.contains c.name
-      let spared := (← meteredTask fun _ => leftOut (fun l => (b.asLargeWithout w facts l d).any fun e => b.holdsIn e r.what == some false) quiet).get
+      let spared := (← meteredTask fun _ => leftOut (fun l => ((b.asLargeWithout w facts l d).any fun e => b.holdsIn e r.what == some false, 0, #[])) quiet).get.1
       let looks ← (facts.filter fun c => c.name.getPrefix != r.name.getPrefix).mapM fun c => return (c, ← meteredTask fun _ => Id.run do
         if idle.contains c.name || spared.contains c.name then return false
         let left := facts.filter (·.name != c.name)
@@ -346,7 +447,7 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
         | none => s!"not_seen_to_hold / of:{r.name.said}"
       fail s!"code:{refuted}{against} / thing:[{", ".intercalate its}]"
   -- What is left open is no less refused: else it would be written as if all that is laid down held of it.
-  let undecided := facts.filter fun r => b.holdsIn d r.what == none
+  let undecided := if staged.isSome then #[] else facts.filter fun r => b.holdsIn d r.what == none
   unless undecided.isEmpty do fail s!"code:not_seen_to_hold / of:{names undecided}"
   for (r, n) in [(at', place), (worth, value)] do
     needed (each byte byte (.mk (.most 1) r false (.word n))) s!"code:may_have_two / of:{r.said}"
@@ -388,19 +489,37 @@ def bytesOf (w has at' worth : Name) (follows : Option Name) : CommandElabM (Arr
     chained (next (.con place [set .some])) place (on (next (above 3))) digits
   return (told.map (·.2), d, facts)
 
-/-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
-domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
-What the domain of the bytes, or that of what is told to start at them, says of its own words, and those below it of theirs, tells what these mean. -/
-def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM (Array Name × Array Name) := do
+/-- The bytes found in a model that is built in stages, what the kernel has seen of it (`certified`: what it could not be told of, what has no case, and how many bytes it
+looked at in one go), how many bytes the largest stage had, and what it took to have it seen. `none` where there is one stage only, where something is not told or not seen: then
+nothing is left of it, and it is for the model of the whole to tell what is wrong. -/
+def speculativelyStaged (w has at' worth : Name) (follows : Option Name) (certified : PartialModel → Array Record → Array (Nat × Nat) → CommandElabM (Array Name × Array Name × Nat)) :
+    CommandElabM (Option ((Array (Nat × Nat) × PartialModel × Array Record) × (Array Name × Array Name × Nat) × Nat × Nat × Array Checkpoint)) := do
   let b := entries.getState (← getEnv)
   let facts := (records.getState (← getEnv)).filter (!·.what.norm)
+  let some (d, most, stages) := b.stagedFrom w facts has at' worth | return none
+  let before ← get
+  try
+    let (bytes, d, facts) ← bytesOf w has at' worth follows (some d)
+    let start ← allocations
+    let seen ← certified d facts bytes
+    unless seen.1.isEmpty && !(← get).messages.hasErrors do set before; return none
+    return some ((bytes, d, facts), seen, most, (← allocations) - start, stages)
+  catch _ => set before; return none
+
+/-- What the file is told to be and is not seen from it. Without such a sentence the bytes are the same, but it does not hold any more, or what another
+domain wants does not: nothing but itself bears it out. A sentence without which the bytes are others, or are not told, is of what is written.
+What the domain of the bytes, or that of what is told to start at them, says of its own words, and those below it of theirs, tells what these mean. `all` is the model by all of these laws, as `bytesOf` gives it.
+`stages`: where it was built in stages, what each began with; then those without a law are built in stages too. Told is also the most bytes that
+one of them was looked for with at once. Whether a law holds is seen of one thing after the other, each with what
+is near it. -/
+def grantedIn (w has at' worth : Name) (facts : Array Record) (all : PartialModel) (more : Array Name := #[]) (stages : Array Checkpoint := #[]) : CommandElabM (Array Name × Array Name × Nat) := do
+  let b := entries.getState (← getEnv)
   let bytes (d : PartialModel) : List (Nat × Nat) :=
     let number (i : Nat) (r : Name) : Option Nat := (d.at' i).toList.findSome? fun (r', u, j) =>
       if r == r' && !u then b.valueIn d j (if r == at' then placeDigits else valueDigits) else none
     let of := (d.at' 0).toList.filterMap fun (r, u, i) => if r == has && u then some ((number i at').getD 0, (number i worth).getD 256) else none
     of.mergeSort fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 ≤ y.2)
-  let some whole := b.modelOfAll w facts | return (#[], #[])
-  let (idle, all, whole) := (b.idleIn facts whole, whole, bytes whole)
+  let (idle, whole) := (b.idleIn facts all, bytes all)
   let base := (has :: more.toList).map (·.getPrefix) |>.eraseDups
   let below := (facts.filter (base.contains ·.name.getPrefix)).foldl (init := base) fun l r =>
     ((b.flat r.what.subject).1 :: b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says).foldl (fun l n => if l.contains n.getPrefix then l else n.getPrefix :: l) l
@@ -408,23 +527,44 @@ def grantedIn (w has at' worth : Name) (more : Array Name := #[]) : CommandElabM
   -- Most of the others tell nothing that is not told without them. They are left out together: where the model is the same then, it is the same without
   -- any one of them, by `same_between`. Those that told something, and those by which a thing was made as there is at most one, are looked at one by one.
   let quiet := (b.quietIn facts all).filter fun r => !idle.contains r.name && !below.contains r.name.getPrefix
-  let without (l : Array Record) : Bool := (b.asLargeWithout w facts l all).any fun d =>
-    bytes d == whole && facts.all fun r => b.holdsIn d r.what == some true || b.holdsIn d r.what == none && !l.any (·.name == r.name)
-  let spared := (← meteredTask fun _ => leftOut without quiet).get
-  let looks ← far.mapM fun r => return (r.name, ← if spared.contains r.name then pure (.pure false) else meteredTask fun _ => Id.run do
+  let inStages := !stages.isEmpty
+  let modelWithout (l : Array Record) : Option (PartialModel × Nat) := if inStages then
+      (b.stagedFrom w (facts.filter fun r => !l.any (·.name == r.name)) has at' worth none true).map fun (d, n, _) => (d, n)
+    else (b.findModel (.word w) (Book.rules (facts.filter fun r => !l.any (·.name == r.name)) b true) (bound := some (2 * all.elements.size)) (more := b.toldByLaws w facts)).map fun (d, _) => (d, whole.length)
+  let without (l : Array Record) : Bool × Nat × Array Name := (modelWithout l).elim (false, 0, #[]) fun (d, n) => (d.size == all.size &&
+    bytes d == whole && facts.all fun r => b.holdsIn d r.what == some true || b.holdsIn d r.what == none && !l.any (·.name == r.name), n,
+    (l.filter fun r => b.holdsIn d r.what == some false).map (·.name))
+  let (spared, sparing) := (← meteredTask fun _ => leftOut without quiet).get
+  -- Those by which the model only grows are left out one at a time all in one go.
+  let many := far.filter fun r => !spared.contains r.name && !idle.contains r.name
+  let strata := b.stratified w facts
+  let laid := strata.all
+  let apart ← meteredTask fun _ => Std.HashMap.ofList (if inStages then [] else (b.retractions w facts laid all (many.filterMap fun r => return (r.name, ← b.monotoneRule facts laid r))).toList)
+  let placed := if inStages then b.stagesOf facts laid stages many else #[]
+  let shared ← stages.mapIdxM fun i p => meteredTask fun _ => b.retractions w facts laid all ((placed.filter (·.2.2 == i)).map fun (n, k, _) => (n, k)) (some p)
+  let since (r : Record) : Option (Nat × Checkpoint × Option PartialModel) := do
+    let some (_, k, i) := placed.find? (·.1 == r.name) | b.stageOfLimit w facts laid stages r
+    return (k, ← stages[i]?, (← shared[i]?).get.findSome? fun (n, d) => if n == r.name then d else none)
+  let looks ← far.mapM fun r => return (r.name, ← if spared.contains r.name then pure (.pure (false, 0)) else meteredTask fun _ => Id.run do
     let left := facts.filter (·.name != r.name)
-    let some d := if idle.contains r.name then some all else b.retraction w facts all r | return false
+    let built := if idle.contains r.name then some (all, 0) else if inStages then b.stagedRetraction w has at' worth facts strata r (since r)
+      else ((apart.get[r.name]?).getD (b.retraction w facts all r)).map (·, whole.length)
+    let some (d, n) := built | return (false, 0)
     -- Not built to the end, it does not show that the same would come of it without this one: that is told as an assumption.
-    if d.exhausted then return true
-    return bytes d == whole && (b.holdsIn d r.what != some true ||
-      left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false))
-  let found := looks.filterMap fun (n, l) => if l.get then some n else none
+    if d.exhausted then return (true, n)
+    let borne := b.holdsIn d r.what == some true && !left.any fun x => x.name.getPrefix != r.name.getPrefix && b.holdsIn d x.what == some false
+    return ((idle.contains r.name || bytes d == whole) && !borne, n))
+  let atOnce := looks.foldl (fun m (_, l) => max m l.get.2) (if inStages then sparing else whole.length)
+  let found := looks.filterMap fun (n, l) => if l.get.1 then some n else none
   -- The domain in which numbers are written is no other one to speak of: a number that is wanted is told with its words.
   let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
   -- One that speaks of its own domain alone tells what is wanted, and it is not seen to be so. Else it says what one domain is in another.
   let own (r : Record) := ((b.flat r.what.subject).1 :: (b.flat r.what.says).1 :: (b.morphismsOf r.what.subject ++ b.morphismsOf r.what.says)).all fun n =>
     n.isAnonymous || n.getPrefix == r.name.getPrefix || writing.contains n.getPrefix || b.numeric (.word n) || b.isGiven n
-  return found.partition fun n => !(facts.find? (·.name == n)).any own
+  -- One that only gives a limit asks for nothing that there would have to be: that it is kept is seen in the model, and what is told by it is told under it.
+  let limiting (r : Record) := !r.what.denied && (b.flat r.what.says).2.all fun (.mk q ..) => q.bounds.1 == 0 && q.bounds.2.any (0 < ·)
+  let (granted, unborne) := found.partition fun n => !(facts.find? (·.name == n)).any fun r => own r && !limiting r
+  return (granted, unborne, atOnce)
 
 
 end Cscl

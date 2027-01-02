@@ -1,18 +1,20 @@
 tie object to Cscl.object
 tie morphism to Cscl.morphism
 tie sentence to Cscl.Sentence
-tie number to Cscl.Number
 tie successor to Cscl.Successor
 tie magnitude to Cscl.Below
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold
+mean number to Cscl.Number
 mean some to Cscl.Exist
 mean differentia to And
 mean least to Cscl.NoFewer
 mean most to Cscl.NoMore
 mean along to Cscl.Along
 mean against to Cscl.Against
+role input by variable.takes
+role result by variable.yields
 sign names "="
 sign open_differentia "{"
 sign close_differentia "}"

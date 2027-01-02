@@ -1,0 +1,16 @@
+verb maps "map" s
+noun elf "ELF" of executable.executable
+noun first "foremost" of executable.field
+noun identity "identifying" of executable.field
+noun kind "generic" of executable.field
+noun table "tabular" of executable.field
+noun count "numerous" of executable.field
+noun segment "segmented" of executable.field
+noun extent "extensive" of executable.field
+noun rest "residual" of executable.field
+noun closing "conclusive" of executable.field
+noun magic "magic" of executable.field
+noun entry "entering" of executable.field
+noun programmed "programmed" of executable.field
+noun virtual "virtual" of executable.field
+noun stored "stored" of executable.field

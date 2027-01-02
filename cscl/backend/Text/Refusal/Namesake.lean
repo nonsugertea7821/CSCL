@@ -62,7 +62,11 @@ def sameAsAbove (ns : Array Name) : CommandElabM (Option (Name × Name × Array 
       if (b.without facts none s 2).isSome then continue
       let near ← bearing facts s
       unless near.isEmpty do
-        if let some g ← grounds near (← s.term) then return some (n, m, g)
+        -- One alone can bear it out only if it is of the word above, or of what that is a species of: the others are not tried one by one.
+        let t ← s.term
+        let above := b.above m
+        let one ← grounds (near.filter fun r => (genus? r.what.subject).any above.contains) t
+        if let some g ← (if one.isSome then pure one else grounds near t (of' := some s)) then return some (n, m, g)
   return none
 
 end Cscl

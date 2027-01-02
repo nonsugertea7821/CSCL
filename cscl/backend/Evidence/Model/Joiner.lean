@@ -22,7 +22,7 @@ def Book.refutes (b : Book) (rs : Array Record) (s : Statement) (d : PartialMode
 
 /-- Where the laws read a line, by its morphism and its way: how one comes to there from the thing that the law is told of, the last step first, and which
 laws read it so. Of those in `whole` this is not told, as they speak of more than lines: they are looked at everywhere. -/
-structure LineReaders where
+structure InvertedIndex where
   whole : Array Nat := #[]
   readers : Std.HashMap (Name × Bool) (Array (List (Name × Bool) × Array Nat)) := {}
 
@@ -34,7 +34,7 @@ partial def Sight.linesRead (b : Sight) (t : Target) (way : List (Name × Bool) 
     if b.isNext r then (if b.isWord t then some l else none) else
     (b.linesRead t ((r, u) :: way)).map fun more => (r, u, way) :: more ++ l
 
-def Sight.lineReaders (b : Sight) (laws : Array Record) : LineReaders := Id.run do
+def Sight.invertedIndex (b : Sight) (laws : Array Record) : InvertedIndex := Id.run do
   let mut whole := #[]
   let mut by' : Std.HashMap (Name × Bool × List (Name × Bool)) (Array Nat) := {}
   for (law, k) in laws.zipIdx do
@@ -46,7 +46,7 @@ def Sight.lineReaders (b : Sight) (laws : Array Record) : LineReaders := Id.run 
 
 /-- A model in which all the laws hold is changed at these lines only, each told by its morphism, its way and the thing it leaves: is there one of the laws
 that `counted` takes and that does not hold any more? Only where a changed line is read can that be: at a thing from which a law comes to it. -/
-def Sight.brokenNear (b : Sight) (laws : Array Record) (readers : LineReaders) (d : PartialModel) (changed : List (Name × Bool × Nat)) (counted : Record → Bool) : Bool :=
+def Sight.brokenNear (b : Sight) (laws : Array Record) (readers : InvertedIndex) (d : PartialModel) (changed : List (Name × Bool × Nat)) (counted : Record → Bool) : Bool :=
   let fails (k i : Nat) : Bool := (laws[k]?).any fun law => match b.counts d law.what.subject i [] with
     | some false => false
     | some true => b.counts d law.what.says i [] != some (!law.what.denied) && counted law
@@ -77,7 +77,7 @@ def Sight.altered (sight : Sight) (s : Statement) (d : PartialModel) (tries : Na
   return out
 
 /-- Is it a case in which the premises hold and the statement does not? -/
-def Sight.refutedNear (b : Sight) (laws : Array Record) (readers : LineReaders) (premises : Array Record) (s : Statement) :
+def Sight.refutedNear (b : Sight) (laws : Array Record) (readers : InvertedIndex) (premises : Array Record) (s : Statement) :
     PartialModel × Nat × List (Name × Bool × Nat) → Bool := fun (d, x, changed) =>
   b.counts d s.subject x [] == some true && b.counts d s.says x [] == some false &&
     !b.brokenNear laws readers d changed fun law => premises.any (·.name == law.name)
@@ -122,6 +122,16 @@ partial def Book.tied (b : Book) (t : Target) : Bool := match t with
 end
 
 mutual
+/-- Is it only told that there is something, and not how many at most, or that there is none? Then it stays so with whatever is laid beside it. -/
+partial def Book.lasting (b : Book) (t : Target) : Bool := match t with
+  | .con .. | .word _ => (b.flat t).2.all b.lastingDif
+  | .said .. => false
+  | _ => true
+partial def Book.lastingDif (b : Book) : Dif → Bool
+  | .mk q _ _ t => 0 < q.bounds.1 && q.bounds.2.isNone && b.lasting t
+end
+
+mutual
 partial def Target.speaksOf (ns : List Name) : Target → Bool
   | .word n => ns.contains n
   | .con g ds => ns.contains g || ds.any (Dif.speaksOf ns)
@@ -137,10 +147,10 @@ def Book.stillModel (b : Book) (rs : Array Record) (s : Target) (d : PartialMode
   sight.hasCase d s && b.allHold d rs.toList == some true
 
 /-- Is there a case of `s` in which all hold? Built for itself first; else as a part of what is defined by it, the last defined first: what
-stands in a row with others may have no case but there. -/
-def Book.modelFor (b : Book) (rs : Array Record) (s : Target) : Option PartialModel :=
+stands in a row with others may have no case but there. `more`: how much is told of it by laws and not by its words, which is to be built as well. -/
+def Book.modelFor (b : Book) (rs : Array Record) (s : Target) (more : Nat := 0) : Option PartialModel :=
   let rules := Book.rules rs b
-  let alone := [false, true].findSome? fun fresh => (b.findModel s rules (branching := true) (fresh := fresh)).bind fun (d, _) =>
+  let alone := [(false, false), (false, true), (true, false)].findSome? fun (fresh, blocking) => (b.findModel s rules (branching := true) (fresh := fresh) (steps := 200 + 2 * more) (more := more) (blocking := blocking)).bind fun (d, _) =>
     if b.allHold d rs.toList == some true then some d else none
   alone.orElse fun _ => Id.run do
     let head := match s with | .word n | .con n _ => n | _ => .anonymous
@@ -148,7 +158,7 @@ def Book.modelFor (b : Book) (rs : Array Record) (s : Target) : Option PartialMo
       | some (g, ds) => if (Target.con g ds).speaksOf ns then e.name :: ns else ns
       | none => ns
     return (wider.filter (· != head)).take 2 |>.findSome? fun w => [false, true].findSome? fun branching =>
-      (b.findModel (.word w) rules (branching := branching)).bind fun (d, _) => if b.stillModel rs s d then some d else none
+      (b.findModel (.word w) rules (branching := branching) (steps := 200 + 2 * more) (more := more)).bind fun (d, _) => if b.stillModel rs s d then some d else none
 
 /-- The same words, telling the same: a name can be given again after what had it was refused. -/
 def Record.same (r q : Record) : Bool :=
@@ -210,7 +220,7 @@ def Sight.holdOnce (b : Sight) (evaluated : Evaluated) (d : PartialModel) (new :
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
   let keyed := b.keyed rs
-  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone keyed r.what.subject && b.alone keyed r.what.says) do return false
+  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone keyed r.what.subject && !(r.what.says matches .said ..) && (b.flat r.what.says).2.all fun d => b.aloneDif keyed d || b.lastingDif d) do return false
   let (sight, earlier) := (b.sight, ← modelsBefore.get)
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]
@@ -250,7 +260,7 @@ def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool :
   -- One case has room for many: the last laid down is built first, for it stands on the most, and the others are looked for in it.
   for r in left.reverse do
     let there (d : PartialModel) := sight.hasCase d r.what.subject
-    let some d := (good.find? there).orElse fun _ => (b.modelFor rs r.what.subject).orElse fun _ =>
+    let some d := (good.find? there).orElse fun _ => (b.modelFor rs r.what.subject (b.toldByLaws r.name rs)).orElse fun _ =>
       -- One that has no case for itself may have one in a case of another that was kept.
       kept.find? there | return false
     unless good.any there do good := good.push d

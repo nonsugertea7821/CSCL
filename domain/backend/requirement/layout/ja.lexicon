@@ -1,0 +1,88 @@
+noun record "記録"
+noun interpretation "解釈"
+noun file "ファイル"
+verb set_in "置" ku after ni turned ga
+noun domain "領域"
+verb spans "渡" ru after ni turned ga
+noun library "ライブラリ"
+noun language "言語"
+noun standard "標準" of library
+noun own "自前" of domain
+verb supplies "供給" suru after o turned ga
+verb bundles "携え" iru after o turned ga
+verb rests_on "立脚" suru after ni turned ga
+verb describes "説明" suru after o turned ga
+noun backend "内部" of domain
+verb bears "所持" suru after o turned ga
+noun configuration "構成"
+verb settles "確定" suru after o turned ga
+noun defining "定義" of domain
+noun crossing "越境" of domain
+verb named_by "命名" suru after ni turned ga
+verb opens_with "開始" suru after de turned ga
+verb closes_with "終了" suru after de turned ga
+noun sort "種別"
+noun relation "関係"
+verb declares "宣言" suru after o turned ga
+verb relates "記述" suru after o turned ga
+verb joins "結合" suru after o turned ga
+noun founding "本体" of domain
+noun candidate "候補"
+verb construes "解読" suru after o turned ga
+verb admits "認め" iru after o turned ga
+noun settling "設定" of domain
+noun contested "競合" of domain
+verb employs "使用" suru after o turned ga
+noun supplied "提供済" of relation
+noun case "テストケース"
+noun suite "テストスイート"
+verb belongs_to "属" suru after ni turned ga
+verb targets "対象と" suru after o turned ga
+verb judges "判定" suru after o turned ga
+verb limits "制限" suru after o turned ga
+verb expects "期待" suru after o turned ga
+noun genus "類"
+verb assembles "構成" suru after o turned ga
+verb queries "質問" suru after ni turned ga
+verb produces "書き出" su after o turned ga
+verb displays "表示" suru after o turned ga
+noun input "入力の" of suite
+noun unit "単体の" of suite
+noun integration "結合の" of suite
+noun reading "読み取りの" of suite
+noun question "質問の" of suite
+noun program "プログラムの" of suite
+noun expectation "期待値の" of suite
+noun exact "一致の" of suite
+noun bound "上限の" of suite
+noun given "入力となる" of case
+noun standing "一致を求める" of case
+noun division "分割"
+noun axis "軸"
+noun kind "種"
+noun count "個数"
+verb follows "従" u after ni turned ga
+verb allows "許" su after o turned ga
+noun analysis "解析の" of suite
+verb locates "配置" suru after o turned ga
+noun layout "配置を定める" of domain
+verb species_of "特殊化" suru after o turned ga
+verb nests_in "収ま" ru after ni
+noun specific "特殊な" of domain
+noun placing "供給元" of library
+noun sheltered "入れ子の" of library
+verb stands_for "表" su after o turned ga
+noun topmost "最上位の" of founding
+verb classified_by "分類" suru after de done turned o
+noun classed "分類された" of domain
+noun fact "事実"
+noun shelf "棚"
+verb confronts "照合" suru after to turned ga
+verb accepts "受理" suru after o turned ga
+verb carries "積載" suru after o turned ga
+noun requirement "要件の" of backend
+noun description "説明の" of backend
+noun dictionary "辞書"
+verb explicates "解説" suru after o turned ga
+noun primitive "原始" of library
+noun foreign "外部の" of library

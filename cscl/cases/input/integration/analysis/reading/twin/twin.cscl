@@ -1,0 +1,11 @@
+recovers = morphism(cell, cell)
+mirrors = morphism(cell, cell)
+twin = later { mirrors(_, later) }
+one_mirror = cell[all] : cell { mirrors[..1](_, cell), recovers[..1](_, cell) }
+popped = copying { writes(_, 4), reads(_, 4) }
+top_twin = twin { placed(_, 4), left_by(_, popped) }
+same_place = twin[all] : twin { placed(_, number.integer { placed(cell { mirrors(_twin, _) }, _) }) }
+same_pop = top_twin[all] : twin { mirrors(_, cell { left_by(_, popped) }) }
+same_under = top_twin[all] : top_twin { recovers(_, cell { exposes(cell { mirrors(_top_twin, _) }, _) }) }
+same_value = top_twin[all] : top_twin { exposes(_, cell { holds(_, bits.bits { holds(cell { recovers(_top_twin, _) }, _) }) }) }
+same_top = must(top_twin[all] : top_twin { holds(_, bits.bits { holds(cell { mirrors(_top_twin, _) }, _) }) })

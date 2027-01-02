@@ -3,6 +3,7 @@ import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Founder
 import Text.Exchange.Order.Profiler
 import Text.Exchange.Order.Publisher
+import Text.Exchange.Order.Surveyor
 import Text.Exchange.Order.Watcher
 
 /-! Lays the domains of this repository and those under cases/input/integration/analysis/reading/login beside one another, reads them, and asks of them what they are for: what
@@ -27,8 +28,8 @@ def freshly (dir : Path) : IO Unit := do if ← dir.pathExists then IO.FS.remove
 
 /-- What the repository has: its own domains and those of the standard library, all in one place. -/
 def given' (dir : Path) : IO Unit := do
-  copyInto (".." / "domain" / "backend") dir
-  for l in ← librariesFrom (".." / "library" / "standard") do for d in ← suppliedBy l do copyInto d (dir / d.fileName.getD "")
+  for w in ["requirement", "description"] do copyInto (".." / (← wayTo w)) dir
+  for l in ← librariesIn (".." / "library") do for d in ← suppliedBy l do copyInto d (dir / d.fileName.getD "")
 
 /-- The domains beside one another, to be changed at will. -/
 def tree (place : Path) (name : String) : IO Path := do
@@ -62,7 +63,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
   return (head.push s!"[FAIL] domain:{domain} / code:said_otherwise") ++ differ.map fun i => s!"wanted:{there[i]?.getD ""} / found:{read[i]?.getD ""}"
 
 /-- A program written out as the file it is; what is said of it. -/
-def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:", "certified_laws:"]) : IO (Array String) := do
+def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
   let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
   if ← file.pathExists then runnable file
@@ -97,6 +98,80 @@ def faulty (place : Path) : IO (Array String) := do
   let file := place / "faulty.out"
   return keep (← askOf (at' / "program") s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote} faulty" file) ["FAIL", "fault:"]
 
+/-- So many parts of twelve commands, joined by laws and not by words: each ends at a command that is marked with its number, and a law tells what comes after
+the one so marked. No word of a part reaches those of the next, so a program can be longer than the 48 commands that one word can tell. -/
+def partChain (n : Nat) : List (String × String) × List String :=
+  let letter (i : Nat) := s!"{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"
+  let move (after : String) := s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }"
+  let pairs (s : Nat) := if s + 1 == n then 6 else 5
+  let opening (s : Nat) := s!"part{s}_{pairs s - 1}"
+  let last (s : Nat) := if s + 1 == n then "exit" else s!"end{s}"
+  let each := List.range n
+  let joined := List.range (n - 1)
+  (joined.flatMap (fun s => [(s!"cut{s}", s!"cutting{letter s}"), (s!"end{s}", s!"ending{letter s}")]) ++
+    each.flatMap (fun s => (List.range (pairs s)).map fun i => (s!"part{s}_{i}", s!"stretching{letter s}{letter i}")),
+   ["one_mark = assembly.piece[all] : assembly.piece { marks[..1](_, number.integer) }"] ++
+   joined.flatMap (fun s => [s!"cut{s} = assembly.four \{ assembly.given(_, 7), marks(_, {s}) }", s!"end{s} = assembly.mov_di \{ assembly.before(_, cut{s}) }"]) ++
+   each.flatMap (fun s => (List.range (pairs s)).map fun i => s!"part{s}_{i} = {move (move (if i == 0 then last s else s!"part{s}_{i - 1}"))}") ++
+   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {opening 0}) }) }"] ++
+   joined.map fun s => s!"joint{s} = cut{s}[all] : cut{s} \{ assembly.before(_, {opening (s + 1)}) }")
+
+/-- So many jumps, one after the other, each to the command that comes next. -/
+def jumpChain (n : Nat) : List (String × String) × List String :=
+  let each := List.range n
+  let goal (i : Nat) := if i == 0 then "exit" else s!"assembly.preparing \{ assembly.before(_, pass{i - 1}) }"
+  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"pass{i}", s!"passing{c}")],
+   (each.flatMap fun i =>
+    [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
+     s!"pass{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
+   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
+   each.map fun i => s!"goes_{i + 1} = pass{i}[all] : pass{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_pass{i}, _) }) }) }")
+
+def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }"
+
+/-- What is told to mark the parts of a program by. -/
+def marking : List (String × String) := [("marks = morphism(assembly.piece, number.integer)", "verb marks \"mark\" s")]
+
+/-- The program that ends with a number, made of these commands. -/
+def chainedAt (place : Path) (named : String) (rows : List (String × String) × List String) (own : List (String × String)) : IO Path := do
+  let at' ← other place named named "ending.cscl" (("exit", "last") :: rows.1)
+  edit (at' / named / "ending.cscl") fun l => own.map (·.1) ++ l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows.2 else [x]
+  add (at' / named / "en.lexicon") (own.map (·.2))
+  return at' / named
+
+/-- A jump that is told by a law where it goes. -/
+def jumping (after : String) : String := s!"leap = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, {after}) }) }) }"
+def goingTo (goal : String) : String := s!"leaps = leap[all] : leap \{ assembly.goes_to(_, {goal} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_leap, _) }) }) }"
+
+/-- So many parts, where a jump in each from `start` on goes back into the midst of the first part, all told so by one law. `single`: a law tells that a file has
+one such command only. -/
+def loopChain (single : Bool) (start n : Nat) : List (String × String) × List String :=
+  let (nouns, rows) := partChain n
+  let jumps := (List.range n).filter (start ≤ ·)
+  let last (s : Nat) := if s + 1 == n then "exit" else s!"end{s}"
+  (("leap", "crossing") :: jumps.flatMap (fun s => let c := Char.ofNat (97 + s); [(s!"leap{s}", s!"crossing{c}"), (s!"back{s}", s!"repeating{c}")]) ++ nouns,
+   "leap = assembly.hop { marks(_, 99) }" :: rows.flatMap (fun x => match jumps.find? fun s => x.startsWith s!"part{s}_0 = " with
+      | some s => [s!"leap{s} = assembly.hop \{ marks(_, 99), assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, {last s}) }) }) }",
+        s!"back{s} = assembly.preparing \{ assembly.before(_, leap{s}) }", x.replace s!"assembly.before(_, {last s})" s!"assembly.before(_, back{s})"]
+      | none => [x]) ++
+    (if single then ["one_goal = file.file[all] : file.file { assembly.piece_of[..1](part0_0, _) }"] else []) ++ [goingTo "part0_0"])
+
+/-- What is built in stages is what is built at once: of a program in three parts, where a jump in the first goes to the last, of one where a jump in the last goes back
+into the midst of the first, of one where jumps in three of four parts do, and of one in which some jump to the command that comes next. Where no law tells that a file has one such command only, more than
+one may be what the jump back goes to: such a program is not written. And of eight such parts it is still seen that what is told of them holds together. -/
+def staged (place : Path) : IO (Array String) := do
+  let mut out := #[]
+  let (nouns, rows) := partChain 3
+  let onward := rows.flatMap (fun x => if x.startsWith "code = " then
+    [jumping "part0_4", "code = assembly.preparing { assembly.before(_, assembly.four { assembly.given(_, 7), assembly.before(_, assembly.preparing { assembly.before(_, leap) }) }) }"] else [x]) ++ [goingTo "part2_5"]
+  for (name, rows, own) in [("crossed", (("leap", "crossing") :: nouns, onward), marking), ("returned", loopChain true 2 3, marking), ("repeated", loopChain true 1 4, marking), ("unmarked", loopChain false 2 3, marking), ("hopped", jumpChain 2, [])] do
+    let at' ← chainedAt place name rows own
+    let file := place / s!"{name}.out"
+    let how := if name == "unmarked" then "" else " staged"
+    out := out ++ keep (← askOf at' s!"write runnable by file.part_of file.stands_at file.worth to {file.toString.quote}{how}" file) ["FAIL", "stages_of:"]
+  let long ← chainedAt place "returned_8" (loopChain true 7 8) marking
+  return out ++ (keep (← askOf long "") ["FAIL", "hold_together:"]).map fun l => if has l "hold_together:yes" then "[OK] stages_of:returned_8 / hold_together:yes" else l
+
 /-- One instruction and its number more: no other line changes. -/
 def more (at' : Path) : IO Unit := do
   edit (at' / "program" / "ending.cscl") fun l => l.flatMap fun x => if x.startsWith "code = " then
@@ -123,6 +198,9 @@ def checkedManifest (name : String) (file : Path) : IO (Array String) := do
   let ties := each (at' said ["dictionaries"])
   if ties.isEmpty || ties.any fun f => (text (at' f ["digest", "sha256"])).length != 64 then return bad "dictionary_without_digest"
   out := out.push s!"[INFO] manifest_of:{name} / dictionaries:{inRow (ties.map (at' · ["name"]))}"
+  -- That it was run and what came of it is told elsewhere: a manifest is of the file alone.
+  let runs := (["result", "passedTests", "failedTests", "configuration"].filter fun k => (said.getObjVal? k).toOption.isSome)
+  out := out.push s!"[INFO] manifest_of:{name} / told_of_runs:[{", ".intercalate runs}]"
   return out.push s!"[INFO] manifest_of:{name} / sources:{inRow (named (at' said ["sources"]))} / unclaimed:{inRow (each (at' said ["unclaimed"]))} / assumptions:{inRow (each (at' said ["assumptions"]))} / interpretations_of:{inRow ((each (at' said ["interpretations"])).map (at' · ["domain"]))}"
 
 /-- The number a file is known by, for some whose number is known: none, a word, and as many bytes as stand on each side of a block. -/
@@ -152,14 +230,14 @@ system it is written out too; it is run where that system is. -/
 def made (place : Path) : IO (Array String) := do
   let dir := place / "made"
   freshly dir
-  copyInto (".." / "library" / "standard") (dir / "library" / "standard")
+  copyInto (".." / "library") (dir / "library")
   let mut out := (← again ["new", (dir / "domain" / "hello").toString]).map (·.replace s!"{dir}/" "")
   for (settled, gives) in [("hello_linux", 0), ("hello_linux", 7), ("hello_windows", 7)] do
     edit (dir / "domain" / "hello" / "hello.cscl") (·.map (·.replace "(_, 0)" s!"(_, {gives})"))
     let file := place / s!"{settled}_{gives}"
     if ← file.pathExists then IO.FS.removeFile file
     let told ← again ["write", (dir / "configuration" / settled).toString, file.toString]
-    out := (out ++ keep told ["FAIL", "bytes:", "certified_laws:"]).push (← withinCeiling settled told)
+    out := (out ++ keep told ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:"]).push (← withinCeiling settled told)
     unless ← file.pathExists do out := out.push s!"[FAIL] program:{settled} / written:no"; continue
     out := out ++ (← checkedManifest settled file)
     if gives == 7 then out := out ++ keep (← askOf (dir / "configuration" / settled) "") [" untested:"]
@@ -171,7 +249,14 @@ def made (place : Path) : IO (Array String) := do
     let said ← again ["test", (dir / "configuration" / settled).toString, file.toString]
     let result := (← (try some <$> IO.FS.readFile (attestationOf file) catch _ => pure none)).bind fun t => (Json.parse t).toOption
     let told := (result.bind fun j => ((j.getObjVal? "predicate").bind (·.getObjValAs? String "result")).toOption).getD "none"
-    return said.push s!"[INFO] program:{settled} / attested:{told}"
+    -- What it says it is of: the file, the system it ran on, and what it was held against.
+    let field (j : Json) (k : String) : Json := (j.getObjVal? k).toOption.getD .null
+    let names (j : Json) : List String := (j.getArr?.toOption.getD #[]).toList.filterMap fun x => (x.getObjValAs? String "name").toOption
+    let seen := result.map fun j =>
+      let on := names (field (field j "predicate") "configuration")
+      let row (l : List String) := s!"[{", ".intercalate l}]"
+      s!"[INFO] attestation_of:{settled} / subject:{row (names (field j "subject"))} / on:{row (on.filter (· == "environment"))} / against:{row (on.filter (· != "environment"))}"
+    return said ++ seen.toArray |>.push s!"[INFO] program:{settled} / attested:{told}"
   if !System.Platform.isWindows then
     out := out ++ (← tried "hello_linux")
     IO.FS.writeFile (expected / "ends.json") "{ \"exitCode\": 7 }\n"
@@ -192,7 +277,7 @@ def made (place : Path) : IO (Array String) := do
 def limit (place : Path) : IO (Array String) := do
   let dir := place / "limit"
   freshly dir
-  copyInto (".." / "library" / "standard" / "number" / "number") (dir / "number")
+  copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "number")
   IO.FS.createDir (dir / "box")
   for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "input" / "integration" / "analysis" / "reading" / "box" / f))
   let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "input" / "integration" / "analysis" / "reading" / "box" / "below.why")}") ["FAIL", "why:", "hold_together"]
@@ -222,11 +307,23 @@ def cacheInvalidation (place : Path) : IO (Array String) := do
   let file := place / "reused.out"
   let made (text : String) (of : String) := do
     if ← file.pathExists then IO.FS.removeFile file
-    let _ ← memoized of file (do IO.FS.writeFile file text; return #["[INFO] made"])
+    let _ ← memoized of file (do IO.FS.writeFile file text; return (#["[INFO] made"], []))
     IO.FS.readFile file
-  let key := s!"reused {← IO.monoNanosNow}"
+  let key := s!"reused {(← IO.getRandomBytes 8).toUInt64LE!}"
   let (a, b, c) := (← made "one" key, ← made "two" key, ← made "two" (key ++ "1"))
-  return out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
+  out := out.push s!"[INFO] reused:file / again:{a == b} / of_another:{if a == c then "same" else "other"}"
+  -- An answer that is given again is charged at what it was read at; what lies beside it in the cache, above every ceiling, is no matter of this check.
+  let (own, stray) := ("reused.cost", "stray.cost")
+  let told (name : String) : IO Bool := return (← charged).any (·.fileName == some name)
+  IO.FS.writeFile ((← cacheDir) / own) ""
+  IO.FS.writeFile ((← cacheDir) / stray) "[COST] of:ask / allocations:999999999999 / words:1\n"
+  let answer := memoized s!"{key}2" none (return (#["[INFO] made"], [own]))
+  let _ ← answer
+  if let some dir := ← ledger then IO.FS.removeFile (dir / own)
+  let _ ← answer
+  out := out.push s!"[INFO] reused:cost / told_again:{← told own} / told_of_others:{← told stray}"
+  IO.FS.removeFile ((← cacheDir) / stray)
+  return out
 
 /-- The program: written out, watched by the command, and held against what is wanted of a login; four things not seen are put in. -/
 def login (place at' : Path) : IO (Array String) := do
@@ -244,7 +341,7 @@ def login (place at' : Path) : IO (Array String) := do
 def told (place : Path) (name : String) (nouns : List (String × String)) (tries : Path → IO (Array String)) : IO (Array String) := do
   let at' ← other place name name s!"{name}.cscl" nouns
   let file := place / s!"{name}.out"
-  let out ← writtenOut (at' / name) file ["FAIL", "bytes:", "certified_laws:", "hold_together"]
+  let out ← writtenOut (at' / name) file ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:", "hold_together"]
   return out ++ (← tries file) ++ (← again ["commands", at'.toString, file.toString, "120", name])
 
 def ends (r : Option (ByteArray × UInt32)) (want : ByteArray) (code : Option UInt32 := none) : Bool :=
@@ -281,8 +378,6 @@ def laid (place : Path) (name : String) (nouns : List (String × String)) (rows 
   let file := place / s!"{name}.out"
   let out ← writtenOut (at' / "program") file
   return (out, ← file.pathExists)
-
-def exiting : String := "exit = assembly.mov_ax { assembly.before(_, assembly.four { assembly.given(_, 60), assembly.before(_, assembly.syscall { assembly.before[0](_, assembly.piece) }) }) }"
 
 /-- What is told of no place is not used: a program that uses it is not written out. The first tells nothing of what it exits with. The next goes
 past the command that tells it, so only one of its two ways is told; going to that command, it is. -/
@@ -361,7 +456,10 @@ def promised (place : Path) (name genus : String) : IO (Array String) :=
   least place name 42 fun t => do
     edit (t / "assembly" / "places.cscl") (·.map fun l => if l.startsWith "kept " then "settled = file.file { piece_of[0](piece { needs(_, number.integer { bare(_piece, _) }) }, _) }" else l)
     add (t / "assembly" / "en.lexicon") ["noun settled \"settled\" of file.file"]
-    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(executable.executable, _), assembly_linux.executes(linux.process, _),"))
+    -- What Linux loads is told by the word that is replaced here, so the form of the file is told by one of the program's own.
+    edit (t / "program" / "runnable.cscl") ("imaged = executable.executable { executable.last_of(executable_elf.closing, _) }" :: ·)
+    add (t / "program" / "en.lexicon") ["noun imaged \"imaged\" of executable.executable"]
+    edit (t / "program" / "runnable.cscl") (·.map (·.replace "executable_linux.loaded {" s!"{genus} \{ assembly_executable.written(imaged, _), assembly_linux.executes(linux.process, _),"))
 
 /-- Domains where they stand: one's own may rest on what a library supplies, but not the other way about, nor the standard library on another;
 nothing rests on a configuration; a library defines one domain, and stands under where it comes from; and a name is that of one domain. -/
@@ -369,11 +467,11 @@ def supplied (place : Path) : IO (Array String) := do
   let mut out := #[]
   for (name, tried, on) in [("resting", "domain/box", ""), ("turned", "library/other/box/box", "domain/crate"), ("leaning", "library/standard/box/box", "library/other/crate/crate"),
       ("lumped", "library/other/box/box", "library/other/box/crate"), ("misnamed", "library/other/shelf/box", ""), ("shallow", "library/standard/box", ""),
-      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/crate"), ("settled", "domain/box", "configuration/crate"),
+      ("twice", "domain/box", "domain/number"), ("inward", "domain/box", "domain/backend/description/crate"), ("settled", "domain/box", "configuration/crate"),
       ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", ""), ("lawless", "library/other/box/box", ""), ("idle", "domain/box", "")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
-    copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
+    copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "library" / "primitive" / "number" / "number")
     let lay (at' : String) (lines words : List String) : IO Unit := do
       let to' := System.FilePath.mk s!"{dir}/{at'}"
       IO.FS.createDirAll to'
@@ -399,7 +497,7 @@ def joined (place : Path) : IO (Array String) := do
   for name in ["crate_box", "box_crate", "start_box", "number_box"] do
     let dir := place / s!"joined_{name}"
     freshly dir
-    copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
+    copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "library" / "primitive" / "number" / "number")
     let lay (at' : String) (lines words : List String) : IO Unit := do
       let to' := System.FilePath.mk s!"{dir}/library/other/{at'}"
       IO.FS.createDirAll to'
@@ -441,7 +539,7 @@ def sheltered (place : Path) : IO (Array String) := do
 /-- The libraries the language comes with, read where they stand: there the laws of the layout hold them, and each has a case in which all
 of it holds. Each is read with all it supplies. -/
 def housed : IO (Array String) := do
-  let ls ← librariesFrom (".." / "library" / "standard")
+  let ls ← librariesIn (".." / "library")
   let looks ← ls.mapM fun l => do
     let one ← IO.asTask (prio := .dedicated) do
       let mut out := #[]
@@ -482,7 +580,7 @@ def shielded (place : Path) : IO (Array String) := do
 def misdirected (place : Path) : IO (Array String) := do
   let dir := place / "misdirected"
   freshly dir
-  for d in ["domain/inner/layout", "library/standard/box/box"] do IO.FS.createDirAll (dir / d)
+  for d in ["domain/inner/layout", "library/standard/box/box", "library/primitive/box/box"] do IO.FS.createDirAll (dir / d)
   directoriesHeld dir
 
 /-- What is asked of the domains of the library: each directory of cases/input/integration/analysis/question has the name of a domain, and the questions that are put to it. -/
@@ -518,7 +616,7 @@ def logged (place : Path) (of : String → Path) : IO (Array String) := do
       ("repeated", [entry "propagator", (entry "propagator").replace "skipped" "again"])] do
     let dir := place / "logged" / name
     freshly dir
-    for d in ["sequence", "bits", "lean", "trial"] do copyInto (of d) (dir / d)
+    for d in ["node", "sequence", "bits", "lean", "trial"] do copyInto (of d) (dir / d)
     let own := dir / "lean_trial"
     IO.FS.createDirAll own
     for f in ["interpretation.cscl", "en.lexicon"] do IO.FS.writeFile (own / f) (← IO.FS.readFile (of "lean_trial" / f))
@@ -526,6 +624,51 @@ def logged (place : Path) (of : String → Path) : IO (Array String) := do
     let bad ← held own
     out := out.push s!"[INFO] logged:{name} / refused:{if bad.isEmpty then "no" else "yes"}" ++ bad
   return out
+
+/-- How many there are changes with every record: only what comes out of it is told. -/
+def uncounted (l : Array String) : Array String := l.map fun x => if x.startsWith "[OK]" then (x.splitOn " / of:").headD x else x
+
+/-- Sources of which each breaks one of the norms for how they are put together. -/
+def decomposed (place : Path) : IO (Array String) := do
+  let dir := place / "decomposed"
+  freshly dir
+  IO.FS.createDirAll (dir / "domain" / "box")
+  IO.FS.writeFile (dir / "domain" / "box" / "box.cscl") ("\n".intercalate ["box = object", "holds = morphism(box, box)",
+    "deep = box { holds(_, box { holds(_, box { holds(_, box { holds(_, box { holds(_, box) }) }) }) }) }", "late = object"] ++ "\n")
+  return (keep (← compositions dir) ["FAIL"]).map (·.replace s!"{dir}/" "")
+
+/-- One line for each norm for what comes out, which breaks it: every one of them has to be told of. -/
+def misrehearsed (place : Path) : IO (Array String) := do
+  let program := ["[OK] word:runnable / bytes:3 / determined:yes / assumptions:[box.guess]"]
+  let lines := program ++ ["[OK] program:box / allocations_within:1", "[INFO] manifest_of:box / type:x / subject:[box_1] / predicate:[y]", "[INFO] manifest_of:box / dictionaries:[cscl/dict/en.cscl]",
+    "[INFO] manifest_of:box / told_of_runs:[result]", "[INFO] manifest_of:box / sources:[box] / unclaimed:[] / assumptions:[] / interpretations_of:[box_crate]", "[INFO] untested:[] / untested_in:[]",
+    "[INFO] attestation_of:box / subject:[box_1] / on:[] / against:[ends]", "error: [FAIL] why:x / code:does_not_follow / case:[]", "[FAIL] fault:byte / refused_at:none",
+    "[OK] command:popping / cases:5 / as_told:4", "[INFO] of:standing / reconciled:10 / unsettled:[one]"]
+  let halfway := ["[INFO] word:runnable / certified_laws:3 / equated:2 / vacuous:0", "error: [FAIL] word:runnable / code:may_be_loose"]
+  let short (l : Array String) := (keep l ["FAIL"]).map fun x => (x.splitOn " / such_as:").headD x
+  -- An answer that took more than it may, one for which nothing is told, a file that looks at the clock and does no part, a language that rests on an
+  -- example, and a memory in which nothing is told of when the language is mature.
+  let dir := place / "misrehearsed"
+  freshly dir
+  IO.FS.createDirAll (dir / "backend")
+  IO.FS.writeFile (dir / "slow.cost") "[COST] of:ask / allocations:999999999999 / words:1\n[COST] of:nothing / allocations:1 / words:1\n"
+  IO.FS.writeFile (dir / "backend" / "Stray.lean") s!"def now := IO.{"mono"}MsNow\n"
+  IO.FS.writeFile (dir / "leaning.cscl") "odd = login.state\n"
+  IO.FS.writeFile (dir / "log.cscl") "kept = report { because(purpose), saying(box) }\n"
+  let rest := short (← costs #[dir / "slow.cost"]) ++ short (← implementations (dir / "backend") [dir]) ++ short (← aims (some [dir / "log.cscl"]))
+  return rest ++ keep (← rehearsals #[lines.toArray, (program ++ halfway ++ ["[OK] program:crate / allocations_within:1"]).toArray]) ["FAIL"]
+
+/-- The dependences of a library in which each norm that is reached is broken once: every one of them has to be told of. -/
+def entangled (place : Path) : IO (Array String) := do
+  let dir := place / "entangled"
+  freshly dir
+  copyInto (".." / "library") dir
+  add (dir / "standard" / "file" / "file" / "file.cscl") ["odd_seam = os.state[all] : assembly.piece", "odd = cpu.state"]
+  add (dir / "standard" / "os" / "os" / "os.cscl") ["odd = cpu.state"]
+  for d in [dir / "standard" / "nothing" / "stray" / "stray"] do
+    IO.FS.createDirAll d
+    IO.FS.writeFile (d / "stray.cscl") "stray = object\n"
+  return keep (← dependences dir) ["FAIL"]
 
 /-- One thing at a time is changed in a small library, and of which kind the change is has to be told. -/
 def compared (place : Path) : IO (Array String) := do
@@ -563,6 +706,106 @@ def singled (place : Path) (without : String) : IO (Array String) := do
   let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
   return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
 
+/-- A library in which what a cell holds, which its laws tell, is declared to be an input; and one in which that with which an execution exits is declared to be one, beside being a result. -/
+def misdeclared (place : Path) : IO (Array String) := do
+  let mut out := #[]
+  for (relation, subject, way) in [("cpu.holds", "cpu.cell", "cpu"), ("execution.exits_with", "execution.execution", "execution")] do
+    let dir := place / s!"misdeclared_{way}"
+    copyInto (".." / "library") dir
+    add (dir / "standard" / way / s!"variable_bits_{way}" / "interpretation.cscl")
+      [s!"input_0 = {subject} \{ {relation}(_, bits.bits) }[all] : {subject} \{ accepts(_, variable.variable \{ variable_bits.shows(_, bits.bits \{ {relation}(_{subject}, _) }) }) }"]
+    out := out.push s!"[INFO] input:{relation}" ++ (← verifications dir #[]).filter fun l => has l "norm:outcome_input" || has l "norm:outcome_apart"
+  return out
+
+/-- A relation of which a law tells no more than that there is such a thing: whatever it is said of, nothing refuses it. -/
+def unrefused (place : Path) : IO (Array String) := do
+  let dir := place / "unrefused"
+  copyInto (".." / "library") dir
+  add (dir / "standard" / "os" / "os" / "os.cscl") ["lends = morphism(program, request)", "lent = program[all] : program { lends(_, request) }"]
+  return #["[INFO] unrefused:os.lends"] ++ (← terminologies dir #[]).filter (has · "norm:refusal_told")
+
+/-- A dictionary in which two words are tied to what Lean has as one meaning under two names. -/
+def synonymous (place : Path) : IO (Array String) := do
+  let dictionary := place / "synonymous.cscl"
+  IO.FS.writeFile dictionary ((← IO.FS.readFile ("dict" / "lean.cscl")) ++ "tie several to Cscl.Many\ntie enough to Cscl.NoFewer\n")
+  let unit : Path := "cases" / "input" / "unit"
+  return (keep (← shaped ["dict" / "ja.cscl", dictionary] [unit / "shape.cscl"] [unit / "shape.ja.cscl"] "") ["tied_twice"]).map (·.replace s!"{place}/" "")
+
+/-- That what comes of the same things is the same is told of a comparison and of a subtraction by their laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/
+def indeterminate (place : Path) (without : String) : IO (Array String) := do
+  let dir := place / s!"indeterminate_{without}"
+  for (of, name) in [("bits", "bits"), ("node", "node"), ("sequence", "sequence")] do copyInto (".." / "library" / "standard" / of / name) (dir / name)
+  for f in ["comparison", "subtraction"] do edit (dir / "bits" / s!"{f}.cscl") (·.filter (!·.startsWith s!"{without} "))
+  let said := (← askOf (dir / "bits") "settle").filter fun l => has l "norm:"
+  return #[s!"[INFO] indeterminate:without_{without}"] ++ said.map fun l => ((l.splitOn " / case:").headD l)
+
+/-- What is stripped of two datums that are alike is the same by the laws. Where a law only says so, or it is told of some of them only, that is no proof of it. -/
+def presupposed (place : Path) : IO (Array String) := do
+  let dir := place / "presupposed"
+  for of in ["bits", "node", "sequence", "file"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "number")
+  let same := "strips_2(_, bits.bits { strips_2(datum { mirrors(_mirroring, _) }, _) }) }"
+  let on (more : String) := "mirroring { strips_2(_, bits.bits)" ++ more ++ " }[all] : mirroring { "
+  let mut out := #[]
+  for (way, lines) in [("supposed", [s!"same_strip_1 = {on ""}{same}", s!"same_strip_2 = must({on ", remains_as(_, datum)"}{same})"]), ("partial", [s!"same_strip_2 = must({on ", remains_as(_, datum)"}{same})"])] do
+    edit (dir / "file" / "determination.cscl") fun ls => ls.filter (!·.startsWith "same_strip_") ++ lines
+    out := out.push s!"[INFO] presupposed:file.strips_2 / way:{way}" ++ ((← askOf (dir / "file") "settle").filter fun l => has l "norm:").map fun l => ((l.splitOn " / case:").headD l)
+  return out
+
+/-- What is at the top of the stack after a pop is the same of two runs that are alike: among all laws of the processor the proof is found. Where no law tells that it is what lay under the top, there is a case
+in which it is not. -/
+def unstacked (place : Path) (without : String) : IO (Array String) := do
+  let dir := place / s!"unstacked_{without}"
+  for of in ["bits", "node", "sequence", "cpu"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "number")
+  let twin : Path := "cases" / "input" / "integration" / "analysis" / "reading" / "twin"
+  IO.FS.writeFile (dir / "cpu" / "twin.cscl") (← IO.FS.readFile (twin / "twin.cscl"))
+  add (dir / "cpu" / "en.lexicon") (← IO.FS.lines (twin / "en.lexicon")).toList
+  edit (dir / "cpu" / "cpu.cscl") (·.filter (!·.startsWith s!"{without} "))
+  let said := (← askOf (dir / "cpu") "settle").filter fun l => has l "norm:cpu.same_top" || has l "code:refused"
+  return #[s!"[INFO] unstacked:without_{without}"] ++ said.map fun l => ((l.splitOn " / case:").headD l)
+
+/-- An aim that no feature of the plan comes to is missed. -/
+def unplanned (without : String) : IO (Array String) := do
+  return #[s!"[INFO] unplanned:without_{without}"] ++ (← features (some s!".{without}")).filter fun l => has l "norm:features_told"
+
+/-- An aim is not met while it, or what is told in detail of it, is still to be; and what is seen to be so is not to be any more. -/
+def undetailed (place : Path) : IO (Array String) := do
+  let log := place / "undetailed.cscl"
+  IO.FS.writeFile log "outcome_told = aim { because(wanted) }\nhasty = report { because(outcome_told), meeting(outcome_told) }\n"
+  return #["[INFO] undetailed:outcome_told"] ++ (← aims (some [log])).filter fun l => has l "norm:details_told" || has l "norm:released_told"
+
+/-- A law that asks for less than it did, one that nothing falls under, and one that nothing can break are each told of; what was written down stays. -/
+def vacuous (place : Path) : IO (Array String) := do
+  let own := layoutAt.parent.getD "." / "agenda"
+  let text ← IO.FS.readFile (own / "agenda.cscl")
+  let before ← keptExamples
+  let mut out := #[]
+  for (way, old, new) in [
+      ("weakened", "fulfilled_told = fulfilled[all] : fulfilled { demands[0](language, _) }", "fulfilled_told = fulfilled { witnesses(fact, _) }[all] : fulfilled { demands[0](language, _) }"),
+      ("shortened", ", violates(case, _) }", " }"),
+      ("unfulfillable", "credited_told = aim", "told_never = must(met[all] : met { meets[0](report, _) })\ncredited_told = aim"),
+      ("unbreakable", "credited_told = aim", "told_again = fulfilled[all] : law { satisfies(fact, _) }\ncredited_told = aim")] do
+    let dir := place / s!"vacuous_{way}" / "agenda"
+    IO.FS.createDirAll dir
+    IO.FS.writeFile (dir / "agenda.cscl") (text.replace old new)
+    IO.FS.writeFile (dir / "en.lexicon") (← IO.FS.readFile (own / "en.lexicon"))
+    let said := (← examples [("agenda", dir)]).filter failed
+    out := out ++ #[s!"[INFO] vacuous:{way}"] ++ (if text.contains old then said else #["[INFO] code:nothing_replaced"])
+  return if (← keptExamples) == before then out else out.push "[FAIL] vacuous:regenerated"
+
+/-- The examples that were written down: how many, and what is not as it was. -/
+def exemplified : IO (Array String) := do
+  let (good, rest) := (← examples).partition (·.startsWith "[OK] example:")
+  return rest.push s!"[INFO] examples:{good.size}"
+
+/-- What is seen to be so, and is still told as what has to be. -/
+def overdue (place : Path) : IO (Array String) := do
+  let log := place / "overdue.cscl"
+  IO.FS.writeFile log "outcome_told = aim { because(wanted) }\n"
+  let seen (n : String) := do return (← aims (some [log]) (some #[s!"[OK] norm:{n} / of:1 / not_so:0"])).filter fun l => has l "norm:fulfilled_told"
+  return #["[INFO] overdue:[mutation_us10296330, outcome_told]"] ++ (← seen "mutation_us10296330") ++ (← seen "outcome_told")
+
 /-- So many commands in a row, two in a word: more would be nested too deep. As a word reaches 59 others at most, 48 are the most that can be told so. -/
 def linearChain (n : Nat) : List (String × String) × List String :=
   let parts := List.range (n / 2)
@@ -570,35 +813,6 @@ def linearChain (n : Nat) : List (String × String) × List String :=
   let part (i : Nat) := (List.range 2).foldl (fun after _ => s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }") (goal i)
   (parts.map fun i => (s!"part{i}", s!"stretching{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"), parts.map (fun i => s!"part{i} = {part i}") ++
     [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal parts.length}) }) }"])
-
-/-- So many parts of twelve commands, joined by laws and not by words: each ends at a command that is marked with its number, and a law tells what comes after
-the one so marked. No word of a part reaches those of the next, so a program can be longer than the 48 commands that one word can tell. -/
-def partChain (n : Nat) : List (String × String) × List String :=
-  let letter (i : Nat) := s!"{Char.ofNat (97 + i / 26)}{Char.ofNat (97 + i % 26)}"
-  let move (after : String) := s!"assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {after}) }) }"
-  let pairs (s : Nat) := if s + 1 == n then 6 else 5
-  let opening (s : Nat) := s!"part{s}_{pairs s - 1}"
-  let last (s : Nat) := if s + 1 == n then "exit" else s!"end{s}"
-  let each := List.range n
-  let joined := List.range (n - 1)
-  (joined.flatMap (fun s => [(s!"cut{s}", s!"cutting{letter s}"), (s!"end{s}", s!"ending{letter s}")]) ++
-    each.flatMap (fun s => (List.range (pairs s)).map fun i => (s!"part{s}_{i}", s!"stretching{letter s}{letter i}")),
-   ["one_mark = assembly.piece[all] : assembly.piece { marks[..1](_, number.integer) }"] ++
-   joined.flatMap (fun s => [s!"cut{s} = assembly.four \{ assembly.given(_, 7), marks(_, {s}) }", s!"end{s} = assembly.mov_di \{ assembly.before(_, cut{s}) }"]) ++
-   each.flatMap (fun s => (List.range (pairs s)).map fun i => s!"part{s}_{i} = {move (move (if i == 0 then last s else s!"part{s}_{i - 1}"))}") ++
-   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {opening 0}) }) }"] ++
-   joined.map fun s => s!"joint{s} = cut{s}[all] : cut{s} \{ assembly.before(_, {opening (s + 1)}) }")
-
-/-- So many jumps, one after the other, each to the command that comes next. -/
-def jumpChain (n : Nat) : List (String × String) × List String :=
-  let each := List.range n
-  let goal (i : Nat) := if i == 0 then "exit" else s!"assembly.preparing \{ assembly.before(_, pass{i - 1}) }"
-  (each.flatMap fun i => let c := Char.ofNat (97 + i); [(s!"telling{i}", s!"reporting{c}"), (s!"pass{i}", s!"passing{c}")],
-   (each.flatMap fun i =>
-    [s!"telling{i} = assembly.mov_di \{ assembly.before(_, assembly.four \{ assembly.given(_, {i + 5}), assembly.before(_, {goal i}) }) }",
-     s!"pass{i} = assembly.hop \{ assembly.before(_, assembly.high \{ assembly.before(_, assembly.jumping \{ assembly.before(_, telling{i}) }) }) }"]) ++
-   [s!"code = assembly.preparing \{ assembly.before(_, assembly.four \{ assembly.given(_, 7), assembly.before(_, {goal n}) }) }"] ++
-   each.map fun i => s!"goes_{i + 1} = pass{i}[all] : pass{i} \{ assembly.goes_to(_, telling{i} \{ assembly.piece_of(_, file.file \{ assembly.piece_of(_pass{i}, _) }) }) }")
 
 /-- How what is allocated grows with a program is what counts, not what it is for a small one. It is taken for a size, for twice and for four times as
 much: what each command more takes, as a coefficient, and how that coefficient changes, in hundredths, where the size is doubled. In proportion is 100,
@@ -610,15 +824,13 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
   for n in [least, 2 * least, 4 * least] do
     let (nouns, rows) := of' n
     let named := s!"{name}_{n}"
-    let at' ← other place named named "ending.cscl" (("exit", "last") :: nouns)
-    edit (at' / named / "ending.cscl") fun l => own.map (·.1) ++ l.flatMap fun x => if x.startsWith "exit = " then [exiting] else if x.startsWith "code = " then rows else [x]
-    add (at' / named / "en.lexicon") (own.map (·.2))
-    let said ← writtenOut (at' / named) (place / s!"{named}.out") ["FAIL", "allocations:"]
-    out := out ++ said.filter failed
+    let at' ← chainedAt place named (nouns, rows) own
+    let said ← writtenOut at' (place / s!"{named}.out") ["FAIL", "allocations:", "bytes_at_once:"]
+    out := out ++ said.filter fun l => failed l || (l.splitOn "bytes_at_once:").length > 1
     let gave := (← ran (place / s!"{named}.out") []).map (·.2.toNat)
     if gave != some gives then out := out.push s!"[FAIL] growth:{named} / code:runs_otherwise / exits_with:{gave.getD 256}"
     let some forWriting := said.findSome? fun l => ((l.splitOn " / allocations:")[1]?).bind (·.toNat?) | return out.push s!"[FAIL] growth:{named} / code:not_counted / of:write"
-    let forReading ← match ← allocationsOf (at' / named) with | .ok n => pure n | .error m => return out.push m
+    let forReading ← match ← allocationsOf at' with | .ok n => pure n | .error m => return out.push m
     found := found.push (forReading, forWriting)
   let limits := (← IO.FS.lines ("cases" / "expectation" / "bound" / "growth.txt")).map (·.splitOn " ")
   for (kind, l) in [("read", found.map (·.1)), ("write", found.map (·.2))] do
@@ -630,10 +842,35 @@ def doublingTest (place : Path) (name : String) (least gives : Nat) (of' : Nat �
       else s!"[FAIL] growth:{name} / of:{kind} / code:above_ceiling / coefficient:{coefficient} / ceiling:{most} / when_doubled:{ratio} / ceiling:{steepest}")
   return out
 
+/-- A domain that is another under other names, and one on top of each that differ by no more than of which of the two they speak. -/
+def restated (place : Path) : IO (Array String) := do
+  let shelf := place / "restated" / "library" / "standard"
+  freshly (place / "restated")
+  for l in ["sequence", "node"] do copyInto (".." / "library" / "standard" / l) (shelf / l)
+  let upper := shelf / "sequence" / "node_sequence"
+  IO.FS.createDirAll upper
+  IO.FS.writeFile (upper / "interpretation.cscl") "stems = morphism(sequence.item, node.node)\n\nstemmed = sequence.item { sequence.precedes(_, sequence.item { stems(_, node.node) }) }[all] : sequence.item { stems(_, node.node) }\n"
+  IO.FS.writeFile (upper / "en.lexicon") "verb stems \"stem\" s before from\n"
+  for d in ["sequence", "node_sequence"] do
+    let to' (s : String) := s.replace "sequence" "series"
+    IO.FS.createDirAll (shelf / "series" / to' d)
+    for f in ← (shelf / "sequence" / d).readDir do IO.FS.writeFile (shelf / "series" / to' d / to' f.fileName) (to' (← IO.FS.readFile f.path))
+  renamings (place / "restated" / "library")
+
+/-- One domain of norms that stands beside the shelf that accepts it. -/
+def misshelved (place : Path) : IO (Array String) := do
+  let root := place / "misshelved"
+  freshly root
+  let (backend, shelf) := (← wayTo "backend", ← wayTo "requirement")
+  copyInto (".." / backend) (root / backend)
+  IO.FS.rename (root / shelf / "renaming") (root / backend / "renaming")
+  shelvings root
+
 /-- All of it, those that do not wait for one another at the same time, told in this order. -/
 def rehearse (place : Path) : IO (Array String) := do
   IO.FS.createDirAll place
   let place ← IO.FS.realPath place
+  if (← ledger).isNone then setLedger (place / "charged")
   let at' ← tree place "whole"
   let of (n : String) := at' / n
   let fars := ["none", "end", "count", "under", "long", "short", "number", "home", "open", "into", "closed"]
@@ -646,8 +883,9 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
+     renamings (".." / "library"), restated place, dependences (".." / "library"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
-     limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
+     limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, staged place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
      least place "loose" 42 fun t => edit (t / "file" / "file.cscl") (·.filter (!·.startsWith "none_loose")),
      misplaced place "stray" "assembly.four { assembly.given(_, 7), assembly.before(_, exit) }",
@@ -657,17 +895,23 @@ def rehearse (place : Path) : IO (Array String) := do
        "once_1 = file.file[all] : file.file { assembly.piece_of[..1](exit, _) }",
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
-     echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := [("marks = morphism(assembly.piece, number.integer)", "verb marks \"mark\" s")])] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+     echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ ["none", "law_49"].map (unstacked place) ++ [misdeclared place, unrefused place, synonymous place, presupposed place, unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
-     wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = sequence.next(bits, bit)",
+     wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",
      wrong place "other" "login/login.cscl" "bits.zero = object",
      wrong place "astray" system "astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }"]
   let tasks ← all.mapM fun one => IO.asTask (prio := .dedicated) one
   let outs ← tasks.mapM fun t => do match ← IO.wait t with
     | .ok l => pure l
     | .error e => pure #[s!"[FAIL] code:part_failed / said:{toString e}"]
-  return outs.toArray.flatten
+  -- What came out is itself held against the norms for it; so are the decisions, those of the case that clash and those of the memory.
+  let unit : Path := "cases" / "input" / "unit"
+  let clashing ← shaped ["dict" / "ja.cscl", "dict" / "lean.cscl"] [unit / "reconcile.cscl"] [unit / "reconcile.ja.cscl"] " reconcile standing"
+  let more ← rehearsals (outs ++ [clashing, ← reconciled []]).toArray
+  let all := outs.toArray.flatten ++ more
+  let all := all ++ (← surveys (".." / "library") all)
+  return all ++ (← aims (lines := all)) ++ (← misrehearsed place)
 
 end Cscl

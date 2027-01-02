@@ -1,0 +1,2 @@
+shows = morphism(variable.variable, bits.bits)
+one_shown = variable.variable[all] : variable.variable { shows[..1](_, bits.bits) }

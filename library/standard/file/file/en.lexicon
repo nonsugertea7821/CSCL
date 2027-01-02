@@ -24,3 +24,5 @@ verb strips_2 "double-strip" s before to
 verb strips_4 "quadruple-strip" s before to
 verb strips_6 "sextuple-strip" s before to
 verb strips_8 "octuple-strip" s before to
+verb mirrors "mirror" s
+noun mirroring "mirroring" of datum

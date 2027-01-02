@@ -53,9 +53,14 @@ them does is what the Lean word it is tied to does. -/
 syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
 /-- What a mark means: how many there are, that all of it holds, from which end a line is read. The meaning is a word of Lean. -/
 syntax (name := meaningEntry) &"mean " ident &" to " ident : cscl_entry
+/-- Which relation of a library the tools read as one that leads to an input, or to a result: what these are is told there by its laws, and here only where. -/
+syntax (name := roleEntry) &"role " ident &" by " ident : cscl_entry
+def relationRoles : List Name := [`input, `result]
+initialize roles : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
+  registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
 initialize markMeanings : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
-def meaningRoles : List Name := [`some, `differentia, `least, `most, `along, `against]
+def meaningRoles : List Name := [`number, `some, `differentia, `least, `most, `along, `against]
 /-- What the mark that plays a part looks like. -/
 syntax (name := signEntry) &"sign " ident ppSpace str : cscl_entry
 initialize ties : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
@@ -173,12 +178,23 @@ def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
     let lean ← liftCoreM <| realizeGlobalConstNoOverload (stx.getArg 3)
     if let some (w, l) := (ties.getState env).find? fun (w, l) => w == name || l == lean then
       throwError "[FAIL] entry:{key} / code:tied_twice / as:{w} / to:{l}"
+    -- Two words of which Lean has the same meaning are one: that they are called otherwise would be all there is between them.
+    for (w, l) in ties.getState env do
+      if ← liftTermElabM do
+          let (a, b) := (← mkConstWithFreshMVarLevels lean, ← mkConstWithFreshMVarLevels l)
+          return (← isDefEq (← inferType a) (← inferType b)) && (← isDefEq a b) then
+        throwError "[FAIL] entry:{key} / code:tied_twice / as:{w} / to:{l}"
     modifyEnv (ties.addEntry · (name, lean))
   | ``meaningEntry =>
     unless meaningRoles.contains name do throwError "[FAIL] entry:{key} / code:no_such_part"
     let lean ← liftCoreM <| realizeGlobalConstNoOverload (stx.getArg 3)
     if (markMeanings.getState env).any (·.1 == name) then throwError "[FAIL] entry:{key} / code:entry_twice"
     modifyEnv (markMeanings.addEntry · (name, lean))
+  | ``roleEntry =>
+    let word := (stx.getArg 3).getId.eraseMacroScopes
+    unless relationRoles.contains name do throwError "[FAIL] entry:{key} / code:no_such_part"
+    if let some (r, _) := (roles.getState env).find? fun (r, w) => r == name || w == word then throwError "[FAIL] entry:{key} / code:entry_twice / as:{r}"
+    modifyEnv (roles.addEntry · (name, word))
   | ``signEntry => newSign key (text 2)
   | ``nounEntry => own "noun" #[] (text 2); word (.noun (text 2))
   | ``particleEntry => own "particle" #[text 4] (text 2)

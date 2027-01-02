@@ -1,4 +1,5 @@
 import Text.Domain
+import Text.Exchange.Order.Announcer
 import Text.Exchange.Order.Runner
 
 /-! Reads a domain, which is a directory, and with it the ones it needs, which are the directories beside it. What was read of a domain and
@@ -35,9 +36,10 @@ def stepOf (needed : Array (String × String × List String)) (ground : List Str
   (name i, asking s!"{before}{shape s!" first {i + 1} models {models.toString.quote}"}" after)
 
 /-- Reads the domains that are needed one after the other, each after what is kept of those before it, and then does what is asked. -/
-def incrementalBuild (ground : List String) (needed : Array (String × String × List String)) (tongue asked : String) (shape : String → String) (short : Array String → Array String) : IO (Array String) := do
+def incrementalBuild (ground : List String) (needed : Array (String × String × List String)) (tongue asked : String) (shape : String → String) (short : Array String → Array String) : IO (Array String × List String) := do
   let cacheDir ← cacheDir
   let mut said := #[]
+  let mut costs := []
   let mut after := `Text.Exchange.Request.Command
   let mut before := dictionaries tongue
   for ((name, _, _), i) in needed.zipIdx do
@@ -50,13 +52,17 @@ def incrementalBuild (ground : List String) (needed : Array (String × String ×
     once (file "lock") there do
       let lines ← run text (.mkSimple one) (some (file "new"))
       IO.FS.writeFile (file "txt") (String.join ((short lines).toList.map (· ++ "\n")))
+      -- The same may be read for a domain that stands elsewhere, and is not read again for it: this is what it was read at.
+      IO.FS.writeFile (file "read_at") (costName text)
       if !(← (file "new").pathExists) then IO.FS.writeFile (file "not") ""
       else IO.FS.rename (file "new") (file "olean")
+    costs := (← IO.FS.readFile (file "read_at")) :: costs
     -- What is refused is read once more with what is asked, to say why.
     unless ← (file "olean").pathExists do break
     said := said ++ (← IO.FS.lines (file "txt"))
     (after, before) := (.mkSimple one, "")
-  return said ++ short (← run (asking s!"{before}{shape s!" {asked}"}" after))
+  let (last, cost) ← runCharged (asking s!"{before}{shape s!" {asked}"}" after)
+  return (said ++ short last, cost ++ costs)
 
 /-- The names of all that stands beside a domain: one that is not read is told of where it could be taken. -/
 def directoryEntries (places : Array System.FilePath) : IO (Array String) := do
@@ -66,7 +72,7 @@ def directoryEntries (places : Array System.FilePath) : IO (Array String) := do
 /-- What stands between a word and what it is the name of. Only the dictionaries tell it, so it is asked for once. -/
 def namingSign (tongue : String) : IO String := do
   let text := asking s!"{dictionaries tongue}#sign \"names\""
-  let said ← memoized (joinedInputs (text :: (← groundInputs tongue))) none (run text)
+  let said ← memoized (joinedInputs (text :: (← groundInputs tongue))) none (runCharged text)
   match said.filterMap (fun l => (l.dropPrefix? "[SIGN] ").map (·.toString)) with
     | #[s] => return s
     | _ => throw <| .userError s!"[FAIL] language:{tongue} / code:no_sign / wanted:names"
@@ -92,6 +98,30 @@ def load (place : System.FilePath) (tongue asked : String) (out : Option System.
   let (found, needed) ← neededFor place tongue
   let work := incrementalBuild ground needed tongue asked (shapeOf place tongue) short
   -- Where it is not known what is needed, the answer is not kept: it is of something that is not told here.
-  if needed.isEmpty then work else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
+  if needed.isEmpty then return (← work).1 else memoized (joinedInputs ([tongue, place, asked] ++ ground ++ needed.toList.flatMap (fun (_, dir, own) => dir :: own) ++ (← directoryEntries places).toList ++ found.toList.map fun d => s!"{d.name}: {d.classified}")) out work
+
+/-- Has what was seen held against the norms of a domain of the backend. -/
+def against (command domain : String) (lines : Array String) (other : Option System.FilePath := none) : IO (Array String) := do
+  IO.FS.createDirAll (← cacheDir)
+  let norms := other.getD (layoutAt.parent.getD "." / domain)
+  let told := "\n".intercalate lines.toList ++ "\n"
+  let file := (← cacheDir) / s!"seen_{hash told}.txt"
+  atomicWrite file told.toUTF8
+  let text := asking s!"{dictionaries "en"}#{command} {file.toString.quote} by {norms.toString.quote}"
+  let read ← [s!"{domain}.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (norms / f)
+  return (← memoized (joinedInputs (text :: told :: read)) none (runCharged text)).filter fun l => !l.startsWith "[OK] record:"
+
+/-- The laws of all domains of a library, each a line with all its words written out. Each domain is read by itself, and what it gives is kept. -/
+def writtenLaws (library : System.FilePath) : IO (Array String × Array String) := do
+  let domains ← (← librariesIn library).flatMapM suppliedBy
+  let tasks ← domains.mapM fun d => IO.asTask (load d "en" "laws")
+  let said := (← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).flatten
+  return (said.filterMap fun l => (l.dropPrefix? "[LAW] ").map (·.toString), said.filter failed)
+
+/-- Holds the laws of all domains of a library against the norms for renamings. -/
+def renamings (library : System.FilePath) : IO (Array String) := do
+  let (lines, bad) ← writtenLaws library
+  unless bad.isEmpty do return bad
+  against "renamings" "renaming" lines
 
 end Cscl

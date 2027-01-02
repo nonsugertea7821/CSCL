@@ -41,6 +41,59 @@ def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Arra
     seen := seen ++ links r.what
   return asked
 
+mutual
+/-- May what is told of by `t` fall under `s`, as far as it is told? Each differentia of `s` has to have one of `t` along the same line that can be unified with it. -/
+partial def Book.unifies (b : Book) (s t : Target) : Bool := match s, t with
+  | .lit m, .lit n => m == n
+  | .con .., .con .. | .con .., .word _ | .word _, .con .. | .word _, .word _ =>
+    let ((g, ds), (h, es)) := (b.flat s, b.flat t)
+    b.root g == b.root h && ds.all fun d => b.unifiesDif d es
+  | _, _ => true
+partial def Book.unifiesDif (b : Book) (d : Dif) (es : List Dif) : Bool := match d with
+  -- What is told to be lacking, or only how much there is at most, is not seen from what is told.
+  | .mk q r u t => q.bounds.1 == 0 || b.isGiven r || es.any fun (.mk q' r' u' t') => 0 < q'.bounds.1 && r == r' && u == u' && b.unifies t t'
+end
+
+/-- All that is told of somewhere in it. -/
+partial def Target.within (t : Target) : List Target := match t with
+  | .con _ ds => t :: ds.flatMap fun (.mk _ _ _ t) => t.within
+  | .word _ => [t]
+  | _ => []
+
+/-- The laws that may be applied to what the statement speaks of, and to what these then tell of: one is, where its subject can be unified with what is told of. -/
+def Book.applicable (b : Book) (laws : Array Record) (s : Statement) : Array Record := Id.run do
+  let mut there := ((b.deep s.subject).within ++ (b.deep s.says).within).toArray
+  let mut taken : Array Record := #[]
+  let mut left := laws.filter fun r => r.what.all && !r.what.denied
+  for _ in laws do
+    let (now, later) := left.partition fun r => let subject := b.deep r.what.subject; there.any (b.unifies subject ·)
+    if now.isEmpty then break
+    taken := taken ++ now
+    left := later
+    for r in now do
+      let (subject, ds) := (b.deep r.what.subject, (b.flat (b.deep r.what.says)).2)
+      -- It is told of each that it is applied to, beside what is told of that one.
+      there := there.map fun t => if b.unifies subject t then let (g, es) := b.flat t; .con g (es ++ ds.filter fun d => !es.any fun e => (Target.con g [d]).beq (.con g [e])) else t
+      there := there ++ ds.flatMap fun (.mk _ _ _ t) => t.within
+  return taken
+
+/-- Does it say of a thing that there is another that goes to it? With such a law each thing brings others with it, and these theirs: a search grows with the power of how far it goes. -/
+def Book.generative (b : Book) (r : Record) : Bool := (b.flat (b.deep r.what.says)).2.any fun (.mk q _ u t) => u && 0 < q.bounds.1 && !b.isWord t
+
+/-- Is the statement what these say together, that there is nothing of each? -/
+def saidTogether (s : Statement) (against : List Target) : CommandElabM Bool := do
+  let b : Book := entries.getState (← getEnv)
+  let x := mkIdent `x
+  let none' ← against.toArray.mapM fun t => do `(∀ $x:ident, ¬ $(← fits t x))
+  -- Both speak of the same, so it is put together without going into what the words mean, but for the genera above its own; only where that will not
+  -- do are all written out.
+  let whole ← s.term
+  let all ← none'.foldrM (fun h g => `($h → $g)) whole
+  let genera := (((b.above (match s.subject with | .con g _ => g | .word g => g | _ => .anonymous)).filter fun g => (b.form? g).isSome).map (mkCIdent ·)).toArray
+  let plainly ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by intros; first | grind | (simp only [$[$genera:ident],*] at *; grind)))
+  if plainly then return true
+  follows #[] whole none'
+
 /-- The few facts from which it follows, each needed for this proof: that there is nothing of the subject for which it does not hold is proved by a
 tableau, and the kernel sees that the statement is what these proofs say together. It finds long ways from one fact to the next, which `follows` gives up. -/
 def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Option (Array Record)) := do
@@ -59,26 +112,19 @@ def minimalUnsatCore (near : Array Record) (s : Statement) : CommandElabM (Optio
   let mut keep := first
   for r in first do
     if keep.any (·.name == r.name) then if let some fewer ← refuted (keep.filter (·.name != r.name)) then keep := fewer
-  let x := mkIdent `x
-  let none' ← against.toArray.mapM fun t => do `(∀ $x:ident, ¬ $(← fits t x))
-  -- Both speak of the same, so it is put together without going into what the words mean, but for the genera above its own; only where that will not
-  -- do are all written out.
-  let whole ← s.term
-  let all ← none'.foldrM (fun h g => `($h → $g)) whole
-  let genera := (((b.above (match s.subject with | .con g _ => g | .word g => g | _ => .anonymous)).filter fun g => (b.form? g).isSome).map (mkCIdent ·)).toArray
-  let plainly ← attempt (← `(set_option maxHeartbeats 20000 in example : $all := by intros; first | grind | (simp only [$[$genera:ident],*] at *; grind)))
-  return if ← (if plainly then pure true else follows #[] whole none') then some keep else none
+  return if ← saidTogether s against then some keep else none
 
 /-- Is there one set of reasons for it, and which? What was found before is used where its own reasons are among those that are looked at. -/
 def reasons (s : Statement) (found : Found) : CommandElabM Found := do
   let b : Book := entries.getState (← getEnv)
   let text ← match b.say s with | .ok t => pure t | .error m => throwError "[FAIL] code:{m}"
-  let near ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let bearing ← bearing ((records.getState (← getEnv)).filter fun r => r.what.norm == s.norm && r.what.all) s
+  let near ← if s.all && !s.denied then reachableFor bearing (b.against s) else pure bearing
   let links (s : Statement) := b.morphismsOf s.subject ++ b.morphismsOf s.says
   let less (ns : List Name) := near.filter fun r => !ns.contains r.name
   -- A case is told apart from one that the kernel has seen to be one.
   let notSo (d : PartialModel) : CommandElabM Unit := do
-    let told := match ← countermodel near s d with
+    let told := match ← countermodel bearing s d with
       | some (n, left) => s!"does_not_follow{certifiedIn n left}"
       | none => "not_seen_to_follow"
     throwError "[FAIL] why:\"{text}\" / code:{told} / case:[{", ".intercalate d.told}]"
@@ -235,11 +281,12 @@ def reasons (s : Statement) (found : Found) : CommandElabM Found := do
         let idle := (asked ++ near.filter fun r => caps r && !asked.any (·.name == r.name)).filter fun r => !own.any (·.name == r.name)
         -- Where none has a case it may follow from none of them: that is asked before any is taken for a reason.
         let mut told ← if own.isEmpty then (do if ← enough own then among own own (known := true) else return none) else pure none
-        if told.isNone then told ← among own asked
-        if told.isNone then told ← among own (near.filter fun r => asked.any (·.name == r.name) || caps r)
+        -- One at a time goes first: where it is not the one, a case is soon found, and to fail with many at once takes far longer.
         for r in idle do if told.isNone then
           let rs := near.filter fun x => x.name == r.name || own.any (·.name == x.name)
           if ← enough rs then told ← among own rs (known := true)
+        if told.isNone then told ← among own asked
+        if told.isNone then told ← among own (near.filter fun r => asked.any (·.name == r.name) || caps r)
         if let some f := told then
           drop
           tell cases

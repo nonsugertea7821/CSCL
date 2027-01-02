@@ -179,7 +179,7 @@ pub fn asking(root: &Path, git: &dyn Fn(&[&str]) -> String, base: &str) -> Askin
 }
 
 /// What was answered to just this question, by the transcript: it keeps the prompt that an agent really got, and what came back.
-fn answer(transcript: &str, question: &str) -> Option<String> {
+pub fn answer(transcript: &str, question: &str) -> Option<String> {
     transcript.lines().rev().filter(|l| l.contains("\"toolUseResult\"")).filter_map(|l| serde_json::from_str::<Value>(l).ok()).find_map(|d| {
         let r = &d["toolUseResult"];
         if r["prompt"] != question || r["status"] != "completed" {

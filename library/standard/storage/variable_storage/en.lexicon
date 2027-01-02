@@ -1,0 +1,6 @@
+verb accepts "accept" s
+verb receives "receive" s
+verb shows "show" s
+verb refers_to "refer" s before to
+verb names "name" s
+verb dates "date" s

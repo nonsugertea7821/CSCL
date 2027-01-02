@@ -1,38 +1,40 @@
-[INFO] domain:cpu / facts:86 / hold_together:yes
-[OK] domain:cpu / sentences:35 / same_as:cpu.cscl
-[INFO] domain:cpu_assembly / facts:322 / hold_together:yes
+[INFO] domain:cpu / facts:122 / hold_together:yes
+[OK] domain:cpu / sentences:50 / same_as:cpu.cscl
+[INFO] domain:cpu_assembly / facts:367 / hold_together:yes
 [OK] domain:cpu_assembly / sentences:28 / same_as:interpretation.cscl
-[INFO] domain:login / facts:59 / hold_together:yes
+[INFO] domain:login / facts:79 / hold_together:yes
 [OK] domain:login / sentences:11 / same_as:need.cscl
-[INFO] domain:login_system / facts:69 / hold_together:yes
+[INFO] domain:login_system / facts:89 / hold_together:yes
 [OK] domain:login_system / sentences:8 / same_as:interpretation.cscl
 [INFO] domain:lean / facts:9 / hold_together:yes
 [INFO] asked_of:bits
-[INFO] facts:48 / hold_together:yes
-error: [FAIL] why:"every string which a string increments to is an odd string" / code:does_not_follow / certified_laws:41 / case:[bits.rests_on(bits.bits.1, bits.bits.3), bits.increments(bits.bits.2, bits.bits.1), bits.sets(bits.bits.2, bits.bit.1), bits.rests_on(bits.bits.2, bits.bits.4), bits.sets(bits.bits.3, bits.bit.2), bits.increments(bits.bits.4, bits.bits.3)]
-error: [FAIL] why:"every follow-up subtraction is a subtraction which borrows a bit" / code:does_not_follow / certified_laws:41 / case:[bits.starts_from(bits.subtraction.1, bits.bits.1), bits.takes_away(bits.subtraction.1, bits.bits.3), bits.goes_on_to(bits.subtraction.2, bits.subtraction.1), bits.starts_from(bits.subtraction.2, bits.bits.2), bits.takes_away(bits.subtraction.2, bits.bits.4), bits.rests_on(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.4, bits.bits.3)]
-error: [FAIL] why:"every octet is a negative octet" / code:does_not_follow / certified_laws:41 / case:[bits.rests_on(bits.bits.1, bits.bits.2), bits.rests_on(bits.bits.2, bits.bits.3), bits.rests_on(bits.bits.3, bits.bits.4), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8)]
+[INFO] facts:68 / hold_together:yes
+error: [FAIL] why:"every string which a string increments to is an odd string" / code:does_not_follow / certified_laws:61 / case:[bits.rests_on(bits.bits.1, bits.bits.3), bits.increments(bits.bits.2, bits.bits.1), bits.sets(bits.bits.2, bits.bit.1), bits.rests_on(bits.bits.2, bits.bits.4), bits.sets(bits.bits.3, bits.bit.2), bits.increments(bits.bits.4, bits.bits.3)]
+error: [FAIL] why:"every follow-up subtraction is a subtraction which borrows a bit" / code:does_not_follow / certified_laws:61 / case:[bits.starts_from(bits.subtraction.1, bits.bits.1), bits.takes_away(bits.subtraction.1, bits.bits.3), bits.goes_on_to(bits.subtraction.2, bits.subtraction.1), bits.starts_from(bits.subtraction.2, bits.bits.2), bits.takes_away(bits.subtraction.2, bits.bits.4), bits.rests_on(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.4, bits.bits.3)]
+error: [FAIL] why:"every octet is a negative octet" / code:does_not_follow / certified_laws:61 / case:[bits.rests_on(bits.bits.1, bits.bits.2), bits.rests_on(bits.bits.2, bits.bits.3), bits.rests_on(bits.bits.3, bits.bits.4), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.7), bits.rests_on(bits.bits.7, bits.bits.8)]
 [YES] why:"every string which an (odd string which rests on an even string) increments to is a string which rests on an odd string" / reason:[bits.rests_on_one_next, bits.increments_one_line, bits.turned_up, bits.carried]
 [YES] why:"every string which an (odd string which rests on an odd string) increments to is a string which rests on an even string" / reason:[bits.rests_on_one_next, bits.increments_one_line, bits.turned_down, bits.carried]
 [YES] why:"every comparison which examines an (odd string which rests on no string) and which refers to an (odd string which rests on no string) is a successful comparison" / reason:[bits.odd_last]
 [YES] why:"every concatenation which appends to an (odd string which rests on no string) and which appends an even string is a concatenation which results in an (odd string which rests on an even string)" / reason:[bits.one_whole, bits.odd_first, bits.joined]
 [YES] why:"every multi-digit concatenation which chains to a (concatenation which results in an even string) is a concatenation which results in a (string which rests on an even string)" / reason:[bits.leads_on_one_next, bits.one_whole, bits.later_all]
-error: [FAIL] why:"every concatenation which appends an even string is a concatenation which results in an even string" / code:does_not_follow / certified_laws:41 / case:[bits.upper(bits.concatenation.1, bits.bits.1), bits.lower(bits.concatenation.1, bits.bits.2), bits.results_in(bits.concatenation.1, bits.bits.3), bits.sets(bits.bits.2, bits.bit.1), bits.sets(bits.bits.3, bits.bit.2), bits.rests_on(bits.bits.3, bits.bits.1)]
+error: [FAIL] why:"every concatenation which appends an even string is a concatenation which results in an even string" / code:does_not_follow / certified_laws:61 / case:[bits.upper(bits.concatenation.1, bits.bits.1), bits.lower(bits.concatenation.1, bits.bits.2), bits.results_in(bits.concatenation.1, bits.bits.3), bits.sets(bits.bits.2, bits.bit.1), bits.sets(bits.bits.3, bits.bit.2), bits.rests_on(bits.bits.3, bits.bits.1)]
 [YES] why:"every subtraction which starts from an even string and which deducts an odd string and which proceeds to a subtraction is a subtraction which proceeds to a (subtraction which borrows a bit)" / reason:[bits.lent]
 [YES] why:"every subtraction which a (blank subtraction which a borrowing subtraction proceeds to) proceeds to is a subtraction which borrows a bit" / reason:[bits.lent, bits.lent_blank]
+[YES] why:"every outlasting comparison is an outlasting comparison which extends to a (comparison which refers to an even string)" / reason:[bits.padding, bits.pad_1]
+[YES] why:"every outlasting comparison which extends to a (comparison which examines an odd string) is a comparison which confirms no bit" / reason:[bits.extends_to_one_next, bits.odd_even, bits.rest_match, bits.padding, bits.pad_1]
 [YES] why:"every string which an (even string which rests on a string) increments to is an odd string which rests on a string" / reason:[bits.turned_up, bits.kept]
 [YES] why:"every octet which sets a bit is an odd string which rests on a (string which rests on a string)" / reason:[]
 [YES] why:"every octet which sets a bit and which rests on an even string is a string which increments to at most 1 string" / reason:[bits.increments_one_line]
 [INFO] asked_of:cpu
-[INFO] facts:86 / hold_together:yes
+[INFO] facts:122 / hold_together:yes
 [YES] why:"every written cell which is left by a (sifting step which gets 31) is a cell which contains an odd string" / reason:[cpu.law_29]
 [YES] why:"every written cell which is left by a (sifting step which gets 32) is a cell which contains an even string" / reason:[cpu.law_30]
 [YES] why:"every reading step which reads 3 is a step which gets a (string which a (cell which is placed at 3) contains)" / reason:[cpu.law_1, cpu.law_3, cpu.law_11, cpu.law_12]
 [YES] why:"every untouched cell is an untouched cell which contains a (string which a (cell which is placed at a (number which that untouched cell is placed at) and which is left by a (step which a (step which that untouched cell is left by) follows)) contains)" / reason:[cpu.renews_one_next, cpu.law_7, cpu.law_8, cpu.law_9]
 [INFO] asked_of:file
-[INFO] facts:76 / hold_together:yes
+[INFO] facts:104 / hold_together:yes
 [YES] why:"every little-endian datum is a datum which continues as a (datum which is stored in a (byte which a byte is followed by))" / reason:[]
-error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_not_follow / certified_laws:69 / case:[file.remains_as(file.datum.1, file.datum.2), file.stored_in(file.datum.1, file.byte.2), file.represents(file.datum.1, bits.bits.3), file.strips_2(file.datum.1, bits.bits.4), file.strips_4(file.datum.1, bits.bits.6), file.strips_6(file.datum.1, bits.bits.7), file.strips_8(file.datum.1, bits.bits.1), file.ends_in(file.datum.1, file.byte.1), file.stored_in(file.datum.2, file.byte.1), file.represents(file.datum.2, bits.bits.1), file.ends_in(file.datum.2, file.byte.1), file.part_of(file.byte.1, file.file.1), file.stands_at(file.byte.1, bits.bits.1), file.worth(file.byte.1, bits.bits.1), file.followed_by(file.byte.2, file.byte.1), file.part_of(file.byte.2, file.file.1), file.stands_at(file.byte.2, bits.bits.2), file.worth(file.byte.2, bits.bits.3), bits.rests_on(bits.bits.1, bits.bits.9), bits.sets(bits.bits.1, bits.bit.1), bits.increments(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.2, bits.bits.9), bits.rests_on(bits.bits.3, bits.bits.16), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.17), bits.rests_on(bits.bits.7, bits.bits.8), bits.rests_on(bits.bits.8, bits.bits.1), bits.rests_on(bits.bits.9, bits.bits.10), bits.rests_on(bits.bits.10, bits.bits.11), bits.rests_on(bits.bits.11, bits.bits.12), bits.rests_on(bits.bits.12, bits.bits.13), bits.rests_on(bits.bits.13, bits.bits.14), bits.rests_on(bits.bits.14, bits.bits.15), bits.rests_on(bits.bits.15, bits.bits.18), bits.rests_on(bits.bits.16, bits.bits.4), bits.rests_on(bits.bits.17, bits.bits.7), bits.rests_on(bits.bits.18, bits.bits.19), bits.rests_on(bits.bits.19, bits.bits.20), bits.rests_on(bits.bits.20, bits.bits.21), bits.rests_on(bits.bits.21, bits.bits.22), bits.rests_on(bits.bits.22, bits.bits.23), bits.rests_on(bits.bits.23, bits.bits.24), bits.rests_on(bits.bits.24, bits.bits.25)]
+error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_not_follow / certified_laws:97 / case:[file.remains_as(file.datum.1, file.datum.2), file.stored_in(file.datum.1, file.byte.2), file.ends_in(file.datum.1, file.byte.1), file.represents(file.datum.1, bits.bits.3), file.strips_2(file.datum.1, bits.bits.4), file.strips_4(file.datum.1, bits.bits.6), file.strips_6(file.datum.1, bits.bits.7), file.strips_8(file.datum.1, bits.bits.1), file.stored_in(file.datum.2, file.byte.1), file.ends_in(file.datum.2, file.byte.1), file.represents(file.datum.2, bits.bits.1), file.part_of(file.byte.1, file.file.1), file.stands_at(file.byte.1, bits.bits.1), file.worth(file.byte.1, bits.bits.1), file.followed_by(file.byte.2, file.byte.1), file.part_of(file.byte.2, file.file.1), file.stands_at(file.byte.2, bits.bits.2), file.worth(file.byte.2, bits.bits.3), bits.rests_on(bits.bits.1, bits.bits.9), bits.sets(bits.bits.1, bits.bit.1), bits.increments(bits.bits.2, bits.bits.1), bits.rests_on(bits.bits.2, bits.bits.9), bits.rests_on(bits.bits.3, bits.bits.16), bits.rests_on(bits.bits.4, bits.bits.5), bits.rests_on(bits.bits.5, bits.bits.6), bits.rests_on(bits.bits.6, bits.bits.17), bits.rests_on(bits.bits.7, bits.bits.8), bits.rests_on(bits.bits.8, bits.bits.1), bits.rests_on(bits.bits.9, bits.bits.10), bits.rests_on(bits.bits.10, bits.bits.11), bits.rests_on(bits.bits.11, bits.bits.12), bits.rests_on(bits.bits.12, bits.bits.13), bits.rests_on(bits.bits.13, bits.bits.14), bits.rests_on(bits.bits.14, bits.bits.15), bits.rests_on(bits.bits.15, bits.bits.18), bits.rests_on(bits.bits.16, bits.bits.4), bits.rests_on(bits.bits.17, bits.bits.7), bits.rests_on(bits.bits.18, bits.bits.19), bits.rests_on(bits.bits.19, bits.bits.20), bits.rests_on(bits.bits.20, bits.bits.21), bits.rests_on(bits.bits.21, bits.bits.22), bits.rests_on(bits.bits.22, bits.bits.23), bits.rests_on(bits.bits.23, bits.bits.24), bits.rests_on(bits.bits.24, bits.bits.25)]
 [YES] why:"every datum which represents an odd string is a datum which is stored in a (byte which amounts to an odd string)" / reason:[file.one_datum, file.one_stored, file.lowest]
 [YES] why:"every datum which a (datum which represents a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on a (string which rests on an odd string))))))))) continues as is a datum which represents an odd string" / reason:[bits.rests_on_one_next, file.remains_as_one_line, file.one_datum, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip]
 [INFO] asked_of:storage
@@ -44,20 +46,20 @@ error: [FAIL] why:"every little-endian datum is a big-endian datum" / code:does_
 [YES] why:"every later cell is a later cell which exists at no (moment which a (cell which that later cell renews) exists at)" / reason:[storage.renews_one_line, storage.one_sequence, storage.one_moment, storage.next_moment]
 [YES] why:"every cell which stands at a locked place is a cell which no write fills" / reason:[storage.unwritten]
 [YES] why:"every RAM is a writable memory" / reason:[]
-error: [FAIL] why:"every read is a direct read" / code:does_not_follow / certified_laws:26 / case:[storage.reaches(storage.read.1, storage.cell.1), storage.aims_at(storage.read.1, storage.place.1), storage.happens_at(storage.read.1, storage.moment.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every read is a direct read" / code:does_not_follow / certified_laws:27 / case:[storage.reaches(storage.read.1, storage.cell.1), storage.aims_at(storage.read.1, storage.place.1), storage.happens_at(storage.read.1, storage.moment.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [YES] why:"every read which reaches a written cell is a read which reaches a (cell which holds a (content which a write stores))" / reason:[storage.takes]
 [YES] why:"every cell which stands at a (place which lies in a read-only memory) is a cell which no write fills" / reason:[storage.unwritten]
-error: [FAIL] why:"every read-only memory is a volatile memory" / code:does_not_follow / certified_laws:26 / case:[storage.endures(storage.storage.1, storage.outage.1)]
-error: [FAIL] why:"every read-only memory is a ROM" / code:does_not_follow / certified_laws:26 / case:[storage.locks(storage.storage.1, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every read-only memory is a volatile memory" / code:does_not_follow / certified_laws:27 / case:[storage.endures(storage.storage.1, storage.outage.1)]
+error: [FAIL] why:"every read-only memory is a ROM" / code:does_not_follow / certified_laws:27 / case:[storage.locks(storage.storage.1, storage.place.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [YES] why:"every read is a read which reaches no (cell which a (cell which exists at a (moment which that read happens at)) renews)" / reason:[storage.renews_one_line, storage.one_answer, storage.one_sequence, storage.one_moment, storage.one_time, storage.next_moment, storage.current]
 [YES] why:"every read which reaches a (cell which holds a (content which a write stores)) is a read which yields a (content which a write stores)" / reason:[storage.one_state, storage.one_answer, storage.gives]
 [YES] why:"every read which reaches a written cell is a read which yields a (content which a write stores)" / reason:[storage.one_state, storage.takes, storage.one_answer, storage.gives]
-error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / certified_laws:26 / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.exists_at(storage.cell.2, storage.moment.2), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1), storage.follows(storage.moment.1, storage.moment.2)]
-error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / certified_laws:26 / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
-error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / certified_laws:26 / case:[storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every later cell which crosses an outage and which renews a (cell which holds a content) is a later cell which holds a content" / code:does_not_follow / certified_laws:27 / case:[storage.renews(storage.cell.1, storage.cell.2), storage.crosses(storage.cell.1, storage.outage.1), storage.stands_at(storage.cell.1, storage.place.1), storage.exists_at(storage.cell.1, storage.moment.1), storage.holds(storage.cell.2, storage.content.1), storage.stands_at(storage.cell.2, storage.place.1), storage.exists_at(storage.cell.2, storage.moment.2), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1), storage.follows(storage.moment.1, storage.moment.2)]
+error: [FAIL] why:"every writable memory is a RAM" / code:does_not_follow / certified_laws:27 / case:[storage.endures(storage.storage.1, storage.outage.1), storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
+error: [FAIL] why:"every writable memory is a durable storage" / code:does_not_follow / certified_laws:27 / case:[storage.lies_in(storage.place.1, storage.storage.1), storage.located_by(storage.place.1, storage.address.1)]
 [INFO] asked_of:storage_bits
-[INFO] facts:82 / hold_together:yes
-error: [FAIL] why:"every address is an address which is spelled by an octet" / code:does_not_follow / certified_laws:75 / case:[storage_bits.spelled_by(storage.address.1, bits.bits.1)]
+[INFO] facts:103 / hold_together:yes
+error: [FAIL] why:"every address is an address which is spelled by an octet" / code:does_not_follow / certified_laws:96 / case:[storage_bits.spelled_by(storage.address.1, bits.bits.1)]
 [YES] why:"every onward place is a place which is located by an (address which is spelled by a (string which a string increments to))" / reason:[storage_bits.in_order, storage_bits.one_more]
 [YES] why:"every direct read which reaches a (cell which holds a content) is a read which yields a (content which is encoded by an octet)" / reason:[storage.gives, storage_bits.one_code]
 [INFO] logged:own / refused:no
@@ -70,11 +72,41 @@ error: [FAIL] fits:"some adopted trial which attempts an (optimizing mutant whic
 [INFO] logged:repeated / refused:yes
 error: [FAIL] word:Memory.lean_trial.again / code:same_content / as:Memory.lean_trial.skipped
 error: [FAIL] code:refused / Unknown constant `again`
-[OK] directories:[domain, domain/backend, domain/backend/layout, library, library/standard, configuration]
-[FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/layout / read_from:layout
+[OK] directories:[domain, domain/backend, domain/backend/requirement/layout, library, library/standard, library/primitive, configuration]
+[FAIL] file:layout.cscl / code:tells_another_place / told:domain/backend/requirement/layout / read_from:layout
 [FAIL] directory:domain/backend / code:not_there / told_by:backend
+[FAIL] directory:domain/backend/requirement / code:not_there / told_by:requirement
+[FAIL] directory:domain/backend/description / code:not_there / told_by:description
 [FAIL] directory:domain/inner / code:not_defined
-[OK] cases:108 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] norm:restating_told / laws:394 / not_so:0
+[INFO] renaming:[sequence, series] / laws:2 / of:[2, 2] / such_as:[last_in, led_in]
+[INFO] renaming:[node_sequence, node_series] / laws:1 / of:[1, 1] / such_as:[stemmed]
+error: [FAIL] norm:restating_told / laws:6 / not_so:3
+[OPEN] norm:borrowing_told / of:33 / not_so:11 / such_as:[assembly, bits, calling, cpu, executable, execution, file, os, linux, windows, storage]
+[OK] norm:kernel_told / of:3 / not_so:0
+[OK] norm:byte_told / of:1 / not_so:0
+[OK] norm:seam_told / of:24 / not_so:0
+[OK] norm:nested_told / of:4 / not_so:0
+[OPEN] norm:borrowing_program / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:borrowing_reach / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:borrowing_kind / of:0 / not_so:0 / code:nothing_seen
+error: [FAIL] norm:kernel_told / of:3 / not_so:1 / such_as:[kernel:os]
+error: [FAIL] norm:byte_told / of:1 / not_so:1 / such_as:[file]
+error: [FAIL] norm:seam_told / of:44 / not_so:5 / such_as:[law:file.odd_seam, law:os.one_request, law:os.one_os, law:os.handed, law:os.heeded]
+error: [FAIL] norm:nested_told / of:5 / not_so:1 / such_as:[directory:stray]
+[OK] norm:import_told
+[OK] norm:nesting_told
+[OK] norm:sequence_told
+[OK] norm:dictionary_told
+error: [FAIL] norm:import_told / of:3 / not_so:1 / such_as:[domain/box/box.cscl:4]
+error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box.cscl:3]
+error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
+[OK] norm:clock_told / of:95 / not_so:0
+[OK] norm:backend_parted / of:76 / not_so:0
+[OK] norm:trial_told / of:80 / not_so:0
+[OK] norm:shelf_told / of:2 / holding:20
+error: [FAIL] norm:shelf_told / of:2 / not_so:1 / such_as:[requirement]
+[OK] cases:114 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
@@ -94,6 +126,7 @@ error: file:box/box.cscl / line:12 / [FAIL] code:compared_with_open_number / at:
 [INFO] reused:words / changed:other / taken_back:same
 [INFO] reused:own / changed:other / taken_back:same
 [INFO] reused:file / again:true / of_another:other
+[INFO] reused:cost / told_again:true / told_of_others:false
 [INFO] standing:resting / refused:no
 [INFO] standing:turned / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:supplied_apart / rests_on:[number, crate]
@@ -110,14 +143,14 @@ error: [FAIL] domain:box / code:norm_not_met / norm:own_name / rests_on:[number]
 [INFO] standing:shallow / refused:yes
 [FAIL] place:library/standard/box / code:not_in_a_library / wanted:library/source/library/domain
 [INFO] standing:twice / refused:yes
-error: [FAIL] domain:number / code:more_than_one_place / places:[domain, standard/number]
+error: [FAIL] domain:number / code:more_than_one_place / places:[domain, primitive/number]
 [INFO] standing:inward / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:backend_apart / rests_on:[number, crate]
 [INFO] standing:settled / refused:yes
-error: [FAIL] domain:box / code:norm_not_met / norm:settled_apart / rests_on:[number, crate]
+error: [FAIL] domain:box / code:norm_not_met / norm:choice_told / rests_on:[number, crate]
 [INFO] standing:barren / refused:yes
 error: [FAIL] domain:box / code:norm_not_met / norm:genus_told / rests_on:[number]
-error: [FAIL] domain:box / code:norm_not_met / norm:founded / rests_on:[number]
+error: [FAIL] domain:box / code:norm_not_met / norm:posit_told / rests_on:[number]
 error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:rooted / between:[number.integer, number.integer]
 [INFO] standing:borrowed / refused:yes
 error: [FAIL] file:box / of:box.sized / code:norm_not_met / norm:rooted / between:[number.integer, number.integer]
@@ -146,32 +179,45 @@ error: [FAIL] domain:crate / code:norm_not_met / norm:genus_told / rests_on:[]
 error: [FAIL] domain:crate / code:norm_not_met / norm:told_once / rests_on:[]
 [INFO] nested:of_two / refused:yes
 error: [FAIL] domain:crate / code:norm_not_met / norm:one_genus / rests_on:[]
+[OK] library:number / domain:number / hold_together:nothing_claimed
+[OK] library:variable / domain:variable / hold_together:yes
 [OK] library:assembly / domain:assembly / hold_together:yes
 [OK] library:assembly / domain:calling_assembly / hold_together:yes
 [OK] library:assembly / domain:cpu_assembly / hold_together:yes
 [OK] library:assembly / domain:os_assembly / hold_together:yes
 [OK] library:bits / domain:bits / hold_together:yes
 [OK] library:bits / domain:storage_bits / hold_together:yes
+[OK] library:bits / domain:variable_bits / hold_together:yes
 [OK] library:calling / domain:calling / hold_together:yes
 [OK] library:calling / domain:os_calling / hold_together:yes
 [OK] library:cpu / domain:cpu / hold_together:yes
+[OK] library:cpu / domain:variable_bits_cpu / hold_together:yes
+[OK] library:cpu / domain:variable_cpu / hold_together:yes
 [OK] library:executable / domain:assembly_executable / hold_together:yes
 [OK] library:executable / domain:executable / hold_together:yes
+[OK] library:executable / domain:os_executable / hold_together:yes
+[OK] library:executable / domain:variable_bits_executable / hold_together:yes
+[OK] library:executable / domain:variable_executable / hold_together:yes
+[OK] library:elf / domain:elf / hold_together:nothing_claimed
+[OK] library:elf / domain:executable_elf / hold_together:yes
+[OK] library:portable / domain:executable_portable / hold_together:yes
+[OK] library:portable / domain:portable / hold_together:nothing_claimed
 [OK] library:execution / domain:execution / hold_together:yes
+[OK] library:execution / domain:variable_bits_execution / hold_together:yes
 [OK] library:file / domain:file / hold_together:yes
-[OK] library:number / domain:number / hold_together:nothing_claimed
+[OK] library:node / domain:node / hold_together:yes
 [OK] library:os / domain:os / hold_together:yes
 [OK] library:linux / domain:assembly_linux / hold_together:yes
 [OK] library:linux / domain:executable_linux / hold_together:yes
 [OK] library:linux / domain:linux / hold_together:yes
 [OK] library:linux / domain:os_linux / hold_together:yes
+[OK] library:linux / domain:variable_assembly_linux / hold_together:yes
 [OK] library:windows / domain:assembly_windows / hold_together:yes
 [OK] library:windows / domain:os_windows / hold_together:yes
 [OK] library:windows / domain:windows / hold_together:yes
-[OK] library:portable / domain:assembly_portable / hold_together:yes
-[OK] library:portable / domain:portable / hold_together:yes
 [OK] library:sequence / domain:sequence / hold_together:yes
 [OK] library:storage / domain:storage / hold_together:yes
+[OK] library:storage / domain:variable_storage / hold_together:yes
 [OK] sha256:0_bytes
 [OK] sha256:1_bytes
 [OK] sha256:55_bytes
@@ -197,7 +243,8 @@ error: file:shop/shop.cscl / line:8 / [FAIL] record:shown / code:contradicts / o
 [OK] record:went_round / some ticket which shows a secret is a ticket which posts to an output
 [INFO] facts:4 / hold_together:yes / size:2
 [OK] word:runnable / bytes:173 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:315 / vacuous:146
+[INFO] word:runnable / certified_laws:351 / equated:351 / vacuous:175
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[173, 173, 173] / divided_from:512
 [OK] fits:"some execution which is fed 42 and which is given 0 is an execution which exits with 0"
 [OK] fits:"some execution which is fed 120 and which is given 0 is an execution which exits with 1"
 [OK] fits:"some execution which is fed 42 and which is given 1 is an execution which exits with 0"
@@ -264,71 +311,100 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [OK] fault:dictionary.magnitude / refused_at:below
 [OK] fault:dictionary.all / refused_at:holds_0
 [OK] fault:dictionary.some / refused_at:case_7
-[OK] fault:dictionary.not / refused_at:holds_113
+[OK] fault:dictionary.not / refused_at:holds_142
 [OK] fault:dictionary.differentia / refused_at:next
 [OK] fault:dictionary.least / refused_at:file_in_model
 [OK] fault:dictionary.most / refused_at:file_in_model
 [OK] fault:dictionary.along / refused_at:next
 [OK] fault:dictionary.against / refused_at:file_in_model
+[OK] fault:parts.byte / refused_at:has_bytes_0
+[OK] fault:parts.shorter / refused_at:in_order
+[OK] fault:parts.model / refused_at:formed_0
+[OK] fault:parts.lent / refused_at:borrows_1
+[OK] fault:parts.shown / refused_at:shows_0
+[OK] fault:parts.law / refused_at:passes_0_0
+[OK] fault:parts.case / refused_at:cases_0
+[OK] fault:parts.copy / refused_at:holds_0
+[OK] stages_of:crossed.runnable / same_as_at_once:yes / bytes:309 / bytes_at_once:242
+[OK] stages_of:returned.runnable / same_as_at_once:yes / bytes:309 / bytes_at_once:235
+[OK] stages_of:repeated.runnable / same_as_at_once:yes / bytes:378 / bytes_at_once:242
+error: [FAIL] word:unmarked.runnable / code:value_not_told / place:296 / laws_not_kept:[file.one_place, file.one_datum, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, assembly.exceeds_1, unmarked.leaps]
+[OK] stages_of:hopped.runnable / same_as_at_once:yes / bytes:156 / bytes_at_once:156
+[OK] stages_of:returned_8 / hold_together:yes
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:315 / vacuous:175
+[INFO] word:runnable / certified_laws:351 / equated:351 / vacuous:204
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[132, 132, 132] / divided_from:512
 [OK] program:least / exits_with:42
 [OK] command:new / wanted:domain/hello/hello.cscl / settled:[configuration/hello_linux, configuration/hello_windows] / expected:[expectation/hello_linux, expectation/hello_windows]
-[OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:330 / vacuous:168
+[OK] word:runnable / bytes:132 / determined:yes / assumptions:[calling.one_calling, linux.bound, assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, os.one_os, os_linux.offered, os_linux.heeds]
+[INFO] word:runnable / certified_laws:369 / equated:369 / vacuous:193
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[132, 132, 132] / divided_from:512
 [OK] program:hello_linux / allocations_within:285000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_0] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/sequence / domains:[sequence]
+[INFO] manifest_of:hello_linux / dependency:standard/node / domains:[node]
 [INFO] manifest_of:hello_linux / dependency:standard/bits / domains:[bits]
 [INFO] manifest_of:hello_linux / dependency:standard/file / domains:[file]
-[INFO] manifest_of:hello_linux / dependency:standard/number / domains:[number]
+[INFO] manifest_of:hello_linux / dependency:primitive/number / domains:[number]
 [INFO] manifest_of:hello_linux / dependency:standard/assembly / domains:[assembly, calling_assembly, os_assembly]
-[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, assembly_executable]
+[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, assembly_executable, os_executable]
 [INFO] manifest_of:hello_linux / dependency:standard/calling / domains:[calling, os_calling]
 [INFO] manifest_of:hello_linux / dependency:standard/os/linux / domains:[linux, assembly_linux, executable_linux, os_linux]
+[INFO] manifest_of:hello_linux / dependency:standard/executable/elf / domains:[elf, executable_elf]
 [INFO] manifest_of:hello_linux / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_linux / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
-[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
+[INFO] manifest_of:hello_linux / told_of_runs:[]
+[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[calling.one_calling, linux.bound, assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, os.one_os, os_linux.offered, os_linux.heeds] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_elf, executable_linux, os_calling, os_assembly, os_executable, os_linux]
 [INFO] program:hello_linux / exits_with:0
-[OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:330 / vacuous:168
+[OK] word:runnable / bytes:132 / determined:yes / assumptions:[calling.one_calling, linux.bound, assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, os.one_os, os_linux.offered, os_linux.heeds]
+[INFO] word:runnable / certified_laws:369 / equated:369 / vacuous:193
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[132, 132, 132] / divided_from:512
 [OK] program:hello_linux / allocations_within:285000000
 [INFO] manifest_of:hello_linux / type:https://in-toto.io/Statement/v1 / subject:[hello_linux_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_linux / dependency:standard/sequence / domains:[sequence]
+[INFO] manifest_of:hello_linux / dependency:standard/node / domains:[node]
 [INFO] manifest_of:hello_linux / dependency:standard/bits / domains:[bits]
 [INFO] manifest_of:hello_linux / dependency:standard/file / domains:[file]
-[INFO] manifest_of:hello_linux / dependency:standard/number / domains:[number]
+[INFO] manifest_of:hello_linux / dependency:primitive/number / domains:[number]
 [INFO] manifest_of:hello_linux / dependency:standard/assembly / domains:[assembly, calling_assembly, os_assembly]
-[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, assembly_executable]
+[INFO] manifest_of:hello_linux / dependency:standard/executable / domains:[executable, assembly_executable, os_executable]
 [INFO] manifest_of:hello_linux / dependency:standard/calling / domains:[calling, os_calling]
 [INFO] manifest_of:hello_linux / dependency:standard/os/linux / domains:[linux, assembly_linux, executable_linux, os_linux]
+[INFO] manifest_of:hello_linux / dependency:standard/executable/elf / domains:[elf, executable_elf]
 [INFO] manifest_of:hello_linux / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_linux / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
-[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
-[INFO] untested:[] / untested_in:[assembly_executable, calling_assembly, assembly_linux, executable_linux, os_calling, os_assembly, os_linux]
+[INFO] manifest_of:hello_linux / told_of_runs:[]
+[INFO] manifest_of:hello_linux / sources:[hello, hello_linux] / unclaimed:[] / assumptions:[calling.one_calling, linux.bound, assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, os.one_os, os_linux.offered, os_linux.heeds] / interpretations_of:[assembly_executable, calling_assembly, assembly_linux, executable_elf, executable_linux, os_calling, os_assembly, os_executable, os_linux]
+[INFO] untested:[] / untested_in:[assembly_executable, calling_assembly, assembly_linux, executable_elf, executable_linux, os_calling, os_assembly, os_executable, os_linux]
 [INFO] program:hello_linux / exits_with:7
-[OK] word:runnable / bytes:368 / determined:yes
-[INFO] word:runnable / certified_laws:313 / vacuous:171
+[OK] word:runnable / bytes:368 / determined:yes / assumptions:[calling.one_calling, os.one_os, windows.bound, os_windows.shipped, os_windows.heeds]
+[INFO] word:runnable / certified_laws:351 / equated:351 / vacuous:194
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[368, 368, 368] / divided_from:512
 [OK] program:hello_windows / allocations_within:550000000
 [INFO] manifest_of:hello_windows / type:https://in-toto.io/Statement/v1 / subject:[hello_windows_7] / predicate:[https://github.com/nonsugertea7821/CSCL/manifest/v0.2]
 [INFO] manifest_of:hello_windows / dependency:standard/sequence / domains:[sequence]
+[INFO] manifest_of:hello_windows / dependency:standard/node / domains:[node]
 [INFO] manifest_of:hello_windows / dependency:standard/bits / domains:[bits]
 [INFO] manifest_of:hello_windows / dependency:standard/file / domains:[file]
-[INFO] manifest_of:hello_windows / dependency:standard/number / domains:[number]
+[INFO] manifest_of:hello_windows / dependency:primitive/number / domains:[number]
 [INFO] manifest_of:hello_windows / dependency:standard/assembly / domains:[assembly, calling_assembly, os_assembly]
-[INFO] manifest_of:hello_windows / dependency:standard/portable / domains:[portable, assembly_portable]
+[INFO] manifest_of:hello_windows / dependency:standard/executable / domains:[executable, assembly_executable, os_executable]
 [INFO] manifest_of:hello_windows / dependency:standard/calling / domains:[calling, os_calling]
 [INFO] manifest_of:hello_windows / dependency:standard/os / domains:[os]
 [INFO] manifest_of:hello_windows / dependency:standard/os/windows / domains:[windows, assembly_windows, os_windows]
+[INFO] manifest_of:hello_windows / dependency:standard/executable/portable / domains:[portable, executable_portable]
 [INFO] manifest_of:hello_windows / dictionaries:[cscl/dict/en.cscl, cscl/dict/lean.cscl]
-[INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[] / interpretations_of:[assembly_portable, calling_assembly, os_calling, os_assembly, assembly_windows, os_windows]
-[INFO] untested:[] / untested_in:[assembly_portable, calling_assembly, os_calling, os_assembly, assembly_windows, os_windows]
+[INFO] manifest_of:hello_windows / told_of_runs:[]
+[INFO] manifest_of:hello_windows / sources:[hello, hello_windows] / unclaimed:[] / assumptions:[calling.one_calling, os.one_os, windows.bound, os_windows.shipped, os_windows.heeds] / interpretations_of:[assembly_executable, calling_assembly, os_calling, os_assembly, os_executable, assembly_windows, executable_portable, os_windows]
+[INFO] untested:[] / untested_in:[assembly_executable, calling_assembly, os_calling, os_assembly, os_executable, assembly_windows, executable_portable, os_windows]
 [FAIL] expectation:hello_linux/ends / code:differs / of:exitCode / wanted:0 / found:7
-[INFO] assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
+[INFO] assumptions:[calling.one_calling, linux.bound, assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, os.one_os, os_linux.offered, os_linux.heeds]
 [INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] attestation_of:hello_linux / subject:[hello_linux_7] / on:[environment] / against:[expectation/hello_linux/ends.json]
 [INFO] program:hello_linux / attested:FAILED
 [OK] expectation:hello_linux/ends
 [INFO] attestation:hello_linux_7.test-result.json / os:linux / architecture:amd64
+[INFO] attestation_of:hello_linux / subject:[hello_linux_7] / on:[environment] / against:[expectation/hello_linux/ends.json]
 [INFO] program:hello_linux / attested:PASSED
 [OPEN] command:test / code:not_run / made_for:windows/amd64 / here:linux/amd64
 [FAIL] command:test / code:not_all_run
@@ -336,37 +412,42 @@ error: [FAIL] fits:"some execution which is fed 120 and which is given 0 is an e
 [FAIL] expectation:hello_linux/slip.json / code:unknown_field / field:exitcode
 [INFO] program:hello_linux / attested:none
 [INFO] program:hello_bare / written:no / manifest:no
-error: [FAIL] domain:hello_bare / code:norm_not_met / norm:chosen / rests_on:[bits, file, os, os_assembly, hello]
+error: [FAIL] domain:hello_bare / code:norm_not_met / norm:rival_told / rests_on:[bits, file, os, os_assembly, hello]
 [INFO] domain:os / chosen:none / one_of:[os_linux, os_windows]
 [OK] word:runnable / bytes:137 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:315 / vacuous:175
+[INFO] word:runnable / certified_laws:351 / equated:351 / vacuous:204
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[137, 137, 137] / divided_from:512
 [OK] program:more / exits_with:7
 error: [FAIL] word:program.runnable / code:may_be_loose
 [INFO] program:loose / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly_executable.runs_from / certified_laws:314 / thing:[assembly.given 7, assembly.supplies 4, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly_executable.runs_from / certified_laws:350 / thing:[assembly.given 7, assembly.supplies 4, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
 [INFO] program:stray / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.one_width / certified_laws:314 / thing:[assembly.given 191, assembly.fills 7, assembly.expects 4, assembly.expects 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.one_width / certified_laws:350 / thing:[assembly.given 191, assembly.fills 7, assembly.expects 4, assembly.expects 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.begins_at 120]
 [INFO] program:narrow / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:315 / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 129]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:351 / thing:[assembly.fills 17, assembly.needs 2, assembly.lands 1, assembly.bare 0, assembly.bare 1, assembly.bare 2, assembly.bare 3, assembly.bare 6, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly.hides 4, assembly.strays 3, assembly.begins_at 129]
 [INFO] program:alone / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run, hello_assembly.interpretation_2, hello_assembly.interpretation_3]
-[INFO] word:runnable / certified_laws:320 / vacuous:175
+[INFO] word:runnable / certified_laws:356 / equated:356 / vacuous:204
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[132, 132, 132] / divided_from:512
 [INFO] program:met / exits_with:0
-error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:hello.need_1 / certified_laws:319
+error: [FAIL] word:hello_assembly.runnable / code:does_not_hold / of:hello.need_1 / certified_laws:355
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
 [INFO] program:unmet / written:no
 error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] law:hello.need_1 / file:hello/hello.cscl / line:3
 [INFO] program:unborne / written:no
 [OK] word:runnable / bytes:132 / determined:yes / assumptions:[assembly_linux.doubts_1, assembly_linux.doubts_3]
-[INFO] word:runnable / certified_laws:313 / vacuous:188
+[INFO] word:runnable / certified_laws:348 / equated:348 / vacuous:217
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[132, 132, 132] / divided_from:512
 [OK] program:promised / exits_with:42
 [OK] word:runnable / bytes:132 / determined:yes / unclaimed:[assembly.settled] / assumptions:[assembly_linux.doubts_1, assembly_linux.doubts_3]
-[INFO] word:runnable / certified_laws:313 / vacuous:188
+[INFO] word:runnable / certified_laws:348 / equated:348 / vacuous:217
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[132, 132, 132] / divided_from:512
 [OK] program:unpromised / exits_with:42
-[INFO] facts:319 / hold_together:yes
+[INFO] facts:355 / hold_together:yes
 [OK] word:runnable / bytes:210 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:319 / vacuous:122
+[INFO] word:runnable / certified_laws:355 / equated:355 / vacuous:151
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[210, 210, 210] / divided_from:512
 [OK] program:echo / fed:0 / given_back:same
 [OK] program:echo / fed:256 / given_back:same
 [OK] program:echo / fed:long / given_back:same
@@ -390,9 +471,10 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:offering / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:swapping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:jumping / cases:3 / as_told:0
-[INFO] facts:320 / hold_together:yes
+[INFO] facts:356 / hold_together:yes
 [OK] word:runnable / bytes:198 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:320 / vacuous:102
+[INFO] word:runnable / certified_laws:356 / equated:356 / vacuous:131
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[198, 198, 198] / divided_from:512
 [OK] program:tell / told:0 / given_back:same
 [OK] program:tell / told:1 / given_back:same
 [OK] program:tell / told:9 / given_back:same
@@ -422,9 +504,10 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:mov_ax / cases:2 / as_told:0
 [INFO] off_by_one:yes / command:syscall / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
-[INFO] facts:326 / hold_together:yes
+[INFO] facts:362 / hold_together:yes
 [OK] word:runnable / bytes:269 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.scant_1, assembly_linux.mistrusts_1, assembly_linux.ends_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:326 / vacuous:80
+[INFO] word:runnable / certified_laws:362 / equated:362 / vacuous:109
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[269, 269, 269] / divided_from:512
 [OK] program:pair / told:2 / given_back:"key:value"
 [OK] program:pair / told:1 / given_back:"key:"
 [OK] program:pair / told:0 / given_back:""
@@ -459,10 +542,19 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] off_by_one:yes / command:stepping / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:returning / cases:1 / as_told:0
 [INFO] off_by_one:yes / command:citing / cases:1 / as_told:0
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[192, 192, 192] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[252, 252, 252] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[372, 372, 372] / divided_from:512
 [OK] growth:chain / of:read / coefficient_within:620000 / when_doubled_within:150
 [OK] growth:chain / of:write / coefficient_within:5400000 / when_doubled_within:155
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[156, 156, 156] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[180, 180, 180] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[228, 228, 228] / divided_from:512
 [OK] growth:jumps / of:read / coefficient_within:10000000 / when_doubled_within:150
 [OK] growth:jumps / of:write / coefficient_within:82000000 / when_doubled_within:160
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[247, 247, 247] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[235, 235, 357] / divided_from:512
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[235, 235, 321] / divided_from:512
 [OK] growth:parts / of:read / coefficient_within:12000000 / when_doubled_within:150
 [OK] growth:parts / of:write / coefficient_within:95000000 / when_doubled_within:150
 [INFO] single:without_none / follow:[once_exit, once_near, once_deep]
@@ -472,37 +564,134 @@ error: [FAIL] word:runnable / code:not_borne_out / of:[hello.need_1]
 [INFO] single:without_led_in / follow:[once_exit]
 [INFO] single:without_ending / follow:[once_near, once_deep]
 [INFO] single:without_once_exit / follow:[once_near, once_deep]
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:314 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
+[INFO] indeterminate:without_even_later
+[OK] norm:bits.repeated_even / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_1, bits.weighed_2] / lemmas:[bits.repeated_even] / every_row_ends:[]
+[OK] norm:bits.repeated_odd / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_odd / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.odd_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_odd / of:[] / proved_by:[bits.one_whole, bits.odd_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_2] / lemmas:[bits.repeated_odd] / every_row_ends:[]
+error: [FAIL] norm:bits.same_result / of:[] / code:does_not_follow / certified_laws:67
+[OK] norm:bits.lending / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.unlent, bits.unlent_level, bits.unlent_blank] / every_row_ends:[]
+[OK] norm:bits.sparing / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.lent_level, bits.lent_blank] / every_row_ends:[]
+[OK] norm:bits.after_short / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.after_ample / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_short / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_ample / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.same_lent / of:[bits.replicates, bits.borrows] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.unlent, bits.lent_level, bits.lent_blank, bits.unlent_level, bits.unlent_blank, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / lemmas:[bits.lending, bits.sparing, bits.after_short, bits.before_ample] / every_row_ends:[] / every_row_begins:[bits.goes_on_to]
+[OK] norm:bits.same_unlent / of:[bits.replicates, bits.borrows] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.unlent, bits.lent_level, bits.lent_blank, bits.unlent_level, bits.unlent_blank, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / lemmas:[bits.lending, bits.sparing, bits.after_ample, bits.before_short] / every_row_ends:[] / every_row_begins:[bits.goes_on_to]
+error: [FAIL] norm:bits.one_outcome / of:[bits.confirms] / code:does_not_follow / certified_laws:67
+[INFO] indeterminate:without_one_pad
+[OK] norm:bits.repeated_even / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_1, bits.weighed_2] / lemmas:[bits.repeated_even] / every_row_ends:[]
+[OK] norm:bits.repeated_odd / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_odd / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.odd_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_odd / of:[] / proved_by:[bits.one_whole, bits.odd_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_2] / lemmas:[bits.repeated_odd] / every_row_ends:[]
+[OK] norm:bits.same_result / of:[bits.results_in] / proved_by:[bits.rests_on_one_next, bits.extends_to_one_next, bits.one_pair, bits.extended, bits.next_one, bits.next_other, bits.rest_match, bits.same_match, bits.odd_later, bits.even_later, bits.leads_on_one_next, bits.one_whole, bits.even_first, bits.odd_first, bits.joined, bits.later, bits.later_low, bits.later_all, bits.later_high, bits.one_repeat, bits.one_weight, bits.same_low, bits.same_high, bits.same_next, bits.weighed_1, bits.weighed_2, bits.weighed_3] / lemmas:[bits.examined_even, bits.referred_even, bits.examined_odd, bits.referred_odd] / every_row_ends:[bits.extends_to]
+[OK] norm:bits.lending / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.unlent, bits.unlent_level, bits.unlent_blank] / every_row_ends:[]
+[OK] norm:bits.sparing / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.lent_level, bits.lent_blank] / every_row_ends:[]
+[OK] norm:bits.after_short / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.after_ample / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_short / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_ample / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.same_lent / of:[bits.replicates, bits.borrows] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.unlent, bits.lent_level, bits.lent_blank, bits.unlent_level, bits.unlent_blank, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / lemmas:[bits.lending, bits.sparing, bits.after_short, bits.before_ample] / every_row_ends:[] / every_row_begins:[bits.goes_on_to]
+[OK] norm:bits.same_unlent / of:[bits.replicates, bits.borrows] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.unlent, bits.lent_level, bits.lent_blank, bits.unlent_level, bits.unlent_blank, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / lemmas:[bits.lending, bits.sparing, bits.after_ample, bits.before_short] / every_row_ends:[] / every_row_begins:[bits.goes_on_to]
+error: [FAIL] norm:bits.one_outcome / of:[bits.confirms] / code:not_seen_to_follow
+[INFO] indeterminate:without_first_unlent
+[OK] norm:bits.repeated_even / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_1, bits.weighed_2] / lemmas:[bits.repeated_even] / every_row_ends:[]
+[OK] norm:bits.repeated_odd / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_odd / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.odd_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_odd / of:[] / proved_by:[bits.one_whole, bits.odd_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_2] / lemmas:[bits.repeated_odd] / every_row_ends:[]
+[OK] norm:bits.same_result / of:[bits.results_in] / proved_by:[bits.rests_on_one_next, bits.extends_to_one_next, bits.one_pair, bits.extended, bits.next_one, bits.next_other, bits.rest_match, bits.same_match, bits.odd_later, bits.even_later, bits.leads_on_one_next, bits.one_whole, bits.even_first, bits.odd_first, bits.joined, bits.later, bits.later_low, bits.later_all, bits.later_high, bits.one_repeat, bits.one_weight, bits.same_low, bits.same_high, bits.same_next, bits.weighed_1, bits.weighed_2, bits.weighed_3] / lemmas:[bits.examined_even, bits.referred_even, bits.examined_odd, bits.referred_odd] / every_row_ends:[bits.extends_to]
+[OK] norm:bits.lending / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.unlent, bits.unlent_level, bits.unlent_blank] / every_row_ends:[]
+[OK] norm:bits.sparing / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.lent, bits.lent_level, bits.lent_blank] / every_row_ends:[]
+[OK] norm:bits.after_short / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.after_ample / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_short / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_ample / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+error: [FAIL] norm:bits.same_lent / of:[bits.replicates, bits.borrows] / code:does_not_follow / certified_laws:67
+error: [FAIL] norm:bits.same_unlent / of:[bits.replicates, bits.borrows] / code:does_not_follow / certified_laws:67
+[OK] norm:bits.one_outcome / of:[bits.confirms] / proved_by:[bits.rests_on_one_next, bits.extends_to_one_next, bits.one_pair, bits.extended, bits.next_one, bits.next_other, bits.odd_even, bits.even_odd, bits.rest_match, bits.odd_last, bits.even_last, bits.odd_later, bits.even_later, bits.one_pad, bits.rest_1, bits.pad_1, bits.rest_2, bits.pad_2] / every_row_ends:[bits.extends_to]
+[INFO] unstacked:without_none
+[OK] norm:cpu.same_top / of:[] / by:agreement / proved_by:[cpu.after_one_line, cpu.renews_one_next, cpu.law_3, cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_10, cpu.law_11, cpu.law_12, cpu.law_33, cpu.law_46, cpu.law_49, cpu.one_mirror, cpu.same_place, cpu.same_pop, cpu.same_under, cpu.same_value] / every_row_ends:[]
+[INFO] unstacked:without_law_49
+error: [FAIL] norm:cpu.same_top / of:[] / by:agreement / code:does_not_follow / certified_laws:126
+[INFO] input:cpu.holds
+error: [FAIL] norm:outcome_input / of:14 / not_so:1 / such_as:[cpu.holds]
+[OK] norm:outcome_apart / of:118 / not_so:0
+[INFO] input:execution.exits_with
+[OK] norm:outcome_input / of:14 / not_so:0
+error: [FAIL] norm:outcome_apart / of:118 / not_so:1 / such_as:[execution.exits_with]
+[INFO] unrefused:os.lends
+error: [FAIL] norm:refusal_told / of:179 / not_so:1 / such_as:[relation:os.lends]
+error: line:31 / [FAIL] entry:enough / code:tied_twice / as:several / to:Cscl.Many
+[INFO] presupposed:file.strips_2 / way:supposed
+[OK] norm:file.same_strip_2 / of:[] / by:agreement / proved_by:[file.same_strip_1] / every_row_ends:[]
+[INFO] presupposed:file.strips_2 / way:partial
+[OK] norm:file.same_strip_2 / of:[] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.next_byte, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
+[INFO] unplanned:without_borrowing_feature
+error: [FAIL] norm:features_told / of:51 / not_so:1 / such_as:[aim:borrowing_told]
+[INFO] undetailed:outcome_told
+error: [FAIL] norm:released_told / of:1 / not_so:1 / such_as:[outcome_told]
+error: [FAIL] norm:details_told / of:1 / not_so:1 / such_as:[outcome_told]
+[INFO] overdue:[mutation_us10296330, outcome_told]
+error: [FAIL] norm:fulfilled_told / of:1 / not_so:1 / such_as:[law:mutation_us10296330]
+[OK] norm:fulfilled_told / of:0 / not_so:0
+[INFO] vacuous:weakened
+error: [FAIL] example:agenda.fulfilled_told / code:another_one / made:"fulfilled_told illustrates 0:law 1:fact 2:fact satisfies:1:0 witnesses:2:0"
+error: [FAIL] example:agenda.fulfilled_told / code:another_one / made:"fulfilled_told violates 0:law 1:fact 2:fact 3:language satisfies:1:0 witnesses:2:0 demands:3:0"
+error: [FAIL] example:agenda.fulfilled_told / code:asks_for_more / illustrates:fulfilled_told / of:"fulfilled_told illustrates 0:law 1:fact satisfies:1:0"
+error: [FAIL] example:agenda.fulfilled_told / code:asks_for_less / violates:fulfilled_told / of:"fulfilled_told violates 0:law 1:fact 2:language satisfies:1:0 demands:2:0"
+[INFO] vacuous:shortened
+error: [FAIL] example:agenda.vacuity_told / code:another_one / made:"vacuity_told illustrates 0:law 1:aim 2:case defined_as:1:0 illustrates:2:0"
+error: [FAIL] example:agenda.vacuity_told / code:another_one / made:"vacuity_told violates 0:law 1:aim defined_as:1:0"
+error: [FAIL] example:agenda.vacuity_told / code:asks_for_less / violates:vacuity_told / of:"vacuity_told violates 0:law 1:aim 2:case defined_as:1:0 illustrates:2:0"
+[INFO] vacuous:unfulfillable
+error: file:agenda.cscl / line:32 / [FAIL] record:told_never / code:contradicts / of:[]
+[INFO] vacuous:unbreakable
+error: [FAIL] example:agenda.told_again / code:nothing_breaks / condition:0
+error: [FAIL] example:agenda.told_again / code:not_written_down / made:"told_again illustrates 0:law 1:fact satisfies:1:0"
+[INFO] example:partition.carried / code:implied / condition:1
+[INFO] example:verification.search_told / code:implied / condition:1
+[INFO] example:application.spreadsheet_told / code:implied / condition:1
+[INFO] examples:451
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:350 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
 [INFO] program:untold / written:no
-error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:316 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
+error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:352 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
 [INFO] program:skipped / written:no
 [OK] word:runnable / bytes:139 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:317 / vacuous:156
+[INFO] word:runnable / certified_laws:353 / equated:353 / vacuous:185
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[139, 139, 139] / divided_from:512
 [INFO] program:told / exits_with:5
 [INFO] program:far_none / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1 / certified_laws:314 / against:[assembly_linux.mistrusts_1]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_1 / certified_laws:350 / against:[assembly_linux.mistrusts_1]
 [INFO] program:far_end / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_3 / certified_laws:314
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.aimed_3 / certified_laws:350
 [INFO] program:far_count / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside / certified_laws:314 / against:[assembly_linux.hides_1, executable_linux.run]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.from_outside / certified_laws:350 / against:[assembly_linux.hides_1, executable_linux.run]
 [INFO] program:far_under / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1 / certified_laws:314 / against:[assembly_linux.scant_1]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.enough_1 / certified_laws:350 / against:[assembly_linux.scant_1]
 [INFO] program:far_long / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly_linux.aimed_2 / certified_laws:314 / against:[assembly.next_one, assembly.next_two, assembly.exceeds_1, assembly.exceeds_4]
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly_linux.aimed_2 / certified_laws:350 / against:[assembly.next_one, assembly.next_two, assembly.exceeds_1, assembly.exceeds_4]
 [INFO] program:far_short / written:yes
 [OK] word:runnable / bytes:152 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.work_7, assembly_linux.level_2, assembly_linux.doubts_1, assembly_linux.doubts_2, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:315 / vacuous:166
+[INFO] word:runnable / certified_laws:351 / equated:351 / vacuous:195
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[152, 152, 152] / divided_from:512
 [INFO] program:far_number / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing / certified_laws:314
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.landing / certified_laws:350
 [INFO] program:far_home / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.homeward / certified_laws:314
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.homeward / certified_laws:350
 [INFO] program:far_open / written:no
 [FAIL] word:program.runnable / code:not_drawn
 [INFO] program:far_into / written:no
-[FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing / certified_laws:317
+[FAIL] word:program.runnable / code:does_not_hold / of:assembly.standing / certified_laws:353
 [INFO] program:far_closed / written:yes
 [OK] word:runnable / bytes:146 / determined:yes / assumptions:[assembly_linux.at_first, assembly_linux.hides_1, assembly_linux.strays_1, assembly_linux.doubts_1, assembly_linux.doubts_3, executable_linux.run]
-[INFO] word:runnable / certified_laws:318 / vacuous:145
+[INFO] word:runnable / certified_laws:354 / equated:354 / vacuous:174
+[INFO] word:runnable / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[146, 146, 146] / divided_from:512
 [INFO] put_in:"stuck = login.locked" / file:login/login.cscl
 error: file:login/login.cscl / line:14 / [FAIL] code:own_domain_named / name:login.locked
 [INFO] put_in:"odd = state" / file:login_system/interpretation.cscl
@@ -517,9 +706,168 @@ error: file:bits/bits.cscl / line:24 / [FAIL] word:deep / code:nests_too_deep / 
 error: file:login/login.cscl / line:14 / [FAIL] word:turns_to / code:not_a_relation / of:sequence.item
 [INFO] put_in:"turns_to = rests_on(bits, bits)" / file:bits/bits.cscl
 error: file:bits/bits.cscl / line:24 / [FAIL] word:turns_to / code:genus_not_abstract / of:bits.rests_on
-[INFO] put_in:"turns_to = sequence.next(bits, bit)" / file:bits/bits.cscl
-error: file:bits/bits.cscl / line:24 / [FAIL] word:turns_to / code:ends_differ / of:sequence.next
+[INFO] put_in:"turns_to = node.next(bits, bit)" / file:bits/bits.cscl
+error: file:bits/bits.cscl / line:24 / [FAIL] word:turns_to / code:ends_differ / of:node.next
 [INFO] put_in:"bits.zero = object" / file:login/login.cscl
 error: file:login/login.cscl / line:14 / [FAIL] word:bits.zero / code:other_domain_named
 [INFO] put_in:"astray = login.clear[all] : login.state { login.counts[1..](_, bits.bits) }" / file:login_system/interpretation.cscl
 error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / norm:apart / spans:[login]
+[OK] norm:manifest_told / of:3 / not_so:0
+[OK] norm:manifest_bare / of:3 / not_so:0
+[OK] norm:ties_told / of:3 / not_so:0
+[OK] norm:file_told / of:15 / not_so:0
+[OK] norm:attested_told / of:15 / not_so:0
+[OK] norm:cases_told / of:15 / not_so:0
+[OK] norm:equal_told / of:5325 / not_so:0
+[OK] norm:false_told / of:26 / not_so:0
+[OK] norm:core_told / of:26 / not_so:0
+[OK] norm:unobserved_told / of:17 / not_so:0
+[OK] norm:suppose_told / of:27 / not_so:0
+[OK] norm:clash_told / of:5 / not_so:0
+[OK] norm:run_told / of:2 / not_so:0
+[OK] norm:runs_agreed / of:50 / not_so:0
+[OK] norm:cost_told / of:0 / not_so:0
+[OPEN] norm:change_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:change_runs / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:command_bytes / of:23 / not_so:23 / such_as:[assembly.syscall, assembly.popping, assembly.lowering, assembly.pointing, assembly.raising, assembly.matching, assembly.limiting, assembly.clearing, assembly.keeping, assembly.answering, assembly.pushing, assembly.testing, assembly.swapping, assembly.jumping, assembly.taking, assembly.probing, assembly.looking, assembly.saving, assembly.restoring, assembly.ranging, assembly.stepping, assembly.vaulting, assembly.returning]
+[OPEN] norm:place_safe / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:order_told / of:1 / not_so:1 / such_as:[processor]
+[OPEN] norm:processor_told / of:1 / not_so:1 / such_as:[processor]
+[OPEN] norm:relay_told / of:2 / not_so:2 / such_as:[kernel:linux, kernel:windows]
+[OPEN] norm:border_told / of:565 / not_so:303 / such_as:[interpretation:assembly.zeros_1, interpretation:assembly.zeros_3, interpretation:assembly.zeros_7, interpretation:assembly.one, interpretation:assembly.two, interpretation:assembly.four, interpretation:assembly.eight, interpretation:assembly.double, interpretation:assembly.syscall, interpretation:assembly.popping, interpretation:assembly.lowering, interpretation:assembly.pointing, interpretation:assembly.raising, interpretation:assembly.matching, interpretation:assembly.limiting, interpretation:assembly.clearing, interpretation:assembly.keeping, interpretation:assembly.answering, interpretation:assembly.pushing, interpretation:assembly.testing, interpretation:assembly.swapping, interpretation:assembly.jumping, interpretation:assembly.taking, interpretation:assembly.probing, interpretation:assembly.looking, interpretation:assembly.saving, interpretation:assembly.restoring, interpretation:assembly.ranging, interpretation:assembly.stepping, interpretation:assembly.vaulting, interpretation:assembly.slot, interpretation:assembly.begins_at, interpretation:assembly.one_begin, interpretation:assembly.begun, interpretation:assembly.gone, interpretation:assembly.nears, interpretation:assembly.mids, interpretation:assembly.fars, interpretation:assembly.rests, interpretation:assembly.closes, interpretation:assembly.expects, interpretation:assembly.supplies, interpretation:assembly.one_width, interpretation:assembly.supplies_4, interpretation:assembly.operand, interpretation:assembly.matched, interpretation:assembly.owned_1, interpretation:assembly.fills, interpretation:assembly.needs, interpretation:assembly.bare, interpretation:assembly.idle, interpretation:assembly.next_one, interpretation:assembly.kept, interpretation:assembly.work_1, interpretation:assembly.work_2, interpretation:assembly.work_3, interpretation:assembly.work_4, interpretation:assembly.work_5, interpretation:assembly.work_6, interpretation:assembly.work_8]
+[OPEN] norm:bits_told / of:11 / not_so:11 / such_as:[bits.odd, bits.even, bits.from_even, bits.from_odd, bits.passing, bits.nibble, bits.octet, bits.dozen, bits.double, bits.fourth, bits.fourth_clear]
+[OPEN] norm:machine_told / of:2 / not_so:2 / such_as:[library:assembly, library:cpu]
+[OPEN] norm:register_told / of:11 / not_so:11 / such_as:[register:8, register:18, register:17, register:1, register:6, register:2, register:7, register:0, register:16, register:3, register:4]
+[OPEN] norm:sharing_told / of:95 / not_so:95 / such_as:[law:assembly.owned_1, law:assembly.next_one, law:assembly.kept, law:assembly.carried_0, law:assembly.carried_1, law:assembly.carried_2, law:assembly.carried_3, law:assembly.carried_6, law:assembly.carried_7, law:assembly.carried_8, law:assembly.carried_16, law:assembly.work_1, law:assembly.work_2, law:assembly.work_3, law:assembly.work_4, law:assembly.work_5, law:assembly.work_6, law:assembly.work_8, law:assembly.work_9, law:assembly.work_10, law:assembly.work_11, law:assembly.work_12, law:assembly.work_13, law:assembly.work_14, law:assembly.work_15, law:assembly.work_16, law:assembly.work_17, law:assembly.work_18, law:assembly.work_19, law:assembly.work_20, law:assembly.work_21, law:assembly.work_22, law:assembly.work_23, law:assembly.work_24, law:assembly.work_28, law:assembly.work_29, law:assembly.work_30, law:assembly.work_31, law:assembly.judges_5, law:assembly.mistrusts_2, law:assembly.ends_5, law:assembly.exceeds_4, law:assembly.hides_2, law:assembly.work_25, law:assembly.work_26, law:assembly.work_27, law:assembly.strays_4, law:assembly.aside, law:assembly.standing, law:assembly.level_1, law:cpu_assembly.does_1, law:cpu_assembly.does_2, law:cpu_assembly.does_3, law:cpu_assembly.does_4, law:cpu_assembly.does_5, law:cpu_assembly.does_6, law:cpu_assembly.does_7, law:cpu_assembly.does_8, law:cpu_assembly.does_9, law:cpu_assembly.does_10]
+[OPEN] norm:supplier_told / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:one_divided / of:1 / not_so:0
+[OK] norm:governed / of:2 / not_so:0
+[OK] norm:carried / of:0 / not_so:0
+[OPEN] norm:partition_told / of:36 / not_so:1 / such_as:[variable_storage]
+[OPEN] norm:partition_proved / of:1 / not_so:1 / such_as:[partition:variable_storage]
+[OK] norm:title_told / of:8 / not_so:0
+[OK] norm:twin_told / of:43 / not_so:0
+[OPEN] norm:usual_told / of:29 / not_so:29 / such_as:[word:object, word:morphism, word:sentence, word:successor, word:magnitude, word:all, word:not, word:must, word:variable.takes, word:variable.yields, word:execution.exits_with, word:execution.execution, word:execution.is_fed, word:execution.is_given, word:execution.continues, word:assembly.piece, word:cpu.placed, word:cpu.reads, word:cpu.writes, word:assembly.fills, word:assembly.needs, word:assembly.bare, word:bits.bits, word:assembly.starts, word:sequence.precedes, word:file.followed_by, word:file.worth, word:file.stands_at, word:file.part_of]
+[OPEN] norm:type_told / of:18 / not_so:18 / such_as:[genus:bound, genus:exact, genus:expectation, genus:question, genus:reading, genus:analysis, genus:program, genus:integration, genus:unit, genus:input, genus:layout, genus:description, genus:requirement, genus:backend, genus:primitive, genus:standard, genus:library, genus:domain]
+[OPEN] norm:axis_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:example_told / of:4 / not_so:3 / such_as:[example:chain, example:jumps, example:parts]
+[OPEN] norm:idle_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:primitive_told / of:29 / not_so:19 / such_as:[word:execution.exits_with, word:execution.execution, word:execution.is_fed, word:execution.is_given, word:execution.continues, word:assembly.piece, word:cpu.placed, word:cpu.reads, word:cpu.writes, word:assembly.fills, word:assembly.needs, word:assembly.bare, word:bits.bits, word:assembly.starts, word:sequence.precedes, word:file.followed_by, word:file.worth, word:file.stands_at, word:file.part_of]
+[OK] norm:primitive_apart / of:29 / not_so:0
+[OPEN] norm:primitive_kind / of:29 / not_so:29 / such_as:[word:object, word:morphism, word:sentence, word:successor, word:magnitude, word:all, word:not, word:must, word:variable.takes, word:variable.yields, word:execution.exits_with, word:execution.execution, word:execution.is_fed, word:execution.is_given, word:execution.continues, word:assembly.piece, word:cpu.placed, word:cpu.reads, word:cpu.writes, word:assembly.fills, word:assembly.needs, word:assembly.bare, word:bits.bits, word:assembly.starts, word:sequence.precedes, word:file.followed_by, word:file.worth, word:file.stands_at, word:file.part_of]
+[OK] norm:refusal_told / of:178 / not_so:0
+[OK] norm:bits.repeated_even / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_1, bits.weighed_2] / lemmas:[bits.repeated_even] / every_row_ends:[]
+[OK] norm:bits.repeated_odd / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
+[OK] norm:bits.examined_odd / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.odd_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
+[OK] norm:bits.referred_odd / of:[] / proved_by:[bits.one_whole, bits.odd_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_2] / lemmas:[bits.repeated_odd] / every_row_ends:[]
+[OK] norm:bits.same_result / of:[bits.results_in] / proved_by:[bits.rests_on_one_next, bits.extends_to_one_next, bits.one_pair, bits.extended, bits.next_one, bits.next_other, bits.rest_match, bits.same_match, bits.odd_later, bits.even_later, bits.leads_on_one_next, bits.one_whole, bits.even_first, bits.odd_first, bits.joined, bits.later, bits.later_low, bits.later_all, bits.later_high, bits.one_repeat, bits.one_weight, bits.same_low, bits.same_high, bits.same_next, bits.weighed_1, bits.weighed_2, bits.weighed_3] / lemmas:[bits.examined_even, bits.referred_even, bits.examined_odd, bits.referred_odd] / every_row_ends:[bits.extends_to]
+[OK] norm:bits.lending / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.unlent, bits.unlent_level, bits.unlent_blank] / every_row_ends:[]
+[OK] norm:bits.sparing / of:[bits.borrows, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.lent_level, bits.lent_blank] / every_row_ends:[]
+[OK] norm:bits.after_short / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.after_ample / of:[bits.replicates, bits.goes_on_to] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_short / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.before_ample / of:[bits.replicates] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / every_row_ends:[]
+[OK] norm:bits.same_lent / of:[bits.replicates, bits.borrows] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.unlent, bits.lent_level, bits.lent_blank, bits.unlent_level, bits.unlent_blank, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / lemmas:[bits.lending, bits.sparing, bits.after_short, bits.before_ample] / every_row_ends:[] / every_row_begins:[bits.goes_on_to]
+[OK] norm:bits.same_unlent / of:[bits.replicates, bits.borrows] / proved_by:[bits.goes_on_to_one_line, bits.one_digit, bits.next_from, bits.next_away, bits.first_unlent, bits.lent, bits.unlent, bits.lent_level, bits.lent_blank, bits.unlent_level, bits.unlent_blank, bits.one_replica, bits.same_start, bits.same_away, bits.same_first, bits.same_before] / lemmas:[bits.lending, bits.sparing, bits.after_ample, bits.before_short] / every_row_ends:[] / every_row_begins:[bits.goes_on_to]
+[OK] norm:bits.one_outcome / of:[bits.confirms] / proved_by:[bits.rests_on_one_next, bits.extends_to_one_next, bits.one_pair, bits.extended, bits.next_one, bits.next_other, bits.odd_even, bits.even_odd, bits.rest_match, bits.odd_last, bits.even_last, bits.odd_later, bits.even_later, bits.one_pad, bits.rest_1, bits.pad_1, bits.rest_2, bits.pad_2] / every_row_ends:[bits.extends_to]
+[OK] norm:cpu.lowered_flag / of:[] / proved_by:[cpu.renews_one_next, cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_18, cpu.law_34] / every_row_ends:[]
+[OK] norm:cpu.unmarked_1 / of:[] / proved_by:[cpu.renews_one_next, cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_34, cpu.law_40] / every_row_ends:[]
+[OK] norm:cpu.unmarked_2 / of:[] / proved_by:[cpu.renews_one_next, cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_34, cpu.law_42] / every_row_ends:[]
+[OK] norm:file.same_strip_2 / of:[file.strips_2] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.next_byte, file.rest_only_2, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
+[OK] norm:file.same_strip_4 / of:[file.strips_4] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_4, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
+[OK] norm:file.same_strip_6 / of:[file.strips_6] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_6, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
+[OK] norm:file.same_strip_8 / of:[file.strips_8] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_2, file.rest_only_4, file.rest_only_6, file.rest_only_8, file.one_mirror, file.same_datum, file.same_rest] / lemmas:[file.same_strip_2, file.same_strip_4, file.same_strip_6] / every_row_ends:[]
+[OPEN] norm:checker_told / of:1 / not_so:1 / such_as:[kernel]
+[OPEN] norm:search_told / of:9 / not_so:9 / such_as:[proof, proof:bits.same_result:bits.results_in, proof:bits.same_lent:bits.borrows, proof:bits.same_unlent:bits.borrows, proof:bits.one_outcome:bits.confirms, proof:file.same_strip_2:file.strips_2, proof:file.same_strip_4:file.strips_4, proof:file.same_strip_6:file.strips_6, proof:file.same_strip_8:file.strips_8]
+[OK] norm:layers_told / of:72 / not_so:0
+[OPEN] norm:delta_due / of:72 / not_so:0 / code:nothing_seen
+[OPEN] norm:outcome_told / of:105 / not_so:98 / such_as:[uniqueness:variable.yields, uniqueness:assembly.begins_at, uniqueness:assembly.expects, uniqueness:assembly.supplies, uniqueness:assembly.fills, uniqueness:assembly.awaits, uniqueness:assembly.judges, uniqueness:assembly.denies, uniqueness:assembly.lands, uniqueness:assembly.piece_of, uniqueness:assembly.starts, uniqueness:assembly.stops, uniqueness:assembly.takes, uniqueness:assembly.given, uniqueness:assembly.opens_with, uniqueness:assembly.ends_with, uniqueness:assembly.comprises, uniqueness:assembly.sequels, uniqueness:assembly.nears, uniqueness:calling_assembly.carried_by, uniqueness:calling_assembly.amounts, uniqueness:cpu.writes, uniqueness:os_assembly.performs, uniqueness:os_assembly.fulfils, uniqueness:bits.sets, uniqueness:bits.examines, uniqueness:bits.refers_to, uniqueness:bits.pads_with, uniqueness:bits.lower, uniqueness:bits.upper, uniqueness:bits.starts_from, uniqueness:bits.takes_away, uniqueness:storage_bits.spelled_by, uniqueness:storage_bits.encoded_by, uniqueness:variable_bits.shows, uniqueness:calling.conveys, uniqueness:calling.binds, uniqueness:calling.passes_by, uniqueness:os_calling.serves, uniqueness:cpu.executes, uniqueness:cpu.meets, uniqueness:cpu.gets, uniqueness:cpu.left_by, uniqueness:cpu.placed, uniqueness:cpu.leads, uniqueness:cpu.holds, uniqueness:cpu.performs, uniqueness:cpu.yields, uniqueness:cpu.overlays, uniqueness:cpu.exposes, uniqueness:variable_cpu.shows, uniqueness:assembly_executable.written, uniqueness:assembly_executable.entered, uniqueness:assembly_executable.shown_by, uniqueness:assembly_executable.borne_by, uniqueness:assembly_executable.enters_at, uniqueness:executable.wide, uniqueness:executable.field_of, uniqueness:variable_executable.shows, uniqueness:execution.is_given]
+[OPEN] norm:route_told / of:72 / not_so:0 / code:nothing_seen
+[OPEN] norm:shield_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:derived_told / of:55 / not_so:55 / such_as:[quantity:hello_linux:0, quantity:hello_windows:1, quantity:domain:program:2, quantity:domain:assembly:3, quantity:domain:assembly_executable:4, quantity:domain:pair:5, quantity:domain:cpu_assembly:6, quantity:domain:login_system:7, quantity:domain:shop:8, quantity:domain:lean:9, quantity:domain:cpu:10, quantity:domain:echo:11, quantity:domain:tell:12, quantity:domain:executable_portable:13, quantity:domain:hello_windows:14, quantity:domain:assembly_linux:15, quantity:domain:assembly_windows:16, quantity:domain:hello_assembly:17, quantity:domain:os_windows:18, quantity:domain:other:19, quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:ask:23, quantity:fit:24, quantity:why:25, quantity:settle:26, quantity:write:27, quantity:reconcile:28, quantity:reconcile_twice:29, quantity:domain:jumps_2:30, quantity:domain:jumps_4:31, quantity:domain:jumps_8:32, quantity:domain:hello_linux:33, quantity:domain:executable_linux:34, quantity:domain:os_linux:35, quantity:domain:windows:36, quantity:domain:os_assembly:37, quantity:domain:os_calling:38, quantity:domain:os:39, quantity:domain:hello:40, quantity:domain:chain_48:41, quantity:domain:chain_24:42, quantity:domain:calling_assembly:43, quantity:domain:chain_12:44, quantity:domain:bits:45, quantity:domain:parts_2:46, quantity:domain:parts_4:47, quantity:domain:parts_8:48, quantity:domain:crossed:49, quantity:domain:returned:50, quantity:domain:returned_8:51, quantity:domain:repeated:52, quantity:domain:unmarked:53, quantity:examples:54]
+[OPEN] norm:growth_told / of:12 / not_so:6 / such_as:[quantity:read:20, quantity:read_twice:21, quantity:list:22, quantity:reconcile:28, quantity:reconcile_twice:29, quantity:examples:54]
+[OPEN] norm:ceiling_told / of:55 / not_so:55 / such_as:[ceiling:hello_linux:0, ceiling:hello_windows:1, ceiling:domain:program:2, ceiling:domain:assembly:3, ceiling:domain:assembly_executable:4, ceiling:domain:pair:5, ceiling:domain:cpu_assembly:6, ceiling:domain:login_system:7, ceiling:domain:shop:8, ceiling:domain:lean:9, ceiling:domain:cpu:10, ceiling:domain:echo:11, ceiling:domain:tell:12, ceiling:domain:executable_portable:13, ceiling:domain:hello_windows:14, ceiling:domain:assembly_linux:15, ceiling:domain:assembly_windows:16, ceiling:domain:hello_assembly:17, ceiling:domain:os_windows:18, ceiling:domain:other:19, ceiling:read:20, ceiling:read_twice:21, ceiling:list:22, ceiling:ask:23, ceiling:fit:24, ceiling:why:25, ceiling:settle:26, ceiling:write:27, ceiling:reconcile:28, ceiling:reconcile_twice:29, ceiling:domain:jumps_2:30, ceiling:domain:jumps_4:31, ceiling:domain:jumps_8:32, ceiling:domain:hello_linux:33, ceiling:domain:executable_linux:34, ceiling:domain:os_linux:35, ceiling:domain:windows:36, ceiling:domain:os_assembly:37, ceiling:domain:os_calling:38, ceiling:domain:os:39, ceiling:domain:hello:40, ceiling:domain:chain_48:41, ceiling:domain:chain_24:42, ceiling:domain:calling_assembly:43, ceiling:domain:chain_12:44, ceiling:domain:bits:45, ceiling:domain:parts_2:46, ceiling:domain:parts_4:47, ceiling:domain:parts_8:48, ceiling:domain:crossed:49, ceiling:domain:returned:50, ceiling:domain:returned_8:51, ceiling:domain:repeated:52, ceiling:domain:unmarked:53, ceiling:examples:54]
+[OPEN] norm:outcome_excepted / of:111 / not_so:98 / such_as:[variable.yields, assembly.begins_at, assembly.expects, assembly.supplies, assembly.fills, assembly.awaits, assembly.judges, assembly.denies, assembly.lands, assembly.piece_of, assembly.starts, assembly.stops, assembly.takes, assembly.given, assembly.opens_with, assembly.ends_with, assembly.comprises, assembly.sequels, assembly.nears, calling_assembly.carried_by, calling_assembly.amounts, cpu.writes, os_assembly.performs, os_assembly.fulfils, bits.sets, bits.examines, bits.refers_to, bits.pads_with, bits.lower, bits.upper, bits.starts_from, bits.takes_away, storage_bits.spelled_by, storage_bits.encoded_by, variable_bits.shows, calling.conveys, calling.binds, calling.passes_by, os_calling.serves, cpu.executes, cpu.meets, cpu.gets, cpu.left_by, cpu.placed, cpu.leads, cpu.holds, cpu.performs, cpu.yields, cpu.overlays, cpu.exposes, variable_cpu.shows, assembly_executable.written, assembly_executable.entered, assembly_executable.shown_by, assembly_executable.borne_by, assembly_executable.enters_at, executable.wide, executable.field_of, variable_executable.shows, execution.is_given]
+[OK] norm:outcome_input / of:13 / not_so:0
+[OK] norm:outcome_apart / of:118 / not_so:0
+[OPEN] norm:outcome_unknown / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:outcome_explained / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:outcome_assumed / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:outcome_lemma / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:outcome_digit / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:search_repeated / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:search_us7904401 / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:search_us9639450 / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:search_us9349094 / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:growth_counted / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:mutation_told / of:1 / not_so:1 / such_as:[mutator]
+[OPEN] norm:translation_told / of:1 / not_so:1 / such_as:[backend]
+[OPEN] norm:rephrase_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:speed_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:trials_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:pattern_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:cache_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:speed_guess / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:speed_diagnosis / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:mutation_us10296330 / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:pattern_us9021409 / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:release_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:sorting_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:verify_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:release_run / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:practice_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:guide_told / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
+[OPEN] norm:revision_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_altered / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_affected / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_files / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_bytes / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_neutral / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_drafted / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:revision_heard / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:scale_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:breadth_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:editor_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:spreadsheet_told / of:1 / not_so:1 / such_as:[program:hello]
+[OPEN] norm:free_text / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
+[OPEN] norm:self_built / of:2 / not_so:2 / such_as:[tool:backend, tool:tool]
+[OPEN] norm:failure_told / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:features_told / of:51 / not_so:0
+[OK] norm:orderly_told / of:1 / not_so:0
+[OPEN] norm:agreed_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:issued_told / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:codifying_told / of:39 / not_so:0
+[OPEN] norm:all_checkable / of:90 / not_so:21 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due]
+[OK] norm:graduation_told / of:1 / not_so:0
+[OK] norm:fulfilled_told / of:0 / not_so:0
+[OK] norm:released_told / of:39 / not_so:0
+[OK] norm:credited_told / of:39 / not_so:0
+[OK] norm:details_told / of:39 / not_so:0
+[OPEN] norm:criterion_kept / of:39 / not_so:0 / code:nothing_seen
+[OK] norm:vacuity_told / of:90 / not_so:0
+[OK] norm:vacuity_accepted / of:167 / not_so:0
+[OK] norm:vacuity_rejected / of:284 / not_so:0
+[OK] norm:vacuity_single / of:284 / not_so:0
+[OK] norm:vacuity_kept / of:451 / not_so:0
+[OK] norm:vacuity_us8612905 / of:1 / not_so:0
+error: [FAIL] norm:cost_told / of:2 / not_so:2
+error: [FAIL] norm:clock_told / of:8 / not_so:1
+error: [FAIL] norm:backend_parted / of:76 / not_so:76
+error: [FAIL] norm:trial_told / of:2 / not_so:1
+error: [FAIL] norm:graduation_told / of:1 / not_so:1
+error: [FAIL] norm:manifest_told / of:2 / not_so:1 / such_as:[program:13]
+error: [FAIL] norm:manifest_bare / of:1 / not_so:1 / such_as:[manifest:program:1]
+error: [FAIL] norm:ties_told / of:1 / not_so:1 / such_as:[manifest:program:1]
+error: [FAIL] norm:file_told / of:2 / not_so:1 / such_as:[program:13]
+error: [FAIL] norm:attested_told / of:2 / not_so:1 / such_as:[program:1]
+error: [FAIL] norm:cases_told / of:2 / not_so:1 / such_as:[proof:10]
+error: [FAIL] norm:equal_told / of:3 / not_so:1 / such_as:[law:14:2]
+error: [FAIL] norm:false_told / of:1 / not_so:1 / such_as:[proof:10]
+error: [FAIL] norm:core_told / of:1 / not_so:1 / such_as:[refusal:9]
+error: [FAIL] norm:unobserved_told / of:1 / not_so:1 / such_as:[interpretation:7:box_crate]
+error: [FAIL] norm:suppose_told / of:1 / not_so:1 / such_as:[assumption:6:box.guess]
+error: [FAIL] norm:clash_told / of:1 / not_so:1 / such_as:[decision:12:one]
+error: [FAIL] norm:run_told / of:3 / not_so:3 / such_as:[told:5:result, run:8, departed:11]
+error: [FAIL] norm:runs_agreed / of:1 / not_so:1 / such_as:[command:11]

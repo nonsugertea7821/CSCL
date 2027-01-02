@@ -1,0 +1,38 @@
+tool, program, law, proof, domain, evaluation, latency = object
+optimization, trial, repository, pattern, cache, input = object
+guess, number, diagnosis, function, trace = object
+
+mutates = morphism(tool, program)
+recommends = morphism(tool, law)
+implies = morphism(law, law)
+equates_to = morphism(law, law)
+vouches = morphism(proof, tool)
+translates = morphism(program, domain)
+alters = morphism(law, evaluation)
+minimizes = morphism(optimization, latency)
+logs = morphism(repository, trial)
+instantiates = morphism(law, pattern)
+discovers = morphism(tool, pattern)
+warrants = morphism(proof, pattern)
+keyed_by = morphism(cache, input)
+equals = morphism(guess, number)
+written_in = morphism(number, law)
+expands = morphism(diagnosis, program)
+replaces = morphism(tool, program)
+stores = morphism(tool, function)
+mines = morphism(tool, trace)
+
+equivalent = law { equates_to(_, law) }
+
+mutation_told = must(tool { mutates(_, program) }[all] : tool { recommends(_, equivalent), vouches(proof, _) })
+translation_told = must(program { mutates(tool, _) }[all] : program { translates(_, domain) })
+rephrase_told = must(law { alters(_, evaluation) }[all] : law { implies(_, equivalent { recommends(tool, _) }) })
+speed_told = must(latency[all] : latency { minimizes(optimization, _) })
+trials_told = must(trial[all] : trial { logs[1](repository, _) })
+pattern_told = must(pattern { instantiates[2..](law, _) }[all] : pattern { discovers(tool, _), warrants(proof, _) })
+cache_told = must(cache[all] : cache { keyed_by(_, input) })
+
+speed_guess = must(guess[all] : guess { equals[0](_, number { written_in(_, law) }) })
+speed_diagnosis = must(diagnosis[all] : diagnosis { expands[0](_, program) })
+mutation_us10296330 = must(tool { replaces(_, program) }[all] : tool { stores[0](_, function) })
+pattern_us9021409 = must(tool { discovers(_, pattern) }[all] : tool { mines[0](_, trace) })

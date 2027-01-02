@@ -1,0 +1,38 @@
+noun tool "tool" with plural
+noun program "program" with plural
+noun law "law" with plural
+noun proof "proof" with plural
+noun domain "domain" with plural
+noun evaluation "evaluation" with plural
+noun latency "latency" with plural_ies
+noun optimization "optimization" with plural
+noun trial "trial" with plural
+noun repository "repositor" with plural_ies
+noun pattern "pattern" with plural
+noun cache "cache" with plural
+noun input "input" with plural
+verb mutates "mutate" s
+verb recommends "recommend" s
+verb equates_to "equate" s before to
+verb implies "impl" ies
+verb vouches "vouch" es before for
+verb translates "translate" s
+verb alters "alter" s
+verb minimizes "minimize" s
+verb logs "log" s
+verb instantiates "instantiate" s
+verb discovers "discover" s
+verb warrants "warrant" s
+verb keyed_by "keyed" done before by
+noun equivalent "equivalent" of law
+noun guess "guess"
+noun number "number" with plural
+noun diagnosis "diagnosis"
+noun function "function" with plural
+verb equals "equal" s
+verb written_in "written" done before in
+verb expands "expand" s
+verb replaces "replace" s
+verb stores "store" s
+noun trace "trace" with plural
+verb mines "mine" s

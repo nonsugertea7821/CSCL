@@ -7,6 +7,7 @@ import Text.Exchange.Order.Mutator
 import Text.Exchange.Order.Noter
 import Text.Exchange.Order.Profiler
 import Text.Exchange.Order.Publisher
+import Text.Exchange.Order.Surveyor
 import Text.Exchange.Order.Tester
 import Text.Exchange.Order.Trier
 import Text.Exchange.Order.Watcher
@@ -55,6 +56,28 @@ def choose (o : Order) : IO UInt32 := do
   | "test", _ => tell #[o.usage "configuration/name file"]
   | "compare", [a, b] => tell (← versionDiff a (o.path a) (o.path b))
   | "compare", _ => tell #[o.usage "version|directory directory"]
+  | "aims", [] => tell (← aims)
+  | "aims", _ => tell #[o.usage ""]
+  | "examples", [] => tell (← examples)
+  | "examples", ["new"] => tell (← exemplify)
+  | "examples", ["trial", out] => tell (← vacuous (o.path out))
+  | "examples", _ => tell #[o.usage "[new]"]
+  | "dependences", [] => tell (← dependences (".." / "library"))
+  | "dependences", [p] => tell (← dependences (o.path p))
+  | "dependences", _ => tell #[o.usage "[library]"]
+  | "surveys", [] => tell (← surveys (".." / "library"))
+  | "surveys", _ => tell #[o.usage ""]
+  | "cases", [] => tell (← casesHeld)
+  | "cases", _ => tell #[o.usage ""]
+  | "shelvings", [] => tell (← shelvings)
+  | "shelvings", _ => tell #[o.usage ""]
+  | "compositions", [] => tell (← compositions "..")
+  | "compositions", _ => tell #[o.usage ""]
+  | "implementations", [] => tell (← implementations)
+  | "implementations", _ => tell #[o.usage ""]
+  | "renamings", [] => tell (← renamings (".." / "library"))
+  | "renamings", [p] => tell (← renamings (o.path p))
+  | "renamings", _ => tell #[o.usage "[library]"]
   | "design", [s, d, w, out] => tell (← design (o.path s) (o.path d) (o.path w) (o.path out).toString none)
   | "design", [s, d, w, out, seen] => tell (← design (o.path s) (o.path d) (o.path w) (o.path out).toString (some (o.path seen)))
   | "design", _ => tell #[o.usage "source words sentences out [seen]"]
@@ -65,7 +88,7 @@ def choose (o : Order) : IO UInt32 := do
   | "read", f :: n :: more => tell (← readOnce (← IO.FS.readFile f) (.mkSimple n) (more.head?.map (·)))
   | "domains", [out] => tell (← rehearse (o.path out))
   | "check", [] => tell (← test (".." / ".cache" / "check"))
-  | _, _ => tell #["[FAIL] command:cscl / commands:[check, commands, compare, cost, design, domain, domains, hear, memory, mutate, new, note, observe, profile, reconcile, test, trial, try, write]"]
+  | _, _ => tell #["[FAIL] command:cscl / commands:[aims, cases, check, commands, compare, compositions, cost, dependences, design, domain, domains, examples, hear, implementations, memory, mutate, new, note, observe, profile, reconcile, renamings, shelvings, surveys, test, trial, try, write]"]
 
 end Cscl
 

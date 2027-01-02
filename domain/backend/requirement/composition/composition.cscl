@@ -1,0 +1,17 @@
+source, line, word, level = object
+relation, law, dictionary = object
+
+stands_in  = morphism(line, source)
+imports    = morphism(line, word)
+follows = morphism(line, line)
+nests      = morphism(word, level)
+repeats    = morphism(word, relation)
+narrows    = morphism(relation, relation)
+interprets = morphism(dictionary, law)
+
+import      = line { imports(_, word) }
+telling     = line { imports[0](_, word) }
+import_told   = import[all] : import { follows[0](_, telling) }
+nesting_told  = word[all] : word { nests[..4](_, level) }
+sequence_told = relation { repeats(word, _) }[all] : relation { narrows(_, relation) }
+dictionary_told = law[all] : law { interprets[1](dictionary, _) }

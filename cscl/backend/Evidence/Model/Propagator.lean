@@ -15,6 +15,17 @@ partial def Target.depth : Target → Nat
   | .said _ _ _ s t => max s.depth t.depth
   | _ => 0
 
+mutual
+/-- Is it told of by something outside of it? -/
+partial def Target.tiedOut (deep : Nat := 0) : Target → Bool
+  | .outer k _ => deep ≤ k
+  | .said .. => true
+  | .con _ ds => ds.any (Dif.tiedOut (deep + 1))
+  | _ => false
+partial def Dif.tiedOut (deep : Nat) : Dif → Bool
+  | .mk _ _ _ t => t.tiedOut deep
+end
+
 /-- The rules laid out by the lines they give a limit to. -/
 def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
   let lines (ds : List Dif) := (ds.filterMap fun (.mk q r u _) => if q.bounds.2.isSome then some (r, u) else none).eraseDups
@@ -42,8 +53,10 @@ def Sight.sorted (b : Sight) (rules : List (Target × List Dif)) : Sight :=
     if c.isEmpty then none else some (c.toArray.qsort (· < ·))
   let reaches := rules.map fun (s, ds) => max 1 (min 3 (max s.depth (ds.foldl (fun m (.mk _ _ _ t) => max m (1 + t.depth)) 0) - 1))
   let needs := rules.map fun (s, _) => (b.told s).filterMap fun (.mk q r u _) => if q.wantsSome && !b.isGiven r then some (r, u) else none
+  let making := rules.map fun (_, ds) => ds.filter fun (.mk q r u t) => q == .some && (match t with | .con .. => true | _ => false) &&
+    !b.isWord t && (b.one.contains (r, u) || b.only t) && !b.numeric t && !t.tiedOut
   let spared := Std.HashSet.ofList (rules.foldr (fun (s, _) more => b.sparedIn s false more) [])
-  { b with limits, spared, needs := needs.toArray, reaches := reaches.toArray, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
+  { b with limits, spared, needs := needs.toArray, making := making.toArray, reaches := reaches.toArray, views := views.toArray, fellows, components := components.toArray.qsort fun x y => x.getD 0 0 < y.getD 0 0 }
 
 /-- The things by what they are; numbers are under no name. One that was taken for another since stays where it was: nothing holds of it. -/
 def PartialModel.sorted (d : PartialModel) : PartialModel :=
@@ -59,16 +72,18 @@ def PartialModel.sorted (d : PartialModel) : PartialModel :=
 they have it, and then they are among these. `since`: only those where something was told since then, or beside which it was. -/
 def Sight.places (b : Sight) (d : PartialModel) (k : Nat) (s : Target) (since : Option Nat := none) (there : Option (Option (Array Nat)) := none) : Array Nat :=
   let all := d.sorts.getD (if b.numeric s then .anonymous else (b.head s)) #[]
-  if let some last := since then
-    let (number, g) := (b.numeric s, (b.head s))
-    match there.getD (d.toldSince last (b.reaches.getD k 1) all.size) with
-    | none => all
-    | some there => if all.size < 4 * there.size then all else there.filter fun i => match d.elements[i]? with | some (.thing n) => !number && n == g | some (.number _) => number | none => false
-  else
   let (few, rarer) := (b.needs.getD k []).foldl (init := (all, false)) fun (few, rarer) x =>
     let l := d.bearing.getD x #[]
     if l.size < few.size then (l, true) else (few, rarer)
-  if rarer then few.qsort (· < ·) else few
+  let fewest := few.size
+  let few (_ : Unit) := if rarer then few.qsort (· < ·) else few
+  if let some last := since then
+    let (number, g) := (b.numeric s, (b.head s))
+    match there.getD (d.toldSince last (b.reaches.getD k 1) all.size) with
+    | none => few ()
+    -- Which of the few are beside what was told since is seen at each: where they are fewer than what is, nothing is gained by going by that.
+    | some there => if (if rarer then fewest else fewest / 4) < there.size then few () else there.filter fun i => match d.elements[i]? with | some (.thing n) => !number && n == g | some (.number _) => number | none => false
+  else few ()
 
 mutual
 /-- Is a thing of this kind for what it does not have? -/
@@ -122,12 +137,13 @@ def Sight.toMerge (b : Sight) (d : PartialModel) (first : Nat) (close late : Boo
     for (_, s, ds) in bound do
       for .mk q r u t in ds do
         if q.bounds.2 != some 1 || !twice.contains (r, u) then continue
-        -- Where many meet, two are one only if something was told of one of them since.
-        if close && besideLimit < here.size && !b.isWord t && !(here.any fun (x, y, j) => x == r && y == u && d.joined < d.toldNear 3 j) then continue
         let ends := here.filter fun (x, y, _) => x == r && y == u
         if ends.size < 2 || b.counts d s i [] != some true then continue
         -- What is one of them only for not having something is so once that is told: as yet it may still come to have it.
-        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => b.counts d t j [i] (!late && b.lacking t) == some true
+        let such (j : Nat) := b.counts d t j [i] (!late && b.lacking t) == some true
+        -- Of the two at least one is such since then: only where there is one are the others looked at.
+        if close && besideLimit < here.size && !b.isWord t && !(ends.any fun (_, _, j) => d.joined < d.toldNear 3 j && such j) then continue
+        let ends := if b.isWord t then ends else ends.filter fun (_, _, j) => such j
         if let x :: ys := ends.toList then
           if let some y := ys.find? fun y => d.sameKind x.2.2 y.2.2 || (d.unify x.2.2 y.2.2).isSome then return some (x.2.2, y.2.2)
   return none
@@ -152,17 +168,6 @@ def Sight.merge (b : Sight) (d : PartialModel) (close : Bool := false) (late : B
       first := 0
       again := false
   return d
-
-mutual
-/-- Is it told of by something outside of it? -/
-partial def Target.tiedOut (deep : Nat := 0) : Target → Bool
-  | .outer k _ => deep ≤ k
-  | .said .. => true
-  | .con _ ds => ds.any (Dif.tiedOut (deep + 1))
-  | _ => false
-partial def Dif.tiedOut (deep : Nat) : Dif → Bool
-  | .mk _ _ _ t => t.tiedOut deep
-end
 
 /-- How many numbers come before what is told of. -/
 partial def Sight.above (b : Sight) (t : Target) : Nat :=
@@ -199,7 +204,7 @@ partial def Sight.construct (b : Sight) (t : Target) (i : Nat) (out : List Nat) 
     | 0, _ => return if q == .no && b.isWord t then d.never i r u else d
     | _, .itself => return d.line r i i
     | _, .outer k _ => return join d (← (i :: out)[k]?)
-    | _, .lit n => let (d, j) := d.number n; return join d j
+    | _, .lit n => let (d, j) := d.exactly n; return join d j
     | _, .said .. => none
     | n, t =>
       -- What is told as an exact number may be built already. A number that is only told of is found by propagation.
@@ -215,7 +220,8 @@ partial def Sight.construct (b : Sight) (t : Target) (i : Nat) (out : List Nat) 
           return ← b.construct t j (i :: out) d branching fresh rules
         if b.isWord t then
           if n ≤ ((d.at' i).filter fun (r', u', _) => r' == r && u' == u).size then return d
-          let (d, j) := if fresh then d.any else d.number 0
+          -- Where there is one only, another rule may tell which: it is left open, or the two would not be one.
+          let (d, j) := if fresh || b.one.contains (r, u) then d.any else d.number 0
           return join d j
         let (ys, d') := (b.solve t (some i :: out.map some)).run d
         -- Not one that it is told to go to in no case: then it is one that is not there yet.
@@ -357,13 +363,11 @@ def Sight.propagateMakingOnce (b : Sight) (rules : List (Target × List Dif)) (d
   -- To look at all once more for each thing that is made would grow with the square of how many are: it is done when nothing is left to make.
   let d := b.propagate rules d (far := false)
   if tries == 0 || most.any (· < d.elements.size) then return .inr { b.propagate rules d with exhausted := tries == 0 }
-  -- What a rule can ever have made is seen from the rule alone.
-  let canMake : Dif → Bool := fun (.mk q r u t) => q == .some && !b.isWord t && !t.tiedOut && (b.one.contains (r, u) || b.only t) && !b.numeric t
   -- Where many can go along the line, it is one of its own that is looked for: there is none yet, neither here nor elsewhere.
   let wanting (d : PartialModel) (i : Nat) : Dif → Bool := fun (.mk _ r u t) => !d.none'.contains (i, r, u) &&
     if b.one.contains (r, u) then !d.taken i r u else ((b.solve t [some i]).run d).1.isEmpty
-  let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, ds), k) =>
-    match ds.filter fun e@(.mk _ r u t) => canMake e && b.fellows.contains (r, u) == late && (match t with | .con .. => true | _ => false) with
+  let asks (late : Bool) := rules.zipIdx.filterMap fun ((s, _), k) =>
+    match (b.making.getD k []).filter fun (.mk _ r u _) => b.fellows.contains (r, u) == late with
     | [] => none | es => some (k, s, es)
   let before := d.sorted
   let mut d := before
@@ -525,6 +529,10 @@ def Sight.branchOn (b : Sight) (rules : List (Target × List Dif)) (d : PartialM
         let next := match there with
           | some (_, _, j) => some (if u then e.line r j i else e.line r i j)
           | none => (if left < tries then one e i out r u t else none).orElse fun _ =>
+            (if d.blocking then (List.range e.elements.size).findSome? fun j => do
+              guard (j != i && !b.fullAt rules e j r !u && !e.none'.contains (i, r, u) && !e.none'.contains (j, r, !u) && b.counts e t j (i :: out) == some true)
+              let e' := if u then e.line r j i else e.line r i j
+              if b.barred rules e' i || b.barred rules e' j then none else some e' else none).orElse fun _ =>
             let (d', j) := e.add (.thing (b.head t))
             b.construct t j (i :: out) (if u then d'.line r j i else d'.line r i j) true (rules := rules)
         if let some e' := next then

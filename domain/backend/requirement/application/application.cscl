@@ -1,0 +1,35 @@
+program, doom, repository, language, library, kernel, processor = object
+document, interpretation, record, quantity, explanation, tool, source = object
+failure, recovery = object
+
+recreates = morphism(program, doom)
+resides_in = morphism(program, repository)
+houses_language = morphism(repository, language)
+draws_on = morphism(program, library)
+bundles = morphism(language, library)
+hosts = morphism(kernel, program)
+executes = morphism(processor, program)
+mentions = morphism(program, kernel)
+edits = morphism(program, document)
+renders = morphism(interpretation, document)
+discusses = morphism(document, record)
+tabulates = morphism(document, quantity)
+recalculates = morphism(program, quantity)
+heard_by = morphism(explanation, tool)
+builds = morphism(source, tool)
+recovers_by = morphism(failure, recovery)
+
+home_repository = repository { houses_language(_, language) }
+doom_apart = program { recreates(_, doom), resides_in[0](_, home_repository) }
+unbundled = library { bundles[0](language, _) }
+doom_elsewhere = doom_apart { resides_in(_, repository), draws_on[0](_, unbundled) }
+doom_carried = doom_apart { hosts[2..](kernel, _), executes[2..](processor, _), mentions[0](_, kernel) }
+spreadsheet = document { tabulates(_, quantity) }
+
+scale_told = must(program[1..] : doom_elsewhere)
+breadth_told = must(program[1..] : doom_carried)
+editor_told = must(program[1..] : program { edits(_, document { renders[2..](interpretation, _), discusses(_, record) }) })
+spreadsheet_told = must(program[1..] : program { edits(_, spreadsheet), recalculates(_, quantity { tabulates(spreadsheet, _) }) })
+free_text = must(explanation[all] : explanation { heard_by(tool) })
+self_built = must(tool[all] : tool { builds(source, _) })
+failure_told = must(failure[all] : failure { recovers_by(_, recovery) })

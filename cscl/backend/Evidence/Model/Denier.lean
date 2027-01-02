@@ -89,7 +89,7 @@ def Book.against (b : Book) (s : Statement) : List Target :=
 
 /-- The same model with every number one later. -/
 def PartialModel.later (d : PartialModel) : PartialModel :=
-  { d with elements := d.elements.map fun | .number n => .number (n + 1) | s => s }
+  { d with elements := d.elements.map (fun | .number n => .number (n + 1) | s => s), numbers := {}, kept := 0 }
 
 /-- The same model with one line going to another number. -/
 def PartialModel.moved (d : PartialModel) (b : Book) : List PartialModel :=

@@ -1,6 +1,8 @@
 import Text.Domain.Orderer
+import Text.Domain.Renamer
 import Evidence.Model.Observer
 import Text.Exchange.Request.Explainer
+import Text.Exchange.Request.Inductor
 import Text.Refusal.Breaker
 import Text.Refusal.Mirror
 import Text.Exchange.Request.Asker
@@ -23,14 +25,34 @@ namespace Cscl
 
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? : command
+  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" staged")? (&" laws")? (&" settle")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
   casesPlaced (cs.getElems.map (·.getString)) (ds.getElems.map (·.getString))
 
+/-- Holds where the domains that describe the language stand against the layout; first those whose laws are held against facts. -/
+elab "#shelves " cs:str,* &" beside " ds:str,* : command =>
+  shelvesHeld ((cs.getElems.map (true, ·.getString)) ++ ds.getElems.map (false, ·.getString))
+
+/-- Holds what was seen, as it stands in a file, against the norms in a directory. -/
+elab "#facts " f:str " by " d:str : command => do
+  factsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
+
+/-- Holds the examples that stand in a file, each on a line, against the laws in a directory. -/
+elab "#examples " f:str " by " d:str : command => do
+  let lines := (← IO.FS.lines f.getString).filter (!·.isEmpty)
+  let (book, rules) ← normsAt d.getString
+  let started ← allocations
+  examplesHeld d.getString book rules lines
+  logInfo m!"[COST] of:examples / allocations:{(← allocations) - started} / words:{rules.size}"
+
+/-- Holds the laws that stand in a file, each on a line, against the norms in a directory. -/
+elab "#renamings " f:str " by " d:str : command => do
+  renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
+
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[staged%$staged]? $[laws%$laws]? $[settle%$settle]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -68,7 +90,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
           let file := if sources.size > 1 || texts.size > 1 then s!"file:{path} / " else ""
           let stmts ← readSigned text path `shape_stmt
           for (s, l) in stmts do
-            try withRef p <| shape' s catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
+            try withRef p <| shape' s (stmts.map (·.1)) catch e => logErrorAt p m!"{file}line:{l} / {e.toMessageData}"
           for (names, l) in ← lateImports (stmts.map fun (s, l) => (s, l)) do
             logErrorAt p m!"{file}line:{l} / [FAIL] code:import_after_own / names:[{names}] / wanted:front_of_file"
           for n in commentLines (← sign "remark") text do
@@ -166,7 +188,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         | some (n, _) => pure s!"yes / size:{n}"
         | none => if b.satisfiable facts then pure "yes" else
           -- Of which no case was found, taken for itself: there the others may leave no room.
-          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject).isNone
+          let none' := facts.filter fun r => !b.anyNumber r.what.subject && (b.modelFor facts r.what.subject (b.toldByLaws r.name facts)).isNone
           pure s!"unknown / no_case_of:{names none'}"
       logInfo m!"[INFO] facts:{facts.size} / hold_together:{found}{if w.isSome then "" else supposing}"
     let asked : Array (TSyntax `str) := (qs.map (·.getElems)).getD #[]
@@ -178,36 +200,43 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
     let left ← IO.mkRef refutingAtMost.2
     let mut refused : Array (Nat × Statement) := #[]
     let mut tried : Array Name := #[]
+    -- A number that is written is a word from then on: all is read before it is laid out what the words stand for.
     let mut count := 0
+    let mut read' : Array (TSyntax `str × Nat × Statement) := #[]
     for f in seen do
       for (s, _) in ← readSigned f.getString "fit" `shape_said do
         count := count + 1
-        try (refused, tried) ← withRef f <| do
-          let s ← shapeSaid s
-          let b : Book := entries.getState (← getEnv)
-          let text := match b.say s with | .ok t => t | .error m => m
-          let whole := b.seen s
-          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
-          else
-            let broken := b.breaks facts whole s
-            -- The domain in which numbers are written is no other one to speak of. Where only its laws do not hold in the case that comes nearest, it is
-            -- held against the first of the others without which there is one. How many there can be is seldom what was meant: that is asked last.
-            -- Of many that are only counted, no one asks what each is held against: to try all laws for each would grow with both.
-            let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
-            let (limits, own) := (facts.filter fun r => !writing.contains r.name.getPrefix).partition fun r => (b.flat r.what.says).2.any fun (.mk q ..) => q.bounds.2.isSome
-            let others := own ++ limits
-            let (ns, itself) := match broken with | some (ns, itself, _) => (ns, itself) | none => ([], false)
-            let named := ns.filter fun n => !writing.contains n.getPrefix
-            let named := if !named.isEmpty || (ns.isEmpty && itself) then named else if review.isNone && 1 < seen.size then ns else
-              match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
-            let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
-            let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
-            -- That none was found is told apart from that there is none: the second is proved.
-            let proof ← refutation left facts whole
-            let told := match proof with | some rs => s!"no_case{against} / proved_by:{names rs}" | none => s!"no_case_found{against}"
-            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:{told}"
-            return (refused.push (count, s), tried ++ named.toArray)
-        catch e => logErrorAt f e.toMessageData
+        try read' := read'.push (f, count, ← withRef f (shapeSaid s)) catch e => logErrorAt f e.toMessageData
+    let b : Book := entries.getState (← getEnv)
+    let mut observer := b.observer facts
+    for (f, place, s) in read' do
+      let (found, next) := observer.fits s
+      observer := next
+      let observed := next
+      try (refused, tried) ← withRef f <| do
+        let text := match b.say s with | .ok t => t | .error m => m
+        let whole := b.seen s
+        if found then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
+        else
+          let broken := observed.breaks s
+          -- The domain in which numbers are written is no other one to speak of. Where only its laws do not hold in the case that comes nearest, it is
+          -- held against the first of the others without which there is one. How many there can be is seldom what was meant: that is asked last.
+          -- Of many that are only counted, no one asks what each is held against: to try all laws for each would grow with both.
+          let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
+          let (limits, own) := (facts.filter fun r => !writing.contains r.name.getPrefix).partition fun r => (b.flat r.what.says).2.any fun (.mk q ..) => q.bounds.2.isSome
+          let others := own ++ limits
+          let (ns, itself) := match broken with | some (ns, itself, _) => (ns, itself) | none => ([], false)
+          let named := ns.filter fun n => !writing.contains n.getPrefix
+          let named := if !named.isEmpty || (ns.isEmpty && itself) then named else if review.isNone && 1 < seen.size then ns else
+            match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
+          let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
+          let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
+          -- That none was found is told apart from that there is none: the second is proved.
+          let proof ← refutation left facts whole
+          let told := match proof with | some rs => s!"no_case{against} / proved_by:{names rs}" | none => s!"no_case_found{against}"
+          logErrorAt f m!"[FAIL] fits:\"{text}\" / code:{told}"
+          return (refused.push (place, s), tried ++ named.toArray)
+      catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
     if review.isSome then
       let env ← getEnv
@@ -238,18 +267,32 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         try found ← withRef y <| do reasons (← shapeSaid s) found
         catch e => logErrorAt y e.toMessageData
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
+    if settle.isSome then if let some f := files.back? then withRef p <| settleNorms facts ((records.getState (← getEnv)).filter fun r => r.what.norm && f.claims.contains r.name)
+    if laws.isSome then if let some f := files.back? then withRef p <| tellLaws (space ++ .mkSimple f.name)
     if let (some w, some ms, some o) := (w, ms, o) then
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
         let before ← allocations
         let ms ← ms.mapM known
         unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
-        let (bytes, model, facts) ← bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
-        let (granted, unborne) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! (ms.extract 4 ms.size)
+        if staged.isSome then equivalenceCheck (← known w) ms[0]! ms[1]! ms[2]! else
+        let (wanted, roles) := (← known w, some (ms[0]!, ms[1]!, ms[2]!))
+        -- In stages first: that all laws hold is then seen by the kernel, part by part. What is not seen so, or not told, is looked at in one model of the whole.
+        let inStages ← speculativelyStaged (← known w) ms[0]! ms[1]! ms[2]! ms[3]? fun model facts bytes => certify wanted model facts roles bytes
+        let (bytes, model, facts) ← match inStages with
+          | some (told, _) => pure told
+          | none => bytesOf (← known w) ms[0]! ms[1]! ms[2]! ms[3]?
+        let (granted, unborne, supposedAtOnce) ← grantedIn (← known w) ms[0]! ms[1]! ms[2]! facts model (ms.extract 4 ms.size) (inStages.elim #[] fun (_, _, _, _, stages) => stages)
         unless unborne.isEmpty do throwError "[FAIL] word:{w.getId} / code:not_borne_out / of:[{", ".intercalate (unborne.toList.map (·.said))}]"
-        let allocated := (← allocations) - before
+        let allocated := (← allocations) - before - (inStages.elim 0 fun (_, _, _, spent, _) => spent)
         -- The kernel looks at all of it once more: only what it bears out is written.
-        let (left, vacuous) ← certify (← known w) model facts (some (ms[0]!, ms[1]!, ms[2]!)) bytes
+        let (left, vacuous, atOnce) ← match inStages with
+          | some (_, seen, _) => pure seen
+          | none => certify (← known w) model facts roles bytes
+        -- The theorems by which a law is what the kernel has run, in both directions.
+        let borne := (← getEnv).constants.map₂.foldl (init := ({} : NameSet)) fun s n c =>
+          if n.getPrefix != .anonymous && (`Cscl.Certified).isPrefixOf n && n.getString!.startsWith "law_" then (c.type.iff?.bind (·.1.constName?)).elim s s.insert else s
+        let equated := (facts.filter fun f => borne.contains f.name).size
         if faulty.isSome then refusals (← known w) model facts (ms[0]!, ms[1]!, ms[2]!) bytes
         IO.FS.writeBinFile o.getString ⟨bytes.map (·.1.toUInt8)⟩
         let supposing := if granted.isEmpty then "" else s!" / assumptions:[{", ".intercalate (granted.toList.map (·.said))}]"
@@ -259,7 +302,9 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
         logInfo m!"[OK] word:{w.getId} / bytes:{bytes.size} / determined:yes{without}{supposing}"
         logInfo m!"[INFO] word:{w.getId} / allocations:{allocated}"
         let without := if left.isEmpty then "" else s!" / uncertified:[{", ".intercalate (left.toList.map (·.said))}]"
-        logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / vacuous:{vacuous.size}{without}"
+        logInfo m!"[INFO] word:{w.getId} / certified_laws:{facts.size - left.size} / equated:{equated} / vacuous:{vacuous.size}{without}"
+        -- What the bytes rest on is found in models that are built as that of the bytes was.
+        logInfo m!"[INFO] word:{w.getId} / evaluated_for:[bytes, assumptions, certified_laws] / bytes_at_once:[{inStages.elim bytes.size fun (_, _, most, _) => most}, {inStages.elim bytes.size fun (_, _, most, _) => max most supposedAtOnce}, {atOnce}] / divided_from:{2 * Decide.bytesAtOnce}"
         -- What the file rests on, for whoever gets it: the libraries, what is not promised, what is taken for granted, and what no one has tried.
         if let (some l, some ds) := (laid, domains) then
           let some reading := l.book.entry? (space ++ `interpretation) | throwError "[FAIL] file:layout.cscl / code:no_word / wanted:interpretation"
@@ -276,7 +321,7 @@ elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
     inside space
     let size := (words.getState (← getEnv)).size
     setEnv env
-    let kind := if w.isSome then "write" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if ls.isSome then "list" else if twice then "read_twice" else "read"
+    let kind := if w.isSome then "write" else if settle.isSome then "settle" else if rc.isSome then (if twice then "reconcile_twice" else "reconcile") else if ys.isSome then "why" else if fs.isSome then "fit" else if qs.isSome then "ask" else if ls.isSome then "list" else if twice then "read_twice" else "read"
     logInfoAt p m!"[COST] of:{kind} / allocations:{(← allocations) - started} / words:{size}"
   | _ => throwUnsupportedSyntax
 

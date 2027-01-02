@@ -1,0 +1,38 @@
+noun program "program" with plural
+noun doom "Doom" with plural
+noun repository "repositor" with plural_ies
+noun language "language" with plural
+noun library "library" with plural
+noun kernel "kernel" with plural
+noun processor "processor" with plural
+noun document "document" with plural
+noun interpretation "interpretation" with plural
+noun record "record" with plural
+noun quantity "quantit" with plural_ies
+noun explanation "explanation" with plural
+noun tool "tool" with plural
+noun source "source" with plural
+noun failure "failure" with plural
+noun recovery "recovery"
+verb recreates "recreate" s
+verb resides_in "reside" s before in
+verb houses_language "accommodate" s
+verb draws_on "draw" s before on
+verb bundles "bundle" s
+verb hosts "host" s
+verb executes "execute" s
+verb mentions "mention" s
+verb edits "edit" s
+verb renders "render" s
+verb discusses "discuss" es
+verb tabulates "tabulate" s
+verb recalculates "recalculate" s
+verb heard_by "heard" done before by
+verb builds "build" s
+verb recovers_by "recover" s before by
+noun home_repository "home" of repository
+noun doom_apart "standalone" of program
+noun unbundled "unbundled" of library
+noun doom_elsewhere "self-contained" of doom_apart
+noun doom_carried "portable" of doom_apart
+noun spreadsheet "tabular" of document

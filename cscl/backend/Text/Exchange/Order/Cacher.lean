@@ -27,7 +27,7 @@ def joinedInputs (parts : List String) : String := String.join (parts.map fun s 
 
 /-- A file is there whole or not at all, whoever else lays it down. -/
 def atomicWrite (file : System.FilePath) (bytes : ByteArray) : IO Unit := do
-  let new := file.addExtension s!"{← IO.monoNanosNow}_{← IO.Process.getPID}"
+  let new := file.addExtension s!"{← IO.Process.getPID}_{(← IO.getRandomBytes 8).toUInt64LE!}"
   IO.FS.writeBinFile new bytes
   IO.FS.rename new file
 
@@ -35,17 +35,44 @@ def atomicWrite (file : System.FilePath) (bytes : ByteArray) : IO Unit := do
 def cacheable (lines : Array String) : Bool :=
   !lines.any fun l => ["ended_by_the_system", "INTERNAL PANIC", "uncaught exception", "Stack overflow", "(error code: "].any fun w => (l.splitOn w).length > 1
 
-/-- `of`: all the answer is made of but the backend, as one text. `out`: the file that is written with it, if there is one; it is kept as well. -/
-def memoized (of : String) (out : Option System.FilePath) (make : IO (Array String)) : IO (Array String) := do
+/-- Where a check has it laid down which costs are those of its own answers; none outside of a check. -/
+initialize ledgerRef : IO.Ref (Option System.FilePath) ← IO.mkRef none
+def ledgerVariable : String := "CSCL_LEDGER"
+/-- A process that was started by a check is told of it by its environment. -/
+def ledger : IO (Option System.FilePath) := do match ← ledgerRef.get with
+  | some f => return some f
+  | none => return (← IO.getEnv ledgerVariable).map System.FilePath.mk
+def setLedger (dir : System.FilePath) : IO Unit := do
+  IO.FS.createDirAll dir
+  ledgerRef.set (some (← IO.FS.realPath dir))
+
+/-- What it took to read a source is kept under this name. -/
+def costName (text : String) : String := s!"{hash text}.cost"
+/-- The answer rests on what was read at these costs, now or before. -/
+def charge (names : List String) : IO Unit := do
+  if let some dir := ← ledger then for n in names do IO.FS.writeFile (dir / n) ""
+/-- The costs of all that the answers of this check rest on. Those of what was only tried, by whomever, are not among them. -/
+def charged : IO (Array System.FilePath) := do
+  let some dir := ← ledger | return #[]
+  let cacheDir ← cacheDir
+  let names : Array String := (← dir.readDir).map (·.fileName)
+  return (names.qsort (· < ·)).map fun (n : String) => cacheDir / n
+
+/-- `of`: all the answer is made of but the backend, as one text. `out`: the file that is written with it, if there is one; it is kept as well.
+`make` gives with the answer the names of the costs it was read at: they are kept with it, and are charged again each time it is given. -/
+def memoized (of : String) (out : Option System.FilePath) (make : IO (Array String × List String)) : IO (Array String) := do
   let cacheDir ← cacheDir
   IO.FS.createDirAll cacheDir
   let one := s!"answer_{hash of}"
-  let (lines, written) := (cacheDir / s!"{one}.txt", cacheDir / s!"{one}.out")
+  let (lines, written, costs) := (cacheDir / s!"{one}.txt", cacheDir / s!"{one}.out", cacheDir / s!"{one}.costs")
   if ← lines.pathExists then
+    charge (← IO.FS.lines costs).toList
     if let some f := out then if ← written.pathExists then IO.FS.writeBinFile f (← IO.FS.readBinFile written)
     return ← IO.FS.lines lines
-  let said ← make
+  let (said, names) ← make
+  charge names
   if cacheable said then
+    atomicWrite costs (String.join (names.map (· ++ "\n"))).toUTF8
     if let some f := out then if ← f.pathExists then atomicWrite written (← IO.FS.readBinFile f)
     -- The lines come last: where they are, all is there.
     atomicWrite lines (String.join (said.toList.map (· ++ "\n"))).toUTF8

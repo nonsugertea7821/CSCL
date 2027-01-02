@@ -1,0 +1,4 @@
+accepts = variable.takes(execution.execution, variable.variable)
+produces = variable.yields(execution.execution, variable.variable)
+input_1 = execution.execution { execution.is_fed(_, bits.bits) }[all] : execution.execution { accepts(_, variable.variable { variable_bits.shows(_, bits.bits { execution.is_fed(_execution.execution, _) }) }) }
+result_1 = execution.execution { execution.exits_with(_, bits.bits) }[all] : execution.execution { produces(_, variable.variable { variable_bits.shows(_, bits.bits { execution.exits_with(_execution.execution, _) }) }) }

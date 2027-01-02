@@ -1,0 +1,4 @@
+accepts = variable.takes(cpu.step, variable.variable)
+produces = variable.yields(cpu.step, variable.variable)
+input_1 = cpu.step { cpu.fed(_, bits.bits) }[all] : cpu.step { accepts(_, variable.variable { variable_bits.shows(_, bits.bits { cpu.fed(_cpu.step, _) }) }) }
+result_1 = cpu.step { cpu.leads(_, bits.bits) }[all] : cpu.step { produces(_, variable.variable { variable_bits.shows(_, bits.bits { cpu.leads(_cpu.step, _) }) }) }

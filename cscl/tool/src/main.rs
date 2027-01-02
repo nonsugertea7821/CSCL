@@ -4,6 +4,7 @@ mod guard;
 mod line;
 mod naming;
 mod parts;
+mod review;
 mod turn;
 use line::line;
 use serde_json::{json, Value};
@@ -125,6 +126,9 @@ fn check(root: &Path, transcript: &str) -> Vec<String> {
     bad
 }
 
+/// So often at most is a turn sent back to have its change reviewed or mended.
+const ROUNDS: u64 = 8;
+
 fn out(event: &str, context: String) {
     println!("{}", json!({"hookSpecificOutput": {"hookEventName": event, "additionalContext": context}}));
 }
@@ -162,10 +166,20 @@ fn understated(root: &Path) -> Option<(&'static str, &'static str)> {
     if headers.is_empty() || !there(base) {
         return None;
     }
-    ["library", "domain/backend/layout"].into_iter().filter(|p| !git(root, &["diff", "--name-only", base, "HEAD", "--", p]).is_empty()).find_map(|p| {
+    ["library", "domain/backend/requirement/layout"].into_iter().filter(|p| !git(root, &["diff", "--name-only", base, "HEAD", "--", p]).is_empty()).find_map(|p| {
         let found = run(root, "sh", &["cscl/run.sh", "compare", base, p]).1;
         guard::understated(&headers, &found).map(|k| (p, k))
     })
+}
+
+/// The questions on what stands otherwise than in the tree: each with what was answered to it, if it was.
+fn reviewed(root: &Path, tree0: &str, transcript: &str) -> Vec<(String, Option<(Vec<review::Finding>, usize)>)> {
+    let canon = read(&root.join(CANON));
+    let change = git(root, &["diff", "--no-color", "-M", "-U2", tree0, &tree(root)]);
+    review::questions(&canon, &change).into_iter().map(|q| {
+        let found = naming::answer(transcript, &q).and_then(|a| review::findings(&q, &a, &canon));
+        (q, found)
+    }).collect()
 }
 
 fn hook() -> i32 {
@@ -222,6 +236,23 @@ fn hook() -> i32 {
                 }
                 return 0;
             }
+            // A session that began before the agent was there does not know it: there another is given its name as the whole prompt.
+            if ["/tool_input/subagent_type", "/tool_input/prompt"].iter().any(|p| d.pointer(p).and_then(|x| x.as_str()) == Some(review::REVIEWER)) {
+                // It is shown the canon and the change alone: the one who made the change has no word in it.
+                let st = load();
+                let asked = st["tree"].as_str().and_then(|t| reviewed(&root, t, &transcript()).into_iter().find(|(_, a)| a.is_none()));
+                match asked {
+                    None => deny(line("INFO", &[("hook", "canon"), ("to_ask", "0")])),
+                    Some((q, _)) => {
+                        let mut input = d["tool_input"].clone();
+                        input["prompt"] = json!(q);
+                        input["model"] = json!("haiku");
+                        input["run_in_background"] = json!(false);
+                        println!("{}", json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": input}}));
+                    }
+                }
+                return 0;
+            }
             // The person lifts this by laying down the file.
             let lifted = root.join(".claude/shared_write_released").exists();
             if let Some(what) = guard::denied(c).filter(|_| !lifted) {
@@ -257,9 +288,40 @@ fn hook() -> i32 {
                 save(&st);
                 return block(line("FAIL", &[("hook", "Stop"), ("code", "ends_by_asking"), ("if_settled", "do the work now"), ("if_only_the_person_can_decide", "ask again")]));
             }
+            // What the turn changed is held against the canon by another than who changed it. What it finds is mended, or else the person is told.
+            let now = tree(&root);
+            let asked = if now == tree0 { vec![] } else { reviewed(&root, &tree0, &transcript()) };
+            let open = asked.iter().filter(|(_, a)| a.is_none()).count();
+            let standing: Vec<&review::Finding> = asked.iter().filter_map(|(_, a)| a.as_ref()).flat_map(|(f, _)| f).collect();
+            let kept: Vec<String> = standing.iter().filter(|f| !review::admitted(f, &say)).map(|f| review::told(f)).collect();
+            let rounds = st["reviews"].as_u64().unwrap_or(0);
+            if (open > 0 || !kept.is_empty()) && rounds < ROUNDS {
+                st["reviews"] = json!(rounds + 1);
+                save(&st);
+                let mut t = vec![];
+                if open > 0 {
+                    t.push(line("FAIL", &[("hook", "Stop"), ("code", "not_reviewed"), ("to_ask", &open.to_string()), ("run_agent", review::REVIEWER)]));
+                }
+                if !kept.is_empty() {
+                    t.push(line("FAIL", &[("hook", "Stop"), ("code", "breaks_the_canon"), ("mend", "the change"), ("or_tell_the_person", "norm, file and why it stays")]));
+                    t.extend(kept);
+                }
+                return block(t.join("\n"));
+            }
+            // Shown to the person by the tool itself, whatever the turn says of it.
+            let show = || {
+                let mut t: Vec<String> = standing.iter().map(|f| review::told(f)).collect();
+                if open > 0 {
+                    t.push(line("WARN", &[("hook", "canon"), ("code", "not_reviewed"), ("to_ask", &open.to_string())]));
+                }
+                if !t.is_empty() {
+                    println!("{}", json!({"systemMessage": t.join("\n")}));
+                }
+            };
             // Sent back at most three times a turn, so that a turn can end.
             let n = st["blocks"].as_u64().unwrap_or(0);
             if n >= 3 {
+                show();
                 return 0;
             }
             let mut again = |reason: String| {
@@ -267,7 +329,6 @@ fn hook() -> i32 {
                 save(&st);
                 block(reason)
             };
-            let now = tree(&root);
             let before = (load()["interpretation"].as_u64().unwrap_or(0) as usize, load()["report"].as_u64().unwrap_or(0) as usize);
             let owed = turn::owed(&turn::last(&transcript()), now != tree0, before, kinds(&root));
             if !owed.is_empty() {
@@ -282,6 +343,7 @@ fn hook() -> i32 {
             }
             st["open"] = json!(false);
             save(&st);
+            show();
         }
         _ => {}
     }
