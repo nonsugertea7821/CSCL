@@ -57,6 +57,68 @@ fn questions_of(canon: &str, diff: &str, most: usize) -> Vec<String> {
     all.into_iter().map(|c| format!("{QUESTION}\n=== canon\n{canon}\n=== change\n{c}")).collect()
 }
 
+const ROLES: &str = include_str!("role.txt");
+/// So many lines that speak of a relation tell enough of what it is.
+const SHOWN: usize = 9;
+
+/// A relation that the change says to lead to an input, or to a result, with where that is said.
+#[derive(Debug, PartialEq, Clone)]
+pub struct Role {
+    pub relation: String,
+    pub input: bool,
+    file: String,
+    quoted: String,
+}
+
+/// The roles that added lines give, in an interpretation: that what a relation leads to is shown by a variable which the same event takes, or yields.
+/// By which two relations that is told, the dictionary says.
+pub fn roles(dictionary: &str, diff: &str, source: &dyn Fn(&str) -> String) -> Vec<Role> {
+    let told = Regex::new(r"(?m)^role (input|result) by (\S+)$").unwrap();
+    let genera: Vec<(&str, bool)> = told.captures_iter(dictionary).map(|c| (c.get(2).unwrap().as_str(), &c[1] == "input")).collect();
+    let genus = Regex::new(r"(?m)^(\w+)\s*=\s*([\w.]+)\(").unwrap();
+    let declared = Regex::new(r"^\w+\s*=\s*([\w.]+) \{ ([\w.]+)\(_, [\w.]+\) \}\[all\] : ([\w.]+) \{ (\w+)\(_, ").unwrap();
+    let (mut file, mut out): (String, Vec<Role>) = (String::new(), vec![]);
+    for l in diff.lines() {
+        if let Some(f) = l.strip_prefix("+++ b/") {
+            file = f.into();
+        } else if let Some(c) = l.strip_prefix('+').filter(|_| file.starts_with("library/") && file.ends_with(".cscl")).and_then(|l| declared.captures(l)) {
+            let of = source(&file);
+            let role = genus.captures_iter(&of).find(|g| g[1] == c[4]).and_then(|g| genera.iter().find(|(n, _)| *n == &g[2]).map(|(_, i)| *i));
+            if let Some(input) = role.filter(|_| c[1] == c[3]) {
+                out.push(Role { relation: c[2].into(), input, file: file.clone(), quoted: plain(&l[1..]) });
+            }
+        }
+    }
+    out
+}
+
+/// Asks of each relation by itself what it leads to. That something is said of it already, and what, is not shown: what is answered is held against that here.
+pub fn role_question(roles: &[Role], lines: &dyn Fn(&str) -> String) -> Option<String> {
+    let of: Vec<String> = roles.iter().enumerate().map(|(i, r)| {
+        let (domain, name) = r.relation.rsplit_once('.').unwrap_or(("", &r.relation));
+        let speaks = Regex::new(&format!(r"(^|[^\w.]){}\b", regex::escape(name))).unwrap();
+        let shown: Vec<String> = lines(domain).lines().filter(|l| speaks.is_match(l)).take(SHOWN).map(String::from).collect();
+        format!("\n{}: {name}\n{}\n", i + 1, shown.join("\n"))
+    }).collect();
+    (!of.is_empty()).then(|| format!("{ROLES}{}", of.concat()))
+}
+
+/// Where what is said of a relation is the opposite of what was answered of it. None if not all of them were answered.
+pub fn role_findings(roles: &[Role], answer: &str) -> Option<Vec<Finding>> {
+    let mut out = vec![];
+    for (i, r) in roles.iter().enumerate() {
+        let a = answer.lines().filter_map(|l| l.trim().split_once(':')).find(|(n, _)| n.trim().parse() == Ok(i + 1)).map(|(_, a)| plain(a))?;
+        if !["before", "after", "neither"].contains(&a.as_str()) {
+            return None;
+        }
+        if a == if r.input { "after" } else { "before" } {
+            let (said, found) = if r.input { ("an input", "what comes of the event") } else { ("a result", "what is settled before the event") };
+            out.push(Finding { norm: "one_concept".into(), file: r.file.clone(), quoted: r.quoted.clone(), reason: format!("{} is said to lead to {said}; by its own lines alone it leads to {found}", r.relation) });
+        }
+    }
+    Some(out)
+}
+
 fn plain(l: &str) -> String {
     l.trim().trim_matches('`').split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -85,7 +147,7 @@ pub fn findings(question: &str, answer: &str, canon: &str) -> Option<(Vec<Findin
 }
 
 pub fn told(f: &Finding) -> String {
-    line("FAIL", &[("hook", "canon"), ("norm", &f.norm), ("file", &f.file), ("line", &format!("{:?}", f.quoted)), ("reason", &format!("{:?}", f.reason))])
+    line("FAIL", &[("hook", "canon"), ("norm", &f.norm), ("file", &f.file), ("line", &f.quoted), ("reason", &f.reason)])
 }
 
 /// Is the person told of it in what the turn ends with?
@@ -127,5 +189,22 @@ mod tests {
     fn what_stays_is_told() {
         let f = Finding { norm: "one_word".into(), file: "library/x.cscl".into(), quoted: "a".into(), reason: "b".into() };
         assert!(admitted(&f, "`one_word`: x.cscl は残した") && !admitted(&f, "すべて済んだ"));
+    }
+
+    const DICTIONARY: &str = "tie object to X\nrole input by variable.takes\nrole result by variable.yields\n";
+    const ROLED: &str = "+++ b/library/v/i.cscl\n+accepts = variable.takes(e.run, variable.variable)\n+input_1 = e.run { e.exits(_, b.bits) }[all] : e.run { accepts(_, v.v { shows(_, b.bits) }) }\n+result_1 = e.run { e.ends(_, b.bits) }[all] : e.run { makes(_, v.v { shows(_, b.bits) }) }\n+one = e.run { e.ends(_, b.bits) }[all] : e.run { other(_, b.bits) }";
+
+    #[test]
+    fn what_role_is_given() {
+        let source = |_: &str| "accepts = variable.takes(e.run, variable.variable)\nmakes = variable.yields(e.run, variable.variable)\nother = morphism(e.run, b.bits)\n".to_string();
+        let r = roles(DICTIONARY, ROLED, &source);
+        assert_eq!(r.iter().map(|r| (r.relation.as_str(), r.input)).collect::<Vec<_>>(), [("e.exits", true), ("e.ends", false)]);
+        let q = role_question(&r, &|d| format!("exits, ends = morphism({d}, bits)\nexitsnot = object")).unwrap();
+        // Nothing of what was declared is shown.
+        assert!(q.contains("\n1: exits\n") && q.contains("\n2: ends\n") && !q.contains("exitsnot") && !q.contains("accepts") && !q.contains("input_1"));
+        assert_eq!(role_findings(&r, "1: after\n2: after").map(|f| f.len()), Some(1));
+        assert_eq!(role_findings(&r, "1: neither\n2: before").map(|f| f[0].quoted.starts_with("result_1")), Some(true));
+        assert_eq!(role_findings(&r, "1: before"), None);
+        assert!(role_question(&[], &|_| String::new()).is_none());
     }
 }

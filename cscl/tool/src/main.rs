@@ -176,10 +176,17 @@ fn understated(root: &Path) -> Option<(&'static str, &'static str)> {
 fn reviewed(root: &Path, tree0: &str, transcript: &str) -> Vec<(String, Option<(Vec<review::Finding>, usize)>)> {
     let canon = read(&root.join(CANON));
     let change = git(root, &["diff", "--no-color", "-M", "-U2", tree0, &tree(root)]);
-    review::questions(&canon, &change).into_iter().map(|q| {
+    let mut all: Vec<_> = review::questions(&canon, &change).into_iter().map(|q| {
         let found = naming::answer(transcript, &q).and_then(|a| review::findings(&q, &a, &canon));
         (q, found)
-    }).collect()
+    }).collect();
+    let roles = review::roles(&read(&root.join("cscl/dict/lean.cscl")), &change, &|f| read(&root.join(f)));
+    let domain = |d: &str| git(root, &["ls-files", "-co", "--exclude-standard", "--", &format!(":(glob)library/**/{d}/*.cscl")]).lines().map(|f| read(&root.join(f))).collect::<String>();
+    if let Some(q) = review::role_question(&roles, &domain) {
+        let found = naming::answer(transcript, &q).and_then(|a| review::role_findings(&roles, &a)).map(|f| (f, 0));
+        all.push((q, found));
+    }
+    all
 }
 
 fn hook() -> i32 {

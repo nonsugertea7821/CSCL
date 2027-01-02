@@ -1,4 +1,5 @@
 accepts = variable.takes(storage.write, variable.variable)
+produces = variable.yields(storage.write, variable.variable)
 receives = variable.takes(storage.read, variable.variable)
 shows = morphism(variable.variable, storage.content)
 refers_to = morphism(variable.variable, storage.cell)
@@ -9,6 +10,6 @@ one_shown_2 = variable.variable[all] : variable.variable { refers_to[..1](_, sto
 one_shown_3 = variable.variable[all] : variable.variable { names[..1](_, storage.address) }
 one_shown_4 = variable.variable[all] : variable.variable { dates[..1](_, storage.moment) }
 input_1 = storage.write { storage.stores(_, storage.content) }[all] : storage.write { accepts(_, variable.variable { shows(_, storage.content { storage.stores(_storage.write, _) }) }) }
-input_2 = storage.write { storage.fills(_, storage.cell) }[all] : storage.write { accepts(_, variable.variable { refers_to(_, storage.cell { storage.fills(_storage.write, _) }) }) }
-input_3 = storage.read { storage.asks_for(_, storage.address) }[all] : storage.read { receives(_, variable.variable { names(_, storage.address { storage.asks_for(_storage.read, _) }) }) }
-input_4 = storage.read { storage.happens_at(_, storage.moment) }[all] : storage.read { receives(_, variable.variable { dates(_, storage.moment { storage.happens_at(_storage.read, _) }) }) }
+input_2 = storage.read { storage.asks_for(_, storage.address) }[all] : storage.read { receives(_, variable.variable { names(_, storage.address { storage.asks_for(_storage.read, _) }) }) }
+input_3 = storage.read { storage.happens_at(_, storage.moment) }[all] : storage.read { receives(_, variable.variable { dates(_, storage.moment { storage.happens_at(_storage.read, _) }) }) }
+result_1 = storage.write { storage.fills(_, storage.cell) }[all] : storage.write { produces(_, variable.variable { refers_to(_, storage.cell { storage.fills(_storage.write, _) }) }) }
