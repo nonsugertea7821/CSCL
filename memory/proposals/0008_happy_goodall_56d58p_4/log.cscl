@@ -20,3 +20,5 @@ relocation_wanted = interpretation { because(relocation_seen), saying(must(word 
 relocation_halved = report { because(relocation_seen), saying(word[1..] : word { relocates[0](template, _), privileges[0](compiler, _) }) }
 suspicion_wanted = interpretation { because(review_measured), saying(must(suspicion[all] : suspicion { archives(tool, _), exonerates(rationale, _) })) }
 suspicion_retained = report { because(suspicion_wanted), saying(suspicion[1..] : suspicion { suspects(conflict), archives(tool, _) }) }
+rationale_wanted = interpretation { because(review_measured), saying(must(conflict { suspects(suspicion, _) }[all] : conflict { rejects(tool, _) })) }
+primitive_recounted = report { because(relocation_halved), saying(compiler[1..] : compiler { privileges(_, word { explicates[0](dictionary, _) }) }) }

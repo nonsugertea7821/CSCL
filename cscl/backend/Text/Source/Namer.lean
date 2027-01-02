@@ -55,6 +55,8 @@ syntax (name := tieEntry) &"tie " ident &" to " ident : cscl_entry
 syntax (name := meaningEntry) &"mean " ident &" to " ident : cscl_entry
 /-- Which relation of a library the tools read as one that leads to an input, or to a result: what these are is told there by its laws, and here only where. -/
 syntax (name := roleEntry) &"role " ident &" by " ident : cscl_entry
+/-- Of which kind the words are that have a meaning before any source is read: those that are tied, and those that play a role. -/
+syntax (name := kindEntry) &"kind " ident &" of " ident,+ : cscl_entry
 def relationRoles : List Name := [`input, `result]
 initialize roles : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
   registerSimplePersistentEnvExtension { addEntryFn := Array.push, addImportedFn := fun a => a.foldl (· ++ ·) #[] }
@@ -195,6 +197,10 @@ def entry (stx : Syntax) (home : Name := .anonymous) : CommandElabM Unit := do
     unless relationRoles.contains name do throwError "[FAIL] entry:{key} / code:no_such_part"
     if let some (r, _) := (roles.getState env).find? fun (r, w) => r == name || w == word then throwError "[FAIL] entry:{key} / code:entry_twice / as:{r}"
     modifyEnv (roles.addEntry · (name, word))
+  | ``kindEntry =>
+    for w in (stx.getArg 3).getSepArgs do
+      let w := w.getId.eraseMacroScopes
+      unless (ties.getState env).any (·.1 == w) || (roles.getState env).any (·.2 == w) do throwError "[FAIL] entry:{key} / code:no_such_part / of:{w}"
   | ``signEntry => newSign key (text 2)
   | ``nounEntry => own "noun" #[] (text 2); word (.noun (text 2))
   | ``particleEntry => own "particle" #[text 4] (text 2)

@@ -449,3 +449,5 @@ verification.outcome_apart illustrates
 verification.outcome_apart violates
 terminology.refusal_told illustrates
 terminology.refusal_told violates
+terminology.synonym_told illustrates
+terminology.synonym_told violates

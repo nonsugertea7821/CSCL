@@ -52,9 +52,12 @@ def illustrated (said : Array String) : Array String := Id.run do
   let mut told := #["thing technique:examples technique"]
   for (l, n) in said.zipIdx do
     let after (w : String) := ((l.splitOn w)[1]?.map fun r => (r.splitOn " ").headD "").filter (!·.isEmpty)
-    for (way, tie) in [("illustrates", "accepts"), ("violates", "rejects")] do if let some law := after s!" / {way}:" then
-      told := told ++ #[s!"thing example:{n} case", s!"line {way} example:{n} law:{law}"]
-      if !failed l then told := told.push s!"line {tie} tool example:{n}"
+    if let some law := after " / illustrates:" then
+      told := told ++ #[s!"thing example:{n} case", s!"line illustrates example:{n} law:{law}"]
+      if !failed l then told := told.push s!"line accepts tool example:{n}"
+    if let some law := after " / violates:" then
+      told := told ++ #[s!"thing example:{n} case", s!"line violates example:{n} law:{law}"]
+      if !failed l then told := told.push s!"line rejects tool example:{n}"
     if let some row := (l.splitOn " / lacks:[")[1]? then for k in ((row.dropEnd 1).toString.splitOn ", ") do if !k.isEmpty then
       told := told ++ #[s!"thing condition:{n}:{k} condition", s!"line lacks example:{n} condition:{n}:{k}"]
   return told
@@ -418,11 +421,40 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
     if let _ :: set@(_ :: _) := l.splitOn " = " then
       alone := (((" = ".intercalate set).splitOn " ").filter bare.contains) ++ alone
   singled := alone.filter (fun w => !singled.any fun n => n.endsWith s!".{w}") ++ singled
+  -- The words of one's own domains are words as well, each of its domain. One is singled out where it is asked for by its name, or where facts are laid
+  -- down in it: these are held against the domain that is told after them. Where none is told it is the one domain that has all the words asked for there.
+  let owned := (parseSources (← filesBelow (".." / "domain") ["cscl"])).1.map (·.name)
+  let ownNames : Std.HashSet String := .ofList owned
+  let ownDomains := (owned.map fun n => (n.splitOn ".").headD "").eraseDups
+  for (f, text) in ← filesBelow "backend" ["lean"] do unless f.fileName == some "Rehearser.lean" do
+    let after (mark : String) := ((text.splitOn (mark ++ " \"")).drop 1).map fun r => (r.takeWhile nameChar).toString
+    for w in after "wayTo" do singled := s!"{layoutAt.fileName.getD ""}.{w}" :: singled
+    let asked := (after "word" ++ after "wayOf").eraseDups
+    unless asked.isEmpty do match ownDomains.filter fun d => asked.all fun w => ownNames.contains s!"{d}.{w}" with
+      | [d] => singled := asked.map (s!"{d}.{·}") ++ singled
+      | ds => return #[s!"[FAIL] file:{f} / code:no_one_domain / has:{asked} / found:{ds}"]
+    let mut laid : List String := []
+    let parts := text.splitOn "against \""
+    for (part, i) in parts.zipIdx do
+      for l in literalsIn (if i == 0 then part else "\"" ++ part) do
+        match l.splitOn " " with
+        | "thing" :: rest@(_ :: _ :: _) => laid := rest.getLastD "" :: laid
+        | "line" :: w :: _ :: _ | ["unseen", w] => laid := w :: laid
+        | _ => pure ()
+      if let some next := parts[i + 1]? then if let _ :: " " :: d :: _ := next.splitOn "\"" then
+        for w in laid.eraseDups do
+          unless ownNames.contains s!"{d}.{w}" do return #[s!"[FAIL] file:{f} / code:no_word / of:{d} / wanted:{w}"]
+        singled := d :: laid.eraseDups.map (s!"{d}.{·}") ++ singled
+        laid := []
+    unless laid.isEmpty do return #[s!"[FAIL] file:{f} / code:held_against_nothing / words:{laid}"]
   let playing := ties.filterMap fun l => match l.splitOn " " with | ["role", _, "by", w] => some w | _ => none
   for w in (playing ++ singled).eraseDups do
     unless tied.contains w do told := told.push s!"thing word:{w} word"
     told := told.push s!"line privileges compiler word:{w}"
     if tied.contains w || playing.contains w then told := told.push s!"line explicates dictionary word:{w}"
+  for l in ties do if let ["kind", k, "of", ws] := (l.splitOn " ").take 3 ++ [" ".intercalate ((l.splitOn " ").drop 3)] then
+    unless told.contains s!"thing kind:{k} kind" do told := told.push s!"thing kind:{k} kind"
+    for w in ws.splitOn ", " do told := told.push s!"line assigned_to word:{w} kind:{k}"
   -- What the dictionary gives a meaning to by itself needs no law for it.
   let sources ← (← (← librariesIn library).flatMapM suppliedBy).flatMapM fun d => return (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1.toArray
   let (relations, refused) := refusable (sources.toList.filter fun x => !(x.says.head?.any fun w => w != "object" && w != "morphism" && tied.contains w))
@@ -440,7 +472,8 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
     told := told ++ #[s!"thing example:{d.fileName} example", s!"thing shelter:{d.fileName} directory", s!"line shelters shelter:{d.fileName} example:{d.fileName}"]
   -- Those that are put together by a tool stand in no directory of the cases.
   for part in ((← IO.FS.readFile ("backend" / "Text" / "Exchange" / "Order" / "Rehearser.lean")).splitOn "doublingTest place \"").drop 1 do
-    told := told.push s!"thing example:{(part.splitOn "\"").headD ""} example"
+    let it := (part.splitOn "\"").headD ""
+    told := told.push s!"thing example:{it} example"
   -- The objects a domain has are told apart by what holds of them, where it was read: what can be carried onto another is one that resembles it.
   for l in ← librariesIn library do for d in ← suppliedBy l do
     let n := d.fileName.getD ""
@@ -526,7 +559,8 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
   for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
   -- An input is no result: that it is declared so is what excepts it, as long as no law tells where it goes. Whether it is one is not seen here.
   for r in (inputs ++ results).eraseDups do told := told.push s!"thing event:{r} event"
-  for (way, rs) in [("receives", inputs), ("produces", results)] do for r in rs.eraseDups do told := told.push s!"line {way} event:{r} {r}"
+  for r in inputs.eraseDups do told := told.push s!"line receives event:{r} {r}"
+  for r in results.eraseDups do told := told.push s!"line produces event:{r} {r}"
   for r in inputs.eraseDups do if relations.contains r then told := told ++ #[s!"thing input:{r} law", s!"line excepts input:{r} {r}"]
   let determined := determined.filter fun (_, r) => relations.contains r
   for l in (determined.map (·.1)).eraseDups do told := told.push s!"thing law:{l} law"
@@ -820,8 +854,9 @@ def costs (files : Array System.FilePath) : IO (Array String) := do
     let key := s!"{of}:{within.map (·.2)}"
     if seen.contains key then continue
     seen := seen.insert key
-    told := told.push s!"thing evaluation:{key.replace " " ""} evaluation"
-    for (_, i) in within do told := told.push s!"line confines ceiling:{i} evaluation:{key.replace " " ""}"
+    let it := key.replace " " ""
+    told := told.push s!"thing evaluation:{it} evaluation"
+    for (_, i) in within do told := told.push s!"line confines ceiling:{i} evaluation:{it}"
   return (← against "facts" "rehearsal" told).filter failed
 
 end Cscl

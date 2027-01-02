@@ -48,6 +48,7 @@ def ownNames (ties : Names) (source : String) : Names :=
 def renamedEntries (names : Names) (text : String) : String :=
   "\n".intercalate ((text.splitOn "\n").map fun l => match l.splitOn " " with
     | "sign" :: r => " ".intercalate ("sign" :: r.map fun w => match (("_", "@") :: signs').lookup ((w.replace "\"" "")) with | some s => s.quote | none => w)
+    | "kind" :: k :: "of" :: r => s!"kind {k} of " ++ ", ".intercalate (((" ".intercalate r).splitOn ", ").map fun w => names.getD w w)
     | k :: w :: r => " ".intercalate (k :: names.getD w w :: r)
     | _ => l)
 

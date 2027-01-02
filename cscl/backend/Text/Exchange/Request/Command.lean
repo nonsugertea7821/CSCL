@@ -23,9 +23,35 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
+/-- What a word is in the end a species of. -/
+partial def Book.genusOf (b : Book) (n : Name) : Name := ((b.form? n).map (·.1)).elim n fun g => if g == n then n else b.genusOf g
+
+/-- By which morphisms the bytes of a thing are told, as they are declared and as the laws have them; no name of them is known here. A byte is what is of
+the thing and of which one leads to the next. It has one place and one value, and the place is the one that no two bytes share. What is told of these is
+given in this order: to what it is a part of, its place, its value, the next one; then what leads from each thing of another domain to one byte. Where
+they are not told apart by that, it is told which, and what was found. -/
+def Book.bytesTold (b : Book) (facts : Array Record) (w : Name) : Except (String × List Name) (Array Name) := do
+  let whole := b.genusOf w
+  let all := b.all.toList.filterMap fun e => e.ends.map fun (x, y) => (e.name, x, y)
+  let own := all.filter (·.1.getPrefix == whole.getPrefix)
+  let one (what : String) (l : List Name) : Except (String × List Name) Name := match l.eraseDups with | [n] => .ok n | l => .error (what, l)
+  let inward := own.filter fun (_, x, y) => y == whole && own.any fun (_, u, v) => u == x && v == x
+  let has ← one "part" (inward.map (·.1))
+  let byte ← one "byte" (inward.map (·.2.1))
+  let next ← one "next" ((own.filter fun (_, x, y) => x == byte && y == byte).map (·.1))
+  -- A law of all things of a kind that so many of them are there.
+  let counted (of : Name) (q : Quant) (r : Name) (turned : Bool) : Bool := facts.any fun f => !f.what.norm && match f.what.subject with
+    | .word s => s == of && (b.flat f.what.says).2.any fun (.mk q' r' t _) => q' == q && r' == r && t == turned
+    | _ => false
+  let told := own.filter fun (r, x, y) => x == byte && y.getPrefix != whole.getPrefix && counted byte (.just 1) r false
+  let (places, values) := told.partition fun (r, _, y) => counted y (.most 1) r true
+  let (at', worth) := (← one "place" (places.map (·.1)), ← one "value" (values.map (·.1)))
+  let starting := all.filter fun (r, x, y) => y == byte && x.getPrefix != whole.getPrefix && counted x (.just 1) r false
+  return #[has, at', worth, next] ++ (starting.map (·.1)).toArray
+
 /-- Read sources, one after the other; list the records that fall under a word; then look for a proof of each sentence asked, or of its denial. -/
 syntax (name := shapeCmd) "#shape " str,+ " in " str,+ (" first " num (&" models " str)?)? (&" show")? (" list " ident,+)? (&" reconcile " ident)? (" ask " str,+)? (" fit " str,+)? (&" review")? (" why " str,+)?
-  (" hear " str,+)? (" write " ident " by " ident+ " to " str)? (&" faulty")? (&" staged")? (&" laws")? (&" settle")? : command
+  (" hear " str,+)? (" write " ident " to " str)? (&" faulty")? (&" staged")? (&" laws")? (&" settle")? : command
 
 /-- Holds where the cases of the checks stand against the layout. -/
 elab "#cases " cs:str,+ &" of " ds:str,+ : command =>
@@ -52,7 +78,7 @@ elab "#renamings " f:str " by " d:str : command => do
   renamingsHeld d.getString ((← IO.FS.lines f.getString).filter (!·.isEmpty))
 
 @[command_elab shapeCmd] def elabShape : CommandElab
-  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w by $ms* to $o]? $[faulty%$faulty]? $[staged%$staged]? $[laws%$laws]? $[settle%$settle]?) => do
+  | `(#shape $ps,* in $ls':str,* $[first $upto $[models $store]?]? $[show%$shown]? $[list $ls,*]? $[reconcile $rc]? $[ask $qs,*]? $[fit $fs,*]? $[review%$review]? $[why $ys,*]? $[hear $hs,*]? $[write $w to $o]? $[faulty%$faulty]? $[staged%$staged]? $[laws%$laws]? $[settle%$settle]?) => do
     let started ← allocations
     let env ← getEnv
     let space ← getCurrNamespace
@@ -269,12 +295,14 @@ elab "#renamings " f:str " by " d:str : command => do
     for h in (hs.map (·.getElems)).getD #[] do hearFreely h.getString
     if settle.isSome then if let some f := files.back? then withRef p <| settleNorms facts ((records.getState (← getEnv)).filter fun r => r.what.norm && f.claims.contains r.name)
     if laws.isSome then if let some f := files.back? then withRef p <| tellLaws (space ++ .mkSimple f.name)
-    if let (some w, some ms, some o) := (w, ms, o) then
+    if let (some w, some o) := (w, o) then
       try
         if (← get).messages.hasErrors then throwError "[FAIL] word:{w.getId} / code:source_refused"
         let before ← allocations
-        let ms ← ms.mapM known
-        unless 3 ≤ ms.size && ms.size ≤ 5 do throwError "[FAIL] code:wrong_count / expected:\"part of, place, value, followed by, starts\""
+        let b₀ : Book := entries.getState (← getEnv)
+        let ms ← match b₀.bytesTold facts (← known w) with
+          | .ok ms => pure ms
+          | .error (what, l) => throwError "[FAIL] word:{w.getId} / code:no_bytes_told / of:{what} / found:[{", ".intercalate (l.map (·.said))}]"
         if staged.isSome then equivalenceCheck (← known w) ms[0]! ms[1]! ms[2]! else
         let (wanted, roles) := (← known w, some (ms[0]!, ms[1]!, ms[2]!))
         -- In stages first: that all laws hold is then seen by the kernel, part by part. What is not seen so, or not told, is looked at in one model of the whole.

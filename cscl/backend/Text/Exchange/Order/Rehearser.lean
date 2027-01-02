@@ -168,7 +168,7 @@ def staged (place : Path) : IO (Array String) := do
     let at' ← chainedAt place name rows own
     let file := place / s!"{name}.out"
     let how := if name == "unmarked" then "" else " staged"
-    out := out ++ keep (← askOf at' s!"write runnable by file.part_of file.stands_at file.worth to {file.toString.quote}{how}" file) ["FAIL", "stages_of:"]
+    out := out ++ keep (← askOf at' ((← writingAsked file) ++ how) file) ["FAIL", "stages_of:"]
   let long ← chainedAt place "returned_8" (loopChain true 7 8) marking
   return out ++ (keep (← askOf long "") ["FAIL", "hold_together:"]).map fun l => if has l "hold_together:yes" then "[OK] stages_of:returned_8 / hold_together:yes" else l
 

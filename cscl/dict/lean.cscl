@@ -15,6 +15,10 @@ mean along to Cscl.Along
 mean against to Cscl.Against
 role input by variable.takes
 role result by variable.yields
+kind logic of object, morphism, sentence, all, not
+kind number of successor, magnitude
+kind norm of must
+kind variable of variable.takes, variable.yields
 sign names "="
 sign open_differentia "{"
 sign close_differentia "}"
