@@ -60,6 +60,7 @@ initialize registerBuiltinAttribute {
       if u > usesLimit then throwError "[FAIL] word:{n} / code:uses_too_many / count:{u} / limit:{usesLimit}"
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
+    let made := uses env (words.getState env) n
     let form := (digests.getState env)[n]?.map (·.number)
     let there := contentIndex.getState env
     -- Where the numbers are known they settle it: that the same content has the same number is proved (`same_found`).
@@ -74,6 +75,6 @@ initialize registerBuiltinAttribute {
         | some false => throwError "[FAIL] word:{n} / code:same_content / as:{w}"
         | some true => throwError "[FAIL] word:{n} / code:turned_content / as:{w}"
         | none => pure ()
-    modifyEnv fun env => contentIndex.addEntry (words.addEntry env n) (n, form) }
+    modifyEnv fun env => writtenWith.addEntry (contentIndex.addEntry (words.addEntry env n) (n, form)) (n, made) }
 
 end Cscl

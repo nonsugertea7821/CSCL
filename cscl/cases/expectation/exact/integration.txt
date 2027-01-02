@@ -101,7 +101,7 @@ error: [FAIL] norm:nested_told / of:5 / not_so:1 / such_as:[directory:stray]
 error: [FAIL] norm:import_told / of:3 / not_so:1 / such_as:[domain/box/box.cscl:4]
 error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box.cscl:3]
 error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
-[OK] norm:clock_told / of:96 / not_so:0
+[OK] norm:clock_told / of:97 / not_so:0
 [OK] norm:backend_parted / of:76 / not_so:0
 [OK] norm:trial_told / of:82 / not_so:0
 [OK] norm:shelf_told / of:2 / holding:22
@@ -658,7 +658,7 @@ error: [FAIL] example:agenda.told_again / code:not_written_down / made:"told_aga
 [INFO] example:canon_terminology.synonym_told / code:implied / condition:0
 [INFO] example:verification.search_told / code:implied / condition:1
 [INFO] example:application.spreadsheet_told / code:implied / condition:1
-[INFO] examples:464
+[INFO] examples:506
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:350 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
 [INFO] program:untold / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:352 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
@@ -728,6 +728,21 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OK] norm:run_told / of:2 / not_so:0
 [OK] norm:runs_agreed / of:50 / not_so:0
 [OK] norm:cost_told / of:0 / not_so:0
+[OPEN] norm:one_concept / of:4529 / not_so:0 / code:nothing_seen
+[OPEN] norm:one_word / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:one_form / of:4529 / not_so:0
+[OPEN] norm:one_reader / of:3812 / not_so:473 / such_as:[form:noun:number, form:noun:event, form:noun:input, form:noun:piece, form:verb:start_s_before_at, form:verb:leave_s, form:verb:precede_s, form:verb:hold_s, form:verb:open_s_before_with, form:verb:lie_s_before_in, form:verb:fill_s, form:verb:need_s, form:verb:lack_s, form:noun:idle, form:verb:await_s, form:verb:judge_s, form:verb:end_s_before_at, form:verb:exceed_s, form:verb:cover_s, form:noun:telling, form:verb:carried_done_before_by, form:verb:perform_s, form:noun:bit, form:verb:rest_s_before_on, form:noun:subtraction, form:verb:start_s_before_from, form:verb:borrow_s, form:noun:level, form:verb:examine_s, form:verb:refer_s_before_to, form:verb:confirm_s, form:verb:repeat_s, form:verb:weigh_s, form:verb:encoded_done_before_by, form:verb:show_s, form:verb:convey_s, form:verb:serve_s, form:noun:cell, form:verb:follow_s, form:verb:contain_s, form:verb:renew_s, form:verb:meet_s, form:verb:write_s, form:verb:read_s, form:verb:take_s, form:noun:comparing, form:noun:later, form:noun:reading, form:noun:written, form:noun:loaded, form:verb:lead_s_before_to, form:noun:crossing, form:noun:stacked, form:verb:execute_s, form:verb:yield_s, form:verb:accept_s, form:verb:produce_s, form:verb:shown_done_before_by, form:verb:map_s, form:noun:foremost]
+[OPEN] norm:one_change / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:one_way / of:0 / not_so:0 / code:nothing_seen
+[OK] norm:few_at_once / of:4529 / not_so:0
+[OK] norm:few_in_all / of:4529 / not_so:0
+[OPEN] norm:grounded_interpretation / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:grounded_report / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:grounded_aim / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:fresh / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:examined / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:clear / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:scaled / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:change_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:change_runs / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:command_bytes / of:29 / not_so:29 / such_as:[assembly.mov_di, assembly.mov_ax, assembly.syscall, assembly.popping, assembly.lowering, assembly.preparing, assembly.pointing, assembly.raising, assembly.matching, assembly.limiting, assembly.clearing, assembly.keeping, assembly.answering, assembly.pushing, assembly.testing, assembly.offering, assembly.swapping, assembly.jumping, assembly.taking, assembly.probing, assembly.looking, assembly.saving, assembly.restoring, assembly.ranging, assembly.stepping, assembly.vaulting, assembly.minding, assembly.citing, assembly.returning]
@@ -748,11 +763,11 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:partition_proved / of:1 / not_so:1 / such_as:[partition:variable_storage]
 [OK] norm:title_told / of:8 / not_so:0
 [OK] norm:synonym_told / of:8 / not_so:0
-[OPEN] norm:usual_told / of:308 / not_so:308 / such_as:[word:object, word:morphism, word:sentence, word:successor, word:magnitude, word:all, word:not, word:must, word:variable.takes, word:variable.yields, word:rehearsal, word:rehearsal.ceiling, word:rehearsal.evaluation, word:rehearsal.confines, word:rehearsal.compiler, word:rehearsal.kernel, word:rehearsal.program, word:rehearsal.byte, word:rehearsal.consists_of, word:rehearsal.value, word:rehearsal.worth, word:rehearsal.proof, word:rehearsal.substantiates, word:rehearsal.ratifies, word:rehearsal.law, word:rehearsal.distinguishes, word:rehearsal.equates, word:rehearsal.publishes, word:rehearsal.manifest, word:rehearsal.covers, word:rehearsal.dictionary, word:rehearsal.declares, word:rehearsal.run, word:rehearsal.attests, word:rehearsal.assumption, word:rehearsal.lists, word:rehearsal.interpretation, word:rehearsal.reveals, word:rehearsal.observes, word:rehearsal.environment, word:rehearsal.occurs_in, word:rehearsal.expectation, word:rehearsal.judged_by, word:rehearsal.refusal, word:rehearsal.certificate, word:rehearsal.vouches, word:rehearsal.contradicts, word:rehearsal.command, word:rehearsal.departs_from, word:rehearsal.decision, word:rehearsal.settles, word:rehearsal.clashes, word:implementation, word:implementation.clock, word:implementation.module, word:implementation.reads, word:implementation.part, word:implementation.done_by, word:implementation.example, word:implementation.language]
+[OPEN] norm:usual_told / of:316 / not_so:316 / such_as:[word:object, word:morphism, word:sentence, word:successor, word:magnitude, word:all, word:not, word:must, word:variable.takes, word:variable.yields, word:rehearsal, word:rehearsal.ceiling, word:rehearsal.evaluation, word:rehearsal.confines, word:rehearsal.compiler, word:rehearsal.kernel, word:rehearsal.program, word:rehearsal.byte, word:rehearsal.consists_of, word:rehearsal.value, word:rehearsal.worth, word:rehearsal.proof, word:rehearsal.substantiates, word:rehearsal.ratifies, word:rehearsal.law, word:rehearsal.distinguishes, word:rehearsal.equates, word:rehearsal.publishes, word:rehearsal.manifest, word:rehearsal.covers, word:rehearsal.dictionary, word:rehearsal.declares, word:rehearsal.run, word:rehearsal.attests, word:rehearsal.assumption, word:rehearsal.lists, word:rehearsal.interpretation, word:rehearsal.reveals, word:rehearsal.observes, word:rehearsal.environment, word:rehearsal.occurs_in, word:rehearsal.expectation, word:rehearsal.judged_by, word:rehearsal.refusal, word:rehearsal.certificate, word:rehearsal.vouches, word:rehearsal.contradicts, word:rehearsal.command, word:rehearsal.departs_from, word:rehearsal.decision, word:rehearsal.settles, word:rehearsal.clashes, word:implementation, word:implementation.clock, word:implementation.module, word:implementation.reads, word:implementation.part, word:implementation.done_by, word:implementation.example, word:implementation.language]
 [OPEN] norm:idle_told / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:primitive_told / of:308 / not_so:298 / such_as:[word:rehearsal, word:rehearsal.ceiling, word:rehearsal.evaluation, word:rehearsal.confines, word:rehearsal.compiler, word:rehearsal.kernel, word:rehearsal.program, word:rehearsal.byte, word:rehearsal.consists_of, word:rehearsal.value, word:rehearsal.worth, word:rehearsal.proof, word:rehearsal.substantiates, word:rehearsal.ratifies, word:rehearsal.law, word:rehearsal.distinguishes, word:rehearsal.equates, word:rehearsal.publishes, word:rehearsal.manifest, word:rehearsal.covers, word:rehearsal.dictionary, word:rehearsal.declares, word:rehearsal.run, word:rehearsal.attests, word:rehearsal.assumption, word:rehearsal.lists, word:rehearsal.interpretation, word:rehearsal.reveals, word:rehearsal.observes, word:rehearsal.environment, word:rehearsal.occurs_in, word:rehearsal.expectation, word:rehearsal.judged_by, word:rehearsal.refusal, word:rehearsal.certificate, word:rehearsal.vouches, word:rehearsal.contradicts, word:rehearsal.command, word:rehearsal.departs_from, word:rehearsal.decision, word:rehearsal.settles, word:rehearsal.clashes, word:implementation, word:implementation.clock, word:implementation.module, word:implementation.reads, word:implementation.part, word:implementation.done_by, word:implementation.example, word:implementation.language, word:implementation.bolsters, word:composition, word:composition.dictionary, word:composition.level, word:composition.source, word:composition.line, word:composition.stands_in, word:composition.word, word:composition.imports, word:composition.follows]
-[OK] norm:primitive_apart / of:308 / not_so:0
-[OPEN] norm:primitive_kind / of:308 / not_so:298 / such_as:[word:rehearsal, word:rehearsal.ceiling, word:rehearsal.evaluation, word:rehearsal.confines, word:rehearsal.compiler, word:rehearsal.kernel, word:rehearsal.program, word:rehearsal.byte, word:rehearsal.consists_of, word:rehearsal.value, word:rehearsal.worth, word:rehearsal.proof, word:rehearsal.substantiates, word:rehearsal.ratifies, word:rehearsal.law, word:rehearsal.distinguishes, word:rehearsal.equates, word:rehearsal.publishes, word:rehearsal.manifest, word:rehearsal.covers, word:rehearsal.dictionary, word:rehearsal.declares, word:rehearsal.run, word:rehearsal.attests, word:rehearsal.assumption, word:rehearsal.lists, word:rehearsal.interpretation, word:rehearsal.reveals, word:rehearsal.observes, word:rehearsal.environment, word:rehearsal.occurs_in, word:rehearsal.expectation, word:rehearsal.judged_by, word:rehearsal.refusal, word:rehearsal.certificate, word:rehearsal.vouches, word:rehearsal.contradicts, word:rehearsal.command, word:rehearsal.departs_from, word:rehearsal.decision, word:rehearsal.settles, word:rehearsal.clashes, word:implementation, word:implementation.clock, word:implementation.module, word:implementation.reads, word:implementation.part, word:implementation.done_by, word:implementation.example, word:implementation.language, word:implementation.bolsters, word:composition, word:composition.dictionary, word:composition.level, word:composition.source, word:composition.line, word:composition.stands_in, word:composition.word, word:composition.imports, word:composition.follows]
+[OPEN] norm:primitive_told / of:316 / not_so:306 / such_as:[word:rehearsal, word:rehearsal.ceiling, word:rehearsal.evaluation, word:rehearsal.confines, word:rehearsal.compiler, word:rehearsal.kernel, word:rehearsal.program, word:rehearsal.byte, word:rehearsal.consists_of, word:rehearsal.value, word:rehearsal.worth, word:rehearsal.proof, word:rehearsal.substantiates, word:rehearsal.ratifies, word:rehearsal.law, word:rehearsal.distinguishes, word:rehearsal.equates, word:rehearsal.publishes, word:rehearsal.manifest, word:rehearsal.covers, word:rehearsal.dictionary, word:rehearsal.declares, word:rehearsal.run, word:rehearsal.attests, word:rehearsal.assumption, word:rehearsal.lists, word:rehearsal.interpretation, word:rehearsal.reveals, word:rehearsal.observes, word:rehearsal.environment, word:rehearsal.occurs_in, word:rehearsal.expectation, word:rehearsal.judged_by, word:rehearsal.refusal, word:rehearsal.certificate, word:rehearsal.vouches, word:rehearsal.contradicts, word:rehearsal.command, word:rehearsal.departs_from, word:rehearsal.decision, word:rehearsal.settles, word:rehearsal.clashes, word:implementation, word:implementation.clock, word:implementation.module, word:implementation.reads, word:implementation.part, word:implementation.done_by, word:implementation.example, word:implementation.language, word:implementation.bolsters, word:composition, word:composition.dictionary, word:composition.level, word:composition.source, word:composition.line, word:composition.stands_in, word:composition.word, word:composition.imports, word:composition.follows]
+[OK] norm:primitive_apart / of:316 / not_so:0
+[OPEN] norm:primitive_kind / of:316 / not_so:306 / such_as:[word:rehearsal, word:rehearsal.ceiling, word:rehearsal.evaluation, word:rehearsal.confines, word:rehearsal.compiler, word:rehearsal.kernel, word:rehearsal.program, word:rehearsal.byte, word:rehearsal.consists_of, word:rehearsal.value, word:rehearsal.worth, word:rehearsal.proof, word:rehearsal.substantiates, word:rehearsal.ratifies, word:rehearsal.law, word:rehearsal.distinguishes, word:rehearsal.equates, word:rehearsal.publishes, word:rehearsal.manifest, word:rehearsal.covers, word:rehearsal.dictionary, word:rehearsal.declares, word:rehearsal.run, word:rehearsal.attests, word:rehearsal.assumption, word:rehearsal.lists, word:rehearsal.interpretation, word:rehearsal.reveals, word:rehearsal.observes, word:rehearsal.environment, word:rehearsal.occurs_in, word:rehearsal.expectation, word:rehearsal.judged_by, word:rehearsal.refusal, word:rehearsal.certificate, word:rehearsal.vouches, word:rehearsal.contradicts, word:rehearsal.command, word:rehearsal.departs_from, word:rehearsal.decision, word:rehearsal.settles, word:rehearsal.clashes, word:implementation, word:implementation.clock, word:implementation.module, word:implementation.reads, word:implementation.part, word:implementation.done_by, word:implementation.example, word:implementation.language, word:implementation.bolsters, word:composition, word:composition.dictionary, word:composition.level, word:composition.source, word:composition.line, word:composition.stands_in, word:composition.word, word:composition.imports, word:composition.follows]
 [OK] norm:twin_told / of:43 / not_so:0
 [OPEN] norm:type_told / of:18 / not_so:18 / such_as:[genus:bound, genus:exact, genus:expectation, genus:question, genus:reading, genus:analysis, genus:program, genus:integration, genus:unit, genus:input, genus:layout, genus:description, genus:requirement, genus:backend, genus:primitive, genus:standard, genus:library, genus:domain]
 [OPEN] norm:axis_told / of:0 / not_so:0 / code:nothing_seen
@@ -807,8 +822,8 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:search_us9639450 / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:search_us9349094 / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:growth_counted / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:coverage_told / of:0 / not_so:0 / code:nothing_seen
-[OPEN] norm:coverage_proved / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:coverage_told / of:15 / not_so:15 / such_as:[norm:one_concept, norm:one_word, norm:one_form, norm:one_reader, norm:one_change, norm:one_way, norm:few_at_once, norm:few_in_all, norm:grounded_interpretation, norm:grounded_report, norm:grounded_aim, norm:fresh, norm:examined, norm:clear, norm:scaled]
+[OPEN] norm:coverage_proved / of:15 / not_so:15 / such_as:[norm:one_concept, norm:one_word, norm:one_form, norm:one_reader, norm:one_change, norm:one_way, norm:few_at_once, norm:few_in_all, norm:grounded_interpretation, norm:grounded_report, norm:grounded_aim, norm:fresh, norm:examined, norm:clear, norm:scaled]
 [OPEN] norm:mutation_told / of:1 / not_so:1 / such_as:[mutator]
 [OPEN] norm:translation_told / of:1 / not_so:1 / such_as:[backend]
 [OPEN] norm:rephrase_told / of:0 / not_so:0 / code:nothing_seen
@@ -846,7 +861,7 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:agreed_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:issued_told / of:0 / not_so:0 / code:nothing_seen
 [OK] norm:codifying_told / of:39 / not_so:0
-[OPEN] norm:all_checkable / of:91 / not_so:22 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due, coverage_told]
+[OPEN] norm:all_checkable / of:91 / not_so:21 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due]
 [OK] norm:graduation_told / of:1 / not_so:0
 [OK] norm:fulfilled_told / of:0 / not_so:0
 [OK] norm:released_told / of:39 / not_so:0
@@ -854,10 +869,10 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OK] norm:details_told / of:39 / not_so:0
 [OPEN] norm:criterion_kept / of:39 / not_so:0 / code:nothing_seen
 [OK] norm:vacuity_told / of:91 / not_so:0
-[OK] norm:vacuity_accepted / of:173 / not_so:0
-[OK] norm:vacuity_rejected / of:291 / not_so:0
-[OK] norm:vacuity_single / of:291 / not_so:0
-[OK] norm:vacuity_kept / of:464 / not_so:0
+[OK] norm:vacuity_accepted / of:188 / not_so:0
+[OK] norm:vacuity_rejected / of:318 / not_so:0
+[OK] norm:vacuity_single / of:318 / not_so:0
+[OK] norm:vacuity_kept / of:506 / not_so:0
 [OK] norm:vacuity_us8612905 / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
 error: [FAIL] norm:clock_told / of:9 / not_so:1

@@ -715,7 +715,7 @@ def misdeclared (place : Path) : IO (Array String) := do
     copyInto (".." / "library") dir
     add (dir / "standard" / way / s!"variable_bits_{way}" / "interpretation.cscl")
       [s!"input_0 = {subject} \{ {relation}(_, bits.bits) }[all] : {subject} \{ accepts(_, variable.variable \{ variable_bits.shows(_, bits.bits \{ {relation}(_{subject}, _) }) }) }"]
-    out := out.push s!"[INFO] input:{relation}" ++ (← verifications dir #[]).filter fun l => has l "norm:outcome_input" || has l "norm:outcome_apart"
+    out := out.push s!"[INFO] input:{relation}" ++ (← verifications dir #[] #[]).filter fun l => has l "norm:outcome_input" || has l "norm:outcome_apart"
   return out
 
 /-- A relation of which a law tells no more than that there is such a thing: whatever it is said of, nothing refuses it. -/

@@ -47,13 +47,14 @@ partial def difTerm (d : Dif) (x : Term) (k : Nat) (out : List Term) : CommandEl
       | .lit _ => throwUnsupportedSyntax
       | .word n => `($(mkCIdent n) $y)
       | .con g ds => conTerm g ds y (k + 1) (x :: out)
-      | .said n a d s t => do
+      | .said n a d s says => do
+        -- The whole sentence, and not only what it says: two that say the same of different things are two.
         let key := Book.openTarget (entries.getState (← getEnv)) t
         let name ← match (saidOnce.getState (← getEnv)).find? (Target.beq ·.1 key) with
           | some (_, name) => pure name
           | none => do
             let name := `Cscl.Said ++ Name.mkSimple s!"s{(saidOnce.getState (← getEnv)).size}"
-            elabCommand (← `(def $(mkIdent (`_root_ ++ name)) : Prop := $(← saidTerm n a d s t (k + 1))))
+            elabCommand (← `(def $(mkIdent (`_root_ ++ name)) : Prop := $(← saidTerm n a d s says (k + 1))))
             modifyEnv (saidOnce.addEntry · (key, name))
             pure name
         `(Sentence $y ∧ content $y $(mkCIdent name))

@@ -272,7 +272,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/requirement/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
 | `cscl/template/` | `new` が写すひな形の原稿。根と同じ並びで、`program` という名前を新しい名前に置き換える。`observation` は、動かして見た結果を文にする形で、見た値の入る所が穴になっている。本体には、ひな形の語は書かれていない |
 | `cscl/tool/` | フックと検査の道具（Rust）。ターンの終わりに変更をカノンと照らさせる問いは `src/review.txt`、関係が入力か結果かを宣言を伏せて聞く問いは `src/role.txt`、直さない理由が場所についての根拠かを聞く問いは `src/ground.txt`。疑いの記録は `memory/doubts.jsonl` |
-| `memory/` | 作業の記録。目的と規範（カノン）は `domain/backend/description/canon/` にあり、他の領域と同じように参照できる。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
+| `memory/` | 作業の記録。目的と規範（カノン）は `domain/backend/requirement/canon/` にあり、他の領域と同じように参照できる。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
 領域がどこに立ち、何に依ってよいかは、`domain/backend/requirement/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければエラーにします。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、意味を辞書が与えるライブラリ（`library/primitive/`）のほかには、どのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければエラーにし、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
 

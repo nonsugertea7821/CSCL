@@ -13,7 +13,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const CANON: &str = "domain/backend/description/canon/canon.cscl";
+pub const CANON: &str = "domain/backend/requirement/canon/canon.cscl";
 const LOG: &str = "memory/log.cscl";
 /// What was put into the memory with each proposal, in a directory of its own.
 const PROPOSALS: &str = "memory/proposals";

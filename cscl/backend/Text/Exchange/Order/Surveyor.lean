@@ -10,7 +10,7 @@ open Lean
 namespace Cscl
 
 /-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
-def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal",
+def enforced : List String := ["canon", "layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal",
   "partition", "architecture", "terminology", "canon_terminology", "verification", "optimization", "delivery", "application", "feature"]
 
 /-- Holds where the domains that describe the language stand against the layout. Which of them have their laws held against facts is told by the tool that
@@ -103,6 +103,12 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
   let borne : Std.HashSet String := .ofArray (lines.filterMap fun l => do
     let l ← (l.dropPrefix? "[OK] norm:").map (·.toString)
     if (l.splitOn " / of:0 ").length > 1 then none else return (l.splitOn " / ").headD "")
+  -- One that speaks of the whole repository is not fulfilled by what was seen of a part of it.
+  let partly : Std.HashSet String := .ofList (lines.toList.flatMap fun l => match l.splitOn "norm:coverage_told / " with
+    | [_, of] => match of.splitOn "such_as:[" with
+      | [_, l] => ((l.splitOn "]").headD "").splitOn ", " |>.map fun n => (n.splitOn ":").getLastD ""
+      | _ => []
+    | _ => [])
   let mut told := #["thing tool command", "thing language language", "unseen loosens"]
   let mut demanded : List String := []
   let mut laws : List String := []
@@ -119,7 +125,7 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
   -- A law is a detail of an aim if its name begins with that of the aim; it is still demanded as long as it is told as what has to be.
   for n in demanded do
     told := told.push s!"line demands language law:{n}"
-    if borne.contains n then told := told ++ #[s!"thing holding:{n} fact", s!"line satisfies holding:{n} law:{n}"]
+    if borne.contains n && !partly.contains n then told := told ++ #[s!"thing holding:{n} fact", s!"line satisfies holding:{n} law:{n}"]
   for n in laws do unless open'.any (bareName ·.1 == n) do for a in laws do
     if a.endsWith "_told" && a != n && n.startsWith (a.dropEnd "told".length).toString then told := told.push s!"line refines law:{n} law:{a}"
   for (n, _) in open' do
@@ -548,9 +554,114 @@ def rolesIn (library : System.FilePath) : IO (List String × List String × List
   let of (role : String) := (played.reverse.filter (·.1 == role)).map (·.2)
   return (of "input", of "result", told.reverse.eraseDups)
 
+/-- The sentences that are spoken of in a statement, each what stands in the parentheses of `saying`, and the statement without them. -/
+def spokenIn (saying : String) (says : List String) : List String × List (List String) := Id.run do
+  let mut (own, told) := (([] : List String), ([] : List (List String)))
+  let mut within : List String := []
+  let mut depth := 0
+  let mut last := ""
+  for w in says do
+    if depth == 0 then
+      own := w :: own
+      if w == "(" && last == saying then depth := 1
+    else
+      depth := if w == "(" then depth + 1 else if w == ")" then depth - 1 else depth
+      if depth == 0 then
+        told := within.reverse :: told
+        within := []
+        own := w :: own
+      else within := w :: within
+    last := w
+  return (own.reverse, told.reverse)
+
+/-- The words of the whole repository as facts for the canon, and, for each norm of it, the files that were looked at for it. What is told of records is
+held against the canon where the memory is reconciled: the files of it are those of the norms that speak of what stands there. The forms are those of
+one language. -/
+def canonical : IO (Array String × List (String × List System.FilePath)) := do
+  let lastPart (n : String) := (n.splitOn ".").getLastD n
+  let mut files : List System.FilePath := []
+  let mut lines : Array (String × Line) := #[]
+  let mut forms : Array (String × String) := #[]
+  for root in ["library", "domain", "memory"] do
+    for (f, text) in ← filesBelow (".." / root) do
+      let dir := (f.parent.bind (·.fileName)).getD ""
+      -- The records of all proposals are read as one domain, which goes on from the canon.
+      let own := if root == "memory" then root else dir
+      let isLexicon := f.extension == some "lexicon" || (f.fileName.getD "").startsWith "words."
+      if !isLexicon then
+        files := f :: files
+        lines := lines ++ (toldIn own text).toArray.map (own, ·)
+      else if ["en.lexicon", "words.en.cscl"].contains (f.fileName.getD "") then
+        files := f :: files
+        for l in text.splitOn "\n" do match l.splitOn "\"" with
+          | before :: quoted :: after => if let [kind, n] := (before.splitOn " ").filter (!·.isEmpty) then
+              let rest := if kind == "verb" then " ".intercalate after else ""
+              forms := forms.push (s!"{own}.{n}", s!"{kind}:{quoted}{rest}".replace " " "_")
+          | _ => pure ()
+  let formed : Std.HashSet String := .ofArray (forms.map (·.1))
+  -- What is said and has no form of its own in the language is called by its name.
+  for (_, l) in lines do unless l.what == .declared || formed.contains l.name do forms := forms.push (l.name, s!"name:{lastPart l.name}")
+  let known : Std.HashSet String := .ofArray (lines.map (·.2.name) ++ forms.map (·.1))
+  let canon := canonAt.fileName.getD ""
+  -- What a word speaks of it is enough to take as one: a sentence of its own, which its words are counted for.
+  let uses : Std.HashMap String (List String) := lines.foldl (init := {}) fun m (own, l) =>
+    let (plain, spoken) := spokenIn s!"{own}.saying" l.says
+    let on (says : List String) := ({ l with says } : Line).words.filterMap (fun w => if known.contains w then some w else
+      let of := s!"{canon}.{lastPart w}"
+      if own == "memory" && known.contains of then some of else none) |>.eraseDups |>.filter (· != l.name)
+    let m := spoken.zipIdx.foldl (init := m) fun m (x, i) => m.insert s!"{l.name}:{i}" (on x)
+    m.insert l.name ((m.getD l.name [] ++ on plain).eraseDups ++ (List.range spoken.length).map fun i => s!"{l.name}:{i}")
+  let sentences := (uses.toList.map (·.1)).filter (!known.contains ·)
+  forms := forms ++ (sentences.map fun n => (n, s!"sentence:{n}")).toArray
+  let known := known.insertMany sentences
+  let mut told := #["unseen names"]
+  for w in known.toArray.qsort (· < ·) do told := told.push s!"thing word:{w} word"
+  for f in (forms.toList.map (·.2)).eraseDups do told := told.push s!"thing form:{f} form"
+  for (w, f) in forms do told := told.push s!"line having word:{w} form:{f}"
+  for w in known.toArray.qsort (· < ·) do
+    let on := uses.getD w []
+    for v in on do told := told.push s!"line uses word:{w} word:{v}"
+    let mut reached : Std.HashSet String := {}
+    let mut open' := on
+    repeat
+      let v :: rest := open' | break
+      open' := rest
+      unless reached.contains v do
+        reached := reached.insert v
+        open' := uses.getD v [] ++ open'
+    for v in reached.toArray.qsort (· < ·) do if v != w && !v.contains ':' then told := told.push s!"line reaches word:{w} word:{v}"
+  -- Which norm speaks of what: a word that is defined speaks of what it is a species of.
+  let own := (lines.toList.filter (·.1 == canon)).map (·.2)
+  let rec base : Nat → String → String
+    | 0, w => w
+    | fuel + 1, w => match own.find? fun l => l.name == w && l.what == .defined with | some l => base fuel (l.says.headD w) | none => w
+  let seen := (told.toList.filterMap fun l => match l.splitOn " " with | [_, _, w] => some w | _ => none).eraseDups.map (s!"{canon}.{·}")
+  let unseen := told.toList.filterMap fun l => match l.splitOn " " with | [_, w] => some s!"{canon}.{w}" | _ => none
+  let logs ← memoryFiles "log.cscl"
+  -- A record tells why it is there. What else is laid down there is a kind of thing, and none of them is held against the canon.
+  let recorded := ((lines.toList.filter (·.1 == "memory")).filterMap fun (_, l) =>
+    if l.says.contains "memory.because" then some (base 8 s!"{canon}.{lastPart (l.says.headD "")}") else none).eraseDups
+  let read := own.filterMap fun l => if l.what != .claimed || l.says.head? != some "must" then none else
+    let about := base 8 ((l.says.find? (·.startsWith s!"{canon}.")).getD "")
+    some (lastPart l.name, if l.words.any unseen.contains then [] else if seen.contains about then files else if recorded.contains about then logs else [])
+  return (← against "facts" "canon" told, read)
+
+/-- Each norm of the canon with the files of the repository that are not looked at for it. -/
+def bypassed (read : List (String × List System.FilePath)) : IO (Array String) := do
+  let there ← IO.Process.output { cmd := "git", args := #["ls-files", "--cached", "--others", "--exclude-standard"], cwd := ".." }
+  if there.exitCode != 0 then return #["[FAIL] of:repository / code:no_list"]
+  let all ← (there.stdout.splitOn "\n").filterM fun (f : String) => return !f.isEmpty && (← (System.FilePath.mk ".." / f).pathExists)
+  let mut told := (all.map fun f => s!"thing file:{f} file").toArray
+  for (n, files) in read do
+    told := told.push s!"thing norm:{n} norm"
+    let files : Std.HashSet String := .ofList (files.map (·.toString))
+    for f in all do unless files.contains (System.FilePath.mk ".." / f).toString do told := told.push s!"line bypasses norm:{n} file:{f}"
+  return told
+
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
-def verifications (library : System.FilePath) (lines : Array String) : IO (Array String) := do
-  let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"]
+def verifications (library : System.FilePath) (lines bypassing : Array String) : IO (Array String) := do
+  if let some l := bypassing.find? failed then return #[l]
+  let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"] ++ bypassing
   let mut relations : List String := []
   let mut settling : Array System.FilePath := #[]
   let aids ← aidsOf library
@@ -648,7 +759,8 @@ def features (without : Option String := none) : IO (Array String) := do
 /-- All of these. `lines`: what was seen when the domains were read. -/
 def surveys (library : System.FilePath) (lines : Option (Array String) := none) : IO (Array String) := do
   let lines ← lines.elim (IO.FS.lines ("cases" / "expectation" / "exact" / "integration.txt")) pure
-  return (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library lines) ++ (← optimizations) ++ (← deliveries) ++ (← applications) ++ (← features)
+  let (canon, read) ← canonical
+  return canon ++ (← architectures library) ++ (← partitions library) ++ (← terminologies library lines) ++ (← verifications library lines (← bypassed read)) ++ (← optimizations) ++ (← deliveries) ++ (← applications) ++ (← features)
 
 /-! ## What stands in the sources -/
 

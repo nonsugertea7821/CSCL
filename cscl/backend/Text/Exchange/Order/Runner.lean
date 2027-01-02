@@ -162,7 +162,7 @@ def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cs
 def memoryAt : System.FilePath := ".." / "memory"
 
 /-- Where the aim and the norms of the whole repository stand: a domain like any other, so that others can speak of its words. -/
-def canonAt : System.FilePath := (((layoutAt.parent.bind (·.parent)).getD "." / "description") / "canon")
+def canonAt : System.FilePath := layoutAt.parent.getD "." / "canon"
 
 /-- What was put into the memory with each proposal, in a directory of its own: two that are made beside each other change no file of each other.
 They are read in the order of their numbers, so a record stands after those that were there when it was made. -/

@@ -30,3 +30,4 @@ coverage_told = aim { because(coverage_wanted), saying(must(concept[all] : conce
 coverage_counted = report { because(coverage_wanted), saying(concept[1..] : concept { scrutinizes[0](tool, _) }) }
 canon_settled = report { because(coverage_wanted), saying(domain[1..] : domain { spans(purpose, _) }) }
 word_settled = report { because(coverage_wanted), saying(concept[1..] : concept { names[1](word, _) }) }
+repository_counted = report { because(coverage_wanted), saying(word[1..] : word { having[1](_, form) }) }

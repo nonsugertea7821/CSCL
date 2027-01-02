@@ -6,4 +6,5 @@ parts_joined = report { because(layers_relied), saying(command[1..] : command { 
 lines_indexed = report { because(delta_wanted), saying(evaluation { rechecks(_, model { refutes(_, law) }) }[1..] : evaluation { revisits[0](_, dormant) }) }
 exhausted_assumed = report { because(suppose_told), saying(law { exhausts(_, trial) }[1..] : assumption) }
 models_shared = report { because(delta_wanted), meeting(delta_told), saying(model[1..] : model { rechecks[1](evaluation, _), refutes[0](_, law) }) }
-indexing_searched = report { because(proposal_searched), saying(technique { matches(evaluation { rechecks(_, model { refutes(_, law) }) }, _) }[1..] : technique { examines(record { cites(_, evidence) }, _) }) }
+countermodel = model { refutes(_, law) }
+indexing_searched = report { because(proposal_searched), saying(technique { matches(evaluation { rechecks(_, countermodel) }, _) }[1..] : searched) }

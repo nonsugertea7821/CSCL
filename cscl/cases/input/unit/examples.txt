@@ -462,3 +462,45 @@ terminology.kind_told 0:kind 1:dictionary sorts:1:0
 terminology.kind_told 0:kind
 terminology.standard_told 0:notion
 terminology.standard_told 0:notion 1:standard 2:standard gathers:1:0 gathers:2:0
+canon.one_concept 0:word 1:concept names:0:1
+canon.one_concept 0:word
+canon.one_concept 0:word 1:concept 2:concept names:0:1 names:0:2
+canon.one_word 0:concept 1:word names:1:0
+canon.one_word 0:concept
+canon.one_word 0:concept 1:word 2:word names:1:0 names:2:0
+canon.one_form 0:word 1:form having:0:1
+canon.one_form 0:word
+canon.one_form 0:word 1:form 2:form having:0:1 having:0:2
+canon.one_reader 0:form
+canon.one_reader 0:form 1:word 2:word having:1:0 having:2:0
+canon.one_change 0:change 1:state 2:state 3:input starts_at:0:1 ends_at:0:2 depends_on:0:3
+canon.one_change 0:change 1:state 2:input ends_at:0:1 depends_on:0:2
+canon.one_change 0:change 1:state 2:input 3:state 4:state ends_at:0:1 depends_on:0:2 starts_at:0:3 starts_at:0:4
+canon.one_change 0:change 1:state 2:input starts_at:0:1 depends_on:0:2
+canon.one_change 0:change 1:state 2:input 3:state 4:state starts_at:0:1 depends_on:0:2 ends_at:0:3 ends_at:0:4
+canon.one_change 0:change 1:state 2:state starts_at:0:1 ends_at:0:2
+canon.one_change 0:change 1:state 2:state 3:input 4:input starts_at:0:1 ends_at:0:2 depends_on:0:3 depends_on:0:4
+canon.one_way 0:state
+canon.one_way 0:state 1:change 2:input 3:change starts_at:1:0 depends_on:1:2 depends_on:3:2 starts_at:3:0
+canon.few_at_once 0:word
+canon.few_at_once 0:word 1:word 2:word 3:word 4:word 5:word 6:word 7:word 8:word uses:0:1 uses:0:2 uses:0:3 uses:0:4 uses:0:5 uses:0:6 uses:0:7 uses:0:8
+canon.few_in_all 0:word
+canon.few_in_all 0:word 1:word 2:word 3:word 4:word 5:word 6:word 7:word 8:word 9:word 10:word 11:word 12:word 13:word 14:word 15:word 16:word 17:word 18:word 19:word 20:word 21:word 22:word 23:word 24:word 25:word 26:word 27:word 28:word 29:word 30:word 31:word 32:word 33:word 34:word 35:word 36:word 37:word 38:word 39:word 40:word 41:word 42:word 43:word 44:word 45:word 46:word 47:word 48:word 49:word 50:word 51:word 52:word 53:word 54:word 55:word 56:word 57:word 58:word 59:word 60:word reaches:0:1 reaches:0:2 reaches:0:3 reaches:0:4 reaches:0:5 reaches:0:6 reaches:0:7 reaches:0:8 reaches:0:9 reaches:0:10 reaches:0:11 reaches:0:12 reaches:0:13 reaches:0:14 reaches:0:15 reaches:0:16 reaches:0:17 reaches:0:18 reaches:0:19 reaches:0:20 reaches:0:21 reaches:0:22 reaches:0:23 reaches:0:24 reaches:0:25 reaches:0:26 reaches:0:27 reaches:0:28 reaches:0:29 reaches:0:30 reaches:0:31 reaches:0:32 reaches:0:33 reaches:0:34 reaches:0:35 reaches:0:36 reaches:0:37 reaches:0:38 reaches:0:39 reaches:0:40 reaches:0:41 reaches:0:42 reaches:0:43 reaches:0:44 reaches:0:45 reaches:0:46 reaches:0:47 reaches:0:48 reaches:0:49 reaches:0:50 reaches:0:51 reaches:0:52 reaches:0:53 reaches:0:54 reaches:0:55 reaches:0:56 reaches:0:57 reaches:0:58 reaches:0:59 reaches:0:60
+canon.grounded_interpretation 0:record 1:fact 2:domain 3:domain 4:record reads:0:1 spans:0:2 spans:0:3 because:0:4
+canon.grounded_interpretation 0:record 1:fact 2:domain 3:domain reads:0:1 spans:0:2 spans:0:3
+canon.grounded_report 0:record 1:work 2:record tells:0:1 because:0:2
+canon.grounded_report 0:record 1:work tells:0:1
+canon.grounded_aim 0:record 1:human 2:record pursued_by:0:1 because:0:2
+canon.grounded_aim 0:record 1:human pursued_by:0:1
+canon.fresh 0:record
+canon.fresh 0:record 1:record 2:record because:0:1 replacing:2:1
+canon.examined 0:technique 1:work 2:record 3:evidence adopts:1:0 examines:2:0 cites:2:3
+canon.examined 0:technique 1:work adopts:1:0
+canon.examined 0:technique 1:work 2:record adopts:1:0 examines:2:0
+canon.clear 0:claim 1:patent 2:evidence 3:limitation recites:0:3 asserts:1:0 affirms:2:1
+canon.clear 0:claim 1:patent 2:evidence asserts:1:0 affirms:2:1
+canon.clear 0:claim 1:patent 2:evidence 3:limitation 4:technique 5:work recites:0:3 asserts:1:0 affirms:2:1 satisfies:4:3 adopts:5:4
+canon.scaled 0:quantity 1:evaluation 2:coefficient 3:size rated_by:0:2 incurs:1:0 relates_to:2:3
+canon.scaled 0:quantity 1:evaluation incurs:1:0
+canon.scaled 0:quantity 1:evaluation 2:coefficient rated_by:0:2 incurs:1:0
+canon.scaled 0:quantity 1:evaluation 2:coefficient 3:size 4:coefficient 5:size rated_by:0:2 rated_by:0:4 incurs:1:0 relates_to:2:3 relates_to:4:5
