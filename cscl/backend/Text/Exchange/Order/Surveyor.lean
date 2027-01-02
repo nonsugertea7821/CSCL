@@ -339,11 +339,18 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
   -- The words the compiler singles out: those that are tied, and those of the library that stand by name in its parts. The part that puts the tests together changes the library by name, and is none of it.
   told := told.push "thing compiler compiler"
   let mut singled : List String := tied
+  let mut alone : List String := []
   let declared := (← (← librariesIn library).flatMapM suppliedBy).flatMapM fun d => return (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1.toArray.map (·.name)
   let declared : Std.HashSet String := .ofArray (← declared)
+  let bare : Std.HashSet String := .ofList (declared.toList.map fun n => (n.splitOn ".").getLastD n)
   for (f, text) in ← filesBelow "backend" ["lean"] do unless f.fileName == some "Rehearser.lean" do
     for quoted in literalsIn text do
       for w in (quoted.split fun c => !(nameChar c || c == '.')).toList.map (·.toString) do if declared.contains w then singled := w :: singled
+      -- A word can stand there without its domain: it is one where something is said with it, `f(_`, `x(a {` with a brace that is escaped.
+      if (quoted.splitOn "(_").length > 1 then for mark in ["(_", "  "] do for before in (quoted.splitOn mark).dropLast do
+        let w := String.ofList (before.toList.reverse.takeWhile nameChar).reverse
+        unless before.endsWith s!".{w}" do if bare.contains w then alone := w :: alone
+  singled := alone.filter (fun w => !singled.any fun n => n.endsWith s!".{w}") ++ singled
   let playing := ties.filterMap fun l => match l.splitOn " " with | ["role", _, "by", w] => some w | _ => none
   for w in (playing ++ singled).eraseDups do
     unless tied.contains w do told := told.push s!"thing word:{w} word"

@@ -333,7 +333,8 @@ def login (place at' : Path) : IO (Array String) := do
   let seen ← observed file
   let (alone, after) := (seen.filter (·.after.isNone), seen.filter (·.after.isSome))
   let none' : Array Seen := #[{ fed := 120, given := 1, exits := 3 }, { fed := 42, given := 3, exits := 0 }, { fed := 42, given := 1, exits := 2 }, { fed := 120, given := 0, exits := 0 }]
-  let asked := ", ".intercalate ((alone ++ none' ++ after).toList.map (·.stated.quote))
+  let form ← observationForms
+  let asked := ", ".intercalate ((alone ++ none' ++ after).toList.map fun s => (s.stated form).quote)
   let held ← askOf (at' / "login_system") s!"fit {asked} review"
   return out ++ keep held ["FAIL", " fits:", " interpretation:", " untested:"] ++ (← IO.ofExcept (← IO.wait watching))
 

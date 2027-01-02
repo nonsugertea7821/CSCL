@@ -1,6 +1,7 @@
 import Text.Domain
 import Text.Exchange.Order
 import Text.Exchange.Order.Announcer
+import Text.Exchange.Order.Loader
 
 /-! Lays down a new program: a domain that tells what it is to do, in words that no system has of its own, and for each system a configuration
 that settles by which interpretations a file is made of it, and what is
@@ -11,18 +12,11 @@ set_option autoImplicit false
 
 namespace Cscl
 
-/-- Where the sources stand that are copied, each below the place it goes to, and the name they have there. -/
-def templateAt : System.FilePath := "template"
+/-- The name that the sources which are copied have there; each stands below the place it goes to. -/
 def templateName : String := "program"
 
-/-- A source of the template with the name of the new program for its own, where that is a whole word. -/
-def renamedIn (name text : String) : String := Id.run do
-  let mut (out, word) := ("", "")
-  for c in text.toList do
-    if nameChar c then word := word.push c else
-      out := out ++ (if word == templateName then name else word) |>.push c
-      word := ""
-  return out ++ word
+/-- A source of the template with the name of the new program for its own. -/
+def renamedIn (name text : String) : String := filled [(templateName, name)] text
 
 def found (dir : System.FilePath) (told : String) : IO (Array String) := do
   let fail (code rest : String) := #[s!"[FAIL] command:new / code:{code} / {rest}"]

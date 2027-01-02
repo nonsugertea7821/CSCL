@@ -60,11 +60,18 @@ def Seen.said (s : Seen) : String := match s.after with
   | none => s!"Some execution that is fed {s.fed} and that is given {s.given} exits with {s.exits}."
   | some (b, g, e) => s!"Some execution that is fed {s.fed} and that continues an execution that is fed {b} and that is given {g} and that exits with {e} exits with {s.exits}."
 
-def Seen.stated (s : Seen) : String :=
-  let one (more : String) := s!"execution.execution \{ execution.is_fed(_, {s.fed}), {more} }[1..] : execution.execution \{ execution.exits_with(_, {s.exits}) }"
+/-- The forms of what is observed, each by its name, with a hole for each thing that was seen. -/
+def observationForms : IO (String → List (String × String) → String) := do
+  let forms := (← IO.FS.readFile (templateAt / "observation" / "observation.txt")).splitOn "\n" |>.filterMap fun l => match l.splitOn " = " with
+    | n :: rest@(_ :: _) => some (n, " = ".intercalate rest)
+    | _ => none
+  return fun n holes => filled holes ((forms.lookup n).getD "")
+
+def Seen.stated (form : String → List (String × String) → String) (s : Seen) : String :=
+  let holes := [("fed", toString s.fed), ("given", toString s.given), ("exits", toString s.exits)]
   match s.after with
-  | none => one s!"execution.is_given(_, {s.given})"
-  | some (b, g, e) => one s!"execution.continues(_, execution.execution \{ execution.is_fed(_, {b}), execution.is_given(_, {g}), execution.exits_with(_, {e}) })"
+  | none => form "alone" holes
+  | some (b, g, e) => form "following" (holes ++ [("fed_before", toString b), ("given_before", toString g), ("exits_before", toString e)])
 
 /-- What was found before a command and after it: ax cx dx bx, the top of the stack, di, whether the last comparison was met, where the next
 command stands, si, what stands there, r8. -/
@@ -153,18 +160,21 @@ def meanings (lines : Array String) : List (String × String) :=
     return (name, what.replace "cpu." "")
 
 /-- A step as a statement: what the command is said to do, with the number it was given, from what was there before to what was there after. -/
-def Step.stated (s : Step) (fed : Nat) (command does : String) (size long : Nat) : String :=
+def Step.stated (form : String → List (String × String) → String) (s : Step) (fed : Nat) (command does : String) (size long : Nat) : String :=
   let at' := [0, 1, 2, 3, 4, 7, 16, 17, 6, 18, 8]
-  let cells (l : List Nat) := ", ".intercalate ((at'.zip l).map fun (a, n) => s!"left_by(cell \{ placed(_, {a}), holds(_, {n}) }, _)")
+  let cells (l : List Nat) := ", ".intercalate ((at'.zip l).map fun (a, n) => form "cell_left" [("place", toString a), ("number", toString n)])
   let told := ((s.code.drop size).take long).foldr (fun b n => n * 256 + b) 0
   -- A call to the system leaves on the stack what was read, if it is one that reads (ax is 0), and else what was there.
   let told := if command == "syscall" then some (if s.before.headD 0 == 0 then fed else s.before[4]?.getD 0) else if long > 0 then some told else none
-  let told := (told.map fun n => s!", fed(_, {n})").getD ""
-  s!"{does}{told}, leads(_, {s.before[7]?.getD 0 + size + long}), {cells s.after} }[1..] : step \{ after(_, step \{ {cells s.before} }) }"
+  let holes := [("does", does), ("next", toString (s.before[7]?.getD 0 + size + long)), ("cells_after", cells s.after), ("cells_before", cells s.before)]
+  match told with
+  | some n => form "step_told" (("number", toString n) :: holes)
+  | none => form "step_untold" holes
 
 /-- Holds what each command of a program did against what the interpretation between the assembly and the processor says it does; then the
 same with one thing off by one in the result of each command. `of`: the domain the program is of. -/
 def commands (domains program : System.FilePath) (fed : Nat) (of : String) : IO (Array String) := do
+  let form ← observationForms
   let seen ← watched program fed
   let mut wrong := #[]
   for s in seen do
@@ -181,7 +191,7 @@ def commands (domains program : System.FilePath) (fed : Nat) (of : String) : IO 
     let fits := known.filter fun (b, _) => b.isPrefixOf s.code
     let some (bytes, name) := fits.foldl (fun m x => match m with | some y => if x.1.length ≥ y.1.length then some x else m | none => some x) none
       | return #[s!"[FAIL] command:commands / code:not_known / bytes:{s.code}"]
-    let t := s.stated fed name ((does.lookup name).getD "") bytes.length (long.getD name 0)
+    let t := s.stated form fed name ((does.lookup name).getD "") bytes.length (long.getD name 0)
     unless there.contains s!"{s.off} {t}" do
       there := there.insert s!"{s.off} {t}"
       asked := asked.push (name, s.off, t)

@@ -1,0 +1,5 @@
+alone = execution.execution { execution.is_fed(_, fed), execution.is_given(_, given) }[1..] : execution.execution { execution.exits_with(_, exits) }
+following = execution.execution { execution.is_fed(_, fed), execution.continues(_, execution.execution { execution.is_fed(_, fed_before), execution.is_given(_, given_before), execution.exits_with(_, exits_before) }) }[1..] : execution.execution { execution.exits_with(_, exits) }
+step_told = does, fed(_, number), leads(_, next), cells_after }[1..] : step { after(_, step { cells_before }) }
+step_untold = does, leads(_, next), cells_after }[1..] : step { after(_, step { cells_before }) }
+cell_left = left_by(cell { placed(_, place), holds(_, number) }, _)

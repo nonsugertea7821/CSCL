@@ -124,4 +124,17 @@ def renamings (library : System.FilePath) : IO (Array String) := do
   unless bad.isEmpty do return bad
   against "renamings" "renaming" lines
 
+/-- Where the texts stand that are filled in or copied: in none of the parts of this is told what words they have. -/
+def templateAt : System.FilePath := "template"
+
+/-- A text with something else in the place of each of these words, where it is a whole word. -/
+def filled (holes : List (String × String)) (text : String) : String := Id.run do
+  let put (word : String) := (holes.lookup word).getD word
+  let mut (out, word) := ("", "")
+  for c in text.toList do
+    if nameChar c then word := word.push c else
+      out := out ++ put word |>.push c
+      word := ""
+  return out ++ put word
+
 end Cscl
