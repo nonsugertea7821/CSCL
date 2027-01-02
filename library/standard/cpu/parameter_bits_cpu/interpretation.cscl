@@ -1,0 +1,2 @@
+given_1 = cpu.step { cpu.fed(_, bits.bits) }[all] : cpu.step { cpu.fed(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }
+given_2 = cpu.step { cpu.leads(_, bits.bits) }[all] : cpu.step { cpu.leads(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }

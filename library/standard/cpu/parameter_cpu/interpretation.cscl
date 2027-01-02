@@ -1,6 +1,3 @@
 assigns = parameter.supplies(parameter.source, number.integer)
-designates = parameter.supplies(parameter.source, bits.bits)
 given_1 = cpu.step { cpu.kind(_, number.integer) }[all] : cpu.step { cpu.kind(_, number.integer { assigns(parameter.source, _) }) }
 given_2 = cpu.step { cpu.reads(_, number.integer) }[all] : cpu.step { cpu.reads(_, number.integer { assigns(parameter.source, _) }) }
-given_3 = cpu.step { cpu.fed(_, bits.bits) }[all] : cpu.step { cpu.fed(_, bits.bits { designates(parameter.source, _) }) }
-given_4 = cpu.step { cpu.leads(_, bits.bits) }[all] : cpu.step { cpu.leads(_, bits.bits { designates(parameter.source, _) }) }

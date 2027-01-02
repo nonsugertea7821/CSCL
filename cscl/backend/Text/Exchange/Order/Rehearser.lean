@@ -710,7 +710,7 @@ def singled (place : Path) (without : String) : IO (Array String) := do
 def missupplied (place : Path) : IO (Array String) := do
   let dir := place / "missupplied"
   copyInto (".." / "library") dir
-  add (dir / "standard" / "cpu" / "parameter_cpu" / "interpretation.cscl") ["given_0 = cpu.cell { cpu.holds(_, bits.bits) }[all] : cpu.cell { cpu.holds(_, bits.bits { designates(parameter.source, _) }) }"]
+  add (dir / "standard" / "cpu" / "parameter_bits_cpu" / "interpretation.cscl") ["given_0 = cpu.cell { cpu.holds(_, bits.bits) }[all] : cpu.cell { cpu.holds(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }"]
   return #["[INFO] supplied:cpu.holds"] ++ (← verifications (dir / "standard") #[]).filter (has · "norm:outcome_given")
 
 /-- That what comes of the same things is the same is told of a comparison and of a subtraction by their laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/

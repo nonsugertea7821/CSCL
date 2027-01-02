@@ -82,7 +82,7 @@ error: [FAIL] code:refused / Unknown constant `again`
 [INFO] renaming:[sequence, series] / laws:2 / of:[2, 2] / such_as:[last_in, led_in]
 [INFO] renaming:[node_sequence, node_series] / laws:1 / of:[1, 1] / such_as:[stemmed]
 error: [FAIL] norm:restating_told / laws:6 / not_so:3
-[OPEN] norm:borrowing_told / of:38 / not_so:11 / such_as:[assembly, bits, calling, cpu, executable, execution, file, os, linux, windows, storage]
+[OPEN] norm:borrowing_told / of:41 / not_so:11 / such_as:[assembly, bits, calling, cpu, executable, execution, file, os, linux, windows, storage]
 [OK] norm:kernel_told / of:3 / not_so:0
 [OK] norm:byte_told / of:1 / not_so:0
 [OK] norm:seam_told / of:25 / not_so:0
@@ -103,7 +103,7 @@ error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box
 error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
 [OK] norm:clock_told / of:94 / not_so:0
 [OK] norm:backend_parted / of:76 / not_so:0
-[OK] norm:trial_told / of:85 / not_so:0
+[OK] norm:trial_told / of:88 / not_so:0
 [OK] norm:shelf_told / of:2 / holding:20
 error: [FAIL] norm:shelf_told / of:2 / not_so:1 / such_as:[requirement]
 [OK] cases:112 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
@@ -186,23 +186,26 @@ error: [FAIL] domain:crate / code:norm_not_met / norm:one_genus / rests_on:[]
 [OK] library:assembly / domain:parameter_assembly / hold_together:yes
 [OK] library:assembly / domain:parameter_os_assembly / hold_together:yes
 [OK] library:bits / domain:bits / hold_together:yes
+[OK] library:bits / domain:parameter_bits / hold_together:yes
 [OK] library:bits / domain:storage_bits / hold_together:yes
 [OK] library:calling / domain:calling / hold_together:yes
 [OK] library:calling / domain:os_calling / hold_together:yes
 [OK] library:calling / domain:parameter_calling / hold_together:yes
 [OK] library:cpu / domain:cpu / hold_together:yes
+[OK] library:cpu / domain:parameter_bits_cpu / hold_together:yes
 [OK] library:cpu / domain:parameter_cpu / hold_together:yes
 [OK] library:executable / domain:assembly_executable / hold_together:yes
 [OK] library:executable / domain:executable / hold_together:yes
 [OK] library:executable / domain:os_executable / hold_together:yes
 [OK] library:executable / domain:parameter_assembly_executable / hold_together:yes
+[OK] library:executable / domain:parameter_bits_executable / hold_together:yes
 [OK] library:executable / domain:parameter_executable / hold_together:yes
 [OK] library:elf / domain:elf / hold_together:nothing_claimed
 [OK] library:elf / domain:executable_elf / hold_together:yes
 [OK] library:portable / domain:executable_portable / hold_together:yes
 [OK] library:portable / domain:portable / hold_together:nothing_claimed
 [OK] library:execution / domain:execution / hold_together:yes
-[OK] library:execution / domain:parameter_execution / hold_together:yes
+[OK] library:execution / domain:parameter_bits_execution / hold_together:yes
 [OK] library:file / domain:file / hold_together:yes
 [OK] library:file / domain:parameter_file / hold_together:yes
 [OK] library:node / domain:node / hold_together:yes
@@ -728,17 +731,17 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:order_told / of:1 / not_so:1 / such_as:[processor]
 [OPEN] norm:processor_told / of:1 / not_so:1 / such_as:[processor]
 [OPEN] norm:relay_told / of:2 / not_so:2 / such_as:[kernel:linux, kernel:windows]
-[OPEN] norm:border_told / of:566 / not_so:302 / such_as:[interpretation:assembly.zeros_1, interpretation:assembly.zeros_3, interpretation:assembly.zeros_7, interpretation:assembly.one, interpretation:assembly.two, interpretation:assembly.four, interpretation:assembly.eight, interpretation:assembly.double, interpretation:assembly.syscall, interpretation:assembly.popping, interpretation:assembly.lowering, interpretation:assembly.pointing, interpretation:assembly.raising, interpretation:assembly.matching, interpretation:assembly.limiting, interpretation:assembly.clearing, interpretation:assembly.keeping, interpretation:assembly.answering, interpretation:assembly.pushing, interpretation:assembly.testing, interpretation:assembly.swapping, interpretation:assembly.jumping, interpretation:assembly.taking, interpretation:assembly.probing, interpretation:assembly.looking, interpretation:assembly.saving, interpretation:assembly.restoring, interpretation:assembly.ranging, interpretation:assembly.stepping, interpretation:assembly.vaulting, interpretation:assembly.slot, interpretation:assembly.begins_at, interpretation:assembly.one_begin, interpretation:assembly.begun, interpretation:assembly.gone, interpretation:assembly.nears, interpretation:assembly.mids, interpretation:assembly.fars, interpretation:assembly.rests, interpretation:assembly.closes, interpretation:assembly.expects, interpretation:assembly.supplies, interpretation:assembly.one_width, interpretation:assembly.supplies_4, interpretation:assembly.operand, interpretation:assembly.matched, interpretation:assembly.owned_1, interpretation:assembly.fills, interpretation:assembly.needs, interpretation:assembly.bare, interpretation:assembly.idle, interpretation:assembly.next_one, interpretation:assembly.kept, interpretation:assembly.work_1, interpretation:assembly.work_2, interpretation:assembly.work_3, interpretation:assembly.work_4, interpretation:assembly.work_5, interpretation:assembly.work_6, interpretation:assembly.work_8]
+[OPEN] norm:border_told / of:564 / not_so:302 / such_as:[interpretation:assembly.zeros_1, interpretation:assembly.zeros_3, interpretation:assembly.zeros_7, interpretation:assembly.one, interpretation:assembly.two, interpretation:assembly.four, interpretation:assembly.eight, interpretation:assembly.double, interpretation:assembly.syscall, interpretation:assembly.popping, interpretation:assembly.lowering, interpretation:assembly.pointing, interpretation:assembly.raising, interpretation:assembly.matching, interpretation:assembly.limiting, interpretation:assembly.clearing, interpretation:assembly.keeping, interpretation:assembly.answering, interpretation:assembly.pushing, interpretation:assembly.testing, interpretation:assembly.swapping, interpretation:assembly.jumping, interpretation:assembly.taking, interpretation:assembly.probing, interpretation:assembly.looking, interpretation:assembly.saving, interpretation:assembly.restoring, interpretation:assembly.ranging, interpretation:assembly.stepping, interpretation:assembly.vaulting, interpretation:assembly.slot, interpretation:assembly.begins_at, interpretation:assembly.one_begin, interpretation:assembly.begun, interpretation:assembly.gone, interpretation:assembly.nears, interpretation:assembly.mids, interpretation:assembly.fars, interpretation:assembly.rests, interpretation:assembly.closes, interpretation:assembly.expects, interpretation:assembly.supplies, interpretation:assembly.one_width, interpretation:assembly.supplies_4, interpretation:assembly.operand, interpretation:assembly.matched, interpretation:assembly.owned_1, interpretation:assembly.fills, interpretation:assembly.needs, interpretation:assembly.bare, interpretation:assembly.idle, interpretation:assembly.next_one, interpretation:assembly.kept, interpretation:assembly.work_1, interpretation:assembly.work_2, interpretation:assembly.work_3, interpretation:assembly.work_4, interpretation:assembly.work_5, interpretation:assembly.work_6, interpretation:assembly.work_8]
 [OPEN] norm:bits_told / of:11 / not_so:11 / such_as:[bits.odd, bits.even, bits.from_even, bits.from_odd, bits.passing, bits.nibble, bits.octet, bits.dozen, bits.double, bits.fourth, bits.fourth_clear]
 [OPEN] norm:machine_told / of:2 / not_so:2 / such_as:[library:assembly, library:cpu]
 [OPEN] norm:register_told / of:11 / not_so:11 / such_as:[register:8, register:18, register:17, register:1, register:6, register:2, register:7, register:0, register:16, register:3, register:4]
 [OPEN] norm:sharing_told / of:95 / not_so:95 / such_as:[law:assembly.owned_1, law:assembly.next_one, law:assembly.kept, law:assembly.carried_0, law:assembly.carried_1, law:assembly.carried_2, law:assembly.carried_3, law:assembly.carried_6, law:assembly.carried_7, law:assembly.carried_8, law:assembly.carried_16, law:assembly.work_1, law:assembly.work_2, law:assembly.work_3, law:assembly.work_4, law:assembly.work_5, law:assembly.work_6, law:assembly.work_8, law:assembly.work_9, law:assembly.work_10, law:assembly.work_11, law:assembly.work_12, law:assembly.work_13, law:assembly.work_14, law:assembly.work_15, law:assembly.work_16, law:assembly.work_17, law:assembly.work_18, law:assembly.work_19, law:assembly.work_20, law:assembly.work_21, law:assembly.work_22, law:assembly.work_23, law:assembly.work_24, law:assembly.work_28, law:assembly.work_29, law:assembly.work_30, law:assembly.work_31, law:assembly.judges_5, law:assembly.mistrusts_2, law:assembly.ends_5, law:assembly.exceeds_4, law:assembly.hides_2, law:assembly.work_25, law:assembly.work_26, law:assembly.work_27, law:assembly.strays_4, law:assembly.aside, law:assembly.standing, law:assembly.level_1, law:cpu_assembly.does_1, law:cpu_assembly.does_2, law:cpu_assembly.does_3, law:cpu_assembly.does_4, law:cpu_assembly.does_5, law:cpu_assembly.does_6, law:cpu_assembly.does_7, law:cpu_assembly.does_8, law:cpu_assembly.does_9, law:cpu_assembly.does_10]
 [OPEN] norm:supplier_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:one_divided / of:4 / not_so:0
-[OK] norm:governed / of:10 / not_so:0
+[OK] norm:one_divided / of:2 / not_so:0
+[OK] norm:governed / of:6 / not_so:0
 [OK] norm:carried / of:0 / not_so:0
-[OPEN] norm:partition_told / of:41 / not_so:4 / such_as:[parameter_cpu, parameter_executable, parameter_windows, parameter_storage]
-[OPEN] norm:partition_proved / of:4 / not_so:4 / such_as:[partition:parameter_cpu, partition:parameter_executable, partition:parameter_windows, partition:parameter_storage]
+[OPEN] norm:partition_told / of:43 / not_so:2 / such_as:[parameter_windows, parameter_storage]
+[OPEN] norm:partition_proved / of:2 / not_so:2 / such_as:[partition:parameter_windows, partition:parameter_storage]
 [OK] norm:title_told / of:8 / not_so:0
 [OK] norm:twin_told / of:43 / not_so:0
 [OPEN] norm:usual_told / of:8 / not_so:8 / such_as:[word:object, word:morphism, word:sentence, word:successor, word:magnitude, word:all, word:not, word:must]
