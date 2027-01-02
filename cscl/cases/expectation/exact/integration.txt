@@ -103,8 +103,8 @@ error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box
 error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
 [OK] norm:clock_told / of:96 / not_so:0
 [OK] norm:backend_parted / of:76 / not_so:0
-[OK] norm:trial_told / of:80 / not_so:0
-[OK] norm:shelf_told / of:2 / holding:20
+[OK] norm:trial_told / of:81 / not_so:0
+[OK] norm:shelf_told / of:2 / holding:21
 error: [FAIL] norm:shelf_told / of:2 / not_so:1 / such_as:[requirement]
 [OK] cases:114 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped

@@ -161,6 +161,9 @@ def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cs
 
 def memoryAt : System.FilePath := ".." / "memory"
 
+/-- Where the aim and the norms of the whole repository stand: a domain like any other, so that others can speak of its words. -/
+def canonAt : System.FilePath := (((layoutAt.parent.bind (·.parent)).getD "." / "description") / "canon")
+
 /-- What was put into the memory with each proposal, in a directory of its own: two that are made beside each other change no file of each other.
 They are read in the order of their numbers, so a record stands after those that were there when it was made. -/
 def proposals : IO (List String) := do
@@ -174,10 +177,14 @@ def memoryFiles (name : String) : IO (List System.FilePath) := do
   let own : List System.FilePath := (← proposals).map fun (p : String) => ((memoryAt / "proposals") / p) / name
   return (memoryAt / name) :: (← own.filterM fun f => f.pathExists)
 
+/-- How the words of the memory are written in a language: those of the canon first, which it goes on from. -/
+def memoryWords (tongue : String) : IO (List System.FilePath) :=
+  return (canonAt / s!"{tongue}.lexicon") :: (← memoryFiles s!"words.{tongue}.cscl")
+
 /-- Holds the memory against its own norms, and lists the aims that are open. -/
 def memory (more : List System.FilePath) (then' : String := "list open_aim") (bounded : Bool := false) : IO (Array String) := do
-  let sources := [memoryAt / "canon.cscl"] ++ (← memoryFiles "log.cscl") ++ more
-  return ← shaped (tongueFiles "ja") sources (← memoryFiles "words.ja.cscl") s!" {then'}" bounded
+  let sources := [canonAt / "canon.cscl"] ++ (← memoryFiles "log.cscl") ++ more
+  return ← shaped (tongueFiles "ja") sources (← memoryWords "ja") s!" {then'}" bounded
 
 /-- What the notation makes of sentences written freely: a statement, several, or what it lacks. -/
 def heard (tongue : String) (sources : List System.FilePath) (words : List System.FilePath) (sentences : List String) : IO (Array String) := do
@@ -194,7 +201,7 @@ def heardInMemory (sentences : List String) : IO (Array String) := do
     let file := cacheDir / s!"words_{hash told}.cscl"
     atomicWrite file told.toUTF8
     return file
-  heard "en" ([memoryAt / "canon.cscl"] ++ words) (← memoryFiles "words.en.cscl") sentences
+  heard "en" ([canonAt / "canon.cscl"] ++ words) (← memoryWords "en") sentences
 
 /-- Can all that is decided and not replaced be kept at once? Apart from `memory`, as it takes longer. -/
 def reconciled (more : List System.FilePath) : IO (Array String) := do

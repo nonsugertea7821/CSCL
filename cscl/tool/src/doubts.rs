@@ -60,11 +60,17 @@ fn held(all: &[Value], place: &str) -> bool {
 
 /// The doubts that the turn has to do with: those whose line stands in the change, and those set aside in this turn that come again and again.
 /// `since`: how much was laid down before the turn. Each with whether it was set aside.
-pub fn due<'a>(all: &'a [Value], since: usize, added: &BTreeSet<String>) -> Vec<&'a Value> {
+pub fn due<'a>(all: &'a [Value], since: usize, added: &BTreeSet<(String, String)>) -> Vec<&'a Value> {
     let mut seen = BTreeSet::new();
+    // The same line can stand in two files: what was mended in one is not there any more for its being in the other. Where the file that was told is none
+    // of the change, the line alone is looked for.
+    let stands = |v: &Value| match added.iter().any(|(f, _)| f == field(v, "file")) {
+        true => added.contains(&(field(v, "file").to_string(), field(v, "line").to_string())),
+        false => added.iter().any(|(_, l)| l == field(v, "line")),
+    };
     all.iter().enumerate().filter(|(_, v)| v["reason"].is_string()).filter(|(i, v)| {
         let (place, aside) = (field(v, "place"), v["aside"].as_str());
-        let Some(why) = aside else { return added.contains(field(v, "line")) };
+        let Some(why) = aside else { return stands(v) };
         if *i < since || held(all, place) {
             return false;
         }
@@ -123,7 +129,7 @@ mod tests {
         json!({"review": review, "place": place, "norm": "n", "file": "f", "line": format!("l{place}"), "reason": "r", "aside": aside})
     }
     fn places(all: &[Value], since: usize, added: &[&str]) -> Vec<String> {
-        due(all, since, &added.iter().map(|s| s.to_string()).collect()).iter().map(|v| field(v, "place").to_string()).collect()
+        due(all, since, &added.iter().map(|s| ("f".to_string(), s.to_string())).collect()).iter().map(|v| field(v, "place").to_string()).collect()
     }
 
     #[test]
@@ -131,6 +137,15 @@ mod tests {
         let all = [doubt("1", "a", None)];
         assert_eq!(places(&all, 1, &["la"]), ["a"]);
         assert!(places(&all, 1, &[]).is_empty());
+    }
+    #[test]
+    fn a_line_mended_in_its_file_is_not_looked_for_in_another() {
+        let all = [doubt("1", "a", None)];
+        let at = |of: &[(&str, &str)]| due(&all, 1, &of.iter().map(|(f, l)| (f.to_string(), l.to_string())).collect()).len();
+        assert_eq!(at(&[("f", "other"), ("g", "la")]), 0);
+        assert_eq!(at(&[("f", "la"), ("g", "other")]), 1);
+        // The reviewer told a file that is not there: the doubt is not lost by that.
+        assert_eq!(at(&[("g", "la")]), 1);
     }
     #[test]
     fn what_was_set_aside_comes_back_when_it_repeats() {

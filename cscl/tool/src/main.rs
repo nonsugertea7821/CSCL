@@ -13,7 +13,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const CANON: &str = "memory/canon.cscl";
+pub const CANON: &str = "domain/backend/description/canon/canon.cscl";
 const LOG: &str = "memory/log.cscl";
 /// What was put into the memory with each proposal, in a directory of its own.
 const PROPOSALS: &str = "memory/proposals";
@@ -47,7 +47,7 @@ fn tree(root: &Path) -> String {
     tree_without(root, &[DOUBTS])
 }
 
-/// What the check of the language does not read; of the memory it reads the canon alone.
+/// What the check of the language does not read.
 const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl", PROPOSALS, DOUBTS];
 
 fn tree_without(root: &Path, left_out: &[&str]) -> String {
@@ -203,7 +203,7 @@ fn doubted(root: &Path, tree0: &str, since: usize, transcript: &str) -> Review {
     lay_down(root, &new);
     all.extend(new);
     let mut open: Vec<String> = asked.into_iter().filter(|(_, _, f)| f.is_none()).map(|(q, _, _)| q).collect();
-    let due: Vec<Value> = doubts::due(&all, since, &review::added(&change)).into_iter().cloned().collect();
+    let due: Vec<Value> = doubts::due(&all, since, &review::added_to(&change)).into_iter().cloned().collect();
     if let Some((q, grounds)) = doubts::weighing(&all, &due.iter().collect::<Vec<_>>(), &read(&root.join(CANON))) {
         match naming::answer(transcript, &q).and_then(|a| doubts::weighed(&grounds, &a)) {
             None => open.push(q),

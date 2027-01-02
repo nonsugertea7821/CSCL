@@ -127,6 +127,20 @@ pub fn added(change: &str) -> BTreeSet<String> {
     change.lines().filter_map(|l| l.strip_prefix('+')).map(plain).collect()
 }
 
+/// The lines that a change adds, each with its file.
+pub fn added_to(change: &str) -> BTreeSet<(String, String)> {
+    let mut file = String::new();
+    let mut out = BTreeSet::new();
+    for l in change.lines() {
+        if let Some(f) = l.strip_prefix("+++ b/") {
+            file = f.into();
+        } else if let Some(l) = l.strip_prefix('+') {
+            out.insert((file.clone(), plain(l)));
+        }
+    }
+    out
+}
+
 /// What an answer to a question doubts. Each that is founded on nothing, on a norm that is not there or a line that was not added, comes with that.
 pub fn doubts(question: &str, answer: &str, canon: &str) -> Vec<(Finding, Option<&'static str>)> {
     let added = added(question.rsplit("\n=== change\n").next().unwrap_or(""));

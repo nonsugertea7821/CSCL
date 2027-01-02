@@ -28,3 +28,4 @@ synonym_checked = report { because(relocation_halved), saying(concept[1..] : con
 coverage_wanted = interpretation { because(relocation_seen), saying(must(form { disclaims(law, _) }[all] : form { having[0](word, _) })) }
 coverage_told = aim { because(coverage_wanted), saying(must(concept[all] : concept { scrutinizes(tool, _) })) }
 coverage_counted = report { because(coverage_wanted), saying(concept[1..] : concept { scrutinizes[0](tool, _) }) }
+canon_settled = report { because(coverage_wanted), saying(domain[1..] : domain { spans(purpose, _) }) }

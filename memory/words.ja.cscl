@@ -1,35 +1,7 @@
-noun concept "概念"
-noun word "語"
-noun form "形"
-noun state "状態"
-noun fact "事実"
-noun utterance "発言"
-noun work "作業"
-noun statement "言明"
-noun record "記録"
-noun interpretation "解釈"
-noun report "報告"
-noun aim "目標"
-noun human "人"
-verb names "表" su after o turned ga
-verb having "持" tsu after o turned ga
-verb starts_at "発" tsu after o turned ga
-verb ends_at "着" ku after ni turned ga
-verb uses "使" u after o turned ga
-verb reaches "至" ru after ni
-verb saying "述べ" iru after o turned ni passive
-verb because "基づ" ku after ni
-verb replacing "替え" iru after o done turned ni passive
-verb meeting "果た" su after o turned ni passive
-verb reads "読" mu after o done turned ni passive
-verb tells "語" ru after o turned ni passive
-verb pursued_by "望" mu after ga
-verb said_by "言" u after ga done turned o
 noun source "原稿"
 noun syntax "構文"
 noun language "言語"
 noun dictionary "辞書"
-noun change "遷移"
 noun processor "計算機"
 verb kept_in "残" ru after ni
 verb written_in "書" ku after de done
@@ -123,8 +95,6 @@ verb taken_from "採" ru after kara
 verb contradicts "背" ku after ni
 noun proof "証明"
 verb made_with "築" ku after de done turned o
-noun input "入力"
-verb depends_on "因" ru after ni turned ga
 verb mends "直" su after o turned ga
 verb founded_on "踏" mu after o turned ga
 noun reason "理由"
@@ -139,8 +109,6 @@ verb noted_in "留め" ru after ni done turned ga
 verb locates "探" su after o turned ga
 noun law "法則"
 verb supports "支え" ru after o turned ga
-noun domain "領域"
-verb spans "渡" ru after ni turned ga
 verb constitutes "成" su after o turned ga
 verb holds "抱え" ru after o turned ga
 verb preserves "守" ru after o turned ga
@@ -271,7 +239,6 @@ noun notion "観念"
 verb posits "措定" suru after o turned ga
 verb resembles "酷似" suru after ni turned ga
 noun grounded "接地" of domain
-noun evaluation "評価"
 verb alters "変更" suru after o turned ga
 verb revisits "再訪" suru after o turned ga
 noun dormant "休眠" of law
@@ -290,7 +257,6 @@ verb excludes "除外" suru after o turned ga
 verb labels "表記" suru after o turned ga
 noun reviewer "査読者"
 verb suggests "提案" suru after o turned ga
-noun technique "技法"
 verb matches "該当" suru after ni turned ga
 verb consults "照会" suru after ni turned ga
 verb submits_to "提出" suru after ni turned ga
@@ -302,17 +268,6 @@ verb intercepts "仲介" suru after o turned ga
 verb inhabits "所属" suru after ni turned ga
 verb relays "中継" suru after o turned ga
 verb encloses "収録" suru after o turned ga
-noun patent "特許"
-noun claim "請求"
-noun limitation "要件"
-noun evidence "証拠"
-verb adopts "採用" suru after o turned ga
-verb examines "精査" suru after o turned ga
-verb cites "引用" suru after o turned ga
-verb affirms "肯定" suru after o turned ga
-verb asserts "主張" suru after o turned ga
-verb recites "規定" suru after o turned ga
-verb satisfies "充足" suru after o turned ga
 verb detains "拘束" suru after o turned ga
 verb entrusts "委託" suru after o turned ga
 noun link "連関"

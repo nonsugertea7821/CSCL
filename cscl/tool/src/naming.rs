@@ -145,7 +145,7 @@ pub struct Asking {
 
 pub fn asking(root: &Path, git: &dyn Fn(&[&str]) -> String, base: &str) -> Asking {
     let read = |f: &str| std::fs::read_to_string(root.join(f)).unwrap_or_default();
-    let all = new(git, base, &read("memory/canon.cscl"));
+    let all = new(git, base, &read(crate::CANON));
     let names: BTreeSet<String> = all.iter().map(|(n, _)| last(n).to_string()).collect();
     let (mut of, mut question, mut short, mut left) = (vec![], QUESTION.to_string(), 0, 0);
     for (n, f) in all {
@@ -160,7 +160,7 @@ pub fn asking(root: &Path, git: &dyn Fn(&[&str]) -> String, base: &str) -> Askin
         }
     }
     let mut syntax = false;
-    for (n, f) in new_words(git, base, &read("memory/canon.cscl")) {
+    for (n, f) in new_words(git, base, &read(crate::CANON)) {
         let l = mentions(root, &f, &n);
         if l.len() < FEWEST {
             short += 1;

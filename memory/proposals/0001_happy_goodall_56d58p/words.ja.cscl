@@ -1,13 +1,10 @@
 verb deposits "預け" iru after o turned ga
-noun quantity "量"
 noun ceiling "閾値"
 noun cost "計算量" of quantity
 verb fixes "確定" suru after o turned ga
-verb incurs "計上" suru after o turned ga
 verb confines "制約" suru after o turned ga
 verb exceeds "超過" suru after o turned ga
 verb prompts "促進" suru after o turned ga
-noun size "規模"
 noun problem "課題"
 noun method "解法"
 verb varies_with "変動" suru after de turned ga

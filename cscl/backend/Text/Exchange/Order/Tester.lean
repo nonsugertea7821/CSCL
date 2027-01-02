@@ -151,7 +151,7 @@ where unlocked : IO (Array String) := do
     if !inTest f && (← IO.FS.readFile f).toList.any japanese then bad := bad.push s!"[FAIL] check:language / code:language_in_lean / file:{f}"
   -- The canon that a session is given is the canon of the memory.
   let style := (← IO.FS.readFile (".." / ".claude" / "output-styles" / "cscl-canon.md")).splitOn "```"
-  unless ((style[1]?.getD "").drop 1).toString == (← IO.FS.readFile (".." / "memory" / "canon.cscl")) do bad := bad.push "[FAIL] check:language / code:canon_differs / of:output_style"
+  unless ((style[1]?.getD "").drop 1).toString == (← IO.FS.readFile (canonAt / "canon.cscl")) do bad := bad.push "[FAIL] check:language / code:canon_differs / of:output_style"
   return if bad.isEmpty then #["[OK] check:language"] else bad
 
 end Cscl
