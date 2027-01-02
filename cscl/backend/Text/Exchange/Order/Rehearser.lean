@@ -65,7 +65,7 @@ def said (at' : Path) (domain name laws : String) : IO (Array String) := do
 /-- A program written out as the file it is; what is said of it. -/
 def writtenOut (domain file : Path) (words : List String := ["FAIL", "bytes:", "certified_laws:", "bytes_at_once:"]) : IO (Array String) := do
   if ← file.pathExists then IO.FS.removeFile file
-  let out ← askOf domain s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote}" file
+  let out ← askOf domain (← writingAsked file) file
   if ← file.pathExists then runnable file
   return keep out words
 
@@ -96,7 +96,7 @@ def least (place : Path) (name : String) (wanted : Nat) (change : Path → IO Un
 def faulty (place : Path) : IO (Array String) := do
   let at' ← other place "faulty" "program" "ending.cscl" [("exit", "last")]
   let file := place / "faulty.out"
-  return keep (← askOf (at' / "program") s!"write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to {file.toString.quote} faulty" file) ["FAIL", "fault:"]
+  return keep (← askOf (at' / "program") ((← writingAsked file) ++ " faulty") file) ["FAIL", "fault:"]
 
 /-- So many parts of twelve commands, joined by laws and not by words: each ends at a command that is marked with its number, and a law tells what comes after
 the one so marked. No word of a part reaches those of the next, so a program can be longer than the 48 commands that one word can tell. -/

@@ -1,8 +1,11 @@
-template = object
+template, question = object
 frames = morphism(template, observation)
 overlooks = morphism(reviewer, conflict)
 blinds = morphism(tool, reviewer)
+couches = morphism(template, question)
 observation_released = report { because(primitive_released), saying(observation[1..] : observation { frames(template, _) }) }
 review_measured = report { because(review_wanted), saying(reviewer[1..] : reviewer { audits(change), overlooks(conflict) }) }
 review_blinded = interpretation { because(review_measured), saying(must(reviewer[all] : reviewer { blinds(tool, _) })) }
 blinding_done = report { because(review_blinded), saying(tool[1..] : tool { blinds(reviewer) }) }
+question_wanted = interpretation { because(observation_released), saying(must(question[all] : question { couches(template, _) })) }
+question_released = report { because(question_wanted), saying(question[1..] : question { couches(template, _) }) }

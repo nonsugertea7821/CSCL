@@ -268,7 +268,7 @@ def partitions (library : System.FilePath) : IO (Array String) := do
       told := told ++ #[s!"thing part:{one} domain", s!"line leaves partition:{d} part:{one}", s!"thing own:{one} law", s!"line governs own:{one} part:{one}"]
   against "facts" "partition" told
 
-/-- What stands between quotes in a part of the backend. A quote that is a character of its own, or is escaped, is none. -/
+/-- What stands between quotes in a part of the backend, outside its comments. A quote that is a character of its own, or is escaped, is none. -/
 def literalsIn (text : String) : List String := Id.run do
   let mut found : List String := []
   let mut quoted : Option (List Char) := none
@@ -277,6 +277,13 @@ def literalsIn (text : String) : List String := Id.run do
     match quoted, rest with
     | _, [] => break
     | none, '\'' :: '"' :: '\'' :: more => rest := more
+    -- Within a part that is put in between quotes, one that is escaped stands outside of them by this count.
+    | none, '\\' :: _ :: more => rest := more
+    | none, '-' :: '-' :: more => rest := more.dropWhile (· != '\n')
+    | none, '/' :: '-' :: more =>
+      let mut left := more
+      while !left.isEmpty && !['-', '/'].isPrefixOf left do left := left.drop 1
+      rest := left.drop 2
     | none, '"' :: more => quoted := some []; rest := more
     | none, _ :: more => rest := more
     | some cs, '\\' :: _ :: more => quoted := some (' ' :: cs); rest := more

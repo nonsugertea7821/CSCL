@@ -137,4 +137,8 @@ def filled (holes : List (String × String)) (text : String) : String := Id.run 
       word := ""
   return out ++ put word
 
+/-- How it is asked that a domain is written out to a file: which of its things, and by which relations the bytes of it are found. -/
+def writingAsked (file : System.FilePath) : IO String :=
+  return filled [("destination", file.toString.quote)] (← IO.FS.readFile (templateAt / "question" / "write.txt")).trimAscii.toString
+
 end Cscl

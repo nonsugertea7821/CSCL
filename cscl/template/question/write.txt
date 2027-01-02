@@ -1,0 +1,1 @@
+write runnable by file.part_of file.stands_at file.worth file.followed_by assembly.starts to destination
