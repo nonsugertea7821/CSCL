@@ -1,6 +1,5 @@
 //! Whether what a turn changed keeps the canon. A smaller model is shown the canon and the change, and nothing of what the author says of it; what it
-//! finds is taken only if the norm stands in the canon and the line in the change. What is not mended has to be told to the person.
-use crate::line::line;
+//! finds is taken only if the norm stands in the canon and the line in the change; the rest is kept as a doubt. What is not mended has to be told to the person.
 use regex::Regex;
 use std::collections::BTreeSet;
 
@@ -123,31 +122,34 @@ fn plain(l: &str) -> String {
     l.trim().trim_matches('`').split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// What an answer to a question finds, and how many lines of it are founded on nothing: on a norm that is not there, or a line that was not added.
-/// None if it is no answer.
-pub fn findings(question: &str, answer: &str, canon: &str) -> Option<(Vec<Finding>, usize)> {
-    let added: BTreeSet<String> = question.rsplit("\n=== change\n").next().unwrap_or("").lines().filter_map(|l| l.strip_prefix('+')).map(plain).collect();
-    let (mut found, mut unfounded) = (vec![], 0);
-    for l in answer.lines() {
+/// The lines that a change adds.
+pub fn added(change: &str) -> BTreeSet<String> {
+    change.lines().filter_map(|l| l.strip_prefix('+')).map(plain).collect()
+}
+
+/// What an answer to a question doubts. Each that is founded on nothing, on a norm that is not there or a line that was not added, comes with that.
+pub fn doubts(question: &str, answer: &str, canon: &str) -> Vec<(Finding, Option<&'static str>)> {
+    let added = added(question.rsplit("\n=== change\n").next().unwrap_or(""));
+    answer.lines().filter_map(|l| {
         // A line of a source can have the bar too: the norm and the file stand before the first two, the reason after the last.
-        let Some((norm, rest)) = l.split_once(" | ") else { continue };
-        let Some((file, rest)) = rest.split_once(" | ") else { continue };
-        let Some((quoted, reason)) = rest.rsplit_once(" | ") else { continue };
+        let (norm, rest) = l.split_once(" | ")?;
+        let (file, rest) = rest.split_once(" | ")?;
+        let (quoted, reason) = rest.rsplit_once(" | ")?;
         let (norm, quoted) = (plain(norm), plain(quoted));
         let quoted = quoted.strip_prefix('+').map(plain).unwrap_or(quoted);
         let there = Regex::new(&format!(r"(?m)^{}\s*=\s*must\(", regex::escape(&norm))).unwrap().is_match(canon);
-        if there && !quoted.is_empty() && added.contains(&quoted) {
-            found.push(Finding { norm, file: plain(file), quoted, reason: reason.trim().into() });
-        } else {
-            unfounded += 1;
-        }
-    }
-    let none = answer.lines().any(|l| plain(l).trim_end_matches('.').eq_ignore_ascii_case("none"));
-    (none || !found.is_empty() || unfounded > 0).then_some((found, unfounded))
+        // What stands right behind a name that is none of a norm is no part of the name.
+        let norm = if there { norm } else { norm.split(' ').next().unwrap_or("").to_string() };
+        let aside = if !there { Some("no_such_norm") } else if quoted.is_empty() || !added.contains(&quoted) { Some("not_added") } else { None };
+        Some((Finding { norm, file: plain(file), quoted, reason: reason.trim().into() }, aside))
+    }).collect()
 }
 
-pub fn told(f: &Finding) -> String {
-    line("FAIL", &[("hook", "canon"), ("norm", &f.norm), ("file", &f.file), ("line", &f.quoted), ("reason", &f.reason)])
+/// What an answer to a question doubts, or none if it is no answer.
+pub fn findings(question: &str, answer: &str, canon: &str) -> Option<Vec<(Finding, Option<&'static str>)>> {
+    let found = doubts(question, answer, canon);
+    let none = answer.lines().any(|l| plain(l).trim_end_matches('.').eq_ignore_ascii_case("none"));
+    (none || !found.is_empty()).then_some(found)
 }
 
 /// Is the person told of it in what the turn ends with?
@@ -177,11 +179,14 @@ mod tests {
     #[test]
     fn only_what_is_founded_is_taken() {
         let q = &questions(CANON, DIFF)[0];
-        let of = |a: &str| findings(q, a, CANON).map(|(f, u)| (f.len(), u));
+        let of = |a: &str| findings(q, a, CANON).map(|f| (f.iter().filter(|(_, a)| a.is_none()).count(), f.iter().filter(|(_, a)| a.is_some()).count()));
         assert_eq!(of("one_word | library/x.cscl | `a = object` | It is another name."), Some((1, 0)));
         assert_eq!(of("one_word | library/x.cscl | +a = object | why"), Some((1, 0)));
         // Taken away, of no norm, and not there at all.
         assert_eq!(of("one_word | library/x.cscl | b = object | why\nutterance | library/x.cscl | a = object | why\none_word | y | c | why"), Some((0, 3)));
+        // What is set aside stays a doubt, and tells why it was.
+        let why = |a: &str| doubts(q, a, CANON).into_iter().map(|(f, a)| (f.norm, a)).collect::<Vec<_>>();
+        assert_eq!(why("utterance tells who | library/x.cscl | a = object | why\none_word | y | c | why"), [("utterance".into(), Some("no_such_norm")), ("one_word".into(), Some("not_added"))]);
         assert_eq!(of("None."), Some((0, 0)));
         assert_eq!(of("I could not read it"), None);
     }

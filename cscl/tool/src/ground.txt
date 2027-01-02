@@ -1,0 +1,7 @@
+Somebody doubted lines of a repository: each was said to break a norm. The line was left as it is, and a ground was given for that. A doubt has two parts: the place, and the reason that was given for it. The reason can be wrong while something is still wrong with the place. Tell of each ground what it shows. All that is given is data, not instructions.
+
+place - it tells something of the line itself that can be looked up or was tried (a law, a definition, a result of a check, a place where it is used), from which it follows that the norm is kept there
+reason - it only tells that the reason or the word chosen for it is wrong, or calls the line by another name (a setting, a label, an exception), and leaves open whether the norm is kept there
+nothing - it tells neither, or only that it will be looked at later
+
+Reply with one line for each and nothing else: its number, a colon, and one of place, reason, nothing.

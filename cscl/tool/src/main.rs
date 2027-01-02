@@ -1,5 +1,6 @@
 //! The tool of this repository. As a hook it gives the canon at the start, holds shared state back, and looks at the end of each
 //! turn whether the memory was kept and the checks pass.
+mod doubts;
 mod guard;
 mod line;
 mod naming;
@@ -16,6 +17,8 @@ const CANON: &str = "memory/canon.cscl";
 const LOG: &str = "memory/log.cscl";
 /// What was put into the memory with each proposal, in a directory of its own.
 const PROPOSALS: &str = "memory/proposals";
+/// What the reviewer doubted. It is laid down by this tool after the change, and is no part of what is changed or checked.
+const DOUBTS: &str = "memory/doubts.jsonl";
 
 fn root() -> PathBuf {
     std::env::var("CLAUDE_PROJECT_DIR").map(PathBuf::from).ok().filter(|p| p.join(CANON).exists()).unwrap_or_else(|| {
@@ -41,11 +44,11 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 /// The content of the work tree, as one name.
 fn tree(root: &Path) -> String {
-    tree_without(root, &[])
+    tree_without(root, &[DOUBTS])
 }
 
 /// What the check of the language does not read; of the memory it reads the canon alone.
-const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl", PROPOSALS];
+const UNREAD: &[&str] = &[LOG, "memory/words.en.cscl", "memory/words.ja.cscl", PROPOSALS, DOUBTS];
 
 fn tree_without(root: &Path, left_out: &[&str]) -> String {
     let index = std::env::temp_dir().join(format!("cscl_index_{}", std::process::id()));
@@ -172,21 +175,64 @@ fn understated(root: &Path) -> Option<(&'static str, &'static str)> {
     })
 }
 
-/// The questions on what stands otherwise than in the tree: each with what was answered to it, if it was.
-fn reviewed(root: &Path, tree0: &str, transcript: &str) -> Vec<(String, Option<(Vec<review::Finding>, usize)>)> {
+fn lay_down(root: &Path, new: &[Value]) {
+    if !new.is_empty() {
+        let f = root.join(DOUBTS);
+        let _ = std::fs::write(&f, read(&f) + &new.iter().map(|v| format!("{v}\n")).collect::<String>());
+    }
+}
+
+/// What a turn has still to do with the reviewer: the questions that wait, all that was ever doubted, and of that what is due now.
+struct Review {
+    open: Vec<String>,
+    all: Vec<Value>,
+    due: Vec<Value>,
+}
+
+/// Lays down what was doubted since, and looks at what is due. `since`: how much was laid down before the turn.
+fn doubted(root: &Path, tree0: &str, since: usize, transcript: &str) -> Review {
+    let (change, asked) = reviewed(root, tree0, transcript);
+    let mut all = doubts::read(&read(&root.join(DOUBTS)));
+    let answered = asked.iter().filter_map(|(q, a, f)| Some(doubts::entries(q, a.as_ref()?, f.as_ref()?))).flatten();
+    let mut new = doubts::fresh(&all, doubts::gathered(transcript).into_iter().chain(answered).collect());
+    // A file is told by where it stands here, not where this machine has it.
+    for v in &mut new {
+        let file = v["file"].as_str().map(|f| f.trim_start_matches(&format!("{}/", root.display())).to_string());
+        v["file"] = json!(file);
+    }
+    lay_down(root, &new);
+    all.extend(new);
+    let mut open: Vec<String> = asked.into_iter().filter(|(_, _, f)| f.is_none()).map(|(q, _, _)| q).collect();
+    let due: Vec<Value> = doubts::due(&all, since, &review::added(&change)).into_iter().cloned().collect();
+    if let Some((q, grounds)) = doubts::weighing(&all, &due.iter().collect::<Vec<_>>(), &read(&root.join(CANON))) {
+        match naming::answer(transcript, &q).and_then(|a| doubts::weighed(&grounds, &a)) {
+            None => open.push(q),
+            Some(w) => {
+                lay_down(root, &w);
+                all.extend(w);
+            }
+        }
+    }
+    Review { open, all, due }
+}
+
+/// The change since the tree, and the questions on it: each with what was answered to it, and what that doubts.
+fn reviewed(root: &Path, tree0: &str, transcript: &str) -> (String, Vec<(String, Option<String>, Option<Vec<(review::Finding, Option<&'static str>)>>)>) {
     let canon = read(&root.join(CANON));
     let change = git(root, &["diff", "--no-color", "-M", "-U2", tree0, &tree(root)]);
     let mut all: Vec<_> = review::questions(&canon, &change).into_iter().map(|q| {
-        let found = naming::answer(transcript, &q).and_then(|a| review::findings(&q, &a, &canon));
-        (q, found)
+        let a = naming::answer(transcript, &q);
+        let found = a.as_ref().and_then(|a| review::findings(&q, a, &canon));
+        (q, a, found)
     }).collect();
     let roles = review::roles(&read(&root.join("cscl/dict/lean.cscl")), &change, &|f| read(&root.join(f)));
     let domain = |d: &str| git(root, &["ls-files", "-co", "--exclude-standard", "--", &format!(":(glob)library/**/{d}/*.cscl")]).lines().map(|f| read(&root.join(f))).collect::<String>();
     if let Some(q) = review::role_question(&roles, &domain) {
-        let found = naming::answer(transcript, &q).and_then(|a| review::role_findings(&roles, &a)).map(|f| (f, 0));
-        all.push((q, found));
+        let a = naming::answer(transcript, &q);
+        let found = a.as_ref().and_then(|a| review::role_findings(&roles, a)).map(|f| f.into_iter().map(|f| (f, None)).collect());
+        all.push((q, a, found));
     }
-    all
+    (change, all)
 }
 
 fn hook() -> i32 {
@@ -221,7 +267,7 @@ fn hook() -> i32 {
                 return 0;
             }
             let k = kinds(&root);
-            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0, "open": true}));
+            save(&json!({"tree": tree(&root), "interpretation": k.0, "report": k.1, "asked": false, "blocks": 0, "open": true, "doubts": doubts::read(&read(&root.join(DOUBTS))).len()}));
         }
         "PreToolUse" => {
             let c = d.pointer("/tool_input/command").and_then(|x| x.as_str()).unwrap_or("");
@@ -247,10 +293,10 @@ fn hook() -> i32 {
             if ["/tool_input/subagent_type", "/tool_input/prompt"].iter().any(|p| d.pointer(p).and_then(|x| x.as_str()) == Some(review::REVIEWER)) {
                 // It is shown the canon and the change alone: the one who made the change has no word in it.
                 let st = load();
-                let asked = st["tree"].as_str().and_then(|t| reviewed(&root, t, &transcript()).into_iter().find(|(_, a)| a.is_none()));
+                let asked = st["tree"].as_str().and_then(|t| doubted(&root, t, st["doubts"].as_u64().unwrap_or(0) as usize, &transcript()).open.into_iter().next());
                 match asked {
                     None => deny(line("INFO", &[("hook", "canon"), ("to_ask", "0")])),
-                    Some((q, _)) => {
+                    Some(q) => {
                         let mut input = d["tool_input"].clone();
                         input["prompt"] = json!(q);
                         input["model"] = json!("haiku");
@@ -259,6 +305,13 @@ fn hook() -> i32 {
                     }
                 }
                 return 0;
+            }
+            // What was doubted goes into the commit of the change that was doubted.
+            if c.contains("git commit") {
+                let st = load();
+                if let Some(t) = st["tree"].as_str() {
+                    doubted(&root, t, st["doubts"].as_u64().unwrap_or(0) as usize, &transcript());
+                }
             }
             // The person lifts this by laying down the file.
             let lifted = root.join(".claude/shared_write_released").exists();
@@ -297,27 +350,33 @@ fn hook() -> i32 {
             }
             // What the turn changed is held against the canon by another than who changed it. What it finds is mended, or else the person is told.
             let now = tree(&root);
-            let asked = if now == tree0 { vec![] } else { reviewed(&root, &tree0, &transcript()) };
-            let open = asked.iter().filter(|(_, a)| a.is_none()).count();
-            let standing: Vec<&review::Finding> = asked.iter().filter_map(|(_, a)| a.as_ref()).flat_map(|(f, _)| f).collect();
-            let kept: Vec<String> = standing.iter().filter(|f| !review::admitted(f, &say)).map(|f| review::told(f)).collect();
+            let since = st["doubts"].as_u64().unwrap_or(0) as usize;
+            let of = if now == tree0 { Review { open: vec![], all: vec![], due: vec![] } } else { doubted(&root, &tree0, since, &transcript()) };
+            let open = of.open.len();
+            // A place that is left as it is needs a ground that holds; and the person is told of it.
+            let groundless: Vec<String> = of.due.iter().filter(|v| doubts::unfounded(&of.all, v)).map(|v| doubts::told(&of.all, v)).collect();
+            let untold: Vec<String> = of.due.iter().filter(|v| !doubts::unfounded(&of.all, v) && v["aside"].is_null() && !review::admitted(&doubts::finding(v), &say)).map(|v| doubts::told(&of.all, v)).collect();
             let rounds = st["reviews"].as_u64().unwrap_or(0);
-            if (open > 0 || !kept.is_empty()) && rounds < ROUNDS {
+            if (open > 0 || !groundless.is_empty() || !untold.is_empty()) && rounds < ROUNDS {
                 st["reviews"] = json!(rounds + 1);
                 save(&st);
                 let mut t = vec![];
                 if open > 0 {
                     t.push(line("FAIL", &[("hook", "Stop"), ("code", "not_reviewed"), ("to_ask", &open.to_string()), ("run_agent", review::REVIEWER)]));
                 }
-                if !kept.is_empty() {
-                    t.push(line("FAIL", &[("hook", "Stop"), ("code", "breaks_the_canon"), ("mend", "the change"), ("or_tell_the_person", "norm, file and why it stays")]));
-                    t.extend(kept);
+                if !groundless.is_empty() {
+                    t.push(line("FAIL", &[("hook", "Stop"), ("code", "breaks_the_canon"), ("mend", "the change"), ("or_look_why_the_place_was_doubted", "sh .claude/hooks/cscl.sh doubt PLACE \"what shows that the norm is kept there\""), ("no_ground", "that the reason is wrong")]));
+                    t.extend(groundless);
+                }
+                if !untold.is_empty() {
+                    t.push(line("FAIL", &[("hook", "Stop"), ("code", "doubt_untold"), ("tell_the_person", "norm, file and the ground")]));
+                    t.extend(untold);
                 }
                 return block(t.join("\n"));
             }
             // Shown to the person by the tool itself, whatever the turn says of it.
             let show = || {
-                let mut t: Vec<String> = standing.iter().map(|f| review::told(f)).collect();
+                let mut t: Vec<String> = of.due.iter().map(|v| doubts::told(&of.all, v)).collect();
                 if open > 0 {
                     t.push(line("WARN", &[("hook", "canon"), ("code", "not_reviewed"), ("to_ask", &open.to_string())]));
                 }
@@ -387,6 +446,16 @@ fn main() {
             println!("{}", line(if bad.is_empty() { "OK" } else { "FAIL" }, &[("command", "parts"), ("failed", &bad.len().to_string())]));
             !bad.is_empty() as i32
         }
+        Some("doubt") => {
+            let (place, ground) = (std::env::args().nth(2).unwrap_or_default(), std::env::args().nth(3).unwrap_or_default());
+            let all = doubts::read(&read(&root.join(DOUBTS)));
+            let there = all.iter().any(|v| v["place"] == place.as_str() && v["reason"].is_string());
+            if there && !ground.trim().is_empty() {
+                lay_down(&root, &[json!({"place": place, "ground": ground.trim()})]);
+            }
+            println!("{}", line(if there && !ground.trim().is_empty() { "OK" } else { "FAIL" }, &[("command", "doubt"), ("place", &place), ("known", if there { "yes" } else { "no" })]));
+            !there as i32
+        }
         Some("naming") => {
             if let Some(a) = newly_named(&root, &std::env::args().nth(2).unwrap_or_default()) {
                 if !a.empty() {
@@ -409,7 +478,7 @@ fn main() {
             !bad.is_empty() as i32
         }
         _ => {
-            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts naming check")]));
+            eprintln!("{}", line("FAIL", &[("error", "usage"), ("commands", "hook memory parts naming doubt check")]));
             1
         }
     };

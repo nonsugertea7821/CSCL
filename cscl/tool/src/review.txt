@@ -5,6 +5,8 @@ How the sources are read:
 - `r = s(a, b)`, where s is a relation of another domain or a word the dictionary ties, brings in a relation of the kind s between these ends. That is how species are made, and is no second word for s.
 - A line `noun w "text"` or `verb w "text"` of a lexicon tells how the word w is written. It brings in no word.
 - A word is what is named for use elsewhere: in a source, in a dictionary, or by a definition of the code. A name within one definition of the code (an argument, a `let`) is none, and neither is a file. Each domain has words of its own: the same name in two domains is two words.
+- `x = c { ... }` makes x one of the kind c: it has whatever the definition of c says, and need not say it again.
+- A word that the change uses and does not bring in was there before, with laws that are not shown here.
 - Moving, renaming or copying what was there is no break by itself.
 
 Work in this order.

@@ -101,7 +101,7 @@ error: [FAIL] norm:nested_told / of:5 / not_so:1 / such_as:[directory:stray]
 error: [FAIL] norm:import_told / of:3 / not_so:1 / such_as:[domain/box/box.cscl:4]
 error: [FAIL] norm:nesting_told / of:4 / not_so:1 / such_as:[word:domain/box/box.cscl:3]
 error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds]
-[OK] norm:clock_told / of:95 / not_so:0
+[OK] norm:clock_told / of:96 / not_so:0
 [OK] norm:backend_parted / of:76 / not_so:0
 [OK] norm:trial_told / of:80 / not_so:0
 [OK] norm:shelf_told / of:2 / holding:20
@@ -853,7 +853,7 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OK] norm:vacuity_kept / of:451 / not_so:0
 [OK] norm:vacuity_us8612905 / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
-error: [FAIL] norm:clock_told / of:8 / not_so:1
+error: [FAIL] norm:clock_told / of:9 / not_so:1
 error: [FAIL] norm:backend_parted / of:76 / not_so:76
 error: [FAIL] norm:trial_told / of:2 / not_so:1
 error: [FAIL] norm:graduation_told / of:1 / not_so:1

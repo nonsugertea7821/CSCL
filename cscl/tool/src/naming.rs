@@ -185,9 +185,13 @@ pub fn answer(transcript: &str, question: &str) -> Option<String> {
         if r["prompt"] != question || r["status"] != "completed" {
             return None;
         }
-        // What it hands back stands apart; the content then only says so.
-        r["handbackReport"]["text"].as_str().map(String::from).or_else(|| Some(r["content"].as_array()?.iter().filter_map(|c| c["text"].as_str()).collect::<Vec<_>>().join("\n")))
+        handed(r)
     })
+}
+
+/// What an agent came back with. What it hands back stands apart; the content then only says so.
+pub fn handed(r: &Value) -> Option<String> {
+    r["handbackReport"]["text"].as_str().map(String::from).or_else(|| Some(r["content"].as_array()?.iter().filter_map(|c| c["text"].as_str()).collect::<Vec<_>>().join("\n")))
 }
 
 /// The terms by the number of the definition.
