@@ -270,7 +270,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/description/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
 | `cscl/cases/` | 検査のテストケース。ディレクトリは、`domain/backend/requirement/layout/` に CSCL で書いた類と種差の定義をたどった道。`input` は与えるもの（`unit` は原稿 1 つ、`integration` は領域で、`program` は書き出して動かし、`analysis` は書き出さない。`analysis` のうち `reading` は読むだけ、`question` は質問する）。`expectation` は出るべきもの（`exact` は同じであること、`bound` は上限以下であること）。`question/領域名/` に置いた質問は、そのまま聞かれる |
-| `cscl/template/` | `new` が写すひな形の原稿。根と同じ並びで、`program` という名前を新しい名前に置き換える。`observation` は、動かして見た結果を文にする形で、見た値の入る所が穴になっている。同じ所に、命令が何をするかを述べる解釈の名前と、数を取る命令の長さも置く。`question` は、領域を書き出すときに本体が使う質問の文。本体には、ひな形の語は書かれていない |
+| `cscl/template/` | `new` が写すひな形の原稿。根と同じ並びで、`program` という名前を新しい名前に置き換える。`observation` は、動かして見た結果を文にする形で、見た値の入る所が穴になっている。`question` は、領域を書き出すときに本体が使う質問の文。本体には、ひな形の語は書かれていない |
 | `cscl/tool/` | フックと検査の道具（Rust）。ターンの終わりに変更をカノンと照らさせる問いは `src/review.txt`、関係が入力か結果かを宣言を伏せて聞く問いは `src/role.txt` |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 

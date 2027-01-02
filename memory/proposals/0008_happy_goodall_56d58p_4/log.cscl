@@ -14,3 +14,4 @@ question_released = report { because(question_wanted), saying(question[1..] : qu
 command_discerned = report { because(question_wanted), saying(command[1..] : command { discerns(law, _) }) }
 relocation_seen = report { because(command_discerned), saying(word[1..] : word { relocates(template, _), explicates[0](dictionary, _) }) }
 relocation_wanted = interpretation { because(relocation_seen), saying(must(word { relocates(template, _) }[all] : word { explicates(dictionary, _) })) }
+relocation_halved = report { because(relocation_seen), saying(word[1..] : word { relocates[0](template, _), privileges[0](compiler, _) }) }

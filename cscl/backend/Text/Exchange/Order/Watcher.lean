@@ -1,4 +1,5 @@
 import Text.Exchange.Order.Loader
+import Text.Exchange.Order.Announcer
 
 /-! What is seen of a program when it runs: what it exits with, and what each of its commands leaves behind. What was seen is said as
 statements, so that it can be held against what is claimed. -/
@@ -121,23 +122,103 @@ def sources (dir : System.FilePath) : IO (Array String) := do
   let files := (← dir.readDir).filter (·.path.extension == some "cscl") |>.qsort (·.fileName < ·.fileName)
   return (← files.mapM fun f => return (← IO.FS.readFile f.path).splitOn "\n" |>.toArray).flatten
 
-/-- The words before a brace, each with what stands from it to the next one. -/
-def braces (line : String) : List (String × String) :=
-  let parts := line.splitOn "{"
-  (parts.zip (parts.drop 1)).filterMap fun (a, b) =>
-    if a.endsWith " " then some (String.ofList ((a.dropEnd 1).toString.toList.reverse.takeWhile letter).reverse, b) else none
+/-- What a statement speaks of: a thing, and for each morphism at it whether the thing is the one it starts from, and what is at the other end. A
+morphism of which there is none is left out. -/
+inductive Term where
+  | mk (head : String) (at' : List (String × Bool × Term))
+  deriving Inhabited
 
-/-- How long the number after a command is, as the source has it: where the next command stands is counted from it, not taken from what was
-seen. `sizes`: how many bytes the pieces take that hold a number; one defined to be such a piece is as
-long, unless it is a command of its own, `known`. -/
-def lengths (sizes : List (String × Nat)) (known : List String) (lines : Array String) : Std.HashMap String Nat := Id.run do
-  let others := lines.toList.filterMap fun l => match l.splitOn " = " with
-    | n :: r :: _ => if known.contains n.trimAscii.toString then none else (sizes.find? fun (m, _) => r.trimAsciiStart.startsWith s!"{m} ").map (n.trimAscii.toString, ·.2)
-    | _ => none
+def Term.head : Term → String | .mk h _ => h
+def Term.ends : Term → List (String × Bool × Term) | .mk _ l => l
+
+mutual
+/-- A term from the parts of a statement, and the parts behind it. -/
+def termFrom : Nat → List String → Term × List String
+  | 0, l => (.mk "" [], l)
+  | fuel + 1, h :: l =>
+    let (_, l) := countOff l
+    match l with
+    | "{" :: l => let (at', l) := endsFrom fuel l; (.mk h at', l)
+    | _ => (.mk h [], l)
+  | _, [] => (.mk "" [], [])
+/-- What stands within braces. -/
+def endsFrom : Nat → List String → List (String × Bool × Term) × List String
+  | 0, l => ([], l)
+  | _, [] => ([], [])
+  | fuel + 1, "}" :: l => ([], l)
+  | fuel + 1, "," :: l => endsFrom fuel l
+  | fuel + 1, r :: l =>
+    let (none', l) := countOff l
+    match l with
+    | "(" :: l =>
+      let (a, l) := termFrom fuel l
+      -- Where there is one thing alone, the morphism starts from what is spoken of.
+      let (b, l) := match l with | "," :: l => let (b, l) := termFrom fuel l; (some b, l) | _ => (none, l)
+      let (rest, l) := endsFrom fuel (l.drop 1)
+      let one := match b with | none => (r, true, a) | some b => if b.head == "_" then (r, false, a) else (r, true, b)
+      (if none' then rest else one :: rest, l)
+    | _ => endsFrom fuel l
+/-- Takes off a count, `[..1]`, and tells whether it is none. -/
+def countOff : List String → Bool × List String
+  | "[" :: l => let (n, l) := l.span (· != "]"); (n == ["0"], l.drop 1)
+  | l => (false, l)
+end
+
+def termOf (says : List String) : Term := (termFrom (2 * says.length + 2) says).1
+
+/-- The definitions of domains, by what they define. -/
+def definitions (lines : List Line) : Std.HashMap String Term :=
+  .ofList (lines.filterMap fun l => if l.what == .defined then some (l.name, termOf l.says) else none)
+
+/-- What a thing is in the end a species of. -/
+def rootOf (defs : Std.HashMap String Term) : Nat → String → String
+  | 0, n => n
+  | fuel + 1, n => match defs[n]? with | some t => rootOf defs fuel t.head | none => n
+
+/-- How many things of one kind stand in a row in what a term tells of: itself, and what it leads to of its own kind. -/
+partial def extent (defs : Std.HashMap String Term) (t : Term) : Nat :=
+  let root := rootOf defs 64
+  let own := t.ends.foldl (fun m (_, out, x) => if out && root x.head == root t.head then max m (extent defs x) else m) 0
+  max (own + 1) (match defs[t.head]? with | some d => extent defs d | none => 0)
+
+/-- How many bytes a piece holds of what it takes, by its definition. `kind`: what such a piece takes. -/
+partial def holding (defs : Std.HashMap String Term) (kind : String) (t : Term) : Nat :=
+  let own := t.ends.foldl (fun m (_, out, x) => if out && rootOf defs 64 x.head == kind then max m (extent defs x) else m) 0
+  max own (match defs[t.head]? with | some d => holding defs kind d | none => 0)
+
+/-- Which command a term tells of, if it is one. -/
+def commandIn (defs : Std.HashMap String Term) (known : List String) : Nat → String → Option String
+  | 0, _ => none
+  | fuel + 1, n => if known.contains n then some n else defs[n]?.bind fun d => commandIn defs known fuel d.head
+
+/-- How many bytes of a number follow on a term: of all the pieces behind it that are none of the commands. -/
+partial def trailing (defs : Std.HashMap String Term) (kind : String) (known : List String) (t : Term) : Nat :=
+  let next := t.ends.foldl (init := 0) fun m (_, out, x) =>
+    if !out || (commandIn defs known 64 x.head).isSome || rootOf defs 64 x.head != rootOf defs 64 t.head then m
+    else match holding defs kind x with | 0 => m | k => max m (k + trailing defs kind known x)
+  max next (match defs[t.head]? with | some d => if known.contains t.head then 0 else trailing defs kind known d | none => 0)
+
+partial def Term.all (t : Term) : List Term := t :: t.ends.flatMap (·.2.2.all)
+
+/-- How long the number after each command is, as the sources have it: where the next command stands is countOff from it, not taken from what
+was seen. -/
+def lengths (lines : List Line) (kind : String) (known : List String) : Std.HashMap String Nat := Id.run do
+  let defs := definitions lines
   let mut found := {}
-  for l in lines do for (w, b) in braces l do for (n, k) in sizes ++ others do
-    if has b s!"(_, {n} " || has b s!"(_, {n})" then found := found.insert w k
+  for l in lines do if l.what != .declared then
+    let (about, says) := l.says.span (· != ":")
+    for t in (termOf about).all ++ (termOf (says.drop 1)).all do
+      if let some c := commandIn defs known 64 t.head then found := found.insert c (max (found.getD c 0) (trailing defs kind known t))
   return found
+
+/-- The kinds of steps that leave the very number that a morphism, `carried`, gives them, as the laws have it: `x[all] : x { holds(_, n { carried(step { leaves(_x, _) }, _) }) }`. -/
+def leaving (lines : List Line) (carried : String) : List String :=
+  let defs := definitions lines
+  lines.flatMap fun l => if l.what != .claimed then [] else
+    let (about, says) := l.says.span (· != ":")
+    let about := termOf about
+    let direct := (termOf (says.drop 1)).ends.any fun (_, out, n) => out && n.ends.any fun (f, out, _) => f == carried && !out
+    if direct then (defs[about.head]?.map fun d => d.ends.filterMap fun (_, out, x) => if out then some x.head else none).getD [] else []
 
 /-- What an interpretation says each thing of one domain does in another, by the form of its laws alone, `a.x[all] : a.g { r(_, b.y {..}) }`:
 the two domains, and for each thing what it does. -/
@@ -188,22 +269,37 @@ def commands (domains program : System.FilePath) (fed : Nat) (of : String) : IO 
     let same := seen.filter (·.code == s.code)
     if let some one := if s.isCall then same[0]? else same[1]? then
       unless wrong.contains one.wrong do wrong := wrong.push one.wrong
-  let told (n : String) := (form n []).splitOn " "
-  let (ends, does) := meanings (← sources (domains / form "told_by" []))
-  let some (one, other) := ends | return #["[FAIL] command:commands / code:nothing_told"]
-  let own ← sources (domains / one)
-  let rec sized : List String → List (String × Nat)
-    | n :: k :: rest => (n, k.toNat?.getD 0) :: sized rest
-    | _ => []
-  let long := lengths (sized (told "number_of")) (does.map (·.1)) (((← sources (domains / of)) ++ own).map (·.replace s!"{one}." ""))
-  let known := (commandsOf own).filter fun (_, n) => (does.lookup n).isSome
+  -- The interpretation that tells what commands do: the one of whose things another domain has the bytes.
+  let mut ends := none
+  for d in (← domains.readDir).qsort (·.fileName < ·.fileName) do if ends.isNone && (← d.path.isDir) then
+    if let (some (one, other), does) := meanings (← sources d.path) then if ← (domains / one).isDir then
+      let known := (commandsOf (← sources (domains / one))).filter fun (_, n) => (does.lookup n).isSome
+      unless known.isEmpty do ends := some (one, other, does, known)
+  let some (one, other, does, known) := ends | return #["[FAIL] command:commands / code:nothing_told"]
+  let (lines, _) := parseSources (← filesBelow domains ["cscl"])
+  let whole (n : String) := s!"{one}.{n}"
+  let defs := definitions lines
+  let names := does.map (whole ·.1)
+  -- What a piece takes is what one holds that is told by no number of its own, and of which one leads on to another: so it can be long.
+  let long' (n : String) := lines.any fun l => l.what != .claimed && match l.says with | [_, "(", a, ",", b, ")"] => a == n && b == n | _ => false
+  let taken := lines.filterMap fun l => if l.what == .defined && l.name.startsWith s!"{one}." && l.says.head? == some (rootOf defs 64 (whole known.head!.2)) then
+      if (termOf l.says).all.any (fun t => t.head.front.isDigit) then none else match (termOf l.says).ends with | [(_, true, x)] => if (rootOf defs 64 x.head).startsWith s!"{one}." || !long' (rootOf defs 64 x.head) then none else some (rootOf defs 64 x.head) | _ => none
+    else none
+  let some kind := taken.head? | return #["[FAIL] command:commands / code:nothing_taken"]
+  unless taken.all (· == kind) do return #[s!"[FAIL] command:commands / code:taken_apart / of:{taken.eraseDups}"]
+  let long := lengths lines kind names
+  -- The morphism by which a step is told its number is the one that stands before the number where a step is told.
+  let given := ((form "step_told" [("number", "#")]).splitOn "(_, #").headD "" |>.toList.reverse.takeWhile nameChar |>.reverse
+  let calls' := leaving lines s!"{other}.{String.ofList given}"
+  -- A command that leaves the number it is given and has none in the file is given it by the system.
+  let calls (n : String) := long.getD (whole n) 0 == 0 && calls'.contains s!"{other}.{(((does.lookup n).getD "").splitOn " ").headD ""}"
   let mut asked : Array (String × Bool × String) := #[]
   let mut there : Std.HashSet String := {}
   for s in seen ++ wrong do
     let fits := known.filter fun (b, _) => b.isPrefixOf s.code
     let some (bytes, name) := fits.foldl (fun m x => match m with | some y => if x.1.length ≥ y.1.length then some x else m | none => some x) none
       | return #[s!"[FAIL] command:commands / code:not_known / bytes:{s.code}"]
-    let t := s.stated form fed ((told "calls").contains name) ((does.lookup name).getD "") bytes.length (long.getD name 0)
+    let t := s.stated form fed (calls name) ((does.lookup name).getD "") bytes.length (long.getD (whole name) 0)
     unless there.contains s!"{s.off} {t}" do
       there := there.insert s!"{s.off} {t}"
       asked := asked.push (name, s.off, t)
