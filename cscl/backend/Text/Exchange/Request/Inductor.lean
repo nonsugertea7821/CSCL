@@ -55,15 +55,16 @@ partial def Book.mentions (b : Book) (kind : Name) (t : Target) : Bool := match 
   | .con .. | .word _ => let (g, ds) := b.flat t; b.root g == kind || ds.any fun (.mk _ _ _ t) => b.mentions kind t
   | _ => false
 
-/-- The morphisms by which it is told of a thing that they lead to what they lead to from another one that is related to it. -/
-def Book.agreeing (b : Book) (t : Target) : List Name := ((b.flat t).2.filterMap fun (.mk q r u t) =>
+/-- The morphisms by which it is told of a thing that they lead to what they lead to from another one that is related to it, each with those by which it is related. -/
+def Book.agreeing (b : Book) (t : Target) : List (Name × List Name) := (b.flat t).2.filterMap fun (.mk q r u t) =>
   let inner (t : Target) : List Dif := match t with | .con .. | .word _ => (b.flat t).2 | _ => []
-  if q != .no && (inner t).any fun (.mk q' r' u' t') => q' != .no && r' == r && u' != u && (inner t').any fun (.mk _ _ _ t) => match t with | .outer .. => true | _ => false
-  then some r else none).eraseDups
+  let ties := (inner t).flatMap fun (.mk q' r' u' t') => if q' != .no && r' == r && u' != u then (inner t').filterMap fun (.mk _ k _ t) => match t with | .outer .. => some k | _ => none else []
+  if q != .no && !ties.isEmpty then some (r, ties) else none
 
 /-- Holds each norm of a domain against its laws: it is told from which it follows, and along what every row has to end for that; or that it is not seen to follow. `of`: what of a thing is
 so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. Nothing is, where no other thing of the kind is spoken of: it is then told what one thing is, and not that two are alike.
-Where it says that a morphism leads to the same from another thing, it is that morphism, unless one of the laws it follows from says just that: then it is supposed and not proved. -/
+Where it says that a morphism leads to the same from another thing, it is that morphism, unless one of the laws it follows from says just that: then it is supposed and not proved,
+or it is told of some of the things only: then nothing is told of the others. -/
 def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   -- What was seen to follow without any row that has to end is so wherever the laws are: what comes after it may rest on it, and then on the laws it rests on.
@@ -72,7 +73,14 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
     let s := n.what
     let known := facts ++ lemmas.map (·.1)
     let against := (b.denying s.subject s.says).drop 1
-    let found ← if !s.all || s.denied || against.isEmpty then pure none else against.foldlM (init := some #[]) fun l t => match l with
+    -- Among the few that are asked for by the cases against it a proof is soon seen, where there is one without any row that has to end.
+    let few ← if !s.all || s.denied || against.isEmpty then pure #[] else b.askedOf known { s with norm := false }
+    let soon ← if few.isEmpty then pure none else against.foldlM (init := some #[]) fun l t => match l with
+      | none => pure none
+      | some l => do
+        let left ← IO.mkRef (settlingRounds.headD 0)
+        return (← refutation left few t inductionLimits.1 inductionLimits.2).map fun core => l.push (core, none)
+    let found ← if soon.isSome then pure soon else if !s.all || s.denied || against.isEmpty then pure none else against.foldlM (init := some #[]) fun l t => match l with
       | none => pure none
       | some l => return (← inducted known t).map (l.push ·)
     let found ← match found with
@@ -89,8 +97,10 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
     let same (x y : Dif) := (Target.con .anonymous [x]).beq (.con .anonymous [y])
     let compares := ((b.flat s.says).2.filter fun d => !apart.any (same d)).any fun (.mk _ _ _ t) => b.mentions (b.root of'.1) t
     let agreeing := b.agreeing s.says
-    let supposed := by'.toList.flatMap fun f => b.agreeing f.what.says
-    let of := s!"of:[{", ".intercalate ((if !agreeing.isEmpty then agreeing.filter (!supposed.contains ·) else if !both.isEmpty then both else if compares then apart.map fun (.mk _ r _ _) => r else []).map (·.said)).eraseDups}]"
+    let supposed := by'.toList.flatMap fun f => (b.agreeing f.what.says).map (·.1)
+    -- All that is told of its subject is that there is another one, and that the morphism leads to something at all.
+    let every (r : Name) (ties : List Name) := apart.all fun (.mk q r' _ t) => 0 < q.bounds.1 && (r' == r || ties.contains r') && match t with | .con .. | .word _ => (b.flat t).2.isEmpty | _ => false
+    let of := s!"of:[{", ".intercalate ((if !agreeing.isEmpty then (agreeing.filter fun (r, ties) => !supposed.contains r && every r ties).map (·.1) else if !both.isEmpty then both else if compares then apart.map fun (.mk _ r _ _) => r else []).map (·.said)).eraseDups}]{if agreeing.isEmpty then "" else " / by:agreement"}"
     match found with
       | none =>
         -- That there is a case against it, as the kernel has seen, is told apart from that no proof was found.

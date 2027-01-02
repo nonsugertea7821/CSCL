@@ -139,3 +139,5 @@ outcome_mended = report { because(outcome_uncovered), saying(omission[1..] : omi
 outcome_judged = report { because(outcome_conflated), saying(relation { pledges(_, uniqueness), computed_from[0](_, input) }[1..] : relation { pledges(_, uniqueness { uncovers[0](_, omission) }) }) }
 outcome_marked = report { because(outcome_judged), saying(relation { computed_from[0](_, input) }[1..] : relation { narrows(_, relation) }) }
 outcome_stripped = report { because(outcome_marked), saying(relation { computed_from(_, input) }[1..] : relation { pledges(_, uniqueness { secures(proof, _) }) }) }
+outcome_overcounted = report { because(outcome_marked), replacing(outcome_stripped), saying(relation { pledges(_, uniqueness { uncovers(_, omission) }) }[1..] : relation { pledges(_, uniqueness { secures(proof, _) }) }) }
+borrowing_narrowed = interpretation { because(borrowing_told), saying(must(relation { narrows(_, relation) }[all] : relation { construed_in(_, interpretation) })) }

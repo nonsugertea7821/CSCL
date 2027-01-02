@@ -721,14 +721,17 @@ def indeterminate (place : Path) (without : String) : IO (Array String) := do
   let said := (← askOf (dir / "bits") "settle").filter fun l => has l "norm:"
   return #[s!"[INFO] indeterminate:without_{without}"] ++ said.map fun l => ((l.splitOn " / case:").headD l)
 
-/-- What is stripped of two datums that are alike is the same by the laws. Where a law only says so, that is no proof of it. -/
+/-- What is stripped of two datums that are alike is the same by the laws. Where a law only says so, or it is told of some of them only, that is no proof of it. -/
 def presupposed (place : Path) : IO (Array String) := do
   let dir := place / "presupposed"
   for of in ["bits", "node", "sequence", "number", "parameter", "file"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
-  edit (dir / "file" / "determination.cscl") (·.filterMap fun l =>
-    if l.startsWith "same_strip_2 " then some "same_strip_1 = mirroring[all] : mirroring { strips_2(_, bits.bits { strips_2(datum { mirrors(_mirroring, _) }, _) }) }\nsame_strip_2 = must(mirroring[all] : datum { strips_2(_, bits.bits { strips_2(datum { mirrors(_datum, _) }, _) }) })"
-    else if l.startsWith "same_strip_" then none else some l)
-  return #["[INFO] presupposed:file.strips_2"] ++ ((← askOf (dir / "file") "settle").filter fun l => has l "norm:").map fun l => ((l.splitOn " / case:").headD l)
+  let same := "strips_2(_, bits.bits { strips_2(datum { mirrors(_mirroring, _) }, _) }) }"
+  let on (more : String) := "mirroring { strips_2(_, bits.bits)" ++ more ++ " }[all] : mirroring { "
+  let mut out := #[]
+  for (way, lines) in [("supposed", [s!"same_strip_1 = {on ""}{same}", s!"same_strip_2 = must({on ", remains_as(_, datum)"}{same})"]), ("partial", [s!"same_strip_2 = must({on ", remains_as(_, datum)"}{same})"])] do
+    edit (dir / "file" / "determination.cscl") fun ls => ls.filter (!·.startsWith "same_strip_") ++ lines
+    out := out.push s!"[INFO] presupposed:file.strips_2 / way:{way}" ++ ((← askOf (dir / "file") "settle").filter fun l => has l "norm:").map fun l => ((l.splitOn " / case:").headD l)
+  return out
 
 /-- An aim that no feature of the plan comes to is missed. -/
 def unplanned (without : String) : IO (Array String) := do

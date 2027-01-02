@@ -20,3 +20,7 @@ single     = datum { remains_as[0](_, datum) }
 here       = single[all] : single { ends_in(_, byte { stored_in(_single, _) }) }
 little     = continued { remains_as(_, datum { stored_in(_, byte { followed_by(byte { stored_in(_continued, _) }, _) }) }) }
 big        = continued { remains_as(_, datum { stored_in(_, byte { followed_by(_, byte { stored_in(_continued, _) }) }) }) }
+rest_only_2 = datum { strips_2(_, bits.bits) }[all] : continued
+rest_only_4 = datum { strips_4(_, bits.bits) }[all] : continued
+rest_only_6 = datum { strips_6(_, bits.bits) }[all] : continued
+rest_only_8 = datum { strips_8(_, bits.bits) }[all] : continued
