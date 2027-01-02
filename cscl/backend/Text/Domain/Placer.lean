@@ -16,26 +16,52 @@ def filesOf (env : Environment) (ws : Array Name) (files : Array Source) (n : Na
   let of := used.toList.filterMap fun m => if m.getPrefix == n.getPrefix then none else some (m.getPrefix.componentsRev.headD .anonymous).toString
   files.filterMap fun f => if f.declares.any used.contains || of.contains f.name then some f.name else none
 
-/-- The words and the sentences of a domain that describes the language itself, of which `at'` is the directory. They are read apart, so that they are
-no words of the sources. -/
-def normsAt (at' : System.FilePath) : CommandElabM (Book × Array Record) := do
-  let file := s!"{at'.fileName.getD ""}.cscl"
+/-- Norms that are read apart, so that they are no words of the sources: `lay` lays them down in an environment that has of the language only its grammar. -/
+def apart (lay : CommandElabM Unit) : CommandElabM (Book × Array Record) := do
   let env ← getEnv
-  let b : Book := entries.getState env
+  let scope ← getCurrNamespace
   let before := (records.getState env).size
   -- Of the language only its grammar is taken: a source may have the same words.
   let grammar : Array (String × String × Array String) := (pieces.getState env).filter fun (k, _) => !["noun", "verb"].contains k
   let forms : Array Entry := (entries.getState env).all.filter fun e => !["many", "single", "bare"].contains e.name.getPrefix.toString
   setEnv (lexicon.setState (entries.setState (pieces.setState env grammar) forms) #[])
   try
-    dictionary s!"{at'}/{if b.nounFirst then "en" else "ja"}.lexicon"
-    let stmts ← readSigned (← IO.FS.readFile s!"{at'}/{file}") file `shape_stmt
-    for (s, l) in stmts do
-      try shape' s (stmts.map (·.1)) catch e => logError m!"file:{file} / line:{l} / {e.toMessageData}"
+    lay
     let now ← getEnv
     let all : Book := entries.getState now
     return (all, (records.getState now).extract before)
-  finally setEnv env
+  finally
+    setEnv env
+    modifyScope fun s => { s with currNamespace := scope }
+
+/-- Lays down the sentences of one file. -/
+def layDownNorms (file text : String) : CommandElabM Unit := do
+  let stmts ← readSigned text file `shape_stmt
+  for (s, l) in stmts do
+    try shape' s (stmts.map (·.1)) catch e => logError m!"file:{file} / line:{l} / {e.toMessageData}"
+
+/-- The words and the sentences of a domain that describes the language itself and rests on no other, of which `at'` is the directory. -/
+def normsAt (at' : System.FilePath) : CommandElabM (Book × Array Record) := do
+  let file := s!"{at'.fileName.getD ""}.cscl"
+  let b : Book := entries.getState (← getEnv)
+  apart do
+    dictionary s!"{at'}/{if b.nounFirst then "en" else "ja"}.lexicon"
+    layDownNorms file (← IO.FS.readFile s!"{at'}/{file}")
+
+/-- The words of norms, as they are written where something is held against these: one of `home` by its name alone, one of another domain with its domain. -/
+structure Norms where
+  book : Book
+  rules : Array Record
+  space : Name
+  home : Name
+
+def Norms.word? (n : Norms) (s : String) : Option Name :=
+  match s.splitOn "." with
+  | [_] => (n.book.entry? (n.home ++ .mkSimple s)).map (·.name)
+  | l => (n.book.entry? (l.foldl .str n.space)).map (·.name)
+
+def Norms.spelled (n : Norms) (w : Name) : String :=
+  if w.getPrefix == n.home then w.getString! else (w.replacePrefix n.space .anonymous).toString
 
 /-- What `layout.cscl` says: what an interpretation is and where it stands. -/
 def layout : CommandElabM (Book × Array Record) := normsAt layoutAt
@@ -365,44 +391,5 @@ def waysOf (places : Array System.FilePath) (domains : Array String) : IO (Array
       let on := (← sources.mapM fun f => return (wordsIn (← IO.FS.readFile f.path)).map fun w => (w.splitOn ".").headD "").toList.flatten.eraseDups
       return some (name, on)
     return (n, (there.filter fun (w, _) => !there.any fun (v, on) => v != w && on.contains w).map (·.1))
-
-/-- Holds what was seen against the norms in a directory. Each line of what was seen names a thing and its word, `thing name word`, or tells how two
-stand, `line morphism one other`; or that it is not looked at whether any stand so, `unseen morphism`. Where a norm says that something must be so, what is not is only told of: it is still to be reached. Where it says
-that it is so, that is a failure. -/
-def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Unit := do
-  let space ← getCurrNamespace
-  let (book, rules) ← normsAt norms
-  let word (s : String) : CommandElabM Name := do
-    match book.entry? (space ++ .mkSimple s) with
-    | some e => pure e.name | none => throwError "[FAIL] file:{norms} / code:no_word / wanted:{s}"
-  let mut d : PartialModel := {}
-  let mut placed : Std.HashMap String Nat := {}
-  let mut things : Array (String × Nat) := #[]
-  let mut unseen : List Name := []
-  for l in lines do match l.splitOn " " with
-    | ["unseen", m] => unseen := (← word m) :: unseen
-    | ["thing", n, w] =>
-      if placed.contains n then throwError "[FAIL] code:already_named / of:{n}"
-      let (d', i) := d.add (.thing (← word w))
-      d := d'; placed := placed.insert n i; things := things.push (n, i)
-    | ["line", m, a, b] =>
-      let (some i, some j) := (placed[a]?, placed[b]?) | throwError "[FAIL] code:not_told / of:[{a}, {b}]"
-      d := d.line (← word m) i j
-    | _ => throwError "[FAIL] code:no_fact / of:{l}"
-  let is (t : Target) (i : Nat) : Bool := book.sight.counts d (book.deep t) i [] == some true
-  for r in rules do
-    let of := things.filter fun (_, i) => is r.what.subject i
-    let broken := (of.filter fun (_, i) => is r.what.says i == r.what.denied).map (·.1)
-    -- That some are so is missed by all of them, or by none.
-    let broken := if r.what.all || broken.size == of.size then broken else #[]
-    let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:{broken.size}"
-    -- Of nothing it cannot be seen that what must be so is so, nor of what is not looked at.
-    let reads := book.morphismsOf (book.deep r.what.subject) ++ book.morphismsOf (book.deep r.what.says)
-    if (of.isEmpty || reads.any unseen.contains) && r.what.norm then
-      let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:0"
-      logInfo m!"[OPEN] {text} / code:nothing_seen"
-      continue
-    let which := s!" / such_as:[{", ".intercalate (broken.extract 0 60).toList}]"
-    if broken.isEmpty then logInfo m!"[OK] {text}" else if r.what.norm then logInfo m!"[OPEN] {text}{which}" else logError m!"[FAIL] {text}{which}"
 
 end Cscl

@@ -123,4 +123,61 @@ elab "#sign " w:str : command => do logInfo m!"[SIGN] {← sign w.getString}"
 /-- What is in a domain is read in the space of that name. -/
 def inside (space : Name) : CommandElabM Unit := modifyScope fun s => { s with currNamespace := space }
 
+/-- The norms in a directory, with all that they rest on. The laws are those that stand there: what another domain says is held against nothing here. -/
+def normsOf (norms : System.FilePath) : CommandElabM Norms := do
+  let space ← getCurrNamespace
+  let domains := (← domainsAt (← sign "names") norms.toString).getD #[]
+  if domains.size < 2 then
+    let (book, rules) ← normsAt norms
+    return { book, rules, space, home := space }
+  let b : Book := entries.getState (← getEnv)
+  let tongue := if b.nounFirst then "en" else "ja"
+  let home := space ++ .mkSimple (norms.fileName.getD "")
+  let (book, rules) ← apart do
+    for d in domains do
+      dictionary (lexiconOf d tongue) (.mkSimple d.name)
+      inside (space ++ .mkSimple d.name)
+      for (path, text) in d.files do layDownNorms path text
+      inside space
+  return { book, rules := rules.filter (·.name.getPrefix == home), space, home }
+
+/-- Holds what was seen against the norms in a directory. Each line of what was seen names a thing and its word, `thing name word`, or tells how two
+stand, `line morphism one other`; or that it is not looked at whether any stand so, `unseen morphism`. Where a norm says that something must be so, what is not is only told of: it is still to be reached. Where it says
+that it is so, that is a failure. -/
+def factsHeld (norms : System.FilePath) (lines : Array String) : CommandElabM Unit := do
+  let told ← normsOf norms
+  let (book, rules) := (told.book, told.rules)
+  let word (s : String) : CommandElabM Name := do
+    match told.word? s with
+    | some n => pure n | none => throwError "[FAIL] file:{norms} / code:no_word / wanted:{s}"
+  let mut d : PartialModel := {}
+  let mut placed : Std.HashMap String Nat := {}
+  let mut things : Array (String × Nat) := #[]
+  let mut unseen : List Name := []
+  for l in lines do match l.splitOn " " with
+    | ["unseen", m] => unseen := (← word m) :: unseen
+    | ["thing", n, w] =>
+      if placed.contains n then throwError "[FAIL] code:already_named / of:{n}"
+      let (d', i) := d.add (.thing (← word w))
+      d := d'; placed := placed.insert n i; things := things.push (n, i)
+    | ["line", m, a, b] =>
+      let (some i, some j) := (placed[a]?, placed[b]?) | throwError "[FAIL] code:not_told / of:[{a}, {b}]"
+      d := d.line (← word m) i j
+    | _ => throwError "[FAIL] code:no_fact / of:{l}"
+  let is (t : Target) (i : Nat) : Bool := book.sight.counts d (book.deep t) i [] == some true
+  for r in rules do
+    let of := things.filter fun (_, i) => is r.what.subject i
+    let broken := (of.filter fun (_, i) => is r.what.says i == r.what.denied).map (·.1)
+    -- That some are so is missed by all of them, or by none.
+    let broken := if r.what.all || broken.size == of.size then broken else #[]
+    let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:{broken.size}"
+    -- Of nothing it cannot be seen that what must be so is so, nor of what is not looked at.
+    let reads := book.morphismsOf (book.deep r.what.subject) ++ book.morphismsOf (book.deep r.what.says)
+    if (of.isEmpty || reads.any unseen.contains) && r.what.norm then
+      let text := s!"norm:{r.name.getString!} / of:{of.size} / not_so:0"
+      logInfo m!"[OPEN] {text} / code:nothing_seen"
+      continue
+    let which := s!" / such_as:[{", ".intercalate (broken.extract 0 60).toList}]"
+    if broken.isEmpty then logInfo m!"[OK] {text}" else if r.what.norm then logInfo m!"[OPEN] {text}{which}" else logError m!"[FAIL] {text}{which}"
+
 end Cscl

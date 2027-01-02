@@ -11,7 +11,7 @@ namespace Cscl
 
 /-- The domains of norms that something is held against by the tool: what a law says that stands elsewhere is only written down. -/
 def enforced : List String := ["layout", "renaming", "agenda", "dependence", "composition", "implementation", "rehearsal",
-  "partition", "architecture", "terminology", "verification", "optimization", "delivery", "application", "feature"]
+  "partition", "architecture", "terminology", "canon_terminology", "verification", "optimization", "delivery", "application", "feature"]
 
 /-- Holds where the domains that describe the language stand against the layout. Which of them have their laws held against facts is told by the tool that
 does it, and not by where they stand. -/
@@ -108,7 +108,7 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
   let mut laws : List String := []
   for d in enforced do
     told := told ++ #[s!"thing domain:{d} domain", s!"line enforces tool domain:{d}"]
-    for l in toldIn d (← IO.FS.readFile (layoutAt.parent.getD "." / d / s!"{d}.cscl")) do if l.what == .claimed then
+    for l in (parseSources (← filesBelow (layoutAt.parent.getD "." / d) ["cscl"])).1 do if l.what == .claimed then
       let n := (l.name.splitOn ".").getLastD ""
       if laws.contains n then return #[s!"[FAIL] law:{n} / code:already_named"]
       laws := n :: laws
@@ -390,18 +390,18 @@ def refusable (lines : List Line) : List String × List String := Id.run do
 /-- The words that have a meaning before any source is read, the directories that show a genus, and the examples. -/
 def terminologies (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let names := (← (← librariesIn library).flatMapM suppliedBy).map (·.fileName.getD "")
-  let mut told := #["thing dictionary dictionary"]
+  let mut told := #["thing dictionary terminology.dictionary"]
   let ties := (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n"
   let tied := ties.filterMap fun l => match l.splitOn " " with | ["tie", w, "to", _] => some w | _ => none
   unless tied.all reservedWords.contains && reservedWords.all tied.contains do
     return #[s!"[FAIL] file:dict/lean.cscl / code:reserved_elsewhere / tied:{tied} / reserved:{reservedWords}"]
   for l in ties do match l.splitOn " " with
     | ["tie", w, "to", c] =>
-      told := told ++ #[s!"thing word:{w} word", s!"line reserved_by word:{w} dictionary", s!"thing concept:{c} concept", s!"line names word:{w} concept:{c}"]
-      if names.contains w then told := told ++ #[s!"thing domain:{w} domain", s!"line labelled_with word:{w} domain:{w}"]
+      told := told ++ #[s!"thing word:{w} canon.word", s!"line reserved_by word:{w} dictionary", s!"thing concept:{c} canon.concept", s!"line canon.names word:{w} concept:{c}"]
+      if names.contains w then told := told ++ #[s!"thing domain:{w} canon.domain", s!"line labelled_with word:{w} domain:{w}"]
     | _ => pure ()
   -- The words the compiler singles out: those that are tied, and those of the library that stand by name in its parts. The part that puts the tests together changes the library by name, and is none of it.
-  told := told.push "thing compiler compiler"
+  told := told.push "thing compiler terminology.compiler"
   let mut singled : List String := tied
   let mut alone : List String := []
   let declared := (← (← librariesIn library).flatMapM suppliedBy).flatMapM fun d => return (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1.toArray.map (·.name)
@@ -425,6 +425,7 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
   -- down in it: these are held against the domain that is told after them. Where none is told it is the one domain that has all the words asked for there.
   let owned := (parseSources (← filesBelow (".." / "domain") ["cscl"])).1.map (·.name)
   let ownNames : Std.HashSet String := .ofList owned
+  let ofDomain (d w : String) := if w.contains '.' then w else s!"{d}.{w}"
   let ownDomains := (owned.map fun n => (n.splitOn ".").headD "").eraseDups
   for (f, text) in ← filesBelow "backend" ["lean"] do unless f.fileName == some "Rehearser.lean" do
     let after (mark : String) := ((text.splitOn (mark ++ " \"")).drop 1).map fun r => (r.takeWhile nameChar).toString
@@ -443,28 +444,36 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
         | _ => pure ()
       if let some next := parts[i + 1]? then if let _ :: " " :: d :: _ := next.splitOn "\"" then
         for w in laid.eraseDups do
-          unless ownNames.contains s!"{d}.{w}" do return #[s!"[FAIL] file:{f} / code:no_word / of:{d} / wanted:{w}"]
-        singled := d :: laid.eraseDups.map (s!"{d}.{·}") ++ singled
+          unless ownNames.contains (ofDomain d w) do return #[s!"[FAIL] file:{f} / code:no_word / of:{d} / wanted:{w}"]
+        singled := d :: laid.eraseDups.map (ofDomain d) ++ singled
         laid := []
     unless laid.isEmpty do return #[s!"[FAIL] file:{f} / code:held_against_nothing / words:{laid}"]
   let playing := ties.filterMap fun l => match l.splitOn " " with | ["role", _, "by", w] => some w | _ => none
   for w in (playing ++ singled).eraseDups do
-    unless tied.contains w do told := told.push s!"thing word:{w} word"
+    unless tied.contains w do told := told.push s!"thing word:{w} canon.word"
     told := told.push s!"line privileges compiler word:{w}"
     if tied.contains w || playing.contains w then told := told.push s!"line explicates dictionary word:{w}"
   for l in ties do if let ["kind", k, "of", ws] := (l.splitOn " ").take 3 ++ [" ".intercalate ((l.splitOn " ").drop 3)] then
-    unless told.contains s!"thing kind:{k} kind" do told := told.push s!"thing kind:{k} kind"
+    unless told.contains s!"thing kind:{k} terminology.kind" do told := told.push s!"thing kind:{k} terminology.kind"
     for w in ws.splitOn ", " do told := told.push s!"line assigned_to word:{w} kind:{k}"
+  told := told.push "thing standard terminology.standard"
+  for d in ← (← librariesFrom (library / "standard")).flatMapM suppliedBy do
+    let n := d.fileName.getD ""
+    unless tied.contains n do told := told.push s!"thing domain:{n} canon.domain"
+    told := told.push s!"line bundles standard domain:{n}"
+  let words ← against "facts" "canon_terminology" told
+  -- The dictionaries that give a word its meaning to the compiler, and not only how it is written in a language: those that tie one.
+  told := #["thing compiler compiler", "thing standard standard"]
+  for (f, text) in ← filesBelow "dict" ["cscl"] do if (text.splitOn "\n").any (·.startsWith "tie ") then
+    let n := f.fileName.getD ""
+    told := told.push s!"thing dictionary:{n} dictionary"
+    if (← filesBelow "backend" ["lean"]).any fun (_, text) => (text.splitOn n).length > 1 then told := told.push s!"line consults compiler dictionary:{n}"
+  for l in ties do if let "kind" :: k :: "of" :: _ := l.splitOn " " then told := told ++ #[s!"thing kind:{k} kind", s!"line sorts dictionary:lean.cscl kind:{k}"]
   -- What the dictionary gives a meaning to by itself needs no law for it.
   let sources ← (← (← librariesIn library).flatMapM suppliedBy).flatMapM fun d => return (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1.toArray
   let (relations, refused) := refusable (sources.toList.filter fun x => !(x.says.head?.any fun w => w != "object" && w != "morphism" && tied.contains w))
   for r in relations do told := told.push s!"thing relation:{r} relation"
   for r in refused do told := told ++ #[s!"thing refusal:{r} law", s!"line refuses refusal:{r} relation:{r}"]
-  told := told.push "thing standard standard"
-  for d in ← (← librariesFrom (library / "standard")).flatMapM suppliedBy do
-    let n := d.fileName.getD ""
-    unless tied.contains n do told := told.push s!"thing domain:{n} domain"
-    told := told.push s!"line bundles standard domain:{n}"
   for (n, way) in ← layoutWays do if !way.isEmpty && ((← (System.FilePath.mk ".." / way).isDir) || (← ("cases" / way : System.FilePath).isDir)) then
     told := told ++ #[s!"thing genus:{n} genus", s!"thing directory:{n} directory", s!"line displays directory:{n} genus:{n}"]
   let programs := ("cases" / "input" / "integration" / "program" : System.FilePath)
@@ -480,10 +489,11 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
     unless lines.any fun x => (x.splitOn s!" library:{l.fileName.getD ""} / domain:{n} / ").length > 1 do continue
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.says == ["object"] then
       told := told.push s!"thing notion:{x.name} notion"
+      if l.toString.startsWith (library / "standard").toString then told := told.push s!"line gathers standard notion:{x.name}"
   for l in lines do if let _ :: rest :: _ := l.splitOn "code:automorphism / moves:[" then
     for m in ((rest.splitOn "]").headD "").splitOn ", " do if let [x, y] := m.splitOn "->" then
       if told.contains s!"thing notion:{x} notion" && told.contains s!"thing notion:{y} notion" then told := told.push s!"line resembles notion:{x} notion:{y}"
-  against "facts" "terminology" told
+  return words ++ (← against "facts" "terminology" told)
 
 /-- The morphisms of a library that are declared beside what must be so and told of nowhere else: they are there for the proof alone.
 Where one morphism of the source is told of elsewhere, the source is not for the proof alone, and none of its morphisms is such. -/

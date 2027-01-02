@@ -68,10 +68,10 @@ elab "#facts " f:str " by " d:str : command => do
 /-- Holds the examples that stand in a file, each on a line, against the laws in a directory. -/
 elab "#examples " f:str " by " d:str : command => do
   let lines := (← IO.FS.lines f.getString).filter (!·.isEmpty)
-  let (book, rules) ← normsAt d.getString
+  let norms ← normsOf d.getString
   let started ← allocations
-  examplesHeld d.getString book rules lines
-  logInfo m!"[COST] of:examples / allocations:{(← allocations) - started} / words:{rules.size}"
+  examplesHeld d.getString norms lines
+  logInfo m!"[COST] of:examples / allocations:{(← allocations) - started} / words:{norms.rules.size}"
 
 /-- Holds the laws that stand in a file, each on a line, against the norms in a directory. -/
 elab "#renamings " f:str " by " d:str : command => do

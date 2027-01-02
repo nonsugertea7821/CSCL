@@ -1,0 +1,17 @@
+reserved_by = morphism(canon.word, terminology.dictionary)
+labelled_with = morphism(canon.word, canon.domain)
+utters = morphism(terminology.trade, canon.word)
+brings = morphism(canon.concept, terminology.difference)
+privileges = morphism(terminology.compiler, canon.word)
+explicates = morphism(terminology.dictionary, canon.word)
+bundles = morphism(terminology.standard, canon.domain)
+assigned_to = morphism(canon.word, terminology.kind)
+usual = canon.word { utters(terminology.trade, _) }
+primitive = canon.word { privileges(terminology.compiler, _) }
+title_told = canon.word { reserved_by(_, terminology.dictionary) }[all] : canon.word { canon.names[1](_, canon.concept), labelled_with[0](_, canon.domain) }
+synonym_told = canon.concept { canon.names(canon.word { reserved_by(_, terminology.dictionary) }, _) }[all] : canon.concept { canon.names[1](canon.word, _) }
+usual_told = must(canon.word[all] : usual)
+idle_told = must(terminology.difference { terminology.employs[0](terminology.law, _) }[all] : terminology.difference { brings[0](canon.concept, _) })
+primitive_told = must(primitive[all] : primitive { explicates(terminology.dictionary, _) })
+primitive_apart = primitive[all] : primitive { labelled_with[0](_, canon.domain { bundles(terminology.standard, _) }) }
+primitive_kind = must(primitive[all] : primitive { assigned_to[1](_, terminology.kind) })

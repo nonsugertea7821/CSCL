@@ -1,37 +1,24 @@
-word, dictionary, concept, domain, notion, trade, genus = object
+dictionary, notion, trade, genus = object
 directory, type, axis, example, difference, law = object
 compiler, standard, kind = object
 relation = object
 
-reserved_by = morphism(word, dictionary)
-names = morphism(word, concept)
-labelled_with = morphism(word, domain)
 resembles = morphism(notion, notion)
-utters = morphism(trade, word)
 displays = morphism(directory, genus)
 embodies = morphism(type, genus)
 classified_by = morphism(genus, axis)
 shelters = morphism(directory, example)
 employs = morphism(law, difference)
-brings = morphism(concept, difference)
-privileges = morphism(compiler, word)
-explicates = morphism(dictionary, word)
-bundles = morphism(standard, domain)
 refuses = morphism(law, relation)
-assigned_to = morphism(word, kind)
+consults = morphism(compiler, dictionary)
+sorts = morphism(dictionary, kind)
+gathers = morphism(standard, notion)
 
-usual = word { utters(trade, _) }
-primitive = word { privileges(compiler, _) }
-
-title_told = word { reserved_by(_, dictionary) }[all] : word { names[1](_, concept), labelled_with[0](_, domain) }
-synonym_told = concept { names(word { reserved_by(_, dictionary) }, _) }[all] : concept { names[1](word, _) }
 twin_told = notion[all] : notion { resembles[0](_, notion) }
-usual_told = must(word[all] : usual)
 type_told = must(genus { displays(directory, _) }[all] : genus { embodies[1](type, _) })
 axis_told = must(genus { embodies(type, _) }[all] : genus { classified_by[..1](_, axis) })
 example_told = must(example[all] : example { shelters[1](directory, _) })
-idle_told = must(difference { employs[0](law, _) }[all] : difference { brings[0](concept, _) })
-primitive_told = must(primitive[all] : primitive { explicates(dictionary, _) })
-primitive_apart = primitive[all] : primitive { labelled_with[0](_, domain { bundles(standard, _) }) }
-primitive_kind = must(primitive[all] : primitive { assigned_to[1](_, kind) })
 refusal_told = relation[all] : relation { refuses(law, _) }
+compiler_told = compiler[all] : compiler { consults[1](_, dictionary) }
+kind_told = kind[all] : kind { sorts(dictionary, _) }
+standard_told = notion[all] : notion { gathers[..1](standard, _) }

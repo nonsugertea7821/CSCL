@@ -270,14 +270,14 @@ architecture.supplier_told 0:domain 1:library 2:library 3:library 4:configuratio
 architecture.supplier_told 0:domain 1:library 2:library defines:1:0 defines:2:0
 architecture.supplier_told 0:domain 1:library 2:library 3:library defines:1:0 defines:2:0 defines:3:0
 architecture.supplier_told 0:domain 1:library 2:library 3:library 4:configuration 5:library 6:configuration defines:1:0 defines:2:0 defines:3:0 appoints:4:3 defines:5:0 appoints:6:5
-terminology.title_told 0:word 1:dictionary 2:concept reserved_by:0:1 names:0:2
-terminology.title_told 0:word 1:dictionary reserved_by:0:1
-terminology.title_told 0:word 1:dictionary 2:concept 3:concept reserved_by:0:1 names:0:2 names:0:3
-terminology.title_told 0:word 1:dictionary 2:concept 3:domain reserved_by:0:1 names:0:2 labelled_with:0:3
+canon_terminology.title_told 0:canon.word 1:terminology.dictionary 2:canon.concept reserved_by:0:1 canon.names:0:2
+canon_terminology.title_told 0:canon.word 1:terminology.dictionary reserved_by:0:1
+canon_terminology.title_told 0:canon.word 1:terminology.dictionary 2:canon.concept 3:canon.concept reserved_by:0:1 canon.names:0:2 canon.names:0:3
+canon_terminology.title_told 0:canon.word 1:terminology.dictionary 2:canon.concept 3:canon.domain reserved_by:0:1 canon.names:0:2 labelled_with:0:3
 terminology.twin_told 0:notion
 terminology.twin_told 0:notion 1:notion resembles:0:1
-terminology.usual_told 0:word 1:trade utters:1:0
-terminology.usual_told 0:word
+canon_terminology.usual_told 0:canon.word 1:terminology.trade utters:1:0
+canon_terminology.usual_told 0:canon.word
 terminology.type_told 0:genus 1:directory 2:type displays:1:0 embodies:2:0
 terminology.type_told 0:genus 1:directory displays:1:0
 terminology.type_told 0:genus 1:directory 2:type 3:type displays:1:0 embodies:2:0 embodies:3:0
@@ -286,8 +286,8 @@ terminology.axis_told 0:genus 1:type 2:axis 3:axis classified_by:0:2 classified_
 terminology.example_told 0:example 1:directory shelters:1:0
 terminology.example_told 0:example
 terminology.example_told 0:example 1:directory 2:directory shelters:1:0 shelters:2:0
-terminology.idle_told 0:difference
-terminology.idle_told 0:difference 1:concept brings:1:0
+canon_terminology.idle_told 0:terminology.difference
+canon_terminology.idle_told 0:terminology.difference 1:canon.concept brings:1:0
 verification.checker_told 0:tool 1:proof 2:domain 3:tool 4:proof 5:proof inspects:0:1 specified_by:0:2 agrees_with:0:3 inspects:3:4 vouches:5:0
 verification.checker_told 0:tool 1:proof 2:tool 3:proof 4:proof inspects:0:1 agrees_with:0:2 inspects:2:3 vouches:4:0
 verification.checker_told 0:tool 1:proof 2:domain 3:proof inspects:0:1 specified_by:0:2 vouches:3:0
@@ -436,22 +436,29 @@ verification.outcome_told 0:uniqueness 1:relation 2:proof pledges:1:0 secures:2:
 verification.outcome_told 0:uniqueness 1:relation pledges:1:0
 verification.outcome_input 0:relation 1:law excepts:1:0
 verification.outcome_input 0:relation 1:law 2:law excepts:1:0 determines:2:0
-terminology.primitive_told 0:word 1:compiler 2:dictionary privileges:1:0 explicates:2:0
-terminology.primitive_told 0:word 1:compiler privileges:1:0
-terminology.primitive_apart 0:word 1:compiler privileges:1:0
-terminology.primitive_apart 0:word 1:compiler 2:domain 3:standard labelled_with:0:2 privileges:1:0 bundles:3:2
-terminology.primitive_kind 0:word 1:compiler 2:kind assigned_to:0:2 privileges:1:0
-terminology.primitive_kind 0:word 1:compiler privileges:1:0
-terminology.primitive_kind 0:word 1:compiler 2:kind 3:kind assigned_to:0:2 assigned_to:0:3 privileges:1:0
+canon_terminology.primitive_told 0:canon.word 1:terminology.compiler 2:terminology.dictionary privileges:1:0 explicates:2:0
+canon_terminology.primitive_told 0:canon.word 1:terminology.compiler privileges:1:0
+canon_terminology.primitive_apart 0:canon.word 1:terminology.compiler privileges:1:0
+canon_terminology.primitive_apart 0:canon.word 1:terminology.compiler 2:canon.domain 3:terminology.standard labelled_with:0:2 privileges:1:0 bundles:3:2
+canon_terminology.primitive_kind 0:canon.word 1:terminology.compiler 2:terminology.kind assigned_to:0:2 privileges:1:0
+canon_terminology.primitive_kind 0:canon.word 1:terminology.compiler privileges:1:0
+canon_terminology.primitive_kind 0:canon.word 1:terminology.compiler 2:terminology.kind 3:terminology.kind assigned_to:0:2 assigned_to:0:3 privileges:1:0
 layout.unbundled_told 0:library 1:dictionary explicates:1:0
 layout.unbundled_told 0:library 1:dictionary 2:language explicates:1:0 bundles:2:0
 verification.outcome_apart 0:relation
 verification.outcome_apart 0:relation 1:event receives:1:0 produces:1:0
 terminology.refusal_told 0:relation 1:law refuses:1:0
 terminology.refusal_told 0:relation
-terminology.synonym_told 0:concept 1:word 2:dictionary names:1:0 reserved_by:1:2
-terminology.synonym_told 0:concept 1:word 2:dictionary 3:word names:1:0 reserved_by:1:2 names:3:0
+canon_terminology.synonym_told 0:canon.concept 1:canon.word 2:terminology.dictionary canon.names:1:0 reserved_by:1:2
+canon_terminology.synonym_told 0:canon.concept 1:canon.word 2:terminology.dictionary 3:canon.word canon.names:1:0 reserved_by:1:2 canon.names:3:0
 verification.coverage_told 0:norm
 verification.coverage_told 0:norm 1:file bypasses:0:1
 verification.coverage_proved 0:norm 1:proof attests:1:0
 verification.coverage_proved 0:norm
+terminology.compiler_told 0:compiler 1:dictionary consults:0:1
+terminology.compiler_told 0:compiler
+terminology.compiler_told 0:compiler 1:dictionary 2:dictionary consults:0:1 consults:0:2
+terminology.kind_told 0:kind 1:dictionary sorts:1:0
+terminology.kind_told 0:kind
+terminology.standard_told 0:notion
+terminology.standard_told 0:notion 1:standard 2:standard gathers:1:0 gathers:2:0

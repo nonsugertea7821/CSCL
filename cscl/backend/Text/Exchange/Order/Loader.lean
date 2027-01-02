@@ -108,7 +108,8 @@ def against (command domain : String) (lines : Array String) (other : Option Sys
   let file := (← cacheDir) / s!"seen_{hash told}.txt"
   atomicWrite file told.toUTF8
   let text := asking s!"{dictionaries "en"}#{command} {file.toString.quote} by {norms.toString.quote}"
-  let read ← [s!"{domain}.cscl", "en.lexicon"].mapM fun (f : String) => IO.FS.readFile (norms / f)
+  let read := (← neededFor norms.toString "en").2.toList.flatMap fun (_, dir, own) => dir :: own
+  if read.isEmpty then return #[s!"[FAIL] domain:{domain} / code:not_read"]
   return (← memoized (joinedInputs (text :: told :: read)) none (runCharged text)).filter fun l => !l.startsWith "[OK] record:"
 
 /-- The laws of all domains of a library, each a line with all its words written out. Each domain is read by itself, and what it gives is kept. -/
