@@ -157,3 +157,4 @@ primitive_apart = interpretation { because(primitive_wanted), saying(must(primit
 primitive_surveyed = report { because(primitive_wanted), saying(primitive[1..] : primitive { explicates[0](dictionary, _) }) }
 primitive_placed = report { because(primitive_apart), saying(primitive[1..] : primitive { explicates(dictionary, _), withheld_from(_, library) }) }
 primitive_released = interpretation { because(primitive_surveyed), saying(must(word { explicates[0](dictionary, _) }[all] : word { privileges[0](compiler, _) })) }
+founder_released = report { because(primitive_released), saying(word[1..] : word { privileges[0](compiler, _), explicates[0](dictionary, _) }) }

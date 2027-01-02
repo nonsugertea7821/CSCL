@@ -1,0 +1,1 @@
+runnable = os_windows.hosted { os_assembly.performs(_, program.finish) }

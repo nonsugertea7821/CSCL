@@ -1,0 +1,1 @@
+runnable = os_linux.hosted { os_assembly.performs(_, program.finish) }
