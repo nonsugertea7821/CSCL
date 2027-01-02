@@ -138,3 +138,4 @@ outcome_miscounted = report { because(outcome_conflated), saying(proof[1..] : pr
 outcome_mended = report { because(outcome_uncovered), saying(omission[1..] : omission { uncovers(uniqueness { secures(proof, _) }, _) }) }
 outcome_judged = report { because(outcome_conflated), saying(relation { pledges(_, uniqueness), computed_from[0](_, input) }[1..] : relation { pledges(_, uniqueness { uncovers[0](_, omission) }) }) }
 outcome_marked = report { because(outcome_judged), saying(relation { computed_from[0](_, input) }[1..] : relation { narrows(_, relation) }) }
+outcome_stripped = report { because(outcome_marked), saying(relation { computed_from(_, input) }[1..] : relation { pledges(_, uniqueness { secures(proof, _) }) }) }

@@ -55,8 +55,15 @@ partial def Book.mentions (b : Book) (kind : Name) (t : Target) : Bool := match 
   | .con .. | .word _ => let (g, ds) := b.flat t; b.root g == kind || ds.any fun (.mk _ _ _ t) => b.mentions kind t
   | _ => false
 
+/-- The morphisms by which it is told of a thing that they lead to what they lead to from another one that is related to it. -/
+def Book.agreeing (b : Book) (t : Target) : List Name := ((b.flat t).2.filterMap fun (.mk q r u t) =>
+  let inner (t : Target) : List Dif := match t with | .con .. | .word _ => (b.flat t).2 | _ => []
+  if q != .no && (inner t).any fun (.mk q' r' u' t') => q' != .no && r' == r && u' != u && (inner t').any fun (.mk _ _ _ t) => match t with | .outer .. => true | _ => false
+  then some r else none).eraseDups
+
 /-- Holds each norm of a domain against its laws: it is told from which it follows, and along what every row has to end for that; or that it is not seen to follow. `of`: what of a thing is
-so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. Nothing is, where no other thing of the kind is spoken of: it is then told what one thing is, and not that two are alike. -/
+so told to be one only, by which the subject of the norm is told apart: where it is told of two things that one morphism leads to both, it is that one. Nothing is, where no other thing of the kind is spoken of: it is then told what one thing is, and not that two are alike.
+Where it says that a morphism leads to the same from another thing, it is that morphism, unless one of the laws it follows from says just that: then it is supposed and not proved. -/
 def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
   let b : Book := entries.getState (← getEnv)
   -- What was seen to follow without any row that has to end is so wherever the laws are: what comes after it may rest on it, and then on the laws it rests on.
@@ -81,7 +88,9 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
     let both := ((inner.flatMap (·.2)).filter fun r => 1 < ((inner.filter (·.2.contains r)).map (·.1)).eraseDups.length).eraseDups
     let same (x y : Dif) := (Target.con .anonymous [x]).beq (.con .anonymous [y])
     let compares := ((b.flat s.says).2.filter fun d => !apart.any (same d)).any fun (.mk _ _ _ t) => b.mentions (b.root of'.1) t
-    let of := s!"of:[{", ".intercalate ((if !both.isEmpty then both else if compares then apart.map fun (.mk _ r _ _) => r else []).map (·.said)).eraseDups}]"
+    let agreeing := b.agreeing s.says
+    let supposed := by'.toList.flatMap fun f => b.agreeing f.what.says
+    let of := s!"of:[{", ".intercalate ((if !agreeing.isEmpty then agreeing.filter (!supposed.contains ·) else if !both.isEmpty then both else if compares then apart.map fun (.mk _ r _ _) => r else []).map (·.said)).eraseDups}]"
     match found with
       | none =>
         -- That there is a case against it, as the kernel has seen, is told apart from that no proof was found.
