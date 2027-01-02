@@ -42,3 +42,9 @@ Every increment-flag cell that contains an odd string is a cell that is left by 
 Every step yields at most one string.
 Every yielding step performs a comparison that examines a string that that yielding step yields.
 Every yielding step performs a comparison that refers to 0.
+Every cell overlays at most one cell and exposes at most one cell.
+Every stacked cell overlays a cell that that stacked cell renews.
+Every lifted cell exposes a cell that a cell that that lifted cell renews overlays.
+Every lifted cell contains a string that a cell that that lifted cell exposes contains.
+Every lifted cell that exposes a cell that overlays a cell overlays a cell that a cell that that lifted cell exposes overlays.
+Every undisturbed cell that renews a cell that overlays a cell overlays a cell that a cell that that undisturbed cell renews overlays.

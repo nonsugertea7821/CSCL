@@ -78,13 +78,25 @@ def Book.inferredFrom (b : Book) (sight : Sight) (s : Target) (ds : List Dif) : 
         if r == r' && u' == !u && q'.bounds.2 == some 1 && sight.isWord t' && (b.flat t').1 == (b.flat s).1 then some (.word (b.flat t).1, [e]) else none
     | _ => []
 
-/-- One model with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
-between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every model. -/
-def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (traced : Bool := false) (more : Nat := 0) (blocking : Bool := false) (partway : Bool := false) (since : Option Snapshot := none) : Option PartialModel := do
-  guard (!ss.any b.numeric)
-  let ss := ss.map b.deep
-  let one (r : Name) (u : Bool) := rules.any fun (_, ds) => ds.any fun (.mk q r' u' t) => r == r' && u == u' && b.isWord t && q.bounds.2 == some 1
-  let ss := ss.map (Target.joined one)
+/-- The lines of which the rules allow one at each thing. -/
+def Book.singleLines (b : Book) (rules : List (Target × List Dif)) : Std.HashSet (Name × Bool) :=
+  Std.HashSet.ofList (rules.flatMap fun ((_, ds) : Target × List Dif) => ds.filterMap fun ((.mk q r u t) : Dif) => if b.isWord t && q.bounds.2 == some 1 then some (r, u) else none)
+
+/-- The rules as a model is built by them: with what else they come to, and laid out. It is the same for all that is asked of the same rules. -/
+structure CompiledRules where
+  /-- What they were compiled from. -/
+  source : List (Target × List Dif)
+  rules : List (Target × List Dif)
+  sight : Sight
+  /-- The lines of which the rules allow one at each thing. -/
+  single : Std.HashSet (Name × Bool)
+  /-- How long what one rule writes out is. -/
+  long : Nat
+
+/-- `lacks`: what is told to be lacking works like a rule for that one thing. -/
+def Book.compile (b : Book) (sight : Sight) (rules : List (Target × List Dif)) (lacks : List (Target × List Dif) := []) (branching : Bool := false) : CompiledRules :=
+  let source := rules
+  let single := b.singleLines rules
   -- "Every register is coded as a number as which at most one register is coded": as nothing but registers is, that is told of the number.
   let rules := rules ++ rules.flatMap fun (s, ds) => b.inferredFrom sight s ds
   let most : List (Name × Bool × Target) := rules.flatMap fun ((_, ds) : Target × List Dif) => ds.filterMap fun ((.mk q r u t) : Dif) => if q.bounds.2 == some 1 then some (r, u, t) else none
@@ -92,11 +104,7 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let b : Sight := { sight with
     one := Std.HashSet.ofList plain
     once := (most.filter fun (_, _, t) => !sight.isWord t && (match t with | .word _ | .con .. => true | _ => false)).toArray }
-  -- What is told to be lacking works like a rule for that one thing.
-  let rules := rules ++ ss.filterMap fun s =>
-    let (g, ds) := b.flat s
-    let (lack, has) := ds.partition fun (.mk q _ _ t) => q == .no && !b.isWord t
-    if lack.isEmpty then none else some (.con g has, lack)
+  let rules := rules ++ lacks
   let b := b.sorted rules
   -- Of what is told by where it lies, there may be one only by what the rules tell of its neighbours: then it need not be told.
   let singling := if branching then [] else b.singling rules
@@ -110,6 +118,23 @@ def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List
   let b := { b with once := b.once ++ further.toArray }
   -- What one rule writes out is built in as many steps as it is long: they are given beside those for what is chosen.
   let long := rules.foldl (fun m (_, ds) => ds.foldl (fun m (.mk _ _ _ t) => max m t.things) m) 0
+  { source, rules, sight := b, single, long }
+
+/-- One model with a thing of each concept, the first of them first: the ends of each line are of the concepts the morphism goes
+between, and by counting each thing falls under its concept. `sight` and `rules` are those of the words written out: looked up once, not at every turn and not for every model. -/
+def Book.findModelBy (b : Book) (sight : Sight) (ss : List Target) (rules : List (Target × List Dif)) (branching fresh : Bool := false) (steps : Nat := 200) (apart : Bool := false) (bound : Option Nat := none) (traced : Bool := false) (more : Nat := 0) (blocking : Bool := false) (partway : Bool := false) (since : Option Snapshot := none) (compiled : Option CompiledRules := none) : Option PartialModel := do
+  guard (!ss.any b.numeric)
+  let ss := ss.map b.deep
+  let single := (compiled.map (·.single)).getD (b.singleLines rules)
+  let ss := ss.map (Target.joined fun r u => single.contains (r, u))
+  let lacks := ss.filterMap fun s =>
+    let (g, ds) := b.flat s
+    let (lack, has) := ds.partition fun (.mk q _ _ t) => q == .no && !b.isWord t
+    if lack.isEmpty then none else some (.con g has, lack)
+  let { rules, sight := b', long, .. } := match compiled, lacks with
+    | some c, [] => c
+    | _, _ => b.compile sight rules lacks branching
+  let b := b'
   -- For a thing that is told at length there is as much to make, and for what is told of it by laws: `more`.
   let asked := ss.foldl (fun n s => n + s.things) more
   let (d, own) ← ss.foldlM (init := (({ apart, blocking, strict := !branching, traced, reach := b.reaches.foldl max 1 } : PartialModel), ([] : List (Target × Nat)))) fun (d, own) s => do

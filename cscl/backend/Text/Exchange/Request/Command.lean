@@ -200,36 +200,43 @@ elab "#renamings " f:str " by " d:str : command => do
     let left ← IO.mkRef refutingAtMost.2
     let mut refused : Array (Nat × Statement) := #[]
     let mut tried : Array Name := #[]
+    -- A number that is written is a word from then on: all is read before it is laid out what the words stand for.
     let mut count := 0
+    let mut read' : Array (TSyntax `str × Nat × Statement) := #[]
     for f in seen do
       for (s, _) in ← readSigned f.getString "fit" `shape_said do
         count := count + 1
-        try (refused, tried) ← withRef f <| do
-          let s ← shapeSaid s
-          let b : Book := entries.getState (← getEnv)
-          let text := match b.say s with | .ok t => t | .error m => m
-          let whole := b.seen s
-          if b.fits facts s then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
-          else
-            let broken := b.breaks facts whole s
-            -- The domain in which numbers are written is no other one to speak of. Where only its laws do not hold in the case that comes nearest, it is
-            -- held against the first of the others without which there is one. How many there can be is seldom what was meant: that is asked last.
-            -- Of many that are only counted, no one asks what each is held against: to try all laws for each would grow with both.
-            let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
-            let (limits, own) := (facts.filter fun r => !writing.contains r.name.getPrefix).partition fun r => (b.flat r.what.says).2.any fun (.mk q ..) => q.bounds.2.isSome
-            let others := own ++ limits
-            let (ns, itself) := match broken with | some (ns, itself, _) => (ns, itself) | none => ([], false)
-            let named := ns.filter fun n => !writing.contains n.getPrefix
-            let named := if !named.isEmpty || (ns.isEmpty && itself) then named else if review.isNone && 1 < seen.size then ns else
-              match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
-            let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
-            let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
-            -- That none was found is told apart from that there is none: the second is proved.
-            let proof ← refutation left facts whole
-            let told := match proof with | some rs => s!"no_case{against} / proved_by:{names rs}" | none => s!"no_case_found{against}"
-            logErrorAt f m!"[FAIL] fits:\"{text}\" / code:{told}"
-            return (refused.push (count, s), tried ++ named.toArray)
-        catch e => logErrorAt f e.toMessageData
+        try read' := read'.push (f, count, ← withRef f (shapeSaid s)) catch e => logErrorAt f e.toMessageData
+    let b : Book := entries.getState (← getEnv)
+    let mut observer := b.observer facts
+    for (f, place, s) in read' do
+      let (found, next) := observer.fits s
+      observer := next
+      let observed := next
+      try (refused, tried) ← withRef f <| do
+        let text := match b.say s with | .ok t => t | .error m => m
+        let whole := b.seen s
+        if found then logInfo m!"[OK] fits:\"{text}\""; return (refused, tried)
+        else
+          let broken := observed.breaks s
+          -- The domain in which numbers are written is no other one to speak of. Where only its laws do not hold in the case that comes nearest, it is
+          -- held against the first of the others without which there is one. How many there can be is seldom what was meant: that is asked last.
+          -- Of many that are only counted, no one asks what each is held against: to try all laws for each would grow with both.
+          let writing := (b.all.filterMap (b.numeralsOf ·.name)).map (·.rests.getPrefix)
+          let (limits, own) := (facts.filter fun r => !writing.contains r.name.getPrefix).partition fun r => (b.flat r.what.says).2.any fun (.mk q ..) => q.bounds.2.isSome
+          let others := own ++ limits
+          let (ns, itself) := match broken with | some (ns, itself, _) => (ns, itself) | none => ([], false)
+          let named := ns.filter fun n => !writing.contains n.getPrefix
+          let named := if !named.isEmpty || (ns.isEmpty && itself) then named else if review.isNone && 1 < seen.size then ns else
+            match others.find? fun r => b.fits (facts.filter (·.name != r.name)) s with | some r => [r.name] | none => ns
+          let told := named.map (fun (n : Name) => n.said) ++ if itself then ["itself"] else []
+          let against := if told.isEmpty then "" else s!" / against:[{", ".intercalate told}]"
+          -- That none was found is told apart from that there is none: the second is proved.
+          let proof ← refutation left facts whole
+          let told := match proof with | some rs => s!"no_case{against} / proved_by:{names rs}" | none => s!"no_case_found{against}"
+          logErrorAt f m!"[FAIL] fits:\"{text}\" / code:{told}"
+          return (refused.push (place, s), tried ++ named.toArray)
+      catch e => logErrorAt f e.toMessageData
     -- What passes without an interpretation, of what was refused: that needs it to be shut out, maybe with others. Where nothing does, it is held against nothing.
     if review.isSome then
       let env ← getEnv

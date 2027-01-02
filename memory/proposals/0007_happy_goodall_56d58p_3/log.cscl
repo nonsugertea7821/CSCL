@@ -144,3 +144,5 @@ borrowing_narrowed = interpretation { because(borrowing_told), saying(must(relat
 borrowing_removed = report { because(borrowing_narrowed), saying(relation { computed_from[0](_, input) }[1..] : relation { construed_in(_, interpretation) }) }
 partition_bound = report { because(borrowing_removed), saying(domain { headed_by(_, domain) }[1..] : domain { divides(partition { loses[0](_, conclusion) }, _) }) }
 partition_shared = report { because(partition_bound), saying(partition { loses[0](_, conclusion) }[1..] : partition { divides(_, domain { headed_by(_, domain) }) }) }
+outcome_unstacked = report { because(partition_shared), saying(uniqueness { uncovers(_, omission) }[1..] : uniqueness { secures[0](proof, _) }) }
+laws_compiled = report { because(delta_wanted), saying(evaluation { incurs(_, quantity) }[1..] : evaluation { revisits[0](_, law) }) }

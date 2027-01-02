@@ -74,3 +74,7 @@ noun lowered_on "unexhausted" of step
 noun raised_on "nonoverflowing" of step
 verb yields "yield" s
 noun yielding "yielding" of step
+verb overlays "overlay" s
+verb exposes "expose" s
+noun lifted "lifted" of cell
+noun level "undisturbed" of cell
