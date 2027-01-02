@@ -300,8 +300,6 @@ verification.layers_told illustrates
 verification.layers_told violates
 verification.delta_due illustrates
 verification.delta_due violates
-verification.outcome_told illustrates
-verification.outcome_told violates
 verification.route_told illustrates
 verification.route_told violates
 verification.route_told violates
@@ -434,3 +432,7 @@ feature.agreed_told illustrates
 feature.agreed_told violates
 feature.issued_told illustrates
 feature.issued_told violates
+verification.outcome_told illustrates
+verification.outcome_told violates
+verification.outcome_given illustrates
+verification.outcome_given violates

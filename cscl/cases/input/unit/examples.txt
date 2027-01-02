@@ -300,8 +300,6 @@ verification.layers_told 0:evaluation 1:conclusion relied_by:1:0
 verification.layers_told 0:evaluation 1:conclusion 2:form expands:0:2 relied_by:1:0
 verification.delta_due 0:evaluation
 verification.delta_due 0:evaluation 1:law revisits:0:1
-verification.outcome_told 0:uniqueness 1:relation 2:proof pledges:1:0 secures:2:0
-verification.outcome_told 0:uniqueness 1:relation pledges:1:0
 verification.route_told 0:evaluation 1:route pursues:0:1
 verification.route_told 0:evaluation
 verification.route_told 0:evaluation 1:route 2:route pursues:0:1 undercuts:2:1
@@ -434,3 +432,7 @@ feature.agreed_told 0:feature 1:aim 2:human 3:report 4:human plans:0:1 deliberat
 feature.agreed_told 0:feature 1:aim 2:human 3:report plans:0:1 deliberated_with:0:2 meets:3:1
 feature.issued_told 0:release 1:human issues:1:0
 feature.issued_told 0:release 1:human 2:feature 3:aim issues:1:0 needed_for:2:0 plans:2:3
+verification.outcome_told 0:uniqueness 1:relation 2:proof pledges:1:0 secures:2:0
+verification.outcome_told 0:uniqueness 1:relation pledges:1:0
+verification.outcome_given 0:relation 1:law excepts:1:0
+verification.outcome_given 0:relation 1:law 2:law excepts:1:0 determines:2:0

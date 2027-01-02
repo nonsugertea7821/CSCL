@@ -706,6 +706,13 @@ def singled (place : Path) (without : String) : IO (Array String) := do
   let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
   return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
 
+/-- A library in which what a cell holds, which its laws tell, is declared to be supplied from outside. -/
+def missupplied (place : Path) : IO (Array String) := do
+  let dir := place / "missupplied"
+  copyInto (".." / "library") dir
+  edit (dir / "standard" / "cpu" / "cpu" / "cpu.cscl") (·.map fun l => if l.startsWith "holds " then "holds = parameter.supplied_with(cell, bits.bits)" else l)
+  return #["[INFO] supplied:cpu.holds"] ++ (← verifications (dir / "standard") #[]).filter (has · "norm:outcome_given")
+
 /-- That what comes of the same things is the same is told of a comparison and of a subtraction by their laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/
 def indeterminate (place : Path) (without : String) : IO (Array String) := do
   let dir := place / s!"indeterminate_{without}"
@@ -845,7 +852,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ [unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ [missupplied place, unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
      wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",

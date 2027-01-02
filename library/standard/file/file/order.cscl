@@ -1,5 +1,5 @@
 datum      = object
-stored_in  = morphism(datum, byte)
+stored_in  = parameter.supplied_with(datum, byte)
 represents = morphism(datum, bits.bits)
 remains_as = sequence.precedes(datum, datum)
 ends_in    = sequence.part_of(datum, byte)

@@ -1,8 +1,7 @@
 call, calling = object
 conveys = morphism(call, bits.bits)
 binds = morphism(calling, call)
-passes_by = morphism(calling, number.integer)
+passes_by = parameter.supplied_with(calling, number.integer)
 one_passed = call[all] : call { conveys[..1](_, bits.bits) }
 one_calling = call[all] : call { binds[..1](calling, _) }
-one_register = calling[all] : calling { passes_by[..1](_, number.integer) }
 conveyed = call { conveys(_, bits.bits) }[all] : call { binds(calling { passes_by(_, number.integer) }, _) }

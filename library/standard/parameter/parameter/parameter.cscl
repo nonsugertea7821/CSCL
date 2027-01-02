@@ -1,0 +1,4 @@
+parameter, bearer = object
+supplied_with = morphism(bearer, parameter)
+
+one_supplied = bearer[all] : bearer { supplied_with[..1](_, parameter) }

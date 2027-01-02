@@ -313,6 +313,30 @@ def aidsOf (library : System.FilePath) : IO (List String) := do
     if declared.all alone then aids := declared.map (s!"{within}.{·}") ++ aids
   return aids
 
+/-- The morphisms of a library that are declared to be supplied from outside, each by its own declaration and not by that of a genus; and, with each law, those of which
+it tells of its subject where they go: to what is told by the subject itself, or to a number. -/
+def suppliedIn (library : System.FilePath) : IO (List String × List (String × String)) := do
+  let mut supplied := []
+  let mut told := []
+  for l in ← librariesFrom library do for d in ← suppliedBy l do
+    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
+      if x.says.head? == some "parameter.supplied_with" || x.name == "parameter.supplied_with" then supplied := x.name :: supplied
+      if x.what == .claimed && !x.says.contains "must" then
+        -- Of what stands after the colon, how deep each part is, which morphism is open at the first depth, and what stands within it.
+        let mut depth := 0
+        let mut last := ""
+        let mut opened := ""
+        for w in (x.says.dropWhile (· != ":")).drop 1 do
+          if w == "{" || w == "(" then
+            if depth == 1 && w == "(" then opened := last
+            depth := depth + 1
+          else if w == "}" || w == ")" then
+            depth := depth - 1
+            if depth == 1 then opened := ""
+          else if opened != "" && ((w.startsWith "_" && w != "_") || w.all Char.isDigit) then told := (x.name, opened) :: told
+          if depth == 1 && w.contains '.' then last := w
+  return (supplied.reverse, told.reverse.eraseDups)
+
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
 def verifications (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let mut told := #["thing kernel tool", "thing proof proof", "line inspects kernel proof"]
@@ -329,7 +353,14 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
         | _ :: rest => once rest
         | [] => []
       for r in once x.says do unless relations.contains r || aids.contains r do relations := r :: relations
+  let (supplied, determined) ← suppliedIn library
+  relations := supplied.filter (!relations.contains ·) ++ relations
   for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
+  -- What is supplied from outside is no result: that it is declared so is what excepts it, as long as no law tells where it goes.
+  for r in supplied do if relations.contains r then told := told ++ #[s!"thing supply:{r} law", s!"line excepts supply:{r} {r}"]
+  let determined := determined.filter fun (_, r) => relations.contains r
+  for l in (determined.map (·.1)).eraseDups do told := told.push s!"thing law:{l} law"
+  for (l, r) in determined do told := told.push s!"line determines law:{l} {r}"
   -- What a domain of a library says must be so is to follow from its laws: each such proof is one that what it is of is told to be one only.
   let settled := (← (← settling.mapM fun d => IO.asTask (load d "en" "settle")).mapM fun t => do IO.ofExcept (← IO.wait t)).flatten.filter fun l => (l.splitOn "] norm:").length > 1
   -- One that others rest on is a step on the way: it is not told by it that there is one only.
