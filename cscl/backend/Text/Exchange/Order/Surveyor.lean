@@ -313,14 +313,19 @@ def aidsOf (library : System.FilePath) : IO (List String) := do
     if declared.all alone then aids := declared.map (s!"{within}.{·}") ++ aids
   return aids
 
-/-- The morphisms of a library that are declared to be supplied from outside, each by its own declaration and not by that of a genus; and, with each law, those of which
-it tells of its subject where they go: to what is told by the subject itself, or to a number. -/
+/-- The morphisms of a library that are told to be supplied from outside: by a law of an interpretation, that what one of them leads to is supplied by a source, and no more than that;
+and, with each law, those of which it tells of its subject where they go: to what is told by the subject itself, or to a number. -/
 def suppliedIn (library : System.FilePath) : IO (List String × List (String × String)) := do
   let mut supplied := []
   let mut told := []
+  let mut supplying := []
   for l in ← librariesFrom library do for d in ← suppliedBy l do
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
-      if x.says.head? == some "parameter.supplied_with" || x.name == "parameter.supplied_with" then supplied := x.name :: supplied
+      if x.says.head? == some "parameter.supplies" then supplying := x.name :: supplying
+  for l in ← librariesFrom library do for d in ← suppliedBy l do
+    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
+      if let [a, "{", r, "(", "_", ",", v, ")", "}", "[", "all", "]", ":", a', "{", r', "(", "_", ",", v', "{", g, "(", "parameter.source", ",", "_", ")", "}", ")", "}"] := x.says then
+        if a == a' && r == r' && v == v' && supplying.contains g then supplied := r :: supplied
       if x.what == .claimed && !x.says.contains "must" then
         -- Of what stands after the colon, how deep each part is, which morphism is open at the first depth, and what stands within it.
         let mut depth := 0

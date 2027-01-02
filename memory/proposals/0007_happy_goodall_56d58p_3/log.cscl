@@ -141,3 +141,5 @@ outcome_marked = report { because(outcome_judged), saying(relation { computed_fr
 outcome_stripped = report { because(outcome_marked), saying(relation { computed_from(_, input) }[1..] : relation { pledges(_, uniqueness { secures(proof, _) }) }) }
 outcome_overcounted = report { because(outcome_marked), replacing(outcome_stripped), saying(relation { pledges(_, uniqueness { uncovers(_, omission) }) }[1..] : relation { pledges(_, uniqueness { secures(proof, _) }) }) }
 borrowing_narrowed = interpretation { because(borrowing_told), saying(must(relation { narrows(_, relation) }[all] : relation { construed_in(_, interpretation) })) }
+borrowing_removed = report { because(borrowing_narrowed), saying(relation { computed_from[0](_, input) }[1..] : relation { construed_in(_, interpretation) }) }
+partition_bound = report { because(borrowing_removed), saying(domain { headed_by(_, domain) }[1..] : domain { divides(partition { loses[0](_, conclusion) }, _) }) }

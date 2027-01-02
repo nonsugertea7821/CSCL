@@ -1,0 +1,2 @@
+assigns = parameter.supplies(parameter.source, linux.service)
+given_1 = calling.call { linux.invokes(_, linux.service) }[all] : calling.call { linux.invokes(_, linux.service { assigns(parameter.source, _) }) }

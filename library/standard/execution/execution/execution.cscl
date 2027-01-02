@@ -1,6 +1,5 @@
 execution = object
-is_fed, exits_with = parameter.supplied_with(execution, bits.bits)
-is_given = morphism(execution, bits.bits)
+is_fed, is_given, exits_with = morphism(execution, bits.bits)
 continues = morphism(execution, execution)
 execution_1 = execution[all] : execution { is_fed[..1](_, bits.bits), is_given[1](_, bits.bits), exits_with[1](_, bits.bits) }
 execution_2 = execution { continues(_, execution) }[all] : execution { is_given(_, bits.bits { exits_with(execution { continues(_execution, _) }, _) }) }

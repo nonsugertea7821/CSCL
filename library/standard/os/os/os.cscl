@@ -1,6 +1,6 @@
 os, request, program = object
 accepts = morphism(os, request)
-closes = parameter.supplied_with(request, program)
+closes = morphism(request, program)
 hands  = morphism(request, bits.bits)
 one_request = request[all] : request { closes[..1](_, program), hands[..1](_, bits.bits) }
 one_os = request[all] : request { accepts[..1](os, _) }

@@ -1,5 +1,5 @@
 starts_with = morphism(linux.process, assembly.piece)
-executes    = parameter.supplied_with(linux.process, file.file)
+executes    = morphism(linux.process, file.file)
 doubts   = morphism(assembly.piece, number.integer)
 
 one_start   = linux.process[all] : linux.process { starts_with[..1](_, assembly.piece), executes[..1](_, file.file) }

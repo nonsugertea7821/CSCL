@@ -1,0 +1,8 @@
+assigns = parameter.supplies(parameter.source, storage.content)
+designates = parameter.supplies(parameter.source, storage.cell)
+specifies_1 = parameter.supplies(parameter.source, storage.address)
+appoints_1 = parameter.supplies(parameter.source, storage.moment)
+given_1 = storage.write { storage.stores(_, storage.content) }[all] : storage.write { storage.stores(_, storage.content { assigns(parameter.source, _) }) }
+given_2 = storage.write { storage.fills(_, storage.cell) }[all] : storage.write { storage.fills(_, storage.cell { designates(parameter.source, _) }) }
+given_3 = storage.read { storage.asks_for(_, storage.address) }[all] : storage.read { storage.asks_for(_, storage.address { specifies_1(parameter.source, _) }) }
+given_4 = storage.read { storage.happens_at(_, storage.moment) }[all] : storage.read { storage.happens_at(_, storage.moment { appoints_1(parameter.source, _) }) }

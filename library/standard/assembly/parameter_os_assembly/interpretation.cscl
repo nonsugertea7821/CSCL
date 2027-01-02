@@ -1,0 +1,2 @@
+assigns = parameter.supplies(parameter.source, os.request)
+given_1 = file.file { os_assembly.performs(_, os.request) }[all] : file.file { os_assembly.performs(_, os.request { assigns(parameter.source, _) }) }

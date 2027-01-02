@@ -710,7 +710,7 @@ def singled (place : Path) (without : String) : IO (Array String) := do
 def missupplied (place : Path) : IO (Array String) := do
   let dir := place / "missupplied"
   copyInto (".." / "library") dir
-  edit (dir / "standard" / "cpu" / "cpu" / "cpu.cscl") (·.map fun l => if l.startsWith "holds " then "holds = parameter.supplied_with(cell, bits.bits)" else l)
+  add (dir / "standard" / "cpu" / "parameter_cpu" / "interpretation.cscl") ["given_0 = cpu.cell { cpu.holds(_, bits.bits) }[all] : cpu.cell { cpu.holds(_, bits.bits { designates(parameter.source, _) }) }"]
   return #["[INFO] supplied:cpu.holds"] ++ (← verifications (dir / "standard") #[]).filter (has · "norm:outcome_given")
 
 /-- That what comes of the same things is the same is told of a comparison and of a subtraction by their laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/
@@ -724,7 +724,7 @@ def indeterminate (place : Path) (without : String) : IO (Array String) := do
 /-- What is stripped of two datums that are alike is the same by the laws. Where a law only says so, or it is told of some of them only, that is no proof of it. -/
 def presupposed (place : Path) : IO (Array String) := do
   let dir := place / "presupposed"
-  for of in ["bits", "node", "sequence", "number", "parameter", "file"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  for of in ["bits", "node", "sequence", "number", "file"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
   let same := "strips_2(_, bits.bits { strips_2(datum { mirrors(_mirroring, _) }, _) }) }"
   let on (more : String) := "mirroring { strips_2(_, bits.bits)" ++ more ++ " }[all] : mirroring { "
   let mut out := #[]

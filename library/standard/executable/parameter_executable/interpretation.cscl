@@ -1,0 +1,6 @@
+assigns = parameter.supplies(parameter.source, bits.bits)
+designates = parameter.supplies(parameter.source, executable.field)
+given_1 = executable.field { executable.carries(_, bits.bits) }[all] : executable.field { executable.carries(_, bits.bits { assigns(parameter.source, _) }) }
+given_2 = executable.field { executable.bears(_, bits.bits) }[all] : executable.field { executable.bears(_, bits.bits { assigns(parameter.source, _) }) }
+given_3 = executable.field { executable.aims(_, executable.field) }[all] : executable.field { executable.aims(_, executable.field { designates(parameter.source, _) }) }
+given_4 = executable.field { executable.measures(_, executable.field) }[all] : executable.field { executable.measures(_, executable.field { designates(parameter.source, _) }) }

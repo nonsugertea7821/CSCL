@@ -122,6 +122,16 @@ partial def Book.tied (b : Book) (t : Target) : Bool := match t with
 end
 
 mutual
+/-- Is it only told that there is something, and not how many at most, or that there is none? Then it stays so with whatever is laid beside it. -/
+partial def Book.lasting (b : Book) (t : Target) : Bool := match t with
+  | .con .. | .word _ => (b.flat t).2.all b.lastingDif
+  | .said .. => false
+  | _ => true
+partial def Book.lastingDif (b : Book) : Dif → Bool
+  | .mk q _ _ t => 0 < q.bounds.1 && q.bounds.2.isNone && b.lasting t
+end
+
+mutual
 partial def Target.speaksOf (ns : List Name) : Target → Bool
   | .word n => ns.contains n
   | .con g ds => ns.contains g || ds.any (Dif.speaksOf ns)
@@ -210,7 +220,7 @@ def Sight.holdOnce (b : Sight) (evaluated : Evaluated) (d : PartialModel) (new :
 def Book.satisfiableByParts (b : Book) (rs : Array Record) : CommandElabM Bool := do
   let before ← modelsFound.get
   let keyed := b.keyed rs
-  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone keyed r.what.subject && b.alone keyed r.what.says) do return false
+  unless rs.all (fun r => (before[toString r.name]?.any fun (_, seen) => seen.any r.same) || r.what.all && !r.what.denied && !b.numeric r.what.subject && b.alone keyed r.what.subject && !(r.what.says matches .said ..) && (b.flat r.what.says).2.all fun d => b.aloneDif keyed d || b.lastingDif d) do return false
   let (sight, earlier) := (b.sight, ← modelsBefore.get)
   -- What was seen to hold in a case holds: only what is laid down since is looked at.
   let mut good : Array PartialModel := #[]

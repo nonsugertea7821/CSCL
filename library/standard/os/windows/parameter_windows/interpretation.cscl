@@ -1,0 +1,4 @@
+assigns = parameter.supplies(parameter.source, windows.library)
+designates = parameter.supplies(parameter.source, windows.routine)
+given_1 = windows.routine { windows.exported(_, windows.library) }[all] : windows.routine { windows.exported(_, windows.library { assigns(parameter.source, _) }) }
+given_2 = calling.call { windows.invokes(_, windows.routine) }[all] : calling.call { windows.invokes(_, windows.routine { designates(parameter.source, _) }) }

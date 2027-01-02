@@ -1,4 +1,4 @@
-parameter, bearer = object
-supplied_with = morphism(bearer, parameter)
+parameter, source = object
+supplies = morphism(source, parameter)
 
-one_supplied = bearer[all] : bearer { supplied_with[..1](_, parameter) }
+some_supplied = source[all] : source { supplies(_, parameter) }

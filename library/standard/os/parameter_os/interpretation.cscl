@@ -1,0 +1,2 @@
+assigns = parameter.supplies(parameter.source, os.program)
+given_1 = os.request { os.closes(_, os.program) }[all] : os.request { os.closes(_, os.program { assigns(parameter.source, _) }) }
