@@ -22,3 +22,4 @@ suspicion_wanted = interpretation { because(review_measured), saying(must(suspic
 suspicion_retained = report { because(suspicion_wanted), saying(suspicion[1..] : suspicion { suspects(conflict), archives(tool, _) }) }
 rationale_wanted = interpretation { because(review_measured), saying(must(conflict { suspects(suspicion, _) }[all] : conflict { rejects(tool, _) })) }
 primitive_recounted = report { because(relocation_halved), saying(compiler[1..] : compiler { privileges(_, word { explicates[0](dictionary, _) }) }) }
+synonym_checked = report { because(relocation_halved), saying(concept[1..] : concept { names[1](word { explicates(dictionary, _) }, _) }) }
