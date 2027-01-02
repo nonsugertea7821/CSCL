@@ -9,7 +9,8 @@ approves = morphism(human, feature)
 issues = morphism(human, release)
 
 vacuity_feature = feature { ensues[0](_, feature), needed_for(_, release) }
-primitive_feature = feature { ensues(_, vacuity_feature), needed_for(_, release) }
+coverage_feature = feature { ensues(_, vacuity_feature), needed_for(_, release) }
+primitive_feature = feature { ensues(_, coverage_feature), needed_for(_, release) }
 partition_feature = feature { ensues(_, primitive_feature), needed_for(_, release) }
 outcome_feature = feature { ensues(_, partition_feature), needed_for(_, release) }
 borrowing_feature = feature { ensues(_, outcome_feature), needed_for(_, release) }

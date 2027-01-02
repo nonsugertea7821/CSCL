@@ -633,7 +633,7 @@ error: line:35 / [FAIL] entry:enough / code:tied_twice / as:several / to:Cscl.Ma
 [INFO] presupposed:file.strips_2 / way:partial
 [OK] norm:file.same_strip_2 / of:[] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.next_byte, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
 [INFO] unplanned:without_borrowing_feature
-error: [FAIL] norm:features_told / of:51 / not_so:1 / such_as:[aim:borrowing_told]
+error: [FAIL] norm:features_told / of:52 / not_so:1 / such_as:[aim:borrowing_told]
 [INFO] undetailed:outcome_told
 error: [FAIL] norm:released_told / of:1 / not_so:1 / such_as:[outcome_told]
 error: [FAIL] norm:details_told / of:1 / not_so:1 / such_as:[outcome_told]
@@ -658,7 +658,7 @@ error: [FAIL] example:agenda.told_again / code:not_written_down / made:"told_aga
 [INFO] example:terminology.synonym_told / code:implied / condition:0
 [INFO] example:verification.search_told / code:implied / condition:1
 [INFO] example:application.spreadsheet_told / code:implied / condition:1
-[INFO] examples:453
+[INFO] examples:457
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:350 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
 [INFO] program:untold / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:352 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
@@ -804,6 +804,8 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:search_us9639450 / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:search_us9349094 / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:growth_counted / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:coverage_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:coverage_proved / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:mutation_told / of:1 / not_so:1 / such_as:[mutator]
 [OPEN] norm:translation_told / of:1 / not_so:1 / such_as:[backend]
 [OPEN] norm:rephrase_told / of:0 / not_so:0 / code:nothing_seen
@@ -836,23 +838,23 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:free_text / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
 [OPEN] norm:self_built / of:2 / not_so:2 / such_as:[tool:backend, tool:tool]
 [OPEN] norm:failure_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:features_told / of:51 / not_so:0
+[OK] norm:features_told / of:52 / not_so:0
 [OK] norm:orderly_told / of:1 / not_so:0
 [OPEN] norm:agreed_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:issued_told / of:0 / not_so:0 / code:nothing_seen
 [OK] norm:codifying_told / of:39 / not_so:0
-[OPEN] norm:all_checkable / of:90 / not_so:21 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due]
+[OPEN] norm:all_checkable / of:91 / not_so:22 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due, coverage_told]
 [OK] norm:graduation_told / of:1 / not_so:0
 [OK] norm:fulfilled_told / of:0 / not_so:0
 [OK] norm:released_told / of:39 / not_so:0
 [OK] norm:credited_told / of:39 / not_so:0
 [OK] norm:details_told / of:39 / not_so:0
 [OPEN] norm:criterion_kept / of:39 / not_so:0 / code:nothing_seen
-[OK] norm:vacuity_told / of:90 / not_so:0
-[OK] norm:vacuity_accepted / of:168 / not_so:0
-[OK] norm:vacuity_rejected / of:285 / not_so:0
-[OK] norm:vacuity_single / of:285 / not_so:0
-[OK] norm:vacuity_kept / of:453 / not_so:0
+[OK] norm:vacuity_told / of:91 / not_so:0
+[OK] norm:vacuity_accepted / of:170 / not_so:0
+[OK] norm:vacuity_rejected / of:287 / not_so:0
+[OK] norm:vacuity_single / of:287 / not_so:0
+[OK] norm:vacuity_kept / of:457 / not_so:0
 [OK] norm:vacuity_us8612905 / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
 error: [FAIL] norm:clock_told / of:9 / not_so:1

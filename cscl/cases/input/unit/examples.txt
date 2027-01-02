@@ -451,3 +451,7 @@ terminology.refusal_told 0:relation 1:law refuses:1:0
 terminology.refusal_told 0:relation
 terminology.synonym_told 0:concept 1:word 2:dictionary names:1:0 reserved_by:1:2
 terminology.synonym_told 0:concept 1:word 2:dictionary 3:word names:1:0 reserved_by:1:2 names:3:0
+verification.coverage_told 0:norm
+verification.coverage_told 0:norm 1:file bypasses:0:1
+verification.coverage_proved 0:norm 1:proof attests:1:0
+verification.coverage_proved 0:norm

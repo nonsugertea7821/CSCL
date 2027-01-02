@@ -15,6 +15,18 @@ open Lean Meta Elab Command
 
 namespace Cscl
 
+/-- The words by the number of their content, and those that have none. To look one up takes as long however many there are. -/
+structure ContentIndex where
+  byNumber : Std.HashMap UInt64 Name := {}
+  without : Array Name := #[]
+deriving Inhabited
+
+initialize contentIndex : SimplePersistentEnvExtension (Name × Option UInt64) ContentIndex ←
+  let add (m : ContentIndex) (e : Name × Option UInt64) : ContentIndex := match e.2 with
+    | some k => { m with byNumber := m.byNumber.insertIfNew k e.1 }
+    | none => { m with without := m.without.push e.1 }
+  registerSimplePersistentEnvExtension { addEntryFn := add, addImportedFn := fun a => a.foldl (fun m l => l.foldl add m) {} }
+
 initialize registerBuiltinAttribute {
   name := `word
   descr := "a word of CSCL"
@@ -49,13 +61,12 @@ initialize registerBuiltinAttribute {
     let r := (reach env ws n).size
     if r > reachLimit then throwError "[FAIL] word:{n} / code:reaches_too_many / count:{r} / limit:{reachLimit}"
     let form := (digests.getState env)[n]?.map (·.number)
+    let there := contentIndex.getState env
+    -- Where the numbers are known they settle it: that the same content has the same number is proved (`same_found`).
+    if let some w := form.bind (there.byNumber[·]?) then throwError "[FAIL] word:{n} / code:same_content / as:{w}"
     let mine ← openWordsOf env n
     MetaM.run' do
-      for w in words.getState env do
-        -- Where the numbers are known they settle it: that the same content has the same number is proved (`same_found`).
-        if let (some a, some b) := (form, (digests.getState env)[w]?) then
-          if a == b.number then throwError "[FAIL] word:{n} / code:same_content / as:{w}"
-          continue
+      for w in if form.isSome then there.without else words.getState env do
         if let some a := mine then
           if let some b := ← openWordsOf env w then
             if a != b then continue
@@ -63,6 +74,6 @@ initialize registerBuiltinAttribute {
         | some false => throwError "[FAIL] word:{n} / code:same_content / as:{w}"
         | some true => throwError "[FAIL] word:{n} / code:turned_content / as:{w}"
         | none => pure ()
-    modifyEnv (words.addEntry · n) }
+    modifyEnv fun env => contentIndex.addEntry (words.addEntry env n) (n, form) }
 
 end Cscl

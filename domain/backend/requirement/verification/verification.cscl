@@ -46,6 +46,10 @@ minimizes = morphism(technique, conflict)
 gauges = morphism(technique, interval)
 counts = morphism(measurement, operation)
 times = morphism(measurement, moment)
+norm, file = object
+bypasses = morphism(norm, file)
+exempts = morphism(law, file)
+attests = morphism(proof, norm)
 
 proof_checker = tool { inspects(_, proof) }
 dormant = law { alters[0](_, evaluation) }
@@ -77,3 +81,6 @@ search_us7904401 = must(technique { summarizes(_, individual) }[all] : technique
 search_us9639450 = must(technique { certifies(_, law) }[all] : technique { separates[0](_, phase) })
 search_us9349094 = must(technique { minimizes(_, conflict) }[all] : technique { gauges[0](_, interval) })
 growth_counted = must(measurement[all] : measurement { counts(_, operation), times[0](_, moment) })
+
+coverage_told = must(norm[all] : norm { bypasses[0](_, file { exempts[0](law, _) }) })
+coverage_proved = must(norm[all] : norm { attests(proof, _) })
