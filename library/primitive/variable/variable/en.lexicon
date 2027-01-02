@@ -1,3 +1,6 @@
+noun event "event" with plural
 noun variable "variable" with plural
-noun source "source" with plural
-verb supplies "supply" ies
+verb takes "consume" s
+verb yields "emit" s
+noun input "input" of variable
+noun result "resulting" of variable

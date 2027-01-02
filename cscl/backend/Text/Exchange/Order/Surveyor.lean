@@ -284,6 +284,45 @@ def literalsIn (text : String) : List String := Id.run do
     | some cs, c :: more => quoted := some (c :: cs); rest := more
   return found
 
+/-- Of the relations of these lines, those of which a law can refuse that they hold between two things: it asks something of what stands in them, or tells how many there may be at most. One of which a law tells no more than that there is
+such a thing is refused nowhere, however it is used. What is told of the genus is told of the species. -/
+def refusable (lines : List Line) : List String × List String := Id.run do
+  let genera := lines.filterMap fun x => match x.says with
+    | g :: "(" :: _ :: "," :: _ => if x.says.contains ":" then none else some (x.name, g)
+    | _ => none
+  let genus : Std.HashMap String String := .ofList genera
+  let forms : Std.HashMap String (List String) := .ofList <| lines.filterMap fun x => if x.what == .defined && !genus.contains x.name then some (x.name, x.says) else none
+  let mut seen : Std.HashSet String := {}
+  let rec within : Nat → Bool → List String → Std.HashSet String → Std.HashSet String
+    | 0, _, _, seen => seen
+    | fuel + 1, asked, says, seen => Id.run do
+      let mut seen := seen
+      let mut open' := [asked]
+      let mut rest := says
+      repeat
+        let w :: more := rest | break
+        rest := more
+        let now := open'.headD asked
+        if w == "(" then open' := now :: open'
+        else if w == ")" then open' := open'.drop 1
+        else if genus.contains w then
+          let count := if more.head? == some "[" then (more.drop 1).takeWhile (· != "]") else []
+          let after := if more.head? == some "[" then ((more.dropWhile (· != "]")).drop 1) else more
+          let most := !count.isEmpty && !(count.length == 3 && count.getLast? == some ".")
+          if now || most then seen := seen.insert w
+          if after.head? == some "(" then
+            open' := (now || most) :: open'
+            rest := after.drop 1
+        else if let some form := forms[w]? then seen := within fuel now form seen
+      return seen
+  for x in lines do if x.what == .claimed && !x.says.contains "must" then
+    let (about, says) := x.says.span (· != ":")
+    seen := within 8 false says (within 8 true about seen)
+  let rec told : Nat → String → Bool
+    | 0, _ => false
+    | fuel + 1, r => seen.contains r || (genus[r]?).any fun g => genus.contains g && told fuel g
+  return (genera.map (·.1), (genera.map (·.1)).filter (told 8))
+
 /-- The words that have a meaning before any source is read, the directories that show a genus, and the examples. -/
 def terminologies (library : System.FilePath) (lines : Array String) : IO (Array String) := do
   let names := (← (← librariesIn library).flatMapM suppliedBy).map (·.fileName.getD "")
@@ -305,10 +344,16 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
   for (f, text) in ← filesBelow "backend" ["lean"] do unless f.fileName == some "Rehearser.lean" do
     for quoted in literalsIn text do
       for w in (quoted.split fun c => !(nameChar c || c == '.')).toList.map (·.toString) do if declared.contains w then singled := w :: singled
-  for w in singled.eraseDups do
+  let playing := ties.filterMap fun l => match l.splitOn " " with | ["role", _, "by", w] => some w | _ => none
+  for w in (playing ++ singled).eraseDups do
     unless tied.contains w do told := told.push s!"thing word:{w} word"
     told := told.push s!"line privileges compiler word:{w}"
-    if tied.contains w then told := told.push s!"line explicates dictionary word:{w}"
+    if tied.contains w || playing.contains w then told := told.push s!"line explicates dictionary word:{w}"
+  -- What the dictionary gives a meaning to by itself needs no law for it.
+  let sources ← (← (← librariesIn library).flatMapM suppliedBy).flatMapM fun d => return (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1.toArray
+  let (relations, refused) := refusable (sources.toList.filter fun x => !(x.says.head?.any fun w => w != "object" && w != "morphism" && tied.contains w))
+  for r in relations do told := told.push s!"thing relation:{r} relation"
+  for r in refused do told := told ++ #[s!"thing refusal:{r} law", s!"line refuses refusal:{r} relation:{r}"]
   told := told.push "thing standard standard"
   for d in ← (← librariesFrom (library / "standard")).flatMapM suppliedBy do
     let n := d.fileName.getD ""
@@ -350,42 +395,41 @@ def aidsOf (library : System.FilePath) : IO (List String) := do
     if declared.all alone then aids := declared.map (s!"{within}.{·}") ++ aids
   return aids
 
-/-- The morphisms of a library that are told to be supplied from outside: by a law of an interpretation, that what one of them leads to is supplied by a source, and no more than that;
-and, with each law, those of which it tells of its subject where they go: to what is told by the subject itself, or to a number. -/
-def suppliedIn (library : System.FilePath) : IO (List String × List (String × String)) := do
-  let mut supplied := []
+/-- Of a library, the morphisms that are told to lead to an input and those told to lead to a result: by a law of an interpretation, that of what each leads to there is a variable which the same event
+takes, or yields; and, with each law, those of which it tells of its subject where they go: to what is told by the subject itself, or to a number. -/
+def rolesIn (library : System.FilePath) : IO (List String × List String × List (String × String)) := do
+  let mut played : List (String × String) := []
   let mut told := []
-  -- What the words of the library for it are, and their sources, is told by the dictionary, and not by how they are called.
-  let given := (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" |>.filterMap fun l => match l.splitOn " " with
-    | ["tie", w, "to", "Cscl.Supplied"] => some w
+  -- By which relations it is told is said by the dictionary.
+  let roles := (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" |>.filterMap fun l => match l.splitOn " " with
+    | ["role", r, "by", w] => some (w, r)
     | _ => none
-  let mut genera : List (String × String) := []
-  let mut supplying : List (String × String) := []
+  let mut lines : List Line := []
   for l in ← librariesIn library do for d in ← suppliedBy l do
-    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
-      if let w :: "(" :: source :: _ := x.says then if given.contains w then genera := (x.name, source) :: genera
-  for l in ← librariesIn library do for d in ← suppliedBy l do
-    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
-      if let some g := x.says.head? then if let some source := genera.lookup g then supplying := (x.name, source) :: supplying
-  for l in ← librariesIn library do for d in ← suppliedBy l do
-    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
-      if let [a, "{", r, "(", "_", ",", v, ")", "}", "[", "all", "]", ":", a', "{", r', "(", "_", ",", v', "{", g, "(", source, ",", "_", ")", "}", ")", "}"] := x.says then
-        if a == a' && r == r' && v == v' && supplying.contains (g, source) then supplied := r :: supplied
-      if x.what == .claimed && !x.says.contains "must" then
-        -- Of what stands after the colon, how deep each part is, which morphism is open at the first depth, and what stands within it.
-        let mut depth := 0
-        let mut last := ""
-        let mut opened := ""
-        for w in (x.says.dropWhile (· != ":")).drop 1 do
-          if w == "{" || w == "(" then
-            if depth == 1 && w == "(" then opened := last
-            depth := depth + 1
-          else if w == "}" || w == ")" then
-            depth := depth - 1
-            if depth == 1 then opened := ""
-          else if opened != "" && ((w.startsWith "_" && w != "_") || w.all Char.isDigit) then told := (x.name, opened) :: told
-          if depth == 1 && w.contains '.' then last := w
-  return (supplied.reverse, told.reverse.eraseDups)
+    lines := lines ++ (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1
+  let species := lines.filterMap fun x => x.says.head?.bind fun g => (roles.lookup g).map (x.name, ·)
+  for x in lines do
+    let (about, says) := x.says.span (· != ":")
+    if let [a, "{", r, "(", "_", ",", v, ")", "}", "[", "all", "]"] := about then
+      if let ":" :: a' :: "{" :: g :: "(" :: "_" :: "," :: _ :: "{" :: _ :: rest := says then
+        if a == a' && rest == ["(", "_", ",", v, "{", r, "(", s!"_{a}", ",", "_", ")", "}", ")", "}", ")", "}"] then
+          if let some role := species.lookup g then played := (role, r) :: played
+    if x.what == .claimed && !x.says.contains "must" then
+      -- Of what stands after the colon, how deep each part is, which morphism is open at the first depth, and what stands within it.
+      let mut depth := 0
+      let mut last := ""
+      let mut opened := ""
+      for w in (x.says.dropWhile (· != ":")).drop 1 do
+        if w == "{" || w == "(" then
+          if depth == 1 && w == "(" then opened := last
+          depth := depth + 1
+        else if w == "}" || w == ")" then
+          depth := depth - 1
+          if depth == 1 then opened := ""
+        else if opened != "" && ((w.startsWith "_" && w != "_") || w.all Char.isDigit) then told := (x.name, opened) :: told
+        if depth == 1 && w.contains '.' then last := w
+  let of (role : String) := (played.reverse.filter (·.1 == role)).map (·.2)
+  return (of "input", of "result", told.reverse.eraseDups)
 
 /-- The one that checks proofs, what is claimed to be one only, and what is confined by a ceiling. -/
 def verifications (library : System.FilePath) (lines : Array String) : IO (Array String) := do
@@ -403,11 +447,13 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
         | _ :: rest => once rest
         | [] => []
       for r in once x.says do unless relations.contains r || aids.contains r do relations := r :: relations
-  let (supplied, determined) ← suppliedIn library
-  relations := supplied.filter (!relations.contains ·) ++ relations
+  let (inputs, results, determined) ← rolesIn library
+  relations := (inputs ++ results).eraseDups.filter (!relations.contains ·) ++ relations
   for r in relations.reverse do told := told ++ #[s!"thing {r} relation", s!"thing uniqueness:{r} uniqueness", s!"line pledges {r} uniqueness:{r}"]
-  -- What is supplied from outside is no result: that it is declared so is what excepts it, as long as no law tells where it goes.
-  for r in supplied do if relations.contains r then told := told ++ #[s!"thing supply:{r} law", s!"line excepts supply:{r} {r}"]
+  -- An input is no result: that it is declared so is what excepts it, as long as no law tells where it goes. Whether it is one is not seen here.
+  for r in (inputs ++ results).eraseDups do told := told.push s!"thing event:{r} event"
+  for (way, rs) in [("receives", inputs), ("produces", results)] do for r in rs.eraseDups do told := told.push s!"line {way} event:{r} {r}"
+  for r in inputs.eraseDups do if relations.contains r then told := told ++ #[s!"thing input:{r} law", s!"line excepts input:{r} {r}"]
   let determined := determined.filter fun (_, r) => relations.contains r
   for l in (determined.map (·.1)).eraseDups do told := told.push s!"thing law:{l} law"
   for (l, r) in determined do told := told.push s!"line determines law:{l} {r}"

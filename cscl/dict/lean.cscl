@@ -3,7 +3,6 @@ tie morphism to Cscl.morphism
 tie sentence to Cscl.Sentence
 tie successor to Cscl.Successor
 tie magnitude to Cscl.Below
-tie supply to Cscl.Supplied
 tie all to Cscl.Every
 tie not to Not
 tie must to Cscl.ToHold
@@ -14,6 +13,8 @@ mean least to Cscl.NoFewer
 mean most to Cscl.NoMore
 mean along to Cscl.Along
 mean against to Cscl.Against
+role input by variable.takes
+role result by variable.yields
 sign names "="
 sign open_differentia "{"
 sign close_differentia "}"

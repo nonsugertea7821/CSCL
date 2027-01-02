@@ -79,3 +79,6 @@ verb counts "count" s
 verb times "time" s
 noun undecided "undecided" of relation
 noun unknown "unknown" of question
+noun event "event" with plural
+verb receives "receive" s
+verb produces "produce" s

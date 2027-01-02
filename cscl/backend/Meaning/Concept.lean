@@ -86,8 +86,6 @@ structure Entry where
   successor : Bool := false
   /-- Is it the word for a number that comes before another? -/
   order : Bool := false
-  /-- Is it the word for what is given from outside? -/
-  supply : Bool := false
   /-- The texts it has and the one it is told by, as they are looked for in others, where it was made by itself. -/
   told : Option (List String) := none
   /-- The number it is the numeral of: it is said by that alone, and stays folded. -/

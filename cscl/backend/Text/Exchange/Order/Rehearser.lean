@@ -706,12 +706,30 @@ def singled (place : Path) (without : String) : IO (Array String) := do
   let seen := (← askOf dir "").filterMap fun l => if has l "already_follows" then (between "record:" "already_follows" l).map (·.replace " / code:" "") else none
   return #[s!"[INFO] single:without_{without} / follow:[{", ".intercalate seen.toList}]"]
 
-/-- A library in which what a cell holds, which its laws tell, is declared to be supplied from outside. -/
-def missupplied (place : Path) : IO (Array String) := do
-  let dir := place / "missupplied"
+/-- A library in which what a cell holds, which its laws tell, is declared to be an input; and one in which that with which an execution exits is declared to be one, beside being a result. -/
+def misdeclared (place : Path) : IO (Array String) := do
+  let mut out := #[]
+  for (relation, subject, way) in [("cpu.holds", "cpu.cell", "cpu"), ("execution.exits_with", "execution.execution", "execution")] do
+    let dir := place / s!"misdeclared_{way}"
+    copyInto (".." / "library") dir
+    add (dir / "standard" / way / s!"variable_bits_{way}" / "interpretation.cscl")
+      [s!"input_0 = {subject} \{ {relation}(_, bits.bits) }[all] : {subject} \{ accepts(_, variable.variable \{ variable_bits.shows(_, bits.bits \{ {relation}(_{subject}, _) }) }) }"]
+    out := out.push s!"[INFO] input:{relation}" ++ (← verifications dir #[]).filter fun l => has l "norm:outcome_input" || has l "norm:outcome_apart"
+  return out
+
+/-- A relation of which a law tells no more than that there is such a thing: whatever it is said of, nothing refuses it. -/
+def unrefused (place : Path) : IO (Array String) := do
+  let dir := place / "unrefused"
   copyInto (".." / "library") dir
-  add (dir / "standard" / "cpu" / "variable_bits_cpu" / "interpretation.cscl") ["given_0 = cpu.cell { cpu.holds(_, bits.bits) }[all] : cpu.cell { cpu.holds(_, bits.bits { variable_bits.designates(variable.source, _) }) }"]
-  return #["[INFO] supplied:cpu.holds"] ++ (← verifications dir #[]).filter (has · "norm:outcome_given")
+  add (dir / "standard" / "os" / "os" / "os.cscl") ["lends = morphism(program, request)", "lent = program[all] : program { lends(_, request) }"]
+  return #["[INFO] unrefused:os.lends"] ++ (← terminologies dir #[]).filter (has · "norm:refusal_told")
+
+/-- A dictionary in which two words are tied to what Lean has as one meaning under two names. -/
+def synonymous (place : Path) : IO (Array String) := do
+  let dictionary := place / "synonymous.cscl"
+  IO.FS.writeFile dictionary ((← IO.FS.readFile ("dict" / "lean.cscl")) ++ "tie several to Cscl.Many\ntie enough to Cscl.NoFewer\n")
+  let unit : Path := "cases" / "input" / "unit"
+  return (keep (← shaped ["dict" / "ja.cscl", dictionary] [unit / "shape.cscl"] [unit / "shape.ja.cscl"] "") ["tied_twice"]).map (·.replace s!"{place}/" "")
 
 /-- That what comes of the same things is the same is told of a comparison and of a subtraction by their laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/
 def indeterminate (place : Path) (without : String) : IO (Array String) := do
@@ -878,7 +896,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ ["none", "law_49"].map (unstacked place) ++ [missupplied place, presupposed place, unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ ["none", "law_49"].map (unstacked place) ++ [misdeclared place, unrefused place, synonymous place, presupposed place, unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
      wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",

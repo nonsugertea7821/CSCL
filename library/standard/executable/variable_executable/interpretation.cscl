@@ -1,3 +1,5 @@
-assigns = variable.supplies(variable.source, executable.field)
-given_1 = executable.field { executable.aims(_, executable.field) }[all] : executable.field { executable.aims(_, executable.field { assigns(variable.source, _) }) }
-given_2 = executable.field { executable.measures(_, executable.field) }[all] : executable.field { executable.measures(_, executable.field { assigns(variable.source, _) }) }
+accepts = variable.takes(executable.field, variable.variable)
+shows = morphism(variable.variable, executable.field)
+one_shown = variable.variable[all] : variable.variable { shows[..1](_, executable.field) }
+input_1 = executable.field { executable.aims(_, executable.field) }[all] : executable.field { accepts(_, variable.variable { shows(_, executable.field { executable.aims(_executable.field, _) }) }) }
+input_2 = executable.field { executable.measures(_, executable.field) }[all] : executable.field { accepts(_, variable.variable { shows(_, executable.field { executable.measures(_executable.field, _) }) }) }

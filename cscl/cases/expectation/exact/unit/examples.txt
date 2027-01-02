@@ -434,8 +434,8 @@ feature.issued_told illustrates
 feature.issued_told violates
 verification.outcome_told illustrates
 verification.outcome_told violates
-verification.outcome_given illustrates
-verification.outcome_given violates
+verification.outcome_input illustrates
+verification.outcome_input violates
 terminology.primitive_told illustrates
 terminology.primitive_told violates
 terminology.primitive_apart illustrates
@@ -445,3 +445,7 @@ terminology.primitive_kind violates
 terminology.primitive_kind violates
 layout.unbundled_told illustrates
 layout.unbundled_told violates
+verification.outcome_apart illustrates
+verification.outcome_apart violates
+terminology.refusal_told illustrates
+terminology.refusal_told violates

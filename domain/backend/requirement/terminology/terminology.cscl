@@ -1,6 +1,7 @@
 word, dictionary, concept, domain, notion, trade, genus = object
 directory, type, axis, example, difference, law = object
 compiler, standard, kind = object
+relation = object
 
 reserved_by = morphism(word, dictionary)
 names = morphism(word, concept)
@@ -16,6 +17,7 @@ brings = morphism(concept, difference)
 privileges = morphism(compiler, word)
 explicates = morphism(dictionary, word)
 bundles = morphism(standard, domain)
+refuses = morphism(law, relation)
 assigned_to = morphism(word, kind)
 
 usual = word { utters(trade, _) }
@@ -31,3 +33,4 @@ idle_told = must(difference { employs[0](law, _) }[all] : difference { brings[0]
 primitive_told = must(primitive[all] : primitive { explicates(dictionary, _) })
 primitive_apart = primitive[all] : primitive { labelled_with[0](_, domain { bundles(standard, _) }) }
 primitive_kind = must(primitive[all] : primitive { assigned_to[1](_, kind) })
+refusal_told = relation[all] : relation { refuses(law, _) }

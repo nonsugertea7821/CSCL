@@ -87,8 +87,8 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (d', tongue) := d.add (.thing (← word "language"))
   let (d', dictionary) := d'.add (.thing (← word "dictionary"))
   d := d'
-  -- A library is explicated by the dictionary if a word that one of its domains declares is tied there to more than that there is such a thing.
-  let explicated := domains.filter fun (n, _) => (entries.getState env : Book).all.any fun e => e.name.getPrefix == space ++ .mkSimple n && (e.number || e.successor || e.order || e.supply)
+  -- A library is explicated by the dictionary if a word that one of its domains declares is tied there to more than that there is such a thing, or plays a part.
+  let explicated := domains.filter fun (n, _) => (entries.getState env : Book).all.any fun e => e.name.getPrefix == space ++ .mkSimple n && (e.number || e.successor || e.order || (roles.getState env).any (space ++ ·.2 == e.name))
   for (n, i) in domains do if inner n then d := d.line describes i tongue
   -- What tells the place of the domains tells its own.
   let locates ← word "locates"

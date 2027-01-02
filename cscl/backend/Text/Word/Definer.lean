@@ -123,8 +123,7 @@ def shape' (stx : Syntax) (among : Array Syntax := #[]) : CommandElabM Unit := d
       return
     let genus ← if tie.isSome then pure none else some <$> known ⟨stx.getArg 2⟩
     let above ← match genus with
-      | none => unless tie == some ``Supplied do need (stx.getArg 2) ``morphism
-                pure none
+      | none => need (stx.getArg 2) ``morphism; pure none
       | some g => do
         let b : Book := entries.getState (← getEnv)
         let some e := (b.entry? g).bind (·.ends) | throwErrorAt stx "[FAIL] word:{i.getId} / code:not_a_relation / of:{g.said}"
@@ -134,7 +133,7 @@ def shape' (stx : Syntax) (among : Array Syntax := #[]) : CommandElabM Unit := d
     for i in ids do
       let i : Ident := ⟨i⟩
       let name ← fresh i
-      declare i { name, ends := some ends, supply := tie == some ``Supplied } (← `(@[word] def $i : Element → Element → Prop :=
+      declare i { name, ends := some ends } (← `(@[word] def $i : Element → Element → Prop :=
         fun x y => ($(mkCIdent ends.1) x ∧ $(mkCIdent ends.2) y) ∧ morphism $(← next) x y))
       if let some (g, e) := above then if (words.getState (← getEnv)).contains name then
         let x : Species := { name, genus := g, ends, above := e }

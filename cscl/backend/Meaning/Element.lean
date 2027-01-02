@@ -30,8 +30,6 @@ def Successor (x y : Element) : Prop := ∃ n, x = .number n ∧ y = .number (n 
 /-- `x` is a number that comes some steps before `y`. No sentence can say it with the one step alone, so it is given with it. -/
 def Below (x y : Element) : Prop := ∃ m n, x = .number m ∧ y = .number n ∧ m < n
 opaque morphism : Nat → Element → Element → Prop
-/-- `x` gives `y` from outside. Which it gives no law settles: that is seen in no one world, so nothing more is known of it here than of any other morphism, and what is given so is told by this word. -/
-abbrev Supplied := morphism
 /-- A sentence is a thing outside like others; what it says is its content. That it says so does not make it so. -/
 def Sentence (x : Element) : Prop := object 0 x
 opaque content : Element → Prop → Prop
@@ -52,7 +50,7 @@ opaque ToHold : Prop → Prop
 
 /-- What Lean has on its own: the constants of its core library, but no gap in a proof. -/
 def given (env : Environment) (n : Name) : Bool :=
-  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``Below, ``morphism, ``Supplied, ``ToHold, ``Sentence, ``content, ``Many, ``Every, ``Exist, ``NoFewer, ``NoMore, ``Along, ``Against].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
+  [``Element, ``Element.number, ``Outside, ``kindOf, ``objectOf, ``object, ``Number, ``Successor, ``Below, ``morphism, ``ToHold, ``Sentence, ``content, ``Many, ``Every, ``Exist, ``NoFewer, ``NoMore, ``Along, ``Against].contains n || n != ``sorryAx && match env.getModuleIdxFor? n with
   | some i => env.header.moduleNames[i.toNat]!.getRoot == `Init
   | none => false
 

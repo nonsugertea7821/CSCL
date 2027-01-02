@@ -1,2 +1,0 @@
-assigns = variable.supplies(variable.source, os.request)
-given_1 = file.file { os_assembly.performs(_, os.request) }[all] : file.file { os_assembly.performs(_, os.request { assigns(variable.source, _) }) }

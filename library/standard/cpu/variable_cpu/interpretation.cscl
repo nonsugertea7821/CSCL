@@ -1,3 +1,5 @@
-assigns = variable.supplies(variable.source, number.integer)
-given_1 = cpu.step { cpu.kind(_, number.integer) }[all] : cpu.step { cpu.kind(_, number.integer { assigns(variable.source, _) }) }
-given_2 = cpu.step { cpu.reads(_, number.integer) }[all] : cpu.step { cpu.reads(_, number.integer { assigns(variable.source, _) }) }
+accepts = variable.takes(cpu.step, variable.variable)
+shows = morphism(variable.variable, number.integer)
+one_shown = variable.variable[all] : variable.variable { shows[..1](_, number.integer) }
+input_1 = cpu.step { cpu.kind(_, number.integer) }[all] : cpu.step { accepts(_, variable.variable { shows(_, number.integer { cpu.kind(_cpu.step, _) }) }) }
+input_2 = cpu.step { cpu.reads(_, number.integer) }[all] : cpu.step { accepts(_, variable.variable { shows(_, number.integer { cpu.reads(_cpu.step, _) }) }) }

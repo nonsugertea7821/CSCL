@@ -20,7 +20,7 @@ structure Line where
   says : List String
 
 /-- The words that no domain has. They are those the dictionary ties to words of Lean: where the two differ, it is told as a failure. -/
-def reservedWords : List String := ["object", "morphism", "sentence", "successor", "magnitude", "supply", "all", "not", "must"]
+def reservedWords : List String := ["object", "morphism", "sentence", "successor", "magnitude", "all", "not", "must"]
 
 /-- The words of a statement and what stands between them, each a part: so that how it is laid out makes no difference. -/
 def partsIn (domain text : String) : List String := Id.run do
@@ -50,7 +50,7 @@ def toldIn (domain text : String) : List Line :=
   whole.reverse.flatMap fun x => match x.splitOn " = " with
     | h :: b :: more =>
       let says := partsIn domain (" = ".intercalate (b :: more))
-      let what := if says == ["object"] || ["morphism", "supply"].any (says.head? == some ·) then LineKind.declared
+      let what := if says == ["object"] || says.head? == some "morphism" then LineKind.declared
         else if says.contains ":" then LineKind.claimed else LineKind.defined
       (h.splitOn ",").map fun n => ⟨s!"{domain}.{n.trimAscii}", what, says⟩
     | _ => []

@@ -1,2 +1,0 @@
-assigns = variable.supplies(variable.source, number.integer)
-given_1 = calling.calling { calling.passes_by(_, number.integer) }[all] : calling.calling { calling.passes_by(_, number.integer { assigns(variable.source, _) }) }

@@ -1,2 +1,0 @@
-assigns = variable.supplies(variable.source, file.byte)
-given_1 = file.datum { file.stored_in(_, file.byte) }[all] : file.datum { file.stored_in(_, file.byte { assigns(variable.source, _) }) }
