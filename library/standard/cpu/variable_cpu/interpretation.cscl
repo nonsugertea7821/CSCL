@@ -1,0 +1,3 @@
+assigns = variable.supplies(variable.source, number.integer)
+given_1 = cpu.step { cpu.kind(_, number.integer) }[all] : cpu.step { cpu.kind(_, number.integer { assigns(variable.source, _) }) }
+given_2 = cpu.step { cpu.reads(_, number.integer) }[all] : cpu.step { cpu.reads(_, number.integer { assigns(variable.source, _) }) }

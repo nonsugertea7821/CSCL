@@ -14,7 +14,7 @@ domain:tell 160000000
 domain:executable_portable 48000000
 domain:hello_windows 43000000
 domain:assembly_linux 28000000
-domain:parameter_assembly 28000000
+domain:variable_assembly 28000000
 domain:assembly_windows 23000000
 domain:hello_assembly 52000000
 domain:os_windows 24000000

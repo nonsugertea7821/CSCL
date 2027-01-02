@@ -113,7 +113,7 @@ def against (command domain : String) (lines : Array String) (other : Option Sys
 
 /-- The laws of all domains of a library, each a line with all its words written out. Each domain is read by itself, and what it gives is kept. -/
 def writtenLaws (library : System.FilePath) : IO (Array String × Array String) := do
-  let domains ← (← librariesFrom library).flatMapM suppliedBy
+  let domains ← (← librariesIn library).flatMapM suppliedBy
   let tasks ← domains.mapM fun d => IO.asTask (load d "en" "laws")
   let said := (← tasks.mapM fun t => do IO.ofExcept (← IO.wait t)).flatten
   return (said.filterMap fun l => (l.dropPrefix? "[LAW] ").map (·.toString), said.filter failed)

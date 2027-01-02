@@ -1,0 +1,4 @@
+variable, source = object
+supplies = supply(source, variable)
+
+some_supplied = source[all] : source { supplies(_, variable) }

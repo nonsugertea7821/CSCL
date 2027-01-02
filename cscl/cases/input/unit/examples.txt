@@ -443,3 +443,5 @@ terminology.primitive_apart 0:word 1:compiler 2:domain 3:standard labelled_with:
 terminology.primitive_kind 0:word 1:compiler 2:kind assigned_to:0:2 privileges:1:0
 terminology.primitive_kind 0:word 1:compiler privileges:1:0
 terminology.primitive_kind 0:word 1:compiler 2:kind 3:kind assigned_to:0:2 assigned_to:0:3 privileges:1:0
+layout.unbundled_told 0:library 1:dictionary explicates:1:0
+layout.unbundled_told 0:library 1:dictionary 2:language explicates:1:0 bundles:2:0

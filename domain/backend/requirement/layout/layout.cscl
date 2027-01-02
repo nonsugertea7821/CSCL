@@ -1,5 +1,5 @@
 record, file, domain = object
-library, language = object
+library, language, dictionary = object
 configuration = object
 sort, relation = object
 candidate = object
@@ -10,6 +10,7 @@ spans  = morphism(record, domain)
 set_in = morphism(record, file)
 supplies = morphism(library, domain)
 bundles  = morphism(language, library)
+explicates = morphism(dictionary, library)
 rests_on = morphism(domain, domain)
 describes     = morphism(domain, language)
 locates       = morphism(domain, domain)
@@ -43,9 +44,12 @@ interpretation = record { spans[2..](_, domain) }
 apart          = must(record { set_in(_, file { set_in(interpretation, _) }) }[all] : interpretation)
 
 standard       = library { bundles(language, _) }
+primitive      = library { explicates(dictionary, _) }
+foreign        = library { bundles[0](language, _), explicates[0](dictionary, _) }
 own            = domain { supplies[0](library, _) }
 supplied_apart = must(domain { supplies(library, _) }[all] : domain { rests_on[0](_, own) })
-standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(library { bundles[0](language, _) }, _) }) })
+standard_apart = must(domain { supplies(standard, _) }[all] : domain { rests_on[0](_, domain { supplies(foreign, _) }) })
+unbundled_told = must(primitive[all] : primitive { bundles[0](language, _) })
 
 backend       = domain { describes(_, language) }
 requirement   = backend { confronts(_, fact) }

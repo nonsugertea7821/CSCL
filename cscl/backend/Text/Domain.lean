@@ -105,6 +105,11 @@ def librariesFrom (source : System.FilePath) : IO (Array System.FilePath) := do
   let there ← ((← source.readDir).map (·.path)).filterM (·.isDir)
   return (← (there.qsort fun a b => a.toString < b.toString).mapM shelves).flatten
 
+/-- The libraries of all places that they come from. -/
+def librariesIn (library : System.FilePath) : IO (Array System.FilePath) := do
+  let there ← ((← library.readDir).map (·.path)).filterM (·.isDir)
+  return (← (there.qsort fun a b => a.toString < b.toString).mapM librariesFrom).flatten
+
 /-- Where the domains stand that one may rest on, and what is above them all. `domain` has those of one's own, and `library` those of
 each library, by where it comes from and its name; one species of domain describes the language itself; `configuration` has one for each file that is made, on
 which nothing rests; the words are those of `layout.cscl`. What stands in none has beside it all there is. -/

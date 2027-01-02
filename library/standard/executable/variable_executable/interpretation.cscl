@@ -1,0 +1,3 @@
+assigns = variable.supplies(variable.source, executable.field)
+given_1 = executable.field { executable.aims(_, executable.field) }[all] : executable.field { executable.aims(_, executable.field { assigns(variable.source, _) }) }
+given_2 = executable.field { executable.measures(_, executable.field) }[all] : executable.field { executable.measures(_, executable.field { assigns(variable.source, _) }) }

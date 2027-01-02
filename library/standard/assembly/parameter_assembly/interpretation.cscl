@@ -1,2 +1,0 @@
-assigns = parameter.supplies(parameter.source, file.datum)
-given_1 = assembly.piece { assembly.takes(_, file.datum) }[all] : assembly.piece { assembly.takes(_, file.datum { assigns(parameter.source, _) }) }

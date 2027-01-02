@@ -129,7 +129,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 
 結果が入力から 1 つに決まるはずの関係には、そのことを `must(...)` で書きます（例 `bits` の `one_outcome`: 一致しなかった比較には、同じ 2 つを比べて一致した比較が無い）。検査はこれを `settle` で確かめ、答えは 3 通りです。法則から証明できれば `[OK]` で、使った法則（`proved_by`）を示します。同じ入力で結果が違う例があれば `does_not_follow` と、その例（`case`）を示します。どちらも見つからなければ `not_seen_to_follow` です。後の 2 つはエラーです。長さに上限の無い列についての証明は、列に沿った整礎帰納法で、`every_row_ends` に挙げた列がどれも終わることを仮定しています。この仮定は、法則には書いていません。「同じ入力を持つ相手と、値が一致する」という形の証明（`file` の `same_strip_2` など）は、その値の関係の証明として数えます。一致をそのまま述べた法則から出た証明は、仮定しただけなので数えません。「続きがあるデータなら」のように範囲を絞った証明も、残りについて何も言わないので数えません。
 
-外から与えられる値（命令の種類、OS の機能の番号など）は、その領域ではなく、`parameter` との解釈（`library/standard/cpu/parameter_cpu` など）に、供給元が与える値だと書きます（例 `given_1 = cpu.step { cpu.kind(_, number.integer) }[all] : cpu.step { cpu.kind(_, number.integer { assigns(parameter.source, _) }) }`）。ビット列を与えることは `parameter_bits` に 1 度だけ書き、`parameter_bits_cpu` などが使います。もともと解釈である領域（`os_assembly` など）についても、別の解釈に分けます。プログラムの書き出しが読む領域に書くと、書き出しが供給元まで作ろうとして重くなり、失敗するためです。検査はこの形の法則だけを宣言として読み、証明は求めません（`outcome_told`）。そう宣言した関係の行き先を、主語から、または数で決める法則があれば、エラーになります（`outcome_given`）。見つけるのは、法則の一番外側でその関係を述べているものだけです。入れ子の奥で決まるものや、ほかの関係から逆にたどって決まるものは見つけません。宣言も証明も無い関係は、未達のまま数えます。
+外から与えられる値（命令の種類、OS の機能の番号など）は、その領域ではなく、`variable` との解釈（`library/standard/cpu/variable_cpu` など）に、供給元が与える値だと書きます（例 `given_1 = cpu.step { cpu.kind(_, number.integer) }[all] : cpu.step { cpu.kind(_, number.integer { assigns(variable.source, _) }) }`）。ビット列を与えることは `variable_bits` に 1 度だけ書き、`variable_bits_cpu` などが使います。もともと解釈である領域（`os_assembly` など）についても、別の解釈に分けます。プログラムの書き出しが読む領域に書くと、書き出しが供給元まで作ろうとして重くなり、失敗するためです。検査はこの形の法則だけを宣言として読み、証明は求めません（`outcome_told`）。そう宣言した関係の行き先を、主語から、または数で決める法則があれば、エラーになります（`outcome_given`）。見つけるのは、法則の一番外側でその関係を述べているものだけです。入れ子の奥で決まるものや、ほかの関係から逆にたどって決まるものは見つけません。宣言も証明も無い関係は、未達のまま数えます。
 
 `no_case` の証明は、分析タブロー（tableau）の形です。当てはまる物があるとして法則を当てはめていき、どの枝でも食い違いに行き着くことを示します。探す手間には上限があり、届いたときも `no_case_found` です。
 
@@ -231,13 +231,14 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `[ ]` | いくつか。`[0]` `[1]` `[1..]` `[..3]`。種差で省くと 1 つ以上 |
 | `:` | 左は右である。左には `[all]` か `[1..]` を必ず書く |
 
-予約語は、辞書（`cscl/dict/lean.cscl`）が `tie` で Lean のものに結ぶ 8 語だけです。意味は辞書が決めるので、どの領域も自分の語として定義できず、定義すると `reserved_word` のエラーにします。領域の語ではないので、`number.integer` のような領域名は付けません。ほかの語は、`if` や `def` のような他の言語の予約語も含めて、自由に使えます。
+予約語は、辞書（`cscl/dict/lean.cscl`）が `tie` で Lean のものに結ぶ 9 語だけです。意味は辞書が決めるので、どの領域も自分の語として定義できず、定義すると `reserved_word` のエラーにします。領域の語ではないので、`number.integer` のような領域名は付けません。ほかの語は、`if` や `def` のような他の言語の予約語も含めて、自由に使えます。
 
 | 予約語 | 役目 |
 |---|---|
 | `object`、`morphism` | 対象と射を取り込む |
 | `sentence` | 文を、`object` として取り込む |
 | `successor`、`magnitude` | 数の間の「次」と「大小」を、`morphism` として取り込む。`successor` が結ぶ `object` は、数として読む |
+| `supply` | 外から値を与えることを、`morphism` として取り込む。論理の上ではほかの射と変わらず、検査が「外から与えられる」と読む印になる |
 | `all`、`not`、`must` | すべて、否定、そうであるべき |
 
 記号の意味も、同じ辞書が `mean` で Lean のものに結びます。数は `Cscl.Number`、「ある」（左の `[1..]`）は `Cscl.Exist`、種差を並べることは `And`、個数の下限と上限は `Cscl.NoFewer` と `Cscl.NoMore`、線を始点から読むことと終点から読むことは `Cscl.Along` と `Cscl.Against` です。書き出すときは、法則を Lean に訳した命題が、辞書の語と記号の意味で組み立てたものと同値であることを、法則ごとに証明します。辞書の行を別の意味に変えると、`not_certified` のエラーにします。辞書の行そのものが正しいかは、人が読んで確かめます。
@@ -261,6 +262,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `domain/backend/requirement/` | CSCL 自身を説明する領域のうち、法則を道具が事実と突き合わせるもの（名前が `_told` で終わる法則など）。`layout` は領域の置き場、`composition` は原稿の書き方、`dependence` は領域どうしの依存、`renaming` は法則の重複、`implementation` は本体、`rehearsal` はテストの結果、`agenda` は記憶の目標、`partition` は領域の分け方。`architecture`・`terminology`・`verification`・`optimization`・`delivery`・`application` は、まだ果たしていない目標を法則にしたもので、果たすと `must` を外す |
 | `domain/backend/description/` | 同じく、まだ事実と突き合わせていないもの。`lean` は本体の部品の役割、`contribution` は変更の出し方、`trial` は検査器を速くするための試行と記録の形式。`trial_contribution` と `lean_trial` は 2 つを結ぶ解釈 |
 | `library/standard/ライブラリ名/` | 標準ライブラリ。言語が携えるもの。中身は下の表 |
+| `library/primitive/ライブラリ名/` | 意味を言語の辞書が与えるライブラリ。`number` と `variable`。標準ライブラリも、これには依ってよい |
 | `library/取得元/ライブラリ名/` | ほかから取ってきたライブラリ |
 | `cscl/backend/` | Lean で書いた本体。ディレクトリは、データの類をたどった道（`Text/Exchange/Order/` など）。どの部品がどこに立つかは、`domain/backend/description/lean/` に CSCL で書いた役割から決まる |
 | `cscl/dict/` | 言語の辞書 |
@@ -268,7 +270,7 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cscl/tool/` | フックと検査の道具（Rust） |
 | `memory/` | このプロジェクトの目的・規範と、作業の記録。CSCL で書いてある。PR ごとの記録は `memory/proposals/` に分けて置く |
 
-領域がどこに立ち、何に依ってよいかは、`domain/backend/requirement/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければエラーにします。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、ほかのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければエラーにし、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
+領域がどこに立ち、何に依ってよいかは、`domain/backend/requirement/layout/` に CSCL で書いてあります。ディレクトリの名前も、そこに書いた類と種差の定義から決まります（`backend` は `domain` の種なので `domain/backend/`、`standard` は `library` の種なので `library/standard/`）。`layout` 自身の場所も、そこに書いてあります（`layout = backend { locates(_, _) }`）。道具は決まった場所から読み始め、読んだ定義が同じ場所を指さなければエラーにします。自分の領域はライブラリに依ってよく、ライブラリは自分の領域に依れません。標準ライブラリは、意味を辞書が与えるライブラリ（`library/primitive/`）のほかには、どのライブラリにも依れません。言語自身を説明する `domain/backend/` には、プログラムもライブラリも依れません。`configuration/` には、何も依れません。構成が依る領域に、ライブラリの解釈が 2 つ以上あるとき（`os` には `os_linux` と `os_windows` がある）、構成はそのどれか、または自分で書いた解釈を使わなければなりません。使っていなければエラーにし、選べる解釈を `one_of` に出します。CPU の命令のように、ファイルの中身を直接言う領域は除きます。同じ名前の領域は、2 か所に置けません。テストケースのディレクトリでは、1 つの類を分ける軸（射）は 1 つだけで、その個数のどれもがちょうど 1 つの種に入ることも確かめます。別の軸で分けるときは、もう 1 段下げます。
 
 標準ライブラリは、OS を替えたら変わるか、CPU を替えたら変わるかで分けてあります。両方で変わるもの（終わる依頼の番号など）は、どちらの領域にも入れず、解釈に置きます。
 
@@ -282,11 +284,16 @@ sh cscl/run.sh write configuration/hello_windows hello.exe
 | `cpu`、`assembly` | CPU の働きと、命令 |
 | `executable` | 実行ファイルの形。その下に `elf`（Linux の ELF）と `portable`（Windows の PE） |
 | `execution` | 動かして見たこと |
-| `parameter` | 外から与えられる値と、それを与える供給元（`supplies`）。使うのは解釈だけ |
 | `bits` | ビット列。いちばん下のビット（`sets`）と、それを除いた残りの列（`rests_on`）で表し、1 を足すとそれぞれがどうなるかを言う。幅は残りの列をたどれる回数（`octet` は 8、`double` は 16）。大小は、2 つの列を下のビットから順に引いたときの借り（`borrows`）で表す。最後の桁でも上から借りる必要があれば、引かれる側が小さい。符号は `octet` のいちばん上のビットで決まる（`negative` と `nonnegative`）。2 つの列は、下に来る列と上に来る列を言って 1 つにつなぐ（`concatenation`）。数も CPU も出ない。記憶域の番地と中身をビット列で表す解釈（`storage_bits`。中身は 1 バイト、隣の場所の番地は 1 を足したもの）も、同じライブラリに置く |
 | `node` | 行き先が高々 1 つの節（`next`）。行き先は重なってよい。飛び先や、残りの桁のような関係が、これを類にする |
 | `sequence` | 列と、その項目。ほかの領域の「次」「属する」「最後」の関係が、これを類にする。前後は互いに高々 1 つ（`precedes`）、属する列（`part_of`）、列の最後（`last_of`） |
-| `number` | 数 |
+
+意味を辞書が与えるライブラリ（`library/primitive/`）は、次の 2 つです。
+
+| ライブラリ | 言うこと |
+|---|---|
+| `number` | 数。次の数（`successor`）と大小（`magnitude`）を、辞書が Lean のものに結ぶ |
+| `variable` | 外から与えられる値と、それを与える供給元（`supplies`）。辞書の `supply` に結ぶ。使うのは解釈だけ |
 
 ライブラリの中に置けるのは、次の 3 種類のディレクトリだけです。
 

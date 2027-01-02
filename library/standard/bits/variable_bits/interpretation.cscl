@@ -1,0 +1,1 @@
+designates = variable.supplies(variable.source, bits.bits)

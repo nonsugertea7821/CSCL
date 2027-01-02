@@ -134,7 +134,7 @@ def aims (logs : Option (List System.FilePath) := none) (lines : Option (Array S
 /-- What of the domains of a library is seen from their names, their places and the words they use. A domain presumes a processor if it is `cpu` or
 `assembly`, or draws on one that does, over however many steps; that of a kernel has the name of the directory it stands in, in `os` or below. -/
 def dependences (library : System.FilePath) : IO (Array String) := do
-  let shelves' ← librariesFrom library
+  let shelves' ← librariesIn library
   let mut told := #["thing processor processor"]
   let mut all : Array (String × List Line) := #[]
   for l in shelves' do
@@ -186,7 +186,7 @@ def behind (f : String) : List String → List String
 
 /-- How what the libraries tell of machines, of the systems on them and of bits is divided among domains. -/
 def architectures (library : System.FilePath) : IO (Array String) := do
-  let shelves' ← librariesFrom library
+  let shelves' ← librariesIn library
   let mut told := #["thing processor processor"]
   let mut all : Array (String × String × List Line) := #[]
   let mut within : List (String × String) := []
@@ -268,15 +268,52 @@ def partitions (library : System.FilePath) : IO (Array String) := do
       told := told ++ #[s!"thing part:{one} domain", s!"line leaves partition:{d} part:{one}", s!"thing own:{one} law", s!"line governs own:{one} part:{one}"]
   against "facts" "partition" told
 
+/-- What stands between quotes in a part of the backend. A quote that is a character of its own, or is escaped, is none. -/
+def literalsIn (text : String) : List String := Id.run do
+  let mut found : List String := []
+  let mut quoted : Option (List Char) := none
+  let mut rest := text.toList
+  repeat
+    match quoted, rest with
+    | _, [] => break
+    | none, '\'' :: '"' :: '\'' :: more => rest := more
+    | none, '"' :: more => quoted := some []; rest := more
+    | none, _ :: more => rest := more
+    | some cs, '\\' :: _ :: more => quoted := some (' ' :: cs); rest := more
+    | some cs, '"' :: more => found := .ofList cs.reverse :: found; quoted := none; rest := more
+    | some cs, c :: more => quoted := some (c :: cs); rest := more
+  return found
+
 /-- The words that have a meaning before any source is read, the directories that show a genus, and the examples. -/
 def terminologies (library : System.FilePath) (lines : Array String) : IO (Array String) := do
-  let names := (← (← librariesFrom library).flatMapM suppliedBy).map (·.fileName.getD "")
+  let names := (← (← librariesIn library).flatMapM suppliedBy).map (·.fileName.getD "")
   let mut told := #["thing dictionary dictionary"]
-  for l in (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" do match l.splitOn " " with
+  let ties := (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n"
+  let tied := ties.filterMap fun l => match l.splitOn " " with | ["tie", w, "to", _] => some w | _ => none
+  unless tied.all reservedWords.contains && reservedWords.all tied.contains do
+    return #[s!"[FAIL] file:dict/lean.cscl / code:reserved_elsewhere / tied:{tied} / reserved:{reservedWords}"]
+  for l in ties do match l.splitOn " " with
     | ["tie", w, "to", c] =>
       told := told ++ #[s!"thing word:{w} word", s!"line reserved_by word:{w} dictionary", s!"thing concept:{c} concept", s!"line names word:{w} concept:{c}"]
       if names.contains w then told := told ++ #[s!"thing domain:{w} domain", s!"line labelled_with word:{w} domain:{w}"]
     | _ => pure ()
+  -- The words the compiler singles out: those that are tied, and those of the library that stand by name in its parts. The part that puts the tests together changes the library by name, and is none of it.
+  told := told.push "thing compiler compiler"
+  let mut singled : List String := tied
+  let declared := (← (← librariesIn library).flatMapM suppliedBy).flatMapM fun d => return (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1.toArray.map (·.name)
+  let declared : Std.HashSet String := .ofArray (← declared)
+  for (f, text) in ← filesBelow "backend" ["lean"] do unless f.fileName == some "Rehearser.lean" do
+    for quoted in literalsIn text do
+      for w in (quoted.split fun c => !(nameChar c || c == '.')).toList.map (·.toString) do if declared.contains w then singled := w :: singled
+  for w in singled.eraseDups do
+    unless tied.contains w do told := told.push s!"thing word:{w} word"
+    told := told.push s!"line privileges compiler word:{w}"
+    if tied.contains w then told := told.push s!"line explicates dictionary word:{w}"
+  told := told.push "thing standard standard"
+  for d in ← (← librariesFrom (library / "standard")).flatMapM suppliedBy do
+    let n := d.fileName.getD ""
+    unless tied.contains n do told := told.push s!"thing domain:{n} domain"
+    told := told.push s!"line bundles standard domain:{n}"
   for (n, way) in ← layoutWays do if !way.isEmpty && ((← (System.FilePath.mk ".." / way).isDir) || (← ("cases" / way : System.FilePath).isDir)) then
     told := told ++ #[s!"thing genus:{n} genus", s!"thing directory:{n} directory", s!"line displays directory:{n} genus:{n}"]
   let programs := ("cases" / "input" / "integration" / "program" : System.FilePath)
@@ -286,7 +323,7 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
   for part in ((← IO.FS.readFile ("backend" / "Text" / "Exchange" / "Order" / "Rehearser.lean")).splitOn "doublingTest place \"").drop 1 do
     told := told.push s!"thing example:{(part.splitOn "\"").headD ""} example"
   -- The objects a domain has are told apart by what holds of them, where it was read: what can be carried onto another is one that resembles it.
-  for l in ← librariesFrom library do for d in ← suppliedBy l do
+  for l in ← librariesIn library do for d in ← suppliedBy l do
     let n := d.fileName.getD ""
     unless lines.any fun x => (x.splitOn s!" library:{l.fileName.getD ""} / domain:{n} / ").length > 1 do continue
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.says == ["object"] then
@@ -300,7 +337,7 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
 Where one morphism of the source is told of elsewhere, the source is not for the proof alone, and none of its morphisms is such. -/
 def aidsOf (library : System.FilePath) : IO (List String) := do
   let mut all : Array (System.FilePath × List String × String) := #[]
-  for l in ← librariesFrom library do for d in ← suppliedBy l do for (f, _) in ← filesBelow d do if f.extension == some "cscl" then
+  for l in ← librariesIn library do for d in ← suppliedBy l do for (f, _) in ← filesBelow d do if f.extension == some "cscl" then
     let text ← IO.FS.readFile f
     all := all.push (f, wordsIn text, text)
   let mut aids := []
@@ -318,14 +355,22 @@ and, with each law, those of which it tells of its subject where they go: to wha
 def suppliedIn (library : System.FilePath) : IO (List String × List (String × String)) := do
   let mut supplied := []
   let mut told := []
-  let mut supplying := []
-  for l in ← librariesFrom library do for d in ← suppliedBy l do
+  -- What the words of the library for it are, and their sources, is told by the dictionary, and not by how they are called.
+  let given := (← IO.FS.readFile ("dict" / "lean.cscl")).splitOn "\n" |>.filterMap fun l => match l.splitOn " " with
+    | ["tie", w, "to", "Cscl.Supplied"] => some w
+    | _ => none
+  let mut genera : List (String × String) := []
+  let mut supplying : List (String × String) := []
+  for l in ← librariesIn library do for d in ← suppliedBy l do
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
-      if x.says.head? == some "parameter.supplies" then supplying := x.name :: supplying
-  for l in ← librariesFrom library do for d in ← suppliedBy l do
+      if let w :: "(" :: source :: _ := x.says then if given.contains w then genera := (x.name, source) :: genera
+  for l in ← librariesIn library do for d in ← suppliedBy l do
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
-      if let [a, "{", r, "(", "_", ",", v, ")", "}", "[", "all", "]", ":", a', "{", r', "(", "_", ",", v', "{", g, "(", "parameter.source", ",", "_", ")", "}", ")", "}"] := x.says then
-        if a == a' && r == r' && v == v' && supplying.contains g then supplied := r :: supplied
+      if let some g := x.says.head? then if let some source := genera.lookup g then supplying := (x.name, source) :: supplying
+  for l in ← librariesIn library do for d in ← suppliedBy l do
+    for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do
+      if let [a, "{", r, "(", "_", ",", v, ")", "}", "[", "all", "]", ":", a', "{", r', "(", "_", ",", v', "{", g, "(", source, ",", "_", ")", "}", ")", "}"] := x.says then
+        if a == a' && r == r' && v == v' && supplying.contains (g, source) then supplied := r :: supplied
       if x.what == .claimed && !x.says.contains "must" then
         -- Of what stands after the colon, how deep each part is, which morphism is open at the first depth, and what stands within it.
         let mut depth := 0
@@ -348,7 +393,7 @@ def verifications (library : System.FilePath) (lines : Array String) : IO (Array
   let mut relations : List String := []
   let mut settling : Array System.FilePath := #[]
   let aids ← aidsOf library
-  for l in ← librariesFrom library do for d in ← suppliedBy l do
+  for l in ← librariesIn library do for d in ← suppliedBy l do
     if (← (← filesBelow d).filterM fun f => return f.1.extension == some "cscl" && ((← IO.FS.readFile f.1).splitOn "= must(").length > 1).size != 0 then settling := settling.push d
     for x in (parseSources ((← filesBelow d).filter (·.1.extension == some "cscl"))).1 do if x.what == .claimed then
       let rec once : List String → List String

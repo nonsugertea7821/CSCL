@@ -1,0 +1,4 @@
+assigns = variable.supplies(variable.source, windows.library)
+designates = variable.supplies(variable.source, windows.routine)
+given_1 = windows.routine { windows.exported(_, windows.library) }[all] : windows.routine { windows.exported(_, windows.library { assigns(variable.source, _) }) }
+given_2 = calling.call { windows.invokes(_, windows.routine) }[all] : calling.call { windows.invokes(_, windows.routine { designates(variable.source, _) }) }

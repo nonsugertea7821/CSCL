@@ -1,0 +1,2 @@
+assigns = variable.supplies(variable.source, file.file)
+given_1 = executable.executable { assembly_executable.written(_, file.file) }[all] : executable.executable { assembly_executable.written(_, file.file { assigns(variable.source, _) }) }

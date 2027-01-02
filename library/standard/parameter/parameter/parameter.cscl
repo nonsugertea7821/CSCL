@@ -1,4 +1,0 @@
-parameter, source = object
-supplies = morphism(source, parameter)
-
-some_supplied = source[all] : source { supplies(_, parameter) }

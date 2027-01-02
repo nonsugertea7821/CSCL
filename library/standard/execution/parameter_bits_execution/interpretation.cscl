@@ -1,2 +1,0 @@
-given_1 = execution.execution { execution.is_fed(_, bits.bits) }[all] : execution.execution { execution.is_fed(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }
-given_2 = execution.execution { execution.exits_with(_, bits.bits) }[all] : execution.execution { execution.exits_with(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }

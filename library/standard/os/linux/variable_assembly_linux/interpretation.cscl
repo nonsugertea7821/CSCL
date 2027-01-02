@@ -1,0 +1,2 @@
+assigns = variable.supplies(variable.source, file.file)
+given_1 = linux.process { assembly_linux.executes(_, file.file) }[all] : linux.process { assembly_linux.executes(_, file.file { assigns(variable.source, _) }) }

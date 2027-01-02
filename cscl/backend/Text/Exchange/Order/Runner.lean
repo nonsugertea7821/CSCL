@@ -123,7 +123,7 @@ def casesHeld (more : List String := []) : IO (Array String) := do
   let files := ((← root.walkDir).filter fun f => f.components.length > 1)
   let files ← files.filterM fun f => return !(← f.isDir)
   let cases := sorted (files.map fun f => "/".intercalate (f.components.drop 1)) ++ more
-  let libraries ← librariesFrom (".." / "library" / "standard")
+  let libraries ← librariesIn (".." / "library")
   let domains := sorted (← libraries.flatMapM fun l => return (← suppliedBy l).map (·.fileName.getD ""))
   let quoted (l : List String) : String := ", ".intercalate (l.map String.quote)
   let read : List System.FilePath := ["dict/en.cscl", "dict/lean.cscl", layoutAt / "layout.cscl", layoutAt / "en.lexicon"]
@@ -138,7 +138,7 @@ def directoriesHeld (root : System.FilePath := "..") (start : System.FilePath :=
   let own ← wayTo "layout"
   unless (System.FilePath.mk ".." / own).components == start.components do
     out := out.push s!"[FAIL] file:layout.cscl / code:tells_another_place / told:{own} / read_from:{"/".intercalate (start.components.drop 1)}"
-  for w in ["domain", "backend", "requirement", "description", "library", "standard"] do
+  for w in ["domain", "backend", "requirement", "description", "library", "standard", "primitive"] do
     let way ← wayTo w
     unless ← (root / way).isDir do out := out.push s!"[FAIL] directory:{way} / code:not_there / told_by:{w}"
   for w in ["domain", "backend", "requirement", "description"] do
@@ -154,7 +154,7 @@ def directoriesHeld (root : System.FilePath := "..") (start : System.FilePath :=
     if outer != root / standard then
       let wanted := s!"{outer.fileName.getD ""}_{name}"
       unless ← (l / wanted).isDir do out := out.push s!"[FAIL] directory:{← placeName l} / code:not_told_as_a_species / wanted:{wanted}"
-  let told ← ["domain", "backend", "layout", "library", "standard", "configuration"].mapM wayTo
+  let told ← ["domain", "backend", "layout", "library", "standard", "primitive", "configuration"].mapM wayTo
   return if out.isEmpty then #[s!"[OK] directories:[{", ".intercalate told}]"] else out
 
 def tongueFiles (tongue : String) : List System.FilePath := [s!"dict/{tongue}.cscl", "dict/lean.cscl"]

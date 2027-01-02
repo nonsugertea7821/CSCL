@@ -70,7 +70,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
   let (record, file, domain) := (← word "record", ← word "file", ← word "domain")
   let (spans, setIn) := (← word "spans", ← word "set_in")
   let (supplies, restsOn, bundles) := (← word "supplies", ← word "rests_on", ← word "bundles")
-  let describes ← word "describes"
+  let (describes, explicates) := (← word "describes", ← word "explicates")
   let (bears, settles) := (← word "bears", ← word "settles")
   let (calledAfter, opens, closes) := (← word "named_by", ← word "opens_with", ← word "closes_with")
   let (sort, relation) := (← word "sort", ← word "relation")
@@ -85,7 +85,10 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
     let (d', i) := d.add (.thing domain)
     d := d'; domains := domains.push (f.name, i)
   let (d', tongue) := d.add (.thing (← word "language"))
+  let (d', dictionary) := d'.add (.thing (← word "dictionary"))
   d := d'
+  -- A library is explicated by the dictionary if a word that one of its domains declares is tied there to more than that there is such a thing.
+  let explicated := domains.filter fun (n, _) => (entries.getState env : Book).all.any fun e => e.name.getPrefix == space ++ .mkSimple n && (e.number || e.successor || e.order || e.supply)
   for (n, i) in domains do if inner n then d := d.line describes i tongue
   -- What tells the place of the domains tells its own.
   let locates ← word "locates"
@@ -102,6 +105,7 @@ def laidOut (files : Array Source) (book : Book) (rules : Array Record) (space :
       d := d.line supplies j i
       for (n, k) in domains do if k == i && l.endsWith s!"/{n}" then d := d.line calledAfter i j
     libraries := libraries.push (l, domains.filterMap (fun (n, _) => if library n == some l then some n else none), j)
+    if explicated.any fun (n, _) => library n == some l then d := d.line explicates dictionary j
     -- The libraries the language comes with are called by the word for it.
     if s!"{← wayTo "library"}/{l}".startsWith s!"{← wayTo "standard"}/" then d := d.line bundles tongue j
   -- What the name of a domain is made of: the names of two others.

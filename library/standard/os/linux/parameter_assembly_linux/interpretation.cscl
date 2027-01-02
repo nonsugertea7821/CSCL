@@ -1,2 +1,0 @@
-assigns = parameter.supplies(parameter.source, file.file)
-given_1 = linux.process { assembly_linux.executes(_, file.file) }[all] : linux.process { assembly_linux.executes(_, file.file { assigns(parameter.source, _) }) }

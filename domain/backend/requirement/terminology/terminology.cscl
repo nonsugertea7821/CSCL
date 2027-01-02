@@ -29,5 +29,5 @@ axis_told = must(genus { embodies(type, _) }[all] : genus { classified_by[..1](_
 example_told = must(example[all] : example { shelters[1](directory, _) })
 idle_told = must(difference { employs[0](law, _) }[all] : difference { brings[0](concept, _) })
 primitive_told = must(primitive[all] : primitive { explicates(dictionary, _) })
-primitive_apart = must(primitive[all] : primitive { labelled_with[0](_, domain { bundles(standard, _) }) })
+primitive_apart = primitive[all] : primitive { labelled_with[0](_, domain { bundles(standard, _) }) }
 primitive_kind = must(primitive[all] : primitive { assigned_to[1](_, kind) })

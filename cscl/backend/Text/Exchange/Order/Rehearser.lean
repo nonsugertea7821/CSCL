@@ -29,7 +29,7 @@ def freshly (dir : Path) : IO Unit := do if ← dir.pathExists then IO.FS.remove
 /-- What the repository has: its own domains and those of the standard library, all in one place. -/
 def given' (dir : Path) : IO Unit := do
   for w in ["requirement", "description"] do copyInto (".." / (← wayTo w)) dir
-  for l in ← librariesFrom (".." / "library" / "standard") do for d in ← suppliedBy l do copyInto d (dir / d.fileName.getD "")
+  for l in ← librariesIn (".." / "library") do for d in ← suppliedBy l do copyInto d (dir / d.fileName.getD "")
 
 /-- The domains beside one another, to be changed at will. -/
 def tree (place : Path) (name : String) : IO Path := do
@@ -230,7 +230,7 @@ system it is written out too; it is run where that system is. -/
 def made (place : Path) : IO (Array String) := do
   let dir := place / "made"
   freshly dir
-  copyInto (".." / "library" / "standard") (dir / "library" / "standard")
+  copyInto (".." / "library") (dir / "library")
   let mut out := (← again ["new", (dir / "domain" / "hello").toString]).map (·.replace s!"{dir}/" "")
   for (settled, gives) in [("hello_linux", 0), ("hello_linux", 7), ("hello_windows", 7)] do
     edit (dir / "domain" / "hello" / "hello.cscl") (·.map (·.replace "(_, 0)" s!"(_, {gives})"))
@@ -277,7 +277,7 @@ def made (place : Path) : IO (Array String) := do
 def limit (place : Path) : IO (Array String) := do
   let dir := place / "limit"
   freshly dir
-  copyInto (".." / "library" / "standard" / "number" / "number") (dir / "number")
+  copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "number")
   IO.FS.createDir (dir / "box")
   for f in ["box.cscl", "en.lexicon"] do IO.FS.writeFile (dir / "box" / f) (← IO.FS.readFile ("cases" / "input" / "integration" / "analysis" / "reading" / "box" / f))
   let out := keep (← askOf (dir / "box") s!"why {← quoted ("cases" / "input" / "integration" / "analysis" / "reading" / "box" / "below.why")}") ["FAIL", "why:", "hold_together"]
@@ -471,7 +471,7 @@ def supplied (place : Path) : IO (Array String) := do
       ("barren", "library/other/box/box", ""), ("borrowed", "library/other/box/box", ""), ("lawless", "library/other/box/box", ""), ("idle", "domain/box", "")] do
     let dir := place / s!"supplied_{name}"
     freshly dir
-    copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
+    copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "library" / "primitive" / "number" / "number")
     let lay (at' : String) (lines words : List String) : IO Unit := do
       let to' := System.FilePath.mk s!"{dir}/{at'}"
       IO.FS.createDirAll to'
@@ -497,7 +497,7 @@ def joined (place : Path) : IO (Array String) := do
   for name in ["crate_box", "box_crate", "start_box", "number_box"] do
     let dir := place / s!"joined_{name}"
     freshly dir
-    copyInto (".." / "library" / "standard" / "number" / "number") (dir / "library" / "standard" / "number" / "number")
+    copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "library" / "primitive" / "number" / "number")
     let lay (at' : String) (lines words : List String) : IO Unit := do
       let to' := System.FilePath.mk s!"{dir}/library/other/{at'}"
       IO.FS.createDirAll to'
@@ -539,7 +539,7 @@ def sheltered (place : Path) : IO (Array String) := do
 /-- The libraries the language comes with, read where they stand: there the laws of the layout hold them, and each has a case in which all
 of it holds. Each is read with all it supplies. -/
 def housed : IO (Array String) := do
-  let ls ← librariesFrom (".." / "library" / "standard")
+  let ls ← librariesIn (".." / "library")
   let looks ← ls.mapM fun l => do
     let one ← IO.asTask (prio := .dedicated) do
       let mut out := #[]
@@ -580,7 +580,7 @@ def shielded (place : Path) : IO (Array String) := do
 def misdirected (place : Path) : IO (Array String) := do
   let dir := place / "misdirected"
   freshly dir
-  for d in ["domain/inner/layout", "library/standard/box/box"] do IO.FS.createDirAll (dir / d)
+  for d in ["domain/inner/layout", "library/standard/box/box", "library/primitive/box/box"] do IO.FS.createDirAll (dir / d)
   directoriesHeld dir
 
 /-- What is asked of the domains of the library: each directory of cases/input/integration/analysis/question has the name of a domain, and the questions that are put to it. -/
@@ -662,10 +662,10 @@ def misrehearsed (place : Path) : IO (Array String) := do
 def entangled (place : Path) : IO (Array String) := do
   let dir := place / "entangled"
   freshly dir
-  copyInto (".." / "library" / "standard") dir
-  add (dir / "file" / "file" / "file.cscl") ["odd_seam = os.state[all] : assembly.piece", "odd = cpu.state"]
-  add (dir / "os" / "os" / "os.cscl") ["odd = cpu.state"]
-  for d in [dir / "nothing" / "stray" / "stray"] do
+  copyInto (".." / "library") dir
+  add (dir / "standard" / "file" / "file" / "file.cscl") ["odd_seam = os.state[all] : assembly.piece", "odd = cpu.state"]
+  add (dir / "standard" / "os" / "os" / "os.cscl") ["odd = cpu.state"]
+  for d in [dir / "standard" / "nothing" / "stray" / "stray"] do
     IO.FS.createDirAll d
     IO.FS.writeFile (d / "stray.cscl") "stray = object\n"
   return keep (← dependences dir) ["FAIL"]
@@ -710,8 +710,8 @@ def singled (place : Path) (without : String) : IO (Array String) := do
 def missupplied (place : Path) : IO (Array String) := do
   let dir := place / "missupplied"
   copyInto (".." / "library") dir
-  add (dir / "standard" / "cpu" / "parameter_bits_cpu" / "interpretation.cscl") ["given_0 = cpu.cell { cpu.holds(_, bits.bits) }[all] : cpu.cell { cpu.holds(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }"]
-  return #["[INFO] supplied:cpu.holds"] ++ (← verifications (dir / "standard") #[]).filter (has · "norm:outcome_given")
+  add (dir / "standard" / "cpu" / "variable_bits_cpu" / "interpretation.cscl") ["given_0 = cpu.cell { cpu.holds(_, bits.bits) }[all] : cpu.cell { cpu.holds(_, bits.bits { variable_bits.designates(variable.source, _) }) }"]
+  return #["[INFO] supplied:cpu.holds"] ++ (← verifications dir #[]).filter (has · "norm:outcome_given")
 
 /-- That what comes of the same things is the same is told of a comparison and of a subtraction by their laws. With one law left out there is a case in which it is not, or none is found and no proof either. -/
 def indeterminate (place : Path) (without : String) : IO (Array String) := do
@@ -724,7 +724,8 @@ def indeterminate (place : Path) (without : String) : IO (Array String) := do
 /-- What is stripped of two datums that are alike is the same by the laws. Where a law only says so, or it is told of some of them only, that is no proof of it. -/
 def presupposed (place : Path) : IO (Array String) := do
   let dir := place / "presupposed"
-  for of in ["bits", "node", "sequence", "number", "file"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  for of in ["bits", "node", "sequence", "file"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "number")
   let same := "strips_2(_, bits.bits { strips_2(datum { mirrors(_mirroring, _) }, _) }) }"
   let on (more : String) := "mirroring { strips_2(_, bits.bits)" ++ more ++ " }[all] : mirroring { "
   let mut out := #[]
@@ -737,7 +738,8 @@ def presupposed (place : Path) : IO (Array String) := do
 in which it is not. -/
 def unstacked (place : Path) (without : String) : IO (Array String) := do
   let dir := place / s!"unstacked_{without}"
-  for of in ["bits", "node", "sequence", "number", "cpu"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  for of in ["bits", "node", "sequence", "cpu"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  copyInto (".." / "library" / "primitive" / "number" / "number") (dir / "number")
   let twin : Path := "cases" / "input" / "integration" / "analysis" / "reading" / "twin"
   IO.FS.writeFile (dir / "cpu" / "twin.cscl") (← IO.FS.readFile (twin / "twin.cscl"))
   add (dir / "cpu" / "en.lexicon") (← IO.FS.lines (twin / "en.lexicon")).toList
@@ -835,7 +837,7 @@ def restated (place : Path) : IO (Array String) := do
     let to' (s : String) := s.replace "sequence" "series"
     IO.FS.createDirAll (shelf / "series" / to' d)
     for f in ← (shelf / "sequence" / d).readDir do IO.FS.writeFile (shelf / "series" / to' d / to' f.fileName) (to' (← IO.FS.readFile f.path))
-  renamings shelf
+  renamings (place / "restated" / "library")
 
 /-- One domain of norms that stands beside the shelf that accepts it. -/
 def misshelved (place : Path) : IO (Array String) := do
@@ -863,7 +865,7 @@ def rehearse (place : Path) : IO (Array String) := do
      -- Where the cases themselves stand; then a loose one, one of a suite that is told of nowhere, one that is put to
      -- no domain there is, one of which nothing is expected, and an expectation of nothing.
      directoriesHeld, directoriesHeld ".." (".." / "layout"), misdirected place,
-     renamings (".." / "library" / "standard"), restated place, dependences (".." / "library" / "standard"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place,
+     renamings (".." / "library"), restated place, dependences (".." / "library"), entangled place, uncounted <$> compositions "..", decomposed place, implementations, shelvings, misshelved place,
      casesHeld, casesHeld ["loose.cscl"], casesHeld ["temp/stray.cscl"], casesHeld ["input/integration/analysis/question/nowhere/stray.why"], casesHeld ["input/unit/unexpected.cscl"], casesHeld ["expectation/exact/unit/unfounded.txt"],
      limit place, cacheInvalidation place, supplied place, joined place, sheltered place, housed, knownAnswers, compared place, granted place, shielded place, login place at', faulty place, staged place, least place "least" 42 fun _ => pure (), made place, least place "more" 7 more,
      -- With a rule taken away it is not one file.
@@ -891,7 +893,7 @@ def rehearse (place : Path) : IO (Array String) := do
   let clashing ← shaped ["dict" / "ja.cscl", "dict" / "lean.cscl"] [unit / "reconcile.cscl"] [unit / "reconcile.ja.cscl"] " reconcile standing"
   let more ← rehearsals (outs ++ [clashing, ← reconciled []]).toArray
   let all := outs.toArray.flatten ++ more
-  let all := all ++ (← surveys (".." / "library" / "standard") all)
+  let all := all ++ (← surveys (".." / "library") all)
   return all ++ (← aims (lines := all)) ++ (← misrehearsed place)
 
 end Cscl

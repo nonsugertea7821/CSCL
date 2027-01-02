@@ -1,2 +1,0 @@
-assigns = parameter.supplies(parameter.source, file.file)
-given_1 = executable.executable { assembly_executable.written(_, file.file) }[all] : executable.executable { assembly_executable.written(_, file.file { assigns(parameter.source, _) }) }

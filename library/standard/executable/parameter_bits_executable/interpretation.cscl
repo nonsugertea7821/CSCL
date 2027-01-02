@@ -1,2 +1,0 @@
-given_1 = executable.field { executable.carries(_, bits.bits) }[all] : executable.field { executable.carries(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }
-given_2 = executable.field { executable.bears(_, bits.bits) }[all] : executable.field { executable.bears(_, bits.bits { parameter_bits.designates(parameter.source, _) }) }

@@ -82,3 +82,7 @@ verb accepts "accept" s
 verb carries "carry" ies
 noun requirement "requirement" of backend
 noun description "description" of backend
+noun dictionary "dictionary"
+verb explicates "explicate" s
+noun primitive "primitive" of library
+noun foreign "foreign" of library
