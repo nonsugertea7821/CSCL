@@ -9,6 +9,7 @@ verb ensues "ensue" s before from
 verb needed_for "needed" done before for
 verb deliberated_with "deliberated" done before with
 noun partition_feature "partition-feature" of feature
+noun primitive_feature "primitive-feature" of feature
 noun outcome_feature "outcome-feature" of feature
 noun borrowing_feature "borrowing-feature" of feature
 noun sharing_feature "sharing-feature" of feature

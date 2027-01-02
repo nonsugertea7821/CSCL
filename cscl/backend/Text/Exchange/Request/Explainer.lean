@@ -41,6 +41,45 @@ def Book.askedOf (b : Book) (near : Array Record) (s : Statement) : BaseIO (Arra
     seen := seen ++ links r.what
   return asked
 
+mutual
+/-- May what is told of by `t` fall under `s`, as far as it is told? Each differentia of `s` has to have one of `t` along the same line that can be unified with it. -/
+partial def Book.unifies (b : Book) (s t : Target) : Bool := match s, t with
+  | .lit m, .lit n => m == n
+  | .con .., .con .. | .con .., .word _ | .word _, .con .. | .word _, .word _ =>
+    let ((g, ds), (h, es)) := (b.flat s, b.flat t)
+    b.root g == b.root h && ds.all fun d => b.unifiesDif d es
+  | _, _ => true
+partial def Book.unifiesDif (b : Book) (d : Dif) (es : List Dif) : Bool := match d with
+  -- What is told to be lacking, or only how much there is at most, is not seen from what is told.
+  | .mk q r u t => q.bounds.1 == 0 || b.isGiven r || es.any fun (.mk q' r' u' t') => 0 < q'.bounds.1 && r == r' && u == u' && b.unifies t t'
+end
+
+/-- All that is told of somewhere in it. -/
+partial def Target.within (t : Target) : List Target := match t with
+  | .con _ ds => t :: ds.flatMap fun (.mk _ _ _ t) => t.within
+  | .word _ => [t]
+  | _ => []
+
+/-- The laws that may be applied to what the statement speaks of, and to what these then tell of: one is, where its subject can be unified with what is told of. -/
+def Book.applicable (b : Book) (laws : Array Record) (s : Statement) : Array Record := Id.run do
+  let mut there := ((b.deep s.subject).within ++ (b.deep s.says).within).toArray
+  let mut taken : Array Record := #[]
+  let mut left := laws.filter fun r => r.what.all && !r.what.denied
+  for _ in laws do
+    let (now, later) := left.partition fun r => let subject := b.deep r.what.subject; there.any (b.unifies subject ·)
+    if now.isEmpty then break
+    taken := taken ++ now
+    left := later
+    for r in now do
+      let (subject, ds) := (b.deep r.what.subject, (b.flat (b.deep r.what.says)).2)
+      -- It is told of each that it is applied to, beside what is told of that one.
+      there := there.map fun t => if b.unifies subject t then let (g, es) := b.flat t; .con g (es ++ ds.filter fun d => !es.any fun e => (Target.con g [d]).beq (.con g [e])) else t
+      there := there ++ ds.flatMap fun (.mk _ _ _ t) => t.within
+  return taken
+
+/-- Does it say of a thing that there is another that goes to it? With such a law each thing brings others with it, and these theirs: a search grows with the power of how far it goes. -/
+def Book.generative (b : Book) (r : Record) : Bool := (b.flat (b.deep r.what.says)).2.any fun (.mk q _ u t) => u && 0 < q.bounds.1 && !b.isWord t
+
 /-- Is the statement what these say together, that there is nothing of each? -/
 def saidTogether (s : Statement) (against : List Target) : CommandElabM Bool := do
   let b : Book := entries.getState (← getEnv)

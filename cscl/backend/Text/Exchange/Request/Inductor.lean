@@ -73,13 +73,19 @@ def settleNorms (facts norms : Array Record) : CommandElabM Unit := do
     let s := n.what
     let known := facts ++ lemmas.map (·.1)
     let against := (b.denying s.subject s.says).drop 1
-    -- Among the few that are asked for by the cases against it a proof is soon seen, where there is one without any row that has to end.
+    -- Among the few that are asked for by the cases against it a proof is soon seen, where there is one without any row that has to end; then among those that may be applied
+    -- to what it speaks of, without those that bring other things with each.
     let few ← if !s.all || s.denied || against.isEmpty then pure #[] else b.askedOf known { s with norm := false }
-    let soon ← if few.isEmpty then pure none else against.foldlM (init := some #[]) fun l t => match l with
-      | none => pure none
-      | some l => do
-        let left ← IO.mkRef (settlingRounds.headD 0)
-        return (← refutation left few t inductionLimits.1 inductionLimits.2).map fun core => l.push (core, none)
+    let among (some' : Array Record) : CommandElabM (Option (Array (Array Record × Option (Name × Bool)))) := if some'.isEmpty then pure none else
+      against.foldlM (init := some #[]) fun l t => match l with
+        | none => pure none
+        | some l => do
+          let left ← IO.mkRef (settlingRounds.headD 0)
+          return (← refutation left some' t inductionLimits.1 inductionLimits.2).map fun core => l.push (core, none)
+    let mut soon ← among few
+    if soon.isNone && !few.isEmpty then
+      let more := (b.applicable known { s with norm := false }).filter (!b.generative ·)
+      if more.size < known.size then soon ← among more
     let found ← if soon.isSome then pure soon else if !s.all || s.denied || against.isEmpty then pure none else against.foldlM (init := some #[]) fun l t => match l with
       | none => pure none
       | some l => return (← inducted known t).map (l.push ·)

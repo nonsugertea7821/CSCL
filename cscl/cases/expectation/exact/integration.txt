@@ -106,7 +106,7 @@ error: [FAIL] norm:sequence_told / of:1 / not_so:1 / such_as:[relation:box.holds
 [OK] norm:trial_told / of:88 / not_so:0
 [OK] norm:shelf_told / of:2 / holding:20
 error: [FAIL] norm:shelf_told / of:2 / not_so:1 / such_as:[requirement]
-[OK] cases:112 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
+[OK] cases:114 / suites:[input/unit, input/integration/program, input/integration/analysis/reading, input/integration/analysis/question, expectation/exact, expectation/bound]
 error: [FAIL] case:loose.cscl / code:norm_not_met / norm:grouped
 error: [FAIL] case:temp/stray.cscl / code:norm_not_met / norm:awaited
 error: [FAIL] suite:temp / code:norm_not_met / norm:sorted
@@ -623,6 +623,10 @@ error: [FAIL] norm:bits.one_outcome / of:[bits.confirms] / code:not_seen_to_foll
 error: [FAIL] norm:bits.same_lent / of:[bits.replicates, bits.borrows] / code:does_not_follow / certified_laws:67
 error: [FAIL] norm:bits.same_unlent / of:[bits.replicates, bits.borrows] / code:does_not_follow / certified_laws:67
 [OK] norm:bits.one_outcome / of:[bits.confirms] / proved_by:[bits.rests_on_one_next, bits.extends_to_one_next, bits.one_pair, bits.extended, bits.next_one, bits.next_other, bits.odd_even, bits.even_odd, bits.rest_match, bits.odd_last, bits.even_last, bits.odd_later, bits.even_later, bits.one_pad, bits.rest_1, bits.pad_1, bits.rest_2, bits.pad_2] / every_row_ends:[bits.extends_to]
+[INFO] unstacked:without_none
+[OK] norm:cpu.same_top / of:[] / by:agreement / proved_by:[cpu.after_one_line, cpu.renews_one_next, cpu.law_3, cpu.law_4, cpu.law_7, cpu.law_8, cpu.law_10, cpu.law_11, cpu.law_12, cpu.law_33, cpu.law_46, cpu.law_49, cpu.one_mirror, cpu.same_place, cpu.same_pop, cpu.same_under, cpu.same_value] / every_row_ends:[]
+[INFO] unstacked:without_law_49
+error: [FAIL] norm:cpu.same_top / of:[] / by:agreement / code:does_not_follow / certified_laws:126
 [INFO] supplied:cpu.holds
 error: [FAIL] norm:outcome_given / of:25 / not_so:1 / such_as:[cpu.holds]
 [INFO] presupposed:file.strips_2 / way:supposed
@@ -630,7 +634,7 @@ error: [FAIL] norm:outcome_given / of:25 / not_so:1 / such_as:[cpu.holds]
 [INFO] presupposed:file.strips_2 / way:partial
 [OK] norm:file.same_strip_2 / of:[] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.next_byte, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
 [INFO] unplanned:without_borrowing_feature
-error: [FAIL] norm:features_told / of:50 / not_so:1 / such_as:[aim:borrowing_told]
+error: [FAIL] norm:features_told / of:51 / not_so:1 / such_as:[aim:borrowing_told]
 [INFO] undetailed:outcome_told
 error: [FAIL] norm:released_told / of:1 / not_so:1 / such_as:[outcome_told]
 error: [FAIL] norm:details_told / of:1 / not_so:1 / such_as:[outcome_told]
@@ -654,7 +658,7 @@ error: [FAIL] example:agenda.told_again / code:not_written_down / made:"told_aga
 [INFO] example:partition.carried / code:implied / condition:1
 [INFO] example:verification.search_told / code:implied / condition:1
 [INFO] example:application.spreadsheet_told / code:implied / condition:1
-[INFO] examples:438
+[INFO] examples:445
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:350 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.exceeds 2, assembly_linux.doubts 0, assembly.hides 4, assembly.strays 3, assembly.begins_at 130]
 [INFO] program:untold / written:no
 error: [FAIL] word:program.runnable / code:does_not_hold / of:assembly.kept / certified_laws:352 / against:[assembly_linux.at_first, executable_linux.run] / thing:[assembly.fills 0, assembly.fills 1, assembly.fills 4, assembly.needs 0, assembly.needs 7, assembly_linux.doubts 0, assembly.bare 1, assembly.bare 3, assembly.bare 6, assembly.bare 7, assembly.bare 8, assembly.bare 16, assembly.hides 4, assembly.strays 3, assembly.exceeds 2, assembly.begins_at 137]
@@ -717,7 +721,7 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OK] norm:cases_told / of:15 / not_so:0
 [OK] norm:equal_told / of:5325 / not_so:0
 [OK] norm:false_told / of:26 / not_so:0
-[OK] norm:core_told / of:25 / not_so:0
+[OK] norm:core_told / of:26 / not_so:0
 [OK] norm:unobserved_told / of:17 / not_so:0
 [OK] norm:suppose_told / of:27 / not_so:0
 [OK] norm:clash_told / of:5 / not_so:0
@@ -749,6 +753,9 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:axis_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:example_told / of:4 / not_so:3 / such_as:[example:chain, example:jumps, example:parts]
 [OPEN] norm:idle_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:primitive_told / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:primitive_apart / of:0 / not_so:0 / code:nothing_seen
+[OPEN] norm:primitive_kind / of:0 / not_so:0 / code:nothing_seen
 [OK] norm:bits.repeated_even / of:[bits.repeats, bits.lower] / proved_by:[bits.one_whole, bits.same_low] / every_row_ends:[]
 [OK] norm:bits.examined_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_weight, bits.weighed_1] / every_row_ends:[]
 [OK] norm:bits.referred_even / of:[] / proved_by:[bits.one_pair, bits.one_whole, bits.even_first, bits.one_repeat, bits.one_weight, bits.same_low, bits.weighed_1, bits.weighed_2] / lemmas:[bits.repeated_even] / every_row_ends:[]
@@ -771,7 +778,7 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OK] norm:file.same_strip_2 / of:[file.strips_2] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.next_byte, file.rest_only_2, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
 [OK] norm:file.same_strip_4 / of:[file.strips_4] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_4, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
 [OK] norm:file.same_strip_6 / of:[file.strips_6] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_6, file.one_mirror, file.same_datum, file.same_rest] / every_row_ends:[]
-[OK] norm:file.same_strip_8 / of:[file.strips_8] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.remains_as_one_line, file.ends_in_one_whole, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_2, file.rest_only_4, file.rest_only_6, file.rest_only_8, file.one_mirror, file.same_datum, file.same_rest] / lemmas:[file.same_strip_2, file.same_strip_4, file.same_strip_6] / every_row_ends:[] / every_row_begins:[file.remains_as]
+[OK] norm:file.same_strip_8 / of:[file.strips_8] / by:agreement / proved_by:[bits.rests_on_one_next, file.one_place, file.ends_in_led_in, file.one_datum, file.one_stored, file.lowest, file.rest_2, file.rest_4, file.rest_6, file.rest_8, file.next_byte, file.one_strip, file.rest_only_2, file.rest_only_4, file.rest_only_6, file.rest_only_8, file.one_mirror, file.same_datum, file.same_rest] / lemmas:[file.same_strip_2, file.same_strip_4, file.same_strip_6] / every_row_ends:[]
 [OPEN] norm:checker_told / of:1 / not_so:1 / such_as:[kernel]
 [OPEN] norm:search_told / of:9 / not_so:9 / such_as:[proof, proof:bits.same_result:bits.results_in, proof:bits.same_lent:bits.borrows, proof:bits.same_unlent:bits.borrows, proof:bits.one_outcome:bits.confirms, proof:file.same_strip_2:file.strips_2, proof:file.same_strip_4:file.strips_4, proof:file.same_strip_6:file.strips_6, proof:file.same_strip_8:file.strips_8]
 [OK] norm:layers_told / of:72 / not_so:0
@@ -826,23 +833,23 @@ error: [FAIL] file:login_system / of:login_system.astray / code:norm_not_met / n
 [OPEN] norm:free_text / of:3 / not_so:3 / such_as:[CLAUDE.md, CONTRIBUTING.md, README.md]
 [OPEN] norm:self_built / of:2 / not_so:2 / such_as:[tool:backend, tool:tool]
 [OPEN] norm:failure_told / of:0 / not_so:0 / code:nothing_seen
-[OK] norm:features_told / of:50 / not_so:0
+[OK] norm:features_told / of:51 / not_so:0
 [OK] norm:orderly_told / of:1 / not_so:0
 [OPEN] norm:agreed_told / of:0 / not_so:0 / code:nothing_seen
 [OPEN] norm:issued_told / of:0 / not_so:0 / code:nothing_seen
 [OK] norm:codifying_told / of:38 / not_so:0
-[OPEN] norm:all_checkable / of:88 / not_so:21 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due]
+[OPEN] norm:all_checkable / of:89 / not_so:22 / such_as:[change_told, change_runs, place_safe, failure_told, release_told, idle_told, sorting_told, shield_told, verify_told, route_told, practice_told, release_run, speed_told, pattern_told, axis_told, rephrase_told, trials_told, cache_told, revision_told, supplier_told, delta_due, primitive_told]
 [OK] norm:graduation_told / of:1 / not_so:0
 [OK] norm:fulfilled_told / of:0 / not_so:0
 [OK] norm:released_told / of:38 / not_so:0
 [OK] norm:credited_told / of:38 / not_so:0
 [OK] norm:details_told / of:38 / not_so:0
 [OPEN] norm:criterion_kept / of:38 / not_so:0 / code:nothing_seen
-[OK] norm:vacuity_told / of:88 / not_so:0
-[OK] norm:vacuity_accepted / of:161 / not_so:0
-[OK] norm:vacuity_rejected / of:277 / not_so:0
-[OK] norm:vacuity_single / of:277 / not_so:0
-[OK] norm:vacuity_kept / of:438 / not_so:0
+[OK] norm:vacuity_told / of:89 / not_so:0
+[OK] norm:vacuity_accepted / of:164 / not_so:0
+[OK] norm:vacuity_rejected / of:281 / not_so:0
+[OK] norm:vacuity_single / of:281 / not_so:0
+[OK] norm:vacuity_kept / of:445 / not_so:0
 [OK] norm:vacuity_us8612905 / of:1 / not_so:0
 error: [FAIL] norm:cost_told / of:2 / not_so:2
 error: [FAIL] norm:clock_told / of:7 / not_so:1

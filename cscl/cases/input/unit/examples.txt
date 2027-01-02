@@ -436,3 +436,10 @@ verification.outcome_told 0:uniqueness 1:relation 2:proof pledges:1:0 secures:2:
 verification.outcome_told 0:uniqueness 1:relation pledges:1:0
 verification.outcome_given 0:relation 1:law excepts:1:0
 verification.outcome_given 0:relation 1:law 2:law excepts:1:0 determines:2:0
+terminology.primitive_told 0:word 1:compiler 2:dictionary privileges:1:0 explicates:2:0
+terminology.primitive_told 0:word 1:compiler privileges:1:0
+terminology.primitive_apart 0:word 1:compiler privileges:1:0
+terminology.primitive_apart 0:word 1:compiler 2:domain 3:standard labelled_with:0:2 privileges:1:0 bundles:3:2
+terminology.primitive_kind 0:word 1:compiler 2:kind assigned_to:0:2 privileges:1:0
+terminology.primitive_kind 0:word 1:compiler privileges:1:0
+terminology.primitive_kind 0:word 1:compiler 2:kind 3:kind assigned_to:0:2 assigned_to:0:3 privileges:1:0

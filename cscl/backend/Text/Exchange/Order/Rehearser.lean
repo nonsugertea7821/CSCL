@@ -733,6 +733,18 @@ def presupposed (place : Path) : IO (Array String) := do
     out := out.push s!"[INFO] presupposed:file.strips_2 / way:{way}" ++ ((← askOf (dir / "file") "settle").filter fun l => has l "norm:").map fun l => ((l.splitOn " / case:").headD l)
   return out
 
+/-- What is at the top of the stack after a pop is the same of two runs that are alike: among all laws of the processor the proof is found. Where no law tells that it is what lay under the top, there is a case
+in which it is not. -/
+def unstacked (place : Path) (without : String) : IO (Array String) := do
+  let dir := place / s!"unstacked_{without}"
+  for of in ["bits", "node", "sequence", "number", "cpu"] do copyInto (".." / "library" / "standard" / of / of) (dir / of)
+  let twin : Path := "cases" / "input" / "integration" / "analysis" / "reading" / "twin"
+  IO.FS.writeFile (dir / "cpu" / "twin.cscl") (← IO.FS.readFile (twin / "twin.cscl"))
+  add (dir / "cpu" / "en.lexicon") (← IO.FS.lines (twin / "en.lexicon")).toList
+  edit (dir / "cpu" / "cpu.cscl") (·.filter (!·.startsWith s!"{without} "))
+  let said := (← askOf (dir / "cpu") "settle").filter fun l => has l "norm:cpu.same_top" || has l "code:refused"
+  return #[s!"[INFO] unstacked:without_{without}"] ++ said.map fun l => ((l.splitOn " / case:").headD l)
+
 /-- An aim that no feature of the plan comes to is missed. -/
 def unplanned (without : String) : IO (Array String) := do
   return #[s!"[INFO] unplanned:without_{without}"] ++ (← features (some s!".{without}")).filter fun l => has l "norm:features_told"
@@ -864,7 +876,7 @@ def rehearse (place : Path) : IO (Array String) := do
        "goes_1 = leap[all] : leap { assembly.goes_to(_, exit { assembly.piece_of(_, file.file { assembly.piece_of(_leap, _) }) }) }"],
      specified place "met" 0, specified place "unmet" 7, specified place "unborne" 0 "interpretation_4", promised place "promised" "assembly.settled", promised place "unpromised" "file.file",
      echo place, tellIt place, pair place, doublingTest place "chain" 12 7 linearChain, doublingTest place "jumps" 2 5 jumpChain, doublingTest place "parts" 2 7 partChain (own := marking)] ++
-    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ [missupplied place, presupposed place, unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
+    ["none", "one_line", "one_file", "one_close", "led_in", "ending", "once_exit"].map (singled place) ++ ["even_later", "one_pad", "first_unlent"].map (indeterminate place) ++ ["none", "law_49"].map (unstacked place) ++ [missupplied place, presupposed place, unplanned "borrowing_feature", undetailed place, overdue place, vacuous place, exemplified] ++ ["untold", "skipped", "told"].map (unsafely place) ++ fars.map (astray place) ++
     [wrong place "own" "login/login.cscl" "stuck = login.locked", wrong place "plain" system "odd = state", wrong place "none" system "odd = shop.state { shop.sells(_, 3) }",
      wrong place "circle" "bits/bits.cscl" "odd = login.state", wrong place "deep" "bits/bits.cscl" "deep = bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits { rests_on(_, bits) }) }) }) }) }", wrong place "unrelated" "login/login.cscl" "turns_to = sequence.item(state, state)",
      wrong place "concrete" "bits/bits.cscl" "turns_to = rests_on(bits, bits)", wrong place "uneven" "bits/bits.cscl" "turns_to = node.next(bits, bit)",
