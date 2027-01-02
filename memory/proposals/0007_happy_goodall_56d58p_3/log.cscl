@@ -154,3 +154,4 @@ primitive = word { privileges(compiler, _) }
 primitive_wanted = interpretation { because(borrowing_narrowed), saying(must(primitive[all] : primitive { explicates(dictionary, _) })) }
 primitive_told = aim { because(primitive_wanted), saying(must(primitive[all] : primitive { explicates(dictionary, _) })) }
 primitive_apart = interpretation { because(primitive_wanted), saying(must(primitive[all] : primitive { withheld_from(_, library) })) }
+primitive_surveyed = report { because(primitive_wanted), saying(primitive[1..] : primitive { explicates[0](dictionary, _) }) }
