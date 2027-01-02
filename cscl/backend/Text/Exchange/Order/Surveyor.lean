@@ -184,6 +184,50 @@ def behind (f : String) : List String → List String
   | _ :: rest => behind f rest
   | [] => []
 
+/-- The morphisms that are declared, each with the two things it goes between. -/
+def declaredEnds (lines : List Line) : List (String × String × String) :=
+  lines.filterMap fun x => match x.says with
+    | ["morphism", "(", a, ",", b, ")"] => some (x.name, a, b)
+    | _ => none
+
+/-- Is there a number that a morphism leads to, as in `f(_, 3)`? -/
+def numbered : List String → Bool
+  | "," :: x :: ")" :: rest => (!x.isEmpty && x.all Char.isDigit) || numbered (")" :: rest)
+  | _ :: rest => numbered rest
+  | [] => false
+
+/-- Which morphisms a statement has meet at one thing, `f(_, x { g(y, _) })`: those of `among`, each with the thing it leads to, by twos. -/
+def meetings (among : List (String × String)) (says : List String) : List (String × String) := Id.run do
+  let mut found := []
+  -- Of every brace that is open: the morphism that leads to what it is of.
+  let mut open' : List (Option String) := []
+  let mut last : Option String := none
+  let mut inside := false
+  for w in says do
+    if w == "[" then inside := true
+    else if w == "]" then inside := false
+    else if inside then continue
+    else if w == "{" then open' := last :: open'; last := none
+    else if w == "}" then open' := open'.drop 1; last := none
+    else if (among.lookup w).isSome then
+      if let some (some f) := open'.head? then found := (f, w) :: found
+      last := some w
+    -- What a morphism leads to stands between it and the brace.
+    else if let some f := last then if nameChar w.front && w != "_" && among.lookup f != some w then last := none
+  return found
+
+/-- The morphisms that tell of places by their numbers: those that lead to a thing of another domain and that laws let meet there, when morphisms of
+more than one of these domains are among them. -/
+def placing (own : List String) (lines : List Line) : List String := Id.run do
+  let of (w : String) := (w.splitOn ".").headD ""
+  let among := (declaredEnds lines).filterMap fun (f, _, b) => if own.contains (of f) && !own.contains (of b) then some (f, b) else none
+  let pairs := lines.flatMap fun x => meetings among x.says
+  let mut groups : List (List String) := []
+  for (f, g) in pairs do
+    let (with', apart) := groups.partition fun l => l.contains f || l.contains g
+    groups := ((f :: g :: with'.flatten).eraseDups) :: apart
+  return (groups.filter fun l => own.all fun d => l.any (of · == d)).flatten
+
 /-- How what the libraries tell of machines, of the systems on them and of bits is divided among domains. -/
 def architectures (library : System.FilePath) : IO (Array String) := do
   let shelves' ← librariesIn library
@@ -204,7 +248,15 @@ def architectures (library : System.FilePath) : IO (Array String) := do
   told := told.push "thing abstraction abstraction"
   let machines := ["cpu", "assembly"].filter names.contains
   let mut registers : List String := []
-  let named := ["cpu.placed", "cpu.reads", "cpu.writes"]
+  let lines := all.toList.flatMap (·.2.2)
+  let named := if machines.length < 2 then [] else placing machines lines
+  -- What a machine is told to do is what an interpretation of two domains of it says to do something in the other.
+  let across := (declaredEnds lines).filter fun (f, a, b) => let of (w : String) := (w.splitOn ".").headD ""
+    machines.contains (of a) && machines.contains (of b) && of a != of b && !machines.contains (of f)
+  let told' := lines.filterMap fun x => if x.what != .claimed then none else match x.says with
+    | n :: "[" :: "all" :: "]" :: ":" :: g :: "{" :: f :: "(" :: _ => if n != g && across.any (fun (m, a, _) => m == f && a == g) then some n else none
+    | _ => none
+  let outward := (declaredEnds lines).filter fun (f, a, b) => across.any (·.2.1 == a) && !named.contains f && (b.splitOn ".").headD "" != (a.splitOn ".").headD ""
   for (n, l, ls) in all do
     if !headed n then told := told.push s!"line defines library:{l} {n}"
     if n == l then told := told.push s!"line titled_from directory:{l} {n}"
@@ -223,13 +275,15 @@ def architectures (library : System.FilePath) : IO (Array String) := do
   for r in registers do told := told.push s!"thing register:{r} register"
   -- A register that is told by its bits is told by what the domain of the bits has.
   for (n, _, ls) in all do for x in ls do
-    if x.what == .claimed && x.words.any fun w => named.contains w || ["assembly.fills", "assembly.needs", "assembly.bare"].contains w then
+    if x.what == .claimed && x.words.any fun w => named.contains w then
       if let some r := registers.head? then told := told ++ #[s!"thing law:{x.name} law", s!"line governs law:{x.name} {n}", s!"line guards law:{x.name} register:{r}"]
-    if n == "bits" && x.what == .defined && x.says.head? == some "bits.bits" then
+    if n == "bits" && x.what == .defined && x.says.head? == some s!"{n}.{n}" then
       told := told.push s!"thing {x.name} bit_string"
       if between "bits" "number" then told := told ++ #[s!"thing integer:{x.name} integer", s!"line signifies {x.name} integer:{x.name}"]
       if between "bits" "file" then told := told ++ #[s!"thing of:{x.name} byte", s!"line split_into {x.name} of:{x.name}"]
-    if n == "assembly" && x.what == .defined && x.says.head? == some "assembly.piece" && x.says.contains "assembly.starts" then
+    -- One that no interpretation speaks of yet is a command as well, when it is defined by the bytes it has.
+    let spelled := match x.says with | g :: "{" :: f :: "(" :: _ => numbered x.says && outward.any (fun (m, a, _) => m == f && a == g) | _ => false
+    if told'.contains x.name || (x.what == .defined && spelled) then
       told := told.push s!"thing {x.name} command"
   -- In which order the bytes of a value stand is told where a machine meets them.
   if between "file" "cpu" then told := told ++ #["thing order law", "thing ordering interpretation", "line connects order ordering", "line shifts processor order"]
@@ -357,6 +411,12 @@ def terminologies (library : System.FilePath) (lines : Array String) : IO (Array
       if (quoted.splitOn "(_").length > 1 then for mark in ["(_", "  "] do for before in (quoted.splitOn mark).dropLast do
         let w := String.ofList (before.toList.reverse.takeWhile nameChar).reverse
         unless before.endsWith s!".{w}" do if bare.contains w then alone := w :: alone
+  -- A word that is set down beside the compiler and not within a statement has its meaning from what the compiler does with it: to have moved it there does not tell it.
+  for (_, text) in ← filesBelow templateAt ["txt"] do for l in text.splitOn "\n" do unless (l.splitOn "(").length > 1 do
+    let words := (l.split fun c => !(nameChar c || c == '.')).toList.map (·.toString)
+    singled := words.filter declared.contains ++ singled
+    if let _ :: set@(_ :: _) := l.splitOn " = " then
+      alone := (((" = ".intercalate set).splitOn " ").filter bare.contains) ++ alone
   singled := alone.filter (fun w => !singled.any fun n => n.endsWith s!".{w}") ++ singled
   let playing := ties.filterMap fun l => match l.splitOn " " with | ["role", _, "by", w] => some w | _ => none
   for w in (playing ++ singled).eraseDups do
